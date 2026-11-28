@@ -25953,7 +25953,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
                 self.assertEqual(extra["argv"][1:], ["--extra-suite"])
                 self.assertEqual(extra["extra"], value)
                 self.assertEqual(extra["store"], self.env["GRC_STORE"])
-                # FLIP (claude LOW, round 3): the runner then runs from a
+                # FLIP: the runner then runs from a
                 # shard checkout, so the guard names this clone, the one
                 # being pushed, for the runner to refuse an extra root
                 # inside it.
@@ -25998,13 +25998,13 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assertNotIn("which this guard does not make", output)
 
     def test_interrupt_during_step_1c_stops_the_extra_suite_alone(self):
-        # FLIP (agy HIGH, round 3): step 1c tracks the extra suite in its
+        # FLIP: step 1c tracks the extra suite in its
         # own extra_pid, started only after every shard was waited for and
         # shard_pids cleared, so SIGINT during step 1c stops the extra
         # suite's own process group alone, waits for it, keeps and names
         # every checkout and log (extra-suite.log among them), runs no
         # later step and exits 130, saying it stopped the extra suite.
-        # Round 3 put the extra suite's pid in shard_pids[1] and reported
+        # A prior guard put the extra suite's pid in shard_pids[1] and reported
         # stopping "every shard's process group" during "the gate 36 local
         # shards", which this test refuses. The extra stub holds the
         # release FIFO of hold_shards (FIXTURE_EXTRA_HANG, not
@@ -26078,11 +26078,11 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(kept.group(1), "extra-suite.log")))
 
     def test_installed_hook_runs_step_1c_with_the_extra_suite_root(self):
-        # FLIP (claude MED, round 3): a push through the installed pre-push
+        # FLIP: a push through the installed pre-push
         # hook (pre-push-hook.py, which starts the guard with an
         # allow-listed environment) keeps GRC_EXTRA_SUITE_ROOT, so the guard
         # it starts runs its six shards without it and then step 1c with
-        # it. Round 3's hook dropped the variable, so a hook-driven push
+        # it. A prior hook dropped the variable, so a hook-driven push
         # never ran the extra suite, and said nothing. The hook runs as git
         # runs it for a guarded destination, with one branch record for
         # HEAD and the hook files installed (as in

@@ -3141,7 +3141,7 @@ class ExtraSuiteRootTests(unittest.TestCase):
                           % (other - 1, other), err)
 
     def test_unsafe_suite_files_refused_before_any_run(self) -> None:
-        """FLIP (codex MED, round 3): not only the extra root and its
+        """FLIP: not only the extra root and its
         tests/ but everything its child can load is checked, in the plain
         run and in --extra-suite, before anything runs (exit 2, naming the
         variable): a world-writable test file or a group-writable
@@ -3242,7 +3242,7 @@ class ExtraSuiteRootTests(unittest.TestCase):
             self.assertEqual(len(fake.commands), 2)
 
     def test_extra_root_inside_the_guard_clone_refused(self) -> None:
-        """FLIP (claude LOW, round 3): the pre-push guard's step 1c runs
+        """FLIP: the pre-push guard's step 1c runs
         this runner from a temporary checkout, so "inside this repository"
         there means inside that checkout; the guard names the clone being
         pushed in GRC_GUARD_CLONE_ROOT, and an extra root inside that clone
