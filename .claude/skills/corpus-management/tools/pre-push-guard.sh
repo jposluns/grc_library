@@ -88,6 +88,27 @@
 #      clone once its directory is gone. It never claims a removal that
 #      failed. On the fail-closed whole-runner fallback below gate 36 has
 #      just run serially, so this step does not run again.
+#   1c. Only when GRC_EXTRA_SUITE_ROOT is set (it names an extra suite from
+#      outside this repository; the docstring of
+#      .claude/skills/corpus-management/tools/run-linter-regression.py, "Extra suite root"): the
+#      six shards of step 1b run without it, since --shard covers this
+#      skill's suite only and refuses it, and once they and their
+#      reconcile pass the extra suite runs as its own step,
+#      run-linter-regression.py --extra-suite, from the first shard's
+#      checkout of the commit being pushed (so its GRC_PUBLIC_CHECKOUT
+#      names that checkout), with the store as the shards have it,
+#      GRC_GUARD_CLONE_ROOT set to this clone (so the runner, whose own
+#      repository is then the checkout, also refuses a value inside this
+#      clone), stdin from /dev/null, its own process group, tracked in
+#      its own extra_pid, not in the shards' shard_pids (INT, TERM and HUP
+#      stop that group alone, as they stop the shards' groups during step
+#      1b), and its output in extra-suite.log in the
+#      shard directory. Its failure (a bad or empty value included, which
+#      the runner refuses, exit 2) fails the push with its own exit
+#      status, keeping every checkout and log. Unset, this step does not
+#      run and step 1b is unchanged. The fast path runs neither step; on
+#      the fail-closed whole-runner fallback the serial gate 36 run
+#      already ran both suites.
 #   2. .claude/skills/corpus-management/tools/run-pr-time-checks.sh  - the per-PR D-numbered delta gates (D6 retired) plus
 #                                     the history-aware trio (gates 45/40/31) against
 #                                     the merge base.
@@ -389,7 +410,7 @@
 #   git push -u origin <branch>
 #   BASE_REF=origin/develop .claude/skills/corpus-management/tools/pre-push-guard.sh   # non-default base
 #
-# Exit codes: 1 for an installed-hook check failure; 0 only if the gate steps, the local gate 36 shards and their reconcile, run-pr-time-checks.sh and the web check (when .web/build.py is present) pass, or on the fast path only if every fast-path check passes; 3 if the guard REFUSES to run
+# Exit codes: 1 for an installed-hook check failure; 0 only if the gate steps, the local gate 36 shards and their reconcile, the extra suite when GRC_EXTRA_SUITE_ROOT is set, run-pr-time-checks.sh and the web check (when .web/build.py is present) pass, or on the fast path only if every fast-path check passes; 3 if the guard REFUSES to run
 # because stdout is piped (the pipe self-defence below, before any runner
 # starts); 4 on a maintainer push (origin naming jposluns/grc_library or
 # jposluns/grc_library_new; header, "Maintainer-sibling checks") when
@@ -404,8 +425,10 @@
 # local gate 36 shards (step 1b): the first failing shard's own exit status, in
 # shard order, when any shard fails; otherwise 2 when the shard run cannot be
 # set up or a shard exited 0 without writing its step outputs; otherwise the
-# reconcile's own status when it fails (1 for a failure, 2 for a refusal); 130,
-# 143 or 129 when SIGINT, SIGTERM or SIGHUP interrupts the step. Otherwise the
+# reconcile's own status when it fails (1 for a failure, 2 for a refusal);
+# otherwise, when GRC_EXTRA_SUITE_ROOT is set, the extra suite's own status
+# when it fails (step 1c); 130, 143 or 129 when SIGINT, SIGTERM or SIGHUP
+# interrupts either step. Otherwise the
 # first failing blocking check's non-zero rc (that check's own diagnostics are
 # printed above).
 
@@ -615,7 +638,7 @@ REFTABLE_STUB = b"refs/heads/.invalid"
 # start time or a parent cannot be read, or the walk is not consistent.
 UNSURE_SELF = "whether it is a pre-push guard is unknown: its start time cannot be read"
 UNSURE_PARENTS = "whether a pre-push guard started it is unknown: its ancestry could not be established consistently"
-ROOT_FILES = ("guard-owner", "reconcile.log")
+ROOT_FILES = ("guard-owner", "reconcile.log", "extra-suite.log")
 SHARD_FILES = ("github-output", "shard.log", "worktree.log")
 MAX_ITEMS = 64
 MAX_RECORDS = 1024
@@ -2162,9 +2185,14 @@ audit_gate() {
 # step 1b). shard_root and shard_dirs (indexed from 1) name the temporary
 # directories, so a failure can keep and print them; shard_pids (indexed
 # from 1) holds each running shard's pid, which is also its process group.
+# extra_pid holds the pid (and process group) of the extra suite while step
+# 1c runs it, and is empty otherwise; step 1c starts only once every shard
+# has been waited for and shard_pids is cleared, so a signal then stops the
+# extra suite alone, never a shard pid that has ended (and may be reused).
 shard_root=""
 shard_dirs=()
 shard_pids=()
+extra_pid=""
 
 # A failed local shard run: keep every checkout and log, print where they
 # are, and exit with rc.
@@ -2187,41 +2215,62 @@ shard_fail() {
     exit "${rc}"
 }
 
-# INT, TERM or HUP during the shard step (the trap run_gate36_shards sets):
-# TERM every shard's process group, KILL any group still alive after
-# REGRESSION_SHARD_STOP_GRACE seconds, wait for every shard, then keep and
-# name every checkout and log and exit 128 + the signal number. Further
-# signals are ignored while the shards are stopped.
+# INT, TERM or HUP during the shard step or step 1c (the trap
+# run_gate36_shards sets): TERM every running process group (each shard's
+# during step 1b, the extra suite's, extra_pid, alone during step 1c), KILL
+# any group still alive after REGRESSION_SHARD_STOP_GRACE seconds, wait for
+# each, then keep and name every checkout and log and exit 128 + the signal
+# number. Further signals are ignored while the groups are stopped.
 shard_interrupted() {
-    local name="$1" rc="$2" i alive deadline
+    local name="$1" rc="$2" i alive deadline during stopping stopped
+    local -a pids=()
     trap '' INT TERM HUP
+    if [ -n "${extra_pid}" ]; then
+        # Step 1c runs the extra suite alone: every shard was waited for
+        # and shard_pids cleared before it started.
+        pids[1]="${extra_pid}"
+        during="the gate 36 extra suite (step 1c)"
+        stopping="the extra suite's process group"
+        stopped="the extra suite's process group was stopped and waited for"
+    else
+        for i in "${!shard_pids[@]}"; do
+            pids[i]="${shard_pids[i]}"
+        done
+        during="the gate 36 local shards"
+        stopping="every shard's process group"
+        stopped="every shard's process group was stopped and waited for"
+    fi
     echo ""
-    echo "pre-push guard: SIG${name} received during the gate 36 local shards; stopping every shard's process group."
-    for i in "${!shard_pids[@]}"; do
-        kill -TERM -- "-${shard_pids[i]}" 2>/dev/null || kill -TERM "${shard_pids[i]}" 2>/dev/null || true
+    echo "pre-push guard: SIG${name} received during ${during}; stopping ${stopping}."
+    for i in "${!pids[@]}"; do
+        kill -TERM -- "-${pids[i]}" 2>/dev/null || kill -TERM "${pids[i]}" 2>/dev/null || true
     done
     deadline=$((SECONDS + REGRESSION_SHARD_STOP_GRACE))
     while :; do
         alive=""
-        for i in "${!shard_pids[@]}"; do
-            if kill -0 -- "-${shard_pids[i]}" 2>/dev/null; then
+        for i in "${!pids[@]}"; do
+            if kill -0 -- "-${pids[i]}" 2>/dev/null; then
                 alive="${alive:+${alive} }${i}"
             fi
         done
         [ -n "${alive}" ] || break
         if [ "${SECONDS}" -ge "${deadline}" ]; then
-            echo "pre-push guard: shard(s) ${alive} still running ${REGRESSION_SHARD_STOP_GRACE}s after TERM; sending KILL."
+            if [ -n "${extra_pid}" ]; then
+                echo "pre-push guard: the extra suite is still running ${REGRESSION_SHARD_STOP_GRACE}s after TERM; sending KILL."
+            else
+                echo "pre-push guard: shard(s) ${alive} still running ${REGRESSION_SHARD_STOP_GRACE}s after TERM; sending KILL."
+            fi
             for i in ${alive}; do
-                kill -KILL -- "-${shard_pids[i]}" 2>/dev/null || true
+                kill -KILL -- "-${pids[i]}" 2>/dev/null || true
             done
             break
         fi
         sleep 0.2
     done
-    for i in "${!shard_pids[@]}"; do
-        wait "${shard_pids[i]}" 2>/dev/null || true
+    for i in "${!pids[@]}"; do
+        wait "${pids[i]}" 2>/dev/null || true
     done
-    shard_fail "${rc}" "interrupted by SIG${name}; every shard's process group was stopped and waited for"
+    shard_fail "${rc}" "interrupted by SIG${name}; ${stopped}"
 }
 
 run_gate36_shards() {
@@ -2319,6 +2368,10 @@ run_gate36_shards() {
         (
             cd "${shard_dirs[i]}/${REPO_NAME}" || exit 2
             unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_PREFIX
+            # --shard covers this skill's suite only and refuses an extra
+            # suite root, so the shards run without it; step 1c runs that
+            # suite on its own.
+            unset GRC_EXTRA_SUITE_ROOT
             if [ -n "${store}" ]; then
                 export GRC_STORE="${store}"
             fi
@@ -2374,6 +2427,43 @@ run_gate36_shards() {
     fi
     if [ "${reconcile_rc}" -ne 0 ]; then
         shard_fail "${reconcile_rc}" "the shard reconcile failed (rc=${reconcile_rc})"
+    fi
+    # Step 1c (header): the optional extra suite, once the shards and their
+    # reconcile passed, as its own step, from the first shard's checkout
+    # (the commit being pushed), in its own process group, tracked in
+    # extra_pid, which the signal trap stops alone. A set but empty value
+    # still runs it, so the runner's refusal of that value fails the push.
+    # GRC_GUARD_CLONE_ROOT names this clone, since the runner's own
+    # repository is then the shard checkout.
+    if [ -n "${GRC_EXTRA_SUITE_ROOT+set}" ]; then
+        echo ""
+        echo "=== pre-push guard 1c/3: the extra suite GRC_EXTRA_SUITE_ROOT names, as its own step (run-linter-regression.py --extra-suite), from the first shard's checkout of the commit being pushed ==="
+        # Every shard was waited for above; no shard pid is signalled from
+        # here on.
+        shard_pids=()
+        set -m
+        (
+            cd "${shard_dirs[1]}/${REPO_NAME}" || exit 2
+            unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_PREFIX
+            if [ -n "${store}" ]; then
+                export GRC_STORE="${store}"
+            fi
+            export GRC_GUARD_CLONE_ROOT="${REPO_ROOT}"
+            exec python3 .claude/skills/corpus-management/tools/run-linter-regression.py --extra-suite
+        ) < /dev/null > "${shard_root}/extra-suite.log" 2>&1 &
+        extra_pid=$!
+        set +m
+        if wait "${extra_pid}"; then rc=0; else rc=$?; fi
+        extra_pid=""
+        ran="$(grep -E '^Ran [0-9]+ tests? in ' "${shard_root}/extra-suite.log" | tail -n 1 || true)"
+        verdict="$(grep -E '^(OK|FAILED)( \(.*\))?$' "${shard_root}/extra-suite.log" | tail -n 1 || true)"
+        echo "gate 36 extra suite: rc=${rc}; ${ran:-no Ran line}; ${verdict:-no result line} (log ${shard_root}/extra-suite.log)"
+        if [ "${rc}" -ne 0 ]; then
+            echo ""
+            echo "--- gate 36 extra suite failed (rc=${rc}); the last 60 lines of ${shard_root}/extra-suite.log:"
+            tail -n 60 "${shard_root}/extra-suite.log"
+            shard_fail "${rc}" "the extra suite (GRC_EXTRA_SUITE_ROOT) failed (rc=${rc})"
+        fi
     fi
     trap - INT TERM HUP
     # A passing run removes every temporary checkout, then the shard

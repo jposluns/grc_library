@@ -1,7 +1,7 @@
 # Repository tooling
 
-**Version:** 0.0.2\
-**Date:** 2026-11-24
+**Version:** 0.0.3\
+**Date:** 2026-11-28
 
 The Corpus-Management compiler (`build-corpus-management.py`) generates two full always-loaded
 prose rules, a compact rule index in the corpus-management skill directory (read when the skill
@@ -31,6 +31,8 @@ Each individual linter is self-documenting via its module docstring (`python3 .c
 - a green child exit whose LAST stderr line is not the child driver's completion sentinel, carrying the per-run nonce the parent delivered over the child's stdin (never on argv or in the environment, and consumed before any test module is imported), `testsRun`, `notStarted` (loaded tests a `SkipTest` raised in `setUpClass` kept from starting, counted from the loaded suite: unittest runs `setUpClass` once per run of consecutive cases of the same class object, so each such run of never-started occurrences since the previous matched start takes one skip record of its class arrived in that stretch and counts each of its occurrences once, two classes sharing a module and qualname are two runs, and one skip record never covers two runs; one run contributes at most one counted record: a class cleanup's `SkipTest` after a skipped `setUpClass` is recorded under the same `setUpClass` name, and such further records of one run, told apart from a later run's by arriving back to back (no start and no other skip record in between) with the same holder and the same `_previousTestClass` on the result, are discarded, not credited to a later run; the grouping of records into runs depends on unittest's private `_previousTestClass` attribute and its set-up order (set to a run's class only after that class's set-up; read in CPython 3.14 and 3.11 `suite.py`), which unittest does not document, so a change there could misgroup records (an accepted residual); when the result object has no `_previousTestClass` attribute at all as a `setUpClass` skip record arrives, the run is refused (exit 2, naming `_previousTestClass` and the Python version), never grouped by a default (`None`, its value before the first test, is an answer); so a green run with such a skip in a module that otherwise started a test is not refused; it does not count tests of a skip-decorated class, which reach `startTest`, nor tests a `SkipTest` in `setUpModule` kept from starting, which therefore fail this reconciliation), the per-module test counts and `wasSuccessful=True`.
 
 Passing output: stdout carries the module list (`Running test modules:` and one indented module name per line), printed before the run; stderr carries unittest's own output unchanged, followed by the completion sentinel as its one extra, last line. A regression test in [`.claude/skills/corpus-management/tests/test_regression_gate.py`](../tests/test_regression_gate.py) pins this shape against a direct `python3 -m unittest` run.
+
+Optional extra suite: when the environment variable `GRC_EXTRA_SUITE_ROOT` names an absolute directory outside this repository that holds its own `tests/` package, the no-argument run (gate 36 in `run_all_audits.sh`) runs this suite first, exactly as without the variable, and then that suite in its own child, with the same refusals, its own nonce and sentinel, that directory as working directory, and `GRC_PUBLIC_CHECKOUT` set to this repository's root. The second suite runs even when the first run fails; the exit status is 2 when either run refused, otherwise the first nonzero status. A bad value is refused (exit 2) before anything runs; bad values include a directory, or its `tests/`, that this account does not own or that is group- or world-writable, a suite the completeness checks refuse, and a suite where anything the second child can load (every file and directory under `tests/`, and every top-level file with an import suffix or directory with an identifier name, with everything under it) is a symlink, is not owned by this account, or is group- or world-writable. When `GRC_GUARD_CLONE_ROOT` is set (the pre-push guard's step 1c sets it to the clone being pushed, since the runner then runs from a temporary checkout), a directory inside that clone is refused too. The checks run again just before the second child starts. `--extra-suite` runs that suite alone. `--shard` is refused while the variable is set, so the full pre-push guard runs its shards without it and then `--extra-suite` as its own step; `--verify-shards` runs no test and ignores the variable. Unset, nothing changes, and this repository ships no such suite. [`.claude/skills/corpus-management/tests/README.md`](../tests/README.md) "Running" gives the full rules.
 
 What the nonce and sentinel defend against: accidental early exits (a premature `SystemExit` before the sentinel), grandchild or stray output standing in for the summary or the sentinel, dropped modules, and zero-test modules (a module hollowed to zero tests). What they do NOT defend against: test code in the child process that deliberately reads the driver's state. The driver is a `python -c` script, so the nonce is a module-level global of `__main__`; one line of test code (`import __main__`) recovers it and can forge a complete sentinel. This is a documented accepted residual, pinned by a test in [`.claude/skills/corpus-management/tests/test_regression_gate.py`](../tests/test_regression_gate.py), so a change that closes the channel must update that test and this paragraph together. They also do not defend against a partially hollowed module (a `load_tests` that returns some but not all of a module's tests), because the loaded suite is the gate's only ground truth. No in-process scheme is proof against deliberately adversarial in-process code.
 
@@ -157,9 +159,13 @@ Direct `.claude/skills/corpus-management/tools/pre-push-guard.sh` runs remain av
 Every guarded push reruns the guard, even after a direct pass or transport
 failure. Output streams through a regular temporary file with the guard's exit
 status preserved. The guard environment allows only `LANG`, `LC_*`,
-`TMPDIR`, `TERM`, `GRC_STORE`, `SSH_AUTH_SOCK` and the lowercase and uppercase
+`TMPDIR`, `TERM`, `GRC_STORE`, `GRC_EXTRA_SUITE_ROOT`, `SSH_AUTH_SOCK` and the
+lowercase and uppercase
 `http_proxy`, `https_proxy`, `ftp_proxy`, `all_proxy` and `no_proxy` variables.
-`GRC_STORE` is a deliberate caller-controlled store selection. Askpass settings
+`GRC_STORE` is a deliberate caller-controlled store selection.
+`GRC_EXTRA_SUITE_ROOT` passes through so that a push through the hook runs the
+guard's step 1c (the extra suite) as a direct guard run does; unset, there is
+no step 1c. Askpass settings
 and global Git credential helpers, URL rewrites and SSH command settings are
 not preserved. Helpers outside the fixed PATH are unavailable; a failed fetch
 prints a warning that delta gates may use a stale local base.
@@ -235,7 +241,16 @@ shard that exits 0 without step outputs (exit 2, before the reconcile) or a
 failing reconcile (its own status: 1 failure, 2 refusal) fails the push and
 keeps the checkouts, printing their paths. INT, TERM or HUP during the shards
 stops every shard's process group, waits for them, keeps and names every
-checkout and log, and exits 130, 143 or 129. A kept shard directory is
+checkout and log, and exits 130, 143 or 129. When `GRC_EXTRA_SUITE_ROOT` is
+set, the shards run without it (`--shard` refuses it) and, once they and the
+reconcile pass, the guard runs the extra suite as its own step 1c
+(`run-linter-regression.py --extra-suite`, from the first shard's checkout,
+so `GRC_PUBLIC_CHECKOUT` names the commit being pushed, with
+`GRC_GUARD_CLONE_ROOT` naming this clone); its failure fails
+the push with its own status and keeps the checkouts. Step 1c's process group
+is tracked apart from the shards', which have all ended by then, so INT, TERM
+or HUP during step 1c stops that group alone, keeps every checkout and log,
+and exits 130, 143 or 129. A kept shard directory is
 reported as left behind, with what it holds and any process still using it,
 but with no removal command while that run lasts; the next push reports it
 until it is removed. A passing run removes its own checkouts and acts on

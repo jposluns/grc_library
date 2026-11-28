@@ -2894,18 +2894,626 @@ class RegressionGateShardTests(unittest.TestCase):
 
     def test_cli_refuses_malformed_shard_arguments(self) -> None:
         """The CLI refuses a malformed or unknown argument (exit 2)
-        before any child is spawned; only the three documented forms
-        dispatch."""
+        before any child is spawned; only the documented forms dispatch.
+        The environment is scrubbed, so each refusal is the argument
+        check's own, never the GRC_EXTRA_SUITE_ROOT rules' (ExtraSuiteRootTests
+        runs this test with that variable exported)."""
         runner = self._runner()
         for argv in (["--shard", "0/6"], ["--shard", "7/6"],
                      ["--shard", "x/6"], ["--shard", "1/0"], ["--shard"],
                      ["--verify-shards"], ["--verify-shards", "0"],
                      ["--verify-shards", "x"], ["--bogus"],
-                     ["--shard", "1/6", "extra"]):
+                     ["--shard", "1/6", "extra"],
+                     ["--extra-suite", "extra"]):
             with self.subTest(argv=argv):
-                code, _out, err = self._call(runner["cli"], argv=argv)
+                with mock.patch.dict(os.environ, _minimal_environ(),
+                                     clear=True):
+                    code, _out, err = self._call(runner["cli"], argv=argv)
                 self.assertEqual(code, 2, err)
                 self.assertIn("REFUSED", err)
+                self.assertNotIn("GRC_EXTRA_SUITE_ROOT", err)
+
+
+class _RecordingPopen(_FakePopen):
+    """A _FakePopen that also records each launch's keyword arguments
+    (cwd, env), can give each launch its own exit status, and can call
+    on_launch(n) as each launch starts, n being the number of earlier
+    launches (so a test can change the extra root during the public
+    run)."""
+
+    def __init__(self, codes=None, on_launch=None, **kwargs) -> None:
+        super().__init__(**kwargs)
+        self.kwargs = []
+        self._codes = None if codes is None else list(codes)
+        self._on_launch = on_launch
+
+    def __call__(self, cmd, **kwargs):
+        self.kwargs.append(dict(kwargs))
+        if self._codes is not None:
+            self._returncode = self._codes[len(self.commands)]
+        if self._on_launch is not None:
+            self._on_launch(len(self.commands))
+        return super().__call__(cmd, **kwargs)
+
+
+class ExtraSuiteRootTests(unittest.TestCase):
+    """GRC_EXTRA_SUITE_ROOT: an optional second suite, supplied from
+    outside this repository, that the no-argument run (gate 36 in
+    run_all_audits.sh) runs after this skill's suite, and that
+    --extra-suite (the pre-push guard's step 1c) runs alone. Unset, the
+    public run is unchanged; set, both suites run and neither result
+    hides the other; a bad, unsafe or incomplete value, or --shard while
+    it is set, is refused before anything runs, and the value is checked
+    again just before the extra child starts. The CLI cases inject the
+    child runner and scrub the environment, so the public suite is never
+    re-run for real and no ambient variable reaches a case. Every test
+    here but test_argument_refusals_hold_under_an_exported_root fails
+    without the extra-suite change (cli() and main() then take no popen
+    or child_env); that one guards RegressionGateShardTests' argument
+    test against an exported variable instead."""
+
+    def _runner(self):
+        return runpy.run_path(str(RUNNER_PATH))
+
+    def _cli(self, runner, argv, popen, extra=None, more=None):
+        env = _minimal_environ()
+        if extra is not None:
+            env["GRC_EXTRA_SUITE_ROOT"] = extra
+        env.update(more or {})
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.dict(os.environ, env, clear=True), \
+                contextlib.redirect_stdout(out), \
+                contextlib.redirect_stderr(err):
+            code = runner["cli"](argv=argv, popen=popen)
+        return code, out.getvalue(), err.getvalue()
+
+    def _tmp_dir(self) -> Path:
+        path = Path(tempfile.mkdtemp(prefix="gate36-extra-")).resolve()
+        self.addCleanup(shutil.rmtree, path, ignore_errors=True)
+        self.assertFalse(path.is_relative_to(REPO_ROOT),
+                         "temporary directory %s lies inside the "
+                         "repository; these fixtures need one outside it"
+                         % path)
+        return path
+
+    def _extra_root(self, test_files=("test_extra_one.py",),
+                    body: str = PASSING_MODULE, root: Path | None = None) -> Path:
+        if root is None:
+            root = self._tmp_dir()
+        else:
+            root.mkdir()
+            root.chmod(0o755)
+        (root / "tests").mkdir()
+        # A 0700 root (mkdtemp; 0755 when given), a 0755 tests/ and its
+        # subdirectories and 0644 files, whatever the umask, so the
+        # ownership and mode checks (of the root, tests/ and every file
+        # the child can load) pass unless a test changes them.
+        (root / "tests").chmod(0o755)
+        (root / "tests" / "__init__.py").write_text("")
+        (root / "tests" / "__init__.py").chmod(0o644)
+        for rel in test_files:
+            path = root / "tests" / rel
+            if not path.parent.is_dir():
+                path.parent.mkdir(parents=True)
+                path.parent.chmod(0o755)
+            path.write_text(body)
+            path.chmod(0o644)
+        return root
+
+    @staticmethod
+    def _public_modules() -> list[str]:
+        return sorted(
+            "tests." + p.name[:-3]
+            for p in (SUITE_ROOT / "tests").iterdir()
+            if p.is_file() and p.name.startswith("test_")
+            and p.name.endswith(".py"))
+
+    def test_unset_runs_public_suite_unchanged(self) -> None:
+        """With the variable unset, the no-argument run launches exactly
+        one child, on this skill's suite, with no environment override
+        and no added output: what an adopter's fork runs today."""
+        runner = self._runner()
+        fake = _RecordingPopen()
+        code, out, err = self._cli(runner, [], fake)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(len(fake.commands), 1)
+        self.assertEqual(fake.commands[0][3:], self._public_modules())
+        self.assertEqual(fake.kwargs[0]["cwd"], str(SUITE_ROOT))
+        self.assertNotIn("env", fake.kwargs[0])
+        self.assertNotIn("Extra suite root", out)
+        self.assertNotIn("Suite results", out)
+
+    def test_extra_root_runs_after_public_suite(self) -> None:
+        """FLIP: with the variable set, the public suite runs first,
+        unchanged, then the extra root's own modules in a second child
+        whose cwd is that root, with its own nonce and with
+        GRC_PUBLIC_CHECKOUT naming this repository."""
+        runner = self._runner()
+        root = self._extra_root(("test_extra_one.py", "test_extra_two.py"))
+        fake = _RecordingPopen()
+        code, out, err = self._cli(runner, [], fake, extra=str(root))
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(len(fake.commands), 2)
+        self.assertEqual(fake.commands[0][3:], self._public_modules())
+        self.assertEqual(fake.kwargs[0]["cwd"], str(SUITE_ROOT))
+        self.assertNotIn("env", fake.kwargs[0])
+        self.assertEqual(fake.commands[1][3:],
+                         ["tests.test_extra_one", "tests.test_extra_two"])
+        self.assertEqual(fake.kwargs[1]["cwd"], str(root))
+        child_env = fake.kwargs[1]["env"]
+        self.assertEqual(child_env["GRC_PUBLIC_CHECKOUT"], str(REPO_ROOT))
+        self.assertEqual(child_env["PATH"], _minimal_environ()["PATH"])
+        first, second = (p.stdin.data for p in fake.procs)
+        self.assertRegex(second.decode("ascii"), r"^[0-9a-f]{32}\n$")
+        self.assertNotEqual(first, second,
+                            "each suite's child needs its own nonce")
+        header = "Extra suite root (GRC_EXTRA_SUITE_ROOT): %s" % root
+        self.assertIn(header, out)
+        self.assertLess(out.index("Running test modules:"),
+                        out.index(header))
+        self.assertLess(out.index(header),
+                        out.rindex("Running test modules:"))
+        self.assertTrue(
+            out.rstrip("\n").endswith(
+                "Suite results: public exit 0, extra exit 0"), out)
+
+    def test_neither_result_hides_the_other(self) -> None:
+        """FLIP: the extra suite runs even after the public run fails;
+        the exit is 2 when either run refused, otherwise the first
+        nonzero status (distinct nonzero statuses pin which run's)."""
+        cases = (((1, 0), 1), ((0, 1), 1), ((1, 1), 1), ((1, 2), 2),
+                 ((2, 1), 2), ((2, 0), 2), ((0, 2), 2),
+                 ((1, 3), 1), ((3, 1), 3), ((3, 0), 3), ((0, 3), 3),
+                 ((3, 2), 2), ((2, 3), 2))
+        runner = self._runner()
+        root = self._extra_root()
+        for codes, want in cases:
+            with self.subTest(codes=codes):
+                fake = _RecordingPopen(codes=codes)
+                code, out, err = self._cli(runner, [], fake, extra=str(root))
+                self.assertEqual(code, want, out + err)
+                self.assertEqual(len(fake.commands), 2)
+                self.assertIn("Suite results: public exit %d, extra exit %d"
+                              % codes, out)
+
+    def test_incomplete_extra_suite_refused_before_any_run(self) -> None:
+        """FLIP: an extra root whose suite the runner's own completeness
+        check refuses (a nested test file, a test package directory, no
+        top-level test file, or a tests/ the walk cannot read) is refused
+        (exit 2, naming the variable) before either suite runs, not after
+        the whole public run."""
+        runner = self._runner()
+        nested = self._extra_root(("test_extra_one.py", "sub/test_hidden.py"))
+        package = self._extra_root()
+        (package / "tests" / "test_pkg").mkdir()
+        empty = self._extra_root(test_files=())
+        cases = [("nested test file", nested, "nested test file"),
+                 ("test package", package, "test package directory"),
+                 ("no test file", empty, "test_*.py files found under")]
+        if os.geteuid() != 0:
+            unreadable = self._extra_root()
+            (unreadable / "tests").chmod(0)
+            self.addCleanup((unreadable / "tests").chmod, 0o755)
+            cases.append(("unreadable tests/", unreadable, "cannot inspect"))
+        for label, root, reason in cases:
+            with self.subTest(case=label):
+                fake = _RecordingPopen()
+                code, out, err = self._cli(runner, [], fake, extra=str(root))
+                self.assertEqual(code, 2, out + err)
+                self.assertEqual(fake.commands, [],
+                                 "an incomplete extra suite must be refused "
+                                 "before any suite runs")
+                self.assertIn("REFUSED: GRC_EXTRA_SUITE_ROOT=", err)
+                self.assertIn(reason, err)
+                self.assertNotIn("Suite results", out)
+
+    def test_unsafe_owner_or_mode_refused_before_any_run(self) -> None:
+        """FLIP: an extra root, or its tests/, that is group- or
+        world-writable, or that this account does not own, is refused
+        (exit 2, naming the variable) before either suite runs; the
+        fixture's own 0700 root and 0755 tests/ pass (every other test
+        here)."""
+        runner = self._runner()
+        cases = (("group-writable root", "", 0o770),
+                 ("world-writable root", "", 0o703),
+                 ("group-writable tests/", "tests", 0o775),
+                 ("world-writable tests/", "tests", 0o757))
+        for label, rel, mode in cases:
+            with self.subTest(case=label):
+                root = self._extra_root()
+                (root / rel).chmod(mode)
+                fake = _RecordingPopen()
+                code, out, err = self._cli(runner, [], fake, extra=str(root))
+                self.assertEqual(code, 2, out + err)
+                self.assertEqual(fake.commands, [])
+                self.assertIn("REFUSED: GRC_EXTRA_SUITE_ROOT=", err)
+                self.assertIn("group- or world-writable", err)
+        with self.subTest(case="owned by another account"):
+            root = self._extra_root()
+            other = os.lstat(root).st_uid + 1
+            fake = _RecordingPopen()
+            with mock.patch.object(os, "geteuid", return_value=other):
+                code, out, err = self._cli(runner, [], fake, extra=str(root))
+            self.assertEqual(code, 2, out + err)
+            self.assertEqual(fake.commands, [])
+            self.assertIn("REFUSED: GRC_EXTRA_SUITE_ROOT=", err)
+            self.assertIn("is owned by uid %d, not by this account (uid %d)"
+                          % (other - 1, other), err)
+
+    def test_unsafe_suite_files_refused_before_any_run(self) -> None:
+        """FLIP (codex MED, round 3): not only the extra root and its
+        tests/ but everything its child can load is checked, in the plain
+        run and in --extra-suite, before anything runs (exit 2, naming the
+        variable): a world-writable test file or a group-writable
+        tests/__init__.py in a 0755 tests/, a symlinked test file (its
+        target is not checked), a group- or world-writable directory under
+        tests/ (__pycache__ among them), and, since the child's cwd is the
+        root and it runs without -I, a world-writable top-level module, a
+        group-writable file in a top-level package, and a symlinked
+        top-level package. A change made while the public suite runs is
+        refused just before the extra child starts. Top-level entries
+        Python cannot import (README.md, a dot-directory, a directory whose
+        name is not an identifier) are not checked."""
+        runner = self._runner()
+        outside = self._tmp_dir() / "test_real.py"
+        outside.write_text(PASSING_MODULE)
+        outside.chmod(0o644)
+        elsewhere = self._tmp_dir()
+
+        def world_writable_test(root):
+            (root / "tests" / "test_extra_one.py").chmod(0o646)
+
+        def group_writable_init(root):
+            (root / "tests" / "__init__.py").chmod(0o664)
+
+        def symlinked_test(root):
+            (root / "tests" / "test_link.py").symlink_to(outside)
+
+        def writable_tests_subdir(root):
+            (root / "tests" / "__pycache__").mkdir()
+            (root / "tests" / "__pycache__").chmod(0o757)
+
+        def writable_top_module(root):
+            (root / "helper.py").write_text("VALUE = 1\n")
+            (root / "helper.py").chmod(0o646)
+
+        def writable_package_file(root):
+            (root / "helpers").mkdir()
+            (root / "helpers").chmod(0o755)
+            (root / "helpers" / "util.py").write_text("")
+            (root / "helpers" / "util.py").chmod(0o664)
+
+        def symlinked_top_package(root):
+            (root / "shim").symlink_to(elsewhere, target_is_directory=True)
+
+        cases = (
+            ("world-writable test file", world_writable_test,
+             "test_extra_one.py is group- or world-writable"),
+            ("group-writable tests/__init__.py", group_writable_init,
+             "__init__.py is group- or world-writable"),
+            ("symlinked test file", symlinked_test,
+             "test_link.py is a symlink"),
+            ("world-writable tests/__pycache__", writable_tests_subdir,
+             "__pycache__ is group- or world-writable"),
+            ("world-writable top-level module", writable_top_module,
+             "helper.py is group- or world-writable"),
+            ("group-writable file in a top-level package",
+             writable_package_file, "util.py is group- or world-writable"),
+            ("symlinked top-level package", symlinked_top_package,
+             "shim is a symlink"),
+        )
+        for label, make, reason in cases:
+            for argv in ([], ["--extra-suite"]):
+                with self.subTest(case=label, argv=argv):
+                    root = self._extra_root()
+                    make(root)
+                    fake = _RecordingPopen()
+                    code, out, err = self._cli(runner, argv, fake,
+                                               extra=str(root))
+                    self.assertEqual(code, 2, out + err)
+                    self.assertEqual(fake.commands, [],
+                                     "an unsafe extra suite file must be "
+                                     "refused before any suite runs")
+                    self.assertIn("REFUSED: GRC_EXTRA_SUITE_ROOT=", err)
+                    self.assertIn(reason, err)
+        with self.subTest(case="made world-writable during the public run"):
+            root = self._extra_root()
+
+            def loosen(launched):
+                if launched == 0:
+                    (root / "tests" / "test_extra_one.py").chmod(0o646)
+
+            fake = _RecordingPopen(on_launch=loosen)
+            code, out, err = self._cli(runner, [], fake, extra=str(root))
+            self.assertEqual(code, 2, out + err)
+            self.assertEqual(len(fake.commands), 1)
+            self.assertIn("test_extra_one.py is group- or world-writable", err)
+            self.assertIn("Suite results: public exit 0, extra exit 2", out)
+        with self.subTest(case="entries Python cannot import are not checked"):
+            root = self._extra_root()
+            (root / "README.md").write_text("notes\n")
+            (root / "README.md").chmod(0o666)
+            for name in (".cache", "build-output"):
+                (root / name).mkdir()
+                (root / name).chmod(0o777)
+            fake = _RecordingPopen()
+            code, out, err = self._cli(runner, [], fake, extra=str(root))
+            self.assertEqual(code, 0, out + err)
+            self.assertEqual(len(fake.commands), 2)
+
+    def test_extra_root_inside_the_guard_clone_refused(self) -> None:
+        """FLIP (claude LOW, round 3): the pre-push guard's step 1c runs
+        this runner from a temporary checkout, so "inside this repository"
+        there means inside that checkout; the guard names the clone being
+        pushed in GRC_GUARD_CLONE_ROOT, and an extra root inside that clone
+        is refused (exit 2) before anything runs, in the plain run and in
+        --extra-suite, as gate 36 refuses one inside this repository. An
+        empty, relative, missing or non-directory GRC_GUARD_CLONE_ROOT is
+        refused too. The same root is accepted with GRC_GUARD_CLONE_ROOT
+        unset, a root outside the named clone is accepted with it set, and
+        with GRC_EXTRA_SUITE_ROOT unset it is not read."""
+        runner = self._runner()
+        clone = self._tmp_dir()
+        inside = self._extra_root(root=clone / "suite")
+        outside = self._extra_root()
+        (clone / "a-file").write_text("not a directory\n")
+        for argv in ([], ["--extra-suite"]):
+            with self.subTest(argv=argv, case="inside the clone"):
+                fake = _RecordingPopen()
+                code, out, err = self._cli(
+                    runner, argv, fake, extra=str(inside),
+                    more={"GRC_GUARD_CLONE_ROOT": str(clone)})
+                self.assertEqual(code, 2, out + err)
+                self.assertEqual(fake.commands, [])
+                self.assertIn("REFUSED: GRC_EXTRA_SUITE_ROOT=", err)
+                self.assertIn("%s lies inside the clone being pushed "
+                              "(GRC_GUARD_CLONE_ROOT=%s)" % (inside, clone),
+                              err)
+            with self.subTest(argv=argv, case="outside the clone"):
+                fake = _RecordingPopen()
+                code, out, err = self._cli(
+                    runner, argv, fake, extra=str(outside),
+                    more={"GRC_GUARD_CLONE_ROOT": str(clone)})
+                self.assertEqual(code, 0, out + err)
+                self.assertEqual(len(fake.commands), 2 if not argv else 1)
+            with self.subTest(argv=argv, case="no clone named"):
+                fake = _RecordingPopen()
+                code, out, err = self._cli(runner, argv, fake,
+                                           extra=str(inside))
+                self.assertEqual(code, 0, out + err)
+        for value, reason in (("", "is empty or not an absolute path"),
+                              ("relative/clone",
+                               "is empty or not an absolute path"),
+                              (str(clone / "missing"), "cannot be resolved"),
+                              (str(clone / "a-file"), "is not a directory")):
+            with self.subTest(clone=value):
+                fake = _RecordingPopen()
+                code, out, err = self._cli(
+                    runner, ["--extra-suite"], fake, extra=str(outside),
+                    more={"GRC_GUARD_CLONE_ROOT": value})
+                self.assertEqual(code, 2, out + err)
+                self.assertEqual(fake.commands, [])
+                self.assertIn("GRC_GUARD_CLONE_ROOT=%r %s" % (value, reason),
+                              err)
+        with self.subTest(case="extra suite unset"):
+            fake = _RecordingPopen()
+            code, out, err = self._cli(runner, [], fake,
+                                       more={"GRC_GUARD_CLONE_ROOT": ""})
+            self.assertEqual(code, 0, out + err)
+            self.assertEqual(len(fake.commands), 1)
+
+    def test_extra_root_checked_again_before_its_run(self) -> None:
+        """FLIP: every check runs again just before the extra child
+        starts, so a tests/ swapped for a symlink, or a path retargeted
+        to another root, while the public suite runs is refused (exit 2)
+        after the public run, and no extra child starts."""
+        runner = self._runner()
+        probe = self._tmp_dir() / "probe"
+        try:
+            probe.symlink_to(self._tmp_dir(), target_is_directory=True)
+        except OSError as exc:
+            self.skipTest("symlinks unavailable: %s" % exc)
+        root = self._extra_root()
+
+        def swap(launched):
+            if launched == 0:
+                real = root / "real-tests"
+                (root / "tests").rename(real)
+                (root / "tests").symlink_to(real, target_is_directory=True)
+
+        fake = _RecordingPopen(on_launch=swap)
+        code, out, err = self._cli(runner, [], fake, extra=str(root))
+        self.assertEqual(code, 2, out + err)
+        self.assertEqual(len(fake.commands), 1)
+        self.assertIn("symlinked tests/", err)
+        self.assertIn("Suite results: public exit 0, extra exit 2", out)
+
+        first = self._extra_root()
+        second = self._extra_root()
+        alias = self._tmp_dir() / "alias"
+        alias.symlink_to(first, target_is_directory=True)
+
+        def retarget(launched):
+            if launched == 0:
+                alias.unlink()
+                alias.symlink_to(second, target_is_directory=True)
+
+        fake = _RecordingPopen(on_launch=retarget)
+        code, out, err = self._cli(runner, [], fake, extra=str(alias))
+        self.assertEqual(code, 2, out + err)
+        self.assertEqual(len(fake.commands), 1)
+        self.assertIn("no longer names %s" % first, err)
+        self.assertIn("Suite results: public exit 0, extra exit 2", out)
+
+    def test_bad_values_refused_before_any_run(self) -> None:
+        """FLIP: an empty, relative, missing, non-directory, in-repository
+        or tests/-less value is refused (exit 2, naming the variable)
+        before either suite runs."""
+        runner = self._runner()
+        base = self._tmp_dir()
+        (base / "a-file").write_text("not a directory\n")
+        (base / "no-tests").mkdir()
+        cases = (
+            ("empty", "", "empty"),
+            ("relative", "relative/suite", "not an absolute path"),
+            ("missing", str(base / "missing"), "cannot be resolved"),
+            ("file", str(base / "a-file"), "is not a directory"),
+            ("no tests/", str(base / "no-tests"), "has no tests/ directory"),
+            ("this skill", str(SUITE_ROOT), "inside this repository"),
+            ("this repository", str(REPO_ROOT), "inside this repository"),
+        )
+        for label, value, reason in cases:
+            with self.subTest(case=label):
+                fake = _RecordingPopen()
+                code, out, err = self._cli(runner, [], fake, extra=value)
+                self.assertEqual(code, 2, out + err)
+                self.assertEqual(fake.commands, [],
+                                 "a bad GRC_EXTRA_SUITE_ROOT must be refused "
+                                 "before any suite runs")
+                self.assertIn("REFUSED: GRC_EXTRA_SUITE_ROOT=", err)
+                self.assertIn(reason, err)
+
+    def test_symlinked_path_resolved_symlinked_tests_refused(self) -> None:
+        """A symlink in the path to the extra root is allowed, and the
+        resolved path is the one used and printed; a symlinked tests/
+        directory is refused before any run, like a symlinked
+        subdirectory."""
+        runner = self._runner()
+        root = self._extra_root()
+        links = self._tmp_dir()
+        alias = links / "alias"
+        try:
+            alias.symlink_to(root, target_is_directory=True)
+        except OSError as exc:
+            self.skipTest("symlinks unavailable: %s" % exc)
+        fake = _RecordingPopen()
+        code, out, err = self._cli(runner, [], fake, extra=str(alias))
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(fake.kwargs[1]["cwd"], str(root))
+        self.assertIn("Extra suite root (GRC_EXTRA_SUITE_ROOT): %s" % root,
+                      out)
+        shell = links / "shell"
+        shell.mkdir()
+        (shell / "tests").symlink_to(root / "tests", target_is_directory=True)
+        fake = _RecordingPopen()
+        code, out, err = self._cli(runner, [], fake, extra=str(shell))
+        self.assertEqual(code, 2, out + err)
+        self.assertEqual(fake.commands, [])
+        self.assertIn("symlinked tests/", err)
+
+    def test_shard_refused_verify_shards_runs_while_set(self) -> None:
+        """FLIP: --shard covers this skill's suite only, so with the
+        variable set it is refused (exit 2) before any child starts, not
+        run with the extra suite left out silently; --verify-shards runs
+        no test, so it neither reads nor checks the variable (the local
+        server runs it after the whole runner) and starts its selection
+        child whatever the value."""
+        runner = self._runner()
+        root = self._extra_root()
+        fake = _RecordingPopen()
+        code, out, err = self._cli(runner, ["--shard", "1/6"], fake,
+                                   extra=str(root))
+        self.assertEqual(code, 2, out + err)
+        self.assertEqual(fake.commands, [])
+        self.assertIn("GRC_EXTRA_SUITE_ROOT is set", err)
+        for value in (str(root), "", "relative/suite"):
+            with self.subTest(value=value):
+                fake = _RecordingPopen()
+                _code, out, err = self._cli(runner, ["--verify-shards", "6"],
+                                            fake, extra=value)
+                self.assertEqual(len(fake.commands), 1, out + err)
+                self.assertIn("verify/6", fake.commands[0])
+                self.assertNotIn("GRC_EXTRA_SUITE_ROOT", err)
+
+    def test_extra_suite_mode_runs_the_extra_suite_alone(self) -> None:
+        """FLIP: --extra-suite, the pre-push guard's step 1c, runs only the
+        extra root's suite, in one child whose cwd is that root and whose
+        environment adds GRC_PUBLIC_CHECKOUT; the public suite is not run
+        again (the guard's six shards ran it)."""
+        runner = self._runner()
+        root = self._extra_root(("test_extra_one.py", "test_extra_two.py"))
+        fake = _RecordingPopen()
+        code, out, err = self._cli(runner, ["--extra-suite"], fake,
+                                   extra=str(root))
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(len(fake.commands), 1)
+        self.assertEqual(fake.commands[0][3:],
+                         ["tests.test_extra_one", "tests.test_extra_two"])
+        self.assertEqual(fake.kwargs[0]["cwd"], str(root))
+        self.assertEqual(fake.kwargs[0]["env"]["GRC_PUBLIC_CHECKOUT"],
+                         str(REPO_ROOT))
+        self.assertIn("Extra suite root (GRC_EXTRA_SUITE_ROOT): %s" % root,
+                      out)
+        self.assertNotIn("Suite results", out)
+        for codes, want in (((1,), 1), ((2,), 2)):
+            with self.subTest(codes=codes):
+                fake = _RecordingPopen(codes=codes)
+                code, out, err = self._cli(runner, ["--extra-suite"], fake,
+                                           extra=str(root))
+                self.assertEqual(code, want, out + err)
+
+    def test_extra_suite_mode_refusals(self) -> None:
+        """--extra-suite is refused (exit 2) before any child starts when
+        the variable is unset, empty or otherwise bad, and with any
+        further argument."""
+        runner = self._runner()
+        root = self._extra_root()
+        cases = (("unset", ["--extra-suite"], None, "but it is unset"),
+                 ("empty", ["--extra-suite"], "", "empty"),
+                 ("relative", ["--extra-suite"], "relative/suite",
+                  "not an absolute path"),
+                 ("further argument", ["--extra-suite", "x"], str(root),
+                  "usage:"))
+        for label, argv, value, reason in cases:
+            with self.subTest(case=label):
+                fake = _RecordingPopen()
+                code, out, err = self._cli(runner, argv, fake, extra=value)
+                self.assertEqual(code, 2, out + err)
+                self.assertEqual(fake.commands, [])
+                self.assertIn(reason, err)
+
+    def test_argument_refusals_hold_under_an_exported_root(self) -> None:
+        """FLIP: RegressionGateShardTests'
+        test_cli_refuses_malformed_shard_arguments scrubs the environment,
+        so with a valid GRC_EXTRA_SUITE_ROOT exported around it every
+        argument there is still refused by the argument checks, never by
+        the extra-suite rules."""
+        root = self._extra_root()
+        case = RegressionGateShardTests(
+            "test_cli_refuses_malformed_shard_arguments")
+        with mock.patch.dict(os.environ, {"GRC_EXTRA_SUITE_ROOT": str(root)}):
+            case.test_cli_refuses_malformed_shard_arguments()
+
+    def test_extra_child_real_run_sees_checkout_and_cwd(self) -> None:
+        """A real child (no injected runner) for an extra root runs that
+        root's own tests package with the root as cwd and the given
+        environment, through every sentinel check."""
+        runner = self._runner()
+        root = self._extra_root(test_files=())
+        (root / "tests" / "test_probe.py").write_text(
+            "import os\n"
+            "import unittest\n"
+            "from pathlib import Path\n"
+            "\n"
+            "\n"
+            "class ProbeTests(unittest.TestCase):\n"
+            "    def test_public_checkout_named(self):\n"
+            "        self.assertEqual(os.environ.get('GRC_PUBLIC_CHECKOUT'),"
+            " %r)\n"
+            "\n"
+            "    def test_cwd_is_extra_root(self):\n"
+            "        self.assertEqual(Path.cwd().resolve(), Path(%r))\n"
+            % (str(REPO_ROOT), str(root)))
+        child_env = dict(_minimal_environ(),
+                         GRC_PUBLIC_CHECKOUT=str(REPO_ROOT))
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.dict(os.environ, _minimal_environ(), clear=True), \
+                contextlib.redirect_stdout(out), \
+                contextlib.redirect_stderr(err):
+            code = runner["main"](repo_root=root, child_env=child_env)
+        self.assertEqual(code, 0, out.getvalue() + err.getvalue())
+        self.assertIn("tests.test_probe", out.getvalue())
+        self.assertIn("Ran 2 tests", err.getvalue())
 
 
 class ReconcileRegressionShardsTests(unittest.TestCase):

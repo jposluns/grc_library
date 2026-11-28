@@ -291,16 +291,88 @@ standard loader yields one unit per class, so no current module is
 affected). Weights are advisory balance data; the selection mechanism,
 never a weight, decides membership.
 
+Extra suite root (optional; this repository ships no such suite and
+reads no private file): when the environment variable
+``GRC_EXTRA_SUITE_ROOT`` is set and the script runs with no argument
+(the plain run's form, which .claude/skills/corpus-management/tools/run_all_audits.sh uses for
+gate 36), the plain run above runs this skill's suite first, exactly
+as without the variable, and then a second suite from that directory,
+which lies outside this repository and holds its own ``tests/``
+package (the maintainer's private suite is the intended user). The
+second suite runs in its own child with its own nonce and sentinel and
+every check above, with the extra directory as the child's cwd, and
+that child's environment adds ``GRC_PUBLIC_CHECKOUT`` set to this
+repository's root, so its tests can find the public tree under test.
+Stdout names the resolved directory (``Extra suite root
+(GRC_EXTRA_SUITE_ROOT): <path>``) before the second module list and
+ends with ``Suite results: public exit A, extra exit B``. The second
+suite runs even when the first run fails; the exit status is 2 when
+either run refused, otherwise the first run's status when it is
+nonzero, otherwise the second run's, so neither result can hide the
+other. ``--extra-suite`` runs the second suite alone, with the same
+checks, header and child and no ``Suite results`` line (refused, exit
+2, when the variable is unset). ``--shard`` covers this skill's suite
+only, so with the variable set it is refused (exit 2) rather than
+leaving the second suite out silently; the pre-push guard's full path
+therefore runs its six ``--shard`` runs without the variable and then
+``--extra-suite`` as its own step, from its first shard's checkout of
+the commit being pushed. ``--verify-shards`` runs no test and checks
+this skill's slicing only, so it neither reads nor checks the variable.
+
+Before anything runs, the variable is refused (exit 2, naming it) when
+it is empty, not an absolute path, cannot be resolved, does not
+resolve to a directory, resolves inside this repository, or has no
+``tests/`` directory (a symlinked ``tests/`` is refused, like a
+symlinked subdirectory); when the directory or its ``tests/`` is not
+owned by this process's effective user, or is group- or
+world-writable, since another account could then plant test code that
+gate 36 runs as this one; and when that suite fails the completeness
+check above (no top-level ``tests/test_*.py`` file, a nested test
+file, a test package directory, a symlinked subdirectory, or a
+``tests/`` the walk cannot read). It is refused too when anything
+that suite's child can load is a symlink, is not owned by this
+process's effective user, or is group- or world-writable: every file
+and directory under ``tests/``, and every top-level entry of the
+directory that Python can import from the child's cwd (a file with an
+import suffix such as ``.py``, a directory whose name is an
+identifier, and everything under such a directory, so a virtual
+environment kept there under an identifier name is refused for its
+symlinks). Other top-level entries, such as ``README.md`` or a
+dot-directory, are not checked. When ``GRC_GUARD_CLONE_ROOT`` is set
+(the pre-push guard's step 1c sets it to the clone being pushed, since
+this file then runs from a temporary checkout of that clone, so "this
+repository" is the checkout), the directory is also refused when it
+resolves inside that clone, and a value of that variable that is
+empty, not absolute, or does not resolve to a directory is refused.
+A symlink in the path itself is
+allowed, and the resolved path is the one used and printed. Every one
+of these checks runs again just before the second child starts, and
+the variable must still resolve to the same directory, so a
+``tests/`` swapped for a symlink, or a path retargeted, while the
+first suite runs is refused (exit 2) too. Unset, nothing changes: no
+line is added, and the child, its argv, cwd and environment are as
+before. Residuals: the ownership and mode checks do not cover the
+directory's ancestors, or the top-level entries Python cannot import
+(``README.md``, a dot-directory); the checks
+run twice, not continuously, so a change between the second check and
+the child's own walk is not seen; and the completeness and crediting
+refusal messages keep the literal
+``.claude/skills/corpus-management/tests/`` text, so a refusal about the second suite
+names its directory only through its ``GRC_EXTRA_SUITE_ROOT=`` prefix
+(before any run) or the preceding ``Extra suite root`` line.
+
 Stdlib-only Python 3.14.
 """
 
 from __future__ import annotations
 
 import hashlib
+import importlib.machinery
 import json
 import os
 import re
 import secrets
+import stat
 import subprocess
 import sys
 import unittest
@@ -330,6 +402,18 @@ WEIGHTS_SUITE_RELATIVE = WEIGHTS_PATH.relative_to(SUITE_ROOT)
 WEIGHTS_SCHEMA_VERSION = 1
 DEFAULT_UNIT_WEIGHT = 0.1
 MINIMUM_UNIT_WEIGHT = 0.001
+
+# Optional extra suite (see the docstring's extra-suite section). The
+# variable names a directory outside this repository that holds its own
+# tests/ package; the extra run's child also gets PUBLIC_CHECKOUT_ENV,
+# set to REPO_ROOT, so that suite can find the public tree under test.
+EXTRA_SUITE_ENV = "GRC_EXTRA_SUITE_ROOT"
+PUBLIC_CHECKOUT_ENV = "GRC_PUBLIC_CHECKOUT"
+# The pre-push guard's step 1c runs this file from a temporary checkout of
+# the clone being pushed, so REPO_ROOT is that checkout; the guard names
+# the clone itself in this variable, and the extra root is refused inside
+# either.
+GUARD_CLONE_ENV = "GRC_GUARD_CLONE_ROOT"
 
 # Child driver: FIRST consume the per-run nonce from stdin and rebind
 # stdin to os.devnull (closing the pipe), before any test module is
@@ -722,7 +806,8 @@ def _sentinel_refusal(last_line: str, nonce: str,
     return None
 
 
-def main(repo_root: Path = SUITE_ROOT, popen=subprocess.Popen) -> int:
+def main(repo_root: Path = SUITE_ROOT, popen=subprocess.Popen,
+         child_env: dict[str, str] | None = None) -> int:
     modules = discover_test_modules(repo_root)
     refusal = completeness_refusal(modules, repo_root)
     if refusal is not None:
@@ -735,11 +820,15 @@ def main(repo_root: Path = SUITE_ROOT, popen=subprocess.Popen) -> int:
     # child's output even when stdout is a block-buffered pipe.
     sys.stdout.flush()
     nonce = secrets.token_hex(16)
+    # Only the extra suite's run passes child_env; the public run's
+    # launch is unchanged (it inherits this process's environment).
+    env_kwargs = {} if child_env is None else {"env": child_env}
     proc = popen(
         [sys.executable, "-c", _DRIVER, *modules],
         cwd=str(repo_root),
         stdin=subprocess.PIPE,
         stderr=subprocess.PIPE,
+        **env_kwargs,
     )
     # The nonce travels over the child's stdin, never on argv or in the
     # environment, so it never appears in /proc/<pid>/cmdline; the
@@ -1415,24 +1504,259 @@ def verify_shards_main(count: int, repo_root: Path = SUITE_ROOT,
     return returncode
 
 
-def cli(argv: list[str] | None = None) -> int:
-    """Dispatch: no argument runs the whole gate, as every runner surface
-    invokes it; ``--shard I/K`` and ``--verify-shards K`` are the shard
-    modes the pre-push guard's local shards use. Anything else is a refusal (exit 2), never a silent full run."""
+def _unsafe_owner_or_mode(path: Path) -> str | None:
+    """Why another account could put or change code in ``path`` (the
+    extra root, its tests/, or a file or directory its child can load),
+    or None: it is not owned by this process's effective user, or it is
+    group- or world-writable."""
+    try:
+        st = path.lstat()
+    except OSError as exc:
+        return "%s cannot be inspected (%s)" % (path, exc)
+    uid = os.geteuid()
+    if st.st_uid != uid:
+        return ("%s is owned by uid %d, not by this account (uid %d), so "
+                "another account could plant test code that gate 36 would "
+                "run as this one" % (path, st.st_uid, uid))
+    if st.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+        return ("%s is group- or world-writable (mode %04o), so another "
+                "account could plant test code that gate 36 would run as "
+                "this one; remove those write bits (chmod go-w)"
+                % (path, stat.S_IMODE(st.st_mode)))
+    return None
+
+
+def _symlink_refusal(path: Path) -> str:
+    return ("%s is a symlink; what the extra suite's child can load must be "
+            "real files and directories, since a link's target is not "
+            "checked" % path)
+
+
+def _unsafe_tree(top: Path) -> str | None:
+    """Why another account could change code under the directory ``top``,
+    or None: ``top`` or any entry under it (read with lstat, never
+    followed) is a symlink, or _unsafe_owner_or_mode refuses it, or the
+    walk cannot read a directory."""
+    unsafe = _unsafe_owner_or_mode(top)
+    if unsafe is not None:
+        return unsafe
+    walk_errors: list[OSError] = []
+    for dirpath, dirnames, filenames in os.walk(top,
+                                                onerror=walk_errors.append):
+        for name in sorted(dirnames + filenames):
+            path = Path(dirpath) / name
+            try:
+                mode = path.lstat().st_mode
+            except OSError as exc:
+                return "%s cannot be inspected (%s)" % (path, exc)
+            if stat.S_ISLNK(mode):
+                return _symlink_refusal(path)
+            unsafe = _unsafe_owner_or_mode(path)
+            if unsafe is not None:
+                return unsafe
+    if walk_errors:
+        return "cannot inspect %s: %s" % (
+            getattr(walk_errors[0], "filename", top), walk_errors[0])
+    return None
+
+
+def _unsafe_suite_file(root: Path) -> str | None:
+    """Why another account could change code the extra suite's child
+    loads, or None. The child runs with ``root`` as its cwd and without
+    -I, so it can import any top-level entry of ``root`` that Python can
+    import: a file with an import suffix, or a directory whose name is an
+    identifier (tests/ and __pycache__ among them), with everything under
+    it. Each such entry is read with lstat: a symlink is refused, a file
+    is checked by _unsafe_owner_or_mode and a directory by _unsafe_tree.
+    Other top-level entries (README.md, a dot-directory) are not
+    checked."""
+    suffixes = tuple(importlib.machinery.all_suffixes())
+    try:
+        names = sorted(os.listdir(root))
+    except OSError as exc:
+        return "%s cannot be listed (%s)" % (root, exc)
+    for name in names:
+        path = root / name
+        importable = name.isidentifier() or name.endswith(suffixes)
+        if not importable:
+            continue
+        try:
+            mode = path.lstat().st_mode
+        except OSError as exc:
+            return "%s cannot be inspected (%s)" % (path, exc)
+        if stat.S_ISLNK(mode):
+            return _symlink_refusal(path)
+        if stat.S_ISDIR(mode):
+            if name.isidentifier():
+                unsafe = _unsafe_tree(path)
+            else:
+                continue
+        elif name.endswith(suffixes):
+            unsafe = _unsafe_owner_or_mode(path)
+        else:
+            continue
+        if unsafe is not None:
+            return unsafe
+    return None
+
+
+def extra_suite_root(environ=None) -> tuple[Path | None, str | None]:
+    """``(root, None)`` for a usable GRC_EXTRA_SUITE_ROOT, ``(None, None)``
+    when it is unset, and ``(None, refusal)`` otherwise (see the
+    docstring's extra-suite section). It runs before anything runs and
+    again just before the extra child starts."""
+    environ = os.environ if environ is None else environ
+    if EXTRA_SUITE_ENV not in environ:
+        return None, None
+    raw = environ[EXTRA_SUITE_ENV]
+
+    def refusal(reason: str) -> tuple[None, str]:
+        return None, "%s=%r: %s" % (EXTRA_SUITE_ENV, raw, reason)
+
+    if not raw:
+        return refusal("empty; unset it to run this suite alone")
+    path = Path(raw)
+    if not path.is_absolute():
+        return refusal("not an absolute path")
+    try:
+        root = path.resolve(strict=True)
+    except (OSError, RuntimeError) as exc:
+        return refusal("cannot be resolved (%s)" % exc)
+    if not root.is_dir():
+        return refusal("%s is not a directory" % root)
+    if root.is_relative_to(REPO_ROOT):
+        return refusal("%s lies inside this repository (%s); the extra "
+                       "suite must be supplied from outside it"
+                       % (root, REPO_ROOT))
+    if GUARD_CLONE_ENV in environ:
+        clone_raw = environ[GUARD_CLONE_ENV]
+        clone_path = Path(clone_raw)
+        if not clone_raw or not clone_path.is_absolute():
+            return refusal("%s=%r is empty or not an absolute path, so "
+                           "whether the extra suite lies inside the clone "
+                           "being pushed cannot be checked"
+                           % (GUARD_CLONE_ENV, clone_raw))
+        try:
+            clone = clone_path.resolve(strict=True)
+        except (OSError, RuntimeError) as exc:
+            return refusal("%s=%r cannot be resolved (%s), so whether the "
+                           "extra suite lies inside the clone being pushed "
+                           "cannot be checked"
+                           % (GUARD_CLONE_ENV, clone_raw, exc))
+        if not clone.is_dir():
+            return refusal("%s=%r is not a directory, so whether the extra "
+                           "suite lies inside the clone being pushed cannot "
+                           "be checked" % (GUARD_CLONE_ENV, clone_raw))
+        if root.is_relative_to(clone):
+            return refusal("%s lies inside the clone being pushed (%s=%s); "
+                           "the extra suite must be supplied from outside "
+                           "it" % (root, GUARD_CLONE_ENV, clone))
+    tests_dir = root / "tests"
+    if tests_dir.is_symlink():
+        return refusal("%s is a symlinked tests/ directory, which could "
+                       "hide test files from the walk" % tests_dir)
+    if not tests_dir.is_dir():
+        return refusal("%s has no tests/ directory" % root)
+    for checked in (root, tests_dir):
+        unsafe = _unsafe_owner_or_mode(checked)
+        if unsafe is not None:
+            return refusal(unsafe)
+    # The suite's own completeness check, here as well as in its run, so
+    # an empty, unreadable or incomplete tests/ is refused before the
+    # public suite runs, not after it.
+    incomplete = completeness_refusal(discover_test_modules(root), root)
+    if incomplete is not None:
+        return refusal(incomplete)
+    # Every file and directory the extra child can load, not only the
+    # root and tests/ above: a world-writable test file in a 0755 tests/
+    # can be rewritten by another account.
+    unsafe = _unsafe_suite_file(root)
+    if unsafe is not None:
+        return refusal(unsafe)
+    return root, None
+
+
+def _run_extra_suite(extra_root: Path, popen) -> int:
+    """The extra suite alone, in its own child. The variable is checked
+    again just before the child starts and must still resolve to
+    ``extra_root``, so a tests/ swapped for a symlink, or a path
+    retargeted, while the public suite ran is refused (exit 2)."""
+    print("Extra suite root (%s): %s" % (EXTRA_SUITE_ENV, extra_root))
+    sys.stdout.flush()
+    again, refusal = extra_suite_root()
+    if refusal is None and again != extra_root:
+        refusal = ("%s no longer names %s, which was checked before the "
+                   "run (now: %s)" % (EXTRA_SUITE_ENV, extra_root,
+                                      "unset" if again is None else again))
+    if refusal is not None:
+        print("REFUSED: " + refusal, file=sys.stderr)
+        return 2
+    child_env = dict(os.environ)
+    child_env[PUBLIC_CHECKOUT_ENV] = str(REPO_ROOT)
+    return main(extra_root, popen=popen, child_env=child_env)
+
+
+def _run_with_extra_suite(extra_root: Path, popen) -> int:
+    """This skill's suite, then the extra suite; neither result hides the
+    other (exit 2 when either refused, else the first nonzero)."""
+    public_code = main(popen=popen)
+    extra_code = _run_extra_suite(extra_root, popen)
+    print("Suite results: public exit %d, extra exit %d"
+          % (public_code, extra_code))
+    sys.stdout.flush()
+    if 2 in (public_code, extra_code):
+        return 2
+    return public_code or extra_code
+
+
+def cli(argv: list[str] | None = None, popen=subprocess.Popen) -> int:
+    """Dispatch: no argument runs the whole gate, the form
+    run_all_audits.sh uses (plus the optional extra suite when
+    GRC_EXTRA_SUITE_ROOT is set); ``--shard I/K`` and ``--verify-shards
+    K`` are the shard modes the pre-push guard's local shards and the
+    local server use (``--shard`` is refused while GRC_EXTRA_SUITE_ROOT
+    is set; ``--verify-shards`` runs no test and ignores it);
+    ``--extra-suite`` runs the extra suite alone, as the pre-push
+    guard's step 1c does. Anything else is a refusal (exit 2), never a silent full run."""
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["--verify-shards"]:
+        # No test runs, so no suite can be left out: the variable is
+        # neither read nor checked.
+        extra_root, extra_refusal = None, None
+    else:
+        extra_root, extra_refusal = extra_suite_root()
+    if extra_refusal is not None:
+        print("REFUSED: " + extra_refusal, file=sys.stderr)
+        return 2
     if not argv:
-        return main()
+        if extra_root is None:
+            return main(popen=popen)
+        return _run_with_extra_suite(extra_root, popen)
+    if argv == ["--extra-suite"]:
+        if extra_root is None:
+            print("REFUSED: --extra-suite runs the suite %s names, but it "
+                  "is unset" % EXTRA_SUITE_ENV, file=sys.stderr)
+            return 2
+        return _run_extra_suite(extra_root, popen)
+    if extra_root is not None and argv[0] == "--shard":
+        print("REFUSED: %s is set, but --shard covers this skill's suite "
+              "only; unset it for shard mode (the pre-push guard runs its "
+              "shards without it, then --extra-suite)" % EXTRA_SUITE_ENV,
+              file=sys.stderr)
+        return 2
     try:
         if argv[0] == "--shard" and len(argv) == 2:
             index, count = parse_shard_spec(argv[1])
-            return shard_main(index, count)
+            return shard_main(index, count, popen=popen)
         if argv[0] == "--verify-shards" and len(argv) == 2:
-            return verify_shards_main(parse_shard_count(argv[1]))
+            return verify_shards_main(parse_shard_count(argv[1]),
+                                      popen=popen)
     except ValueError as exc:
         print("REFUSED: " + str(exc), file=sys.stderr)
         return 2
     print("REFUSED: usage: run-linter-regression.py [--shard I/K | "
-          "--verify-shards K] (no other argument)", file=sys.stderr)
+          "--verify-shards K | --extra-suite] (no other argument)",
+          file=sys.stderr)
     return 2
 
 

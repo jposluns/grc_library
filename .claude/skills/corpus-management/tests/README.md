@@ -2,8 +2,8 @@
 
 **Document Title:** Linter regression tests\
 **Document Type:** Guide\
-**Version:** 0.0.2\
-**Date:** 2026-11-24\
+**Version:** 0.0.3\
+**Date:** 2026-11-28\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`CONTRIBUTING.md`](../../../../CONTRIBUTING.md)\
@@ -216,6 +216,61 @@ returns some but not all of a module's tests), because the loaded
 suite is the gate's only ground truth. Such code can equally
 monkeypatch `unittest` or the driver's globals; no in-process scheme
 is proof against deliberately adversarial in-process code.
+
+An optional second suite, supplied from outside this repository, runs
+in the same gate when the environment variable `GRC_EXTRA_SUITE_ROOT`
+names its directory. The value must be an absolute path to a directory
+outside this repository that holds its own `tests/` package. The
+no-argument command above, and so gate 36 in `run_all_audits.sh`, then
+runs this suite first, exactly as without the variable, and the second
+suite after it, in its own child with its own nonce, sentinel and
+refusals. That child's working directory is the second suite's
+directory, and its environment adds `GRC_PUBLIC_CHECKOUT`, set to this
+repository's root:
+
+```
+GRC_EXTRA_SUITE_ROOT=/absolute/path/to/suite python3 .claude/skills/corpus-management/tools/run-linter-regression.py
+```
+
+The second suite runs even when the first run fails. The exit status is
+2 when either run refused, otherwise the first nonzero status. Before
+anything runs, the runner refuses (exit 2) a value that is empty, not
+absolute, cannot be resolved, is not a directory, lies inside this
+repository, or has no real `tests/` directory (a symlinked `tests/` is
+refused). It also refuses a directory, or a `tests/`, that this account
+does not own or that is group- or world-writable (`chmod go-w` it),
+a suite the completeness checks above refuse (no top-level
+`tests/test_*.py` file, a nested test file or test package, a symlinked
+subdirectory, or a `tests/` it cannot read), and a suite where anything
+the second child can load is a symlink, is not owned by this account,
+or is group- or world-writable: every file and directory under
+`tests/`, and every top-level entry Python can import from that
+directory (a file with an import suffix such as `.py`, or a directory
+whose name is an identifier, with everything under it). When
+`GRC_GUARD_CLONE_ROOT` is set (the full pre-push guard sets it to the
+clone being pushed for its extra-suite step, which runs the runner from
+a temporary checkout), a directory inside that clone is refused as
+well, and so is an empty, relative or unresolvable value of that
+variable. It makes every one of
+these checks again just before the second child starts, so a `tests/`
+swapped for a symlink, or a path retargeted, during the first run is
+refused too. A symlink in the path itself is allowed; the runner prints
+the resolved path as `Extra suite root (GRC_EXTRA_SUITE_ROOT): <path>`
+and ends with `Suite results: public exit A, extra exit B`.
+
+`--extra-suite` runs the second suite alone, with the same checks
+(refused, exit 2, when the variable is unset). `--shard` covers this
+suite only, so it is refused while the variable is set; the full
+pre-push guard therefore runs its six shards without the variable and
+then `--extra-suite` as its own step, against its checkout of the
+commit being pushed. `--verify-shards` runs no test and ignores the
+variable. Unset, nothing changes. This repository ships no such suite
+and reads no private file; the maintainer's private suite is the
+intended user. A refusal from the second run still names
+`.claude/skills/corpus-management/tests/` in its message; the preceding
+`Extra suite root` line names the directory. The ownership and mode
+checks do not cover the directory's ancestors, or top-level entries
+Python cannot import (`README.md`, a dot-directory).
 
 A single module can still be run directly from the skill directory
 (`.claude/skills/corpus-management/`, which holds the `tests` package),
