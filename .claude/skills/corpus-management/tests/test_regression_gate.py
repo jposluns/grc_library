@@ -3477,6 +3477,111 @@ class ExtraSuiteRootTests(unittest.TestCase):
                 self.assertEqual(code, 0, out + err)
                 self.assertEqual(len(fake.commands), 1 if argv else 2)
 
+    def test_git_redirect_out_of_the_extra_root_refused(self) -> None:
+        """FLIP: git can be pointed out of the extra root, at a directory
+        none of these checks reach, by a top-level .git that is a regular
+        file (a gitfile, whose gitdir: line names the git directory) or by
+        a .git/commondir (git then reads that directory's config, hooks,
+        objects and refs). So a 0644 gitfile and a 0644 .git/commondir, each
+        naming a directory whose config is world-writable, are refused
+        before anything runs (exit 2, naming the variable, with a one-line
+        reason), in the plain run and in --extra-suite, and so are roots
+        that git itself made under umask 022 with a gitfile: a linked
+        worktree (git worktree add) and git init --separate-git-dir. A
+        prior runner checked only these files' own owner, mode and type,
+        and accepted each root. A root whose repository was made under
+        umask 022 with git init and a commit is still accepted
+        (test_top_level_git_directory_walked_like_any_other_entry); a
+        group-writable commondir is still refused for its mode first."""
+        runner = self._runner()
+        outside = self._tmp_dir()
+        (outside / "config").write_text("[core]\n")
+        (outside / "config").chmod(0o666)
+        gitfile_reason = ("is a regular file (a gitfile), whose gitdir: line "
+                          "can point git at a directory outside the extra "
+                          "root that these checks do not cover")
+        commondir_reason = ("exists, so git reads its config, hooks, objects "
+                            "and refs from the directory it names, which "
+                            "these checks do not cover")
+
+        def assert_refused(root, argv, rel, reason):
+            fake = _RecordingPopen()
+            code, out, err = self._cli(runner, argv, fake, extra=str(root))
+            self.assertEqual(code, 2, out + err)
+            self.assertEqual(fake.commands, [],
+                             "a .git that points git out of the extra root "
+                             "must be refused before any suite runs")
+            lines = err.splitlines()
+            self.assertEqual(len(lines), 1, err)
+            self.assertTrue(lines[0].startswith(
+                "REFUSED: GRC_EXTRA_SUITE_ROOT="), err)
+            self.assertIn("%s %s" % (root / rel, reason), lines[0])
+
+        def gitfile(root):
+            (root / ".git").write_text("gitdir: %s\n" % outside)
+            (root / ".git").chmod(0o644)
+
+        def commondir(root):
+            git = root / ".git"
+            git.mkdir()
+            git.chmod(0o755)
+            (git / "config").write_text("[core]\n")
+            (git / "config").chmod(0o644)
+            (git / "commondir").write_text("%s\n" % outside)
+            (git / "commondir").chmod(0o644)
+
+        cases = (("gitfile .git", gitfile, ".git", gitfile_reason),
+                 (".git/commondir", commondir, ".git/commondir",
+                  commondir_reason))
+        for label, make, rel, reason in cases:
+            for argv in ([], ["--extra-suite"]):
+                with self.subTest(case=label, argv=argv):
+                    root = self._extra_root()
+                    make(root)
+                    assert_refused(root, argv, rel, reason)
+
+        def git(cwd, *args):
+            env = dict(_minimal_environ(), HOME=str(self._tmp_dir()),
+                       GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+                       GIT_AUTHOR_NAME="Fixture",
+                       GIT_AUTHOR_EMAIL="fixture@example.com",
+                       GIT_COMMITTER_NAME="Fixture",
+                       GIT_COMMITTER_EMAIL="fixture@example.com")
+            subprocess.run(["git", *args], cwd=cwd, env=env, check=True,
+                           capture_output=True, text=True, timeout=60)
+
+        def linked_worktree():
+            main = self._extra_root()
+            git(main, "init", "-q")
+            git(main, "add", "-A")
+            git(main, "commit", "-qm", "Fixture suite")
+            root = self._tmp_dir() / "worktree"
+            git(main, "worktree", "add", "-q", str(root))
+            return root
+
+        def separate_git_dir():
+            root = self._extra_root()
+            git(root, "init", "-q", "--separate-git-dir",
+                str(self._tmp_dir() / "separate.git"))
+            return root
+
+        for label, make in (("git worktree add", linked_worktree),
+                            ("git init --separate-git-dir",
+                             separate_git_dir)):
+            for argv in ([], ["--extra-suite"]):
+                with self.subTest(case="%s under umask 022" % label,
+                                  argv=argv):
+                    if shutil.which("git") is None:
+                        self.skipTest("git is not installed")
+                    old = os.umask(0o022)
+                    try:
+                        root = make()
+                    finally:
+                        os.umask(old)
+                    self.assertTrue((root / ".git").is_file(),
+                                    "git left no gitfile at %s" % root)
+                    assert_refused(root, argv, ".git", gitfile_reason)
+
     def test_top_level_git_config_and_hooks_checked(self) -> None:
         """FLIP: git runs the commands .git/config names and the hooks
         under .git/hooks, so a test that runs git in the extra root runs

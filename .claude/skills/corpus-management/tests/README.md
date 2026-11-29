@@ -265,7 +265,14 @@ a test that runs git in that directory runs what another account could
 plant in any of them. Every entry under `.git`, at any depth, is
 therefore checked with the same owner, mode and symlink rules, and a
 group-writable file anywhere under that directory, `.git` included, is
-refused. The suite's repository must be created and used under umask
+refused. The directory's own `.git` must be a real directory: one
+that is a regular file (a gitfile, as `git worktree add`,
+`git init --separate-git-dir` and a submodule checkout write, whose
+`gitdir:` line can point git at a directory outside it) is refused,
+and so is a `.git/commondir` (which redirects git to another
+directory), each with a one-line reason, since the checks do not
+reach what either names. The suite's repository must be created and
+used under umask
 022: a `git init` or `git clone` under umask 002 leaves `.git`, its
 config and its hooks group-writable, a commit under umask 002 leaves a
 group-writable index, `COMMIT_EDITMSG` and logs, and a checkout, merge
@@ -301,10 +308,13 @@ intended user. A refusal from the second run still names
 `Extra suite root` line names the directory. The ownership and mode
 checks do not cover the directory's ancestors, and a test that loads a
 file by its path from outside the directory loads code the checks do
-not cover. What files under the directory point git at outside it (an
-`include.path` file or `core.hooksPath` directory a config names, the
-directory a `.git` file's `gitdir:` line or `.git/commondir` names, or
-a program elsewhere) is not checked either.
+not cover. What a config under the directory points git at outside it
+(an `include.path` file, a `core.hooksPath` directory, a program a
+setting such as `core.fsmonitor` names, and the like) is not checked,
+and neither is what a `.git` file or `commondir` below the top-level
+`.git` names (a submodule checkout's `.git` file, for one): the runner
+reads no config or pointer file, only each entry's owner, mode and
+type.
 
 A single module can still be run directly from the skill directory
 (`.claude/skills/corpus-management/`, which holds the `tests` package),

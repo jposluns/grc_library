@@ -348,6 +348,13 @@ what another account could plant in any of them. Every entry under
 ``.git``, at any depth, is therefore checked with the same owner, mode
 and symlink rules as everything else, and a group-writable file
 anywhere under the directory, ``.git`` included, is refused. The
+directory's own ``.git`` must be a real directory: one that is a
+regular file (a gitfile, as ``git worktree add``,
+``git init --separate-git-dir`` and a submodule checkout write,
+whose ``gitdir:`` line can point git at a directory outside it) is
+refused, and so is a ``.git/commondir`` (which redirects git to
+another directory), each with a one-line reason, since the checks
+do not reach what either names. The
 suite's repository must be created and used under umask 022: a
 ``git init`` or ``git clone`` under umask 002 leaves ``.git``, its
 config and its hooks group-writable, a commit under umask 002 leaves a
@@ -386,11 +393,14 @@ runs this file does not start the extra suite again, and no inherited
 import path. Residuals: the
 ownership and mode checks do not cover the directory's ancestors; a
 test that loads a file by its path from outside the directory loads
-code the checks do not cover; what files under the directory point
-git at outside it (an ``include.path`` file or ``core.hooksPath``
-directory a config names, the directory a ``.git`` file's ``gitdir:``
-line or ``.git/commondir`` names, or a program elsewhere) is not
-checked; the checks
+code the checks do not cover; what a config under the directory
+points git at outside it (an ``include.path`` file, a
+``core.hooksPath`` directory, a program a setting such as
+``core.fsmonitor`` names, and the like) is not checked, and neither
+is what a ``.git`` file or ``commondir`` below the top-level
+``.git`` names (a submodule checkout's ``.git`` file, for one): no
+config or pointer file is read, only each entry's owner, mode and
+type; the checks
 run twice, not continuously, so a change between the second check and
 the child's own walk is not seen; and the completeness and crediting
 refusal messages keep the literal
@@ -1597,6 +1607,45 @@ def _unsafe_tree(top: Path) -> str | None:
     return None
 
 
+def _git_redirect_refusal(root: Path) -> str | None:
+    """Why git run in ``root`` could be pointed at a git directory
+    outside it, which _unsafe_tree does not walk, or None: the
+    top-level ``.git`` is a regular file (a gitfile, whose ``gitdir:``
+    line names a git directory that may lie anywhere) or is otherwise
+    not a directory, or ``.git/commondir`` exists (git then reads the
+    config, hooks, objects and refs of the directory it names).
+    Neither file's contents are read: each is refused whatever it
+    names. A root with no ``.git`` passes. Each reason is one line."""
+    git = root / ".git"
+    try:
+        mode = git.lstat().st_mode
+    except FileNotFoundError:
+        return None
+    except OSError as exc:
+        return "%s cannot be inspected (%s)" % (git, exc)
+    if stat.S_ISREG(mode):
+        return ("%s is a regular file (a gitfile), whose gitdir: line "
+                "can point git at a directory outside the extra root "
+                "that these checks do not cover; use a real .git "
+                "directory, not a linked worktree or a "
+                "--separate-git-dir checkout" % git)
+    if not stat.S_ISDIR(mode):
+        return ("%s is not a directory, so git could be pointed at a "
+                "directory outside the extra root that these checks "
+                "do not cover; use a real .git directory" % git)
+    commondir = git / "commondir"
+    try:
+        commondir.lstat()
+    except FileNotFoundError:
+        return None
+    except OSError as exc:
+        return "%s cannot be inspected (%s)" % (commondir, exc)
+    return ("%s exists, so git reads its config, hooks, objects and "
+            "refs from the directory it names, which these checks do "
+            "not cover; use a repository whose .git holds no commondir"
+            % commondir)
+
+
 def _unsafe_suite_file(root: Path) -> str | None:
     """Why another account could change code the extra suite's child
     loads, or what git reads or runs there, or None. The child runs with
@@ -1614,8 +1663,16 @@ def _unsafe_suite_file(root: Path) -> str | None:
     entry _unsafe_owner_or_mode refuses or a directory the walk cannot
     read. What git writes under ``.git`` under umask 002 (a commit's
     group-writable index, for one) refuses the next run, so the suite's
-    repository must be created and used under umask 022."""
-    return _unsafe_tree(root)
+    repository must be created and used under umask 022. Once the walk
+    passes, _git_redirect_refusal refuses a top-level ``.git`` that is
+    not a directory (a gitfile) and a ``.git/commondir``, which point
+    git at a directory outside ``root`` that the walk does not reach.
+    What a config names (``include.path``, ``core.hooksPath`` and the
+    like) is not checked."""
+    unsafe = _unsafe_tree(root)
+    if unsafe is not None:
+        return unsafe
+    return _git_redirect_refusal(root)
 
 
 def extra_suite_root(environ=None) -> tuple[Path | None, str | None]:
