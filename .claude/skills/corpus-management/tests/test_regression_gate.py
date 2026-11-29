@@ -2977,7 +2977,8 @@ class ExtraSuiteRootTests(unittest.TestCase):
         return path
 
     def _extra_root(self, test_files=("test_extra_one.py",),
-                    body: str = PASSING_MODULE, root: Path | None = None) -> Path:
+                    body: str = PASSING_MODULE, root: Path | None = None,
+                    git: bool = True) -> Path:
         if root is None:
             root = self._tmp_dir()
         else:
@@ -2998,6 +2999,11 @@ class ExtraSuiteRootTests(unittest.TestCase):
                 path.parent.chmod(0o755)
             path.write_text(body)
             path.chmod(0o644)
+        if git:
+            # The git check refuses a root that is not a git repository,
+            # so each root gets a hand-made .git that git takes for one;
+            # a test that builds its own .git passes git=False.
+            self._hand_made_git(root)
         return root
 
     @staticmethod
@@ -3433,7 +3439,7 @@ class ExtraSuiteRootTests(unittest.TestCase):
         for label, make, rel, reason in cases:
             for argv in ([], ["--extra-suite"]):
                 with self.subTest(case=label, argv=argv):
-                    root = self._extra_root()
+                    root = self._extra_root(git=False)
                     make(root)
                     fake = _RecordingPopen()
                     code, out, err = self._cli(runner, argv, fake,
@@ -3450,7 +3456,7 @@ class ExtraSuiteRootTests(unittest.TestCase):
                               argv=argv):
                 if shutil.which("git") is None:
                     self.skipTest("git is not installed")
-                root = self._extra_root()
+                root = self._extra_root(git=False)
                 git_env = dict(_minimal_environ(), HOME=str(self._tmp_dir()),
                                GIT_CONFIG_NOSYSTEM="1",
                                GIT_CONFIG_GLOBAL=os.devnull,
@@ -3478,31 +3484,39 @@ class ExtraSuiteRootTests(unittest.TestCase):
                 self.assertEqual(len(fake.commands), 1 if argv else 2)
 
     def test_git_redirect_out_of_the_extra_root_refused(self) -> None:
-        """FLIP: git can be pointed out of the extra root, at a directory
+        """FLIP: git can be pointed out of the extra root, at a repository
         none of these checks reach, by a top-level .git that is a regular
         file (a gitfile, whose gitdir: line names the git directory) or by
         a .git/commondir (git then reads that directory's config, hooks,
-        objects and refs). So a 0644 gitfile and a 0644 .git/commondir, each
-        naming a directory whose config is world-writable, are refused
-        before anything runs (exit 2, naming the variable, with a one-line
-        reason), in the plain run and in --extra-suite, and so are roots
-        that git itself made under umask 022 with a gitfile: a linked
-        worktree (git worktree add) and git init --separate-git-dir. A
-        prior runner checked only these files' own owner, mode and type,
-        and accepted each root. A root whose repository was made under
-        umask 022 with git init and a commit is still accepted
+        objects and refs). So a 0644 gitfile is refused, and so is a 0644
+        .git/commondir in an otherwise usable .git, whether it names
+        another repository's .git (git, with discovery pinned to the
+        root's .git, reports that directory as the common directory) or a
+        directory that is not a repository (git then takes the .git for
+        none), before anything runs (exit 2, naming the variable, with a
+        one-line reason), in the plain run and in --extra-suite; and so
+        are roots that git itself made under umask 022 with a gitfile: a
+        linked worktree (git worktree add) and git init
+        --separate-git-dir. A prior runner checked only these files' own
+        owner, mode and type, and accepted each root. A root whose
+        repository was made under umask 022 with git init and a commit is
+        still accepted
         (test_top_level_git_directory_walked_like_any_other_entry); a
         group-writable commondir is still refused for its mode first."""
         runner = self._runner()
         outside = self._tmp_dir()
         (outside / "config").write_text("[core]\n")
         (outside / "config").chmod(0o666)
+        other = self._tmp_dir()
+        self._hand_made_git(other)
         gitfile_reason = ("is a regular file (a gitfile), whose gitdir: line "
                           "can point git at a directory outside the extra "
                           "root that these checks do not cover")
-        commondir_reason = ("exists, so git reads its config, hooks, objects "
-                            "and refs from the directory it names, which "
-                            "these checks do not cover")
+        common_reason = ("is not the common directory git reports (%s), so "
+                         "git reads its config, hooks, objects and refs "
+                         "from that directory" % (other / ".git"))
+        not_a_repository = ("is not a repository git accepts (git rev-parse "
+                            "exited 128")
 
         def assert_refused(root, argv, rel, reason):
             fake = _RecordingPopen()
@@ -3521,24 +3535,24 @@ class ExtraSuiteRootTests(unittest.TestCase):
             (root / ".git").write_text("gitdir: %s\n" % outside)
             (root / ".git").chmod(0o644)
 
-        def commondir(root):
-            git = root / ".git"
-            git.mkdir()
-            git.chmod(0o755)
-            (git / "config").write_text("[core]\n")
-            (git / "config").chmod(0o644)
-            (git / "commondir").write_text("%s\n" % outside)
-            (git / "commondir").chmod(0o644)
+        def commondir(target):
+            def make(root):
+                path = root / ".git" / "commondir"
+                path.write_text("%s\n" % target)
+                path.chmod(0o644)
+            return make
 
-        cases = (("gitfile .git", gitfile, ".git", gitfile_reason),
-                 (".git/commondir", commondir, ".git/commondir",
-                  commondir_reason))
-        for label, make, rel, reason in cases:
+        cases = (("gitfile .git", gitfile, False, gitfile_reason),
+                 (".git/commondir naming another repository",
+                  commondir(other / ".git"), True, common_reason),
+                 (".git/commondir naming a directory that is not a "
+                  "repository", commondir(outside), True, not_a_repository))
+        for label, make, with_git, reason in cases:
             for argv in ([], ["--extra-suite"]):
                 with self.subTest(case=label, argv=argv):
-                    root = self._extra_root()
+                    root = self._extra_root(git=with_git)
                     make(root)
-                    assert_refused(root, argv, rel, reason)
+                    assert_refused(root, argv, ".git", reason)
 
         def git(cwd, *args):
             env = dict(_minimal_environ(), HOME=str(self._tmp_dir()),
@@ -3551,7 +3565,7 @@ class ExtraSuiteRootTests(unittest.TestCase):
                            capture_output=True, text=True, timeout=60)
 
         def linked_worktree():
-            main = self._extra_root()
+            main = self._extra_root(git=False)
             git(main, "init", "-q")
             git(main, "add", "-A")
             git(main, "commit", "-qm", "Fixture suite")
@@ -3560,7 +3574,7 @@ class ExtraSuiteRootTests(unittest.TestCase):
             return root
 
         def separate_git_dir():
-            root = self._extra_root()
+            root = self._extra_root(git=False)
             git(root, "init", "-q", "--separate-git-dir",
                 str(self._tmp_dir() / "separate.git"))
             return root
@@ -3622,47 +3636,65 @@ class ExtraSuiteRootTests(unittest.TestCase):
 
     def test_git_object_alternates_in_the_extra_root_refused(self) -> None:
         """FLIP: a .git/objects/info/alternates file makes git read
-        objects from the directories it names, which none of these checks
-        reach (git clone --shared and --reference write one). So a 0644
-        alternates file in an otherwise safe .git is refused, whether it
-        is empty or names another repository's objects, before anything
-        runs (exit 2, naming the variable, with a one-line reason), in
-        the plain run and in --extra-suite, and so is a root that
-        git clone --shared made under umask 022. A prior runner checked
-        only the file's own owner, mode and type, and accepted each root.
-        The same .git without the file is accepted."""
+        objects from the directories it names, and a
+        .git/objects/info/http-alternates file makes git's dumb HTTP
+        transport read objects from the places it names, which none of
+        these checks reach (git clone --shared and --reference write an
+        alternates file). Git, asked about the root's .git, reports the
+        same directories with either file present, so each is refused by
+        name: a 0644 alternates or http-alternates file in an otherwise
+        usable .git is refused, whether it is empty or names another
+        repository's objects, before anything runs (exit 2, naming the
+        variable, with a one-line reason), in the plain run and in
+        --extra-suite, and so is a root that git clone --shared made under
+        umask 022. A prior runner accepted each http-alternates root, and
+        an earlier one each alternates root too. The same .git without
+        either file is accepted."""
         runner = self._runner()
         outside = self._tmp_dir()
         (outside / "objects").mkdir()
-        reason = ("exists, so git reads objects from the directories it "
-                  "names, which these checks do not cover")
-        alternates = Path(".git") / "objects" / "info" / "alternates"
+        info = Path(".git") / "objects" / "info"
+        reasons = {
+            "alternates": ("exists, so git reads objects from the "
+                           "directories it names, which these checks do "
+                           "not cover"),
+            "http-alternates": ("exists, so git's dumb HTTP transport reads "
+                                "objects from the places it names, which "
+                                "these checks do not cover"),
+        }
 
-        def with_alternates(text):
+        def with_file(name, text):
             def make(root):
-                path = root / alternates
-                self._hand_made_git(root)
+                path = root / info / name
                 path.write_text(text)
                 path.chmod(0o644)
             return make
 
-        for label, make in (
-                ("empty alternates file", with_alternates("")),
+        for label, name, make in (
+                ("empty alternates file", "alternates",
+                 with_file("alternates", "")),
                 ("alternates file naming another repository's objects",
-                 with_alternates("%s\n" % (outside / "objects")))):
+                 "alternates",
+                 with_file("alternates", "%s\n" % (outside / "objects"))),
+                ("empty http-alternates file", "http-alternates",
+                 with_file("http-alternates", "")),
+                ("http-alternates file naming another repository's objects",
+                 "http-alternates",
+                 with_file("http-alternates",
+                           "http://example.invalid/other.git/objects\n"))):
             for argv in ([], ["--extra-suite"]):
                 with self.subTest(case=label, argv=argv):
                     root = self._extra_root()
                     make(root)
                     self._assert_one_line_refusal(runner, root, argv,
-                                                  alternates, reason)
+                                                  info / name, reasons[name])
         for argv in ([], ["--extra-suite"]):
             with self.subTest(case="git clone --shared under umask 022",
                               argv=argv):
                 if shutil.which("git") is None:
                     self.skipTest("git is not installed")
                 env = self._git_env(self._tmp_dir())
-                source = self._extra_root()
+                source = self._extra_root(git=False)
                 root = self._tmp_dir() / "shared"
                 old = os.umask(0o022)
                 try:
@@ -3677,60 +3709,136 @@ class ExtraSuiteRootTests(unittest.TestCase):
                                    text=True, timeout=60)
                 finally:
                     os.umask(old)
-                self.assertTrue((root / alternates).is_file(),
-                                "git clone --shared left no %s" % alternates)
+                self.assertTrue((root / info / "alternates").is_file(),
+                                "git clone --shared left no %s"
+                                % (info / "alternates"))
                 self._assert_one_line_refusal(runner, root, argv,
-                                              alternates, reason)
+                                              info / "alternates",
+                                              reasons["alternates"])
         for argv in ([], ["--extra-suite"]):
-            with self.subTest(case="the same .git without alternates is "
+            with self.subTest(case="the same .git without either file is "
                                    "accepted", argv=argv):
                 root = self._extra_root()
-                self._hand_made_git(root)
                 fake = _RecordingPopen()
                 code, out, err = self._cli(runner, argv, fake,
                                            extra=str(root))
                 self.assertEqual(code, 0, out + err)
                 self.assertEqual(len(fake.commands), 1 if argv else 2)
 
-    def test_no_usable_git_in_the_extra_root_refused_or_fenced(self) -> None:
-        """FLIP: git run in a directory whose .git it does not take for a
-        repository, or that has no .git, uses a repository it finds in
-        the directories above, which none of these checks cover. So a
-        .git directory with no HEAD file, no objects directory or no refs
-        directory is refused before anything runs (exit 2, naming the
+    def test_extra_root_laid_out_as_a_bare_repository_refused(self) -> None:
+        """FLIP: git takes a directory that holds a HEAD file, objects and
+        refs (or a commondir naming a directory that holds them) for a
+        bare repository, and git started there with no usable .git uses
+        it as one whatever GIT_CEILING_DIRECTORIES says, so a top-level
+        objects/info/alternates or commondir then points git at another
+        repository's objects or metadata. So a root whose top level holds
+        a HEAD is refused before anything runs (exit 2, naming the
         variable, with a one-line reason), in the plain run and in
-        --extra-suite. A root with no .git is accepted, and the extra
-        child's environment sets GIT_CEILING_DIRECTORIES to the root's
-        parent, replacing an inherited value, so git run in the root with
-        that environment finds no repository instead of the enclosing one
-        (without it, git finds the enclosing one). A prior runner accepted
-        each .git here and passed no ceiling. A root whose repository was
-        made under umask 022 with git init and a commit is still accepted
+        --extra-suite: with no .git and a top-level objects/info/alternates
+        naming another repository's objects, with no .git and a top-level
+        commondir naming another repository's .git, and beside a usable
+        .git, which every other check accepts. A prior runner accepted
+        the first two; git with the child's ceiling takes the first for
+        its repository, shown here."""
+        runner = self._runner()
+        other = self._tmp_dir()
+        self._hand_made_git(other)
+        reason = ("exists, so git can take the extra root itself for a "
+                  "bare repository")
+
+        def bare(pointer):
+            def make(root):
+                (root / "HEAD").write_text("ref: refs/heads/main\n")
+                (root / "HEAD").chmod(0o644)
+                for rel in ("objects/info", "refs/heads"):
+                    (root / rel).mkdir(parents=True)
+                for rel in ("objects", "objects/info", "refs", "refs/heads"):
+                    (root / rel).chmod(0o755)
+                if pointer is not None:
+                    path, target = {
+                        "alternates": (root / "objects" / "info" /
+                                       "alternates",
+                                       other / ".git" / "objects"),
+                        "commondir": (root / "commondir", other / ".git"),
+                    }[pointer]
+                    path.write_text("%s\n" % target)
+                    path.chmod(0o644)
+            return make
+
+        cases = (("no .git, top-level objects/info/alternates",
+                  bare("alternates"), False),
+                 ("no .git, top-level commondir", bare("commondir"), False),
+                 ("a usable .git beside the layout", bare(None), True))
+        for label, make, with_git in cases:
+            for argv in ([], ["--extra-suite"]):
+                with self.subTest(case=label, argv=argv):
+                    root = self._extra_root(git=with_git)
+                    make(root)
+                    self._assert_one_line_refusal(runner, root, argv,
+                                                  "HEAD", reason)
+        with self.subTest(case="git takes such a root for its repository"):
+            if shutil.which("git") is None:
+                self.skipTest("git is not installed")
+            root = self._extra_root(git=False)
+            bare("alternates")(root)
+            found = subprocess.run(
+                ["git", "rev-parse", "--absolute-git-dir"], cwd=root,
+                env=dict(self._git_env(self._tmp_dir()),
+                         GIT_CEILING_DIRECTORIES=str(root.parent)),
+                capture_output=True, text=True, timeout=60)
+            self.assertEqual(found.stdout.strip(), str(root), found.stderr)
+
+    def test_no_usable_git_in_the_extra_root_refused(self) -> None:
+        """FLIP: git run in a directory that has no .git, or whose .git it
+        does not take for a repository, uses a repository it finds in the
+        directories above, which none of these checks cover. So a root
+        with no .git, and a .git directory with no HEAD file, no objects
+        directory, no refs directory or a HEAD git rejects, are each
+        refused before anything runs (exit 2, naming the variable, with a
+        one-line reason), in the plain run and in --extra-suite; for a
+        .git directory, git with discovery pinned to it decides. A prior
+        runner accepted a root with no .git and a .git whose HEAD git
+        rejects. The extra child's environment still sets
+        GIT_CEILING_DIRECTORIES to the root's parent, replacing an
+        inherited value, so git run in the root after its .git is gone
+        finds no repository instead of the enclosing one (without it, git
+        finds the enclosing one). A root whose repository was made under
+        umask 022 with git init and a commit is still accepted
         (test_top_level_git_directory_walked_like_any_other_entry)."""
         runner = self._runner()
+        no_git = ("does not exist, so git run in the extra root would use a "
+                  "repository it finds in the directories above it")
+        not_a_repository = ("is not a repository git accepts (git rev-parse "
+                            "exited 128")
 
         def without(name):
             def make(root):
-                path = self._hand_made_git(root) / name
+                path = root / ".git" / name
                 if path.is_dir():
                     shutil.rmtree(path)
                 else:
                     path.unlink()
             return make
 
-        for name, kind in (("HEAD", "file"), ("objects", "directory"),
-                           ("refs", "directory")):
+        def rejected_head(root):
+            (root / ".git" / "HEAD").write_text("not a ref\n")
+
+        cases = [("no .git", None, False, no_git)]
+        cases += [(".git with no %s" % name, without(name), True,
+                   not_a_repository)
+                  for name in ("HEAD", "objects", "refs")]
+        cases.append((".git with a HEAD git rejects", rejected_head, True,
+                      not_a_repository))
+        for label, make, with_git, reason in cases:
             for argv in ([], ["--extra-suite"]):
-                with self.subTest(case=".git with no %s %s" % (name, kind),
-                                  argv=argv):
-                    root = self._extra_root()
-                    without(name)(root)
-                    self._assert_one_line_refusal(
-                        runner, root, argv, ".git",
-                        "has no %s %s, so git does not take it for a "
-                        "repository" % (name, kind))
+                with self.subTest(case=label, argv=argv):
+                    root = self._extra_root(git=with_git)
+                    if make is not None:
+                        make(root)
+                    self._assert_one_line_refusal(runner, root, argv,
+                                                  ".git", reason)
         for argv in ([], ["--extra-suite"]):
-            with self.subTest(case="a root with no .git gets a ceiling",
+            with self.subTest(case="the extra child gets a ceiling",
                               argv=argv):
                 enclosing = self._tmp_dir()
                 root = self._extra_root(root=enclosing / "suite")
@@ -3749,6 +3857,9 @@ class ExtraSuiteRootTests(unittest.TestCase):
                                    timeout=60)
                 finally:
                     os.umask(old)
+                # As if the root's .git stopped being a repository after
+                # the check.
+                shutil.rmtree(root / ".git")
                 rev_parse = ["git", "rev-parse", "--absolute-git-dir"]
                 found = subprocess.run(rev_parse, cwd=root,
                                        env=self._git_env(home),
@@ -3762,6 +3873,26 @@ class ExtraSuiteRootTests(unittest.TestCase):
                     capture_output=True, text=True, timeout=60)
                 self.assertNotEqual(fenced.returncode, 0, fenced.stdout)
                 self.assertNotIn(str(enclosing / ".git"), fenced.stdout)
+
+    def test_git_check_ignores_inherited_git_variables(self) -> None:
+        """FLIP: the git check runs git with no inherited GIT_* variable,
+        so a usable root is still accepted, in the plain run and in
+        --extra-suite, with GIT_DIR, GIT_COMMON_DIR, GIT_OBJECT_DIRECTORY
+        and GIT_ALTERNATE_OBJECT_DIRECTORIES exported around the runner,
+        each naming another repository or its objects. The extra child
+        still receives them (a documented residual). A check that passed
+        them to git took the other repository's common directory for the
+        root's and refused the usable root."""
+        other = self._tmp_dir()
+        git = self._hand_made_git(other)
+        exported = {"GIT_DIR": str(git), "GIT_COMMON_DIR": str(git),
+                    "GIT_OBJECT_DIRECTORY": str(git / "objects"),
+                    "GIT_ALTERNATE_OBJECT_DIRECTORIES": str(git / "objects")}
+        for argv in ([], ["--extra-suite"]):
+            with self.subTest(argv=argv):
+                child_env = self._extra_child_env(argv, exported)
+                for name, value in exported.items():
+                    self.assertEqual(child_env.get(name), value, name)
 
     def test_top_level_git_config_and_hooks_checked(self) -> None:
         """FLIP: git runs the commands .git/config names and the hooks
@@ -3853,7 +3984,7 @@ class ExtraSuiteRootTests(unittest.TestCase):
         for label, make, rel, reason in cases:
             for argv in ([], ["--extra-suite"]):
                 with self.subTest(case=label, argv=argv):
-                    root = self._extra_root()
+                    root = self._extra_root(git=False)
                     make(root)
                     fake = _RecordingPopen()
                     code, out, err = self._cli(runner, argv, fake,
@@ -3867,7 +3998,7 @@ class ExtraSuiteRootTests(unittest.TestCase):
         for argv in ([], ["--extra-suite"]):
             with self.subTest(case="a commit under umask 002 is refused",
                               argv=argv):
-                root = self._extra_root()
+                root = self._extra_root(git=False)
                 git = git_dir(root)
                 old = os.umask(0o002)
                 try:

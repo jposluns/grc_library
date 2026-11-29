@@ -266,30 +266,14 @@ a test that runs git in that directory runs what another account could
 plant in any of them. Every entry under `.git`, at any depth, is
 therefore checked with the same owner, mode and symlink rules, and a
 group-writable file anywhere under that directory, `.git` included, is
-refused. Once that walk passes, the directory's own `.git` is checked
-for what points git at a directory the walk does not reach, and
-exactly these are refused, each with a one-line reason and without
-reading any of them: a `.git` that is a regular file (a gitfile, as
-`git worktree add`, `git init --separate-git-dir` and a submodule
-checkout write, whose `gitdir:` line can point git at a directory
-outside it) or is otherwise not a directory; a `.git/commondir`
-(which redirects git's config, hooks, objects and refs to another
-directory); a `.git/objects/info/alternates`, empty or not (git then
-reads objects from the directories it names, and `git clone --shared`
-and `git clone --reference` write one); and a `.git` directory with
-no `HEAD` file, `objects` directory or `refs` directory, which git
-does not take for a repository, so git run in the directory would use
-a repository it finds in the directories above it. A directory with
-no `.git` is accepted, and git run there would likewise find an
-enclosing repository, so the second child's environment also sets
-`GIT_CEILING_DIRECTORIES` to the directory's parent (replacing any
-inherited value): git started in the directory or below it with that
-environment does not look above the directory for a repository, and
-fails instead. That variable was chosen over an explicit `--git-dir`
-(or `GIT_DIR`) because the runner does not run the tests' git
-commands, and an inherited `GIT_DIR` would send every git command a
-test runs, one in a temporary repository of its own included, to the
-directory's `.git`. The suite's repository must be created and
+refused. Once that walk passes, the directory's repository is checked
+with git itself as the authority, so the directory must be a git
+repository with a real `.git` directory; the docstring of
+`_git_redirect_refusal` in
+`.claude/skills/corpus-management/tools/run-linter-regression.py`
+states, once, what that check refuses and what it does not catch, and
+what the child's
+`GIT_CEILING_DIRECTORIES` does. The suite's repository must be created and
 used under umask
 022: a `git init` or `git clone` under umask 002 leaves `.git`, its
 config and its hooks group-writable, a commit under umask 002 leaves a
@@ -326,22 +310,8 @@ intended user. A refusal from the second run still names
 `Extra suite root` line names the directory. The ownership and mode
 checks do not cover the directory's ancestors, and a test that loads a
 file by its path from outside the directory loads code the checks do
-not cover. What a config under the directory points git at outside it
-(an `include.path` file, a `core.hooksPath` directory, a program a
-setting such as `core.fsmonitor` names, and the like) is not checked,
-and neither is what a `.git` file, `commondir` or
-`objects/info/alternates` below the top-level `.git` names (a
-submodule checkout's `.git` file, for one): the runner reads no config
-or pointer file, only each entry's owner, mode and type, and it does
-not read the top-level `.git/HEAD` either, so one git rejects passes
-the check (git run in the directory then stops at the ceiling). The
-ceiling does not hold for git run outside the directory, or with an
-environment a test builds without it, and git can still be pointed at
-another directory by a `GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR`,
-`GIT_OBJECT_DIRECTORY` or `GIT_ALTERNATE_OBJECT_DIRECTORIES` that the
-runner inherits (the child keeps it) or that a test sets. A parent
-path holding a colon, which `GIT_CEILING_DIRECTORIES` reads as a
-separator, gives no working ceiling.
+not cover. What the git check does not catch is stated in that
+docstring.
 
 A single module can still be run directly from the skill directory
 (`.claude/skills/corpus-management/`, which holds the `tests` package),
