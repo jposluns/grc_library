@@ -379,12 +379,16 @@ the variable must still resolve to the same directory, so a
 first suite runs is refused (exit 2) too. Unset, nothing changes: no
 line is added, and the child, its argv, cwd and environment are as
 before. Set, the second child's environment is this process's with
-``GRC_PUBLIC_CHECKOUT`` added, ``GIT_CEILING_DIRECTORIES`` set to the
+every ``GIT_*`` variable removed, ``GRC_PUBLIC_CHECKOUT`` added,
+``GIT_CEILING_DIRECTORIES`` set to the
 directory's parent and ``GIT_NO_LAZY_FETCH`` set to 1 (see
-``_git_redirect_refusal`` for both), ``PYTHONDONTWRITEBYTECODE`` set
-to 1, and
+``_git_redirect_refusal`` for all three), ``PYTHONDONTWRITEBYTECODE``
+set to 1, and
 ``PYTHONPYCACHEPREFIX``, ``GRC_EXTRA_SUITE_ROOT``,
-``GRC_GUARD_CLONE_ROOT`` and ``PYTHONPATH`` removed: so that child
+``GRC_GUARD_CLONE_ROOT`` and ``PYTHONPATH`` removed: so git that
+child runs in the directory selects the repository, objects and
+config the git check validated, not one an inherited variable names,
+that child
 writes no bytecode cache into the directory (a ``__pycache__`` made
 under a umask such as 002 is group-writable, so the next run would be
 refused) and reads none from a cache directory outside it, a test that
@@ -1626,7 +1630,8 @@ def _git_redirect_refusal(root: Path) -> str | None:
     inherited ``GIT_DIR``,
     ``GIT_COMMON_DIR``, ``GIT_OBJECT_DIRECTORY``,
     ``GIT_ALTERNATE_OBJECT_DIRECTORIES``, ``GIT_CONFIG_*`` or the like
-    steers it), with ``GIT_CEILING_DIRECTORIES`` set to the root's
+    steers it, and the extra child is given the same; see "Not
+    caught"), with ``GIT_CEILING_DIRECTORIES`` set to the root's
     parent, and with ``GIT_NO_LAZY_FETCH=1``, git's own switch that
     makes a lookup of an object missing from the repository fail
     instead of fetching the object from a promisor remote, whichever
@@ -1771,14 +1776,37 @@ def _git_redirect_refusal(root: Path) -> str | None:
       switch also holds for git a test runs outside the root, so a
       test that needs a lazy fetch in a repository of its own sets the
       variable to ``0`` for that command;
-    - git as the tests run it, which is not pinned: apart from
+    - git as a test runs it, beyond the environment the child is
+      given. The extra child gets this check's own git environment:
+      every inherited ``GIT_*`` variable is removed, and only
       ``GIT_NO_LAZY_FETCH`` (above) and ``GIT_CEILING_DIRECTORIES``
-      (below), which it is given, the extra child keeps any inherited
-      ``GIT_*`` variable (``GIT_DIR``,
-      ``GIT_WORK_TREE``, ``GIT_COMMON_DIR``, ``GIT_OBJECT_DIRECTORY``,
-      ``GIT_ALTERNATE_OBJECT_DIRECTORIES`` and the rest), a test can set
-      one, replacement objects are disabled for this check only, and git
-      run outside the root is not covered. The child is given no
+      (below) are set, so git a test runs in the root with that
+      environment selects the repository, objects and config this
+      check validated. Each git-specific environment variable through
+      which git selects a repository (``GIT_DIR``, ``GIT_WORK_TREE``,
+      ``GIT_COMMON_DIR``, ``GIT_INDEX_FILE``, ``GIT_NAMESPACE``,
+      ``GIT_CEILING_DIRECTORIES``,
+      ``GIT_DISCOVERY_ACROSS_FILESYSTEM``), an object store
+      (``GIT_OBJECT_DIRECTORY``, ``GIT_ALTERNATE_OBJECT_DIRECTORIES``,
+      ``GIT_NO_REPLACE_OBJECTS``, ``GIT_REPLACE_REF_BASE``,
+      ``GIT_SHALLOW_FILE``, ``GIT_QUARANTINE_PATH``), its configuration
+      (``GIT_CONFIG``, ``GIT_CONFIG_GLOBAL``, ``GIT_CONFIG_SYSTEM``,
+      ``GIT_CONFIG_NOSYSTEM``, ``GIT_CONFIG_COUNT`` with
+      ``GIT_CONFIG_KEY_<n>`` and ``GIT_CONFIG_VALUE_<n>``,
+      ``GIT_CONFIG_PARAMETERS``, ``GIT_ATTR_SOURCE``) or the programs
+      and templates it uses (``GIT_EXEC_PATH``, ``GIT_TEMPLATE_DIR``)
+      is named ``GIT_*``, so the whole prefix is removed, not a list
+      of names, and a variable a later git adds is removed too. So
+      are git's other ``GIT_*`` variables (author and committer
+      identity, ``GIT_SSH_COMMAND``, ``GIT_TRACE`` and the like); a
+      test that needs one sets it itself. ``HOME`` and
+      ``XDG_CONFIG_HOME``, which locate git's global config file, are
+      kept, as they are for this check, which therefore reads the same
+      file. Not caught: a test can set any of these variables, or
+      build an environment without the two the child is given, for
+      git it runs; replacement objects are disabled for this check
+      only; and git run outside the root is not covered. The child is
+      given no
       ``GIT_DIR``, which would send every git command a test runs, one
       in a temporary repository of its own included, to the root's
       ``.git``. Its ``GIT_CEILING_DIRECTORIES`` (the root's parent,
@@ -2054,7 +2082,14 @@ def _run_extra_suite(extra_root: Path, popen) -> int:
     if refusal is not None:
         print("REFUSED: " + refusal, file=sys.stderr)
         return 2
-    child_env = dict(os.environ)
+    # Git's environment as _git_redirect_refusal ran it: every inherited
+    # GIT_* variable removed, so git the child runs in the root selects
+    # the repository, objects and config that check validated, not one
+    # an inherited GIT_DIR, GIT_OBJECT_DIRECTORY, GIT_CONFIG_* or the
+    # like names (that docstring lists them). The two set below are the
+    # child's only GIT_* variables.
+    child_env = {name: value for name, value in os.environ.items()
+                 if not name.startswith("GIT_")}
     child_env[PUBLIC_CHECKOUT_ENV] = str(REPO_ROOT)
     # Git started in the extra root, or below it, with this environment
     # looks for no repository above the root: a root whose .git stops

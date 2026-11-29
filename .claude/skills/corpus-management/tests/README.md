@@ -225,12 +225,16 @@ no-argument command above, and so gate 36 in `run_all_audits.sh`, then
 runs this suite first, exactly as without the variable, and the second
 suite after it, in its own child with its own nonce, sentinel and
 refusals. That child's working directory is the second suite's
-directory, and its environment adds `GRC_PUBLIC_CHECKOUT`, set to this
+directory, and its environment drops every inherited `GIT_*`
+variable, adds `GRC_PUBLIC_CHECKOUT`, set to this
 repository's root, sets `GIT_CEILING_DIRECTORIES` to that directory's
 parent (see below), `GIT_NO_LAZY_FETCH` to 1 (see
 `_git_redirect_refusal`) and `PYTHONDONTWRITEBYTECODE` to 1, and drops
 `PYTHONPYCACHEPREFIX`, `GRC_EXTRA_SUITE_ROOT`, `GRC_GUARD_CLONE_ROOT`
-and `PYTHONPATH`. So that child writes no bytecode cache into the
+and `PYTHONPATH`. So git that child runs in the directory selects the
+repository, objects and config the git check below validated, not one
+an inherited `GIT_DIR`, `GIT_OBJECT_DIRECTORY`, `GIT_CONFIG_*` or the
+like names, that child writes no bytecode cache into the
 directory (a `__pycache__` made under a umask such as 002 would be
 group-writable, and the next run refused), a test that runs the runner
 does not start the second suite again, and no inherited `PYTHONPATH`

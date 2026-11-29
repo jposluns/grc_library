@@ -102,7 +102,10 @@
 #      clone), stdin from /dev/null, its own process group, tracked in
 #      its own extra_pid, not in the shards' shard_pids (INT, TERM and HUP
 #      stop that group alone, as they stop the shards' groups during step
-#      1b), and its output in extra-suite.log in the
+#      1b; one that arrives while the extra suite is being started is held
+#      until extra_pid is set, then acted on, and one that arrives after
+#      it has ended is still reported as arriving during step 1c), and its
+#      output in extra-suite.log in the
 #      shard directory. Its failure (a bad or empty value included, which
 #      the runner refuses, exit 2) fails the push with its own exit
 #      status, keeping every checkout and log. It has a time limit
@@ -432,8 +435,9 @@
 # set up or a shard exited 0 without writing its step outputs; otherwise the
 # reconcile's own status when it fails (1 for a failure, 2 for a refusal);
 # otherwise, when GRC_EXTRA_SUITE_ROOT is set, the extra suite's own status
-# when it fails (step 1c); 130, 143 or 129 when SIGINT, SIGTERM or SIGHUP
-# interrupts either step. Otherwise the
+# when it fails (step 1c), or 124 when step 1c's time limit
+# (REGRESSION_EXTRA_SUITE_TIMEOUT) stops the extra suite; 130, 143 or 129
+# when SIGINT, SIGTERM or SIGHUP interrupts either step. Otherwise the
 # first failing blocking check's non-zero rc (that check's own diagnostics are
 # printed above).
 
@@ -2197,10 +2201,14 @@ audit_gate() {
 # 1c runs it, and is empty otherwise; step 1c starts only once every shard
 # has been waited for and shard_pids is cleared, so a signal then stops the
 # extra suite alone, never a shard pid that has ended (and may be reused).
+# extra_step is set from just before step 1c starts the extra suite until
+# the signal trap is reset, so a signal in that span is handled as one
+# during step 1c, whether or not extra_pid is set yet or still.
 shard_root=""
 shard_dirs=()
 shard_pids=()
 extra_pid=""
+extra_step=""
 
 # A failed local shard run: keep every checkout and log, print where they
 # are, and exit with rc.
@@ -2225,7 +2233,8 @@ shard_fail() {
 
 # INT, TERM or HUP during the shard step or step 1c (the trap
 # run_gate36_shards sets): TERM every running process group (each shard's
-# during step 1b, the extra suite's, extra_pid, alone during step 1c), KILL
+# during step 1b, the extra suite's, extra_pid, alone during step 1c, or
+# none once the extra suite has ended and been waited for), KILL
 # any group still alive after REGRESSION_SHARD_STOP_GRACE seconds, wait for
 # each, then keep and name every checkout and log and exit 128 + the signal
 # number. Further signals are ignored while the groups are stopped.
@@ -2233,23 +2242,31 @@ shard_interrupted() {
     local name="$1" rc="$2" i alive deadline during stopping stopped
     local -a pids=()
     trap '' INT TERM HUP
-    if [ -n "${extra_pid}" ]; then
+    if [ -n "${extra_step}" ]; then
         # Step 1c runs the extra suite alone: every shard was waited for
-        # and shard_pids cleared before it started.
-        pids[1]="${extra_pid}"
+        # and shard_pids cleared before it started. A signal that arrived
+        # while it was being started was held until extra_pid was set, so
+        # extra_pid is empty here only once the extra suite has ended and
+        # been waited for.
         during="the gate 36 extra suite (step 1c)"
-        stopping="the extra suite's process group"
-        stopped="the extra suite's process group was stopped and waited for"
+        if [ -n "${extra_pid}" ]; then
+            pids[1]="${extra_pid}"
+            stopping="stopping the extra suite's process group"
+            stopped="the extra suite's process group was stopped and waited for"
+        else
+            stopping="the extra suite has already ended and been waited for"
+            stopped="the extra suite had already ended and been waited for"
+        fi
     else
         for i in "${!shard_pids[@]}"; do
             pids[i]="${shard_pids[i]}"
         done
         during="the gate 36 local shards"
-        stopping="every shard's process group"
+        stopping="stopping every shard's process group"
         stopped="every shard's process group was stopped and waited for"
     fi
     echo ""
-    echo "pre-push guard: SIG${name} received during ${during}; stopping ${stopping}."
+    echo "pre-push guard: SIG${name} received during ${during}; ${stopping}."
     for i in "${!pids[@]}"; do
         kill -TERM -- "-${pids[i]}" 2>/dev/null || kill -TERM "${pids[i]}" 2>/dev/null || true
     done
@@ -2309,6 +2326,7 @@ run_gate36_shards() {
     local count="${REGRESSION_SHARD_COUNT}" commit parent store i dir tree rc started
     local sibling ran verdict first_rc=0 failed="" reconcile_rc no_output="" out shown left
     local list_rc root_shown then_run remove_rc extra_deadline
+    local extra_signal="" extra_signal_rc=""
     local identity owner_start owner_ns owner_boot owner_machine admin
     local -a statuses=() pairs=() unremoved=()
     trap 'shard_interrupted INT 130' INT
@@ -2471,8 +2489,18 @@ run_gate36_shards() {
         echo ""
         echo "=== pre-push guard 1c/3: the extra suite GRC_EXTRA_SUITE_ROOT names, as its own step (run-linter-regression.py --extra-suite), from the first shard's checkout of the commit being pushed ==="
         # Every shard was waited for above; no shard pid is signalled from
-        # here on.
+        # here on, and a signal is handled as one during step 1c
+        # (extra_step). While the extra suite is being started, INT, TERM
+        # and HUP are only recorded (the first of them), so none is acted
+        # on before extra_pid names the new process group; a recorded one
+        # is acted on as soon as it does. The subshell starts with each
+        # of them at the disposition the guard inherited, as before: bash
+        # resets a trapped signal in a subshell.
         shard_pids=()
+        extra_step=1
+        trap '[ -n "${extra_signal}" ] || { extra_signal=INT; extra_signal_rc=130; }' INT
+        trap '[ -n "${extra_signal}" ] || { extra_signal=TERM; extra_signal_rc=143; }' TERM
+        trap '[ -n "${extra_signal}" ] || { extra_signal=HUP; extra_signal_rc=129; }' HUP
         set -m
         (
             cd "${shard_dirs[1]}/${REPO_NAME}" || exit 2
@@ -2485,6 +2513,12 @@ run_gate36_shards() {
         ) < /dev/null > "${shard_root}/extra-suite.log" 2>&1 &
         extra_pid=$!
         set +m
+        trap 'shard_interrupted INT 130' INT
+        trap 'shard_interrupted TERM 143' TERM
+        trap 'shard_interrupted HUP 129' HUP
+        if [ -n "${extra_signal}" ]; then
+            shard_interrupted "${extra_signal}" "${extra_signal_rc}"
+        fi
         # A bounded wait: poll the extra suite's leader once a second and
         # stop its group once REGRESSION_EXTRA_SUITE_TIMEOUT seconds have
         # passed; then read its exit status from wait, as before. Each
