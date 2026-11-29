@@ -11,10 +11,11 @@ Every hook in `.claude/hooks/*.py` is executable machinery: the Claude Code harn
 invokes each hook that `.claude/settings.json` names at hook-fire time with the absolute
 `/usr/bin/python3 -I` launcher given there (the launcher check requires an absolute,
 isolated launcher), and helpers those hooks import run in the same interpreter. A hook
-with a Python syntax error fails at exactly the moment it is supposed to protect, and the
-hooks here FAIL OPEN by design (a guard that wedges the session on its own malfunction
-gets disabled), so a syntax-broken hook does not announce itself: it silently stops
-protecting.
+with a Python syntax error fails at exactly the moment it is supposed to protect. The Bash
+guard hooks fail closed on every error they can catch once they run (a guard at the top of
+each; see guide-command-text-hooks.md), but a syntax error stops Python before a hook's
+first line runs, and the Edit and Write hook fails open, so a syntax-broken hook does not
+announce itself: it silently stops protecting.
 
 Before the retired gate 95, no gate covered that. Gate 71 (stdlib-only imports) AST-parses
 `.claude/skills/corpus-management/tools/`, `.claude/skills/corpus-management/tests/`, `.web/`, and the vendored `.claude/aiqt/tools/` and fails on an unparseable file there, but does not
@@ -47,7 +48,7 @@ refused instead.
 Self-test run: every scanned file that OFFERS `--self-test`, decided statically as a file
 that parses and holds the exact string constant `--self-test` somewhere in its syntax tree,
 is run as `<this interpreter> -I <hook> --self-test`, one at a time, with the repository root
-as the working directory, stdin closed, and the runner's echo token (`GRC_RUNNER_ECHO_TOKEN`)
+as the working directory, stdin read from /dev/null, and the runner's echo token (`GRC_RUNNER_ECHO_TOKEN`)
 removed from its environment. Each run is bounded by a timeout (`--self-test-timeout`,
 default 120 seconds); on a timeout the run's whole process group is killed. A nonzero exit, a
 timeout, or a run that cannot start fails the gate with the hook's path and the last lines of

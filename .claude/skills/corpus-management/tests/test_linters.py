@@ -49089,7 +49089,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-filename-title-alignment.py ROOT F 425af063d16a333f1ae02a1b2f7afbd6cf867e4aaae3bd8ee659603f1851b58d
         lint-gate-citation-inventory.py NO_FS F c1a197f41ac4b94e66c0616c2bec871c1201dfaf6675e70406eef66cd47418c6
         lint-gate-count-consistency.py CWD F 44b4d1ff279fee77b244d00211c142bffa84ecf0457d7b9ed9a18b79112a8040
-        lint-hooks-syntax.py OWN F 38a691979f4132d8325eb26b1f36237aacfb3dccd3150e722f4e2f5941ba12b7
+        lint-hooks-syntax.py OWN F 188cc8b3d6d73a94d5ff32fa02a37eb24539cb975933f7be8d8ddc4420a5a185
         lint-index-header-parity.py OWN F 939dbbc98052f583961522b2bda795a4513f8caef9b32330644ebd5ac387f790
         lint-internal-references.py CWD F e13572ec28ae1327efcfdf3c25540ce89e020ce9364023d725a08900fe9c5e45
         lint-internal-work-refs.py OWN F ec24cae22f04b6bf89b40efd6a5b42abe8cf60f979c934d2719d35c40629e4bd
@@ -49181,7 +49181,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         .claude/skills/corpus-management/src/tools/pack_release_delta.py f383c7e516caf2ee3a48138949ef8fd199fd64cbc60ce26081dee740b2b3082f
         .claude/skills/corpus-management/src/tools/profile_loader.py c54f863c1d19ea5a934e05194504538a75d2b4893e7b16aa9d4c386c932bfb6b
         .claude/aiqt/tools/aiqt_corpus.py f2292eb511e960d9c38881a54bee92d0fc5c7b5cbe0c7b5cb002cb78da08245f
-        .claude/hooks/block-unbumped-version-commit.py e100448b2671b1bd8a93893f4d8eafde81b5bf465d13729d8ade93895ac79034
+        .claude/hooks/block-unbumped-version-commit.py fa5db4f5e9b1e2ff9b191ae9ff7f620924a2e61025be5635222786c022cc7934
     """
 
     POLICIES = frozenset(
@@ -71290,7 +71290,11 @@ class HookSiblingImportIsolationTests(unittest.TestCase):
             prod = preamble + "code = 0\ntry:\n    runpy.run_path(os.environ['HOOK_COPY'], run_name='__main__')\nexcept SystemExit as exc:\n    code = exc.code\nprint('EXIT', code)\nprint('OVERWRITTEN', not hasattr(sys.modules['_hook_state'], 'SENTINEL'))\n"
             r = subprocess.run([sys.executable, '-I', '-c', prod], input=json.dumps(dict(tool_input=dict(command='echo repeat-me'))), capture_output=True, text=True, cwd=str(d), env=env)
             self.assertIn('EXIT 2', r.stdout, r.stdout + r.stderr)
-            self.assertIn('OVERWRITTEN True', r.stdout, r.stdout + r.stderr)
+            # The hook's fail-closed supervisor decides in a fresh -I interpreter
+            # and loads no helper itself, so the seeded entry is neither read nor replaced
+            # in this process: EXIT 2 needs the real helper's REPEAT-BLOCK, and the marker
+            # check below shows that no launch consumed the decoy.
+            self.assertIn('OVERWRITTEN False', r.stdout, r.stdout + r.stderr)
             marker = Path(env['DECOY_MARKER'])
             if marker.exists():
                 self.fail('a launch consumed the planted sys.modules decoy: ' + marker.read_text(encoding='utf-8'))
@@ -71462,9 +71466,11 @@ def _rewrite_slot_share_fixture(test, source, path):
 class HookDescendantIsolationTests(unittest.TestCase):
     # lint_common.py holds 17 subprocess call sites: _store_git_text, which held one of
     # the earlier 18, was removed.
-    COUNTS = {'.claude/hooks/block-branch-to-main-edit.py': 3, '.claude/hooks/block-unbumped-version-commit.py': 4, '.claude/skills/corpus-management/tools/lint_common.py': 17}
+    # Each of the five Bash guard hooks starts one Python child of its own: the fail-closed
+    # supervisor's decision process, which is the hook file itself under -I.
+    COUNTS = {'.claude/hooks/block-branch-to-main-edit.py': 3, '.claude/hooks/block-unbumped-version-commit.py': 5, '.claude/skills/corpus-management/tools/lint_common.py': 17, '.claude/hooks/block-bulk-git-add.py': 1, '.claude/hooks/block-repeated-tool-failure.py': 1, '.claude/hooks/block-stdin-interpreter.py': 1, '.claude/hooks/block-verification-pipes.py': 1}
     NONPYTHON = {"['git', '-C', repo, *args]", "['git', '-C', repo_root, 'rev-parse', '--abbrev-ref', 'HEAD']", "['git', '-C', self.pd, 'rev-parse', 'HEAD']", "['git', '-C', str(repo), 'config', 'remote.origin.url', url]", "['git', '-C', str(repo_root), 'rev-parse', '--absolute-git-dir']", "['git', '-C', str(root), 'rev-parse', '--is-inside-work-tree']", "['git', '-C', str(root), *args]", "['git', '-c', 'core.warnAmbiguousRefs=false', '-c', 'trace2.normalTarget=', '-c', 'trace2.perfTarget=', '-c', 'trace2.eventTarget=', '-C', str(REPO), *args]", "['git', 'check-ref-format', '--allow-onelevel', name]", "['git', 'check-ref-format', text]", "['git', 'config', '--file', os.path.join(current, b'config'), '--get', 'core.worktree']", "['git', 'init', '-q', str(repo)]", "['git', 'ls-tree', '-z', '--full-tree', rev, '--', f':(literal){path}']", "['git', 'show', f'{ref}:{path}', '--']", "['git', 'show', f'{ref}:{path}']", "['git', *args]", "['git', *here, '-c', 'core.warnAmbiguousRefs=true', 'rev-parse', '--symbolic-full-name', name]", "['git', *here, 'rev-parse', '--absolute-git-dir']", "['git', *here, 'rev-parse', '--path-format=absolute', '--git-common-dir']", "['git', *here, 'rev-parse', '--path-format=absolute', '--git-path', 'index']", "['git', *here, 'rev-parse', '--show-object-format']", "['git', *here, 'rev-parse', '--show-toplevel']", "['git', *here, 'rev-parse', '--verify', '--quiet', '--end-of-options', name + '^{commit}']", "['git', *here, 'rev-parse', '--verify', '--quiet', '--end-of-options', name]", "['sleep', '60']", "['timeout', '60', 'sleep', '60']", "[git, 'init', '-q', os.path.join(parent, 'real')]", "[git, 'rev-parse', '--git-dir']", "command if command is not None else ['timeout', '60', 'sleep', '60']"}
-    PYTHON_TARGETS = {'block-unbumped-version-commit.py': {"str(d5 / '.claude' / 'hooks' / 'hook.py')"}}
+    PYTHON_TARGETS = {'block-unbumped-version-commit.py': {"str(d5 / '.claude' / 'hooks' / 'hook.py')", '_fc_os.path.abspath(__file__)'}, 'block-bulk-git-add.py': {'_fc_os.path.abspath(__file__)'}, 'block-repeated-tool-failure.py': {'_fc_os.path.abspath(__file__)'}, 'block-stdin-interpreter.py': {'_fc_os.path.abspath(__file__)'}, 'block-verification-pipes.py': {'_fc_os.path.abspath(__file__)'}}
 
     def test_every_python_descendant_is_isolated(self):
         import ast
@@ -73020,7 +73026,8 @@ class StdinInterpreterHookTests(unittest.TestCase):
         """Each form the module docstring's RESIDUAL section names, with its example, is
         allowed: a change that refuses one must also update that section."""
         mod = self._deny_by_default_module("_stdin_interpreter_residual")
-        doc = " ".join(mod.__doc__.split())
+        # The docstring's statements moved to the command-text hooks guide table.
+        doc = " ".join((REPO_ROOT / ".claude/skills/corpus-management/docs/guide-command-text-hooks.md").read_text(encoding="utf-8").replace("\\|", "|").split())
         self.assertIn("RESIDUAL. This hook is a best-effort text guard over an open shell "
                       "grammar", doc)
         residual = doc.split("RESIDUAL. ", 1)[1]
@@ -73032,7 +73039,7 @@ class StdinInterpreterHookTests(unittest.TestCase):
     def _assert_residual_example_allowed(self, name, command):
         mod = self._deny_by_default_module(name)
         self.assertIsNone(mod.decide(command), command)
-        residual = " ".join(mod.__doc__.split()).split("RESIDUAL. ", 1)[1]
+        residual = " ".join((REPO_ROOT / ".claude/skills/corpus-management/docs/guide-command-text-hooks.md").read_text(encoding="utf-8").replace("\\|", "|").split()).split("RESIDUAL. ", 1)[1]
         shown = " ".join(command.replace("\n", "\\n").split())
         self.assertIn("``" + shown + "``", residual)
 
@@ -73451,12 +73458,9 @@ class StdinInterpreterHookTests(unittest.TestCase):
     def test_glob_in_every_wrapper_position_is_refused_whatever_the_feed(self):
         """Each pattern form in each command-word, wrapper-name and wrapper-operand
         position, after each wrapper of the generated test above and before each of its
-        commands, is refused whether or not standard input is fed.
+        commands, fed standard input or not: row S6 of the command-text hooks guide.
 
-        What a pattern matches is not worked out (a bracket expression may hold a class
-        bash reads in full), so which word is the command is not known and the line is
-        refused rather than guessed. 18 wrappers, 18 positions, 8 forms and 4 commands:
-        10,368 commands, run in process.
+        18 wrappers, 18 positions, 8 forms and 4 commands: 10,368 commands, run in process.
         """
         mod = load_linter_module(".claude/hooks/block-stdin-interpreter.py",
                                  "_stdin_interpreter_glob_positions")
@@ -73820,15 +73824,27 @@ class StdinInterpreterHookTests(unittest.TestCase):
             self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
             self.assertIn('BLOCKED (stdin-interpreter)', r.stderr)
 
-    def test_malformed_payload_or_other_tool_fails_open(self):
+    def test_malformed_payload_refuses_and_other_tool_allows(self):
+        """A malformed payload and a call to another tool, through the entry point: rows F5
+        and F14 of the command-text hooks guide (the one line is checked with standard error
+        writable, row F12)."""
         self.assertTrue(self.HOOK.is_file(), "the hook does not exist: " + str(self.HOOK))
         for raw in ("", "not json", "[]",
                     json.dumps(dict(tool_name="Read", tool_input=dict(command="python3 -")))):
             with self.subTest(raw=raw):
                 r = subprocess.run([sys.executable, "-I", str(self.HOOK)], input=raw,
                                    capture_output=True, text=True, timeout=60)
-                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-                self.assertEqual(r.stdout + r.stderr, "")
+                if raw.startswith("{"):
+                    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                    self.assertEqual(r.stdout + r.stderr, "")
+                    continue
+                self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+                self.assertEqual(r.stdout, "")
+                self.assertTrue(r.stderr.startswith(
+                    "BLOCKED (stdin-interpreter): internal error in "
+                    "block-stdin-interpreter.py, so the tool call is refused (fail "
+                    "closed): "), r.stderr)
+                self.assertEqual(len(r.stderr.splitlines()), 1, r.stderr)
 
     # One command for each path on which the $'...' decoder cannot complete, with the text
     # its refusal must hold: a \U value above 10FFFF, and an error raised while decoding
@@ -73874,12 +73890,14 @@ class StdinInterpreterHookTests(unittest.TestCase):
                 self._assert_refused(command, evidence)
 
     def test_unexpected_error_in_the_reader_refuses(self):
-        """An exception raised anywhere in reading the command text refuses the line.
+        """An exception raised in reading the command text: rows F3 and S14 of the
+        command-text hooks guide (the one line is checked with standard error writable, row
+        F12).
 
         Each reader function in turn is replaced by one that raises, and the hook's own
-        main() reads a payload whose command it otherwise allows: the refusal names the
-        exception's type and keeps the message contract. An error inside the $'...'
-        decoding is refused by the decoder itself, as a parse failure."""
+        main() reads a payload whose command it otherwise allows. That includes an
+        unexpected error inside the $'...' decoding; an input error there is a parse failure
+        instead (test_undecodable_ansi_c_escape_refused_through_the_entry_point)."""
         import contextlib
         import io
         # The line without the pipe is allowed; the piped line is refused only by the
@@ -73915,18 +73933,10 @@ class StdinInterpreterHookTests(unittest.TestCase):
                         sys.stdin = saved
                     stderr = err.getvalue()
                     self.assertEqual(code, 2, stderr)
-                    if name == "_decode_ansi_c":
-                        reason = ("the command text could not be parsed (a $' ' quote whose "
-                                  "escapes could not be decoded (RuntimeError))")
-                    else:
-                        reason = "reading the command text raised an unexpected RuntimeError"
-                    self.assertTrue(stderr.startswith(
-                        "BLOCKED (stdin-interpreter): " + reason + ", so whether an "
-                        "interpreter reads its program from standard input cannot be "
-                        "decided"), stderr)
-                    for marker in ("BLOCKED (", "\nWHY: ",
-                                   "\nCONSIDER INSTEAD: write the program to a script file"):
-                        self.assertEqual(stderr.count(marker), 1, (marker, stderr))
+                    self.assertEqual(stderr, (
+                        "BLOCKED (stdin-interpreter): internal error in "
+                        "block-stdin-interpreter.py, so the tool call is refused (fail "
+                        "closed): RuntimeError: injected into the reader\n"))
 
     # Characters outside ASCII after \c, beside every byte value U+0000 to U+00FF: two-,
     # three- and four-byte UTF-8 forms; characters whose uppercase form is more than one
@@ -74119,7 +74129,8 @@ class StdinInterpreterHookTests(unittest.TestCase):
         it, and states that import isolation depends on the python3 -I launch."""
         mod = load_linter_module(".claude/hooks/block-stdin-interpreter.py",
                                  "_stdin_interpreter_docstring")
-        doc = " ".join(mod.__doc__.split())
+        # The docstring's statements moved to the command-text hooks guide table.
+        doc = " ".join((REPO_ROOT / ".claude/skills/corpus-management/docs/guide-command-text-hooks.md").read_text(encoding="utf-8").replace("\\|", "|").split())
         for command, refused in self.SEARCH_REACH:
             with self.subTest(command=command):
                 self.assertIn("``" + command + "``", doc)
@@ -74131,7 +74142,7 @@ class StdinInterpreterHookTests(unittest.TestCase):
         self.assertIn("Import isolation depends on the launch line", doc)
         self.assertIn("/usr/bin/python3 -I", doc)
         self.assertIn("Self-test: ``python3 -I .claude/hooks/block-stdin-interpreter.py "
-                      "--self-test``", doc)
+                      "--self-test``", " ".join(mod.__doc__.split()))
 
 
 def _stdin_interpreter_case(command, evidence=None):
@@ -83531,18 +83542,28 @@ class BlockingHookMessageContractTests(unittest.TestCase):
             add(branch, branch, evidence=(chr(96) + branch + chr(96),))
 
         add = group("block-bulk-git-add", "stage", ("main", "print("))
-        for flag in ("-A", "--all", "-u", "--update", "--no-ignore-removal", "-Av", "-uf"):
+        # A text test; each kind of sweep token has its own sentence.
+        for flag in ("-A", "--all", "-u", "--update", "--no-ignore-removal", "-Av", "-uf",
+                     "-ua", "--al"):
             add("sweep-" + flag, "git add " + flag,
-                evidence=("git add " + flag, "without an explicit bounded pathspec"),
-                sites=(("violation", "return", 0),))
-        for root in (".", "./", ":/", ":", "*", ":/.", "..", "../"):
-            add("root-" + root, "git add " + root, evidence=("is a tree root",),
-                sites=(("violation", "is a tree root"),))
-        add("no-path", "git add", evidence=("has no pathspec",),
-            sites=(("violation", "has no pathspec"),))
-        for flag in ("-a", "--all", "-am"):
+                evidence=("`" + flag + "` is a sweep flag", "stages the tree"),
+                sites=(("sweep_reason", "is a sweep flag"),))
+        for root in (".", "./", "*", "..", "../", "docs/"):
+            add("root-" + root, "git add " + root,
+                evidence=("`" + root + "` names the tree",),
+                sites=(("sweep_reason", "names the tree"),))
+        for magic in (":/", ":", ":/.", ":!x", ":^x"):
+            add("magic-" + magic, "git add '" + magic + "'",
+                evidence=("`" + magic + "` is pathspec magic",),
+                sites=(("sweep_reason", "is pathspec magic"),))
+        for case_id, command, piece in (
+                ("from-file", "git add --pathspec-from-file list.txt", "--pathspec-from-file"),
+                ("xargs", "ls | xargs git add", "xargs")):
+            add(case_id, command, evidence=("`" + piece + "` reads the pathspecs",),
+                sites=(("sweep_reason", "reads the pathspecs"),))
+        for flag in ("-a", "--all", "-am", "-am1"):
             add("commit-" + flag, "git commit " + flag, evidence=("commits every tracked",),
-                sites=(("violation", "commits every tracked"),))
+                sites=(("sweep_reason", "is a sweep flag"),))
 
         add = group("block-repeated-tool-failure", "change")
         for prior, verb in (
@@ -83799,6 +83820,12 @@ class BlockingHookMessageContractTests(unittest.TestCase):
                             return ""
                         if arg == "read-error" and args == ("add", "--", "doc.md"):
                             return ""  # reached only if the crafted read failure did not fire
+                        # The date note's calls (row U6 of the command-text hooks guide):
+                        # no staged deletion, and each staged file's staged text.
+                        if args == ("diff", "--cached", "--name-only", "--diff-filter=D"):
+                            return ""
+                        if args[:1] == ("show",) and args[1][1:] in paths:
+                            return read_text(Path(self.P) / args[1][1:])
                         self.fail(("unexpected git", args))
 
                     p(mod, "git", git)
@@ -83869,7 +83896,9 @@ class BlockingHookMessageContractTests(unittest.TestCase):
                     self.fail("No transport adapter: " + transport)
 
                 if hook == "block-repeated-tool-failure":
-                    recent.assert_called_once_with("probe command")
+                    # The hook reads the state strictly, so a reader error refuses
+                    # (the fail-closed ruling).
+                    recent.assert_called_once_with("probe command", strict=True)
                     recorder.assert_called_once_with("probe command", "repeated-tool-failure")
                 if hook == "block-unbumped-version-commit":
                     self.assertEqual(len(writes), int(arg == "mixed"))
@@ -94297,15 +94326,18 @@ class HeredocUnpairedIntroducerFailsClosedTests(unittest.TestCase):
     could be git, which stages nothing under either reading. Each reviewed shape is run
     through the shipped hook. Each flip puts back a reader that guesses instead of
     refusing (keeping the rest of the command, or skipping the unpaired tag) and shows the
-    shape is then allowed. A last check runs a model of the reader on main over a corpus
+    shape is then no longer refused as unreadable; with the earlier segment escape reader
+    (_segment_escape) put back as well, the quoted, commented and joined shapes are then
+    allowed. The shipped hook reads the escape from the raw text alone (escaped), so no heredoc
+    reading can grant it. A last check runs a model of the reader on main over a corpus
     and confirms no command it refuses is allowed now. The model is main's reader exactly:
     main's pattern (MAIN_HEREDOC, with no check for a bracket before the pair), an unpaired
     tag skipped with nothing removed, and an inert body removed with its terminator line.
-    Stated difference, outside the corpus: main read the last two brackets of a here-string
-    as an introducer, so a here-string with a quoted word, then the escape on its own line,
-    then a line that is that word, then a sweep, is refused on main and allowed now. The
-    escape on its own line is allowed on main as well, so this grants nothing main did not
-    (HeredocEarlierReaderModelsMainTests).
+    Stated difference, outside the corpus, under the earlier segment escape reader: main
+    read the last two brackets of a here-string as an introducer, so a here-string with a
+    quoted word, then the escape on its own line, then a line that is that word, then a
+    sweep, was refused on main and allowed by that reader. The shipped hook refuses it, since an
+    escape on its own line is ignored (HeredocEarlierReaderModelsMainTests).
     """
 
     HOOKUTIL_REL = '.claude/hooks/_hookutil.py'
@@ -94363,6 +94395,29 @@ class HeredocUnpairedIntroducerFailsClosedTests(unittest.TestCase):
             return '\n'.join(out)
         return strip
 
+    @classmethod
+    def _segment_escape(cls, hook):
+        # The earlier segment escape reader, for the flips: with the hook's heredocs
+        # stripped (hook.strip_heredocs, read at each call), the text is cut at && || ; and
+        # newline, and an escape among the leading assignments of a segment shlex splits
+        # whole is taken. The shipped escaped reads the raw text alone.
+        import shlex
+
+        def escaped(command):
+            text = hook.strip_heredocs(command)
+            for raw in re.split(r'&&|\|\||[;\n]', text):
+                try:
+                    words = shlex.split(raw.strip())
+                except ValueError:
+                    words = []
+                for tok in words:
+                    if tok == cls.E:
+                        return True
+                    if not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*=.*', tok):
+                        break
+            return False
+        return escaped
+
     def _loaded_hook(self, unique):
         hook = load_linter_module(self.HOOK_REL, unique)
         self.assertTrue(callable(hook.refusal))
@@ -94392,8 +94447,17 @@ class HeredocUnpairedIntroducerFailsClosedTests(unittest.TestCase):
         for command, want in self.TERMINATED:
             with self.subTest(command=command):
                 self.assertEqual(mod.strip_heredocs(command), want)
-        allowed = self._hook("cat > f <<'EOF'\n" + self.G + " add -A\nEOF\n"
-                             + self.G + " add a.md")
+        # The bulk-add text test reads a closed data body as text, so a
+        # sweep in it is refused by the sweep check; a body without one is allowed.
+        body = self._hook("cat > f <<'EOF'\n" + self.G + " add -A\nEOF\n"
+                          + self.G + " add a.md")
+        self.assertEqual(body.returncode, 2, body.stdout + body.stderr)
+        self.assertIn('tree-wide or unspecified scope', body.stderr)
+        # No quote in the allowed row, since a quote beside git add refuses (the
+        # character rule); the quoted row is refused.
+        allowed = self._hook("cat > f <<EOF\nPAYLOAD\nEOF\n" + self.G + " add a.md")
+        quoted = self._hook("cat > f <<'EOF'\nPAYLOAD\nEOF\n" + self.G + " add a.md")
+        self.assertEqual(quoted.returncode, 2, quoted.stdout + quoted.stderr)
         self.assertEqual(allowed.returncode, 0, allowed.stdout + allowed.stderr)
         swept = self._hook("cat > f <<'EOF'\n" + self.E + "\nEOF\n" + self.G + " add -A")
         self.assertEqual(swept.returncode, 2, swept.stdout + swept.stderr)
@@ -94403,16 +94467,32 @@ class HeredocUnpairedIntroducerFailsClosedTests(unittest.TestCase):
         hook = self._loaded_hook('_bulk_add_unpaired_flip')
         for command in self.REFUSED:
             self.assertIsNotNone(hook.refusal(command), command)
-        # Flip: keeping the rest after the unpaired tag reads the heredoc data as code, so
-        # the escape is granted for the quoted, commented and joined shapes.
+        # Flip: keeping the rest after the unpaired tag reads the heredoc data as code.
+        # The shipped escape reads the raw text alone, so the escape line is ignored and the
+        # sweep check refuses the quoted, commented and joined shapes instead.
         hook.strip_heredocs = self._guessing_reader(hook._hookutil, True, True)
         for command in (self.QUOTED, self.COMMENTED, self.JOINED):
             with self.subTest(flip='keep rest', command=command):
+                message = hook.refusal(command)
+                self.assertIsNotNone(message)
+                self.assertIn('tree-wide or unspecified scope', message)
+        # Flip: with the earlier segment escape reader put back too, the escape line is
+        # taken, so the quoted, commented and joined shapes are allowed.
+        shipped_escape = hook.escaped
+        hook.escaped = self._segment_escape(hook)
+        for command in (self.QUOTED, self.COMMENTED, self.JOINED):
+            with self.subTest(flip='keep rest, segment escape', command=command):
                 self.assertIsNone(hook.refusal(command))
-        # Flip: skipping the unpaired tag strips the later body, hiding the sweep in it.
+        hook.escaped = shipped_escape
+        # Flip: skipping the unpaired tag reads the command, so it is no longer refused as
+        # unreadable. The text test reads the stripped body as text, so the
+        # sweep in it is refused by the sweep check instead, with the other reason.
         hook.strip_heredocs = self._guessing_reader(hook._hookutil, False, False)
         with self.subTest(flip='skip tag', command=self.TWO_TAGS):
-            self.assertIsNone(hook.refusal(self.TWO_TAGS))
+            message = hook.refusal(self.TWO_TAGS)
+            self.assertIsNotNone(message)
+            self.assertNotIn('cannot read with certainty', message)
+            self.assertIn('tree-wide or unspecified scope', message)
 
     # The pattern main used: no check for a bracket before the pair.
     MAIN_HEREDOC = r"<<-?(?!<)\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1"
@@ -94531,12 +94611,17 @@ class HeredocEarlierReaderModelsMainTests(unittest.TestCase):
         hook = self._hook('_bulk_add_main_model_weaker')
         main = self.CLS._main_reader(hook._hookutil)
         rows = [self.HERESTRING_ESCAPE]
-        # Main refuses the here-string escape row and the shipped hook allows it, so the
-        # comparison reports it: a weaker row fails the check.
-        self.assertEqual(self.CLS._weaker_rows(hook, main, rows), (1, rows))
-        # The difference grants nothing main did not: the escape on its own line is
-        # allowed on main and now.
         own_line = self.E + '\n' + self.G + ' add -A'
+        # An escape on its own line is ignored now, so the shipped hook refuses the
+        # here-string escape row, as main does, and the comparison reports nothing.
+        self.assertEqual(self.CLS._weaker_rows(hook, main, rows), (1, []))
+        self.assertIsNotNone(hook.refusal(own_line))
+        # With the earlier segment escape reader put back, main refuses the row and the
+        # hook allows it, so the comparison reports it: a weaker row fails the check. That
+        # difference granted nothing main did not: the escape on its own line was allowed
+        # on main and in the hook alike.
+        hook.escaped = self.CLS._segment_escape(hook)
+        self.assertEqual(self.CLS._weaker_rows(hook, main, rows), (1, rows))
         self.assertEqual(self.CLS._weaker_rows(hook, main, [own_line]), (0, []))
         self.assertIsNone(hook.refusal(own_line))
         # Flip: the earlier baseline does not refuse the row, so it could not report it.
@@ -94550,9 +94635,14 @@ class HeredocEarlierReaderModelsMainTests(unittest.TestCase):
         refused, weaker = self.CLS._weaker_rows(hook, main, corpus)
         self.assertGreater(refused, 0)
         self.assertEqual(weaker, [])
-        # Flip: a reader that keeps the rest after an unpaired tag reads heredoc data as
-        # code, so the comparison reports the rows it lets through.
+        # The escape is read from the raw text alone, so even a reader that keeps
+        # the rest after an unpaired tag grants no escape, and the comparison reports none.
         hook.strip_heredocs = self.CLS._guessing_reader(hook._hookutil, True, True)
+        refused, weaker = self.CLS._weaker_rows(hook, main, corpus)
+        self.assertEqual(weaker, [])
+        # Flip: with the earlier segment escape reader put back, that reader reads heredoc
+        # data as code, so the comparison reports the rows it lets through.
+        hook.escaped = self.CLS._segment_escape(hook)
         refused, weaker = self.CLS._weaker_rows(hook, main, corpus)
         self.assertIn(self.CLS.QUOTED, weaker)
 
@@ -94717,7 +94807,8 @@ class BulkAddUnreadableRefusalWordingTests(unittest.TestCase):
     The refusal states that, and its advice (write the text to a file and pass the file) is
     run through the hook: the quoted shapes are refused and the file form is allowed. The
     corpus comparison against main's reader is named for its generated corpus, and a
-    here-string escape that main refuses and the hook allows is shown to lie outside that
+    here-string escape that main refuses and the hook allowed under the earlier segment
+    escape reader (put back for the check) is shown to lie outside that
     corpus. The could_reach_git docstring lists exactly the characters _GIT_WORD_BREAKS
     splits on. Each flip puts the earlier wording or shape back and shows the check fails.
     """
@@ -94811,6 +94902,12 @@ class BulkAddUnreadableRefusalWordingTests(unittest.TestCase):
         refused, weaker = cls._weaker_rows(hook, main, corpus)
         self.assertGreater(refused, 0)
         self.assertEqual(weaker, [])
+        # The shipped hook refuses the row (an escape on its own line is ignored); it is
+        # weaker only under the earlier segment escape reader, put back for the check.
+        self.assertEqual(cls._weaker_rows(hook, main, [row]), (1, []))
+        hook.escaped = cls._segment_escape(hook)
+        refused, weaker = cls._weaker_rows(hook, main, corpus)
+        self.assertEqual(weaker, [])
         self.assertEqual(cls._weaker_rows(hook, main, [row]), (1, [row]))
         # Flip: with that shape added, the comparison reports it, so the unqualified name
         # (no command main's reader refuses is allowed) was not true.
@@ -94850,11 +94947,10 @@ class BulkAddRefusalReasonAndWordingTests(unittest.TestCase):
     assert the reason text each path prints, with a control that the other path prints a
     different one. The class docstring of HeredocUnpairedIntroducerFailsClosedTests says the
     hook refuses an unreadable command only when it could reach git and allows one that
-    cannot, and both behaviours are run. The could_reach_git docstring lists only the
-    places segments() actually skips to before a git word: a wrapper, an assignment and
-    ``sh -c`` are each run, and a leading redirection, which segments() does not skip, is
-    not claimed while segments() finds no git call after one. Each flip puts the earlier
-    test, reader or wording back and shows the check then fails.
+    cannot, and both behaviours are run. The could_reach_git docstring no longer names
+    segments(), which a later change removed; it names the text test, and after a wrapper,
+    an assignment, ``sh -c`` and a leading redirection alike both find git, which is run.
+    Each flip puts the earlier test, reader or wording back and shows the check then fails.
     """
 
     HOOK_REL = '.claude/hooks/block-bulk-git-add.py'
@@ -94888,7 +94984,7 @@ class BulkAddRefusalReasonAndWordingTests(unittest.TestCase):
     def _loaded_hook(self, unique):
         hook = load_linter_module(self.HOOK_REL, unique)
         self.assertTrue(callable(hook.refusal))
-        self.assertTrue(callable(hook.segments))
+        self.assertTrue(callable(hook.sweep_text))
         return hook
 
     @classmethod
@@ -94901,11 +94997,11 @@ class BulkAddRefusalReasonAndWordingTests(unittest.TestCase):
     def _reach_doc_problems(cls, hook, doc):
         doc = ' '.join(doc.split())
         problems = []
-        for name, command in cls.CALL_SHAPES:
-            if name in doc and not hook.segments(command):
-                problems.append('claims ' + name + ' but segments() finds no call')
-        if 'a redirection' in doc and not hook.segments(cls.REDIRECTION_SHAPE):
-            problems.append('claims a redirection but segments() finds no call after one')
+        if 'segments()' in doc:
+            problems.append('names segments(), which a later change removed')
+        for name, command in cls.CALL_SHAPES + (('a redirection', cls.REDIRECTION_SHAPE),):
+            if not (hook.could_reach_git(command) and hook.sweep_text(command)):
+                problems.append(name + ': the reach check or the text test misses git')
         return problems
 
     def test_unreadable_path_prints_its_own_reason(self):
@@ -94968,25 +95064,27 @@ class BulkAddRefusalReasonAndWordingTests(unittest.TestCase):
             'says every unreadable command is refused'])
 
     def test_reach_docstring_claims_only_skipped_shapes_of_a_fixed_list(self):
-        """Of four named shapes, the could_reach_git docstring claims only ones segments() skips.
+        """The could_reach_git docstring names the text test, not segments(), and both find git.
 
-        The four are a wrapper, an assignment, ``sh -c`` and a leading redirection
-        (CALL_SHAPES and REDIRECTION_SHAPE). segments() finds the git call after each of the
-        first three, and each of the four the docstring names must have segments() find a
-        call after it. A shape outside this fixed list is not checked, so this does not show
-        that the docstring claims no other shape.
+        segments() is gone (the text test replaced it). After each of four shapes (a wrapper, an
+        assignment, ``sh -c`` and a leading redirection: CALL_SHAPES and
+        REDIRECTION_SHAPE), the reach check and the text test both find git, and the sweep
+        after it is refused. A shape outside this fixed list is not checked.
         """
         hook = self._loaded_hook('_bulk_add_reach_doc_claims')
-        for name, command in self.CALL_SHAPES:
+        self.assertFalse(hasattr(hook, 'segments'))
+        for name, command in self.CALL_SHAPES + (('a redirection', self.REDIRECTION_SHAPE),):
             with self.subTest(shape=name):
-                self.assertEqual(hook.segments(command), [[self.G, 'add', '-A']])
+                self.assertIsNotNone(hook.refusal(command))
+        doc = ' '.join(hook.could_reach_git.__doc__.split())
+        self.assertIn('the text test (text_pieces)', doc)
         self.assertEqual(self._reach_doc_problems(hook, hook.could_reach_git.__doc__), [])
 
     def test_flip_earlier_reach_docstring_fails(self):
         hook = self._loaded_hook('_bulk_add_reach_doc_flip')
-        # Flip: the earlier docstring claimed a redirection, which segments() does not skip.
+        # Flip: the earlier docstring named segments(), which a later change removed.
         self.assertEqual(self._reach_doc_problems(hook, self.EARLIER_REACH_DOC),
-                         ['claims a redirection but segments() finds no call after one'])
+                         ['names segments(), which a later change removed'])
 
 
 class SyntaxWarningCompileTests(unittest.TestCase):

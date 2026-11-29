@@ -1,13 +1,6 @@
 #!/usr/bin/env python3
 """PreToolUse Bash hook: refuse an interpreter that reads its program from standard input.
 
-Command-text residual: this hook inspects tool_input.command, not execution.
-Commands inside a script file, a heredoc fed to a shell, or a subprocess are
-not generally visible. Recognizing selected shell or heredoc forms does not
-provide recursive inspection of the programs they execute. See
-.claude/skills/corpus-management/docs/guide-command-text-hooks.md for each hook's
-limits and the independent staged-path pre-commit check.
-
 Why: a program handed to an interpreter on standard input (``python3 -I - <<'EOF'``, a
 here-string, a pipe, ``-`` or a process substitution) is not part of the command text, and
 the command text is all a PreToolUse Bash hook reads, so no hook can check what that program
@@ -15,691 +8,310 @@ runs. Twice in one night ``python3 -I - <<'EOF'`` ran with an empty here-documen
 nothing, and nothing said so. A program written to a script file and run by its path is on
 record and can be read back.
 
-REFUSED (the interpreter and its arguments are read; a -c string and a here-document body
-are never read as commands by these rules: a presence test on their text stands in, as
-set out below, and the deny-by-default rule reads a listed shell's -c string as a line):
-  * python, python3 and versioned names (python3.14, and the free-threaded python3t and
-    python3.13t), by bare name or by path (/usr/bin/python3): ``-`` as the program (also
-    after ``--``), or no script operand and no -c or -m.
-  * perl, ruby, node and php (also nodejs and versioned perl, ruby and php names): ``-`` as
-    the program, or no script operand and no inline program option.
-  * bash, rbash, sh, zsh and dash: -s or +s (alone or in a cluster such as -xs or +xs), or no script operand while
-    standard input is a here-document, a here-string, a pipe (also a pipe into a ( ) or { }
-    group or into a while, until, for, select, if or case compound, a pipe continued past a
-    newline or a comment after | or |&, a pipe into a command whose $( ) or backtick
-    substitution runs the shell, since a substitution inherits the command's standard input,
-    and the pipe a >( ) process substitution reads from the command it is written in, as in
-    ``tee >(bash)``) or a process substitution (``bash < <(...)``). The script operand is the
-    first word after the shell's options, skipped as for a -c string below: a cluster takes
-    one word for each o or O in it, wherever the letter stands, so in ``cat /abs/run.sh |
-    bash -ox pipefail`` pipefail is the argument of -o and no script operand is given.
-  * a process substitution as the program: bash <(...), sh <(...), zsh and dash alike,
-    source <(...) and . <(...) (also after ``--``), and any interpreter above given <(...) as
-    its program, also when the substitution is written inside ${ } (``bash ${x:-<(...)}``).
-  * a program path that names standard input: /dev/stdin, /dev/fd/0, /proc/self/fd/0.
-  * a command name built by a glob or a brace expansion (an unquoted *, ? or [...], or a
-    {...} holding a , or ..; also after the wrappers below), and a word one of the
-    wrappers below reads as its option, option argument or operand so built, whatever the
-    standard input is (``cat x | /bin/ba?h``, ``cat x | /bin/ba[s]h``, ``cat x |
-    {,bash}``, ``/usr/bin/pyth?n3 -``, ``{,python3} -``, ``/b*/env bash -c 'cat x |
-    bash'``, ``e[[:alpha:]]v bash -c 'cat x | bash'``, ``cat x | /b{in,in}/env cat``,
-    ``/b*/nohup cat``). This hook does not expand the pattern and does not work out what
-    it matches: a bracket expression may hold a character class, an equivalence class or
-    a collating symbol, and a brace expansion may give any number of words, so any such
-    name may name a wrapper, and any such wrapper operand may change which word is the
-    command. Which command runs, and so how the words after it are read, is not known.
-    Which of those characters were quoted is not kept, so a word holding one unquoted
-    pattern character is read as a pattern throughout. Stated over-refusal: such a name
-    that could name no listed interpreter or wrapper (``cat x | /abs/bin/fil?er``,
-    ``/usr/bin/pyth?n3 -I /abs/script.py``, ``/bin/ba?h < /abs/run.sh``), a wrapper's
-    name so built before a command the plain wrapper would be allowed to run
-    (``/b*/env python3 -I /abs/script.py``, with or without ``<<< 'x'``), and a wrapper
-    operand so built before such a command (``env -u H* python3 /abs/script.py``). A
-    pattern in an argument of the command a line runs is not refused (``ls *.py | wc
-    -l``, ``cat x | grep -e a*``).
-  * a -c string given to bash, rbash, sh, zsh or dash, refused unread by a presence test on its text
-    as the shell receives it and on that text with line continuations, backslashes and
-    quotes dropped. A listed name is a listed interpreter, source or . written as a word, or
-    as the part of a word after its last /, between blanks, newlines and the characters
-    ; & | ( ) < > { } , and the backtick (also a listed interpreter, source or . standing
-    alone in the text). Wherever this text uses a presence test for a listed name, a listed
-    interpreter's name followed by a dot and more text also counts (``/abs/python.log``,
-    ``bash.txt``, ``node.v2``): a stated over-refusal, so ``bash -c 'cat /abs/python.log |
-    grep x'`` and ``cat /abs/python.log | a=1 while cat`` are refused. The string is
-    refused when it holds $'...' or $"..." quoting; when
-    it holds a listed name together with any of | < > ( [ { ' " or a backtick, so with a
-    pipe, a redirection, a $( ), <( ) or >( ) substitution, an expansion, a group or a quote
-    (``bash -c 'cat /abs/run.sh | bash'``, ``bash -c 'echo hi > >(bash)'``); or when a
-    listed name in it is not followed by a script path:
-    followed by a word that starts with - or + (an option, - or --) or by a path under /dev/
-    or /proc/ (``bash -c 'python3 -'``, ``bash -c 'bash -s'``), or, for a listed interpreter,
-    by nothing, a comment or a redirection before the next ; & | ( ) { } or newline
-    (``bash -c 'python3'``; for bash, rbash, sh, zsh and dash only while the -c command's
-    standard input is a here-document, a here-string, a pipe or a process substitution, as
-    in ``cat /abs/run.sh | bash -c 'bash'``). A python name may have -I alone before its
-    script path.
-    Refused unread whatever the string names: a process substitution given as the string,
-    and a string written in the command text with $'...' or $"..." quoting or an unquoted
-    *, ?, [ or {. A string built by expansion (a $ form or a backtick the outer shell
-    expands) is refused unread whenever it names a listed interpreter, source or . .
-  * the body of a here-document whose delimiter is unquoted (``cat <<EOF``), refused unread
-    when its text, or that text with line continuations, backslashes and quotes dropped,
-    holds a $(, a ${, a $[ or a backtick together with a listed name as above (``cat <<EOF``
-    with ``$(cat /abs/run.sh | bash)`` in the body), whatever stands around them.
-  * an assignment prefix followed by a reserved word. After an assignment bash reads a
-    reserved word (!, if, then, else, elif, fi, case, esac, for, select, while, until, do,
-    done, in, function, coproc, {, }, [[ or ]]), quoted or not, as a command's name, so
-    ``cat x | a=1 while bash`` runs a command named while, not a loop, and a NAME[ after
-    that word is a plain word, so an operator after it ends the command. The word is read
-    as bash reads it once the quoting is removed: single or double quotes, a backslash, a
-    line continuation, $"..." (read as its text), $'...' with every escape decoded as bash
-    decodes it (\\a to \\v, \\nnn, \\xHH, \\x{H...}, \\uHHHH, \\UHHHHHHHH and \\cX, \\cX from the
-    first byte of X's UTF-8 encoding with X's other bytes kept, as bash does, never from an
-    uppercase form of X; a NUL ends that $'...' segment; an escape bash does not decode
-    (a character after the backslash with no escape meaning, \\x, \\u or \\U with no digit,
-    or \\c at the end of the quote) is kept as bash keeps it, a backslash followed by that
-    character, so ``echo $'\\q'`` and ``grep -P $'\\d+\\t' /abs/f`` are allowed and ``cat x
-    | a=$'\\q' bash`` is refused by the shell rule; a \\U value above 10FFFF is refused as
-    a parse failure, below), and any mix of them (``cat x | a=1 $'wh\\x69le' bash``, ``a=1
-    $'wh\\0zz'ile``, ``a=1 "w"$'\\x68'i\\le``). The rule, fail closed: in a command line
-    that feeds standard input to an interpreter, an assignment prefix followed anywhere
-    later in the same simple command by such a reserved word in command position is
-    refused, whatever words, subscripts, operators or redirections sit between or after
-    (``cat x | a=1 3>out while b[ 0 ]=2 bash /abs/run.sh``, ``a=1 while b[ ; cat
-    /abs/run.sh | bash ; ]=2 cat``). The rule applies in every nested command context: in
-    a $( ), backtick, <( ) or >( ) substitution written in any word or in a redirection's
-    target, at any depth (``echo x > >(a=1 while b[ 0 ]=2 bash)``, ``cat x | a=1
-    >"$(a=1 while b[ 0 ]=2 bash)" cat``). Read so that no subscript spelling hides it: an
-    assignment prefix is an assignment word, or a word that begins NAME[, after a command's
-    leading shell words (time -p, time -- and time -p -- among them, as bash reads them);
-    after it every word counts as in command position; and while a [ in a word after it
-    is still open, an operator or a newline does not end the simple command, since a
-    subscript may hold one (``cat x | a=1 3>out b[ ; ]=2 while bash``).
-    A command line feeds standard input to an interpreter when its text, or that text with
-    line continuations, backslashes and quotes dropped, names a listed interpreter, source
-    or . (as for a -c string above) and holds a |, a <, a >( or a word that is - or a
-    standard-input path, or when a later word of such a simple command, read as a
-    command's start, is refused by the rules above (``a=1 while b[ 0 ]=2 python3``). The
-    refusal gives that later word's reason when there is one. Stated over-refusals: ``cat
-    x | a=1 while bash /abs/run.sh``, ``cat x | a=1 echo while bash`` (also ``cat x | a=1
-    time while bash``: bash runs time there as a command, not as its shell word, and the
-    rule reads it as any other word between), and a listed name
-    that is only an argument (``cat x | a=1 while echo bash``, where bash runs a command
-    named while). The last is accepted: the textual test refuses it whatever the later
-    words are read as, so reading only the words after the reserved word as a command's
-    start would not allow it, and would give up the later-word reading that refuses
-    ``a=1 while b[ 0 ]=2 python3``. How far this reaches into ordinary search commands:
-    the reserved word need not stand where bash reads a command, and the line need not
-    run any interpreter. An environment prefix before a search command whose pattern or
-    name argument is a reserved word, quoted or not, is refused, a stated over-refusal,
-    whenever any word of the line names a listed interpreter, source or . as the textual
-    test above reads it (a . path argument, a path such as /abs/bash or /abs/sh.txt, or a
-    later pipeline stage such as grep -c bash) and the line holds any feed that test reads
-    (a pipe, a here-string, a here-document or another <): ``LC_ALL=C grep -rnw in . |
-    head``, ``LC_ALL=C grep -rw "if" . | head``, ``NO_COLOR=1 rg -w done . | head -5``,
-    ``LC_ALL=C find . -name for | sort``, ``LC_ALL=C grep -rw do /abs/bash | head``,
-    ``LC_ALL=C grep -rw if /abs/src | grep -c bash``, ``GREP_COLOR=1 grep -w then
-    /abs/sh.txt | head``, ``LC_ALL=C grep -rw in . <<< x``. The same search is allowed
-    with no assignment before it (``grep -rnw in . | head``), with an absolute path in
-    place of . when no other word names a listed interpreter, source or . (``LC_ALL=C
-    grep -rnw in /abs/src | head``), or with no feed (``LC_ALL=C grep -rnw in .``). Not
-    refused: a line
-    naming no listed interpreter, source or . (``cat x | a=1 while cat``), or one with no
-    such feed (``a=1 while bash``, ``a=1 if python3 -I /abs/script.py``). Each simple
-    command is also read as bash reads it: the reserved word is skipped and the next word
-    read as the command, so the rules above refuse ``a=1 while python3 -`` as at a
-    command's start. time after an assignment is read through the time wrapper, and a word
-    that only an expansion supplies is not read as a reserved word.
-  Every simple command is checked: after ;, &&, ||, |, &, a newline or a ( ) or { } group,
-  inside $( ), backticks, <( ) and >( ) (also a $( ) or backticks written inside ${ }, $(( )),
-  (( )) or $[ ], a <( ) or >( ) written unquoted inside ${ }, and any of them written in an
-  array assignment's list, as in ``a=($(...))``, each read with the standard input of the
-  command it is written in), behind leading assignments (array assignments such as
-  ``a=(1 2)`` and subscripted ones such as ``a[ 1 ]=1`` or ``a[$i]=1`` included: a NAME[
-  where an assignment may stand is read to its matching ], blanks, quotes, operators and
-  expansions included, as bash reads it), behind the shell words !, time (with -p, --, or
-  -p then --, which bash skips after it, so ``time -- python3 -`` is refused), if, then,
-  else, elif, do, while, until and coproc before any assignment (after one, by the rule above
-  for an interpreter after a leading assignment that leaves a reserved word in command
-  position) (and a coproc's NAME before a compound command, so
-  ``coproc NAME { ...; }`` is read as ``coproc { ...; }``), and behind the wrappers env (with
-  -i, -u, -C and -S, also in a cluster such as -iC DIR, where u, C or S takes the rest of the
-  word or else the next word), command (-p), exec (-a, -c, -l, also in a cluster such as
-  -ca NAME), nice (-n and -N), timeout (-s, -k and the duration), nohup, sudo (its options
-  read from its full option table: -a, -C, -c, -D, -g, -h, -p, -R, -r, -T, -t, -U and -u
-  take an argument, also in a cluster such as -Eu NAME, by the same rule as env, and so do
-  their long forms, as --user=NAME or --user NAME; a long option written as a prefix of
-  exactly one of sudo's long names is read as that option, as sudo's getopt_long reads
-  it, so --us NAME is --user NAME) and /usr/bin/time, each with its
-  options. After env's options, and
-  after sudo's, every operand that holds an = is read as NAME=VALUE and skipped, whatever
-  its name, as GNU env reads it (``cat x | env a-b=1 bash``, ``cat x | env '\\q'=1 bash``
-  and ``cat x | sudo $'\\q'=1 bash`` are refused), so the command is the first operand
-  without an =.
-  * a command fed standard input whose command word cannot be determined with certainty.
-    A simple command is fed standard input when it is a listed shape (a here-document, a
-    here-string, a pipe or a process substitution) or a word of it is -, a standard-input
-    path or a process substitution. Where the hook reads such a command's command word,
-    it refuses the command, naming the reason, rather than guess, when: a word in command
-    position, or a word a wrapper reads as its option, option argument or operand, is not
-    literal text (any $ expansion, $( ) or backtick substitution, $(( )), or a glob or
-    brace expansion: ``cat x | $V bash``, ``cat x | a=1 $(true) bash``, ``cat x | env
-    "$(printf a=1)" python3``, ``cat x | env $V python3 -``, ``cat x | sudo $(echo a=1)
-    bash``); env -S text holds a backslash, a $, a # or a vertical tab or form feed: GNU
-    env reads a backslash as an escape, a $ as a variable reference and a # as a comment,
-    and outside quotes it splits on a vertical tab or a form feed as on a blank, and this
-    hook does not split such text as GNU env does (``printf 'echo QA_OK\\n' | env -S
-    $'a-b=1\\_bash'``, ``cat x | env -S '#x' bash``, ``cat x | env -S '${SHELL}'``); a
-    sudo short option is not in sudo's option table, so whether it takes the next word is
-    not known (``cat x | sudo -z nobody bash``); a sudo long option that takes no argument
-    is given one after an = (``cat x | sudo --shell=x bash``): the = means it takes no next
-    word, but the table says it takes no value, so the line is refused as one the table
-    does not describe rather than read; a sudo -h has nothing
-    attached (as a word of its own or ending a cluster), which sudo's manual lists both
-    as its help option and as its host option, so whether it takes the next word is not
-    known (``cat x | sudo -h bash``, ``cat x | sudo -h host bash``; ``cat x | sudo -hhost
-    tee /abs/out``, ``cat x | sudo --host=host tee /abs/out`` and ``cat x | sudo --help
-    tee /abs/out`` are allowed); or a sudo NAME=VALUE
-    operand is followed by an option-shaped operand, which sudo reads after it has
-    stopped reading options (``cat x | sudo a=1 -u nobody bash``).
-    Wrappers nested more than 16 deep are refused whatever the standard input is (``cat x
-    | `` and 17 ``nohup`` words before ``bash``), and so is a sudo long option that is
-    neither one of sudo's long names nor a prefix of exactly one of them, which sudo's
-    getopt_long reads as an abbreviation, since whether it takes the next word is not
-    known (``sudo --frobnicate nobody bash -c 'cat x | bash'``, ``cat x | sudo
-    --frobnicate nobody bash``, ``sudo --log nobody tee /abs/out``, --log being a prefix
-    of --login and of --login-class). This is a deliberate over-refusal: the
-    rule does not ask whether the word could name an interpreter, so it refuses ordinary
-    commands too (``cat x | $PAGER``, ``cat x | sudo -u "$USER" tee /abs/out``, ``cat x |
-    env -S 'grep -e a\\tb'``, ``cat x | sudo a=1 -E tee /abs/out``, a sudo long option
-    abbreviated to a prefix of more than one long name, as in ``cat x | sudo --log nobody
-    tee /abs/out`` (``cat x | sudo --us nobody tee /abs/out`` is allowed), a sudo -h with nothing attached before a literal command, as in ``cat x |
-    sudo -h host tee /abs/out`` and ``cat x | sudo -h``, 17 ``nohup`` words before
-    ``echo hi``), and, in a pipe, a loop or
-    condition word supplied by an expansion
-    (``cat x | while $RUNNING; do ...``). An expansion in an argument of a literal
-    command is not refused (``cat x | grep "$(date +%Y)"``), nor is a command fed no
-    standard input (``echo $V``, ``$V bash``). An arithmetic command, (( )) at a command's
-    start or after a shell word such as do, while or {, runs no command, so it is neither
-    refused nor read as a command word (``cat x | (( 1 ))``, ``cat x | while (( $# )); do
-    shift; done``, ``cat x | { (( $n )); }``, ``cat x | while read -r n; do (( $n > 5 ))
-    && echo big; done``). A substitution inside it and every command after it are read as
-    anywhere else (``cat x | (( $(bash) ))`` and ``cat x | while (( 1 )); do bash;
-    done`` are refused); with a further word in the same simple command, which bash
-    rejects, it is read as an expansion in command position (``cat x | (( 1 )) bash`` is
-    refused). A (( is an arithmetic command only as bash reads one: the ) that matches its
-    second ( is followed at once by ) (``cat x | (( (1) ))`` is allowed). Otherwise bash
-    reads a subshell holding subshells and runs their commands, and so does this hook
-    (``cat x | ((true) && (bash))``, ``cat x | ((:);(bash))`` and ``cat x | (((:));(bash))``
-    are refused); the same holds for $(( )) and a command substitution. Where a quote,
-    backslash or backtick, or a comment or case in a substitution, comes before that ) is
-    found, the reading cannot be settled and the text is refused as unreadable. Only a
-    substitution's own text is read for a comment or case: a # that starts a word, and a
-    case word where bash reads a command's first word (``(( $(case x in x) echo 1;; esac)
-    ))`` is refused); a # inside a word and case inside a word or as an argument are
-    neither (``(( 16#ff + $(echo 1) ))``, ``(( $(echo 16#ff) ))`` and ``(( testcase +
-    $(echo 1) ))`` are allowed).
-  A {NAME} word written directly before a redirection operator that starts with < or >
-  (``{fd}>/dev/null``, ``{fd}<o``, also ``{NAME[...]}``) is read as that redirection's
-  descriptor, as bash reads it (bash opens a new descriptor and stores its number in NAME),
-  wherever it stands: at a command's start, between assignments and after the command's
-  name, so ``cat x | {fd}>/dev/null bash`` and ``cat x | a=1 {fd}>o b=2 bash`` are read as
-  bash reading a pipe, and a substitution in its subscript is read as in any word. The word
-  is matched on its text once quoting is removed, so a quoted ``'{fd}'>o``, which bash reads
-  as a word, is read as a descriptor too: a stated over-refusal (``cat x | '{fd}'>o bash``
-  is refused though bash runs a command named {fd}).
-
-DENY BY DEFAULT. The rules above read the constructs this hook's reader models, and every
-earlier version of that reader has met a shell construct it did not model (a while form
-after an assignment, an array subscript, a redirection between words, a substitution
-nested in another, a $'...' escape, a {NAME} descriptor, a glob or brace form, an extended
-pattern such as @( )). So, once the rules above allow a line, a last rule reads the line
-again on its own, quote by quote, and refuses it as cannot-determine, never allows it,
-when a command that receives a feed meets the test below. Only that command is read: a $,
-a pattern or an interpreter's name elsewhere on the line does not meet the test.
-  * The commands that receive a feed: the command after a | or |& (also past a newline);
-    the command that a here-document, a here-string, a < redirection (by any descriptor,
-    00< and {NAME}< included, and <& and <>) or a <( ) process substitution written in it
-    feeds; every command inside a >( ) process substitution; every command of a group or
-    compound a pipe feeds (a { } or ( ) group, a function definition, and a while, until,
-    if, for, select or case compound), read to the closing word that matches it, or, for
-    a ( ) group and a case compound, to the end of the text it stands in; every command of
-    a level in which a group, a compound or an exec of redirections is given a <
-    redirection (``done < /abs/list``, ``exec < <(cat /abs/run.sh)``); and every command
-    inside a $( ), backtick, <( ) or >( ) substitution written in a command that receives
-    a feed or in the body of a here-document it reads. Quotes, $( ), ${ }, $(( )), $[ ],
-    backticks, [[ ]] and here-document bodies are read to their ends (a body whose
-    delimiter is unquoted is read for substitutions), so a < or | inside a quote, in
-    $(( )) or in [[ ]] is not a feed (``echo $((1 << 2))``, ``cat x | grep 'a|b'``).
-  * The command word of such a command is the first word after its assignments, its shell
-    words (!, time, if, then, else, elif, do, while, until, {, coproc and the closing
-    words) and the wrappers env, command, exec, nice, timeout, nohup, sudo, time, xargs,
-    stdbuf, setsid, ionice, flock (its options, then its lock file), busybox and builtin,
-    each with its options read as for the rules above (xargs: a, d, E, I, L, n, P and s
-    take an argument, and --max-lines, whose argument must be attached, takes none;
-    stdbuf: i, o and e; ionice: c, n, p, P and u; flock: E and w). eval joins its
-    operands and bash reads them again as shell text, so they are read as a line of their
-    own in which every command receives the feed (``cat x | eval 'true; bash'``); a flock
-    -c string is read the same way, and a flock -c written among its options is refused
-    as unlocated. A command word that names a function the line defines is read through
-    that function's body, every command of it receiving the feed, with a variable in it
-    resolved against the line (``f() { bash; }; cat x | f``).
-  * The line is refused when, for such a command: its command word, or a wrapper's name,
-    option, option argument or operand before it, can build a word at run time: a $ in
-    any form, quoted or not, a backtick, or, unquoted and not after a backslash, a glob
-    character (* or ?), a bracket expression, a brace pattern or an extended pattern (?
-    * + @ or ! directly before a (, read as part of its word) (``cat x | eval "$SHELL"``,
-    ``cat x | xargs /bin/ba?h``, ``cat x | timeout $T cat``, ``cat x | env A=1
-    py{thon3,}``); its command word or a wrapper's name lies outside the modelled set
-    below (``cat x | ~/bin/tool``), an assignment before it has a subscript (``cat x |
-    a[0]=1 cat``), or it is an arithmetic command that names a listed interpreter, holds
-    a $( or backtick substitution or has a further word (a $NAME, a $# or a +( in one
-    builds no word: ``cat x | ((1+(2)))`` is allowed); its command word is a listed
-    interpreter, source or . given no literal program operand (no script operand, -, a
-    standard-input path or -s, and no path under /dev/fd/ or /proc/*/fd/ or naming
-    /dev/std*, in any spelling: ``cat x | bash /dev/fd/3 3<&0``, ``python3 //dev/stdin
-    <<<'print(1)'``), unless its only
-    feed is a < redirection from a named file, as below (``bash 00<<<'echo hi'``, ``cat x
-    | { cat; bash; }``, ``cat /abs/a | diff <(bash) /abs/b``, ``cat x | tee
-    >(python3)``); or its command word is a listed interpreter, source or . and a word
-    that chooses its program lies outside the modelled set: the command word, a {NAME}
-    descriptor, the interpreter's options and its program operand (the script path, or
-    the word after -c, -e or -m), and, with no program operand, every word, redirection
-    target and unquoted here-document body of the command (``cat x | python3 -I "$S"``,
-    ``cat x | {fd}>/dev/null python3 -I /abs/s.py``). A program operand that is only a
-    variable ($NAME, ${NAME} or "$NAME") is read as its value when the line sets it
-    exactly once, before its first use, by an assignment whose value is literal text of
-    the modelled set that does not start with - and names no standard-input path, the
-    name appears nowhere else outside quotes and here-document bodies, and the line holds
-    no eval, source or . (``T=/abs/tool.py; printf %s "$X" | python3 -I $T --append`` is
-    allowed); and only when that assignment is a simple command of its own at the top
-    level of the shell: not a prefix to a command word, not in a ( ), $( ), backtick,
-    group, compound or function, not a pipeline stage, not after && or || and not in the
-    background (``T=/abs/s.py true;``, ``(T=/abs/s.py);`` and ``false && T=/abs/s.py;``
-    before ``cat x | python3 -I $T`` are refused; so, a stated over-refusal, is ``cd /abs
-    && T=/abs/s.py;`` before it). The words
-    after a literal program operand are the program's arguments and are not read
-    (``python3 -I /abs/s.py --id "$ID" < /abs/in.txt`` is allowed).
-  * A line in which the commands that receive a feed cannot be located (an unterminated
-    quote, substitution or extended pattern, a redirection with no target, a pipe with
-    nothing after it, nesting deeper than MAX_DEPTH) is refused. So is a line holding a
-    command whose command word can build a word at run time when a quoted argument of it,
-    read as a command line of its own (it may be a shell's -c program), is refused by
-    this rule (``$SH -c "cat x | bash"``). The -c string of a listed shell (bash, rbash,
-    sh, zsh or dash, also past the wrappers above), eval text and a flock -c string are
-    read as a line of their own: with the feed the command receives, every command of it
-    receiving that feed, or as they stand when it receives none (``bash -c 'cat
-    /abs/run.sh | /bin/ba?h'``, ``cat x | bash -c 'env -Spython3'``, ``cat x | xargs sh
-    -c bash``).
-  The modelled set is: words made only of ASCII letters, digits and _ . / : = @ % + , - ;
-  blanks and newlines; the operator characters | & ; < and > ; a single-quoted string; a
-  double-quoted string holding no $, backtick or backslash; and a here-document whose
-  delimiter is such a word, quoted string or word with a backslash before a character,
-  with a body that is never read when the delimiter is quoted and that holds no $,
-  backtick or backslash when it is not. The test command [ is read as a literal command
-  word.
-  Stated over-refusals: a command word outside that set that runs no interpreter (``cat x
-  | ~/bin/tool``, ``cat x | a[0]=1 cat``); an interpreter that receives a feed and is
-  given a program operand built at run time that the line does not set as above, or that
-  holds a word outside the set before it (``cat x | python3 -I "$S"``); every command of
-  a ( ) group or a case compound after a pipe, to the end of the text, and every command
-  of another compound to its matching closing word (``cat /abs/a | for i in 1; { :; };
-  bash``, ``cat /abs/a | case x in x) :;; esac; bash``); every command of a level in
-  which a group, a compound or an exec of redirections is given a < redirection; and a <
-  redirection by any descriptor, which is counted as a feed. Not refused: a $, a pattern,
-  an expansion or an interpreter's name in an argument of a command whose command word is
-  literal and not an interpreter (``printf %s "$(date)" | wc -c``, ``cat x | grep
-  "$(date +%Y)"``, ``ls /abs/*.py | wc -l``, ``cat x | env LC_ALL=C grep -e "$P"``, ``cat
-  x | grep -c bash``); an arithmetic command or expansion that names no interpreter and
-  builds no word (``cat x | (( count++ ))``, ``cat x | echo $(( (1) + (2) ))``); an
-  interpreter that receives a feed and is given a literal script path (``echo hi | tee
-  >(bash /abs/run.sh)``, ``cat x | bash /abs/run.sh "$l"``); a here-document body
-  substitution that runs no interpreter (``cat <<EOF`` with ``$(date)`` in the body); and
-  an interpreter given no program operand whose only feed is a < redirection from a named
-  file (``while read -r l; do bash; done < /abs/list``), as ``bash < /abs/run.sh`` is
-  allowed below.
-  Where the text above or below calls a line allowed or a residual gap and this rule
-  refuses it, the earlier text describes only how the reader reads it: a piped function
-  definition in either form (``cat /abs/run.sh | foo() { bash; }``), a command after a
-  piped for or case compound (``cat /abs/a | for i in 1; { :; }; bash``), a piped array
-  assignment then a shell (``cat /abs/run.sh | a=()`` then ``bash``), a shell in a <( )
-  process substitution in a piped line (``cat /abs/a | diff <(bash) /abs/b``), ``bash
-  00< <(cat /abs/run.sh)``, ``bash 00<<<'echo hi'``, ``exec < <(cat /abs/run.sh);
-  bash``, a subscript after a redirection (``cat /abs/run.sh | a=1 3>/dev/null b[ 2 ]=2
-  bash``) and a {NAME} descriptor before a shell given a script (``cat x | {fd}>/dev/null
-  bash /abs/run.sh``); and the same lines where a variable, an expansion or a pattern
-  supplies the name (``cat /abs/a | diff <($BASH) /abs/b``, ``b${x}ash 00< <(cat
-  /abs/run.sh)``, ``exec < <(cat /abs/run.sh); $BASH``, ``cat x | eval b${x}ash``).
-
-ALLOWED:
-  * the same interpreter given a script path (python3 -I /abs/script.py, bash /abs/run.sh),
-    whatever its standard input is.
-  * a program given inline or by name: python -c and -m, perl -e and -E, ruby -e, node -e,
-    --eval, -p and --print, php -r, -R, -B, -E, -f and -F. Those stay with their own hooks'
-    rules and are out of scope here. A -c string for bash, rbash, sh, zsh or dash is allowed when
-    the presence test above does not refuse it: it names no listed interpreter, source or .
-    (``bash -c "echo hi"``, ``cat x | sh -c 'grep y'``, ``bash -c "echo $HOME"``), or it has
-    no $'...' or $"..." quoting, none of | < > ( [ { ' " and no backtick, and each listed name
-    in it is followed by a script operand (``bash -c 'python3 -I /abs/s.py'``, ``cat x | bash -c
-    'bash /abs/run.sh'``), or is source or . with nothing after it, or is bash, rbash, sh,
-    zsh or dash with nothing after it while the -c command's standard input is none of
-    the listed shapes (``bash -c 'bash' < /abs/run.sh``).
-  * a here-document whose delimiter has a quote or a backslash in it (<<'EOF', <<"EOF"),
-    whatever its body holds, and one with an unquoted delimiter whose body holds no $(, ${,
-    $[ or backtick that bash expands, or names no listed interpreter, source or . (``cat
-    <<EOF`` with ``$(date)`` in the body), when no line continuation in it moves where bash
-    ends the body (RESIDUALS, below). An odd run of backslashes before a $(, ${, $[ or
-    backtick makes it text only where the here-document stands at the top level of the
-    command (``cat <<EOF`` with ``\\$(cat /abs/run.sh | bash)`` in the body); inside a
-    backtick or $( ) substitution, a <( ) or >( ) process substitution or any other nested
-    text, an escaped mark counts as a live one (RESIDUALS, below), and so it does where the
-    deny-by-default rule reads eval text, a -c string or a flock -c string as a line of its
-    own (``eval "cat <<EOF``, then ``\\$(cat /abs/run.sh | bash)``, then ``EOF"``, where
-    bash removes the backslash inside the double quotes, is refused). Some of these
-    refusals are false, because bash reads the mark as text; for example (not a complete
-    list) the same body inside ``echo $(cat <<EOF`` ... ``)``, inside ``cat <(cat <<EOF``
-    ... ``)``, in single-quoted eval text, and in the body of a function defined at the
-    top level in the ``f() { ... }`` form, which the deny-by-default rule reads as a line
-    of its own (``f() { cat <<EOF``, then ``\\$(cat /abs/run.sh | bash)``, then ``EOF``,
-    then ``}``, is refused, while the same body in ``function f { ... }`` or ``{ ...; }``
-    is allowed).
-  * an informational call that reads no program (--version, -V, --help, -h and the like).
-  * bash, rbash, sh, zsh or dash with no script operand and no listed standard-input shape (a bare
-    ``bash``), or with standard input redirected from a named file (``bash < run.sh``): the
-    shell rule names here-documents, here-strings, pipes and process substitutions only.
-  * any other command reading a here-document, a here-string or a pipe (cat <<'EOF'),
-    when its command word and every word its wrappers read are literal text: ``cat x |
-    grep bash``, ``printf %s "$(date)" | wc -c``, ``cat x | grep "$(date +%Y)"``, ``cat
-    x | env LC_ALL=C sort``, ``cat x | sudo -u nobody tee /abs/out``, ``cat x | env -S
-    'sort -u'``, and 16 nested ``nohup`` words before ``grep y`` in a pipe; and a command
-    fed no standard input, whatever its words (``echo $V``, ``env a=1 printenv``).
-  * a function definition, piped or not, in either form (``function foo { bash; }`` and
-    ``foo() { bash; }``), also after shell words (``do foo() { bash; }``, ``then foo() {
-    bash; }``) and inside a group: its body runs when the function is called, not under the
-    pipe. An assignment whose value is a parenthesized list (``a=()``, ``a+=(x)``,
-    ``a[0]=(x)``) is read as one assignment word, never as a word and a ( ) group, so it never
-    starts a definition; nor does a word that is not a function name this hook reads
-    (letters, digits, _, ., : and -).
-  * an array assignment's elements, which are words, not commands (``a=(python3)``).
-  * a reserved word after an assignment in a command line that the rule above for an
-    assignment prefix followed by a reserved word does not refuse (``cat x | a=1 while
-    cat``, ``a=1 while bash`` with no standard-input shape).
-
-PARSE FAILURE. In the command text this hook parses, which is everything outside a -c
-string and a here-document body, an unterminated quote or substitution, an unclosed
-group, a NAME[ subscript with no matching ], a here-document operator with no delimiter,
-a redirection with no target, nesting deeper than MAX_DEPTH, or a $'...' escape this
-reader does not decode (a \\U value above 10FFFF, for which bash writes bytes this reader
-does not model, or any error while decoding; an escape bash itself does not decode is
-kept as bash keeps it, above) is always refused, with its own message (``echo "a``). That
-parse does not enter a -c string or a here-document body, and a parse failure inside one
-is decided as follows:
-  * a here-document body whose delimiter has a quote or a backslash in it is never read,
-    so a parse failure in it is allowed (``cat <<'EOF'`` with ``${x`` in the body).
-  * a here-document body whose delimiter is unquoted is refused when its presence test
-    refuses it, and also when the deny-by-default rule cannot read a $( ), ${ }, $[ ] or
-    backtick substitution in it to its end (``cat <<EOF`` with ``$(echo`` in the body).
-    Any other parse failure in it, such as an unpaired quote, is allowed.
-  * a listed shell's -c string is refused when its presence test refuses it (``bash -c
-    'python3 "a'``). That string, eval text and a flock -c string are also refused when
-    the deny-by-default rule, reading the text as a line of its own, cannot locate a
-    command in it that receives a feed: the text holds a |, a < or a >( (``bash -c 'cat x
-    | echo "a'``), or the shell, eval or flock itself receives a feed (``cat x | bash -c
-    'echo "a'``). Any other parse failure in such text is allowed (``bash -c 'echo "a'``,
-    ``eval 'echo "a'``).
-The existing hooks have no single convention to follow (block-verification-pipes
-refuses shapes it cannot read, block-bulk-git-add allows a tokenizer failure), so this hook
-takes the closed side. A malformed payload or a non-Bash tool call FAILS OPEN, as in every
-existing hook. An unexpected error anywhere in reading the command text FAILS CLOSED: the
-line is refused, with the error's type named, since a reader that stops part way has not
-shown that the line is safe.
-
-No _hookutil helper fits: strip_heredocs keeps unquoted bodies and matches a terminator after
-strip(), and command_word reads ``timeout -s KILL 5 cmd`` as ``KILL``. This hook carries its
-own reader, standard library only, and loads no repository helper. Import isolation
-depends on the launch line: settings.json starts the hook as /usr/bin/python3 -I, which
-leaves the hook's own directory off sys.path, so a module beside it with the name of a
-standard module the hook imports (a shlex.py or json.py in .claude/hooks) is not imported
-in its place. The hook does not isolate sys.path itself: started without -I, Python puts
-that directory first on sys.path and such a module would be imported, so run the hook,
-its self-test included, under python3 -I.
-
-RESIDUALS, stated because they are real gaps:
-  * standard input redirected from a file, including a file the same command writes: a shell
-    is allowed to read a named file (``cat > gen.sh <<'EOF' ... EOF`` then ``bash < gen.sh``),
-    and ``python3 - < gen.py`` after ``cat > gen.py`` is refused only by the ``-`` rule; the
-    file's content is never read.
-  * a program fetched or built at run time and then run by path (download x.py, then python3
-    x.py), an interpreter's operand that only a variable or a substitution supplies
-    (python3 "$(echo -)"), and a command word that only a variable or a substitution
-    supplies in a command fed no standard input (``$PY`` with no feed, which then reads
-    the terminal); one in a command fed standard input is refused, above.
-  * interpreters outside the list (ksh, fish, pypy, lua, Rscript and others) and wrappers
-    outside the list (doas, script, ssh, chroot, unshare and others). The rules above read
-    env, command, exec, nice, timeout, nohup, sudo and time as wrappers; xargs, eval,
-    stdbuf, setsid, ionice, flock, busybox and builtin are read only by the
-    deny-by-default rule, so only in a command that receives a feed, and eval text, a
-    flock -c string and a shell's -c string also as a line of their own.
-  * a command placed in a script file, or started by a subprocess, an eval or a remote shell:
-    the route residue every command-text hook here discloses.
-  * the rules above do not carry a pipe into a function called later into its body (the
-    deny-by-default rule does, for a function the same line defines): a function definition
-    (``function NAME {`` or ``NAME() {``) never opens its body under a pipe. A function name
-    bash accepts outside the set above (``f+x() { ...; }``) is read as a command and a ( )
-    group, not as a definition. A group or compound is opened only by its keyword at the start
-    of a command (after nothing but the shell words above); a for or select head ends at the
-    first unquoted do at a command start, or at do right after NAME when there is no in list
-    (``for i do``); its body written as { } is read as the body only when { starts the first
-    command after the head; and a closing word (}, done, fi, esac) closes only the innermost
-    open entry it matches; a case pattern's ) never closes a ( ) group.
-  * a <( ) process substitution, unlike $( ) and backticks, is never treated as reading the
-    pipe into the command it is written in (the rules above allow ``cat x | diff <(bash)
-    y``; the deny-by-default rule refuses it), except in
-    an array assignment's list, where it keeps the command's standard input as bash runs it
-    (``cat x | a=(<(bash))`` is refused). A >( ) one is always read as standard input from a
-    pipe, whatever the command writes to it.
-  * a word is read as an array assignment when an unquoted NAME=, NAME+= or NAME[i]= in it is
-    followed directly by (, wherever the word stands; bash accepts that only where an
-    assignment may stand (``echo a=(x)`` is a syntax error there). An operator other than a
-    newline inside the list fails closed; bash rejects it too, except inside an element's
-    [ ] subscript (``a=([;]=x)`` is refused though bash accepts it).
-  * an unquoted NAME[ is read to its matching ] as one word (blanks, quotes, operators and
-    expansions inside it, the brackets nested) only where bash reads it so, as observed with
-    bash 5.3: at a command's start, after the shell words above, after an assignment, and
-    after redirections written before any word; after a redirection that follows a word or
-    an assignment, after a reserved word that follows an assignment (bash 5.3.9 runs the
-    text after ; in ``a=1 while b[ ; echo x ; ]=2 true``), and anywhere else, [ is a plain
-    character, an operator after it ends the simple command as bash reads it, and the word
-    is still an assignment when an unquoted NAME[...]= begins it. Where an assignment
-    prefix is followed by a reserved word, the rule above for that form reads an open [
-    as holding the operators after it, for failing closed only. Where bash sets that position by rules
-    this reader does not model (after a coproc's or a function's NAME, a case pattern after
-    (, time -p after a pipe, where bash runs /usr/bin/time and not the shell word) the word
-    may be split differently from bash: ``cat x | time -p a[ 1 ]=1 bash`` is refused though
-    bash runs /usr/bin/time on the command a[.
-  * a coproc's own pipe is not read as a standard-input shape: ``coproc { bash; }`` is allowed
-    unless the coproc is itself written under a pipe, and a later command that writes to the
-    coproc's descriptor is not linked to it. The word after coproc is read as the coproc's
-    NAME only before a compound command ({ }, ( ), while, until, for, select, if or case);
-    before anything else it is read as the command (``coproc MYPROC sleep 1`` is read as the
-    command MYPROC with the arguments sleep and 1).
-  * inside ${ }, $(( )), (( )) and $[ ], a $( ), backtick, nested ${ } or nested $(( )) is
-    read as anywhere else, and its command keeps the standard input of the command the
-    expansion is written in. Inside ${ }, an unquoted <( ) or >( ) (in any part of the body,
-    a pattern included) is read as a process substitution by the rules used elsewhere, and
-    the word holding it is read as a process substitution where it stands as a program, a
-    sourced file or a < target, even when the parameter is set and bash would expand its
-    value instead (``bash ${x:-<(...)}`` is refused whatever x holds); one inside double
-    quotes is text, as bash reads it. Quoting inside an arithmetic body is not modelled (a
-    quote there is a plain character); the end of $(( )) and (( )) is found by counting
-    parentheses and the end of $[ ] at the first ], so a (, ) or ] inside a quote in them can
-    end the expression early: the rest is then read as command text, or the text is refused
-    when a substitution runs past the end. A quote, backslash or backtick before the ) that
-    matches the second ( of (( or $(( makes the text unreadable (refused), even where bash
-    would read plain arithmetic (``cat x | (( x == "1" )) && bash`` names an interpreter and
-    is refused as unreadable): a stated over-refusal.
-  * sudo's option table is the one in sudo's manual (sudo(8), upstream at
-    https://www.sudo.ws/docs/man/sudo.man/, read 2026-11-17); an option a later sudo adds
-    is refused while it is not in the table, as above. A command fed no standard input
-    reads a short option outside the table as taking no argument, and -h with nothing
-    attached as taking the next word (a host name); a long option outside the table, or a
-    prefix of more than one long name, is refused in any command. --preserve-env as a word of its own is read as
-    taking no argument, as the manual's -E, and its list only after an =.
-  * by the rules above, a -c string (bash, rbash, sh, zsh and dash only) and an unquoted
-    here-document body are never read as commands: the presence tests above stand in for
-    that and do not tell a command from text or which standard input a command has, and the
-    -c string's test does not tell a substitution from an escaped one (the body's test
-    does, below, for its marks only and at the top level only: it does not tell whether a
-    listed name stands inside
-    a mark bash expands, so an escaped substitution beside a live one is refused). The
-    deny-by-default rule reads a listed shell's -c
-    string as a line of its own (above), so some lines these tests allow are refused there.
-    Over-refusals, each refused whatever it runs: in a -c string, a listed name together
-    with any of | < > ( [ { ' " or a backtick (``bash -c 'echo $(python3 /abs/s.py)'``,
-    ``bash -c 'python3 /abs/s.py > /abs/out'``, ``bash -c "python3 '/abs/a b.py'"``); in an
-    unquoted body, a listed name together with a $(, ${, $[ or backtick that bash expands
-    (``cat <<EOF`` with ``$(python3 /abs/s.py)``, with ``\\\\$(cat /abs/run.sh | bash)``,
-    where the even run of backslashes leaves the $( live, or with ``python3 at ${HOME}`` in
-    the body, or with ``\\$(cat /abs/run.sh | bash) $(date)``, where bash runs date only
-    and the listed name is text), or with a $ and one of ( { [ that only dropping a quote
-    brings together (``$"(bash)"``), or, in a body inside a backtick substitution, with
-    a $( that bash reads as text (two or three backslashes before it, below), and any
-    unquoted body where a line continuation moves where bash ends it, whatever the body
-    holds. A $(, ${, $[ or backtick with an
-    odd run of backslashes before it is
-    text to bash and is not a mark (``cat <<EOF`` with ``\\$(cat /abs/run.sh | bash)`` in
-    the body is allowed); the body is read once, from its start, and a backslash takes the
-    next character, so an escaped backslash before a newline leaves the newline in place
-    (``\\\\``, a newline, then ``\\$(bash)`` is text), while a backslash-newline pair is
-    removed, so a $ and a backslash at a line's end followed by ( on the next line is a
-    $(. That allowance is an allow-list: it holds only for a here-document at the top
-    level of the command. Inside a backtick substitution bash removes one round of
-    backslashes (each backslash before a $, a backtick or a backslash) before it reads the
-    here-document, so a $( with one backslash before it is live there (``echo `cat <<EOF``,
-    then ``\\$(cat /abs/run.sh | bash)``, then ``EOF`` and a closing backtick), while a run
-    that the round leaves odd (two or three backslashes leave one) makes the $( text to
-    bash, yet it still counts here: a stated over-refusal (``echo `cat <<EOF``, then
-    ``\\\\$(cat /abs/run.sh | bash)``, then ``EOF`` and a closing backtick, runs nothing
-    and is refused). In a here-document inside a backtick or $( ) substitution, a <( ) or
-    >( ) process substitution, an array assignment or any other nested text, every $(, ${,
-    $[ and backtick counts, escaped or not, which over-refuses where bash removes no round
-    (``echo $(cat <<EOF``, then ``\\$(cat /abs/run.sh | bash)``, then ``EOF`` and ``)``)
-    and, inside a backtick substitution, where that round leaves an odd run. A
-    here-document inside eval text is not read by this test (the eval residual, above); the
-    deny-by-default rule reads eval text as a line of its own, and there every escaped mark
-    in an unquoted body counts as a live one.
-    bash also joins a body line that ends in such a pair to the next line before it looks
-    for the delimiter (``cat <<EOF``, then ``x\\``, then ``EOF``: bash reads xEOF and the
-    body goes on), so an unquoted body is refused unread, whatever it holds, when a
-    reading that removes every backslash-newline pair first, or one where a backslash
-    takes the next character, ends it at another line than the hook's line-by-line
-    reading does; in a -c
-    string, $'...' or $"..." quoting anywhere (``bash -c 'echo $"hi"'``), and a listed name
-    not followed by a script path in the forms above, as text or as an argument (``bash -c
-    'echo python3'``, ``bash -c 'python3 -u /abs/s.py'``, ``bash -c 'bash -x
-    /abs/run.sh'``), or after a shell word bash reads as a command's name (``cat x | bash -c
-    'a=1 while bash'``, where bash runs a command named while); in the command text, a -c
-    string written with $'...' or $"..." quoting or holding an unquoted *, ?, [ or { (``bash
-    -c $'echo hi'``), a process substitution given as the string, and a string built by
-    expansion that names a listed interpreter, source or . (``bash -c "python3
-    /abs/$f.py"``, ``bash -c "cd $d && ls ."``). Not refused by these tests: a name the
-    string or body builds at run time (the deny-by-default rule refuses ``bash -c 'cat x |
-    ${p}3 -'``, where the command so named receives a feed); an interpreter's name, an
-    operator
-    or a quote that an expansion supplies to a string built by expansion naming none of the
-    listed names (``bash -c "$CMD"``, ``bash -c "b${E}ash"``), the residue of an eval; a
-    name that brace expansion inside the string would build from parts that are not
-    listed names (``bash -c 'py{thon3,} -'``); and a parse failure inside a -c string or an
-    unquoted body whose text
-    names no listed interpreter, source or . (``bash -c 'echo "a'``, ``cat <<EOF`` with an
-    unterminated ``$(echo`` in the body), which bash itself rejects. A body whose delimiter
-    has a quote or a backslash in it is never tested. The -c string is found by skipping
-    the shell's options as bash reads them: --rcfile and --init-file take the next word; a
-    cluster (-o, -ox, -xo, +o and the like) takes one word for each o or O in it, wherever
-    the letter stands, in order (``bash -ox pipefail -c ...``, ``bash -oxo pipefail errexit
-    -c ...``); -- and - end them, and a bare + is an empty option word that is skipped (bash, sh and
-    dash read it so). For dash and sh, +s turns s off, so ``dash +s /abs/x.sh`` reads the script; the
-    hook refuses it as it refuses bash +s (a stated over-refusal). An option that only an expansion supplies is not read as
-    one. The inline
-    programs of other interpreters (python -c, perl -e and the like) and of shells outside
-    the list are not read.
-  * a name built by a glob inside a -c string or an unquoted here-document body is not read
-    as a listed name by the rules above (``bash -c 'cat /abs/run.sh | /bin/ba?h'``, ``bash
-    -c 'cat /abs/run.sh | /usr/bin/pyth?n3 -'``, ``cat <<EOF`` with ``$(cat /abs/run.sh |
-    /bin/ba?h)`` in the body); the deny-by-default rule refuses each of these. In an
-    ordinary command such a name is refused only by that rule: one in a command with no
-    standard-input shape and no argument that names standard input is not read
-    (``/usr/bin/pyth?n3``, which python runs reading whatever standard input it inherits;
-    ``/bin/ba?h < /abs/run.sh``, as ``bash < /abs/run.sh`` is allowed): allowed.
-  * an env -S value inside a -c string is not read by the rules above (``bash -c 'env
-    -Spython3'``, ``bash -c 'env --split-string=python3'``): allowed when the shell receives
-    no feed; the deny-by-default rule refuses it when the shell receives one (``cat x |
-    bash -c 'env -Spython3'``). In the command text itself both are refused.
-  * a standard-input path spelt other than as listed above is not read as one by the rules
-    above (``python3 //dev/stdin``, ``python3 /dev/./stdin``, ``python3
-    /proc/thread-self/fd/0``, each with a here-string); the deny-by-default rule reads a
-    path under /dev/fd/ or /proc/*/fd/ or naming /dev/std* as no program operand and
-    refuses each of these.
-  * a redirection of standard input whose descriptor is spelt other than 0 or nothing is
-    not read as one (``bash 00<<<'echo hi'``, ``bash 00< <(cat /abs/run.sh)``): allowed
-    by the rules above, refused by the deny-by-default rule.
-  * an exec given only redirections, which sets the standard input of every later command
-    in the shell, is not linked to those commands (``exec < <(cat /abs/run.sh); bash``):
-    allowed by the rules above, refused by the deny-by-default rule.
-  * sudo's own shell options are not read as running a shell (``cat /abs/run.sh | sudo
-    -s``, ``cat /abs/run.sh | sudo -i``): allowed.
-  * a quoted reserved word with no assignment before it is read as the command's name, as
-    bash runs it (``cat /abs/run.sh | 'while' bash`` runs a command named while): allowed.
-  * $"..." is read as its text untranslated: a message catalogue that would translate it
-    is not read. In $'...', \\u and \\U above 0x7f are read as that Unicode character,
-    whatever the locale's conversion would give.
-  * anything this reader cannot see: a redirection applied to a whole group or loop rather
-    than to a simple command, a case pattern inside $( ) or a case pattern spelt like a
-    closing word, nested backticks, and any shell syntax it models differently from bash.
-
-RESIDUAL. This hook is a best-effort text guard over an open shell grammar: it reads the
-command text and never runs it, bash accepts forms that no reader of this size models, and
-a line it allows is therefore not shown to keep an interpreter off standard input. The
-forms below are known to be allowed and are not fixed; a test pins each one as allowed, so
-that a change to any of them is seen:
-  * a descriptor duplicated onto standard input is read as a named file (<& is a file
-    feed), and a duplication written with >& onto descriptor 0 is not read as a feed at
-    all, so a shell that reads a coproc's output is allowed (``coproc cat /abs/run.sh;
-    bash <&63``, ``coproc cat /abs/run.sh; bash 0>&${COPROC[0]}``).
-  * sudo's own shell options, which run a shell that reads the feed (``cat /abs/run.sh |
-    sudo -s``, ``cat /abs/run.sh | sudo -i``).
-  * a runner outside the modelled list, which runs its operands as a command unread
-    (``cat /abs/run.sh | doas bash``).
-  * an arithmetic command, which evaluates a variable's value again as an expression, so
-    a subscript in that value may hold a substitution that runs (``x='a[$(bash)]'; cat
-    /abs/run.sh | (( x ))``).
-  * a variable whose one assignment never takes effect, resolved all the same: the level
-    of the assignment is found by counting openers and closing words over the words before
-    it, so a word spelt like a closing keyword (esac, fi, done, }) or a case pattern's )
-    cancels an opener in the count, and an assignment inside an if, a group or a case arm
-    that never runs is read as a top-level one, while bash leaves the variable unset and the
-    interpreter reads its program from the feed (``echo esac; if false;
-    then\\nT=/abs/s.py\\nfi; cat /abs/in.py | python3 -I $T``, each \\n a newline).
-  * a function the line defines whose name is a modelled wrapper or a listed interpreter,
-    which bash runs in place of the command of that name, and a function defined inside
-    eval text: neither is read through its body (``nice() { bash; }; cat /abs/run.sh |
-    nice grep y``).
-  * a descriptor path spelt with a .. part, or spelt relative after a change of directory
-    (cd /dev, then stdin), whose text, read after repeated slashes and . parts are dropped,
-    keeps no dev/fd, dev/std or proc/NAME/fd part after that spelling (dev/fd and
-    proc/NAME/fd each ending at a / or at the end of the text): such a path is read as a
-    literal program operand though it names descriptor 0
-    (``cat /abs/run.py | python3 /proc/self/task/../fd/0``). A spelling whose text keeps
-    one of those parts is refused (``python3 /dev/fd/../fd/0``, ``python3 dev/stdin``
-    after cd /).
-  * a builtin that evaluates a quoted subscript as arithmetic (let, printf -v, [[ ]]
-    arithmetic, declare -i, test -v), which runs a substitution in that subscript, and
-    the substitution reads the feed (``cat /abs/run.sh | let 'a[$(bash)]'``).
+What this hook refuses, under what condition, and what it does not cover (commands
+inside a script file, a heredoc fed to a shell or a subprocess among them) is stated
+in one place: rows S1 to S17 and the hook-wide rows F1 to F15 of the table in
+.claude/skills/corpus-management/docs/guide-command-text-hooks.md.
+Each row cites the line of code it rests on.
 
 Self-test: ``python3 -I .claude/hooks/block-stdin-interpreter.py --self-test``.
 """
 
 from __future__ import annotations
+
+# FAIL-CLOSED GUARD (owner ruling). The same block opens each Bash guard hook; only the line
+# that names the hook differs, and test_bash_hook_gaps.py checks that the copies match.
+# Run as a program for a payload (python3 -I <hook>.py), this file is a supervisor: it
+# runs the hook's decision in a child process (this file again, with _FC_DECIDE) and
+# reads the verdict record the child writes to a pipe the two share (_fc_run). What the
+# guard refuses, under what condition, and what it does not cover: rows F1 to F15 of the
+# table in .claude/skills/corpus-management/docs/guide-command-text-hooks.md.
+import _signal as _fc_signal
+import os as _fc_os
+import sys as _fc_sys
+
+_FC_HOOK, _FC_FILE = 'stdin-interpreter', 'block-stdin-interpreter.py'
+_FC_DEADLINE_SECONDS = 30
+_FC_DECIDE = "--fail-closed-decide"
+_FC_ARMED = __name__ == "__main__"
+_FC_SUPERVISOR = _FC_ARMED and _fc_sys.argv[1:2] not in (["--self-test"], [_FC_DECIDE])
+_FC_MASK_ERRORS = []    # an error while blocking the signals (row F15)
+if _FC_SUPERVISOR:
+    try:
+        _fc_signal.pthread_sigmask(_fc_signal.SIG_BLOCK, _fc_signal.valid_signals())
+    except BaseException as _fc_exc:
+        _FC_MASK_ERRORS.append(_fc_exc)
+_FC_VERDICT = []        # in the decision process: the verdict pipe's descriptor and nonce
+_FC_ERRORS = []         # the one line of each internal error main() reported
+_FC_STDERR_TAIL = [b"\n"]   # the last byte the supervisor wrote to stderr
+# Signals whose default action ignores them or continues the process (SIGCHLD comes from
+# the decision process ending): row F7 of the table in the command-text hooks guide.
+_FC_HARMLESS = frozenset(("SIGCHLD", "SIGCONT", "SIGURG", "SIGWINCH"))
+
+
+def _fc_text(text) -> str:
+    """text as one line: each character that is neither printable nor a space separator
+    is replaced by its ascii() escape, and the text is cut to 300 characters."""
+    try:
+        import unicodedata
+        text = "".join(char if char.isprintable() or unicodedata.category(char) == "Zs"
+                       else ascii(char)[1:-1] for char in text)
+    except BaseException:
+        text = ascii(str(text))[1:-1]
+    if len(text) > 300:
+        text = text[:297] + "..."
+    return text
+
+
+def _fc_line(exc) -> str:
+    """The one refusal line for exc, without its newline: the hook, its file and the error.
+
+    exc is an exception, or a str that is already the error text (_fc_supervise)."""
+    if isinstance(exc, str):
+        text = exc
+    else:
+        try:
+            detail = str(exc)
+        except BaseException:
+            detail = "(its message could not be read)"
+        text = type(exc).__name__ + (": " + detail if detail else "")
+    return ("BLOCKED (" + _FC_HOOK + "): internal error in " + _FC_FILE
+            + ", so the tool call is refused (fail closed): " + _fc_text(text))
+
+
+def internal_error(exc) -> int:
+    """Record and print the one line for an internal error inside main(), and return 2. In
+    the decision process the record makes the verdict ERROR (_fc_run). What the supervisor
+    then writes, and when that line is missing: rows F3 and F12 of the table in the
+    command-text hooks guide."""
+    line = _fc_line(exc)
+    _FC_ERRORS.append(line)
+    try:
+        print(line, file=_fc_sys.stderr)
+    except BaseException:
+        pass
+    return 2
+
+
+def _fc_other_tool(payload) -> bool:
+    """True for a call to a tool other than Bash: a payload object whose tool_name is a
+    string other than "Bash". False for a missing or null tool_name; a tool_name of any
+    other type raises TypeError. Which hooks call this, and what each does with the
+    result: rows F5 and F14 of the table in the command-text hooks guide."""
+    if not isinstance(payload, dict):
+        return False                                # _fc_command raises (row F5)
+    name = payload.get("tool_name")
+    if name is None:
+        return False
+    if not isinstance(name, str):
+        raise TypeError("tool_name is not a string")
+    return name != "Bash"
+
+
+def _fc_command(payload) -> str:
+    """tool_input.command of a PreToolUse payload; "" when it is absent or null.
+
+    Raises TypeError for a payload that is not a JSON object, a tool_input that is not an
+    object, or a command that is not a string. A payload that is not JSON raises from
+    json.load before this is reached. What the hook then does: row F5 of the table in the
+    command-text hooks guide.
+    """
+    if not isinstance(payload, dict):
+        raise TypeError("the payload is not a JSON object")
+    tool_input = payload.get("tool_input")
+    if tool_input is None:
+        tool_input = {}
+    if not isinstance(tool_input, dict):
+        raise TypeError("tool_input is not a JSON object")
+    command = tool_input.get("command")
+    if command is None:
+        command = ""
+    if not isinstance(command, str):
+        raise TypeError("tool_input.command is not a string")
+    return command
+
+
+def _fc_isolation_refusal(exc) -> bool:
+    """True for _load_sibling's own refusal, in a hook that has that loader: SystemExit(2)
+    raised by its _refuse in this file. Its callers raise such an exception again instead
+    of passing it to internal_error. In a hook without _load_sibling it is never True. What
+    the hook then writes: row F4 of the table in the command-text hooks guide."""
+    tb = getattr(exc, "__traceback__", None)
+    while tb is not None and tb.tb_next is not None:
+        tb = tb.tb_next
+    return (isinstance(exc, SystemExit) and exc.code == 2 and tb is not None
+            and tb.tb_frame.f_code.co_name == "_refuse"
+            and _fc_os.path.abspath(tb.tb_frame.f_code.co_filename)
+            == _fc_os.path.abspath(__file__))
+
+
+def _fc_signal_name(signum) -> str:
+    try:
+        import signal
+        return signal.Signals(signum).name
+    except ValueError:
+        return "signal number " + str(signum)
+
+
+def _fc_refusing(signum) -> bool:
+    """True for a signal that is not in _FC_HARMLESS and whose handler here is not SIG_IGN
+    (Python ignores SIGPIPE and SIGXFSZ). What a pending signal of each kind does: rows F6
+    and F7 of the table in the command-text hooks guide."""
+    return not (_fc_signal_name(signum) in _FC_HARMLESS
+                or _fc_signal.getsignal(signum) == _fc_signal.SIG_IGN)
+
+
+def _fc_no_signal():
+    """Raise InterruptedError when a signal for which _fc_refusing is True is pending for
+    the supervisor, blocked since its first act (row F6)."""
+    for signum in sorted(_fc_signal.sigpending()):
+        if _fc_refusing(signum):
+            raise InterruptedError("signal " + _fc_signal_name(signum) + " before the verdict")
+
+
+def _fc_write(descriptor, data):
+    while data:
+        written = _fc_os.write(descriptor, data)
+        if descriptor == 2 and written:
+            _FC_STDERR_TAIL[0] = data[written - 1:written]
+        data = data[written:]
+
+
+def _fc_accept():
+    """The acceptance point, called for the exact ALLOW record once the child's output is
+    copied. Never returns.
+
+    While every signal is still blocked, the default action of each signal _fc_refusing
+    names is restored (SIGKILL and SIGSTOP are skipped), and _fc_no_signal checks that
+    none is pending; an error there raises to _fc_supervise. Then every signal is
+    unblocked and the process calls os._exit(0), with no Python shutdown. What it allows:
+    row F1. What a signal that arrives after the check does: rows F7 and F8 of the
+    table in the command-text hooks guide."""
+    for signum in sorted(_fc_signal.valid_signals()):
+        if signum in (_fc_signal.SIGKILL, _fc_signal.SIGSTOP) or not _fc_refusing(signum):
+            continue
+        _fc_signal.signal(signum, _fc_signal.SIG_DFL)
+    _fc_no_signal()
+    _fc_signal.pthread_sigmask(_fc_signal.SIG_SETMASK, ())
+    _fc_os._exit(0)
+
+
+def _fc_ending(code, err) -> str:
+    """The error text for a decision process that wrote no usable verdict: the last line of
+    its traceback when it printed one, and how it ended."""
+    if code < 0:
+        how = "ended by signal " + _fc_signal_name(-code)
+    else:
+        how = "exited with status " + str(code)
+    text = err.decode("utf-8", "backslashreplace")
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if "Traceback (most recent call last):" in text and lines:
+        return lines[-1] + " (the decision process " + how + " without a verdict)"
+    return "NoVerdict: the decision process " + how + " without a verdict"
+
+
+def _fc_supervise():
+    """Run the decision in a child process, then exit. Never returns.
+
+    It calls _fc_accept for the exact ALLOW record, and otherwise reaches its finally
+    clause, which raises SystemExit(2). The supervisor writes only with os.write. What it
+    refuses and what it does not cover (a signal that ends it and a failed write of the
+    one line among them): rows F1 to F15 of the table in the command-text hooks guide."""
+    try:
+        if _FC_MASK_ERRORS:
+            raise _FC_MASK_ERRORS[0]
+        import subprocess
+        import sys
+        read_end, write_end = _fc_os.pipe()
+        nonce = _fc_os.urandom(16).hex().encode("ascii")
+        child = subprocess.Popen(
+            [sys.executable, "-I", _fc_os.path.abspath(__file__), _FC_DECIDE,
+             str(write_end), nonce.decode("ascii"), *sys.argv[1:]],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, pass_fds=(write_end,))
+        _fc_os.close(write_end)
+        try:
+            out, err = child.communicate(timeout=_FC_DEADLINE_SECONDS)
+        except subprocess.TimeoutExpired:
+            child.kill()
+            raise TimeoutError("no verdict within the hook's deadline of "
+                               + str(_FC_DEADLINE_SECONDS) + " s") from None
+        _fc_os.set_blocking(read_end, False)
+        try:
+            record = _fc_os.read(read_end, 65536)
+        except BlockingIOError:
+            record = b""
+        _fc_no_signal()
+        status = child.returncode
+        if status == 0 and record == b"ALLOW " + nonce + b"\n":
+            _fc_write(1, out)
+            _fc_write(2, err)
+            _fc_accept()                                # never returns (row F1)
+        elif status == 2 and record == b"REFUSE " + nonce + b"\n":
+            _fc_write(1, out)
+            _fc_write(2, err)
+        else:
+            error = b"ERROR " + nonce + b" "
+            if (status == 2 and record.startswith(error) and record.endswith(b"\n")
+                    and record.count(b"\n") == 1):
+                line = record[len(error):]
+            elif (status == 2 and not record and err.endswith(b"\n")
+                  and err.count(b"\n") == 1
+                  and err.startswith(b"BLOCKED (hook-helper-isolation): ")):
+                line = err                              # _load_sibling's own refusal
+            else:
+                line = (_fc_line(_fc_ending(status, err)) + "\n").encode(
+                    "utf-8", "backslashreplace")
+            _fc_write(2, line)
+    except BaseException as exc:
+        try:
+            line = (_fc_line(exc) + "\n").encode("utf-8", "backslashreplace")
+            if _FC_STDERR_TAIL[0] != b"\n":
+                line = b"\n" + line                     # copied output ended mid-line
+            _fc_write(2, line)
+        except BaseException:
+            pass
+    finally:
+        raise SystemExit(2)
+
+
+def _fc_run(entry, *args):
+    """Run entry(*args), the hook's main() or self-test, and end with its result. In the
+    decision process the last act writes the verdict record: ERROR when main() reported
+    an internal error, else ALLOW for 0 and REFUSE for 2; any other result writes none.
+    An exception of any class from entry goes to internal_error, except _load_sibling's
+    own refusal, which is raised again. What each ending does: rows F2 to F4 and F12 of
+    the table in the command-text hooks guide."""
+    try:
+        code = entry(*args)
+    except BaseException as exc:
+        if _fc_isolation_refusal(exc):
+            raise
+        code = internal_error(exc)
+    if not _FC_VERDICT:
+        _fc_sys.exit(code)
+    descriptor, nonce = _FC_VERDICT
+    if _FC_ERRORS:
+        record, code = "ERROR " + nonce + " " + _FC_ERRORS[0], 2
+    elif code == 0:
+        record = "ALLOW " + nonce
+    elif code == 2:
+        record = "REFUSE " + nonce
+    else:
+        record = ""
+    _fc_sys.stdout.flush()
+    _fc_sys.stderr.flush()
+    if record:
+        _fc_write(descriptor, (record + "\n").encode("utf-8", "backslashreplace"))
+    _fc_os._exit(code)
+
+
+if _FC_SUPERVISOR:
+    _fc_supervise()
+if _FC_ARMED and _fc_sys.argv[1:2] == [_FC_DECIDE]:
+    _FC_VERDICT.extend((int(_fc_sys.argv[2]), _fc_sys.argv[3]))
+    del _fc_sys.argv[1:4]
+    _fc_signal.pthread_sigmask(_fc_signal.SIG_SETMASK, ())
+# END FAIL-CLOSED GUARD
 
 import json
 import os
@@ -727,8 +339,9 @@ RESERVED = KEYWORDS | frozenset(("{", "}", "done", "fi", "esac"))
 NOT_COMMANDS = frozenset(("for", "case", "select", "function", "in", "fi", "done", "esac",
                           "[[", "]]"))
 # Reserved words bash reads as a command's name after an assignment (a=1 while bash runs a
-# command named while). Skipped there, so the next word is the command (_argv), and refused
-# in a command line that feeds standard input to an interpreter (_reserved_after_assignment).
+# command named while). Skipped there, so the next word is the command (_argv); what a
+# command line that feeds standard input to an interpreter does with the form
+# (_reserved_after_assignment): row S9.
 # time is left to the time wrapper.
 ASSIGNED_RESERVED = (KEYWORDS | NOT_COMMANDS | frozenset(("{", "}"))) - frozenset(("time",))
 NAME_START = re.compile(r"[A-Za-z_]")
@@ -747,7 +360,7 @@ GLOB_SHAPE = re.compile(r"[*?]|\[.*\]|\{.*(?:,|\.\.).*\}", re.S)
 
 
 class ParseError(Exception):
-    """The command text cannot be read reliably; the hook refuses it (fail closed)."""
+    """The command text cannot be read reliably (row S13 of the command-text hooks guide)."""
 
 
 class Refused(Exception):
@@ -761,11 +374,10 @@ class Refused(Exception):
 class Uncertain(Exception):
     """Which word is a simple command's command cannot be determined with certainty.
 
-    reason names why. always is True when the command is refused whatever its standard
-    input is (wrappers nested past WRAPPER_LEVELS, a head or a word a wrapper reads
-    built by a glob or a brace expansion, a sudo long option sudo's getopt_long would not
-    read as one option); otherwise _decide_one refuses it only
-    when it is fed standard input (_fed_standard_input).
+    reason names why. always is True for wrappers nested past WRAPPER_LEVELS, a head or a
+    word a wrapper reads built by a glob or a brace expansion, and a sudo long option
+    sudo's getopt_long would not read as one option, and False otherwise. How _decide_one
+    reads always: rows S6 and S10 of the command-text hooks guide.
     """
 
     def __init__(self, reason, always=False):
@@ -784,7 +396,7 @@ class Word:
         self.quoted = False
         self.dynamic = False
         # $'...' or $"..." quoting, or an unquoted *, ?, [ or {: bash may pass text other
-        # than self.text, so a -c string marked so is refused unread.
+        # than self.text; a -c string marked so: row S7.
         self.unread = False
         self.pattern = False    # an unquoted *, ?, [ or { was written in the word
         # An unquoted NAME[ was read to its ] as a subscript (_lex_subscript): a pattern bash
@@ -1020,10 +632,9 @@ def _joined_body_end(src, pos, delimiter, strip_tabs, verbatim):
     character, so an escaped backslash before a newline leaves the newline in place and
     ends the line. verbatim False takes no backslash as escaped: it removes every
     backslash-newline pair, the one after an escaped backslash too. False is a cautious
-    second reading, not bash's; where the two readings end the body at different places
-    the caller refuses the body unread, so a body bash ends where the True reading does
-    can still be refused (an escaped backslash alone on the line before the delimiter,
-    for one). A line is compared after the pairs are removed and, for <<-, its leading
+    second reading, not bash's. What the caller does where the two readings end the body
+    at different places, and the over-refusal that follows: row S16 of the command-text
+    hooks guide. A line is compared after the pairs are removed and, for <<-, its leading
     tabs are stripped.
     """
     n = len(src)
@@ -1073,15 +684,17 @@ def _ansi_c(body):
     An escape bash does not decode (a character after the backslash with no escape
     meaning, \x, \u or \U with no digit after it, or \c at the end of the text) is kept as
     bash keeps it, a backslash followed by that character (``$'\q'`` is \q, ``$'\xg'`` is
-    \xg). Fail closed: a \U value above 10FFFF, for which bash writes bytes this reader
-    does not model, and any error while decoding raise ParseError, so the line is refused
-    rather than read with a guess.
+    \xg). A \U value above 10FFFF, for which bash writes bytes this reader does not
+    model, and an input the decoding cannot handle (a ValueError or OverflowError, such as
+    the UnicodeEncodeError of a lone surrogate after \c) raise ParseError; any other
+    exception propagates. What the hook does with each: rows S13 and S14 of the
+    command-text hooks guide.
     """
     try:
         return _decode_ansi_c(body)
     except ParseError:
         raise
-    except Exception as exc:
+    except (ValueError, OverflowError) as exc:
         raise ParseError("a $' ' quote whose escapes could not be decoded ("
                          + type(exc).__name__ + ")") from None
 
@@ -1090,7 +703,7 @@ UNDECODED_ESCAPE = "a $' ' quote escape that this hook does not decode"
 
 
 def _decode_ansi_c(body):
-    """The decoding of _ansi_c, which turns any error raised here into a ParseError."""
+    """The decoding of _ansi_c, which turns an input error raised here into a ParseError."""
     out, i, n = [], 0, len(body)
     while i < n:
         ch = body[i]
@@ -1384,11 +997,10 @@ def _lex(src, pos, depth, closer, top=False):
             for delimiter, strip_tabs in pending:
                 body_end, after = _skip_body(src, pos, delimiter.text, strip_tabs)
                 if not delimiter.quoted:
-                    # An unquoted delimiter: bash expands the body. It is not parsed; the
-                    # presence test refuses it unread. bash joins a line ending in a
+                    # An unquoted delimiter: bash expands the body. It is not parsed; its
+                    # presence test: row S8. bash joins a line ending in a
                     # backslash-newline pair to the next before it looks for the
-                    # delimiter; where that moves the body's end, read either way, the
-                    # hook cannot tell body from command and refuses it unread.
+                    # delimiter; where that moves the body's end, read either way: row S16.
                     if any(_joined_body_end(src, pos, delimiter.text, strip_tabs, verbatim)
                            != body_end for verbatim in (True, False)):
                         raise Refused([Word("<<" + delimiter.text)], JOIN_REASON)
@@ -1747,7 +1359,7 @@ def _skip_assignments(args):
 def _env_split(payload, rest, strict=False):
     # GNU env -S reads backslash escapes (\_ among them, a separator), ${NAME} references
     # and a # comment, and splits on a vertical tab and a form feed; shlex reads none of
-    # them as GNU env does, so in strict mode such text is refused, not split.
+    # them as GNU env does, so in strict mode such text raises Uncertain (row S10).
     if strict and any(ch in payload for ch in ENV_SPLIT_CHARACTERS):
         raise Uncertain(ENV_SPLIT_REASON)
     try:
@@ -1881,8 +1493,8 @@ def _after_sudo(args, strict=False):
     long name, or else a prefix of exactly one long name (--us NAME is --user NAME). -- ends
     the options and the first word that is not option-shaped is the command. A long option
     that names no one option that way (not in the table, or a prefix of more than one long
-    name) raises Uncertain in either mode, refused whatever the standard input is, since
-    whether it takes the next word decides which word is the command. In strict mode (a
+    name) raises Uncertain in either mode, with always set (row S10 of the command-text
+    hooks guide), since whether it takes the next word decides which word is the command. In strict mode (a
     command fed standard input) Uncertain is also raised for an option-shaped word that
     is not literal text, a short option not in the table, and a long option that takes no
     argument given one after an =: the = means it takes no next word, but the table says
@@ -2008,7 +1620,7 @@ def _unwrap(argv, strict=False):
             # may hold a character class, an equivalence class or a collating symbol, and a
             # brace expansion may give any number of words. Any such name may name a
             # wrapper, and the words after it may be a shell given a -c program that is
-            # never read, so it is refused in any line, fed or not.
+            # never read: row S6.
             raise Uncertain(WRAPPER_PATTERN_REASON, always=True)
         name = os.path.basename(head.text)
         if name not in WRAPPERS:
@@ -2049,7 +1661,7 @@ def _unwrap(argv, strict=False):
             argv = _skip_options(rest, ("-f", "-o", "--format", "--output"))
         # A word the wrapper read as its option, option argument or operand that a glob
         # or a brace expansion may turn into other words, or into several, changes which
-        # word is the command: refused in any line, fed or not.
+        # word is the command: row S6.
         kept = {id(item) for item in argv}
         if any(isinstance(item, Word) and _built_by_expansion(item)
                for item in rest if id(item) not in kept):
@@ -2066,7 +1678,7 @@ def _argv(items, strict=False):
     word only at a command's start, so ``a=1 while bash`` runs a command named while. That
     form is read fail closed: after an assignment a reserved word, quoted or not, is
     skipped (ASSIGNED_RESERVED), so an interpreter after it is checked as the command;
-    _reserved_after_assignment refuses the form in a line that feeds an interpreter.
+    what the hook refuses for the form itself: row S9 of the command-text hooks guide.
     strict is passed to _unwrap. An arithmetic command (( )) standing alone after any shell
     words runs no command, so [] is returned for it.
     """
@@ -2264,17 +1876,12 @@ def _fed_standard_input(cmd):
 
 
 def _decide_one(cmd, depth=0, strict=True):
-    """(argv, reason) when this simple command's interpreter reads its program from stdin.
-
-    A command name built by a glob or a brace expansion is refused, unexpanded, when the
-    command's standard input is a listed shape or an argument names standard input. A
-    command fed standard input whose command word cannot be determined with certainty
-    (Uncertain) is refused, naming the reason, and so are wrappers nested past
-    WRAPPER_LEVELS in any command, as are a command word, a wrapper's name or a word a
-    wrapper reads built by a glob or a brace expansion and a sudo long option sudo would
-    not read as one option. strict False (a
-    later word read as a command's start) keeps only those refusals made whatever the
-    standard input is.
+    """(argv, reason) for a refusal that rows S1 to S7 and S10 of the command-text hooks
+    guide state for one simple command, else None. _argv reads in strict mode only when
+    strict is True and the command is fed standard input (_fed_standard_input). With
+    strict False (a later word read as a command's start, row S9) an Uncertain is
+    returned only when its always is True; the refusals of rows S1 to S7 apply in both
+    modes.
     """
     try:
         argv = _argv(cmd.items, strict and _fed_standard_input(cmd))
@@ -2367,8 +1974,8 @@ def _c_string(args):
 _TOKEN = re.compile(r"[^\s;&|()<>{}`,]+")
 # Where the words that follow a listed name end: the next command separator.
 _SEPARATOR = re.compile(r"[;&|(){}\n]")
-# Characters refused together with a listed name in a -c string: a pipe, a redirection, a
-# substitution, an expansion, a group or a quote (and every way the text can fail to parse).
+# Characters read together with a listed name in a -c string (row S7): a pipe, a redirection,
+# a substitution, an expansion, a group or a quote (and every way the text can fail to parse).
 _MARKS = ("|", "<", ">", "(", "[", "{", "'", '"', "`")
 # The same for an unquoted here-document body, where quotes are plain characters.
 _BODY_MARKS = ("$(", "`", "${", "$[")
@@ -2482,12 +2089,9 @@ def _not_given_a_script(kind, rest, stdin_shape):
 
 
 def _decide_c_string(argv, args, cmd):
-    """(argv, reason) when a shell's -c string is refused unread by the presence test.
-
-    The string is never read as commands. It is refused when it holds $'...' or $"..."
-    quoting, or names a listed interpreter, source or . together with any of | < > ( [ { ' "
-    or a backtick, or not followed by a script path; one bash may receive as other text, and one
-    built by expansion that names any of them, is refused unread as well.
+    """(argv, reason) when a shell's -c string is refused unread by the presence test, else
+    None. The string is not read as commands here. What the presence test refuses: row S7
+    of the command-text hooks guide.
     """
     string = _c_string(args)
     if string is None:
@@ -2628,8 +2232,8 @@ def _decide_text(command, base, depth):
     """The first refusal among the simple commands of command, or None.
 
     base is the standard input of the text: False, True for a pipe, or a shape's name.
-    When none refuses, an assignment prefix followed by a reserved word is refused in a
-    command line that feeds standard input to an interpreter.
+    When none refuses, the rule for an assignment prefix followed by a reserved word is
+    applied: row S9 of the command-text hooks guide.
     """
     tokens, _end = _lex(command, 0, depth, None, top=depth == 0)
     found = []
@@ -2649,7 +2253,7 @@ def _decide_text(command, base, depth):
 
 
 # Deny by default: the set of characters and quoted forms the reader is trusted to model in
-# a command that receives a feed (see DENY BY DEFAULT above).
+# a command that receives a feed (row S11 of the command-text hooks guide).
 MODELLED_WORD_CHARACTERS = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
                                      "0123456789_./:=@%+,-")
 MODELLED_OPERATOR_CHARACTERS = frozenset("|&;<>")
@@ -2668,7 +2272,7 @@ UNMODELLED_CHARACTERS = (
     ("#", "a # (a comment)"),
     ("\\", "a backslash or a line continuation"),
 )
-# Constructs that can build a word at run time (see DENY BY DEFAULT above).
+# Constructs that can build a word at run time (row S11 of the command-text hooks guide).
 BUILT_WORD_CONSTRUCTS = {
     "$": "a $ (a variable, a parameter expansion, a substitution, an arithmetic expansion or "
          "$'...' or $\"...\" quoting, quoted or not)",
@@ -2844,16 +2448,9 @@ def _builds_a_word(command):
 def _deny_by_default(command, depth=0, functions=None, scope=None):
     """(None, reason) when a command that receives a feed is refused by default, else None.
 
-    The command that receives a feed (a consumer) is the command after a pipe, the command
-    a here-document, a here-string, a < redirection or a <( ) process substitution feeds,
-    every command inside a >( ), and, read fail closed, every command of a group or compound
-    a pipe or a < redirection feeds and every command inside a substitution written in a
-    consumer. A consumer is refused when its command word, or a wrapper word before it, can
-    build a word at run time; when its command word lies outside the modelled set; or when
-    its command word is a listed interpreter, source or . and a word that chooses its
-    program (the command word, its options and its program operand, or, with no literal
-    program operand, any part of the command) holds a construct outside the modelled set.
-    A line whose consumers cannot be located is refused."""
+    Which commands receive a feed (_consumers), the tests each one is refused on
+    (_check_consumer) and the lines refused because their consumers cannot be located:
+    row S11 of the command-text hooks guide."""
     plain = _plain_text(command)
     if not any(feed in text for text in (command, plain) for feed in UNMODELLED_FEEDS):
         return None
@@ -3416,8 +3013,8 @@ def _after_flock(items):
 
     _after_options reads every word before the lock file that starts with - as an option,
     so a -c or --command there, alone or in a cluster such as -nc, lands among the
-    options, where this reading does not place flock's command: it is refused as
-    unlocated (``cat x | flock -c /abs/lock grep y``). A -c after the lock file is left
+    options, where this reading does not place flock's command: Uncertain is raised
+    (``cat x | flock -c /abs/lock grep y``; row S11 of the command-text hooks guide). A -c after the lock file is left
     at the front of the words returned, and the callers read the word after it.
     """
     short_args, long_args = RUNNER_OPTIONS["flock"]
@@ -3897,21 +3494,17 @@ def render(problem):
 def main() -> int:
     try:
         payload = json.load(sys.stdin)
-        if not isinstance(payload, dict) or payload.get("tool_name", "Bash") != "Bash":
+        if _fc_other_tool(payload):         # a missing tool_name is read as Bash
             return 0
-        command = (payload.get("tool_input") or {}).get("command") or ""
-        if not isinstance(command, str):
-            return 0
-    except Exception:
-        return 0                    # a malformed payload fails open, as in every hook
-    try:
+        command = _fc_command(payload)      # a malformed payload raises (row F5)
         problem = decide(command)
         if not problem:
             return 0
         message = render(problem)
-    except Exception as exc:        # a reader that stops part way fails closed
-        message = render((None, "reading the command text raised an unexpected "
-                          + type(exc).__name__))
+    except BaseException as exc:    # rows F3 and F12 of the guide table
+        if _fc_isolation_refusal(exc):
+            raise
+        return internal_error(exc)
     print(message, file=sys.stderr)
     return 2
 
@@ -4609,6 +4202,4 @@ def self_test() -> int:
 
 
 if __name__ == "__main__":
-    if "--self-test" in sys.argv:
-        sys.exit(self_test())
-    sys.exit(main())
+    _fc_run(self_test if "--self-test" in sys.argv else main)
