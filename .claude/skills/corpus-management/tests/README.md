@@ -226,7 +226,10 @@ runs this suite first, exactly as without the variable, and the second
 suite after it, in its own child with its own nonce, sentinel and
 refusals. That child's working directory is the second suite's
 directory, and its environment adds `GRC_PUBLIC_CHECKOUT`, set to this
-repository's root:
+repository's root, sets `PYTHONDONTWRITEBYTECODE` to 1 and drops
+`PYTHONPYCACHEPREFIX`, so that child writes no bytecode cache into the
+directory (a `__pycache__` made under a umask such as 002 would be
+group-writable, and the next run refused):
 
 ```
 GRC_EXTRA_SUITE_ROOT=/absolute/path/to/suite python3 .claude/skills/corpus-management/tools/run-linter-regression.py
@@ -238,15 +241,20 @@ anything runs, the runner refuses (exit 2) a value that is empty, not
 absolute, cannot be resolved, is not a directory, lies inside this
 repository, or has no real `tests/` directory (a symlinked `tests/` is
 refused). It also refuses a directory, or a `tests/`, that this account
-does not own or that is group- or world-writable (`chmod go-w` it),
+does not own or that is group- or world-writable (`chmod go-w` it); the
+directory is checked before its `tests/` is looked up, so one this
+account cannot search is refused for that cause, or because its
+`tests/` cannot be inspected, never as having no `tests/`;
 a suite the completeness checks above refuse (no top-level
 `tests/test_*.py` file, a nested test file or test package, a symlinked
-subdirectory, or a `tests/` it cannot read), and a suite where anything
-the second child can load is a symlink, is not owned by this account,
-or is group- or world-writable: every file and directory under
-`tests/`, and every top-level entry Python can import from that
-directory (a file with an import suffix such as `.py`, or a directory
-whose name is an identifier, with everything under it). When
+subdirectory, or a `tests/` it cannot read), and a suite where any file
+or directory under that directory is a symlink, is not owned by this
+account, or is group- or world-writable: every entry is checked,
+whatever its name (`README.md`, a dot-directory and a directory whose
+name is not an identifier among them), since a test can load code from
+any of them (`importlib.import_module` loads a package named
+`build-output`, and any file can be loaded by its path); keep a virtual
+environment, whose symlinks are refused, elsewhere. When
 `GRC_GUARD_CLONE_ROOT` is set (the full pre-push guard sets it to the
 clone being pushed for its extra-suite step, which runs the runner from
 a temporary checkout), a directory inside that clone is refused as
@@ -269,8 +277,7 @@ and reads no private file; the maintainer's private suite is the
 intended user. A refusal from the second run still names
 `.claude/skills/corpus-management/tests/` in its message; the preceding
 `Extra suite root` line names the directory. The ownership and mode
-checks do not cover the directory's ancestors, or top-level entries
-Python cannot import (`README.md`, a dot-directory).
+checks do not cover the directory's ancestors.
 
 A single module can still be run directly from the skill directory
 (`.claude/skills/corpus-management/`, which holds the `tests` package),

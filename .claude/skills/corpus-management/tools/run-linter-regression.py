@@ -321,24 +321,26 @@ this skill's slicing only, so it neither reads nor checks the variable.
 
 Before anything runs, the variable is refused (exit 2, naming it) when
 it is empty, not an absolute path, cannot be resolved, does not
-resolve to a directory, resolves inside this repository, or has no
-``tests/`` directory (a symlinked ``tests/`` is refused, like a
-symlinked subdirectory); when the directory or its ``tests/`` is not
-owned by this process's effective user, or is group- or
-world-writable, since another account could then plant test code that
-gate 36 runs as this one; and when that suite fails the completeness
-check above (no top-level ``tests/test_*.py`` file, a nested test
-file, a test package directory, a symlinked subdirectory, or a
-``tests/`` the walk cannot read). It is refused too when anything
-that suite's child can load is a symlink, is not owned by this
+resolve to a directory, or resolves inside this repository; when the
+directory is not owned by this process's effective user, or is group-
+or world-writable, since another account could then plant test code
+that gate 36 runs as this one (checked before ``tests/`` is looked up,
+so a directory this account cannot search is refused for its owner or
+mode, or because its ``tests/`` cannot be inspected, never as one with
+no ``tests/``); when it has no ``tests/`` directory (a symlinked
+``tests/`` is refused, like a symlinked subdirectory), or its
+``tests/`` fails the same owner and mode check; and when that suite
+fails the completeness check above (no top-level ``tests/test_*.py``
+file, a nested test file, a test package directory, a symlinked
+subdirectory, or a ``tests/`` the walk cannot read). It is refused too
+when anything under the directory is a symlink, is not owned by this
 process's effective user, or is group- or world-writable: every file
-and directory under ``tests/``, and every top-level entry of the
-directory that Python can import from the child's cwd (a file with an
-import suffix such as ``.py``, a directory whose name is an
-identifier, and everything under such a directory, so a virtual
-environment kept there under an identifier name is refused for its
-symlinks). Other top-level entries, such as ``README.md`` or a
-dot-directory, are not checked. When ``GRC_GUARD_CLONE_ROOT`` is set
+and directory under it is checked, whatever its name, since a test can
+load code from any of them (``importlib.import_module`` loads a
+package whose name is not an identifier, such as ``build-output``, and
+any file can be loaded by its path), so a virtual environment kept
+there is refused for its symlinks and belongs elsewhere. When
+``GRC_GUARD_CLONE_ROOT`` is set
 (the pre-push guard's step 1c sets it to the clone being pushed, since
 this file then runs from a temporary checkout of that clone, so "this
 repository" is the checkout), the directory is also refused when it
@@ -351,9 +353,13 @@ the variable must still resolve to the same directory, so a
 ``tests/`` swapped for a symlink, or a path retargeted, while the
 first suite runs is refused (exit 2) too. Unset, nothing changes: no
 line is added, and the child, its argv, cwd and environment are as
-before. Residuals: the ownership and mode checks do not cover the
-directory's ancestors, or the top-level entries Python cannot import
-(``README.md``, a dot-directory); the checks
+before. Set, the second child's environment is this process's with
+``GRC_PUBLIC_CHECKOUT`` added, ``PYTHONDONTWRITEBYTECODE`` set to 1 and
+``PYTHONPYCACHEPREFIX`` removed, so that child writes no bytecode cache
+into the directory (a ``__pycache__`` made under a umask such as 002
+is group-writable, so the next run would be refused) and reads none
+from a cache directory outside it. Residuals: the ownership and mode
+checks do not cover the directory's ancestors; the checks
 run twice, not continuously, so a change between the second check and
 the child's own walk is not seen; and the completeness and crediting
 refusal messages keep the literal
@@ -367,7 +373,6 @@ Stdlib-only Python 3.14.
 from __future__ import annotations
 
 import hashlib
-import importlib.machinery
 import json
 import os
 import re
@@ -1563,41 +1568,15 @@ def _unsafe_tree(top: Path) -> str | None:
 def _unsafe_suite_file(root: Path) -> str | None:
     """Why another account could change code the extra suite's child
     loads, or None. The child runs with ``root`` as its cwd and without
-    -I, so it can import any top-level entry of ``root`` that Python can
-    import: a file with an import suffix, or a directory whose name is an
-    identifier (tests/ and __pycache__ among them), with everything under
-    it. Each such entry is read with lstat: a symlink is refused, a file
-    is checked by _unsafe_owner_or_mode and a directory by _unsafe_tree.
-    Other top-level entries (README.md, a dot-directory) are not
-    checked."""
-    suffixes = tuple(importlib.machinery.all_suffixes())
-    try:
-        names = sorted(os.listdir(root))
-    except OSError as exc:
-        return "%s cannot be listed (%s)" % (root, exc)
-    for name in names:
-        path = root / name
-        importable = name.isidentifier() or name.endswith(suffixes)
-        if not importable:
-            continue
-        try:
-            mode = path.lstat().st_mode
-        except OSError as exc:
-            return "%s cannot be inspected (%s)" % (path, exc)
-        if stat.S_ISLNK(mode):
-            return _symlink_refusal(path)
-        if stat.S_ISDIR(mode):
-            if name.isidentifier():
-                unsafe = _unsafe_tree(path)
-            else:
-                continue
-        elif name.endswith(suffixes):
-            unsafe = _unsafe_owner_or_mode(path)
-        else:
-            continue
-        if unsafe is not None:
-            return unsafe
-    return None
+    -I, and a test can load code from any entry under ``root``, not only
+    from what an import statement names: importlib.import_module loads a
+    package whose name is not an identifier (``build-output``), and any
+    file can be loaded by its path. So every entry under ``root``,
+    whatever its name (README.md and dot-directories among them), is
+    checked by _unsafe_tree: read with lstat, a symlink is refused, and
+    so is an entry _unsafe_owner_or_mode refuses or a directory the walk
+    cannot read."""
+    return _unsafe_tree(root)
 
 
 def extra_suite_root(environ=None) -> tuple[Path | None, str | None]:
@@ -1651,25 +1630,36 @@ def extra_suite_root(environ=None) -> tuple[Path | None, str | None]:
             return refusal("%s lies inside the clone being pushed (%s=%s); "
                            "the extra suite must be supplied from outside "
                            "it" % (root, GUARD_CLONE_ENV, clone))
+    # The root's owner and mode first, so a directory this account cannot
+    # search (mode 000, or another account's 0700 directory) is refused
+    # for its real cause, not as one with no tests/.
+    unsafe = _unsafe_owner_or_mode(root)
+    if unsafe is not None:
+        return refusal(unsafe)
     tests_dir = root / "tests"
-    if tests_dir.is_symlink():
+    try:
+        tests_mode = tests_dir.lstat().st_mode
+    except FileNotFoundError:
+        return refusal("%s has no tests/ directory" % root)
+    except OSError as exc:
+        return refusal("%s cannot be inspected (%s)" % (tests_dir, exc))
+    if stat.S_ISLNK(tests_mode):
         return refusal("%s is a symlinked tests/ directory, which could "
                        "hide test files from the walk" % tests_dir)
-    if not tests_dir.is_dir():
+    if not stat.S_ISDIR(tests_mode):
         return refusal("%s has no tests/ directory" % root)
-    for checked in (root, tests_dir):
-        unsafe = _unsafe_owner_or_mode(checked)
-        if unsafe is not None:
-            return refusal(unsafe)
+    unsafe = _unsafe_owner_or_mode(tests_dir)
+    if unsafe is not None:
+        return refusal(unsafe)
     # The suite's own completeness check, here as well as in its run, so
     # an empty, unreadable or incomplete tests/ is refused before the
     # public suite runs, not after it.
     incomplete = completeness_refusal(discover_test_modules(root), root)
     if incomplete is not None:
         return refusal(incomplete)
-    # Every file and directory the extra child can load, not only the
-    # root and tests/ above: a world-writable test file in a 0755 tests/
-    # can be rewritten by another account.
+    # Every file and directory under the root, not only the root and
+    # tests/ above: a world-writable test file in a 0755 tests/ can be
+    # rewritten by another account, and a test can load any file there.
     unsafe = _unsafe_suite_file(root)
     if unsafe is not None:
         return refusal(unsafe)
@@ -1693,6 +1683,14 @@ def _run_extra_suite(extra_root: Path, popen) -> int:
         return 2
     child_env = dict(os.environ)
     child_env[PUBLIC_CHECKOUT_ENV] = str(REPO_ROOT)
+    # No bytecode cache written into the extra root: a __pycache__ made
+    # under a umask such as 002 is group-writable, so the check above
+    # would refuse every later run. An inherited value is overridden (an
+    # empty one does not stop the writes), and an inherited cache prefix
+    # is dropped, so the child reads no bytecode from a directory outside
+    # the checked root.
+    child_env["PYTHONDONTWRITEBYTECODE"] = "1"
+    child_env.pop("PYTHONPYCACHEPREFIX", None)
     return main(extra_root, popen=popen, child_env=child_env)
 
 

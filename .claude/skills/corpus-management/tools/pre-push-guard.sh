@@ -105,7 +105,12 @@
 #      1b), and its output in extra-suite.log in the
 #      shard directory. Its failure (a bad or empty value included, which
 #      the runner refuses, exit 2) fails the push with its own exit
-#      status, keeping every checkout and log. Unset, this step does not
+#      status, keeping every checkout and log. It has a time limit
+#      (REGRESSION_EXTRA_SUITE_TIMEOUT, 3600 seconds): an extra suite
+#      still running then is stopped as a signal stops it (TERM to its
+#      process group, then KILL after 10 seconds, then a wait), and the
+#      push fails with exit 124, naming the timeout and keeping every
+#      checkout and log. Unset, this step does not
 #      run and step 1b is unchanged. The fast path runs neither step; on
 #      the fail-closed whole-runner fallback the serial gate 36 run
 #      already ran both suites.
@@ -1918,6 +1923,9 @@ REGRESSION_SHARD_COUNT=6
 REGRESSION_SHARD_SIBLINGS=(private grc_library_private grc_library_ref grc_library_scratch)
 # Seconds a stopped shard's process group has after TERM before KILL.
 REGRESSION_SHARD_STOP_GRACE=10
+# Seconds step 1c's extra suite may run before the guard stops its
+# process group and fails the push (exit 124).
+REGRESSION_EXTRA_SUITE_TIMEOUT=3600
 fast_path=0
 full_reason=""
 changed_paths=()
@@ -2273,10 +2281,34 @@ shard_interrupted() {
     shard_fail "${rc}" "interrupted by SIG${name}; ${stopped}"
 }
 
+# Step 1c's extra suite still running REGRESSION_EXTRA_SUITE_TIMEOUT
+# seconds after it started: stop its process group as shard_interrupted
+# does (TERM, then KILL after REGRESSION_SHARD_STOP_GRACE seconds, then a
+# wait for its leader), keep and name every checkout and log, and exit
+# 124, naming the timeout. Signals are ignored while the group is stopped.
+extra_suite_timed_out() {
+    local deadline
+    trap '' INT TERM HUP
+    echo ""
+    echo "pre-push guard: the gate 36 extra suite (step 1c) is still running ${REGRESSION_EXTRA_SUITE_TIMEOUT}s after it started; stopping the extra suite's process group."
+    kill -TERM -- "-${extra_pid}" 2>/dev/null || kill -TERM "${extra_pid}" 2>/dev/null || true
+    deadline=$((SECONDS + REGRESSION_SHARD_STOP_GRACE))
+    while kill -0 -- "-${extra_pid}" 2>/dev/null; do
+        if [ "${SECONDS}" -ge "${deadline}" ]; then
+            echo "pre-push guard: the extra suite is still running ${REGRESSION_SHARD_STOP_GRACE}s after TERM; sending KILL."
+            kill -KILL -- "-${extra_pid}" 2>/dev/null || true
+            break
+        fi
+        sleep 0.2
+    done
+    wait "${extra_pid}" 2>/dev/null || true
+    shard_fail 124 "the extra suite (GRC_EXTRA_SUITE_ROOT) timed out: it was still running ${REGRESSION_EXTRA_SUITE_TIMEOUT}s after it started (step 1c time limit); the extra suite's process group was stopped and waited for"
+}
+
 run_gate36_shards() {
     local count="${REGRESSION_SHARD_COUNT}" commit parent store i dir tree rc started
     local sibling ran verdict first_rc=0 failed="" reconcile_rc no_output="" out shown left
-    local list_rc root_shown then_run remove_rc
+    local list_rc root_shown then_run remove_rc extra_deadline
     local identity owner_start owner_ns owner_boot owner_machine admin
     local -a statuses=() pairs=() unremoved=()
     trap 'shard_interrupted INT 130' INT
@@ -2453,6 +2485,21 @@ run_gate36_shards() {
         ) < /dev/null > "${shard_root}/extra-suite.log" 2>&1 &
         extra_pid=$!
         set +m
+        # A bounded wait: poll the extra suite's leader once a second and
+        # stop its group once REGRESSION_EXTRA_SUITE_TIMEOUT seconds have
+        # passed; then read its exit status from wait, as before. Each
+        # pause is a background sleep waited for with the wait builtin,
+        # which a trapped INT, TERM or HUP interrupts at once (bash can
+        # leave an INT trap unrun when a foreground command that did not
+        # die of SIGINT was running as it arrived).
+        extra_deadline=$((SECONDS + REGRESSION_EXTRA_SUITE_TIMEOUT))
+        while kill -0 "${extra_pid}" 2>/dev/null; do
+            if [ "${SECONDS}" -ge "${extra_deadline}" ]; then
+                extra_suite_timed_out
+            fi
+            sleep 1 &
+            wait "$!" 2>/dev/null || true
+        done
         if wait "${extra_pid}"; then rc=0; else rc=$?; fi
         extra_pid=""
         ran="$(grep -E '^Ran [0-9]+ tests? in ' "${shard_root}/extra-suite.log" | tail -n 1 || true)"

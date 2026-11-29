@@ -3151,9 +3151,9 @@ class ExtraSuiteRootTests(unittest.TestCase):
         root and it runs without -I, a world-writable top-level module, a
         group-writable file in a top-level package, and a symlinked
         top-level package. A change made while the public suite runs is
-        refused just before the extra child starts. Top-level entries
-        Python cannot import (README.md, a dot-directory, a directory whose
-        name is not an identifier) are not checked."""
+        refused just before the extra child starts. Entries an import
+        statement cannot name are checked too
+        (test_every_entry_under_the_extra_root_checked)."""
         runner = self._runner()
         outside = self._tmp_dir() / "test_real.py"
         outside.write_text(PASSING_MODULE)
@@ -3229,17 +3229,183 @@ class ExtraSuiteRootTests(unittest.TestCase):
             self.assertEqual(len(fake.commands), 1)
             self.assertIn("test_extra_one.py is group- or world-writable", err)
             self.assertIn("Suite results: public exit 0, extra exit 2", out)
-        with self.subTest(case="entries Python cannot import are not checked"):
+
+    def test_every_entry_under_the_extra_root_checked(self) -> None:
+        """FLIP: every entry under the extra root is checked, whatever its
+        name, not only tests/ and the top-level entries an import
+        statement can name. importlib.import_module loads a package whose
+        name is not an identifier (build-output, shown here in a child),
+        and any file can be loaded by its path, so a group-writable
+        build-output/__init__.py, a world-writable build-output, .cache or
+        README.md, a symlinked dot-directory and a symlink inside one are
+        each refused before anything runs (exit 2, naming the variable),
+        in the plain run and in --extra-suite. The same entries, safe,
+        are accepted. A prior runner skipped every such entry, so a
+        writable build-output package that a test imports ran unchecked."""
+        runner = self._runner()
+        elsewhere = self._tmp_dir()
+
+        def package(root, init_mode=0o644, dir_mode=0o755):
+            (root / "build-output").mkdir()
+            (root / "build-output" / "__init__.py").write_text("VALUE = 1\n")
+            (root / "build-output" / "__init__.py").chmod(init_mode)
+            (root / "build-output").chmod(dir_mode)
+
+        with self.subTest(case="importlib loads a non-identifier package"):
             root = self._extra_root()
+            package(root)
+            loaded = subprocess.run(
+                [sys.executable, "-I", "-c",
+                 "import importlib, sys\n"
+                 "sys.path.insert(0, sys.argv[1])\n"
+                 "print(importlib.import_module('build-output').VALUE)\n",
+                 str(root)],
+                capture_output=True, text=True, env=_minimal_environ(),
+                timeout=60)
+            self.assertEqual(loaded.stdout.strip(), "1", loaded.stderr)
+
+        def group_writable_package_init(root):
+            package(root, init_mode=0o664)
+
+        def world_writable_package_dir(root):
+            package(root, dir_mode=0o777)
+
+        def world_writable_dot_dir(root):
+            (root / ".cache").mkdir()
+            (root / ".cache").chmod(0o777)
+
+        def world_writable_readme(root):
             (root / "README.md").write_text("notes\n")
             (root / "README.md").chmod(0o666)
-            for name in (".cache", "build-output"):
-                (root / name).mkdir()
-                (root / name).chmod(0o777)
+
+        def symlinked_dot_dir(root):
+            (root / ".venv").symlink_to(elsewhere, target_is_directory=True)
+
+        def symlink_in_dot_dir(root):
+            (root / ".venv" / "bin").mkdir(parents=True)
+            (root / ".venv").chmod(0o755)
+            (root / ".venv" / "bin").chmod(0o755)
+            (root / ".venv" / "bin" / "python").symlink_to(sys.executable)
+
+        cases = (
+            ("group-writable __init__.py of a non-identifier package",
+             group_writable_package_init,
+             "build-output/__init__.py is group- or world-writable"),
+            ("world-writable non-identifier package directory",
+             world_writable_package_dir,
+             "build-output is group- or world-writable"),
+            ("world-writable dot-directory", world_writable_dot_dir,
+             ".cache is group- or world-writable"),
+            ("world-writable README.md", world_writable_readme,
+             "README.md is group- or world-writable"),
+            ("symlinked dot-directory", symlinked_dot_dir,
+             ".venv is a symlink"),
+            ("symlink inside a dot-directory", symlink_in_dot_dir,
+             "bin/python is a symlink"),
+        )
+        for label, make, reason in cases:
+            for argv in ([], ["--extra-suite"]):
+                with self.subTest(case=label, argv=argv):
+                    root = self._extra_root()
+                    make(root)
+                    fake = _RecordingPopen()
+                    code, out, err = self._cli(runner, argv, fake,
+                                               extra=str(root))
+                    self.assertEqual(code, 2, out + err)
+                    self.assertEqual(fake.commands, [],
+                                     "an unsafe entry under the extra root "
+                                     "must be refused before any suite runs")
+                    self.assertIn("REFUSED: GRC_EXTRA_SUITE_ROOT=", err)
+                    self.assertIn(reason, err)
+        with self.subTest(case="the same entries, safe, are accepted"):
+            root = self._extra_root()
+            package(root)
+            (root / ".cache").mkdir()
+            (root / ".cache").chmod(0o755)
+            (root / "README.md").write_text("notes\n")
+            (root / "README.md").chmod(0o644)
             fake = _RecordingPopen()
             code, out, err = self._cli(runner, [], fake, extra=str(root))
             self.assertEqual(code, 0, out + err)
             self.assertEqual(len(fake.commands), 2)
+
+    def test_root_owner_and_mode_checked_before_tests_lookup(self) -> None:
+        """FLIP: the extra root's owner and mode are checked before its
+        tests/ is looked up, and a tests/ that cannot be inspected is
+        refused with the error that stopped the lookup, so a directory
+        this account cannot search is refused for its real cause (exit 2,
+        naming the variable), never as one with "no tests/ directory". A
+        prior runner looked tests/ up first and refused another account's
+        directory, or a mode 000 one, as having no tests/. A root that
+        really has no tests/ is still refused as such."""
+        runner = self._runner()
+        with self.subTest(case="another account's root without tests/"):
+            root = self._tmp_dir()
+            other = os.lstat(root).st_uid + 1
+            fake = _RecordingPopen()
+            with mock.patch.object(os, "geteuid", return_value=other):
+                code, out, err = self._cli(runner, [], fake, extra=str(root))
+            self.assertEqual(code, 2, out + err)
+            self.assertEqual(fake.commands, [])
+            self.assertIn("REFUSED: GRC_EXTRA_SUITE_ROOT=", err)
+            self.assertIn("is owned by uid %d, not by this account (uid %d)"
+                          % (other - 1, other), err)
+            self.assertNotIn("has no tests/ directory", err)
+        if os.geteuid() != 0:
+            with self.subTest(case="a root this account cannot search"):
+                root = self._extra_root()
+                root.chmod(0)
+                self.addCleanup(root.chmod, 0o700)
+                fake = _RecordingPopen()
+                code, out, err = self._cli(runner, [], fake, extra=str(root))
+                self.assertEqual(code, 2, out + err)
+                self.assertEqual(fake.commands, [])
+                self.assertIn("REFUSED: GRC_EXTRA_SUITE_ROOT=", err)
+                self.assertIn("tests cannot be inspected", err)
+                self.assertIn("Permission denied", err)
+                self.assertNotIn("has no tests/ directory", err)
+        with self.subTest(case="a root with no tests/"):
+            root = self._tmp_dir()
+            fake = _RecordingPopen()
+            code, out, err = self._cli(runner, [], fake, extra=str(root))
+            self.assertEqual(code, 2, out + err)
+            self.assertEqual(fake.commands, [])
+            self.assertIn("%s has no tests/ directory" % root, err)
+
+    def test_extra_child_writes_and_reads_no_bytecode_cache(self) -> None:
+        """FLIP: the extra child's environment sets
+        PYTHONDONTWRITEBYTECODE=1 (over an inherited empty value, which
+        does not stop the writes) and drops an inherited
+        PYTHONPYCACHEPREFIX (a cache directory outside the checked root);
+        the public child's launch stays as it was. A real child under
+        umask 002 then leaves no __pycache__ in the extra root, so a
+        second run is not refused for a group-writable one. A prior runner
+        passed the environment through unchanged: the first passing run
+        left a 0775 tests/__pycache__ and every later run was refused."""
+        runner = self._runner()
+        with self.subTest(case="recorded environment"):
+            root = self._extra_root()
+            fake = _RecordingPopen()
+            code, out, err = self._cli(
+                runner, [], fake, extra=str(root),
+                more={"PYTHONDONTWRITEBYTECODE": "",
+                      "PYTHONPYCACHEPREFIX": str(self._tmp_dir())})
+            self.assertEqual(code, 0, out + err)
+            self.assertEqual(len(fake.commands), 2)
+            self.assertNotIn("env", fake.kwargs[0])
+            child_env = fake.kwargs[1]["env"]
+            self.assertEqual(child_env["PYTHONDONTWRITEBYTECODE"], "1")
+            self.assertNotIn("PYTHONPYCACHEPREFIX", child_env)
+        with self.subTest(case="real child under umask 002"):
+            root = self._extra_root()
+            old = os.umask(0o002)
+            self.addCleanup(os.umask, old)
+            for run in (1, 2):
+                code, out, err = self._cli(runner, ["--extra-suite"],
+                                           subprocess.Popen, extra=str(root))
+                self.assertEqual(code, 0, "run %d: %s" % (run, out + err))
+                caches = sorted(str(p) for p in root.rglob("__pycache__"))
+                self.assertEqual(caches, [], "run %d" % run)
 
     def test_extra_root_inside_the_guard_clone_refused(self) -> None:
         """FLIP: the pre-push guard's step 1c runs
