@@ -188,9 +188,53 @@ class CommitMetadataTests(unittest.TestCase):
         self.assertTrue(CHECK.unpaired(parent.decode(), amended.decode(), "2026-11-24"))
 
     def test_specification_date_has_no_cosmetic_space(self):
+        import datetime
+        exact = re.compile(r"\*\*Date:\*\* (\d{4}-\d{2}-\d{2})\\", re.ASCII)
+
+        def date_line_is_exact(text):
+            # The Date line as parse_metadata_block returns it must be exactly
+            # "**Date:**", one space, a valid YYYY-MM-DD date and the trailing
+            # backslash, with no other character (no cosmetic space) anywhere.
+            raw = CHECK.parse_metadata_block(text).raw_lines.get("Date")
+            match = raw and exact.fullmatch(raw[1])
+            if not match:
+                return False
+            try:
+                datetime.date.fromisoformat(match.group(1))
+            except ValueError:
+                return False
+            return True
+
         spec = (TOOLS.parent / "specs/specification-audit-programme.md").read_text()
-        self.assertEqual(CHECK.parse_metadata_block(spec).raw_lines["Date"][1],
-                         "**Date:** 2026-11-25" + chr(92))
+        block = CHECK.parse_metadata_block(spec)
+        self.assertIn("Date", block.raw_lines)
+        self.assertTrue(date_line_is_exact(spec), block.raw_lines["Date"])
+        lineno, line = block.raw_lines["Date"]
+        date = block.fields["Date"]
+        lines = spec.splitlines(keepends=True)
+        ending = lines[lineno - 1][len(line):]
+
+        def with_date_line(variant):
+            doc = "".join(lines[:lineno - 1] + [variant + ending] + lines[lineno:])
+            self.assertEqual(CHECK.parse_metadata_block(doc).raw_lines["Date"], (lineno, variant))
+            return doc
+
+        # Any valid date passes: the check does not pin a date value.
+        self.assertTrue(date_line_is_exact(with_date_line("**Date:** 2031-02-28" + chr(92))))
+        refused = (
+            "**Date:**  " + date + chr(92),  # two spaces after the colon
+            "**Date:** " + date + " " + chr(92),  # space before the backslash
+            "**Date:** " + date + chr(92) + " ",  # trailing space after the backslash
+            "**Date:**\t" + date + chr(92),  # tab instead of the one space
+            "**Date:** " + date + "\u00a0" + chr(92),  # no-break space before the backslash
+            "**Date:**" + date + chr(92),  # no space after the colon
+            "**Date:** " + date,  # missing trailing backslash
+            "**Date:** 2026-02-30" + chr(92),  # not a real date
+            "**Date:** 2026-1-05" + chr(92),  # not YYYY-MM-DD
+        )
+        for variant in refused:
+            with self.subTest(variant=variant):
+                self.assertFalse(date_line_is_exact(with_date_line(variant)))
 
     def test_staged_ownership_excludes_whole_outputs_only(self):
         register = b'[[owned_targets]]\nkind="file"\ntarget="generated.md"\n'
