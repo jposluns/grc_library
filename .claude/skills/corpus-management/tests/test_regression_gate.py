@@ -2965,6 +2965,12 @@ class ExtraSuiteRootTests(unittest.TestCase):
                 contextlib.redirect_stdout(out), \
                 contextlib.redirect_stderr(err):
             code = runner["cli"](argv=argv, popen=popen)
+            no_git = shutil.which("git") is None
+        if no_git and "git could not be run to check" in err.getvalue():
+            # Only a root that reaches the runner's git check needs git
+            # (the check refuses it when git cannot be run); a case
+            # refused before that check runs on a host without git too.
+            self.skipTest("git is not installed")
         return code, out.getvalue(), err.getvalue()
 
     def _tmp_dir(self) -> Path:
@@ -2979,10 +2985,6 @@ class ExtraSuiteRootTests(unittest.TestCase):
     def _extra_root(self, test_files=("test_extra_one.py",),
                     body: str = PASSING_MODULE, root: Path | None = None,
                     git: bool = True) -> Path:
-        if git and shutil.which("git") is None:
-            # A root with a .git reaches the runner's git check, which
-            # refuses the root when git cannot be run.
-            self.skipTest("git is not installed")
         if root is None:
             root = self._tmp_dir()
         else:
@@ -3006,7 +3008,9 @@ class ExtraSuiteRootTests(unittest.TestCase):
         if git:
             # The git check refuses a root that is not a git repository,
             # so each root gets a hand-made .git that git takes for one;
-            # a test that builds its own .git passes git=False.
+            # a test that builds its own .git passes git=False. Making
+            # it needs no git: _cli skips a case only once its root
+            # reaches the git check on a host without git.
             self._hand_made_git(root)
         return root
 
@@ -3899,20 +3903,24 @@ class ExtraSuiteRootTests(unittest.TestCase):
                     self.assertEqual(child_env.get(name), value, name)
 
     def test_promisor_remote_in_the_extra_root_refused(self) -> None:
-        """FLIP: a config that sets extensions.partialClone or a
-        remote.<name>.promisor makes git fetch each object missing from
-        the root's .git from that promisor remote whenever it looks the
-        object up, and the remote's URL can name another repository,
-        which none of these checks reach; git reports the same
-        directories with or without either setting. So a .git whose
-        config sets either one, whatever its value, directly or through
-        an include.path file outside the root, is refused before anything
-        runs (exit 2, naming the variable, with a one-line reason), in
-        the plain run and in --extra-suite, and so is a root that git
-        itself made under umask 022 and set up as a partial clone of
-        another repository, whose object git in that root then reads
-        (shown here). A prior runner accepted each root. A remote with no
-        promisor setting is still accepted."""
+        """FLIP: a config that sets extensions.partialClone, a
+        remote.<name>.promisor or a remote.<name>.partialCloneFilter
+        makes git fetch each object missing from the root's .git from
+        that promisor remote whenever it looks the object up, and the
+        remote's URL can name another repository, which none of these
+        checks reach; git reports the same directories with or without
+        any of these settings. So a .git whose config sets any one of
+        them, whatever its value, directly or through an include.path
+        file outside the root, is refused before anything runs (exit 2,
+        naming the variable, with a one-line reason), in the plain run
+        and in --extra-suite, and so is a root that git itself made under
+        umask 022 and set up as a partial clone of another repository,
+        whose object git in that root then reads (shown here). A prior
+        runner accepted each root, and the one before this change still
+        accepted a partialCloneFilter alone, through which git fetches
+        another repository's object
+        (test_extra_root_check_runs_git_without_lazy_fetch shows it). A
+        remote with no promisor setting is still accepted."""
         runner = self._runner()
         other = self._tmp_dir()
         include = self._tmp_dir() / "promisor.cfg"
@@ -3938,6 +3946,10 @@ class ExtraSuiteRootTests(unittest.TestCase):
             ("remote.<name>.promisor set to false",
              config('[remote "origin"]\n\tpromisor = false\n'),
              "remote.origin.promisor"),
+            ("remote.<name>.partialCloneFilter alone",
+             config('[remote "origin"]\n\turl = %s\n'
+                    "\tpartialCloneFilter = blob:none\n" % other),
+             "remote.origin.partialclonefilter"),
             ("both",
              config("[extensions]\n\tpartialClone = origin\n"
                     '[remote "origin"]\n\tpromisor = true\n'
@@ -3999,6 +4011,93 @@ class ExtraSuiteRootTests(unittest.TestCase):
                 capture_output=True, text=True, timeout=60)
             self.assertEqual(read.returncode, 0, read.stderr)
             self.assertEqual(read.stdout, PASSING_MODULE)
+
+    def test_extra_root_check_runs_git_without_lazy_fetch(self) -> None:
+        """FLIP: every git command the extra-root check runs (git
+        rev-parse and git config) has GIT_NO_LAZY_FETCH=1 in its
+        environment, in place of an inherited value like every other
+        GIT_* variable, in the plain run and in --extra-suite, so a
+        lookup of an object missing from the root's .git fails instead
+        of fetching the object from another repository. Git honours the
+        variable: in a repository that git made under umask 022 and
+        whose config names a remote with only a partialCloneFilter, git
+        cat-file fails to read another repository's object with the
+        variable set and reads it without it (shown here); the check
+        refuses that root for the setting. A prior runner ran the
+        check's git without the variable."""
+        runner = self._runner()
+        real_run = subprocess.run
+        calls = []
+
+        def recording_run(cmd, *args, **kwargs):
+            if cmd and cmd[0] == "git":
+                calls.append((list(cmd), dict(kwargs.get("env") or {})))
+            return real_run(cmd, *args, **kwargs)
+
+        for argv in ([], ["--extra-suite"]):
+            with self.subTest(case="the check's git environment", argv=argv):
+                root = self._extra_root()
+                calls.clear()
+                fake = _RecordingPopen()
+                with mock.patch.object(subprocess, "run", recording_run):
+                    code, out, err = self._cli(
+                        runner, argv, fake, extra=str(root),
+                        more={"GIT_NO_LAZY_FETCH": "0"})
+                self.assertEqual(code, 0, out + err)
+                self.assertEqual(len(fake.commands), 1 if argv else 2)
+                ran = sorted({cmd[cmd.index("--no-replace-objects") + 1]
+                              for cmd, _ in calls})
+                self.assertEqual(ran, ["config", "rev-parse"], calls)
+                for cmd, env in calls:
+                    self.assertEqual(env.get("GIT_NO_LAZY_FETCH"), "1", cmd)
+        with self.subTest(case="git honours GIT_NO_LAZY_FETCH"):
+            if shutil.which("git") is None:
+                self.skipTest("git is not installed")
+            env = self._git_env(self._tmp_dir())
+            planted = "PLANTED = 'from another repository'\n"
+
+            def git(cwd, *args):
+                result = real_run(["git", *args], cwd=cwd, env=env,
+                                  capture_output=True, text=True, timeout=60)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                return result.stdout
+
+            source = self._extra_root(body=planted, git=False)
+            root = self._extra_root(git=False)
+            old = os.umask(0o022)
+            try:
+                git(source, "init", "-q")
+                git(source, "add", "-A")
+                git(source, "commit", "-qm", "Other repository")
+                blob = git(source, "rev-parse",
+                           "HEAD:tests/test_extra_one.py").strip()
+                git(root, "init", "-q")
+                git(root, "config", "remote.origin.url", str(source))
+                git(root, "config", "remote.origin.partialCloneFilter",
+                    "blob:none")
+            finally:
+                os.umask(old)
+            for argv in ([], ["--extra-suite"]):
+                self._assert_one_line_refusal(
+                    runner, root, argv, ".git",
+                    "has a config that sets remote.origin.partialclonefilter,"
+                    " so git fetches each object")
+            ceiling = dict(env, GIT_CEILING_DIRECTORIES=str(root.parent))
+
+            def cat_file(option, **more):
+                return real_run(["git", "cat-file", option, blob], cwd=root,
+                                env=dict(ceiling, **more),
+                                capture_output=True, text=True, timeout=60)
+
+            held = cat_file("-e", GIT_NO_LAZY_FETCH="1")
+            self.assertNotEqual(held.returncode, 0,
+                                "the root's .git already holds the object")
+            fenced = cat_file("-p", GIT_NO_LAZY_FETCH="1")
+            self.assertNotEqual(fenced.returncode, 0, fenced.stdout)
+            self.assertEqual(fenced.stdout, "")
+            fetched = cat_file("-p")
+            self.assertEqual(fetched.returncode, 0, fetched.stderr)
+            self.assertEqual(fetched.stdout, planted)
 
     def test_top_level_git_config_and_hooks_checked(self) -> None:
         """FLIP: git runs the commands .git/config names and the hooks
@@ -4559,17 +4658,24 @@ class ExtraSuiteRootWithoutGitTests(unittest.TestCase):
     """ExtraSuiteRootTests on a host without git."""
 
     def test_extra_root_cases_skip_without_git(self) -> None:
-        """FLIP: every extra root a fixture gives a .git reaches the
-        runner's git check, which refuses the root when git cannot be
-        run, so on a host without git ExtraSuiteRootTests skips each case
-        that needs git and fails none. Here the class runs with PATH
-        naming an empty directory, so no git is found: it has no failure
-        or error, the acceptance case
+        """FLIP: an extra root that reaches the runner's git check is
+        refused when git cannot be run, so on a host without git
+        ExtraSuiteRootTests skips each case whose root reaches that
+        check, fails none, and still runs each case that never reaches
+        git. Here the class runs with PATH naming an empty directory, so
+        no git is found: it has no failure or error, the acceptance case
         test_extra_root_runs_after_public_suite is skipped with the reason
-        "git is not installed", and test_unset_runs_public_suite_unchanged,
-        which needs no git, still runs. A prior fixture gave each root a
-        .git with no such skip, and the class then failed on such a
-        host."""
+        "git is not installed", and these cases, which never reach git,
+        run with nothing in them skipped:
+        test_unset_runs_public_suite_unchanged,
+        test_incomplete_extra_suite_refused_before_any_run,
+        test_unsafe_owner_or_mode_refused_before_any_run,
+        test_argument_refusals_hold_under_an_exported_root and
+        test_extra_child_real_run_sees_checkout_and_cwd. A prior fixture
+        gave each root a .git with no such skip, and the class then
+        failed on such a host; the one before this change skipped every
+        case whose root it gave a .git, the last four of these among
+        them."""
         empty = Path(tempfile.mkdtemp(prefix="gate36-no-git-")).resolve()
         self.addCleanup(shutil.rmtree, empty, ignore_errors=True)
         # A fresh loader: unittest -k sets its patterns on the default one.
@@ -4588,8 +4694,15 @@ class ExtraSuiteRootWithoutGitTests(unittest.TestCase):
         self.assertEqual([reason for test, reason in skipped.items()
                           if test.endswith(name)],
                          ["git is not installed"], skipped)
-        self.assertFalse(any("test_unset_runs_public_suite_unchanged" in test
-                             for test in skipped), skipped)
+        for never_reaches_git in (
+                "test_unset_runs_public_suite_unchanged",
+                "test_incomplete_extra_suite_refused_before_any_run",
+                "test_unsafe_owner_or_mode_refused_before_any_run",
+                "test_argument_refusals_hold_under_an_exported_root",
+                "test_extra_child_real_run_sees_checkout_and_cwd"):
+            self.assertFalse(any(".%s" % never_reaches_git in test
+                                 for test in skipped),
+                             (never_reaches_git, skipped))
         self.assertGreater(result.testsRun, 0)
 
 

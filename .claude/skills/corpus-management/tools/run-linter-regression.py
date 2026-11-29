@@ -1604,7 +1604,8 @@ _GIT_CHECK_TIMEOUT = 60
 # The config keys _git_redirect_refusal refuses, as a pattern for
 # git config --get-regexp, which matches each key in its canonical form
 # (section and variable name lowercased, a subsection as written).
-_PROMISOR_KEYS = r"^(extensions\.partialclone|remote\..*\.promisor)$"
+_PROMISOR_KEYS = (r"^(extensions\.partialclone"
+                  r"|remote\..*\.(promisor|partialclonefilter))$")
 
 
 def _git_redirect_refusal(root: Path) -> str | None:
@@ -1624,9 +1625,13 @@ def _git_redirect_refusal(root: Path) -> str | None:
     inherited ``GIT_DIR``,
     ``GIT_COMMON_DIR``, ``GIT_OBJECT_DIRECTORY``,
     ``GIT_ALTERNATE_OBJECT_DIRECTORIES``, ``GIT_CONFIG_*`` or the like
-    steers it) and with ``GIT_CEILING_DIRECTORIES`` set to the root's
-    parent. Exactly these are refused, in this order, each with a
-    one-line reason:
+    steers it), with ``GIT_CEILING_DIRECTORIES`` set to the root's
+    parent, and with ``GIT_NO_LAZY_FETCH=1``, git's own switch that
+    makes a lookup of an object missing from the repository fail
+    instead of fetching the object from a promisor remote, whichever
+    setting makes that remote one (what the switch covers and what it
+    does not is stated under "Not caught"). Exactly these are refused,
+    in this order, each with a one-line reason:
 
     - a top-level ``HEAD`` entry of any type in ``root`` itself: git
       takes a directory for a bare repository only when it holds a
@@ -1657,12 +1662,16 @@ def _git_redirect_refusal(root: Path) -> str | None:
     - a config git reads for that repository (the system and global
       config files, ``.git/config``, a ``.git/config.worktree`` git is
       set to read, and every file one of them includes) that sets
-      ``extensions.partialClone`` or any ``remote.<name>.promisor``,
-      whatever the value: git then fetches each object missing from the
-      root's ``.git`` from that promisor remote whenever it looks the
-      object up, and the remote's URL can name another repository, a
-      local path to one included; and this read failing to run or to
-      finish, or git exiting other than 0 (a match) or 1 (none);
+      ``extensions.partialClone``, any ``remote.<name>.promisor`` or
+      any ``remote.<name>.partialCloneFilter``, whatever the value: git
+      then fetches each object missing from the root's ``.git`` from
+      that promisor remote whenever it looks the object up (a
+      ``partialCloneFilter`` alone makes its remote one), and the
+      remote's URL can name another repository, a local path to one
+      included; and this read failing to run or to finish, or git
+      exiting other than 0 (a match) or 1 (none). This refusal by name
+      is a second layer kept beside ``GIT_NO_LAZY_FETCH``, which covers
+      this check's own git runs only;
     - any entry above that lstat cannot inspect for a reason other than
       its absence, and a reported path that cannot be resolved.
 
@@ -1735,6 +1744,16 @@ def _git_redirect_refusal(root: Path) -> str | None:
       ``fetch.bundleURI``, ``http.proxy``, ``remote.<name>.proxy``). A
       setting git adds after 2.53.0, or one this list misses, is not
       caught either;
+    - lazy fetching anywhere but in this check's own two git runs:
+      ``GIT_NO_LAZY_FETCH=1`` is set for those runs only, and neither
+      of them looks up an object (``rev-parse`` here reports paths and
+      ``config`` reads settings), so the switch keeps them from
+      fetching but does not make the check refuse a root whose ``.git``
+      lacks objects. The extra child is not given the switch, so git
+      that a test runs in the root still fetches each object missing
+      from it from any promisor remote that a setting this check does
+      not refuse sets up, and a git too old to know the switch ignores
+      it;
     - git as the tests run it, which is not pinned: the extra child
       keeps any inherited ``GIT_*`` variable (``GIT_DIR``,
       ``GIT_WORK_TREE``, ``GIT_COMMON_DIR``, ``GIT_OBJECT_DIRECTORY``,
@@ -1811,6 +1830,10 @@ def _git_redirect_refusal(root: Path) -> str | None:
     env = {name: value for name, value in os.environ.items()
            if not name.startswith("GIT_")}
     env["GIT_CEILING_DIRECTORIES"] = str(root.parent)
+    # Neither run below looks up an object; with this set, one that did
+    # would fail on an object missing from the root's .git instead of
+    # fetching it from another repository.
+    env["GIT_NO_LAZY_FETCH"] = "1"
     try:
         result = subprocess.run(command, cwd=root, env=env,
                                 stdin=subprocess.DEVNULL,
