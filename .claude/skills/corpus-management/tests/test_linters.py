@@ -48793,7 +48793,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
     # Exact path, policy, mode, sha256. Update only after path-argument review.
     INVENTORY = """
         detect-collection-candidates.py NO_FS F d18a8090aa251bae2b14d4aeaf740fd96314cb2628f26c4f8f33f2f714acbb60
-        README.md DATA F 9422a778adb56df50b6ee5a722698e92c8ad7c86f49b388f1a1461d3395e8414
+        README.md DATA F b4959f53da87550264b0c28280ec682fbfe27b3b6ee6807588ca9fbd2b9141b6
         adopt-bootstrap-ref.py OWN F ec19e2c45233ad02ca422349c0778a3c17463e6fc23fe9bf0591d822ac8d531c
         adopt-preflight-guard.py FIXED F 73ab980af0fa53c8a485af18b7bdaee1b7bfef218c37982593e30c66d7f85f66
         aiqt_bootstrap.py PASSIVE F 1f617d3d14213da6e225dabc21c49c253a3738531304e5c7924e87878c1d2206
@@ -48951,7 +48951,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         quick-guard.sh FIXED F f5887a6bbcc8577045dd857399874503304003351db1bdac25effe936aecf790
         reconcile-regression-shards.py OWN F 397fea486ab474661a089a4743158522729150686312b113a9319a88e092c761
         residual-scan.py NO_FS F c4c8e1807e87e490bdf9958f631ee9ee333c747846317014b354f81d5c7c7948
-        run-linter-regression.py FIXED F 892c2ef0cb96bcf750ff505047cae80efc3626febb830380ee3f7062558f93e9
+        run-linter-regression.py FIXED F b95662990f1f2a47a44985a410a4fcfc8b44d90149eb8a2d49fa749332b3c804
         run-pr-time-checks.sh FIXED F 1c07008870b9cf5b7fe0febe7bbd05c38678701d9ff9bf010350cc0fd440e372
         run-shell-stubbed.py NO_FS F 38d59f2282a5706ea75fb9c9b109aa3e3a61fd45203def3f7fda5367fcbcb415
         run_all_audits.sh FIXED F ea694f8056b43e6361f4136a570af3b28be017c117640127e280d5f71632c3f4

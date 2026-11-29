@@ -1671,9 +1671,11 @@ def _git_redirect_refusal(root: Path) -> str | None:
       remote's URL can name another repository, a local path to one
       included; and this read failing to run or to finish, or git
       exiting other than 0 (a match) or 1 (none). This refusal by name
-      is kept beside ``GIT_NO_LAZY_FETCH``, which only this check's
-      own git runs and the extra child's environment carry (see "Not
-      caught"), since a process without the switch still fetches;
+      is the control on lazy fetch that the tests exercise, alongside
+      ``GIT_NO_LAZY_FETCH`` where git honours it, which only this
+      check's own git runs and the extra child's environment carry
+      (see "Not caught"), since a process without the switch still
+      fetches;
     - any entry above that lstat cannot inspect for a reason other than
       its absence, and a reported path that cannot be resolved.
 

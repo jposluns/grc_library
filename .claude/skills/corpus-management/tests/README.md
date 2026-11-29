@@ -227,7 +227,8 @@ suite after it, in its own child with its own nonce, sentinel and
 refusals. That child's working directory is the second suite's
 directory, and its environment adds `GRC_PUBLIC_CHECKOUT`, set to this
 repository's root, sets `GIT_CEILING_DIRECTORIES` to that directory's
-parent (see below) and `PYTHONDONTWRITEBYTECODE` to 1, and drops
+parent (see below), `GIT_NO_LAZY_FETCH` to 1 (see
+`_git_redirect_refusal`) and `PYTHONDONTWRITEBYTECODE` to 1, and drops
 `PYTHONPYCACHEPREFIX`, `GRC_EXTRA_SUITE_ROOT`, `GRC_GUARD_CLONE_ROOT`
 and `PYTHONPATH`. So that child writes no bytecode cache into the
 directory (a `__pycache__` made under a umask such as 002 would be
