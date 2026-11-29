@@ -3242,8 +3242,9 @@ class ExtraSuiteRootTests(unittest.TestCase):
         in the plain run and in --extra-suite. The same entries, safe,
         are accepted. A prior runner skipped every such entry, so a
         writable build-output package that a test imports ran unchecked.
-        The one entry not walked, a top-level .git directory, is
-        test_top_level_git_directory_not_walked's."""
+        The one entry not walked whole, a top-level .git directory, is
+        test_top_level_git_directory_not_walked's and
+        test_top_level_git_config_and_hooks_checked's."""
         runner = self._runner()
         elsewhere = self._tmp_dir()
 
@@ -3337,15 +3338,17 @@ class ExtraSuiteRootTests(unittest.TestCase):
         cannot name .git or anything under it (shown here in a child
         whose cwd is the root and that runs without -I, as the extra
         child does), and the extra child gets no PYTHONPATH
-        (test_extra_child_drops_pythonpath). So a symlink under .git,
-        and the group-writable index and object directory that a git
-        commit under umask 002 leaves there, are accepted, in the plain
-        run and in --extra-suite. A symlink anywhere else is still
-        refused before anything runs (exit 2, naming the variable): a
-        symlinked .git itself, a symlink in a .git below the top level,
-        and one in a top-level directory whose name only begins with
-        .git. A prior runner walked .git and refused the accepted
-        cases."""
+        (test_extra_child_drops_pythonpath). So a symlink under .git
+        outside its config and hooks, and the group-writable index and
+        object directory that a git commit under umask 002 leaves there,
+        are accepted, in the plain run and in --extra-suite, beside a
+        safe config and hook (what is checked under .git is
+        test_top_level_git_config_and_hooks_checked's). A symlink
+        anywhere else is still refused before anything runs (exit 2,
+        naming the variable): a symlinked .git itself, a symlink in a
+        .git below the top level, and one in a top-level directory whose
+        name only begins with .git. A prior runner walked .git and
+        refused the accepted cases."""
         runner = self._runner()
         elsewhere = self._tmp_dir()
 
@@ -3353,12 +3356,17 @@ class ExtraSuiteRootTests(unittest.TestCase):
             git = root / ".git"
             (git / "objects" / "ab").mkdir(parents=True)
             (git / "hooks").mkdir()
-            for path in (git, git / "objects", git / "hooks"):
+            (git / "refs").mkdir()
+            for path in (git, git / "objects", git / "hooks", git / "refs"):
                 path.chmod(0o755)
             (git / "objects" / "ab").chmod(0o775)
             (git / "index").write_text("")
             (git / "index").chmod(0o664)
-            (git / "hooks" / "pre-push").symlink_to(elsewhere)
+            (git / "config").write_text("[core]\n")
+            (git / "config").chmod(0o644)
+            (git / "hooks" / "pre-push").write_text("#!/bin/sh\nexit 0\n")
+            (git / "hooks" / "pre-push").chmod(0o755)
+            (git / "refs" / "link").symlink_to(elsewhere)
             (git / "__init__.py").write_text("print('LOADED')\n")
             (git / "__init__.py").chmod(0o644)
             (git / "grc_planted_in_git.py").write_text("print('LOADED')\n")
@@ -3433,6 +3441,126 @@ class ExtraSuiteRootTests(unittest.TestCase):
                                      "must be refused before any suite runs")
                     self.assertIn("REFUSED: GRC_EXTRA_SUITE_ROOT=", err)
                     self.assertIn(reason, err)
+
+    def test_top_level_git_config_and_hooks_checked(self) -> None:
+        """FLIP: git runs the commands .git/config names and the hooks
+        under .git/hooks, so a test that runs git in the extra root runs
+        them as this account. The top-level .git's own owner and mode, its
+        config, and its hooks and every entry under them are therefore
+        checked, and only the rest of .git is skipped: a group- or
+        world-writable .git, .git/config, hooks directory or hook file
+        (one in a subdirectory of hooks too), and a symlinked config,
+        hooks directory or hook, are each refused before anything runs
+        (exit 2, naming the variable), in the plain run and in
+        --extra-suite. A .git whose index and object directory a commit
+        under umask 002 wrote group-writable is accepted. A prior runner
+        skipped all of .git, so it accepted a world-writable .git and
+        config, and git ran what another account could plant there; one
+        before it walked all of .git and refused that commit."""
+        runner = self._runner()
+        elsewhere = self._tmp_dir()
+
+        def git_dir(root):
+            git = root / ".git"
+            (git / "hooks").mkdir(parents=True)
+            git.chmod(0o755)
+            (git / "hooks").chmod(0o755)
+            (git / "config").write_text("[core]\n")
+            (git / "config").chmod(0o644)
+            (git / "hooks" / "pre-push").write_text("#!/bin/sh\nexit 0\n")
+            (git / "hooks" / "pre-push").chmod(0o755)
+            return git
+
+        def chmod(rel, mode):
+            def make(root):
+                git_dir(root)
+                (root / rel).chmod(mode)
+            return make
+
+        def writable_hook_in_subdirectory(root):
+            hooks = git_dir(root) / "hooks"
+            (hooks / "lib").mkdir()
+            (hooks / "lib").chmod(0o755)
+            (hooks / "lib" / "common.sh").write_text("exit 0\n")
+            (hooks / "lib" / "common.sh").chmod(0o664)
+
+        def symlinked_config(root):
+            config = git_dir(root) / "config"
+            config.unlink()
+            config.symlink_to(elsewhere / "config")
+
+        def symlinked_hooks(root):
+            hooks = git_dir(root) / "hooks"
+            shutil.rmtree(hooks)
+            hooks.symlink_to(elsewhere, target_is_directory=True)
+
+        def symlinked_hook(root):
+            hook = git_dir(root) / "hooks" / "pre-push"
+            hook.unlink()
+            hook.symlink_to(elsewhere / "pre-push")
+
+        writable = "is group- or world-writable (mode %04o)"
+        cases = (
+            ("group-writable .git", chmod(".git", 0o775),
+             ".git", writable % 0o775),
+            ("world-writable .git", chmod(".git", 0o777),
+             ".git", writable % 0o777),
+            ("group-writable .git/config", chmod(".git/config", 0o664),
+             ".git/config", writable % 0o664),
+            ("world-writable .git/config", chmod(".git/config", 0o666),
+             ".git/config", writable % 0o666),
+            ("world-writable hooks directory", chmod(".git/hooks", 0o777),
+             ".git/hooks", writable % 0o777),
+            ("group-writable hook file",
+             chmod(".git/hooks/pre-push", 0o775),
+             ".git/hooks/pre-push", writable % 0o775),
+            ("world-writable hook file",
+             chmod(".git/hooks/pre-push", 0o777),
+             ".git/hooks/pre-push", writable % 0o777),
+            ("group-writable file in a subdirectory of hooks",
+             writable_hook_in_subdirectory,
+             ".git/hooks/lib/common.sh", writable % 0o664),
+            ("symlinked .git/config", symlinked_config,
+             ".git/config", "is a symlink"),
+            ("symlinked hooks directory", symlinked_hooks,
+             ".git/hooks", "is a symlink"),
+            ("symlinked hook file", symlinked_hook,
+             ".git/hooks/pre-push", "is a symlink"),
+        )
+        for label, make, rel, reason in cases:
+            for argv in ([], ["--extra-suite"]):
+                with self.subTest(case=label, argv=argv):
+                    root = self._extra_root()
+                    make(root)
+                    fake = _RecordingPopen()
+                    code, out, err = self._cli(runner, argv, fake,
+                                               extra=str(root))
+                    self.assertEqual(code, 2, out + err)
+                    self.assertEqual(fake.commands, [],
+                                     "an unsafe .git, config or hook must "
+                                     "be refused before any suite runs")
+                    self.assertIn("REFUSED: GRC_EXTRA_SUITE_ROOT=", err)
+                    self.assertIn("%s %s" % (root / rel, reason), err)
+        for argv in ([], ["--extra-suite"]):
+            with self.subTest(case="a commit under umask 002 is accepted",
+                              argv=argv):
+                root = self._extra_root()
+                git = git_dir(root)
+                old = os.umask(0o002)
+                try:
+                    (git / "objects" / "ab").mkdir(parents=True)
+                    (git / "index").write_text("")
+                finally:
+                    os.umask(old)
+                for rel in ("index", "objects", "objects/ab"):
+                    self.assertTrue(os.lstat(git / rel).st_mode & 0o020,
+                                    "umask 002 left .git/%s without group "
+                                    "write" % rel)
+                fake = _RecordingPopen()
+                code, out, err = self._cli(runner, argv, fake,
+                                           extra=str(root))
+                self.assertEqual(code, 0, out + err)
+                self.assertEqual(len(fake.commands), 1 if argv else 2)
 
     def test_root_owner_and_mode_checked_before_tests_lookup(self) -> None:
         """FLIP: the extra root's owner and mode are checked before its

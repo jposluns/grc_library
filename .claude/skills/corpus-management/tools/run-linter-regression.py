@@ -340,20 +340,33 @@ load code from any of them (``importlib.import_module`` loads a
 package whose name is not an identifier, such as ``build-output``, and
 any file can be loaded by its path), so a virtual environment kept
 there is refused for its symlinks and belongs elsewhere. The one entry
-not walked is a real (not symlinked) ``.git`` directory directly under
-the directory, since no test can import from it: the import system
-cannot name ``.git`` (a module name cannot begin with a dot), and the
-child gets no ``PYTHONPATH`` (below), so its only import path under the
-directory is the directory itself. A symlinked ``.git`` is refused like
-any symlink, and a ``.git`` deeper down is walked. Because everything
-else is checked, tests must not write under the directory (a file a
-test writes under a umask such as 002 is group-writable, so the next
-run is refused), and the suite's repository needs umask 022 for every
-git command that writes its working tree: a checkout, merge or pull
-under umask 002 leaves the files it writes group-writable, and
+not walked whole is a real (not symlinked) ``.git`` directory directly
+under the directory, since no test can import from it: the import
+system cannot name ``.git`` (a module name cannot begin with a dot),
+and the child gets no ``PYTHONPATH`` (below), so its only import path
+under the directory is the directory itself. But git runs the commands
+``.git/config`` names (``core.fsmonitor``, ``core.pager``, aliases and
+more) and the hooks under ``.git/hooks``, so a test that runs git in
+the directory runs them as this account. These are checked: the
+``.git`` directory's own owner and mode, ``.git/config``, and
+``.git/hooks`` and every entry under it, each refused when it is a
+symlink, is not owned by this process's effective user, or is group-
+or world-writable (a missing ``config`` or ``hooks`` is accepted, since
+no other account can create one in a ``.git`` that passes its own
+check). Only the rest of ``.git`` (its index, objects and refs among
+them) is skipped. A symlinked ``.git`` is refused like any symlink,
+and a ``.git`` deeper down is walked. Because everything else is
+checked, tests must not write under the directory (a file a test
+writes under a umask such as 002 is group-writable, so the next run is
+refused), and the suite's repository needs umask 022 when it is made
+(a ``git init`` or ``git clone`` under umask 002 leaves ``.git``,
+``.git/config`` and ``.git/hooks`` group-writable) and for every git
+command that writes its working tree: a checkout, merge or pull under
+umask 002 leaves the files it writes group-writable, and
 ``git config core.sharedRepository 0644`` does not prevent that (it
-sets the modes of git's own files under ``.git``, which are not
-walked, not those of checked-out files). When
+sets the modes of git's own files under ``.git``, not those of
+checked-out files). A commit under umask 002, which leaves a
+group-writable index and object directories, is accepted. When
 ``GRC_GUARD_CLONE_ROOT`` is set
 (the pre-push guard's step 1c sets it to the clone being pushed, since
 this file then runs from a temporary checkout of that clone, so "this
@@ -376,10 +389,13 @@ under a umask such as 002 is group-writable, so the next run would be
 refused) and reads none from a cache directory outside it, a test that
 runs this file does not start the extra suite again, and no inherited
 ``PYTHONPATH`` puts a directory the checks do not cover, or one under
-the skipped ``.git``, on the child's import path. Residuals: the
+the skipped part of ``.git``, on the child's import path. Residuals: the
 ownership and mode checks do not cover the directory's ancestors; a
 test that loads a file by its path from under ``.git``, or from
-outside the directory, loads code the checks do not cover; the checks
+outside the directory, loads code the checks do not cover; what the
+checked ``.git/config`` points git at outside ``.git/config`` and
+``.git/hooks`` (an ``include.path`` file, a ``core.hooksPath``
+directory, or a program elsewhere) is not checked; the checks
 run twice, not continuously, so a change between the second check and
 the child's own walk is not seen; and the completeness and crediting
 refusal messages keep the literal
@@ -440,9 +456,13 @@ PUBLIC_CHECKOUT_ENV = "GRC_PUBLIC_CHECKOUT"
 # either.
 GUARD_CLONE_ENV = "GRC_GUARD_CLONE_ROOT"
 # The one entry directly under the extra root that the tree check does not
-# walk, when it is a real directory: the import system cannot name it, and
-# the extra child gets no PYTHONPATH, so no test can import from it.
+# walk whole, when it is a real directory: the import system cannot name it,
+# and the extra child gets no PYTHONPATH, so no test can import from it. Git
+# runs the commands its config names and the hooks under it, so the
+# directory itself and the entries GIT_CHECKED_NAMES name in it (with
+# everything under them) are still checked; only the rest is skipped.
 GIT_DIR_NAME = ".git"
+GIT_CHECKED_NAMES = ("config", "hooks")
 
 # Child driver: FIRST consume the per-run nonce from stdin and rebind
 # stdin to os.devnull (closing the pipe), before any test module is
@@ -1561,13 +1581,47 @@ def _symlink_refusal(path: Path) -> str:
             "checked" % path)
 
 
+def _unsafe_git_dir(git_dir: Path) -> str | None:
+    """Why another account could change what git runs, or reads as
+    configuration, from the real directory ``git_dir``, or None:
+    _unsafe_owner_or_mode refuses ``git_dir`` itself, or an entry
+    GIT_CHECKED_NAMES names in it (its config, and its hooks with
+    everything under them) is a symlink (read with lstat, never
+    followed), is refused by _unsafe_owner_or_mode, or cannot be
+    inspected. A missing one is accepted: no other account can create it
+    in a ``git_dir`` that passes its own check. Nothing else under
+    ``git_dir`` is checked."""
+    unsafe = _unsafe_owner_or_mode(git_dir)
+    if unsafe is not None:
+        return unsafe
+    for name in GIT_CHECKED_NAMES:
+        path = git_dir / name
+        try:
+            mode = path.lstat().st_mode
+        except FileNotFoundError:
+            continue
+        except OSError as exc:
+            return "%s cannot be inspected (%s)" % (path, exc)
+        if stat.S_ISLNK(mode):
+            return _symlink_refusal(path)
+        if stat.S_ISDIR(mode):
+            unsafe = _unsafe_tree(path)
+        else:
+            unsafe = _unsafe_owner_or_mode(path)
+        if unsafe is not None:
+            return unsafe
+    return None
+
+
 def _unsafe_tree(top: Path, skip_top_git: bool = False) -> str | None:
     """Why another account could change code under the directory ``top``,
     or None: ``top`` or any entry under it (read with lstat, never
     followed) is a symlink, or _unsafe_owner_or_mode refuses it, or the
     walk cannot read a directory. With ``skip_top_git``, an entry named
     GIT_DIR_NAME directly under ``top`` that lstat shows is a real
-    directory is neither checked nor walked; a symlink of that name is
+    directory is not walked: _unsafe_git_dir checks it instead (its own
+    owner and mode, its config, and its hooks with everything under
+    them), and the rest of it is skipped. A symlink of that name is
     refused like any other, and the name deeper down is walked."""
     unsafe = _unsafe_owner_or_mode(top)
     if unsafe is not None:
@@ -1584,6 +1638,9 @@ def _unsafe_tree(top: Path, skip_top_git: bool = False) -> str | None:
                 return "%s cannot be inspected (%s)" % (git_dir, exc)
             if stat.S_ISDIR(git_mode):
                 dirnames.remove(GIT_DIR_NAME)
+                unsafe = _unsafe_git_dir(git_dir)
+                if unsafe is not None:
+                    return unsafe
         for name in sorted(dirnames + filenames):
             path = Path(dirpath) / name
             try:
@@ -1615,11 +1672,15 @@ def _unsafe_suite_file(root: Path) -> str | None:
     under ``root``, which no test can import from: the import system
     cannot name it, and _run_extra_suite drops PYTHONPATH, so the
     child's only import path under ``root`` is ``root`` itself (a change
-    that puts another one there must drop this exception). Loading a
-    file under it by its path is a residual, as for any file outside
-    ``root``. What git writes there under umask 002 (a commit's
-    group-writable index and object directories) no longer refuses the
-    next run."""
+    that puts another one there must drop this exception). Git runs the
+    commands ``.git/config`` names and the hooks under ``.git/hooks``,
+    so a test that runs git in ``root`` runs them: _unsafe_git_dir
+    checks ``.git``'s own owner and mode, ``.git/config``, and
+    ``.git/hooks`` with everything under it, and only the rest of
+    ``.git`` is skipped. Loading a file under it by its path is a
+    residual, as for any file outside ``root``. What git writes there
+    under umask 002 (a commit's group-writable index and object
+    directories) does not refuse the next run."""
     return _unsafe_tree(root, skip_top_git=True)
 
 
@@ -1738,8 +1799,8 @@ def _run_extra_suite(extra_root: Path, popen) -> int:
     # Dropped too: the extra-suite variables, so a test that runs this
     # file does not start the extra suite again, and PYTHONPATH, so no
     # inherited entry puts a directory the checks above do not cover, or
-    # one under the root's .git (which they skip), on the child's import
-    # path.
+    # one under the root's .git (most of which they skip), on the child's
+    # import path.
     for name in (EXTRA_SUITE_ENV, GUARD_CLONE_ENV, "PYTHONPATH"):
         child_env.pop(name, None)
     return main(extra_root, popen=popen, child_env=child_env)

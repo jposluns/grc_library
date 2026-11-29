@@ -258,18 +258,30 @@ name is not an identifier among them), since a test can load code from
 any of them (`importlib.import_module` loads a package named
 `build-output`, and any file can be loaded by its path); keep a virtual
 environment, whose symlinks are refused, elsewhere. The one entry not
-walked is a real `.git` directory directly under that directory, which
-no test can import from: the import system cannot name `.git`, and the
-child gets no `PYTHONPATH`. A symlinked `.git` is refused, and a `.git`
-deeper down is walked. Because everything else is checked, tests must
-not write under that directory (a file a test writes under umask 002
-is group-writable, so the next run is refused), and the suite's
-repository needs umask 022 for every git command that writes its
-working tree: a checkout, merge or pull under umask 002 leaves the
-files it writes group-writable.
+walked whole is a real `.git` directory directly under that directory,
+which no test can import from: the import system cannot name `.git`,
+and the child gets no `PYTHONPATH`. But git runs the commands
+`.git/config` names (`core.fsmonitor`, `core.pager`, aliases and more)
+and the hooks under `.git/hooks`, so a test that runs git in that
+directory runs them as this account. These are checked: the `.git`
+directory's own owner and mode, `.git/config`, and `.git/hooks` and
+every entry under it, each refused when it is a symlink, is not owned
+by this account, or is group- or world-writable (a missing `config` or
+`hooks` is accepted, since no other account can create one in a `.git`
+that passes its own check). Only the rest of `.git` (its index, objects
+and refs among them) is skipped. A symlinked `.git` is refused, and a
+`.git` deeper down is walked. Because everything else is checked, tests
+must not write under that directory (a file a test writes under umask
+002 is group-writable, so the next run is refused), and the suite's
+repository needs umask 022 when it is made (a `git init` or `git clone`
+under umask 002 leaves `.git`, `.git/config` and `.git/hooks`
+group-writable) and for every git command that writes its working
+tree: a checkout, merge or pull under umask 002 leaves the files it
+writes group-writable.
 `git config core.sharedRepository 0644` does not prevent that; it sets
-the modes of git's own files under `.git`, which are not walked, not
-those of checked-out files. When
+the modes of git's own files under `.git`, not those of checked-out
+files. A commit under umask 002, which leaves a group-writable index and
+object directories, is accepted. When
 `GRC_GUARD_CLONE_ROOT` is set (the full pre-push guard sets it to the
 clone being pushed for its extra-suite step, which runs the runner from
 a temporary checkout), a directory inside that clone is refused as
@@ -294,7 +306,10 @@ intended user. A refusal from the second run still names
 `Extra suite root` line names the directory. The ownership and mode
 checks do not cover the directory's ancestors, and a test that loads a
 file by its path from under `.git`, or from outside the directory,
-loads code the checks do not cover.
+loads code the checks do not cover. What the checked `.git/config`
+points git at outside `.git/config` and `.git/hooks` (an `include.path`
+file, a `core.hooksPath` directory, or a program elsewhere) is not
+checked either.
 
 A single module can still be run directly from the skill directory
 (`.claude/skills/corpus-management/`, which holds the `tests` package),
