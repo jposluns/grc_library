@@ -347,14 +347,32 @@ under ``modules/``), so a test that runs git in the directory runs
 what another account could plant in any of them. Every entry under
 ``.git``, at any depth, is therefore checked with the same owner, mode
 and symlink rules as everything else, and a group-writable file
-anywhere under the directory, ``.git`` included, is refused. The
-directory's own ``.git`` must be a real directory: one that is a
-regular file (a gitfile, as ``git worktree add``,
-``git init --separate-git-dir`` and a submodule checkout write,
-whose ``gitdir:`` line can point git at a directory outside it) is
-refused, and so is a ``.git/commondir`` (which redirects git to
-another directory), each with a one-line reason, since the checks
-do not reach what either names. The
+anywhere under the directory, ``.git`` included, is refused. Once
+that walk passes, the directory's own ``.git`` is checked for what
+points git at a directory the walk does not reach, and exactly these
+are refused, each with a one-line reason and without reading any of
+them: a ``.git`` that is a regular file (a gitfile, as
+``git worktree add``, ``git init --separate-git-dir`` and a submodule
+checkout write, whose ``gitdir:`` line can point git at a directory
+outside it) or is otherwise not a directory; a ``.git/commondir``
+(which redirects git's config, hooks, objects and refs to another
+directory); a ``.git/objects/info/alternates``, empty or not (git then
+reads objects from the directories it names, and
+``git clone --shared`` and ``git clone --reference`` write one); and
+a ``.git`` directory with no ``HEAD`` file, ``objects`` directory or
+``refs`` directory, which git does not take for a repository, so git
+run in the directory would use a repository it finds in the
+directories above it. A directory with no ``.git`` is accepted, and
+git run there would likewise find an enclosing repository, so the
+second child's environment sets ``GIT_CEILING_DIRECTORIES`` to the
+directory's parent (replacing any inherited value): git started in
+the directory or below it with that environment does not look above
+the directory for a repository, and fails instead. That variable was
+chosen over an explicit ``--git-dir`` (or ``GIT_DIR``) because the
+runner does not run the tests' git commands, and an inherited
+``GIT_DIR`` would send every git command a test runs, one in a
+temporary repository of its own included, to the directory's
+``.git``. The
 suite's repository must be created and used under umask 022: a
 ``git init`` or ``git clone`` under umask 002 leaves ``.git``, its
 config and its hooks group-writable, a commit under umask 002 leaves a
@@ -382,7 +400,8 @@ the variable must still resolve to the same directory, so a
 first suite runs is refused (exit 2) too. Unset, nothing changes: no
 line is added, and the child, its argv, cwd and environment are as
 before. Set, the second child's environment is this process's with
-``GRC_PUBLIC_CHECKOUT`` added, ``PYTHONDONTWRITEBYTECODE`` set to 1, and
+``GRC_PUBLIC_CHECKOUT`` added, ``GIT_CEILING_DIRECTORIES`` set to the
+directory's parent (see above), ``PYTHONDONTWRITEBYTECODE`` set to 1, and
 ``PYTHONPYCACHEPREFIX``, ``GRC_EXTRA_SUITE_ROOT``,
 ``GRC_GUARD_CLONE_ROOT`` and ``PYTHONPATH`` removed: so that child
 writes no bytecode cache into the directory (a ``__pycache__`` made
@@ -397,10 +416,19 @@ code the checks do not cover; what a config under the directory
 points git at outside it (an ``include.path`` file, a
 ``core.hooksPath`` directory, a program a setting such as
 ``core.fsmonitor`` names, and the like) is not checked, and neither
-is what a ``.git`` file or ``commondir`` below the top-level
-``.git`` names (a submodule checkout's ``.git`` file, for one): no
-config or pointer file is read, only each entry's owner, mode and
-type; the checks
+is what a ``.git`` file, ``commondir`` or ``objects/info/alternates``
+below the top-level ``.git`` names (a submodule checkout's ``.git``
+file, for one): no config or pointer file is read, only each entry's
+owner, mode and type, and the top-level ``.git/HEAD`` is not read
+either, so one git rejects passes the check (git run in the directory
+then stops at the ceiling); the ceiling does not hold for git run
+outside the directory, or with an environment a test builds without
+it, and git can still be pointed at another directory by a
+``GIT_DIR``, ``GIT_WORK_TREE``, ``GIT_COMMON_DIR``,
+``GIT_OBJECT_DIRECTORY`` or ``GIT_ALTERNATE_OBJECT_DIRECTORIES`` that
+this process inherits (the child keeps it) or that a test sets; a
+parent path holding a colon, which ``GIT_CEILING_DIRECTORIES`` reads
+as a separator, gives no working ceiling; the checks
 run twice, not continuously, so a change between the second check and
 the child's own walk is not seen; and the completeness and crediting
 refusal messages keep the literal
@@ -1608,14 +1636,22 @@ def _unsafe_tree(top: Path) -> str | None:
 
 
 def _git_redirect_refusal(root: Path) -> str | None:
-    """Why git run in ``root`` could be pointed at a git directory
-    outside it, which _unsafe_tree does not walk, or None: the
-    top-level ``.git`` is a regular file (a gitfile, whose ``gitdir:``
-    line names a git directory that may lie anywhere) or is otherwise
-    not a directory, or ``.git/commondir`` exists (git then reads the
-    config, hooks, objects and refs of the directory it names).
-    Neither file's contents are read: each is refused whatever it
-    names. A root with no ``.git`` passes. Each reason is one line."""
+    """Why git run in ``root`` could be pointed at a directory outside
+    it, which _unsafe_tree does not walk, or None. Exactly these are
+    refused: the top-level ``.git`` is a regular file (a gitfile, whose
+    ``gitdir:`` line names a git directory that may lie anywhere) or is
+    otherwise not a directory; ``.git/commondir`` exists (git then
+    reads the config, hooks, objects and refs of the directory it
+    names); ``.git/objects/info/alternates`` exists, empty or not (git
+    then reads objects from the directories it names); or ``.git`` has
+    no ``HEAD`` file, ``objects`` directory or ``refs`` directory, so
+    git does not take it for a repository and would use one it finds
+    above ``root``. No file's contents are read: each is refused
+    whatever it names, and ``HEAD`` is not read, so one git rejects
+    passes. A root with no ``.git`` passes; the extra child's
+    ``GIT_CEILING_DIRECTORIES`` (the root's parent) keeps git started
+    there from using an enclosing repository. Each reason is one
+    line."""
     git = root / ".git"
     try:
         mode = git.lstat().st_mode
@@ -1637,13 +1673,44 @@ def _git_redirect_refusal(root: Path) -> str | None:
     try:
         commondir.lstat()
     except FileNotFoundError:
-        return None
+        pass
     except OSError as exc:
         return "%s cannot be inspected (%s)" % (commondir, exc)
-    return ("%s exists, so git reads its config, hooks, objects and "
-            "refs from the directory it names, which these checks do "
-            "not cover; use a repository whose .git holds no commondir"
-            % commondir)
+    else:
+        return ("%s exists, so git reads its config, hooks, objects and "
+                "refs from the directory it names, which these checks do "
+                "not cover; use a repository whose .git holds no commondir"
+                % commondir)
+    alternates = git / "objects" / "info" / "alternates"
+    try:
+        alternates.lstat()
+    except (FileNotFoundError, NotADirectoryError):
+        pass
+    except OSError as exc:
+        return "%s cannot be inspected (%s)" % (alternates, exc)
+    else:
+        return ("%s exists, so git reads objects from the directories it "
+                "names, which these checks do not cover (an empty one is "
+                "refused too); use a repository that holds all its own "
+                "objects, not one made by git clone --shared or "
+                "--reference" % alternates)
+    for name, is_kind, kind in (("HEAD", stat.S_ISREG, "file"),
+                                ("objects", stat.S_ISDIR, "directory"),
+                                ("refs", stat.S_ISDIR, "directory")):
+        path = git / name
+        try:
+            mode = path.lstat().st_mode
+        except FileNotFoundError:
+            mode = None
+        except OSError as exc:
+            return "%s cannot be inspected (%s)" % (path, exc)
+        if mode is None or not is_kind(mode):
+            return ("%s has no %s %s, so git does not take it for a "
+                    "repository and would use one it finds in the "
+                    "directories above the extra root, which these checks "
+                    "do not cover; use a .git that git init or git clone "
+                    "made" % (git, name, kind))
+    return None
 
 
 def _unsafe_suite_file(root: Path) -> str | None:
@@ -1665,10 +1732,12 @@ def _unsafe_suite_file(root: Path) -> str | None:
     group-writable index, for one) refuses the next run, so the suite's
     repository must be created and used under umask 022. Once the walk
     passes, _git_redirect_refusal refuses a top-level ``.git`` that is
-    not a directory (a gitfile) and a ``.git/commondir``, which point
-    git at a directory outside ``root`` that the walk does not reach.
-    What a config names (``include.path``, ``core.hooksPath`` and the
-    like) is not checked."""
+    not a directory (a gitfile), a ``.git/commondir``, a
+    ``.git/objects/info/alternates`` and a ``.git`` git does not take
+    for a repository, each of which points git at a directory outside
+    ``root`` that the walk does not reach. What a config names
+    (``include.path``, ``core.hooksPath`` and the like) is not
+    checked."""
     unsafe = _unsafe_tree(root)
     if unsafe is not None:
         return unsafe
@@ -1779,6 +1848,14 @@ def _run_extra_suite(extra_root: Path, popen) -> int:
         return 2
     child_env = dict(os.environ)
     child_env[PUBLIC_CHECKOUT_ENV] = str(REPO_ROOT)
+    # Git started in the extra root, or below it, with this environment
+    # looks for no repository above the root: a root with no .git, or
+    # one git does not take for a repository, would otherwise use an
+    # enclosing repository these checks do not cover. The ceiling is the
+    # root's parent, since git still searches upward from a starting
+    # directory that is itself the ceiling. An inherited value is
+    # replaced.
+    child_env["GIT_CEILING_DIRECTORIES"] = str(extra_root.parent)
     # No bytecode cache written into the extra root: a __pycache__ made
     # under a umask such as 002 is group-writable, so the check above
     # would refuse every later run. An inherited value is overridden (an

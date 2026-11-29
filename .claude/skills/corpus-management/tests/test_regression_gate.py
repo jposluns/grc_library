@@ -3582,6 +3582,187 @@ class ExtraSuiteRootTests(unittest.TestCase):
                                     "git left no gitfile at %s" % root)
                     assert_refused(root, argv, ".git", gitfile_reason)
 
+    def _hand_made_git(self, root: Path) -> Path:
+        """A 0755 .git holding what git needs to take it for a repository
+        (a HEAD file, objects/ with info/, refs/heads/) and a 0644
+        config, with no gitfile, commondir or alternates."""
+        git = root / ".git"
+        for rel in ("objects/info", "refs/heads"):
+            (git / rel).mkdir(parents=True)
+        for directory in (git, git / "objects", git / "objects" / "info",
+                          git / "refs", git / "refs" / "heads"):
+            directory.chmod(0o755)
+        (git / "HEAD").write_text("ref: refs/heads/main\n")
+        (git / "config").write_text("[core]\n")
+        for name in ("HEAD", "config"):
+            (git / name).chmod(0o644)
+        return git
+
+    def _assert_one_line_refusal(self, runner, root, argv, rel, reason):
+        fake = _RecordingPopen()
+        code, out, err = self._cli(runner, argv, fake, extra=str(root))
+        self.assertEqual(code, 2, out + err)
+        self.assertEqual(fake.commands, [],
+                         "the extra root must be refused before any suite "
+                         "runs")
+        lines = err.splitlines()
+        self.assertEqual(len(lines), 1, err)
+        self.assertTrue(lines[0].startswith("REFUSED: GRC_EXTRA_SUITE_ROOT="),
+                        err)
+        self.assertIn("%s %s" % (root / rel, reason), lines[0])
+
+    @staticmethod
+    def _git_env(home: Path) -> dict[str, str]:
+        return dict(_minimal_environ(), HOME=str(home),
+                    GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+                    GIT_AUTHOR_NAME="Fixture",
+                    GIT_AUTHOR_EMAIL="fixture@example.com",
+                    GIT_COMMITTER_NAME="Fixture",
+                    GIT_COMMITTER_EMAIL="fixture@example.com")
+
+    def test_git_object_alternates_in_the_extra_root_refused(self) -> None:
+        """FLIP: a .git/objects/info/alternates file makes git read
+        objects from the directories it names, which none of these checks
+        reach (git clone --shared and --reference write one). So a 0644
+        alternates file in an otherwise safe .git is refused, whether it
+        is empty or names another repository's objects, before anything
+        runs (exit 2, naming the variable, with a one-line reason), in
+        the plain run and in --extra-suite, and so is a root that
+        git clone --shared made under umask 022. A prior runner checked
+        only the file's own owner, mode and type, and accepted each root.
+        The same .git without the file is accepted."""
+        runner = self._runner()
+        outside = self._tmp_dir()
+        (outside / "objects").mkdir()
+        reason = ("exists, so git reads objects from the directories it "
+                  "names, which these checks do not cover")
+        alternates = Path(".git") / "objects" / "info" / "alternates"
+
+        def with_alternates(text):
+            def make(root):
+                path = root / alternates
+                self._hand_made_git(root)
+                path.write_text(text)
+                path.chmod(0o644)
+            return make
+
+        for label, make in (
+                ("empty alternates file", with_alternates("")),
+                ("alternates file naming another repository's objects",
+                 with_alternates("%s\n" % (outside / "objects")))):
+            for argv in ([], ["--extra-suite"]):
+                with self.subTest(case=label, argv=argv):
+                    root = self._extra_root()
+                    make(root)
+                    self._assert_one_line_refusal(runner, root, argv,
+                                                  alternates, reason)
+        for argv in ([], ["--extra-suite"]):
+            with self.subTest(case="git clone --shared under umask 022",
+                              argv=argv):
+                if shutil.which("git") is None:
+                    self.skipTest("git is not installed")
+                env = self._git_env(self._tmp_dir())
+                source = self._extra_root()
+                root = self._tmp_dir() / "shared"
+                old = os.umask(0o022)
+                try:
+                    for args in (["init", "-q"], ["add", "-A"],
+                                 ["commit", "-qm", "Fixture suite"]):
+                        subprocess.run(["git", *args], cwd=source, env=env,
+                                       check=True, capture_output=True,
+                                       text=True, timeout=60)
+                    subprocess.run(["git", "clone", "-q", "--shared",
+                                    str(source), str(root)],
+                                   env=env, check=True, capture_output=True,
+                                   text=True, timeout=60)
+                finally:
+                    os.umask(old)
+                self.assertTrue((root / alternates).is_file(),
+                                "git clone --shared left no %s" % alternates)
+                self._assert_one_line_refusal(runner, root, argv,
+                                              alternates, reason)
+        for argv in ([], ["--extra-suite"]):
+            with self.subTest(case="the same .git without alternates is "
+                                   "accepted", argv=argv):
+                root = self._extra_root()
+                self._hand_made_git(root)
+                fake = _RecordingPopen()
+                code, out, err = self._cli(runner, argv, fake,
+                                           extra=str(root))
+                self.assertEqual(code, 0, out + err)
+                self.assertEqual(len(fake.commands), 1 if argv else 2)
+
+    def test_no_usable_git_in_the_extra_root_refused_or_fenced(self) -> None:
+        """FLIP: git run in a directory whose .git it does not take for a
+        repository, or that has no .git, uses a repository it finds in
+        the directories above, which none of these checks cover. So a
+        .git directory with no HEAD file, no objects directory or no refs
+        directory is refused before anything runs (exit 2, naming the
+        variable, with a one-line reason), in the plain run and in
+        --extra-suite. A root with no .git is accepted, and the extra
+        child's environment sets GIT_CEILING_DIRECTORIES to the root's
+        parent, replacing an inherited value, so git run in the root with
+        that environment finds no repository instead of the enclosing one
+        (without it, git finds the enclosing one). A prior runner accepted
+        each .git here and passed no ceiling. A root whose repository was
+        made under umask 022 with git init and a commit is still accepted
+        (test_top_level_git_directory_walked_like_any_other_entry)."""
+        runner = self._runner()
+
+        def without(name):
+            def make(root):
+                path = self._hand_made_git(root) / name
+                if path.is_dir():
+                    shutil.rmtree(path)
+                else:
+                    path.unlink()
+            return make
+
+        for name, kind in (("HEAD", "file"), ("objects", "directory"),
+                           ("refs", "directory")):
+            for argv in ([], ["--extra-suite"]):
+                with self.subTest(case=".git with no %s %s" % (name, kind),
+                                  argv=argv):
+                    root = self._extra_root()
+                    without(name)(root)
+                    self._assert_one_line_refusal(
+                        runner, root, argv, ".git",
+                        "has no %s %s, so git does not take it for a "
+                        "repository" % (name, kind))
+        for argv in ([], ["--extra-suite"]):
+            with self.subTest(case="a root with no .git gets a ceiling",
+                              argv=argv):
+                enclosing = self._tmp_dir()
+                root = self._extra_root(root=enclosing / "suite")
+                child_env = self._extra_child_env(
+                    argv, {"GIT_CEILING_DIRECTORIES": "/inherited"}, root=root)
+                self.assertEqual(child_env.get("GIT_CEILING_DIRECTORIES"),
+                                 str(enclosing))
+                if shutil.which("git") is None:
+                    self.skipTest("git is not installed")
+                home = self._tmp_dir()
+                old = os.umask(0o022)
+                try:
+                    subprocess.run(["git", "init", "-q", str(enclosing)],
+                                   env=self._git_env(home), check=True,
+                                   capture_output=True, text=True,
+                                   timeout=60)
+                finally:
+                    os.umask(old)
+                rev_parse = ["git", "rev-parse", "--absolute-git-dir"]
+                found = subprocess.run(rev_parse, cwd=root,
+                                       env=self._git_env(home),
+                                       capture_output=True, text=True,
+                                       timeout=60)
+                self.assertEqual(found.stdout.strip(),
+                                 str(enclosing / ".git"), found.stderr)
+                fenced = subprocess.run(
+                    rev_parse, cwd=root,
+                    env=dict(self._git_env(home), **child_env),
+                    capture_output=True, text=True, timeout=60)
+                self.assertNotEqual(fenced.returncode, 0, fenced.stdout)
+                self.assertNotIn(str(enclosing / ".git"), fenced.stdout)
+
     def test_top_level_git_config_and_hooks_checked(self) -> None:
         """FLIP: git runs the commands .git/config names and the hooks
         under .git/hooks, so a test that runs git in the extra root runs
