@@ -2979,6 +2979,10 @@ class ExtraSuiteRootTests(unittest.TestCase):
     def _extra_root(self, test_files=("test_extra_one.py",),
                     body: str = PASSING_MODULE, root: Path | None = None,
                     git: bool = True) -> Path:
+        if git and shutil.which("git") is None:
+            # A root with a .git reaches the runner's git check, which
+            # refuses the root when git cannot be run.
+            self.skipTest("git is not installed")
         if root is None:
             root = self._tmp_dir()
         else:
@@ -3894,6 +3898,108 @@ class ExtraSuiteRootTests(unittest.TestCase):
                 for name, value in exported.items():
                     self.assertEqual(child_env.get(name), value, name)
 
+    def test_promisor_remote_in_the_extra_root_refused(self) -> None:
+        """FLIP: a config that sets extensions.partialClone or a
+        remote.<name>.promisor makes git fetch each object missing from
+        the root's .git from that promisor remote whenever it looks the
+        object up, and the remote's URL can name another repository,
+        which none of these checks reach; git reports the same
+        directories with or without either setting. So a .git whose
+        config sets either one, whatever its value, directly or through
+        an include.path file outside the root, is refused before anything
+        runs (exit 2, naming the variable, with a one-line reason), in
+        the plain run and in --extra-suite, and so is a root that git
+        itself made under umask 022 and set up as a partial clone of
+        another repository, whose object git in that root then reads
+        (shown here). A prior runner accepted each root. A remote with no
+        promisor setting is still accepted."""
+        runner = self._runner()
+        other = self._tmp_dir()
+        include = self._tmp_dir() / "promisor.cfg"
+        include.write_text('[remote "origin"]\n\tpromisor = true\n'
+                           "\turl = %s\n" % other)
+        include.chmod(0o644)
+        reason = "has a config that sets %s, so git fetches each object"
+
+        def config(text):
+            def make(root):
+                (root / ".git" / "config").write_text("[core]\n" + text)
+            return make
+
+        cases = (
+            ("extensions.partialClone",
+             config("[extensions]\n\tpartialClone = origin\n"
+                    '[remote "origin"]\n\turl = %s\n' % other),
+             "extensions.partialclone"),
+            ("remote.<name>.promisor",
+             config('[remote "origin"]\n\tpromisor = true\n'
+                    "\turl = %s\n" % other),
+             "remote.origin.promisor"),
+            ("remote.<name>.promisor set to false",
+             config('[remote "origin"]\n\tpromisor = false\n'),
+             "remote.origin.promisor"),
+            ("both",
+             config("[extensions]\n\tpartialClone = origin\n"
+                    '[remote "origin"]\n\tpromisor = true\n'
+                    "\turl = %s\n" % other),
+             "extensions.partialclone, remote.origin.promisor"),
+            ("remote.<name>.promisor in an include.path file",
+             config("[include]\n\tpath = %s\n" % include),
+             "remote.origin.promisor"))
+        for label, make, names in cases:
+            for argv in ([], ["--extra-suite"]):
+                with self.subTest(case=label, argv=argv):
+                    root = self._extra_root()
+                    make(root)
+                    self._assert_one_line_refusal(runner, root, argv, ".git",
+                                                  reason % names)
+        for argv in ([], ["--extra-suite"]):
+            with self.subTest(case="a remote with no promisor setting is "
+                                   "accepted", argv=argv):
+                root = self._extra_root()
+                config('[remote "origin"]\n\turl = %s\n' % other)(root)
+                fake = _RecordingPopen()
+                code, out, err = self._cli(runner, argv, fake,
+                                           extra=str(root))
+                self.assertEqual(code, 0, out + err)
+                self.assertEqual(len(fake.commands), 1 if argv else 2)
+        with self.subTest(case="a partial clone git made under umask 022"):
+            if shutil.which("git") is None:
+                self.skipTest("git is not installed")
+            env = self._git_env(self._tmp_dir())
+
+            def git(cwd, *args):
+                result = subprocess.run(["git", *args], cwd=cwd, env=env,
+                                        capture_output=True, text=True,
+                                        timeout=60)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                return result.stdout
+
+            source = self._extra_root(git=False)
+            root = self._extra_root(git=False)
+            old = os.umask(0o022)
+            try:
+                git(source, "init", "-q")
+                git(source, "add", "-A")
+                git(source, "commit", "-qm", "Other repository")
+                blob = git(source, "rev-parse",
+                           "HEAD:tests/test_extra_one.py").strip()
+                git(root, "init", "-q")
+                git(root, "config", "extensions.partialClone", "origin")
+                git(root, "config", "remote.origin.url", str(source))
+            finally:
+                os.umask(old)
+            for argv in ([], ["--extra-suite"]):
+                self._assert_one_line_refusal(
+                    runner, root, argv, ".git",
+                    reason % "extensions.partialclone")
+            read = subprocess.run(
+                ["git", "cat-file", "-p", blob], cwd=root,
+                env=dict(env, GIT_CEILING_DIRECTORIES=str(root.parent)),
+                capture_output=True, text=True, timeout=60)
+            self.assertEqual(read.returncode, 0, read.stderr)
+            self.assertEqual(read.stdout, PASSING_MODULE)
+
     def test_top_level_git_config_and_hooks_checked(self) -> None:
         """FLIP: git runs the commands .git/config names and the hooks
         under .git/hooks, so a test that runs git in the extra root runs
@@ -4447,6 +4553,44 @@ class ExtraSuiteRootTests(unittest.TestCase):
         self.assertEqual(code, 0, out.getvalue() + err.getvalue())
         self.assertIn("tests.test_probe", out.getvalue())
         self.assertIn("Ran 2 tests", err.getvalue())
+
+
+class ExtraSuiteRootWithoutGitTests(unittest.TestCase):
+    """ExtraSuiteRootTests on a host without git."""
+
+    def test_extra_root_cases_skip_without_git(self) -> None:
+        """FLIP: every extra root a fixture gives a .git reaches the
+        runner's git check, which refuses the root when git cannot be
+        run, so on a host without git ExtraSuiteRootTests skips each case
+        that needs git and fails none. Here the class runs with PATH
+        naming an empty directory, so no git is found: it has no failure
+        or error, the acceptance case
+        test_extra_root_runs_after_public_suite is skipped with the reason
+        "git is not installed", and test_unset_runs_public_suite_unchanged,
+        which needs no git, still runs. A prior fixture gave each root a
+        .git with no such skip, and the class then failed on such a
+        host."""
+        empty = Path(tempfile.mkdtemp(prefix="gate36-no-git-")).resolve()
+        self.addCleanup(shutil.rmtree, empty, ignore_errors=True)
+        # A fresh loader: unittest -k sets its patterns on the default one.
+        suite = unittest.TestLoader().loadTestsFromTestCase(
+            ExtraSuiteRootTests)
+        self.assertGreater(suite.countTestCases(), 1)
+        result = unittest.TestResult()
+        with mock.patch.dict(os.environ, {"PATH": str(empty)}):
+            self.assertIsNone(shutil.which("git"))
+            suite.run(result)
+        problems = result.failures + result.errors
+        self.assertEqual([test.id() for test, _ in problems], [],
+                         "\n".join(text for _, text in problems))
+        skipped = {test.id(): reason for test, reason in result.skipped}
+        name = "ExtraSuiteRootTests.test_extra_root_runs_after_public_suite"
+        self.assertEqual([reason for test, reason in skipped.items()
+                          if test.endswith(name)],
+                         ["git is not installed"], skipped)
+        self.assertFalse(any("test_unset_runs_public_suite_unchanged" in test
+                             for test in skipped), skipped)
+        self.assertGreater(result.testsRun, 0)
 
 
 class ReconcileRegressionShardsTests(unittest.TestCase):

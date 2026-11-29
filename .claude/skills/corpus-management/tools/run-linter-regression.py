@@ -1601,6 +1601,10 @@ def _unsafe_tree(top: Path) -> str | None:
 
 
 _GIT_CHECK_TIMEOUT = 60
+# The config keys _git_redirect_refusal refuses, as a pattern for
+# git config --get-regexp, which matches each key in its canonical form
+# (section and variable name lowercased, a subsection as written).
+_PROMISOR_KEYS = r"^(extensions\.partialclone|remote\..*\.promisor)$"
 
 
 def _git_redirect_refusal(root: Path) -> str | None:
@@ -1610,11 +1614,14 @@ def _git_redirect_refusal(root: Path) -> str | None:
     it does not catch; the module docstring and both READMEs refer here.
 
     Git itself is the authority. Once the cheap checks below pass, git
-    is run once, as ``git --git-dir=<root>/.git --work-tree=<root>
+    is run as ``git --git-dir=<root>/.git --work-tree=<root>
     --no-replace-objects rev-parse --path-format=absolute --git-dir
-    --git-common-dir --git-path objects``, with ``root`` as its working
-    directory, a 60-second limit, and this process's environment
-    without any ``GIT_*`` variable (so no inherited ``GIT_DIR``,
+    --git-common-dir --git-path objects`` and then, with the same
+    options before the command, as ``git ... config --name-only -z
+    --get-regexp`` with the pattern ``_PROMISOR_KEYS``; each run has
+    ``root`` as its working directory, a 60-second limit, and this
+    process's environment without any ``GIT_*`` variable (so no
+    inherited ``GIT_DIR``,
     ``GIT_COMMON_DIR``, ``GIT_OBJECT_DIRECTORY``,
     ``GIT_ALTERNATE_OBJECT_DIRECTORIES``, ``GIT_CONFIG_*`` or the like
     steers it) and with ``GIT_CEILING_DIRECTORIES`` set to the root's
@@ -1647,6 +1654,15 @@ def _git_redirect_refusal(root: Path) -> str | None:
       ``.git/commondir`` naming another repository is refused here); or
       an objects directory git reports that does not resolve to a
       directory inside it;
+    - a config git reads for that repository (the system and global
+      config files, ``.git/config``, a ``.git/config.worktree`` git is
+      set to read, and every file one of them includes) that sets
+      ``extensions.partialClone`` or any ``remote.<name>.promisor``,
+      whatever the value: git then fetches each object missing from the
+      root's ``.git`` from that promisor remote whenever it looks the
+      object up, and the remote's URL can name another repository, a
+      local path to one included; and this read failing to run or to
+      finish, or git exiting other than 0 (a match) or 1 (none);
     - any entry above that lstat cannot inspect for a reason other than
       its absence, and a reported path that cannot be resolved.
 
@@ -1668,10 +1684,57 @@ def _git_redirect_refusal(root: Path) -> str | None:
       file is read (a ``commondir`` or ``objects/`` at the root's own
       top level is accepted too when there is no top-level ``HEAD``,
       without which git does not take the root for a repository);
-    - what a config under the root points git at outside it (an
-      ``include.path`` file, a ``core.hooksPath`` directory, a program
-      a setting such as ``core.fsmonitor`` names, and the like): git's
-      report covers its git, common and objects directories only;
+    - what any other config setting git reads for the root points git
+      at outside it, since this check reads no other setting and git's
+      report covers its git, common and objects directories only. From
+      git 2.53.0's variable list (``git help --config``), with the
+      ``filter.<driver>.process`` setting that gitattributes documents,
+      these settings name something outside the root: other config
+      files (``include.path``, ``includeIf.<condition>.path``); a
+      directory git uses (``core.worktree``, the work tree;
+      ``core.hooksPath``, the hooks; ``init.templateDir``,
+      ``fsmonitor.socketDir``, ``format.outputDirectory``,
+      ``http.sslCAPath``); a file git reads (``core.excludesFile``,
+      ``core.attributesFile``, ``commit.template``,
+      ``blame.ignoreRevsFile``, ``mailmap.file``, ``diff.orderFile``,
+      ``fsck.skipList``, ``fetch.fsck.skipList``,
+      ``receive.fsck.skipList``, ``format.signatureFile``,
+      ``gpg.ssh.allowedSignersFile``, ``gpg.ssh.revocationFile``,
+      ``user.signingKey`` when it is a key file's path,
+      ``http.cookieFile``, ``http.sslCAInfo``, ``http.sslCert``,
+      ``http.sslKey``, ``http.proxySSLCAInfo``, ``http.proxySSLCert``,
+      ``http.proxySSLKey``, ``sendemail.aliasesFile``,
+      ``sendemail.mailmap.file``, ``sendemail.smtpSSLCertPath``) or
+      writes (``trace2.normalTarget``, ``trace2.perfTarget``,
+      ``trace2.eventTarget``, ``gc.repackFilterTo``, ``gitcvs.logFile``);
+      a program git runs (``core.fsmonitor``, ``core.editor``,
+      ``core.pager``, ``pager.<cmd>``, ``core.askPass``,
+      ``core.sshCommand``, ``core.gitProxy``,
+      ``core.alternateRefsCommand``, ``credential.helper``,
+      ``credential.<url>.helper``, ``diff.external``,
+      ``diff.<driver>.command``, ``diff.<driver>.textconv``,
+      ``filter.<driver>.clean``, ``filter.<driver>.smudge``,
+      ``filter.<driver>.process``, ``merge.<driver>.driver``,
+      ``difftool.<tool>.cmd``, ``difftool.<tool>.path``,
+      ``mergetool.<tool>.cmd``, ``mergetool.<tool>.path``,
+      ``gpg.program``, ``gpg.<format>.program``,
+      ``gpg.ssh.defaultKeyCommand``, ``sequence.editor``,
+      ``interactive.diffFilter``, an ``alias.<name>`` that starts with
+      ``!``, ``gc.recentObjectsHook``, ``uploadpack.packObjectsHook``,
+      ``remote.<name>.uploadpack``, ``remote.<name>.receivepack``,
+      ``remote.<name>.vcs``, ``trailer.<keyAlias>.cmd``,
+      ``trailer.<keyAlias>.command``, ``browser.<tool>.cmd``,
+      ``browser.<tool>.path``, ``man.<tool>.cmd``, ``man.<tool>.path``,
+      ``guitool.<name>.cmd``, ``help.browser``, ``web.browser``,
+      ``instaweb.httpd``, ``imap.tunnel``, ``sendemail.ccCmd``,
+      ``sendemail.toCmd``, ``sendemail.headerCmd``); and a repository,
+      URL or proxy git fetches from or pushes to when a command asks it
+      to (``remote.<name>.url``, ``remote.<name>.pushurl``,
+      ``url.<base>.insteadOf``, ``url.<base>.pushInsteadOf``,
+      ``submodule.<name>.url``, ``bundle.<id>.uri``,
+      ``fetch.bundleURI``, ``http.proxy``, ``remote.<name>.proxy``). A
+      setting git adds after 2.53.0, or one this list misses, is not
+      caught either;
     - git as the tests run it, which is not pinned: the extra child
       keeps any inherited ``GIT_*`` variable (``GIT_DIR``,
       ``GIT_WORK_TREE``, ``GIT_COMMON_DIR``, ``GIT_OBJECT_DIRECTORY``,
@@ -1741,9 +1804,10 @@ def _git_redirect_refusal(root: Path) -> str | None:
         except OSError as exc:
             return "%s cannot be inspected (%s)" % (path, exc)
         return "%s exists, %s" % (path, reason)
-    command = ["git", "--git-dir=%s" % git, "--work-tree=%s" % root,
-               "--no-replace-objects", "rev-parse", "--path-format=absolute",
-               "--git-dir", "--git-common-dir", "--git-path", "objects"]
+    pinned = ["git", "--git-dir=%s" % git, "--work-tree=%s" % root,
+              "--no-replace-objects"]
+    command = pinned + ["rev-parse", "--path-format=absolute", "--git-dir",
+                        "--git-common-dir", "--git-path", "objects"]
     env = {name: value for name, value in os.environ.items()
            if not name.startswith("GIT_")}
     env["GIT_CEILING_DIRECTORIES"] = str(root.parent)
@@ -1790,6 +1854,32 @@ def _git_redirect_refusal(root: Path) -> str | None:
         return ("%s does not hold the objects directory git reports (%s), "
                 "so git reads objects these checks do not cover"
                 % (git, objects))
+    try:
+        config = subprocess.run(pinned + ["config", "--name-only", "-z",
+                                          "--get-regexp", _PROMISOR_KEYS],
+                                cwd=root, env=env, stdin=subprocess.DEVNULL,
+                                capture_output=True, encoding="utf-8",
+                                errors="surrogateescape",
+                                timeout=_GIT_CHECK_TIMEOUT)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return ("git could not be run to read the config of %s (%s), so "
+                "whether git fetches objects from another repository cannot "
+                "be established" % (git, " ".join(str(exc).split())))
+    if config.returncode == 0:
+        names = [" ".join(name.split()) for name in config.stdout.split("\0")
+                 if name]
+        return ("%s has a config that sets %s, so git fetches each object "
+                "missing from it from a promisor remote, which can name "
+                "another repository these checks do not cover (refused "
+                "whatever the value); use a repository that is not a "
+                "partial clone and names no promisor remote"
+                % (git, ", ".join(names) or "a promisor setting"))
+    if config.returncode != 1 or config.stdout:
+        return ("git config exited %d reading the config of %s (%s), so "
+                "whether git fetches objects from another repository cannot "
+                "be established"
+                % (config.returncode, git,
+                   " ".join(config.stderr.split()) or "no message"))
     return None
 
 
