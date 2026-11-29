@@ -3685,7 +3685,7 @@ class ExtraSuiteRootTests(unittest.TestCase):
                 ("http-alternates file naming another repository's objects",
                  "http-alternates",
                  with_file("http-alternates",
-                           "http://example.invalid/other.git/objects\n"))):
+                           "%s\n" % (outside / "objects")))):
             for argv in ([], ["--extra-suite"]):
                 with self.subTest(case=label, argv=argv):
                     root = self._extra_root()
