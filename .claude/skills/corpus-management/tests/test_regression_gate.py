@@ -4339,10 +4339,15 @@ class ExtraSuiteRootTests(unittest.TestCase):
         config, hooks directory or hook, are each refused before anything
         runs (exit 2, naming the variable), in the plain run and in
         --extra-suite. So is a repository that git made under umask 022
-        and then committed to under umask 002: the commit left the index,
-        COMMIT_EDITMSG and logs/HEAD group-writable (checked here), and
-        the one-line refusal names one entry under .git that the commit
-        left group-writable. An earlier runner skipped all of .git, so
+        and then committed to under umask 002, with the index,
+        COMMIT_EDITMSG and logs/HEAD group-writable: the fixture sets
+        those three to mode 0664 itself after the commit (checked here),
+        since whether the commit leaves them group-writable depends on
+        the temporary directory's default ACL and other filesystem
+        defaults (a default ACL whose mask drops group write leaves them
+        0644 even under umask 002), and the one-line refusal names one
+        entry under .git that is group-writable after the commit and
+        that mode change. An earlier runner skipped all of .git, so
         it accepted a world-writable .git and config, and git ran what
         another account could plant there."""
         runner = self._runner()
@@ -4455,6 +4460,13 @@ class ExtraSuiteRootTests(unittest.TestCase):
                 finally:
                     os.umask(old)
                 dot_git = root / ".git"
+                # The group-writable state this case tests is set here,
+                # not left to git and the umask: a default ACL on the
+                # temporary directory whose mask drops group write (or
+                # another filesystem default) leaves the files the commit
+                # wrote without group write even under umask 002.
+                for rel in ("index", "COMMIT_EDITMSG", "logs/HEAD"):
+                    (dot_git / rel).chmod(0o664)
                 written = set()
                 for dirpath, dirnames, filenames in os.walk(dot_git):
                     for name in dirnames + filenames:
@@ -4463,8 +4475,8 @@ class ExtraSuiteRootTests(unittest.TestCase):
                             written.add(path)
                 for rel in ("index", "COMMIT_EDITMSG", "logs/HEAD"):
                     self.assertIn(dot_git / rel, written,
-                                  "the commit under umask 002 left "
-                                  ".git/%s without group write" % rel)
+                                  "the fixture left .git/%s without "
+                                  "group write" % rel)
                 fake = _RecordingPopen()
                 code, out, err = self._cli(runner, argv, fake,
                                            extra=str(root))
