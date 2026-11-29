@@ -380,8 +380,9 @@ first suite runs is refused (exit 2) too. Unset, nothing changes: no
 line is added, and the child, its argv, cwd and environment are as
 before. Set, the second child's environment is this process's with
 ``GRC_PUBLIC_CHECKOUT`` added, ``GIT_CEILING_DIRECTORIES`` set to the
-directory's parent (see ``_git_redirect_refusal``),
-``PYTHONDONTWRITEBYTECODE`` set to 1, and
+directory's parent and ``GIT_NO_LAZY_FETCH`` set to 1 (see
+``_git_redirect_refusal`` for both), ``PYTHONDONTWRITEBYTECODE`` set
+to 1, and
 ``PYTHONPYCACHEPREFIX``, ``GRC_EXTRA_SUITE_ROOT``,
 ``GRC_GUARD_CLONE_ROOT`` and ``PYTHONPATH`` removed: so that child
 writes no bytecode cache into the directory (a ``__pycache__`` made
@@ -1670,8 +1671,9 @@ def _git_redirect_refusal(root: Path) -> str | None:
       remote's URL can name another repository, a local path to one
       included; and this read failing to run or to finish, or git
       exiting other than 0 (a match) or 1 (none). This refusal by name
-      is a second layer kept beside ``GIT_NO_LAZY_FETCH``, which covers
-      this check's own git runs only;
+      is kept beside ``GIT_NO_LAZY_FETCH``, which only this check's
+      own git runs and the extra child's environment carry (see "Not
+      caught"), since a process without the switch still fetches;
     - any entry above that lstat cannot inspect for a reason other than
       its absence, and a reported path that cannot be resolved.
 
@@ -1744,18 +1746,33 @@ def _git_redirect_refusal(root: Path) -> str | None:
       ``fetch.bundleURI``, ``http.proxy``, ``remote.<name>.proxy``). A
       setting git adds after 2.53.0, or one this list misses, is not
       caught either;
-    - lazy fetching anywhere but in this check's own two git runs:
-      ``GIT_NO_LAZY_FETCH=1`` is set for those runs only, and neither
-      of them looks up an object (``rev-parse`` here reports paths and
-      ``config`` reads settings), so the switch keeps them from
-      fetching but does not make the check refuse a root whose ``.git``
-      lacks objects. The extra child is not given the switch, so git
-      that a test runs in the root still fetches each object missing
-      from it from any promisor remote that a setting this check does
-      not refuse sets up, and a git too old to know the switch ignores
-      it;
-    - git as the tests run it, which is not pinned: the extra child
-      keeps any inherited ``GIT_*`` variable (``GIT_DIR``,
+    - lazy fetching by any process that does not carry
+      ``GIT_NO_LAZY_FETCH=1``. Exactly these processes are given it,
+      each in place of an inherited value: this check's own two git
+      runs, and the extra child. Neither of the check's runs looks up
+      an object (``rev-parse`` here reports paths and ``config`` reads
+      settings), so there the switch keeps them from fetching but does
+      not make the check refuse a root whose ``.git`` lacks objects.
+      The extra child passes its environment to every process it
+      starts that is not given another, so git that a test runs in
+      the root, directly or through a process it starts, fails on an
+      object missing from the root's ``.git`` instead of fetching it,
+      whichever setting makes a remote a promisor one. Outside the
+      switch: a process started with an environment that lacks it or
+      sets it to ``0`` (a test that clears its own environment, or
+      passes ``subprocess`` an ``env`` without it, among them), the
+      public child, whose environment is unchanged, git run in the
+      root by anything this runner did not start, and a git too old
+      to know the switch, which ignores it. The switch stops only a
+      lazy fetch: a command that fetches on purpose (``git fetch``,
+      ``git pull``) still fetches, as the item above says. The child's
+      switch also holds for git a test runs outside the root, so a
+      test that needs a lazy fetch in a repository of its own sets the
+      variable to ``0`` for that command;
+    - git as the tests run it, which is not pinned: apart from
+      ``GIT_NO_LAZY_FETCH`` (above) and ``GIT_CEILING_DIRECTORIES``
+      (below), which it is given, the extra child keeps any inherited
+      ``GIT_*`` variable (``GIT_DIR``,
       ``GIT_WORK_TREE``, ``GIT_COMMON_DIR``, ``GIT_OBJECT_DIRECTORY``,
       ``GIT_ALTERNATE_OBJECT_DIRECTORIES`` and the rest), a test can set
       one, replacement objects are disabled for this check only, and git
@@ -2046,6 +2063,12 @@ def _run_extra_suite(extra_root: Path, popen) -> int:
     # directory that is itself the ceiling. An inherited value is
     # replaced.
     child_env["GIT_CEILING_DIRECTORIES"] = str(extra_root.parent)
+    # Git run by the child, or by any process it starts that keeps this
+    # environment, fails on an object missing from the root's .git
+    # instead of fetching it from a promisor remote, whichever setting
+    # makes the remote one; _git_redirect_refusal states what stays
+    # outside it. An inherited value is replaced.
+    child_env["GIT_NO_LAZY_FETCH"] = "1"
     # No bytecode cache written into the extra root: a __pycache__ made
     # under a umask such as 002 is group-writable, so the check above
     # would refuse every later run. An inherited value is overridden (an

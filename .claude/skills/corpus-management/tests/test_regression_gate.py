@@ -4099,6 +4099,109 @@ class ExtraSuiteRootTests(unittest.TestCase):
             self.assertEqual(fetched.returncode, 0, fetched.stderr)
             self.assertEqual(fetched.stdout, planted)
 
+    def test_extra_child_runs_git_without_lazy_fetch(self) -> None:
+        """FLIP: the extra child's environment sets GIT_NO_LAZY_FETCH to
+        1, in place of an inherited value (0 here), in the plain run and
+        in --extra-suite, and the public child's launch is unchanged; so
+        git that the extra suite runs in the root fails on an object
+        missing from the root's .git instead of fetching it. Shown with a
+        real --extra-suite run: the root is a repository git made under
+        umask 022 whose only setting beyond git init's is a remote, with
+        a URL naming another repository and a partialCloneFilter, which
+        makes it a promisor remote. The check refuses that setting by
+        name before the child starts, so it is added once the checks have
+        passed, as a change after the check could add it. The extra suite
+        runs git cat-file -p on the other repository's object, which the
+        root lacks: the read fails with no output, the object is still
+        missing afterwards, and the same read without the variable then
+        fetches it. A prior runner passed the inherited value through,
+        and the extra suite's read fetched the object."""
+        for argv in ([], ["--extra-suite"]):
+            with self.subTest(case="recorded environment", argv=argv):
+                child_env = self._extra_child_env(
+                    argv, {"GIT_NO_LAZY_FETCH": "0"})
+                self.assertEqual(child_env.get("GIT_NO_LAZY_FETCH"), "1")
+        with self.subTest(case="real child"):
+            if shutil.which("git") is None:
+                self.skipTest("git is not installed")
+            home = self._tmp_dir()
+            env = self._git_env(home)
+            planted = "PLANTED = 'from another repository'\n"
+
+            def git(cwd, *args):
+                result = subprocess.run(["git", *args], cwd=cwd, env=env,
+                                        capture_output=True, text=True,
+                                        timeout=60)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                return result.stdout
+
+            source = self._extra_root(body=planted, git=False)
+            old = os.umask(0o022)
+            try:
+                git(source, "init", "-q")
+                git(source, "add", "-A")
+                git(source, "commit", "-qm", "Other repository")
+            finally:
+                os.umask(old)
+            blob = git(source, "rev-parse",
+                       "HEAD:tests/test_extra_one.py").strip()
+            root = self._extra_root(("test_lazy_fetch.py",), body=(
+                "import subprocess\n"
+                "import unittest\n\n\n"
+                "class LazyFetchTests(unittest.TestCase):\n"
+                "    def test_missing_object_not_fetched(self):\n"
+                "        read = subprocess.run(['git', 'cat-file', '-p', %r],\n"
+                "                              capture_output=True, text=True,\n"
+                "                              timeout=60)\n"
+                "        self.assertNotEqual(read.returncode, 0, read.stdout)\n"
+                "        self.assertEqual(read.stdout, '')\n" % blob),
+                git=False)
+            old = os.umask(0o022)
+            try:
+                git(root, "init", "-q")
+                git(root, "config", "remote.origin.url", str(source))
+            finally:
+                os.umask(old)
+
+            def popen(cmd, **kwargs):
+                # The checks have passed: the setting they refuse is added
+                # now, just before the extra child starts.
+                old = os.umask(0o022)
+                try:
+                    git(root, "config", "remote.origin.partialCloneFilter",
+                        "blob:none")
+                finally:
+                    os.umask(old)
+                return subprocess.Popen(cmd, **kwargs)
+
+            code, out, err = self._cli(
+                self._runner(), ["--extra-suite"], popen, extra=str(root),
+                more={"HOME": str(home), "GIT_CONFIG_NOSYSTEM": "1",
+                      "GIT_CONFIG_GLOBAL": os.devnull,
+                      "GIT_NO_LAZY_FETCH": "0"})
+            self.assertEqual(code, 0, out + err)
+            self.assertIn("tests.test_lazy_fetch", out)
+            self.assertIn("Ran 1 test in", err)
+            self.assertEqual(git(root, "config", "--get-regexp",
+                                 r"^remote\.origin\."),
+                             "remote.origin.url %s\n"
+                             "remote.origin.partialclonefilter blob:none\n"
+                             % source)
+
+            def cat_file(option, **more):
+                return subprocess.run(
+                    ["git", "cat-file", option, blob], cwd=root,
+                    env=dict(env, GIT_CEILING_DIRECTORIES=str(root.parent),
+                             **more),
+                    capture_output=True, text=True, timeout=60)
+
+            held = cat_file("-e", GIT_NO_LAZY_FETCH="1")
+            self.assertNotEqual(held.returncode, 0,
+                                "the extra suite's read fetched the object")
+            fetched = cat_file("-p")
+            self.assertEqual(fetched.returncode, 0, fetched.stderr)
+            self.assertEqual(fetched.stdout, planted)
+
     def test_top_level_git_config_and_hooks_checked(self) -> None:
         """FLIP: git runs the commands .git/config names and the hooks
         under .git/hooks, so a test that runs git in the extra root runs
