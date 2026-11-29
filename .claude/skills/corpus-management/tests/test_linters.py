@@ -48449,7 +48449,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         check-class-completeness.py NO_FS F dd060e4b9474d3ad7d65d720224294fae4efff2310d49b75384c821c021ccd00
         check-claude-md-size.py NO_FS F 3bfd6751e841ef19f398ed3bf3ce6223c3ac91383494728a4e3330c7dd872fd4
         check-clause-preservation.py OWN F 96d156bb17eb92ea45d096dae64345313ba8962de62b38a413a988aa7f8c8737
-        check-clean-language-upstream.py NO_FS F 68e539ea645383d29ec9ded3cb44012af2afcfc78f820c172070a8c492665159
+        check-clean-language-upstream.py NO_FS F 2b6dd023f3563aa222e15c54bfae54af441d4ae258a0ed170279fb01333cdb41
         check-commit-on-main.py NO_FS F 9bb408de0980e1efd4bd77383110d246d57a5a8a9246857ab4da2c531484b703
         check-date-cobump-on-pr.py NO_FS F 302cb52aff2cc9b7a4c2a9c5f8c3646d6270bd4932dea572dcbe08e762292cb9
         check-dirty-tree-push.py TRANSPORT F 55222e921472f5297afb9c5f98e0f5efb8f5c8d0adcca8dbe84f30012ac0f8fb
@@ -62682,6 +62682,43 @@ class OrchestratorAdvisoryToolTests(unittest.TestCase):
             f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}",
         )
         self.assertIn("OK", result.stdout)
+
+    def test_check_clean_language_upstream_drift_is_report_only(self) -> None:
+        # FR-PIN-1 build step H2: a DRIFT run reports and exits 0, names each drifted file with
+        # its two short SHAs, says that re-vendoring is suspended, and gives no re-fetch or
+        # re-vendor command. Both SHA readers are patched, so no git or gh process runs and
+        # nothing touches the network.
+        import contextlib
+        from unittest import mock
+        mod = load_linter_module(".claude/skills/corpus-management/tools/check-clean-language-upstream.py",
+                                 "clean_language_upstream_report_only")
+        buf = io.StringIO()
+        with mock.patch.object(mod, "_local_sha", side_effect=lambda rel: "1" * 40), \
+                mock.patch.object(mod, "_upstream_sha", side_effect=lambda path: "2" * 40), \
+                contextlib.redirect_stdout(buf):
+            rc = mod.main(["check-clean-language-upstream.py"])
+        out = buf.getvalue()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("DRIFT:", out)
+        # main itself must print the per-file drift line, not only the header and the note.
+        self.assertIn("  SKILL.md (upstream cleanlanguage/skills/cleanlanguage/SKILL.md): "
+                      "local=11111111 upstream=22222222", out.splitlines())
+        self.assertIn("re-vendoring is suspended", out)
+        for direction in ("re-fetch and re-vendor them", "Re-vendor each", "base64 -d", "gh api"):
+            with self.subTest(direction=direction):
+                self.assertNotIn(direction, out)
+
+    def test_clean_language_provenance_suspends_re_vendoring(self) -> None:
+        # FR-PIN-1 build step H1: the update path in the vendored skill's PROVENANCE.md suspends
+        # re-vendoring, names the owner-reviewed verified advance as the only change, and no
+        # longer directs a fetch of the changed files from upstream on drift.
+        text = (REPO_ROOT / ".claude/skills/cleanlanguage/PROVENANCE.md").read_text(encoding="utf-8")
+        bullet = text[text.index("- **Staying current (the update path):**"):]
+        for needed in ("re-vendoring from upstream is suspended", "owner-reviewed, verified advance",
+                       "\u00a78c", "\u00a74e", "\u00a78d", "\u00a76", "report-only drift check"):
+            with self.subTest(needed=needed):
+                self.assertIn(needed, bullet)
+        self.assertNotIn("fetch the changed files from upstream", text)
 
 
 class AllowlistSpecParityTests(unittest.TestCase):
