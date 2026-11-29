@@ -2,8 +2,8 @@
 
 **Document Title:** Threat Intelligence and SIEM Operations Procedure\
 **Document Type:** Procedure\
-**Version:** 1.3.18\
-**Date:** 2026-11-03\
+**Version:** 1.3.19\
+**Date:** 2026-11-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`operations/procedure-security-monitoring-and-alert-management.md`](procedure-security-monitoring-and-alert-management.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md)\
@@ -296,7 +296,7 @@ The bi-annual SIEM Rule Review assesses the complete active rule library against
 | Review Criterion | Acceptable Threshold | Action if Below Threshold |
 | --- | --- | --- |
 | Rule fired at least once in the past 6 months | All active rules | Review for relevance; retire if no longer applicable |
-| False positive rate | < 10% of total alerts per rule | Tune or retire |
+| False positive rate | < 5% of a rule's alerts over a rolling 30-day period, per [`operations/procedure-security-monitoring-and-alert-management.md`](procedure-security-monitoring-and-alert-management.md) §9.2 | Tune or retire |
 | MITRE ATT&CK mapping documented | 100% of rules | Update documentation or retire undocumented rules |
 | Rule logic reviewed by a second analyst | 100% of rules | Conduct peer review before next review cycle |
 | Associated data sources active and ingesting | 100% of rules | Disable rule if data source is absent |
@@ -316,7 +316,7 @@ The following metrics are tracked and reported at the monthly SOC Operations Rev
 | **New Detection Rules per Quarter** | Number of new or materially revised SIEM correlation rules deployed to production each quarter | Target: ≥ 5 net new rules per quarter |
 | **MITRE ATT&CK Coverage (%)** | Percentage of defined priority ATT&CK tactics with at least one active, tested detection rule | ≥ 80% of priority tactics |
 | **Threat Hunt Findings per Quarter** | Number of confirmed threats or significant detection gaps identified through threat hunting activities per quarter | Tracked; minimum 1 completed hunt per quarter |
-| **False Positive Rate (%)** | Percentage of SIEM alerts determined to be false positives at Tier 1 triage | Target: < 20% overall; < 10% for Critical and High rules |
+| **False Positive Rate (%)** | Percentage of SIEM alerts determined to be false positives at Tier 1 triage | Target: < 20% overall; per-rule target per [`operations/procedure-security-monitoring-and-alert-management.md`](procedure-security-monitoring-and-alert-management.md) §9.2 |
 | **SIEM Ingestion Health (%)** | Percentage of critical data connectors with zero gap events in the reporting period | ≥ 99% |
 | **Mean Time to Operationalize (MTTO)** | Average time from receipt of a new high-confidence IoC to active SIEM detection rule deployment | Target: ≤ 48 hours |
 

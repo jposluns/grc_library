@@ -2,8 +2,8 @@
 
 **Document Title:** Security Monitoring and Alert Management Procedure\
 **Document Type:** Procedure\
-**Version:** 1.4.2\
-**Date:** 2026-10-27\
+**Version:** 1.4.3\
+**Date:** 2026-11-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`security/standard-monitoring-integrity-and-coverage.md`](../security/standard-monitoring-integrity-and-coverage.md)\
@@ -121,7 +121,7 @@ All rules in the catalogue are tested for correct alerting before production dep
 
 ## 5. Alert triage workflow
 
-### 5.1 Triage slas
+### 5.1 Triage SLAs
 
 | Severity | Time to Initial Triage | Time to Disposition |
 | --- | --- | --- |
@@ -257,6 +257,8 @@ All changes to SIEM detection rules, data connectors, and normalization pipeline
 ### 9.2 False positive target
 
 The target false positive rate for any individual SIEM correlation rule is less than 5%, measured over a rolling 30-day period. Rules consistently exceeding the false positive target are reviewed by Security Engineering for tuning or replacement. Rules cannot be disabled to reduce false positives without CISO approval and a compensating detection control.
+
+This target is the single source of truth for per-rule false positive rates across the library; the bi-annual review criterion and False Positive Rate metric in [`operations/procedure-threat-intelligence-and-siem-operations.md`](procedure-threat-intelligence-and-siem-operations.md) §9.2 and §10 apply it.
 
 ### 9.3 MITRE ATT&CK mapping
 

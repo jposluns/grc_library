@@ -2,8 +2,8 @@
 
 **Document Title:** Software Composition Analysis Standard\
 **Document Type:** Standard\
-**Version:** 1.1.21\
-**Date:** 2026-10-27\
+**Version:** 1.1.22\
+**Date:** 2026-11-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`dev-security/README.md`](README.md), [`dev-security/policy-secure-development-and-engineering.md`](policy-secure-development-and-engineering.md), [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`dev-security/standard-software-evaluation-acceptance-and-lifecycle.md`](standard-software-evaluation-acceptance-and-lifecycle.md), [`dev-security/standard-quality-assurance-and-testing.md`](standard-quality-assurance-and-testing.md), [`dev-security/register-compliance-controls-and-gap-register.md`](register-compliance-controls-and-gap-register.md), [`security/policy-acceptance-into-service.md`](../security/policy-acceptance-into-service.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md), [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md)\
@@ -68,7 +68,7 @@ SCA tools must be integrated at multiple points in the software development life
 | **Scheduled background scan** | All active repositories and deployed artefacts scanned weekly for newly disclosed vulnerabilities in existing dependencies | Weekly |
 | **SBOM generation** | SBOM generated as an artefact of every production build in CycloneDX or SPDX format | Every production build |
 
-### 4.2 Vulnerability remediation slas
+### 4.2 Vulnerability remediation SLAs
 
 Remediation timelines for SCA-detected third-party component vulnerabilities are governed by the severity-based schedule in [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md) section 2 (Severity classification and patch SLAs), the single source of truth for remediation SLAs across the library. This standard does not restate those timelines, to keep one authoritative source and prevent drift. The escalation path on SLA breach for SCA-detected component vulnerabilities is:
 
