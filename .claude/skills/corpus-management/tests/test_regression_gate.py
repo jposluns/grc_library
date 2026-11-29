@@ -3241,7 +3241,9 @@ class ExtraSuiteRootTests(unittest.TestCase):
         each refused before anything runs (exit 2, naming the variable),
         in the plain run and in --extra-suite. The same entries, safe,
         are accepted. A prior runner skipped every such entry, so a
-        writable build-output package that a test imports ran unchecked."""
+        writable build-output package that a test imports ran unchecked.
+        The one entry not walked, a top-level .git directory, is
+        test_top_level_git_directory_not_walked's."""
         runner = self._runner()
         elsewhere = self._tmp_dir()
 
@@ -3329,6 +3331,109 @@ class ExtraSuiteRootTests(unittest.TestCase):
             self.assertEqual(code, 0, out + err)
             self.assertEqual(len(fake.commands), 2)
 
+    def test_top_level_git_directory_not_walked(self) -> None:
+        """FLIP: a real .git directory directly under the extra root is
+        not walked, since no test can import from it: the import system
+        cannot name .git or anything under it (shown here in a child
+        whose cwd is the root and that runs without -I, as the extra
+        child does), and the extra child gets no PYTHONPATH
+        (test_extra_child_drops_pythonpath). So a symlink under .git,
+        and the group-writable index and object directory that a git
+        commit under umask 002 leaves there, are accepted, in the plain
+        run and in --extra-suite. A symlink anywhere else is still
+        refused before anything runs (exit 2, naming the variable): a
+        symlinked .git itself, a symlink in a .git below the top level,
+        and one in a top-level directory whose name only begins with
+        .git. A prior runner walked .git and refused the accepted
+        cases."""
+        runner = self._runner()
+        elsewhere = self._tmp_dir()
+
+        def git_dir(root):
+            git = root / ".git"
+            (git / "objects" / "ab").mkdir(parents=True)
+            (git / "hooks").mkdir()
+            for path in (git, git / "objects", git / "hooks"):
+                path.chmod(0o755)
+            (git / "objects" / "ab").chmod(0o775)
+            (git / "index").write_text("")
+            (git / "index").chmod(0o664)
+            (git / "hooks" / "pre-push").symlink_to(elsewhere)
+            (git / "__init__.py").write_text("print('LOADED')\n")
+            (git / "__init__.py").chmod(0o644)
+            (git / "grc_planted_in_git.py").write_text("print('LOADED')\n")
+            (git / "grc_planted_in_git.py").chmod(0o644)
+
+        with self.subTest(case="the import system cannot name .git"):
+            root = self._extra_root()
+            git_dir(root)
+            loaded = subprocess.run(
+                [sys.executable, "-c",
+                 "import importlib\n"
+                 "for name in ('.git', '.git.grc_planted_in_git',\n"
+                 "             'grc_planted_in_git'):\n"
+                 "    try:\n"
+                 "        importlib.import_module(name)\n"
+                 "    except (ImportError, TypeError):\n"
+                 "        print('refused', name)\n"
+                 "    else:\n"
+                 "        print('imported', name)\n"],
+                cwd=root, capture_output=True, text=True,
+                env=_minimal_environ(), timeout=60)
+            self.assertEqual(loaded.returncode, 0, loaded.stderr)
+            self.assertEqual(loaded.stdout.splitlines(),
+                             ["refused .git",
+                              "refused .git.grc_planted_in_git",
+                              "refused grc_planted_in_git"],
+                             loaded.stderr)
+        for argv in ([], ["--extra-suite"]):
+            with self.subTest(case="a symlink under .git is accepted",
+                              argv=argv):
+                root = self._extra_root()
+                git_dir(root)
+                fake = _RecordingPopen()
+                code, out, err = self._cli(runner, argv, fake,
+                                           extra=str(root))
+                self.assertEqual(code, 0, out + err)
+                self.assertEqual(len(fake.commands), 1 if argv else 2)
+
+        def symlinked_git(root):
+            (root / ".git").symlink_to(elsewhere, target_is_directory=True)
+
+        def symlink_in_nested_git(root):
+            (root / "vendor" / ".git").mkdir(parents=True)
+            (root / "vendor").chmod(0o755)
+            (root / "vendor" / ".git").chmod(0o755)
+            (root / "vendor" / ".git" / "link").symlink_to(elsewhere)
+
+        def symlink_in_git_prefixed_dir(root):
+            git_dir(root)
+            (root / ".github").mkdir()
+            (root / ".github").chmod(0o755)
+            (root / ".github" / "link").symlink_to(elsewhere)
+
+        cases = (
+            ("symlinked .git", symlinked_git, ".git is a symlink"),
+            ("symlink in a .git below the top level", symlink_in_nested_git,
+             "vendor/.git/link is a symlink"),
+            ("symlink in a directory named .github",
+             symlink_in_git_prefixed_dir, ".github/link is a symlink"),
+        )
+        for label, make, reason in cases:
+            for argv in ([], ["--extra-suite"]):
+                with self.subTest(case=label, argv=argv):
+                    root = self._extra_root()
+                    make(root)
+                    fake = _RecordingPopen()
+                    code, out, err = self._cli(runner, argv, fake,
+                                               extra=str(root))
+                    self.assertEqual(code, 2, out + err)
+                    self.assertEqual(fake.commands, [],
+                                     "a symlink outside the top-level .git "
+                                     "must be refused before any suite runs")
+                    self.assertIn("REFUSED: GRC_EXTRA_SUITE_ROOT=", err)
+                    self.assertIn(reason, err)
+
     def test_root_owner_and_mode_checked_before_tests_lookup(self) -> None:
         """FLIP: the extra root's owner and mode are checked before its
         tests/ is looked up, and a tests/ that cannot be inspected is
@@ -3406,6 +3511,76 @@ class ExtraSuiteRootTests(unittest.TestCase):
                 self.assertEqual(code, 0, "run %d: %s" % (run, out + err))
                 caches = sorted(str(p) for p in root.rglob("__pycache__"))
                 self.assertEqual(caches, [], "run %d" % run)
+
+    def _extra_child_env(self, argv, more, root=None):
+        """The environment the extra child is launched with, after the
+        given variables are exported with a valid extra root."""
+        runner = self._runner()
+        root = self._extra_root() if root is None else root
+        fake = _RecordingPopen()
+        code, out, err = self._cli(runner, argv, fake, extra=str(root),
+                                   more=more)
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(len(fake.commands), 1 if argv else 2)
+        if not argv:
+            self.assertNotIn("env", fake.kwargs[0])
+        return fake.kwargs[-1]["env"]
+
+    def test_extra_child_drops_the_extra_suite_variable(self) -> None:
+        """FLIP: the extra child's environment has no
+        GRC_EXTRA_SUITE_ROOT, in the plain run and in --extra-suite, so a
+        test that runs this runner does not start the extra suite again.
+        A prior runner passed it through, and each nested run reran the
+        extra suite."""
+        for argv in ([], ["--extra-suite"]):
+            with self.subTest(argv=argv):
+                child_env = self._extra_child_env(argv, {})
+                self.assertNotIn("GRC_EXTRA_SUITE_ROOT", child_env)
+                self.assertEqual(child_env["GRC_PUBLIC_CHECKOUT"],
+                                 str(REPO_ROOT))
+
+    def test_extra_child_drops_the_guard_clone_variable(self) -> None:
+        """FLIP: the extra child's environment has no
+        GRC_GUARD_CLONE_ROOT (set by the pre-push guard's step 1c for
+        this runner's own check), in the plain run and in --extra-suite.
+        A prior runner passed it through to the suite's tests."""
+        clone = self._tmp_dir()
+        for argv in ([], ["--extra-suite"]):
+            with self.subTest(argv=argv):
+                child_env = self._extra_child_env(
+                    argv, {"GRC_GUARD_CLONE_ROOT": str(clone)})
+                self.assertNotIn("GRC_GUARD_CLONE_ROOT", child_env)
+
+    def test_extra_child_drops_pythonpath(self) -> None:
+        """FLIP: the extra child's environment has no PYTHONPATH, in the
+        plain run and in --extra-suite, so an inherited entry cannot put
+        a directory the checks do not cover (or one under the skipped
+        .git) on the child's import path; the public child's launch is
+        unchanged. A real child then cannot import a module that only an
+        exported PYTHONPATH names. A prior runner passed PYTHONPATH
+        through, and the real child imported that module."""
+        outside = self._tmp_dir()
+        (outside / "planted_outside.py").write_text("VALUE = 1\n")
+        (outside / "planted_outside.py").chmod(0o644)
+        for argv in ([], ["--extra-suite"]):
+            with self.subTest(argv=argv, case="recorded environment"):
+                child_env = self._extra_child_env(
+                    argv, {"PYTHONPATH": str(outside)})
+                self.assertNotIn("PYTHONPATH", child_env)
+        with self.subTest(case="real child"):
+            root = self._extra_root(body=(
+                "import importlib.util\n"
+                "import os\n"
+                "import unittest\n\n\n"
+                "class NoPythonPath(unittest.TestCase):\n"
+                "    def test_planted_module_unreachable(self):\n"
+                "        self.assertNotIn('PYTHONPATH', os.environ)\n"
+                "        self.assertIsNone(importlib.util.find_spec(\n"
+                "            'planted_outside'))\n"))
+            code, out, err = self._cli(self._runner(), ["--extra-suite"],
+                                       subprocess.Popen, extra=str(root),
+                                       more={"PYTHONPATH": str(outside)})
+            self.assertEqual(code, 0, out + err)
 
     def test_extra_root_inside_the_guard_clone_refused(self) -> None:
         """FLIP: the pre-push guard's step 1c runs
@@ -3519,6 +3694,10 @@ class ExtraSuiteRootTests(unittest.TestCase):
         base = self._tmp_dir()
         (base / "a-file").write_text("not a directory\n")
         (base / "no-tests").mkdir()
+        # 0700 whatever the umask, as _extra_root's roots are, so the
+        # root's owner and mode check (made before tests/ is looked up)
+        # passes and the case is refused for having no tests/.
+        (base / "no-tests").chmod(0o700)
         cases = (
             ("empty", "", "empty"),
             ("relative", "relative/suite", "not an absolute path"),
@@ -3560,6 +3739,9 @@ class ExtraSuiteRootTests(unittest.TestCase):
                       out)
         shell = links / "shell"
         shell.mkdir()
+        # 0700 whatever the umask, so the root's own mode check passes and
+        # the symlinked tests/ is what is refused.
+        shell.chmod(0o700)
         (shell / "tests").symlink_to(root / "tests", target_is_directory=True)
         fake = _RecordingPopen()
         code, out, err = self._cli(runner, [], fake, extra=str(shell))

@@ -227,9 +227,12 @@ suite after it, in its own child with its own nonce, sentinel and
 refusals. That child's working directory is the second suite's
 directory, and its environment adds `GRC_PUBLIC_CHECKOUT`, set to this
 repository's root, sets `PYTHONDONTWRITEBYTECODE` to 1 and drops
-`PYTHONPYCACHEPREFIX`, so that child writes no bytecode cache into the
+`PYTHONPYCACHEPREFIX`, `GRC_EXTRA_SUITE_ROOT`, `GRC_GUARD_CLONE_ROOT`
+and `PYTHONPATH`. So that child writes no bytecode cache into the
 directory (a `__pycache__` made under a umask such as 002 would be
-group-writable, and the next run refused):
+group-writable, and the next run refused), a test that runs the runner
+does not start the second suite again, and no inherited `PYTHONPATH`
+puts an unchecked directory on the child's import path:
 
 ```
 GRC_EXTRA_SUITE_ROOT=/absolute/path/to/suite python3 .claude/skills/corpus-management/tools/run-linter-regression.py
@@ -254,7 +257,19 @@ whatever its name (`README.md`, a dot-directory and a directory whose
 name is not an identifier among them), since a test can load code from
 any of them (`importlib.import_module` loads a package named
 `build-output`, and any file can be loaded by its path); keep a virtual
-environment, whose symlinks are refused, elsewhere. When
+environment, whose symlinks are refused, elsewhere. The one entry not
+walked is a real `.git` directory directly under that directory, which
+no test can import from: the import system cannot name `.git`, and the
+child gets no `PYTHONPATH`. A symlinked `.git` is refused, and a `.git`
+deeper down is walked. Because everything else is checked, tests must
+not write under that directory (a file a test writes under umask 002
+is group-writable, so the next run is refused), and the suite's
+repository needs umask 022 for every git command that writes its
+working tree: a checkout, merge or pull under umask 002 leaves the
+files it writes group-writable.
+`git config core.sharedRepository 0644` does not prevent that; it sets
+the modes of git's own files under `.git`, which are not walked, not
+those of checked-out files. When
 `GRC_GUARD_CLONE_ROOT` is set (the full pre-push guard sets it to the
 clone being pushed for its extra-suite step, which runs the runner from
 a temporary checkout), a directory inside that clone is refused as
@@ -277,7 +292,9 @@ and reads no private file; the maintainer's private suite is the
 intended user. A refusal from the second run still names
 `.claude/skills/corpus-management/tests/` in its message; the preceding
 `Extra suite root` line names the directory. The ownership and mode
-checks do not cover the directory's ancestors.
+checks do not cover the directory's ancestors, and a test that loads a
+file by its path from under `.git`, or from outside the directory,
+loads code the checks do not cover.
 
 A single module can still be run directly from the skill directory
 (`.claude/skills/corpus-management/`, which holds the `tests` package),

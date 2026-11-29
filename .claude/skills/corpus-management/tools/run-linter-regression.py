@@ -339,7 +339,21 @@ and directory under it is checked, whatever its name, since a test can
 load code from any of them (``importlib.import_module`` loads a
 package whose name is not an identifier, such as ``build-output``, and
 any file can be loaded by its path), so a virtual environment kept
-there is refused for its symlinks and belongs elsewhere. When
+there is refused for its symlinks and belongs elsewhere. The one entry
+not walked is a real (not symlinked) ``.git`` directory directly under
+the directory, since no test can import from it: the import system
+cannot name ``.git`` (a module name cannot begin with a dot), and the
+child gets no ``PYTHONPATH`` (below), so its only import path under the
+directory is the directory itself. A symlinked ``.git`` is refused like
+any symlink, and a ``.git`` deeper down is walked. Because everything
+else is checked, tests must not write under the directory (a file a
+test writes under a umask such as 002 is group-writable, so the next
+run is refused), and the suite's repository needs umask 022 for every
+git command that writes its working tree: a checkout, merge or pull
+under umask 002 leaves the files it writes group-writable, and
+``git config core.sharedRepository 0644`` does not prevent that (it
+sets the modes of git's own files under ``.git``, which are not
+walked, not those of checked-out files). When
 ``GRC_GUARD_CLONE_ROOT`` is set
 (the pre-push guard's step 1c sets it to the clone being pushed, since
 this file then runs from a temporary checkout of that clone, so "this
@@ -354,12 +368,18 @@ the variable must still resolve to the same directory, so a
 first suite runs is refused (exit 2) too. Unset, nothing changes: no
 line is added, and the child, its argv, cwd and environment are as
 before. Set, the second child's environment is this process's with
-``GRC_PUBLIC_CHECKOUT`` added, ``PYTHONDONTWRITEBYTECODE`` set to 1 and
-``PYTHONPYCACHEPREFIX`` removed, so that child writes no bytecode cache
-into the directory (a ``__pycache__`` made under a umask such as 002
-is group-writable, so the next run would be refused) and reads none
-from a cache directory outside it. Residuals: the ownership and mode
-checks do not cover the directory's ancestors; the checks
+``GRC_PUBLIC_CHECKOUT`` added, ``PYTHONDONTWRITEBYTECODE`` set to 1, and
+``PYTHONPYCACHEPREFIX``, ``GRC_EXTRA_SUITE_ROOT``,
+``GRC_GUARD_CLONE_ROOT`` and ``PYTHONPATH`` removed: so that child
+writes no bytecode cache into the directory (a ``__pycache__`` made
+under a umask such as 002 is group-writable, so the next run would be
+refused) and reads none from a cache directory outside it, a test that
+runs this file does not start the extra suite again, and no inherited
+``PYTHONPATH`` puts a directory the checks do not cover, or one under
+the skipped ``.git``, on the child's import path. Residuals: the
+ownership and mode checks do not cover the directory's ancestors; a
+test that loads a file by its path from under ``.git``, or from
+outside the directory, loads code the checks do not cover; the checks
 run twice, not continuously, so a change between the second check and
 the child's own walk is not seen; and the completeness and crediting
 refusal messages keep the literal
@@ -419,6 +439,10 @@ PUBLIC_CHECKOUT_ENV = "GRC_PUBLIC_CHECKOUT"
 # the clone itself in this variable, and the extra root is refused inside
 # either.
 GUARD_CLONE_ENV = "GRC_GUARD_CLONE_ROOT"
+# The one entry directly under the extra root that the tree check does not
+# walk, when it is a real directory: the import system cannot name it, and
+# the extra child gets no PYTHONPATH, so no test can import from it.
+GIT_DIR_NAME = ".git"
 
 # Child driver: FIRST consume the per-run nonce from stdin and rebind
 # stdin to os.devnull (closing the pipe), before any test module is
@@ -1537,17 +1561,29 @@ def _symlink_refusal(path: Path) -> str:
             "checked" % path)
 
 
-def _unsafe_tree(top: Path) -> str | None:
+def _unsafe_tree(top: Path, skip_top_git: bool = False) -> str | None:
     """Why another account could change code under the directory ``top``,
     or None: ``top`` or any entry under it (read with lstat, never
     followed) is a symlink, or _unsafe_owner_or_mode refuses it, or the
-    walk cannot read a directory."""
+    walk cannot read a directory. With ``skip_top_git``, an entry named
+    GIT_DIR_NAME directly under ``top`` that lstat shows is a real
+    directory is neither checked nor walked; a symlink of that name is
+    refused like any other, and the name deeper down is walked."""
     unsafe = _unsafe_owner_or_mode(top)
     if unsafe is not None:
         return unsafe
     walk_errors: list[OSError] = []
     for dirpath, dirnames, filenames in os.walk(top,
                                                 onerror=walk_errors.append):
+        if (skip_top_git and Path(dirpath) == top
+                and GIT_DIR_NAME in dirnames):
+            git_dir = top / GIT_DIR_NAME
+            try:
+                git_mode = git_dir.lstat().st_mode
+            except OSError as exc:
+                return "%s cannot be inspected (%s)" % (git_dir, exc)
+            if stat.S_ISDIR(git_mode):
+                dirnames.remove(GIT_DIR_NAME)
         for name in sorted(dirnames + filenames):
             path = Path(dirpath) / name
             try:
@@ -1575,8 +1611,16 @@ def _unsafe_suite_file(root: Path) -> str | None:
     whatever its name (README.md and dot-directories among them), is
     checked by _unsafe_tree: read with lstat, a symlink is refused, and
     so is an entry _unsafe_owner_or_mode refuses or a directory the walk
-    cannot read."""
-    return _unsafe_tree(root)
+    cannot read. The exception is a real ``.git`` directory directly
+    under ``root``, which no test can import from: the import system
+    cannot name it, and _run_extra_suite drops PYTHONPATH, so the
+    child's only import path under ``root`` is ``root`` itself (a change
+    that puts another one there must drop this exception). Loading a
+    file under it by its path is a residual, as for any file outside
+    ``root``. What git writes there under umask 002 (a commit's
+    group-writable index and object directories) no longer refuses the
+    next run."""
+    return _unsafe_tree(root, skip_top_git=True)
 
 
 def extra_suite_root(environ=None) -> tuple[Path | None, str | None]:
@@ -1691,6 +1735,13 @@ def _run_extra_suite(extra_root: Path, popen) -> int:
     # the checked root.
     child_env["PYTHONDONTWRITEBYTECODE"] = "1"
     child_env.pop("PYTHONPYCACHEPREFIX", None)
+    # Dropped too: the extra-suite variables, so a test that runs this
+    # file does not start the extra suite again, and PYTHONPATH, so no
+    # inherited entry puts a directory the checks above do not cover, or
+    # one under the root's .git (which they skip), on the child's import
+    # path.
+    for name in (EXTRA_SUITE_ENV, GUARD_CLONE_ENV, "PYTHONPATH"):
+        child_env.pop(name, None)
     return main(extra_root, popen=popen, child_env=child_env)
 
 
