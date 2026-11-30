@@ -1474,8 +1474,8 @@ class PositiveAllowTests(unittest.TestCase):
     # this bound was set was 0.13 s (0.131 s, in the second loaded run; 3 gate 36 shards
     # in parallel beside the test, the most the run's process cap allowed), and the hook's
     # own decision deadline is 30 s; 300 s is far above both, and a stuck start still ends.
-    # The 30 s deadline still bounds the time from the mask to the end of the decision
-    # process; see the comment beside the wait in _wait_for_mask.
+    # The hook's 30 s runs from its communicate call, not from the mask, and is separate
+    # from this bound; see the comment beside the wait in _wait_for_mask.
     MASK_WAIT_SECONDS = 300
 
     def _wait_for_mask(self, proc):
@@ -1497,18 +1497,20 @@ class PositiveAllowTests(unittest.TestCase):
         for signum in signal.valid_signals():
             if signum not in (signal.SIGKILL, signal.SIGSTOP):
                 expected |= 1 << (signum - 1)
-        # This wait does not make the test independent of host load. The hook's own 30 s
-        # decision deadline (_FC_DEADLINE_SECONDS in the hook) starts when the supervisor,
-        # after setting its mask, calls communicate on the decision process
-        # (block-bulk-git-add.py line 231). So the time from the mask to the end of the
-        # decision process must stay under 30 s; that time includes any part of this wait
-        # after the mask is set, the payload sent in _finish and the decision itself.
-        # MASK_WAIT_SECONDS bounds only the time before the mask is set. A test
-        # descheduled for longer than that fails, because the hook fails closed. Closing
-        # that window would need a test-only synchronization inside the hook, which the
-        # panel ruled out. The remaining budget is checked before a mask match is
-        # accepted, so a match first seen after the deadline fails, and an exit's output is
-        # collected within the remaining budget only.
+        # This wait does not make the test independent of host load. Two separate
+        # intervals apply. First, the hook allows 30 s (_FC_DEADLINE_SECONDS in the hook)
+        # for the decision process from its communicate call (block-bulk-git-add.py line
+        # 231). That call comes after the mask is set (line 39), so time between the mask
+        # and communicate is outside that 30 s. Time after communicate is inside it: any
+        # rest of this wait, the payload sent in _finish and the decision itself. A test
+        # descheduled there for longer than 30 s fails, because the hook fails closed;
+        # closing that window would need a test-only synchronization inside the hook,
+        # which the panel ruled out. Second, this helper independently requires seeing a
+        # matching mask with budget still remaining within its MASK_WAIT_SECONDS polling
+        # interval. That interval covers the whole poll, including any time after the
+        # mask is set, so a mask first seen with no budget left fails as no mask, even if
+        # it was set in time. An exit's output is collected within the remaining budget
+        # only.
         deadline = time.monotonic() + self.MASK_WAIT_SECONDS
         while True:
             mask = self._status(proc.pid, "SigBlk")
@@ -1522,7 +1524,8 @@ class PositiveAllowTests(unittest.TestCase):
                     out, err = proc.communicate(
                         timeout=max(deadline - time.monotonic(), 0))
                 except subprocess.TimeoutExpired:
-                    out, err = b"", b"(its output did not end)"
+                    out, err = (b"", b"(its output was not collected within the"
+                                b" remaining budget)")
                 self.fail("the supervisor exited with status " + str(proc.returncode)
                           + " before its signal mask: "
                           + (out + err).decode("utf-8", "replace"))
@@ -1556,29 +1559,34 @@ class PositiveAllowTests(unittest.TestCase):
                                  + signal.Signals(signum).name + " before the verdict\n")
 
     def test_a_mask_seen_after_the_deadline_fails(self):
-        # The flip that removes the remaining-budget check (in _wait_for_mask,
-        # "if mask == expected and remaining > 0:" becomes "if mask == expected:") makes
-        # the late case return instead of failing, so this test fails under that flip.
+        # Boundary table: a matching mask first seen 1 s before the deadline returns; one
+        # first seen exactly at the deadline, or 1 s after it, fails as no mask. Two
+        # flips of the remaining-budget check in _wait_for_mask each fail a named case:
+        # "remaining > 0" becoming "remaining >= 0" returns at the deadline, so the
+        # "at the deadline" case fails; removing "and remaining > 0" returns late, so
+        # the "after the deadline" case fails (and the "at the deadline" case with it).
         expected = 0
         for signum in signal.valid_signals():
             if signum not in (signal.SIGKILL, signal.SIGSTOP):
                 expected |= 1 << (signum - 1)
+        no_mask = "no signal mask within " + str(self.MASK_WAIT_SECONDS) + " s"
         proc = mock.Mock(pid=0)
         proc.poll.return_value = None
-        for case, later in (("on time", self.MASK_WAIT_SECONDS - 1),
-                            ("late", self.MASK_WAIT_SECONDS + 1)):
+        for case, offset, failure in (("before the deadline", -1, None),
+                                      ("at the deadline", 0, no_mask),
+                                      ("after the deadline", 1, no_mask)):
             with self.subTest(case=case):
+                later = self.MASK_WAIT_SECONDS + offset
                 clock = iter((1000.0,))
                 with mock.patch.object(self, "_status", return_value=expected), \
                         mock.patch.object(time, "monotonic",
                                           side_effect=lambda: next(clock, 1000.0 + later)):
-                    if case == "on time":
+                    if failure is None:
                         self.assertIsNone(self._wait_for_mask(proc))
                     else:
                         with self.assertRaises(self.failureException) as caught:
                             self._wait_for_mask(proc)
-                        self.assertEqual(str(caught.exception), "no signal mask within "
-                                         + str(self.MASK_WAIT_SECONDS) + " s")
+                        self.assertEqual(str(caught.exception), failure)
                 proc.poll.assert_not_called()
 
     @unittest.skipUnless(Path("/proc/self/status").exists(), "needs /proc to see the mask")
