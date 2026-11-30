@@ -48906,7 +48906,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
     # Exact path, policy, mode, sha256. Update only after path-argument review.
     INVENTORY = """
         detect-collection-candidates.py NO_FS F d18a8090aa251bae2b14d4aeaf740fd96314cb2628f26c4f8f33f2f714acbb60
-        README.md DATA F 9bc05a6e704ae815ee5259f66b785a7ceeb3cf38e7705ef669e6cf730e702b17
+        README.md DATA F f92bebc9d69ee21f066ad7957777890cec86a53dccbabff9fe50dc881c7a758e
         adopt-bootstrap-ref.py OWN F ec19e2c45233ad02ca422349c0778a3c17463e6fc23fe9bf0591d822ac8d531c
         adopt-preflight-guard.py FIXED F 73ab980af0fa53c8a485af18b7bdaee1b7bfef218c37982593e30c66d7f85f66
         aiqt_bootstrap.py PASSIVE F 1f617d3d14213da6e225dabc21c49c253a3738531304e5c7924e87878c1d2206

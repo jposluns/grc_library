@@ -3,7 +3,7 @@
 **Document Title:** Linter regression tests\
 **Document Type:** Guide\
 **Version:** 0.0.3\
-**Date:** 2026-11-28\
+**Date:** 2026-11-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`CONTRIBUTING.md`](../../../../CONTRIBUTING.md)\

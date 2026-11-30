@@ -1,7 +1,7 @@
 # Repository tooling
 
 **Version:** 0.0.3\
-**Date:** 2026-11-28
+**Date:** 2026-11-30
 
 The Corpus-Management compiler (`build-corpus-management.py`) generates two full always-loaded
 prose rules, a compact rule index in the corpus-management skill directory (read when the skill
