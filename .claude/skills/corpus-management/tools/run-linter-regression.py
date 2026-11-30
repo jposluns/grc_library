@@ -291,6 +291,121 @@ standard loader yields one unit per class, so no current module is
 affected). Weights are advisory balance data; the selection mechanism,
 never a weight, decides membership.
 
+Extra suite root (optional; this repository ships no such suite and
+reads no private file): when the environment variable
+``GRC_EXTRA_SUITE_ROOT`` is set and the script runs with no argument
+(the plain run's form, which .claude/skills/corpus-management/tools/run_all_audits.sh uses for
+gate 36), the plain run above runs this skill's suite first, exactly
+as without the variable, and then a second suite from that directory,
+which lies outside this repository and holds its own ``tests/``
+package (the maintainer's private suite is the intended user). The
+second suite runs in its own child with its own nonce and sentinel and
+every check above, with the extra directory as the child's cwd, and
+that child's environment adds ``GRC_PUBLIC_CHECKOUT`` set to this
+repository's root, so its tests can find the public tree under test.
+Stdout names the resolved directory (``Extra suite root
+(GRC_EXTRA_SUITE_ROOT): <path>``) before the second module list and
+ends with ``Suite results: public exit A, extra exit B``. The second
+suite runs even when the first run fails; the exit status is 2 when
+either run refused, otherwise the first run's status when it is
+nonzero, otherwise the second run's, so neither result can hide the
+other. ``--extra-suite`` runs the second suite alone, with the same
+checks, header and child and no ``Suite results`` line (refused, exit
+2, when the variable is unset). ``--shard`` covers this skill's suite
+only, so with the variable set it is refused (exit 2) rather than
+leaving the second suite out silently; the pre-push guard's full path
+therefore runs its six ``--shard`` runs without the variable and then
+``--extra-suite`` as its own step, from its first shard's checkout of
+the commit being pushed. ``--verify-shards`` runs no test and checks
+this skill's slicing only, so it neither reads nor checks the variable.
+
+Before anything runs, the variable is refused (exit 2, naming it) when
+it is empty, not an absolute path, cannot be resolved, does not
+resolve to a directory, or resolves inside this repository; when the
+directory is not owned by this process's effective user, or is group-
+or world-writable, since another account could then plant test code
+that gate 36 runs as this one (checked before ``tests/`` is looked up,
+so a directory this account cannot search is refused for its owner or
+mode, or because its ``tests/`` cannot be inspected, never as one with
+no ``tests/``); when it has no ``tests/`` directory (a symlinked
+``tests/`` is refused, like a symlinked subdirectory), or its
+``tests/`` fails the same owner and mode check; and when that suite
+fails the completeness check above (no top-level ``tests/test_*.py``
+file, a nested test file, a test package directory, a symlinked
+subdirectory, or a ``tests/`` the walk cannot read). It is refused too
+when anything under the directory is a symlink, is not owned by this
+process's effective user, or is group- or world-writable: every file
+and directory under it is checked, whatever its name, since a test can
+load code from any of them (``importlib.import_module`` loads a
+package whose name is not an identifier, such as ``build-output``, and
+any file can be loaded by its path), so a virtual environment kept
+there is refused for its symlinks and belongs elsewhere. A ``.git``
+directory is no exception: git reads or runs many files there by
+fixed name (the config and hooks, ``config.worktree``, ``commondir``,
+``info/attributes``, the index, and each submodule's config and hooks
+under ``modules/``), so a test that runs git in the directory runs
+what another account could plant in any of them. Every entry under
+``.git``, at any depth, is therefore checked with the same owner, mode
+and symlink rules as everything else, and a group-writable file
+anywhere under the directory, ``.git`` included, is refused. Once
+that walk passes, the directory's repository is checked with git
+itself as the authority, so the directory must be a git repository
+with a real ``.git`` directory; ``_git_redirect_refusal`` states, once,
+what that check refuses and what it does not catch. The
+suite's repository must be created and used under umask 022: a
+``git init`` or ``git clone`` under umask 002 leaves ``.git``, its
+config and its hooks group-writable, a commit under umask 002 leaves a
+group-writable index, ``COMMIT_EDITMSG`` and logs, and a checkout,
+merge or pull under umask 002 leaves the files it writes
+group-writable. ``core.sharedRepository`` (for example
+``git init --shared=0644``) can stand in for umask 022 only where git
+then writes no group- or world-writable file, which it does not
+guarantee: it does not set the modes of checked-out files, and with
+git 2.53.0 a commit under umask 002 still left ``.git/COMMIT_EDITMSG``
+group-writable. Tests must not write under the directory either: a
+file a test writes there under a umask such as 002 is group-writable,
+so the next run is refused. When
+``GRC_GUARD_CLONE_ROOT`` is set
+(the pre-push guard's step 1c sets it to the clone being pushed, since
+this file then runs from a temporary checkout of that clone, so "this
+repository" is the checkout), the directory is also refused when it
+resolves inside that clone, and a value of that variable that is
+empty, not absolute, or does not resolve to a directory is refused.
+A symlink in the path itself is
+allowed, and the resolved path is the one used and printed. Every one
+of these checks runs again just before the second child starts, and
+the variable must still resolve to the same directory, so a
+``tests/`` swapped for a symlink, or a path retargeted, while the
+first suite runs is refused (exit 2) too. Unset, nothing changes: no
+line is added, and the child, its argv, cwd and environment are as
+before. Set, the second child's environment is this process's with
+every ``GIT_*`` variable removed, ``GRC_PUBLIC_CHECKOUT`` added,
+``GIT_CEILING_DIRECTORIES`` set to the
+directory's parent and ``GIT_NO_LAZY_FETCH`` set to 1 (see
+``_git_redirect_refusal`` for all three), ``PYTHONDONTWRITEBYTECODE``
+set to 1, and
+``PYTHONPYCACHEPREFIX``, ``GRC_EXTRA_SUITE_ROOT``,
+``GRC_GUARD_CLONE_ROOT`` and ``PYTHONPATH`` removed: so git that
+child runs in the directory selects the repository, objects and
+config the git check validated, not one an inherited variable names,
+that child
+writes no bytecode cache into the directory (a ``__pycache__`` made
+under a umask such as 002 is group-writable, so the next run would be
+refused) and reads none from a cache directory outside it, a test that
+runs this file does not start the extra suite again, and no inherited
+``PYTHONPATH`` puts a directory the checks do not cover on the child's
+import path. Residuals: the
+ownership and mode checks do not cover the directory's ancestors; a
+test that loads a file by its path from outside the directory loads
+code the checks do not cover; what the git check does not catch
+is stated in ``_git_redirect_refusal``; the checks
+run twice, not continuously, so a change between the second check and
+the child's own walk is not seen; and the completeness and crediting
+refusal messages keep the literal
+``.claude/skills/corpus-management/tests/`` text, so a refusal about the second suite
+names its directory only through its ``GRC_EXTRA_SUITE_ROOT=`` prefix
+(before any run) or the preceding ``Extra suite root`` line.
+
 Stdlib-only Python 3.14.
 """
 
@@ -301,6 +416,7 @@ import json
 import os
 import re
 import secrets
+import stat
 import subprocess
 import sys
 import unittest
@@ -330,6 +446,18 @@ WEIGHTS_SUITE_RELATIVE = WEIGHTS_PATH.relative_to(SUITE_ROOT)
 WEIGHTS_SCHEMA_VERSION = 1
 DEFAULT_UNIT_WEIGHT = 0.1
 MINIMUM_UNIT_WEIGHT = 0.001
+
+# Optional extra suite (see the docstring's extra-suite section). The
+# variable names a directory outside this repository that holds its own
+# tests/ package; the extra run's child also gets PUBLIC_CHECKOUT_ENV,
+# set to REPO_ROOT, so that suite can find the public tree under test.
+EXTRA_SUITE_ENV = "GRC_EXTRA_SUITE_ROOT"
+PUBLIC_CHECKOUT_ENV = "GRC_PUBLIC_CHECKOUT"
+# The pre-push guard's step 1c runs this file from a temporary checkout of
+# the clone being pushed, so REPO_ROOT is that checkout; the guard names
+# the clone itself in this variable, and the extra root is refused inside
+# either.
+GUARD_CLONE_ENV = "GRC_GUARD_CLONE_ROOT"
 
 # Child driver: FIRST consume the per-run nonce from stdin and rebind
 # stdin to os.devnull (closing the pipe), before any test module is
@@ -722,7 +850,8 @@ def _sentinel_refusal(last_line: str, nonce: str,
     return None
 
 
-def main(repo_root: Path = SUITE_ROOT, popen=subprocess.Popen) -> int:
+def main(repo_root: Path = SUITE_ROOT, popen=subprocess.Popen,
+         child_env: dict[str, str] | None = None) -> int:
     modules = discover_test_modules(repo_root)
     refusal = completeness_refusal(modules, repo_root)
     if refusal is not None:
@@ -735,11 +864,15 @@ def main(repo_root: Path = SUITE_ROOT, popen=subprocess.Popen) -> int:
     # child's output even when stdout is a block-buffered pipe.
     sys.stdout.flush()
     nonce = secrets.token_hex(16)
+    # Only the extra suite's run passes child_env; the public run's
+    # launch is unchanged (it inherits this process's environment).
+    env_kwargs = {} if child_env is None else {"env": child_env}
     proc = popen(
         [sys.executable, "-c", _DRIVER, *modules],
         cwd=str(repo_root),
         stdin=subprocess.PIPE,
         stderr=subprocess.PIPE,
+        **env_kwargs,
     )
     # The nonce travels over the child's stdin, never on argv or in the
     # environment, so it never appears in /proc/<pid>/cmdline; the
@@ -1415,24 +1548,642 @@ def verify_shards_main(count: int, repo_root: Path = SUITE_ROOT,
     return returncode
 
 
-def cli(argv: list[str] | None = None) -> int:
-    """Dispatch: no argument runs the whole gate, as every runner surface
-    invokes it; ``--shard I/K`` and ``--verify-shards K`` are the shard
-    modes the pre-push guard's local shards use. Anything else is a refusal (exit 2), never a silent full run."""
+def _unsafe_owner_or_mode(path: Path) -> str | None:
+    """Why another account could put or change code in ``path`` (the
+    extra root, its tests/, or a file or directory its child can load),
+    or None: it is not owned by this process's effective user, or it is
+    group- or world-writable."""
+    try:
+        st = path.lstat()
+    except OSError as exc:
+        return "%s cannot be inspected (%s)" % (path, exc)
+    uid = os.geteuid()
+    if st.st_uid != uid:
+        return ("%s is owned by uid %d, not by this account (uid %d), so "
+                "another account could plant test code that gate 36 would "
+                "run as this one" % (path, st.st_uid, uid))
+    if st.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+        return ("%s is group- or world-writable (mode %04o), so another "
+                "account could plant test code that gate 36 would run as "
+                "this one; remove those write bits (chmod go-w)"
+                % (path, stat.S_IMODE(st.st_mode)))
+    return None
+
+
+def _symlink_refusal(path: Path) -> str:
+    return ("%s is a symlink; what the extra suite's child can load must be "
+            "real files and directories, since a link's target is not "
+            "checked" % path)
+
+
+def _unsafe_tree(top: Path) -> str | None:
+    """Why another account could change code under the directory ``top``,
+    or None: ``top`` or any entry under it (read with lstat, never
+    followed) is a symlink, or _unsafe_owner_or_mode refuses it, or the
+    walk cannot read a directory. No entry is skipped, whatever its name
+    (``.git`` and everything under it included)."""
+    unsafe = _unsafe_owner_or_mode(top)
+    if unsafe is not None:
+        return unsafe
+    walk_errors: list[OSError] = []
+    for dirpath, dirnames, filenames in os.walk(top,
+                                                onerror=walk_errors.append):
+        for name in sorted(dirnames + filenames):
+            path = Path(dirpath) / name
+            try:
+                mode = path.lstat().st_mode
+            except OSError as exc:
+                return "%s cannot be inspected (%s)" % (path, exc)
+            if stat.S_ISLNK(mode):
+                return _symlink_refusal(path)
+            unsafe = _unsafe_owner_or_mode(path)
+            if unsafe is not None:
+                return unsafe
+    if walk_errors:
+        return "cannot inspect %s: %s" % (
+            getattr(walk_errors[0], "filename", top), walk_errors[0])
+    return None
+
+
+_GIT_CHECK_TIMEOUT = 60
+# The config keys _git_redirect_refusal refuses, as a pattern for
+# git config --get-regexp, which matches each key in its canonical form
+# (section and variable name lowercased, a subsection as written).
+_PROMISOR_KEYS = (r"^(extensions\.partialclone"
+                  r"|remote\..*\.(promisor|partialclonefilter))$")
+
+
+def _git_redirect_refusal(root: Path) -> str | None:
+    """Why git run in ``root`` could use a repository, objects or
+    metadata from outside it, which _unsafe_tree does not walk, or None.
+    This is the one full statement of what this check refuses and what
+    it does not catch; the module docstring and both READMEs refer here.
+
+    Git itself is the authority. Once the cheap checks below pass, git
+    is run as ``git --git-dir=<root>/.git --work-tree=<root>
+    --no-replace-objects rev-parse --path-format=absolute --git-dir
+    --git-common-dir --git-path objects`` and then, with the same
+    options before the command, as ``git ... config --name-only -z
+    --get-regexp`` with the pattern ``_PROMISOR_KEYS``; each run has
+    ``root`` as its working directory, a 60-second limit, and this
+    process's environment without any ``GIT_*`` variable (so no
+    inherited ``GIT_DIR``,
+    ``GIT_COMMON_DIR``, ``GIT_OBJECT_DIRECTORY``,
+    ``GIT_ALTERNATE_OBJECT_DIRECTORIES``, ``GIT_CONFIG_*`` or the like
+    steers it, and the extra child is given the same; see "Not
+    caught"), with ``GIT_CEILING_DIRECTORIES`` set to the root's
+    parent, and with ``GIT_NO_LAZY_FETCH=1``, git's own switch that
+    makes a lookup of an object missing from the repository fail
+    instead of fetching the object from a promisor remote, whichever
+    setting makes that remote one (what the switch covers and what it
+    does not is stated under "Not caught"). Exactly these are refused,
+    in this order, each with a one-line reason:
+
+    - a top-level ``HEAD`` entry of any type in ``root`` itself: git
+      takes a directory for a bare repository only when it holds a
+      HEAD (with objects and refs beside it, or in the directory a
+      ``commondir`` beside it names), and git started there with no
+      usable ``.git`` uses it as one whatever the ceiling says;
+    - a ``.git`` that does not exist, is a regular file (a gitfile, as
+      ``git worktree add``, ``git init --separate-git-dir`` and a
+      submodule checkout write, whose ``gitdir:`` line can name a git
+      directory anywhere) or is otherwise not a real directory;
+    - any entry at ``.git/objects/info/alternates`` (git reads objects
+      from the directories it names; ``git clone --shared`` and
+      ``--reference`` write one) or ``.git/objects/info/http-alternates``
+      (git's dumb HTTP transport reads objects from the places it
+      names), empty or not and without reading it: a check by name kept
+      beside git's report, which does not show either file (git reports
+      the same directories with or without one);
+    - git failing to run or to finish, or exiting nonzero: git then does
+      not take the ``.git`` for a repository (no ``HEAD`` file,
+      ``objects`` or ``refs``, a ``HEAD`` git rejects, a ``commondir``
+      naming a directory that is not one, or a git too old for
+      ``--path-format``, which came in git 2.31);
+    - output other than three lines; a git directory or common
+      directory git reports that does not resolve to ``root/.git`` (a
+      ``.git/commondir`` naming another repository is refused here); or
+      an objects directory git reports that does not resolve to a
+      directory inside it;
+    - a config git reads for that repository (the system and global
+      config files, ``.git/config``, a ``.git/config.worktree`` git is
+      set to read, and every file one of them includes) that sets
+      ``extensions.partialClone``, any ``remote.<name>.promisor`` or
+      any ``remote.<name>.partialCloneFilter``, whatever the value: git
+      then fetches each object missing from the root's ``.git`` from
+      that promisor remote whenever it looks the object up (a
+      ``partialCloneFilter`` alone makes its remote one), and the
+      remote's URL can name another repository, a local path to one
+      included; and this read failing to run or to finish, or git
+      exiting other than 0 (a match) or 1 (none). This refusal by name
+      is the control on lazy fetch that the tests exercise, alongside
+      ``GIT_NO_LAZY_FETCH`` where git honours it, which only this
+      check's own git runs and the extra child's environment carry
+      (see "Not caught"), since a process without the switch still
+      fetches;
+    - any entry above that lstat cannot inspect for a reason other than
+      its absence, and a reported path that cannot be resolved.
+
+    Not caught:
+
+    - every git pointer below the root's top level other than the
+      top-level ``.git`` itself, its ``commondir`` and its
+      ``objects/info/`` files, which this code accepts unread wherever
+      the walk accepts their owner, mode and type: a ``.git`` file or
+      directory, ``commondir``, ``objects/info/alternates`` or
+      ``objects/info/http-alternates`` in a nested repository (a
+      submodule checkout's gitfile at ``<root>/<path>/.git``, a
+      ``<root>/vendor/.git`` directory) or in a submodule's or linked
+      worktree's git directory under ``.git/modules/`` or
+      ``.git/worktrees/``, and a subdirectory laid out as a bare
+      repository (a ``tests/`` holding a HEAD, objects and refs): git
+      started in, or pointed at, such a directory uses what it names,
+      since git is asked about ``<root>/.git`` alone and no pointer
+      file is read (a ``commondir`` or ``objects/`` at the root's own
+      top level is accepted too when there is no top-level ``HEAD``,
+      without which git does not take the root for a repository);
+    - what any other config setting git reads for the root points git
+      at outside it, since this check reads no other setting and git's
+      report covers its git, common and objects directories only. From
+      git 2.53.0's variable list (``git help --config``), with the
+      ``filter.<driver>.process`` setting that gitattributes documents,
+      these settings name something outside the root: other config
+      files (``include.path``, ``includeIf.<condition>.path``); a
+      directory git uses (``core.worktree``, the work tree;
+      ``core.hooksPath``, the hooks; ``init.templateDir``,
+      ``fsmonitor.socketDir``, ``format.outputDirectory``,
+      ``http.sslCAPath``); a file git reads (``core.excludesFile``,
+      ``core.attributesFile``, ``commit.template``,
+      ``blame.ignoreRevsFile``, ``mailmap.file``, ``diff.orderFile``,
+      ``fsck.skipList``, ``fetch.fsck.skipList``,
+      ``receive.fsck.skipList``, ``format.signatureFile``,
+      ``gpg.ssh.allowedSignersFile``, ``gpg.ssh.revocationFile``,
+      ``user.signingKey`` when it is a key file's path,
+      ``http.cookieFile``, ``http.sslCAInfo``, ``http.sslCert``,
+      ``http.sslKey``, ``http.proxySSLCAInfo``, ``http.proxySSLCert``,
+      ``http.proxySSLKey``, ``sendemail.aliasesFile``,
+      ``sendemail.mailmap.file``, ``sendemail.smtpSSLCertPath``) or
+      writes (``trace2.normalTarget``, ``trace2.perfTarget``,
+      ``trace2.eventTarget``, ``gc.repackFilterTo``, ``gitcvs.logFile``);
+      a program git runs (``core.fsmonitor``, ``core.editor``,
+      ``core.pager``, ``pager.<cmd>``, ``core.askPass``,
+      ``core.sshCommand``, ``core.gitProxy``,
+      ``core.alternateRefsCommand``, ``credential.helper``,
+      ``credential.<url>.helper``, ``diff.external``,
+      ``diff.<driver>.command``, ``diff.<driver>.textconv``,
+      ``filter.<driver>.clean``, ``filter.<driver>.smudge``,
+      ``filter.<driver>.process``, ``merge.<driver>.driver``,
+      ``difftool.<tool>.cmd``, ``difftool.<tool>.path``,
+      ``mergetool.<tool>.cmd``, ``mergetool.<tool>.path``,
+      ``gpg.program``, ``gpg.<format>.program``,
+      ``gpg.ssh.defaultKeyCommand``, ``sequence.editor``,
+      ``interactive.diffFilter``, an ``alias.<name>`` that starts with
+      ``!``, ``gc.recentObjectsHook``, ``uploadpack.packObjectsHook``,
+      ``remote.<name>.uploadpack``, ``remote.<name>.receivepack``,
+      ``remote.<name>.vcs``, ``trailer.<keyAlias>.cmd``,
+      ``trailer.<keyAlias>.command``, ``browser.<tool>.cmd``,
+      ``browser.<tool>.path``, ``man.<tool>.cmd``, ``man.<tool>.path``,
+      ``guitool.<name>.cmd``, ``help.browser``, ``web.browser``,
+      ``instaweb.httpd``, ``imap.tunnel``, ``sendemail.ccCmd``,
+      ``sendemail.toCmd``, ``sendemail.headerCmd``); and a repository,
+      URL or proxy git fetches from or pushes to when a command asks it
+      to (``remote.<name>.url``, ``remote.<name>.pushurl``,
+      ``url.<base>.insteadOf``, ``url.<base>.pushInsteadOf``,
+      ``submodule.<name>.url``, ``bundle.<id>.uri``,
+      ``fetch.bundleURI``, ``http.proxy``, ``remote.<name>.proxy``). A
+      setting git adds after 2.53.0, or one this list misses, is not
+      caught either;
+    - lazy fetching by any process that does not carry
+      ``GIT_NO_LAZY_FETCH=1``. Exactly these processes are given it,
+      each in place of an inherited value: this check's own two git
+      runs, and the extra child. Neither of the check's runs looks up
+      an object (``rev-parse`` here reports paths and ``config`` reads
+      settings), so there the switch keeps them from fetching but does
+      not make the check refuse a root whose ``.git`` lacks objects.
+      The extra child passes its environment to every process it
+      starts that is not given another, so git that a test runs in
+      the root, directly or through a process it starts, fails on an
+      object missing from the root's ``.git`` instead of fetching it,
+      whichever setting makes a remote a promisor one. Outside the
+      switch: a process started with an environment that lacks it or
+      sets it to ``0`` (a test that clears its own environment, or
+      passes ``subprocess`` an ``env`` without it, among them), the
+      public child, whose environment is unchanged, git run in the
+      root by anything this runner did not start, and a git too old
+      to know the switch, which ignores it. The switch stops only a
+      lazy fetch: a command that fetches on purpose (``git fetch``,
+      ``git pull``) still fetches, as the item above says. The child's
+      switch also holds for git a test runs outside the root, so a
+      test that needs a lazy fetch in a repository of its own sets the
+      variable to ``0`` for that command;
+    - git as a test runs it, beyond the environment the child is
+      given. The extra child gets this check's own git environment:
+      every inherited ``GIT_*`` variable is removed, and only
+      ``GIT_NO_LAZY_FETCH`` (above) and ``GIT_CEILING_DIRECTORIES``
+      (below) are set, so git a test runs in the root with that
+      environment selects the repository, objects and config this
+      check validated. Each git-specific environment variable through
+      which git selects a repository (``GIT_DIR``, ``GIT_WORK_TREE``,
+      ``GIT_COMMON_DIR``, ``GIT_INDEX_FILE``, ``GIT_NAMESPACE``,
+      ``GIT_CEILING_DIRECTORIES``,
+      ``GIT_DISCOVERY_ACROSS_FILESYSTEM``), an object store
+      (``GIT_OBJECT_DIRECTORY``, ``GIT_ALTERNATE_OBJECT_DIRECTORIES``,
+      ``GIT_NO_REPLACE_OBJECTS``, ``GIT_REPLACE_REF_BASE``,
+      ``GIT_SHALLOW_FILE``, ``GIT_QUARANTINE_PATH``), its configuration
+      (``GIT_CONFIG``, ``GIT_CONFIG_GLOBAL``, ``GIT_CONFIG_SYSTEM``,
+      ``GIT_CONFIG_NOSYSTEM``, ``GIT_CONFIG_COUNT`` with
+      ``GIT_CONFIG_KEY_<n>`` and ``GIT_CONFIG_VALUE_<n>``,
+      ``GIT_CONFIG_PARAMETERS``, ``GIT_ATTR_SOURCE``) or the programs
+      and templates it uses (``GIT_EXEC_PATH``, ``GIT_TEMPLATE_DIR``)
+      is named ``GIT_*``, so the whole prefix is removed, not a list
+      of names, and a variable a later git adds is removed too. So
+      are git's other ``GIT_*`` variables (author and committer
+      identity, ``GIT_SSH_COMMAND``, ``GIT_TRACE`` and the like); a
+      test that needs one sets it itself. ``HOME`` and
+      ``XDG_CONFIG_HOME``, which locate git's global config file, are
+      kept, as they are for this check, which therefore reads the same
+      file. Not caught: a test can set any of these variables, or
+      build an environment without the two the child is given, for
+      git it runs; replacement objects are disabled for this check
+      only; and git run outside the root is not covered. The child is
+      given no
+      ``GIT_DIR``, which would send every git command a test runs, one
+      in a temporary repository of its own included, to the root's
+      ``.git``. Its ``GIT_CEILING_DIRECTORIES`` (the root's parent,
+      replacing any inherited value) only keeps git started in the root
+      or below it from using an enclosing repository should the root's
+      ``.git`` stop being one after this check; it does not hold for an
+      environment a test builds without it, and a parent path holding a
+      colon, which that variable reads as a separator, gives no working
+      ceiling;
+    - a change after the check: like every check here, it runs before
+      anything runs and again just before the extra child starts, not
+      continuously."""
+    head = root / "HEAD"
+    try:
+        head.lstat()
+    except FileNotFoundError:
+        pass
+    except OSError as exc:
+        return "%s cannot be inspected (%s)" % (head, exc)
+    else:
+        return ("%s exists, so git can take the extra root itself for a "
+                "bare repository, whose objects, refs and config these "
+                "checks do not cover; keep no HEAD at the top level of the "
+                "extra root" % head)
+    git = root / ".git"
+    try:
+        mode = git.lstat().st_mode
+    except FileNotFoundError:
+        return ("%s does not exist, so git run in the extra root would use "
+                "a repository it finds in the directories above it, which "
+                "these checks do not cover; make the extra root a git "
+                "repository (git init under umask 022)" % git)
+    except OSError as exc:
+        return "%s cannot be inspected (%s)" % (git, exc)
+    if stat.S_ISREG(mode):
+        return ("%s is a regular file (a gitfile), whose gitdir: line "
+                "can point git at a directory outside the extra root "
+                "that these checks do not cover; use a real .git "
+                "directory, not a linked worktree or a "
+                "--separate-git-dir checkout" % git)
+    if not stat.S_ISDIR(mode):
+        return ("%s is not a directory, so git could be pointed at a "
+                "directory outside the extra root that these checks "
+                "do not cover; use a real .git directory" % git)
+    for name, reason in (
+            ("alternates",
+             "so git reads objects from the directories it names, which "
+             "these checks do not cover (an empty one is refused too); use "
+             "a repository that holds all its own objects, not one made by "
+             "git clone --shared or --reference"),
+            ("http-alternates",
+             "so git's dumb HTTP transport reads objects from the places it "
+             "names, which these checks do not cover (an empty one is "
+             "refused too); use a repository whose .git holds no "
+             "http-alternates")):
+        path = git / "objects" / "info" / name
+        try:
+            path.lstat()
+        except (FileNotFoundError, NotADirectoryError):
+            continue
+        except OSError as exc:
+            return "%s cannot be inspected (%s)" % (path, exc)
+        return "%s exists, %s" % (path, reason)
+    pinned = ["git", "--git-dir=%s" % git, "--work-tree=%s" % root,
+              "--no-replace-objects"]
+    command = pinned + ["rev-parse", "--path-format=absolute", "--git-dir",
+                        "--git-common-dir", "--git-path", "objects"]
+    env = {name: value for name, value in os.environ.items()
+           if not name.startswith("GIT_")}
+    env["GIT_CEILING_DIRECTORIES"] = str(root.parent)
+    # Neither run below looks up an object; with this set, one that did
+    # would fail on an object missing from the root's .git instead of
+    # fetching it from another repository.
+    env["GIT_NO_LAZY_FETCH"] = "1"
+    try:
+        result = subprocess.run(command, cwd=root, env=env,
+                                stdin=subprocess.DEVNULL,
+                                capture_output=True, encoding="utf-8",
+                                errors="surrogateescape",
+                                timeout=_GIT_CHECK_TIMEOUT)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return ("git could not be run to check %s (%s), so where git takes "
+                "its repository, objects and metadata from cannot be "
+                "established" % (git, " ".join(str(exc).split())))
+    if result.returncode != 0:
+        return ("%s is not a repository git accepts (git rev-parse exited "
+                "%d: %s), so git run in the extra root would use one it "
+                "finds in the directories above it, which these checks do "
+                "not cover; use a .git that git init or git clone made"
+                % (git, result.returncode,
+                   " ".join(result.stderr.split()) or "no message"))
+    lines = result.stdout.removesuffix("\n").split("\n")
+    if len(lines) != 3:
+        return ("git rev-parse printed %d lines, not 3, for %s, so where "
+                "git takes its repository and objects from cannot be "
+                "established" % (len(lines), git))
+    try:
+        expected = git.resolve()
+        git_dir, common_dir, objects = (Path(line).resolve()
+                                        for line in lines)
+    except (OSError, RuntimeError) as exc:
+        return ("the directories git reports for %s cannot be resolved "
+                "(%s)" % (git, exc))
+    if git_dir != expected:
+        return ("%s is not the git directory git reports (%s), so git reads "
+                "a repository these checks do not cover; use a real .git "
+                "directory" % (git, git_dir))
+    if common_dir != expected:
+        return ("%s is not the common directory git reports (%s), so git "
+                "reads its config, hooks, objects and refs from that "
+                "directory, which these checks do not cover; use a "
+                "repository whose .git holds no commondir"
+                % (git, common_dir))
+    if objects == expected or not objects.is_relative_to(expected):
+        return ("%s does not hold the objects directory git reports (%s), "
+                "so git reads objects these checks do not cover"
+                % (git, objects))
+    try:
+        config = subprocess.run(pinned + ["config", "--name-only", "-z",
+                                          "--get-regexp", _PROMISOR_KEYS],
+                                cwd=root, env=env, stdin=subprocess.DEVNULL,
+                                capture_output=True, encoding="utf-8",
+                                errors="surrogateescape",
+                                timeout=_GIT_CHECK_TIMEOUT)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return ("git could not be run to read the config of %s (%s), so "
+                "whether git fetches objects from another repository cannot "
+                "be established" % (git, " ".join(str(exc).split())))
+    if config.returncode == 0:
+        names = [" ".join(name.split()) for name in config.stdout.split("\0")
+                 if name]
+        return ("%s has a config that sets %s, so git fetches each object "
+                "missing from it from a promisor remote, which can name "
+                "another repository these checks do not cover (refused "
+                "whatever the value); use a repository that is not a "
+                "partial clone and names no promisor remote"
+                % (git, ", ".join(names) or "a promisor setting"))
+    if config.returncode != 1 or config.stdout:
+        return ("git config exited %d reading the config of %s (%s), so "
+                "whether git fetches objects from another repository cannot "
+                "be established"
+                % (config.returncode, git,
+                   " ".join(config.stderr.split()) or "no message"))
+    return None
+
+
+def _unsafe_suite_file(root: Path) -> str | None:
+    """Why another account could change code the extra suite's child
+    loads, or what git reads or runs there, or None. The child runs with
+    ``root`` as its cwd and without -I, and a test can load code from any
+    entry under ``root``, not only from what an import statement names:
+    importlib.import_module loads a package whose name is not an
+    identifier (``build-output``), and any file can be loaded by its
+    path. Git, which a test may run in ``root``, reads or runs many files
+    under ``.git`` by fixed name (the config and hooks,
+    ``config.worktree``, ``commondir``, ``info/attributes``, the index,
+    and each submodule's config and hooks under ``modules/``). So every
+    entry under ``root``, whatever its name (README.md, dot-directories
+    and ``.git`` with everything under it among them), is checked by
+    _unsafe_tree: read with lstat, a symlink is refused, and so is an
+    entry _unsafe_owner_or_mode refuses or a directory the walk cannot
+    read. What git writes under ``.git`` under umask 002 (a commit's
+    group-writable index, for one) refuses the next run, so the suite's
+    repository must be created and used under umask 022. Once the walk
+    passes, _git_redirect_refusal checks the root's repository with git
+    itself as the authority; its docstring states what that check
+    refuses and what it does not catch."""
+    unsafe = _unsafe_tree(root)
+    if unsafe is not None:
+        return unsafe
+    return _git_redirect_refusal(root)
+
+
+def extra_suite_root(environ=None) -> tuple[Path | None, str | None]:
+    """``(root, None)`` for a usable GRC_EXTRA_SUITE_ROOT, ``(None, None)``
+    when it is unset, and ``(None, refusal)`` otherwise (see the
+    docstring's extra-suite section). It runs before anything runs and
+    again just before the extra child starts."""
+    environ = os.environ if environ is None else environ
+    if EXTRA_SUITE_ENV not in environ:
+        return None, None
+    raw = environ[EXTRA_SUITE_ENV]
+
+    def refusal(reason: str) -> tuple[None, str]:
+        return None, "%s=%r: %s" % (EXTRA_SUITE_ENV, raw, reason)
+
+    if not raw:
+        return refusal("empty; unset it to run this suite alone")
+    path = Path(raw)
+    if not path.is_absolute():
+        return refusal("not an absolute path")
+    try:
+        root = path.resolve(strict=True)
+    except (OSError, RuntimeError) as exc:
+        return refusal("cannot be resolved (%s)" % exc)
+    if not root.is_dir():
+        return refusal("%s is not a directory" % root)
+    if root.is_relative_to(REPO_ROOT):
+        return refusal("%s lies inside this repository (%s); the extra "
+                       "suite must be supplied from outside it"
+                       % (root, REPO_ROOT))
+    if GUARD_CLONE_ENV in environ:
+        clone_raw = environ[GUARD_CLONE_ENV]
+        clone_path = Path(clone_raw)
+        if not clone_raw or not clone_path.is_absolute():
+            return refusal("%s=%r is empty or not an absolute path, so "
+                           "whether the extra suite lies inside the clone "
+                           "being pushed cannot be checked"
+                           % (GUARD_CLONE_ENV, clone_raw))
+        try:
+            clone = clone_path.resolve(strict=True)
+        except (OSError, RuntimeError) as exc:
+            return refusal("%s=%r cannot be resolved (%s), so whether the "
+                           "extra suite lies inside the clone being pushed "
+                           "cannot be checked"
+                           % (GUARD_CLONE_ENV, clone_raw, exc))
+        if not clone.is_dir():
+            return refusal("%s=%r is not a directory, so whether the extra "
+                           "suite lies inside the clone being pushed cannot "
+                           "be checked" % (GUARD_CLONE_ENV, clone_raw))
+        if root.is_relative_to(clone):
+            return refusal("%s lies inside the clone being pushed (%s=%s); "
+                           "the extra suite must be supplied from outside "
+                           "it" % (root, GUARD_CLONE_ENV, clone))
+    # The root's owner and mode first, so a directory this account cannot
+    # search (mode 000, or another account's 0700 directory) is refused
+    # for its real cause, not as one with no tests/.
+    unsafe = _unsafe_owner_or_mode(root)
+    if unsafe is not None:
+        return refusal(unsafe)
+    tests_dir = root / "tests"
+    try:
+        tests_mode = tests_dir.lstat().st_mode
+    except FileNotFoundError:
+        return refusal("%s has no tests/ directory" % root)
+    except OSError as exc:
+        return refusal("%s cannot be inspected (%s)" % (tests_dir, exc))
+    if stat.S_ISLNK(tests_mode):
+        return refusal("%s is a symlinked tests/ directory, which could "
+                       "hide test files from the walk" % tests_dir)
+    if not stat.S_ISDIR(tests_mode):
+        return refusal("%s has no tests/ directory" % root)
+    unsafe = _unsafe_owner_or_mode(tests_dir)
+    if unsafe is not None:
+        return refusal(unsafe)
+    # The suite's own completeness check, here as well as in its run, so
+    # an empty, unreadable or incomplete tests/ is refused before the
+    # public suite runs, not after it.
+    incomplete = completeness_refusal(discover_test_modules(root), root)
+    if incomplete is not None:
+        return refusal(incomplete)
+    # Every file and directory under the root, not only the root and
+    # tests/ above: a world-writable test file in a 0755 tests/ can be
+    # rewritten by another account, and a test can load any file there.
+    unsafe = _unsafe_suite_file(root)
+    if unsafe is not None:
+        return refusal(unsafe)
+    return root, None
+
+
+def _run_extra_suite(extra_root: Path, popen) -> int:
+    """The extra suite alone, in its own child. The variable is checked
+    again just before the child starts and must still resolve to
+    ``extra_root``, so a tests/ swapped for a symlink, or a path
+    retargeted, while the public suite ran is refused (exit 2)."""
+    print("Extra suite root (%s): %s" % (EXTRA_SUITE_ENV, extra_root))
+    sys.stdout.flush()
+    again, refusal = extra_suite_root()
+    if refusal is None and again != extra_root:
+        refusal = ("%s no longer names %s, which was checked before the "
+                   "run (now: %s)" % (EXTRA_SUITE_ENV, extra_root,
+                                      "unset" if again is None else again))
+    if refusal is not None:
+        print("REFUSED: " + refusal, file=sys.stderr)
+        return 2
+    # Git's environment as _git_redirect_refusal ran it: every inherited
+    # GIT_* variable removed, so git the child runs in the root selects
+    # the repository, objects and config that check validated, not one
+    # an inherited GIT_DIR, GIT_OBJECT_DIRECTORY, GIT_CONFIG_* or the
+    # like names (that docstring lists them). The two set below are the
+    # child's only GIT_* variables.
+    child_env = {name: value for name, value in os.environ.items()
+                 if not name.startswith("GIT_")}
+    child_env[PUBLIC_CHECKOUT_ENV] = str(REPO_ROOT)
+    # Git started in the extra root, or below it, with this environment
+    # looks for no repository above the root: a root whose .git stops
+    # being a repository after the check above (which refuses one that
+    # is not) would otherwise use an
+    # enclosing repository these checks do not cover. The ceiling is the
+    # root's parent, since git still searches upward from a starting
+    # directory that is itself the ceiling. An inherited value is
+    # replaced.
+    child_env["GIT_CEILING_DIRECTORIES"] = str(extra_root.parent)
+    # Git run by the child, or by any process it starts that keeps this
+    # environment, fails on an object missing from the root's .git
+    # instead of fetching it from a promisor remote, whichever setting
+    # makes the remote one; _git_redirect_refusal states what stays
+    # outside it. An inherited value is replaced.
+    child_env["GIT_NO_LAZY_FETCH"] = "1"
+    # No bytecode cache written into the extra root: a __pycache__ made
+    # under a umask such as 002 is group-writable, so the check above
+    # would refuse every later run. An inherited value is overridden (an
+    # empty one does not stop the writes), and an inherited cache prefix
+    # is dropped, so the child reads no bytecode from a directory outside
+    # the checked root.
+    child_env["PYTHONDONTWRITEBYTECODE"] = "1"
+    child_env.pop("PYTHONPYCACHEPREFIX", None)
+    # Dropped too: the extra-suite variables, so a test that runs this
+    # file does not start the extra suite again, and PYTHONPATH, so no
+    # inherited entry puts a directory the checks above do not cover on
+    # the child's import path.
+    for name in (EXTRA_SUITE_ENV, GUARD_CLONE_ENV, "PYTHONPATH"):
+        child_env.pop(name, None)
+    return main(extra_root, popen=popen, child_env=child_env)
+
+
+def _run_with_extra_suite(extra_root: Path, popen) -> int:
+    """This skill's suite, then the extra suite; neither result hides the
+    other (exit 2 when either refused, else the first nonzero)."""
+    public_code = main(popen=popen)
+    extra_code = _run_extra_suite(extra_root, popen)
+    print("Suite results: public exit %d, extra exit %d"
+          % (public_code, extra_code))
+    sys.stdout.flush()
+    if 2 in (public_code, extra_code):
+        return 2
+    return public_code or extra_code
+
+
+def cli(argv: list[str] | None = None, popen=subprocess.Popen) -> int:
+    """Dispatch: no argument runs the whole gate, the form
+    run_all_audits.sh uses (plus the optional extra suite when
+    GRC_EXTRA_SUITE_ROOT is set); ``--shard I/K`` and ``--verify-shards
+    K`` are the shard modes the pre-push guard's local shards and the
+    local server use (``--shard`` is refused while GRC_EXTRA_SUITE_ROOT
+    is set; ``--verify-shards`` runs no test and ignores it);
+    ``--extra-suite`` runs the extra suite alone, as the pre-push
+    guard's step 1c does. Anything else is a refusal (exit 2), never a silent full run."""
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["--verify-shards"]:
+        # No test runs, so no suite can be left out: the variable is
+        # neither read nor checked.
+        extra_root, extra_refusal = None, None
+    else:
+        extra_root, extra_refusal = extra_suite_root()
+    if extra_refusal is not None:
+        print("REFUSED: " + extra_refusal, file=sys.stderr)
+        return 2
     if not argv:
-        return main()
+        if extra_root is None:
+            return main(popen=popen)
+        return _run_with_extra_suite(extra_root, popen)
+    if argv == ["--extra-suite"]:
+        if extra_root is None:
+            print("REFUSED: --extra-suite runs the suite %s names, but it "
+                  "is unset" % EXTRA_SUITE_ENV, file=sys.stderr)
+            return 2
+        return _run_extra_suite(extra_root, popen)
+    if extra_root is not None and argv[0] == "--shard":
+        print("REFUSED: %s is set, but --shard covers this skill's suite "
+              "only; unset it for shard mode (the pre-push guard runs its "
+              "shards without it, then --extra-suite)" % EXTRA_SUITE_ENV,
+              file=sys.stderr)
+        return 2
     try:
         if argv[0] == "--shard" and len(argv) == 2:
             index, count = parse_shard_spec(argv[1])
-            return shard_main(index, count)
+            return shard_main(index, count, popen=popen)
         if argv[0] == "--verify-shards" and len(argv) == 2:
-            return verify_shards_main(parse_shard_count(argv[1]))
+            return verify_shards_main(parse_shard_count(argv[1]),
+                                      popen=popen)
     except ValueError as exc:
         print("REFUSED: " + str(exc), file=sys.stderr)
         return 2
     print("REFUSED: usage: run-linter-regression.py [--shard I/K | "
-          "--verify-shards K] (no other argument)", file=sys.stderr)
+          "--verify-shards K | --extra-suite] (no other argument)",
+          file=sys.stderr)
     return 2
 
 

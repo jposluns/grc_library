@@ -1,7 +1,7 @@
 # Repository tooling
 
-**Version:** 0.0.2\
-**Date:** 2026-11-24
+**Version:** 0.0.3\
+**Date:** 2026-11-30
 
 The Corpus-Management compiler (`build-corpus-management.py`) generates two full always-loaded
 prose rules, a compact rule index in the corpus-management skill directory (read when the skill
@@ -31,6 +31,8 @@ Each individual linter is self-documenting via its module docstring (`python3 .c
 - a green child exit whose LAST stderr line is not the child driver's completion sentinel, carrying the per-run nonce the parent delivered over the child's stdin (never on argv or in the environment, and consumed before any test module is imported), `testsRun`, `notStarted` (loaded tests a `SkipTest` raised in `setUpClass` kept from starting, counted from the loaded suite: unittest runs `setUpClass` once per run of consecutive cases of the same class object, so each such run of never-started occurrences since the previous matched start takes one skip record of its class arrived in that stretch and counts each of its occurrences once, two classes sharing a module and qualname are two runs, and one skip record never covers two runs; one run contributes at most one counted record: a class cleanup's `SkipTest` after a skipped `setUpClass` is recorded under the same `setUpClass` name, and such further records of one run, told apart from a later run's by arriving back to back (no start and no other skip record in between) with the same holder and the same `_previousTestClass` on the result, are discarded, not credited to a later run; the grouping of records into runs depends on unittest's private `_previousTestClass` attribute and its set-up order (set to a run's class only after that class's set-up; read in CPython 3.14 and 3.11 `suite.py`), which unittest does not document, so a change there could misgroup records (an accepted residual); when the result object has no `_previousTestClass` attribute at all as a `setUpClass` skip record arrives, the run is refused (exit 2, naming `_previousTestClass` and the Python version), never grouped by a default (`None`, its value before the first test, is an answer); so a green run with such a skip in a module that otherwise started a test is not refused; it does not count tests of a skip-decorated class, which reach `startTest`, nor tests a `SkipTest` in `setUpModule` kept from starting, which therefore fail this reconciliation), the per-module test counts and `wasSuccessful=True`.
 
 Passing output: stdout carries the module list (`Running test modules:` and one indented module name per line), printed before the run; stderr carries unittest's own output unchanged, followed by the completion sentinel as its one extra, last line. A regression test in [`.claude/skills/corpus-management/tests/test_regression_gate.py`](../tests/test_regression_gate.py) pins this shape against a direct `python3 -m unittest` run.
+
+Optional extra suite: when the environment variable `GRC_EXTRA_SUITE_ROOT` names an absolute directory outside this repository that holds its own `tests/` package, the no-argument run (gate 36 in `run_all_audits.sh`) runs this suite first, exactly as without the variable, and then that suite in its own child, with the same refusals, its own nonce and sentinel, that directory as working directory, and every inherited `GIT_*` variable removed, `GRC_PUBLIC_CHECKOUT` set to this repository's root, `GIT_CEILING_DIRECTORIES` set to that directory's parent, `GIT_NO_LAZY_FETCH` set to 1, `PYTHONDONTWRITEBYTECODE` set to 1, and `PYTHONPYCACHEPREFIX`, `GRC_EXTRA_SUITE_ROOT`, `GRC_GUARD_CLONE_ROOT` and `PYTHONPATH` removed, so git that child runs in the directory selects the repository, objects and config the git check validated, not one an inherited variable names, that child writes no bytecode cache into the directory, a test that runs the runner does not start that suite again, and no inherited `PYTHONPATH` puts an unchecked directory on the child's import path. The second suite runs even when the first run fails; the exit status is 2 when either run refused, otherwise the first nonzero status. A bad value is refused (exit 2) before anything runs; bad values include a directory, or its `tests/`, that this account does not own or that is group- or world-writable (the directory is checked before its `tests/` is looked up, so one this account cannot search is refused for that cause, not as having no `tests/`), a suite the completeness checks refuse, and a suite where any file or directory under that directory, whatever its name, is a symlink, is not owned by this account, or is group- or world-writable, since a test can load code from any of them. A `.git` directory is no exception: git reads or runs many files there by fixed name (the config and hooks, `config.worktree`, `commondir`, `info/attributes`, the index, and each submodule's config and hooks under `modules/`), so every entry under `.git`, at any depth, is checked with the same owner, mode and symlink rules, and a group-writable file anywhere under that directory, `.git` included, is refused. Once that walk passes, the directory's repository is checked with git itself as the authority, so the directory must be a git repository with a real `.git` directory; the docstring of `_git_redirect_refusal` in `run-linter-regression.py` states, once, what that check refuses and what it does not catch, and what the child's `GIT_CEILING_DIRECTORIES` does. The suite's repository must therefore be created and used under umask 022: a `git init` or `git clone` under umask 002 leaves `.git`, its config and its hooks group-writable, a commit under umask 002 leaves a group-writable index, `COMMIT_EDITMSG` and logs, and a checkout, merge or pull under umask 002 leaves the files it writes group-writable. `core.sharedRepository` (for example `git init --shared=0644`) can stand in for umask 022 only where git then writes no group- or world-writable file, which it does not guarantee: it does not set the modes of checked-out files, and with git 2.53.0 a commit under umask 002 still left `.git/COMMIT_EDITMSG` group-writable. Tests must not write under that directory either, since a file a test writes there under umask 002 is group-writable and the next run is refused. What that check does not catch is stated there too. When `GRC_GUARD_CLONE_ROOT` is set (the pre-push guard's step 1c sets it to the clone being pushed, since the runner then runs from a temporary checkout), a directory inside that clone is refused too. The checks run again just before the second child starts. `--extra-suite` runs that suite alone. `--shard` is refused while the variable is set, so the full pre-push guard runs its shards without it and then `--extra-suite` as its own step; `--verify-shards` runs no test and ignores the variable. Unset, nothing changes, and this repository ships no such suite. [`.claude/skills/corpus-management/tests/README.md`](../tests/README.md) "Running" gives the full rules.
 
 What the nonce and sentinel defend against: accidental early exits (a premature `SystemExit` before the sentinel), grandchild or stray output standing in for the summary or the sentinel, dropped modules, and zero-test modules (a module hollowed to zero tests). What they do NOT defend against: test code in the child process that deliberately reads the driver's state. The driver is a `python -c` script, so the nonce is a module-level global of `__main__`; one line of test code (`import __main__`) recovers it and can forge a complete sentinel. This is a documented accepted residual, pinned by a test in [`.claude/skills/corpus-management/tests/test_regression_gate.py`](../tests/test_regression_gate.py), so a change that closes the channel must update that test and this paragraph together. They also do not defend against a partially hollowed module (a `load_tests` that returns some but not all of a module's tests), because the loaded suite is the gate's only ground truth. No in-process scheme is proof against deliberately adversarial in-process code.
 
@@ -157,9 +159,13 @@ Direct `.claude/skills/corpus-management/tools/pre-push-guard.sh` runs remain av
 Every guarded push reruns the guard, even after a direct pass or transport
 failure. Output streams through a regular temporary file with the guard's exit
 status preserved. The guard environment allows only `LANG`, `LC_*`,
-`TMPDIR`, `TERM`, `GRC_STORE`, `SSH_AUTH_SOCK` and the lowercase and uppercase
+`TMPDIR`, `TERM`, `GRC_STORE`, `GRC_EXTRA_SUITE_ROOT`, `SSH_AUTH_SOCK` and the
+lowercase and uppercase
 `http_proxy`, `https_proxy`, `ftp_proxy`, `all_proxy` and `no_proxy` variables.
-`GRC_STORE` is a deliberate caller-controlled store selection. Askpass settings
+`GRC_STORE` is a deliberate caller-controlled store selection.
+`GRC_EXTRA_SUITE_ROOT` passes through so that a push through the hook runs the
+guard's step 1c (the extra suite) as a direct guard run does; unset, there is
+no step 1c. Askpass settings
 and global Git credential helpers, URL rewrites and SSH command settings are
 not preserved. Helpers outside the fixed PATH are unavailable; a failed fetch
 prints a warning that delta gates may use a stale local base.
@@ -235,7 +241,23 @@ shard that exits 0 without step outputs (exit 2, before the reconcile) or a
 failing reconcile (its own status: 1 failure, 2 refusal) fails the push and
 keeps the checkouts, printing their paths. INT, TERM or HUP during the shards
 stops every shard's process group, waits for them, keeps and names every
-checkout and log, and exits 130, 143 or 129. A kept shard directory is
+checkout and log, and exits 130, 143 or 129. When `GRC_EXTRA_SUITE_ROOT` is
+set, the shards run without it (`--shard` refuses it) and, once they and the
+reconcile pass, the guard runs the extra suite as its own step 1c
+(`run-linter-regression.py --extra-suite`, from the first shard's checkout,
+so `GRC_PUBLIC_CHECKOUT` names the commit being pushed, with
+`GRC_GUARD_CLONE_ROOT` naming this clone); its failure fails
+the push with its own status and keeps the checkouts. Step 1c's process group
+is tracked apart from the shards', which have all ended by then, so INT, TERM
+or HUP during step 1c stops that group alone, keeps every checkout and log,
+and exits 130, 143 or 129. A signal that arrives while step 1c starts the
+extra suite is held until its process group is recorded and then acted on,
+and one that arrives after the extra suite has ended is still reported as
+arriving during step 1c. Step 1c has a time limit of 3600 seconds
+(`REGRESSION_EXTRA_SUITE_TIMEOUT` in the guard): an extra suite still running
+then has its process group stopped the same way (TERM, then KILL after 10
+seconds), and the push fails with exit 124, naming the time limit and
+keeping every checkout and log. A kept shard directory is
 reported as left behind, with what it holds and any process still using it,
 but with no removal command while that run lasts; the next push reports it
 until it is removed. A passing run removes its own checkouts and acts on

@@ -25176,7 +25176,24 @@ class PrePushGuardFastPathTests(unittest.TestCase):
     # holding a file in its checkout, so the shard directory cannot be
     # removed; FIXTURE_SHARD_UNREGISTER_CHECKOUT one that deletes its
     # checkout's git record, so git worktree remove fails and the checkout is
-    # no longer registered.
+    # no longer registered. Run as --extra-suite (the full guard's step 1c,
+    # when GRC_EXTRA_SUITE_ROOT is set), it logs one JSON line to SHARDS_LOG
+    # with ".extra" appended, prints a passing summary and exits
+    # FIXTURE_EXTRA_RC (0 by default); each shard's line records
+    # GRC_EXTRA_SUITE_ROOT as it sees it (null when unset), and the extra
+    # suite's line also records GRC_GUARD_CLONE_ROOT. With
+    # FIXTURE_EXTRA_HANG naming a directory (hold_shards' marks), the
+    # extra suite first starts a child in its own process group
+    # (EXTRA_CHILD: isolated Python, -I, with this fixture's built
+    # environment, which ignores TERM and holds that FIFO open itself, so
+    # only KILL to the group, or that cleanup, ends it), waits for its
+    # "ready" line and writes "child-pid child-pgid" to extra-child there,
+    # then writes "pid pgid start" to started-0 there (index 0, so
+    # release_shards' survey finds it as it finds a shard's started-<i>;
+    # the child is found there by its command line, which names the FIFO)
+    # and then reads the FIFO FIXTURE_SHARD_RELEASE names until no writer
+    # holds it, so it lives until it is stopped or the test's cleanup
+    # closes that FIFO.
     # FIXTURE_SHARD_HANG names a directory: every shard first writes "pid
     # pgid start" to started-<i> there, so the test's cleanup knows every
     # shard that started, then starts a child (SHARD_CHILD: isolated Python,
@@ -25202,8 +25219,44 @@ class PrePushGuardFastPathTests(unittest.TestCase):
                    "print('ready', flush=True)\n"
                    "while os.read(held, 1):\n"
                    "    pass\n")
+    EXTRA_CHILD = ("import os\nimport signal\nimport sys\n"
+                   "signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+                   "held = os.open(sys.argv[1], os.O_RDONLY | os.O_NONBLOCK)\n"
+                   "os.set_blocking(held, True)\n"
+                   "print('ready', flush=True)\n"
+                   "while os.read(held, 1):\n"
+                   "    pass\n")
     SHARD_STUB = (
         "import json\nimport os\nimport shutil\nimport subprocess\nimport sys\nimport time\n"
+        "if sys.argv[1:] == ['--extra-suite']:\n"
+        "    with open(%(log)r + '.extra', 'a') as f:\n"
+        "        f.write(json.dumps({'argv': sys.argv, 'cwd': os.path.realpath(os.getcwd()),\n"
+        "                            'extra': os.environ.get('GRC_EXTRA_SUITE_ROOT'),\n"
+        "                            'clone': os.environ.get('GRC_GUARD_CLONE_ROOT'),\n"
+        "                            'store': os.environ.get('GRC_STORE', '')}) + '\\n')\n"
+        "    hang = os.environ.get('FIXTURE_EXTRA_HANG')\n"
+        "    if hang:\n"
+        "        child = subprocess.Popen([sys.executable, '-I', '-c', %(extra_child)r,\n"
+        "                                  os.environ['FIXTURE_SHARD_RELEASE']],\n"
+        "                                 env=%(env)r, stdin=subprocess.DEVNULL,\n"
+        "                                 stdout=subprocess.PIPE)\n"
+        "        if child.stdout.readline() != b'ready\\n':\n"
+        "            sys.exit(8)\n"
+        "        with open(os.path.join(hang, 'extra-child'), 'w') as f:\n"
+        "            f.write('%%d %%d\\n' %% (child.pid, os.getpgid(child.pid)))\n"
+        "        with open('/proc/%%d/stat' %% os.getpid(), 'rb') as f:\n"
+        "            data = f.read()\n"
+        "        with open(os.path.join(hang, 'started-0.tmp'), 'w') as f:\n"
+        "            f.write('%%d %%d %%d\\n' %% (os.getpid(), os.getpgid(0),\n"
+        "                    int(data[data.rindex(b')') + 2:].split()[19])))\n"
+        "        os.rename(os.path.join(hang, 'started-0.tmp'), os.path.join(hang, 'started-0'))\n"
+        "        held = os.open(os.environ['FIXTURE_SHARD_RELEASE'], os.O_RDONLY | os.O_NONBLOCK)\n"
+        "        os.set_blocking(held, True)\n"
+        "        while os.read(held, 1):\n"
+        "            pass\n"
+        "    print('Ran 2 tests in 0.001s')\n"
+        "    print('OK')\n"
+        "    sys.exit(int(os.environ.get('FIXTURE_EXTRA_RC', '0')))\n"
         "index, count = sys.argv[2].split('/')\n"
         "os.makedirs(os.path.join('tests', 'tmp'), exist_ok=True)\n"
         "open(os.path.join('tests', 'tmp', 'shard-' + index), 'w').close()\n"
@@ -25247,6 +25300,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         "    f.write(json.dumps({'argv': sys.argv, 'cwd': os.path.realpath(os.getcwd()),\n"
         "                        'output': os.environ.get('GITHUB_OUTPUT', ''),\n"
         "                        'store': os.environ.get('GRC_STORE', ''),\n"
+        "                        'extra': os.environ.get('GRC_EXTRA_SUITE_ROOT'),\n"
         "                        'head': head, 'seen': seen, 'siblings': siblings,\n"
         "                        'links': links, 'beside': sorted(os.listdir('..'))}) + '\\n')\n"
         "print('Ran 1 test in 0.001s')\n"
@@ -25335,7 +25389,8 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # shard starts its child with it.
         (self.root / self.REGRESSION_SCRIPT).write_text(
             self.SHARD_STUB % {"log": str(self.shards_log), "env": self.env,
-                               "child": self.SHARD_CHILD}, encoding="utf-8")
+                               "child": self.SHARD_CHILD,
+                               "extra_child": self.EXTRA_CHILD}, encoding="utf-8")
         self.git("init", "-q")
         self.git("config", "user.email", "fixture@example.com")
         self.git("config", "user.name", "Guard fixture")
@@ -25674,6 +25729,18 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.git("add", "-A")
         self.git("commit", "-qm", message)
 
+    def set_guard_constant(self, name, value):
+        """Set the line name=<digits> of the fixture's copy of the guard to
+        name=value (a shorter time limit or grace for a test); the caller
+        commits it as part of the base (move_base), so the push is the
+        same one-file change as elsewhere."""
+        guard = self.root / ".claude/skills/corpus-management/tools/pre-push-guard.sh"
+        text = guard.read_text(encoding="utf-8")
+        line = re.search(r"(?m)^%s=[0-9]+$" % re.escape(name), text)
+        self.assertIsNotNone(line, "the guard sets no %s" % name)
+        guard.write_text(text.replace(line.group(0), "%s=%d" % (name, value), 1),
+                         encoding="utf-8")
+
     def change(self, *rels):
         for rel in rels:
             path = self.root / rel
@@ -25706,6 +25773,15 @@ class PrePushGuardFastPathTests(unittest.TestCase):
             return []
         return [json.loads(line) for line in
                 self.shards_log.read_text(encoding="utf-8").splitlines()]
+
+    def extra_runs(self):
+        """The shard stub's JSON records of its --extra-suite runs (the
+        full guard's step 1c), one per run."""
+        log = Path(str(self.shards_log) + ".extra")
+        if not log.exists():
+            return []
+        return [json.loads(line) for line in
+                log.read_text(encoding="utf-8").splitlines()]
 
     def assert_full_guard(self, result, ran, reason, whole_runner=False):
         output = result.stdout + result.stderr
@@ -25868,6 +25944,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
                     os.path.dirname(run["cwd"]) + os.sep), run["output"])
                 # No sibling exists beside this fixture clone, so none is linked.
                 self.assertEqual(run["links"], {})
+                self.assertIsNone(run["extra"])
         for i in range(1, 7):
             self.assertRegex(result.stdout,
                              r"gate 36 local shard %d/6: rc=0; Ran 1 test in " % i)
@@ -25877,6 +25954,407 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assertEqual(os.listdir(self.shard_tmp), [])
         worktrees = self.git("worktree", "list", "--porcelain").stdout
         self.assertEqual(worktrees.count("worktree "), 1, worktrees)
+        # Without GRC_EXTRA_SUITE_ROOT there is no step 1c.
+        self.assertEqual(self.extra_runs(), [])
+        self.assertNotIn("1c/3", result.stdout)
+
+    def test_full_guard_runs_the_extra_suite_as_its_own_step(self):
+        # FLIP TABLE (GRC_EXTRA_SUITE_ROOT): the six shards run without
+        # the variable (--shard refuses it, so an inherited one failed
+        # every full-guard push and the extra suite never ran), and the
+        # extra suite then runs once, as its own step 1c
+        # (run-linter-regression.py --extra-suite), after the shards and
+        # their reconcile, from the first shard's checkout of the commit
+        # being pushed, with the variable and the store; the run passes
+        # and removes every checkout. A set but empty value still reaches
+        # that step, whose runner refuses it.
+        self.change("ai/policy-fixture.md")
+        extra_log = Path(str(self.shards_log) + ".extra")
+        for value in (str(Path(self.tmp.name) / "extra-suite"), ""):
+            with self.subTest(value=value):
+                self.shards_log.unlink(missing_ok=True)
+                extra_log.unlink(missing_ok=True)
+                result, _ran = self.run_guard(GRC_EXTRA_SUITE_ROOT=value)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                runs = self.shard_runs()
+                self.assertEqual(sorted(run["argv"][2] for run in runs),
+                                 ["%d/6" % i for i in range(1, 7)])
+                for run in runs:
+                    self.assertIsNone(run["extra"], run["argv"])
+                extras = self.extra_runs()
+                self.assertEqual(len(extras), 1, extras)
+                extra = extras[0]
+                self.assertEqual(extra["argv"][1:], ["--extra-suite"])
+                self.assertEqual(extra["extra"], value)
+                self.assertEqual(extra["store"], self.env["GRC_STORE"])
+                # FLIP: the runner then runs from a
+                # shard checkout, so the guard names this clone, the one
+                # being pushed, for the runner to refuse an extra root
+                # inside it.
+                self.assertIsNotNone(extra["clone"], extra)
+                self.assertEqual(os.path.realpath(extra["clone"]),
+                                 os.path.realpath(self.root))
+                self.assertTrue(extra["cwd"].startswith(
+                    os.path.realpath(self.shard_tmp) + os.sep), extra["cwd"])
+                self.assertTrue(extra["cwd"].endswith(
+                    os.sep + os.path.join("shard-1", "repo")), extra["cwd"])
+                out = result.stdout
+                self.assertRegex(out, r"gate 36 extra suite: rc=0; Ran 2 tests in ")
+                self.assertLess(out.index("gate 36 local shard reconcile"),
+                                out.index("pre-push guard 1c/3"))
+                self.assertLess(out.index("pre-push guard 1c/3"),
+                                out.index("gate 36 passed as 6 local shards"))
+                self.assertEqual(os.listdir(self.shard_tmp), [])
+
+    def test_full_guard_extra_suite_failure_fails_the_push(self):
+        # FLIP: a failing extra suite (step 1c) fails the push with its own
+        # exit status after the shards and their reconcile passed, and
+        # keeps every checkout and log, its own log among them; the
+        # leftover report does not call that log something this guard
+        # does not make.
+        self.change("ai/policy-fixture.md")
+        result, _ran = self.run_guard(
+            GRC_EXTRA_SUITE_ROOT=str(Path(self.tmp.name) / "extra-suite"),
+            FIXTURE_EXTRA_RC="5")
+        output = result.stdout + result.stderr
+        self.assertEqual(result.returncode, 5, output)
+        self.assertEqual(len(self.shard_runs()), 6)
+        self.assertEqual(len(self.extra_runs()), 1)
+        self.assertIn("OK: every needed job succeeded", result.stdout)
+        self.assertRegex(result.stdout, r"gate 36 extra suite: rc=5; Ran 2 tests in ")
+        self.assertIn("pre-push guard FAILED at gate 36 local shards (rc=5): the extra "
+                      "suite (GRC_EXTRA_SUITE_ROOT) failed (rc=5).", result.stdout)
+        self.assertNotIn("gate 36 passed", result.stdout)
+        kept = re.search(r"(?m)^The shard checkouts and logs are kept for inspection under "
+                         r"(\S+):$", result.stdout)
+        self.assertIsNotNone(kept, result.stdout)
+        self.assertTrue(os.path.isfile(os.path.join(kept.group(1), "extra-suite.log")))
+        self.assertNotIn("which this guard does not make", output)
+
+    def test_interrupt_during_step_1c_stops_the_extra_suite_alone(self):
+        # FLIP: step 1c tracks the extra suite in its
+        # own extra_pid, started only after every shard was waited for and
+        # shard_pids cleared, so SIGINT during step 1c stops the extra
+        # suite's own process group alone, waits for it, keeps and names
+        # every checkout and log (extra-suite.log among them), runs no
+        # later step and exits 130, saying it stopped the extra suite.
+        # A prior guard put the extra suite's pid in shard_pids[1] and reported
+        # stopping "every shard's process group" during "the gate 36 local
+        # shards", which this test refuses. The extra stub holds the
+        # release FIFO of hold_shards (FIXTURE_EXTRA_HANG, not
+        # FIXTURE_SHARD_HANG, so the six shards pass) and writes "pid pgid
+        # start" to started-0 first, once its child (EXTRA_CHILD, in its
+        # process group, ignoring TERM) is ready, so TERM ends the stub
+        # alone and the guard's KILL branch must stop the group (its grace
+        # shortened to 2 seconds in the fixture's copy): stopping the
+        # stub's pid alone would leave the child and fail the group check.
+        # The guard starts with INT, TERM and HUP at their defaults, as
+        # from a terminal: bash cannot trap a signal that was ignored when
+        # it started.
+        import signal
+        import time
+        self.set_guard_constant("REGRESSION_SHARD_STOP_GRACE", 2)
+        self.move_base("Shorter stop grace")
+        self.change("ai/policy-fixture.md")
+        marks = Path(self.tmp.name) / "hang-extra"
+        hang = self.hold_shards(marks)
+        out_path = Path(self.tmp.name) / "guard.out"
+
+        def default_signals():
+            for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+                signal.signal(number, signal.SIG_DFL)
+
+        env = dict(self.env, GRC_EXTRA_SUITE_ROOT=str(Path(self.tmp.name) / "extra-suite"),
+                   FIXTURE_EXTRA_HANG=str(marks),
+                   FIXTURE_SHARD_RELEASE=hang["FIXTURE_SHARD_RELEASE"])
+        with open(out_path, "w", encoding="utf-8") as out:
+            guard = subprocess.Popen(["bash", ".claude/skills/corpus-management/tools/pre-push-guard.sh"],
+                                     cwd=self.root, env=env, stdin=subprocess.DEVNULL,
+                                     stdout=out, stderr=subprocess.STDOUT,
+                                     preexec_fn=default_signals)
+        try:
+            started = marks / "started-0"
+            deadline = time.monotonic() + 60
+            while (not started.exists() and guard.poll() is None
+                   and time.monotonic() < deadline):
+                time.sleep(0.1)
+            self.assertTrue(started.exists(), out_path.read_text(encoding="utf-8"))
+            pid, pgid, _start = (int(f) for f in started.read_text(encoding="utf-8").split())
+            _child, child_pgid = (int(f) for f in
+                                  (marks / "extra-child").read_text(encoding="utf-8").split())
+            guard.send_signal(signal.SIGINT)
+            rc = guard.wait(timeout=120)
+        finally:
+            self.stop_guard(guard)
+        output = out_path.read_text(encoding="utf-8")
+        self.assertEqual(rc, 130, output)
+        self.assertEqual(pid, pgid, "the extra suite does not lead its own process group")
+        self.assertEqual(child_pgid, pgid, "the extra suite's child left its process group")
+        self.assertNotEqual(pgid, os.getpgid(0))
+        self.assertIn("pre-push guard: the extra suite is still running 2s after TERM; "
+                      "sending KILL.", output)
+        self.assertIn("gate 36 local shard reconcile", output)
+        self.assertIn("pre-push guard 1c/3", output)
+        self.assertIn("pre-push guard: SIGINT received during the gate 36 extra suite (step 1c); "
+                      "stopping the extra suite's process group.", output)
+        self.assertIn("pre-push guard FAILED at gate 36 local shards (rc=130): interrupted by "
+                      "SIGINT; the extra suite's process group was stopped and waited for.",
+                      output)
+        self.assertNotIn("every shard's process group", output)
+        self.assertNotIn("gate 36 extra suite: rc=", output)
+        self.assertNotIn("Safe to push", output)
+        # The extra suite's group is gone (the guard waited for its
+        # leader; the bound is generous, so only a leak fails it).
+        deadline = time.monotonic() + 60
+        while time.monotonic() < deadline:
+            try:
+                os.killpg(pgid, 0)
+            except ProcessLookupError:
+                break
+            time.sleep(0.1)
+        with self.assertRaises(ProcessLookupError):
+            os.killpg(pgid, 0)
+        log = self.root / "ran.log"
+        ran = log.read_text(encoding="utf-8").split() if log.exists() else []
+        self.assertNotIn(".claude/skills/corpus-management/tools/run-pr-time-checks.sh", ran)
+        self.assertEqual(len(re.findall(r"^  shard \d: ", output, re.M)), 6, output)
+        kept = re.search(r"(?m)^The shard checkouts and logs are kept for inspection under "
+                         r"(\S+):$", output)
+        self.assertIsNotNone(kept, output)
+        self.assertTrue(os.path.isfile(os.path.join(kept.group(1), "extra-suite.log")))
+
+    def _guard_signalling_itself_in_step_1c(self, anchor, lines, hang):
+        """Run the guard with step 1c on, its fixture copy changed to run
+        lines (which send the guard SIGINT) right after anchor, a line of
+        step 1c; with hang, the extra stub hangs as in
+        test_interrupt_during_step_1c_stops_the_extra_suite_alone. The
+        stop grace is 2 seconds. Returns the exit status and output."""
+        import signal
+        guard_path = self.root / ".claude/skills/corpus-management/tools/pre-push-guard.sh"
+        guard_text = guard_path.read_text(encoding="utf-8")
+        self.assertEqual(guard_text.count(anchor), 1, anchor)
+        guard_path.write_text(guard_text.replace(anchor, anchor + lines, 1),
+                              encoding="utf-8")
+        self.set_guard_constant("REGRESSION_SHARD_STOP_GRACE", 2)
+        self.move_base("Guard signals itself in step 1c")
+        self.change("ai/policy-fixture.md")
+        env = dict(self.env, GRC_EXTRA_SUITE_ROOT=str(Path(self.tmp.name) / "extra-suite"))
+        if hang:
+            marks = Path(self.tmp.name) / "hang-extra"
+            held = self.hold_shards(marks)
+            env.update(FIXTURE_EXTRA_HANG=str(marks),
+                       FIXTURE_SHARD_RELEASE=held["FIXTURE_SHARD_RELEASE"])
+        out_path = Path(self.tmp.name) / "guard.out"
+
+        def default_signals():
+            for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+                signal.signal(number, signal.SIG_DFL)
+
+        with open(out_path, "w", encoding="utf-8") as out:
+            guard = subprocess.Popen(["bash", ".claude/skills/corpus-management/tools/pre-push-guard.sh"],
+                                     cwd=self.root, env=env, stdin=subprocess.DEVNULL,
+                                     stdout=out, stderr=subprocess.STDOUT,
+                                     preexec_fn=default_signals)
+        try:
+            rc = guard.wait(timeout=180)
+        finally:
+            self.stop_guard(guard)
+        return rc, out_path.read_text(encoding="utf-8")
+
+    def test_signal_as_step_1c_starts_the_extra_suite_stops_it(self):
+        # FLIP: a signal that reaches the guard after step 1c has started
+        # the extra suite but before its pid is in extra_pid is held until
+        # it is, then handled as one during step 1c: the extra suite's
+        # process group is stopped and waited for, and the guard exits
+        # 130, saying so. The fixture's copy of the guard prints the new
+        # pid and sends itself SIGINT right after the launch line, so the
+        # signal arrives in that window every run; the extra stub hangs
+        # (its child ignores TERM, so the KILL branch must stop the
+        # group). A prior guard ran its trap at once with extra_pid
+        # empty: it reported the signal as arriving during the local
+        # shards, stopped nothing and left the extra suite running.
+        import time
+        rc, output = self._guard_signalling_itself_in_step_1c(
+            '        ) < /dev/null > "${shard_root}/extra-suite.log" 2>&1 &\n',
+            '        echo "fixture: step 1c launched ${!}"\n'
+            '        kill -INT $$\n', hang=True)
+        launched = re.search(r"(?m)^fixture: step 1c launched ([0-9]+)$", output)
+        self.assertIsNotNone(launched, output)
+        pgid = int(launched.group(1))
+        # The extra suite's group is gone (the guard stopped it and waited
+        # for its leader; the bound is generous, so only a leak fails it).
+        deadline = time.monotonic() + 60
+        while time.monotonic() < deadline:
+            try:
+                os.killpg(pgid, 0)
+            except ProcessLookupError:
+                break
+            time.sleep(0.1)
+        try:
+            os.killpg(pgid, 0)
+        except ProcessLookupError:
+            alive = False
+        else:
+            alive = True
+        self.assertEqual(rc, 130, output)
+        self.assertIn("pre-push guard 1c/3", output)
+        self.assertIn("pre-push guard: SIGINT received during the gate 36 extra suite (step 1c); "
+                      "stopping the extra suite's process group.", output)
+        self.assertIn("pre-push guard FAILED at gate 36 local shards (rc=130): interrupted by "
+                      "SIGINT; the extra suite's process group was stopped and waited for.",
+                      output)
+        self.assertNotIn("every shard's process group", output)
+        self.assertFalse(alive, "the extra suite's process group %d outlived the guard" % pgid)
+        self.assertNotIn("gate 36 extra suite: rc=", output)
+        self.assertNotIn("Safe to push", output)
+
+    def test_signal_as_step_1c_ends_reported_as_step_1c(self):
+        # FLIP: a signal that reaches the guard after step 1c's extra
+        # suite has ended and extra_pid is cleared, but before the signal
+        # trap is reset, is still handled as one during step 1c: the guard
+        # says the extra suite had already ended and been waited for and
+        # exits 130, running no later step. The fixture's copy of the
+        # guard sends itself SIGINT right after extra_pid is cleared, so
+        # the signal arrives in that window every run. A prior guard
+        # reported it as arriving during the local shards and said it
+        # stopped every shard's process group.
+        rc, output = self._guard_signalling_itself_in_step_1c(
+            '        extra_pid=""\n', '        kill -INT $$\n', hang=False)
+        self.assertEqual(rc, 130, output)
+        self.assertIn("pre-push guard 1c/3", output)
+        self.assertIn("pre-push guard: SIGINT received during the gate 36 extra suite (step 1c); "
+                      "the extra suite has already ended and been waited for.", output)
+        self.assertIn("pre-push guard FAILED at gate 36 local shards (rc=130): interrupted by "
+                      "SIGINT; the extra suite had already ended and been waited for.", output)
+        self.assertNotIn("every shard's process group", output)
+        self.assertEqual(len(self.extra_runs()), 1)
+        log = self.root / "ran.log"
+        ran = log.read_text(encoding="utf-8").split() if log.exists() else []
+        self.assertNotIn(".claude/skills/corpus-management/tools/run-pr-time-checks.sh", ran)
+        self.assertNotIn("Safe to push", output)
+
+    def test_step_1c_time_limit_stops_a_hung_extra_suite(self):
+        # FLIP: step 1c has a time limit (REGRESSION_EXTRA_SUITE_TIMEOUT,
+        # shortened to 3 seconds in the fixture's copy, with the stop
+        # grace at 2): an extra suite still running then is stopped as a
+        # signal stops it (TERM to its process group; its child ignores
+        # TERM, so KILL follows the grace), waited for, and the push fails
+        # with exit 124, naming the time limit, keeping every checkout and
+        # log and running no later step. A prior guard waited for the
+        # extra suite with no limit, so a hung suite held the push open
+        # until someone interrupted it. The extra stub hangs as in
+        # test_interrupt_during_step_1c_stops_the_extra_suite_alone.
+        import time
+        self.set_guard_constant("REGRESSION_EXTRA_SUITE_TIMEOUT", 3)
+        self.set_guard_constant("REGRESSION_SHARD_STOP_GRACE", 2)
+        self.move_base("Shorter step 1c limits")
+        self.change("ai/policy-fixture.md")
+        marks = Path(self.tmp.name) / "hang-extra"
+        hang = self.hold_shards(marks)
+        out_path = Path(self.tmp.name) / "guard.out"
+        env = dict(self.env, GRC_EXTRA_SUITE_ROOT=str(Path(self.tmp.name) / "extra-suite"),
+                   FIXTURE_EXTRA_HANG=str(marks),
+                   FIXTURE_SHARD_RELEASE=hang["FIXTURE_SHARD_RELEASE"])
+        with open(out_path, "w", encoding="utf-8") as out:
+            guard = subprocess.Popen(["bash", ".claude/skills/corpus-management/tools/pre-push-guard.sh"],
+                                     cwd=self.root, env=env, stdin=subprocess.DEVNULL,
+                                     stdout=out, stderr=subprocess.STDOUT)
+        try:
+            rc = guard.wait(timeout=180)
+        finally:
+            self.stop_guard(guard)
+        output = out_path.read_text(encoding="utf-8")
+        self.assertEqual(rc, 124, output)
+        pid, pgid, _start = (int(f) for f in
+                             (marks / "started-0").read_text(encoding="utf-8").split())
+        _child, child_pgid = (int(f) for f in
+                              (marks / "extra-child").read_text(encoding="utf-8").split())
+        self.assertEqual(pid, pgid, "the extra suite does not lead its own process group")
+        self.assertEqual(child_pgid, pgid, "the extra suite's child left its process group")
+        self.assertIn("gate 36 local shard reconcile", output)
+        self.assertIn("pre-push guard 1c/3", output)
+        self.assertIn("pre-push guard: the gate 36 extra suite (step 1c) is still running 3s "
+                      "after it started; stopping the extra suite's process group.", output)
+        self.assertIn("pre-push guard: the extra suite is still running 2s after TERM; "
+                      "sending KILL.", output)
+        self.assertIn("pre-push guard FAILED at gate 36 local shards (rc=124): the extra "
+                      "suite (GRC_EXTRA_SUITE_ROOT) timed out: it was still running 3s after "
+                      "it started (step 1c time limit); the extra suite's process group was "
+                      "stopped and waited for.", output)
+        self.assertNotIn("gate 36 extra suite: rc=", output)
+        self.assertNotIn("Safe to push", output)
+        # The extra suite's group, its child among it, is gone.
+        deadline = time.monotonic() + 60
+        while time.monotonic() < deadline:
+            try:
+                os.killpg(pgid, 0)
+            except ProcessLookupError:
+                break
+            time.sleep(0.1)
+        with self.assertRaises(ProcessLookupError):
+            os.killpg(pgid, 0)
+        log = self.root / "ran.log"
+        ran = log.read_text(encoding="utf-8").split() if log.exists() else []
+        self.assertNotIn(".claude/skills/corpus-management/tools/run-pr-time-checks.sh", ran)
+        kept = re.search(r"(?m)^The shard checkouts and logs are kept for inspection under "
+                         r"(\S+):$", output)
+        self.assertIsNotNone(kept, output)
+        self.assertTrue(os.path.isfile(os.path.join(kept.group(1), "extra-suite.log")))
+
+    def test_installed_hook_runs_step_1c_with_the_extra_suite_root(self):
+        # FLIP: a push through the installed pre-push
+        # hook (pre-push-hook.py, which starts the guard with an
+        # allow-listed environment) keeps GRC_EXTRA_SUITE_ROOT, so the guard
+        # it starts runs its six shards without it and then step 1c with
+        # it. A prior hook dropped the variable, so a hook-driven push
+        # never ran the extra suite, and said nothing. The hook runs as git
+        # runs it for a guarded destination, with one branch record for
+        # HEAD and the hook files installed (as in
+        # test_full_guard_shards_reach_this_clones_store_and_siblings). It
+        # drops BASE_REF, so the guard reads no merge base and runs in
+        # full, and it fixes PATH to /usr/bin:/bin.
+        for name in ("git-hooks/pre-push", "pre-push-hook.py", "check-dirty-tree-push.py",
+                     "git-hooks/pre-commit", "git-hooks/commit-msg",
+                     "check-commit-on-main.py", "check-version-bump-commit.py",
+                     "check-version-date-commit.py", "aiqt_bootstrap.py", "aiqt_rules.py",
+                     "check-staged-paths.py"):
+            dest = self.root / ".claude/skills/corpus-management/tools" / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(SKILL_ROOT / "tools" / name, dest)
+        shutil.copytree(REPO_ROOT / ".claude/aiqt", self.root / ".claude/aiqt")
+        version_guard = self.root / ".claude/hooks/block-unbumped-version-commit.py"
+        version_guard.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(REPO_ROOT / ".claude/hooks/block-unbumped-version-commit.py", version_guard)
+        self.git("checkout", "-qb", "feature")
+        self.move_base("Hook files")
+        subprocess.run(["sh", ".claude/skills/corpus-management/tools/install-git-hooks.sh"], cwd=self.root, env=self.env,
+                       check=True, capture_output=True, text=True, timeout=30)
+        subprocess.run([sys.executable, "-I",
+                        ".claude/skills/corpus-management/tools/check-staged-paths.py",
+                        "--declare", "--", "ai/policy-fixture.md"], cwd=self.root, env=self.env,
+                       check=True, capture_output=True, text=True, timeout=30)
+        self.change("ai/policy-fixture.md")
+        head = self.git("rev-parse", "HEAD").stdout.strip()
+        value = str(Path(self.tmp.name) / "extra-suite")
+        result = subprocess.run(
+            [sys.executable, "-I", ".claude/skills/corpus-management/tools/pre-push-hook.py",
+             "origin", "git@github.com:jposluns/grc_library.git"],
+            cwd=self.root, env=dict(self.env, GRC_EXTRA_SUITE_ROOT=value),
+            input="refs/heads/feature %s refs/heads/feature %s\n" % (head, "0" * 40),
+            capture_output=True, text=True, timeout=120)
+        output = result.stdout + result.stderr
+        self.assertEqual(result.returncode, 0, output)
+        runs = self.shard_runs()
+        self.assertEqual(sorted(run["argv"][2] for run in runs),
+                         ["%d/6" % i for i in range(1, 7)], output)
+        for run in runs:
+            self.assertIsNone(run["extra"], run["argv"])
+        extras = self.extra_runs()
+        self.assertEqual(len(extras), 1, output)
+        self.assertEqual(extras[0]["argv"][1:], ["--extra-suite"])
+        self.assertEqual(extras[0]["extra"], value)
+        self.assertIn("pre-push guard 1c/3", result.stdout)
+        self.assertRegex(result.stdout, r"gate 36 extra suite: rc=0; Ran 2 tests in ")
 
     def test_full_guard_shards_reach_this_clones_store_and_siblings(self):
         # FLIP TABLE: each shard checkout's parent links to this clone's own
@@ -30418,9 +30896,17 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # exits 5 and every other failing shard 7, so failing shards 4 and
         # 6 exit 5, and 2 and 4 exit 7), else 2 for set-up or a shard
         # without outputs, else the reconcile's own status (1 failure, 2
-        # refusal), and 130/143/129 on INT/TERM/HUP. The behaviour behind
-        # each code is pinned by the tests above and this one; the retired
-        # wording (a shard failure exits 1, a missing shard) is gone.
+        # refusal), else, with GRC_EXTRA_SUITE_ROOT set, the extra suite's
+        # own status (step 1c) or 124 when step 1c's time limit stops it
+        # (test_step_1c_time_limit_stops_a_hung_extra_suite), and
+        # 130/143/129 on INT/TERM/HUP during either
+        # step (run_gate36_shards keeps its signal trap until step 1c ends,
+        # and step 1c's pid is in its own extra_pid). The behaviour behind
+        # each code is pinned by the tests above and this one (an interrupt
+        # during step 1c by
+        # test_interrupt_during_step_1c_stops_the_extra_suite_alone); the
+        # retired wording (a
+        # shard failure exits 1, a missing shard) is gone.
         guard = (SKILL_ROOT / "tools" / "pre-push-guard.sh").read_text(encoding="utf-8")
         header = " ".join(line.lstrip("#").strip() for line in guard.split("\nset -u\n", 1)[0]
                           .splitlines())
@@ -30428,8 +30914,10 @@ class PrePushGuardFastPathTests(unittest.TestCase):
                      "status, in shard order, when any shard fails; otherwise 2 when the shard "
                      "run cannot be set up or a shard exited 0 without writing its step outputs; "
                      "otherwise the reconcile's own status when it fails (1 for a failure, 2 for "
-                     "a refusal); 130, 143 or 129 when SIGINT, SIGTERM or SIGHUP interrupts the "
-                     "step.",):
+                     "a refusal); otherwise, when GRC_EXTRA_SUITE_ROOT is set, the extra suite's "
+                     "own status when it fails (step 1c), or 124 when step 1c's time limit "
+                     "(REGRESSION_EXTRA_SUITE_TIMEOUT) stops the extra suite; 130, 143 or 129 "
+                     "when SIGINT, SIGTERM or SIGHUP interrupts either step.",):
             self.assertIn(text, header)
         for retired in ("1 when a local gate 36 shard fails", "a shard is missing",
                         "a missing shard"):
@@ -48418,7 +48906,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
     # Exact path, policy, mode, sha256. Update only after path-argument review.
     INVENTORY = """
         detect-collection-candidates.py NO_FS F d18a8090aa251bae2b14d4aeaf740fd96314cb2628f26c4f8f33f2f714acbb60
-        README.md DATA F b399830ee2f99b101821e1428087cf0337d34ca9b5235d46762c38f84234932d
+        README.md DATA F f92bebc9d69ee21f066ad7957777890cec86a53dccbabff9fe50dc881c7a758e
         adopt-bootstrap-ref.py OWN F ec19e2c45233ad02ca422349c0778a3c17463e6fc23fe9bf0591d822ac8d531c
         adopt-preflight-guard.py FIXED F 73ab980af0fa53c8a485af18b7bdaee1b7bfef218c37982593e30c66d7f85f66
         aiqt_bootstrap.py PASSIVE F 1f617d3d14213da6e225dabc21c49c253a3738531304e5c7924e87878c1d2206
@@ -48567,8 +49055,8 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         matrix_code_parse.py PASSIVE F 62df77ba801019b06afea2a1474836a90dc2e8385f7d99becef9d393c511f622
         measure-regression-timings.py WRITE F 5fced36399a5580d6d4474d0f04c5c4db02b7dfb16ee32b7d95a4cdb70f04c4b
         nist_csf_reference.py PASSIVE F 4ba36a9172b5e3c4cd873dc1ae2db7425db94310b801c8f343de55b59ee078c7
-        pre-push-guard.sh FIXED F 8e5d3b526e89fcb013669b11d097df4d9a514a0ef30f4c7960d50194cc093ef5
-        pre-push-hook.py TRANSPORT F e0a06be59cc3e8c0b47377b229c16ea169eba04ed717e31c9427356b85f6bb76
+        pre-push-guard.sh FIXED F 9d808a10c1a843043a5a680062088bd62d0799ec1c6414443250e9a2cf42177f
+        pre-push-hook.py TRANSPORT F 4815dee626229ff9c6333fd5a693d82be2b56e42a3408687ca86d4a454d66d74
         preflight-changelog.py NO_FS F 4a8ab78b13076b2fa1b61333766417034094db2a1e81269048d59fb14f9c50bf
         preflight-version-date.py NO_FS F 31cfe7d03173f406ba0d5b2ff2dfd0fcdf59686c94150aba3a597b3a714e0879
         preflight_language_runner.py CHILD F 7040c5428e5838a4ceaae070e632c4a94fc8035b63a04203ade4adc2fcb33403
@@ -48576,7 +49064,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         quick-guard.sh FIXED F f5887a6bbcc8577045dd857399874503304003351db1bdac25effe936aecf790
         reconcile-regression-shards.py OWN F 397fea486ab474661a089a4743158522729150686312b113a9319a88e092c761
         residual-scan.py NO_FS F c4c8e1807e87e490bdf9958f631ee9ee333c747846317014b354f81d5c7c7948
-        run-linter-regression.py FIXED F 4975b199210338878c418be2f96717dab8a1df9f58bb33a36dfe5e50e1f0b2fd
+        run-linter-regression.py FIXED F a3bbde50a8b61ace6e6937dcf96cc3611939764ed80289774290b751df63f3a4
         run-pr-time-checks.sh FIXED F 1c07008870b9cf5b7fe0febe7bbd05c38678701d9ff9bf010350cc0fd440e372
         run-shell-stubbed.py NO_FS F 38d59f2282a5706ea75fb9c9b109aa3e3a61fd45203def3f7fda5367fcbcb415
         run_all_audits.sh FIXED F ea694f8056b43e6361f4136a570af3b28be017c117640127e280d5f71632c3f4

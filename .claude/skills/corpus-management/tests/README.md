@@ -2,8 +2,8 @@
 
 **Document Title:** Linter regression tests\
 **Document Type:** Guide\
-**Version:** 0.0.2\
-**Date:** 2026-11-24\
+**Version:** 0.0.3\
+**Date:** 2026-11-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`CONTRIBUTING.md`](../../../../CONTRIBUTING.md)\
@@ -216,6 +216,107 @@ returns some but not all of a module's tests), because the loaded
 suite is the gate's only ground truth. Such code can equally
 monkeypatch `unittest` or the driver's globals; no in-process scheme
 is proof against deliberately adversarial in-process code.
+
+An optional second suite, supplied from outside this repository, runs
+in the same gate when the environment variable `GRC_EXTRA_SUITE_ROOT`
+names its directory. The value must be an absolute path to a directory
+outside this repository that holds its own `tests/` package. The
+no-argument command above, and so gate 36 in `run_all_audits.sh`, then
+runs this suite first, exactly as without the variable, and the second
+suite after it, in its own child with its own nonce, sentinel and
+refusals. That child's working directory is the second suite's
+directory, and its environment drops every inherited `GIT_*`
+variable, adds `GRC_PUBLIC_CHECKOUT`, set to this
+repository's root, sets `GIT_CEILING_DIRECTORIES` to that directory's
+parent (see below), `GIT_NO_LAZY_FETCH` to 1 (see
+`_git_redirect_refusal`) and `PYTHONDONTWRITEBYTECODE` to 1, and drops
+`PYTHONPYCACHEPREFIX`, `GRC_EXTRA_SUITE_ROOT`, `GRC_GUARD_CLONE_ROOT`
+and `PYTHONPATH`. So git that child runs in the directory selects the
+repository, objects and config the git check below validated, not one
+an inherited `GIT_DIR`, `GIT_OBJECT_DIRECTORY`, `GIT_CONFIG_*` or the
+like names, that child writes no bytecode cache into the
+directory (a `__pycache__` made under a umask such as 002 would be
+group-writable, and the next run refused), a test that runs the runner
+does not start the second suite again, and no inherited `PYTHONPATH`
+puts an unchecked directory on the child's import path:
+
+```
+GRC_EXTRA_SUITE_ROOT=/absolute/path/to/suite python3 .claude/skills/corpus-management/tools/run-linter-regression.py
+```
+
+The second suite runs even when the first run fails. The exit status is
+2 when either run refused, otherwise the first nonzero status. Before
+anything runs, the runner refuses (exit 2) a value that is empty, not
+absolute, cannot be resolved, is not a directory, lies inside this
+repository, or has no real `tests/` directory (a symlinked `tests/` is
+refused). It also refuses a directory, or a `tests/`, that this account
+does not own or that is group- or world-writable (`chmod go-w` it); the
+directory is checked before its `tests/` is looked up, so one this
+account cannot search is refused for that cause, or because its
+`tests/` cannot be inspected, never as having no `tests/`;
+a suite the completeness checks above refuse (no top-level
+`tests/test_*.py` file, a nested test file or test package, a symlinked
+subdirectory, or a `tests/` it cannot read), and a suite where any file
+or directory under that directory is a symlink, is not owned by this
+account, or is group- or world-writable: every entry is checked,
+whatever its name (`README.md`, a dot-directory and a directory whose
+name is not an identifier among them), since a test can load code from
+any of them (`importlib.import_module` loads a package named
+`build-output`, and any file can be loaded by its path); keep a virtual
+environment, whose symlinks are refused, elsewhere. A `.git` directory
+is no exception: git reads or runs many files there by fixed name (the
+config and hooks, `config.worktree`, `commondir`, `info/attributes`,
+the index, and each submodule's config and hooks under `modules/`), so
+a test that runs git in that directory runs what another account could
+plant in any of them. Every entry under `.git`, at any depth, is
+therefore checked with the same owner, mode and symlink rules, and a
+group-writable file anywhere under that directory, `.git` included, is
+refused. Once that walk passes, the directory's repository is checked
+with git itself as the authority, so the directory must be a git
+repository with a real `.git` directory; the docstring of
+`_git_redirect_refusal` in
+`.claude/skills/corpus-management/tools/run-linter-regression.py`
+states, once, what that check refuses and what it does not catch, and
+what the child's
+`GIT_CEILING_DIRECTORIES` does. The suite's repository must be created and
+used under umask
+022: a `git init` or `git clone` under umask 002 leaves `.git`, its
+config and its hooks group-writable, a commit under umask 002 leaves a
+group-writable index, `COMMIT_EDITMSG` and logs, and a checkout, merge
+or pull under umask 002 leaves the files it writes group-writable.
+`core.sharedRepository` (for example `git init --shared=0644`) can
+stand in for umask 022 only where git then writes no group- or
+world-writable file, which it does not guarantee: it does not set the
+modes of checked-out files, and with git 2.53.0 a commit under umask
+002 still left `.git/COMMIT_EDITMSG` group-writable. Tests must not
+write under that directory either: a file a test writes there under
+umask 002 is group-writable, so the next run is refused. When
+`GRC_GUARD_CLONE_ROOT` is set (the full pre-push guard sets it to the
+clone being pushed for its extra-suite step, which runs the runner from
+a temporary checkout), a directory inside that clone is refused as
+well, and so is an empty, relative or unresolvable value of that
+variable. It makes every one of
+these checks again just before the second child starts, so a `tests/`
+swapped for a symlink, or a path retargeted, during the first run is
+refused too. A symlink in the path itself is allowed; the runner prints
+the resolved path as `Extra suite root (GRC_EXTRA_SUITE_ROOT): <path>`
+and ends with `Suite results: public exit A, extra exit B`.
+
+`--extra-suite` runs the second suite alone, with the same checks
+(refused, exit 2, when the variable is unset). `--shard` covers this
+suite only, so it is refused while the variable is set; the full
+pre-push guard therefore runs its six shards without the variable and
+then `--extra-suite` as its own step, against its checkout of the
+commit being pushed. `--verify-shards` runs no test and ignores the
+variable. Unset, nothing changes. This repository ships no such suite
+and reads no private file; the maintainer's private suite is the
+intended user. A refusal from the second run still names
+`.claude/skills/corpus-management/tests/` in its message; the preceding
+`Extra suite root` line names the directory. The ownership and mode
+checks do not cover the directory's ancestors, and a test that loads a
+file by its path from outside the directory loads code the checks do
+not cover. What the git check does not catch is stated in that
+docstring.
 
 A single module can still be run directly from the skill directory
 (`.claude/skills/corpus-management/`, which holds the `tests` package),
