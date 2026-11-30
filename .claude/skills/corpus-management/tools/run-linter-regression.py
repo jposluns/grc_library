@@ -433,7 +433,11 @@ included); a failed lookup is a refusal, never read as distinct names.
 Each name is first walked as the writers would walk it, so only its
 final name may be absent: a missing component that a later ``..`` would
 cancel, in the name or in a symbolic link's target, is a refusal under
-(3), never resolved away (_walk_as_open).
+(3), never resolved away. The name as spelled is then looked up once
+more with os.stat, so the kernel's own limit on the symbolic links one
+lookup follows (40 on Linux, the links in its directories and in its
+final name counted together) decides, and an ELOOP there is a refusal
+under (3) too (_walk_as_open).
 Residual: rule (2) also refuses names that a case-sensitive filesystem
 would keep distinct: names that differ only in case, and names that
 ``str.casefold`` equates beyond case (full case folding, so
@@ -1179,7 +1183,7 @@ _SYMLINK_FOLLOW_LIMIT = 40
 def _walk_as_open(name: str) -> None:
     """Walk ``name`` as the driver's create and the parent's append
     would, up to its final name; an OSError when that walk fails before
-    the final name.
+    the final name or the kernel refuses ``name`` as spelled.
 
     os.path.realpath with os.path.ALLOW_MISSING lets a later ``..``
     cancel a missing component (``missing/../x`` resolves to ``x``),
@@ -1189,23 +1193,42 @@ def _walk_as_open(name: str) -> None:
     applied to the directory reached before it), and the final name is
     looked up with os.lstat. When the final name is a symbolic link, its
     target (relative to the parent directory as spelled) is walked the
-    same way, up to _SYMLINK_FOLLOW_LIMIT links, then ELOOP. Only a
-    FileNotFoundError from a final name's os.lstat, after its parent
-    directory was found, ends the walk as the expected absence; any
-    other OSError propagates. Nothing is created, opened for writing or
-    removed.
+    same way. The target reached through the _SYMLINK_FOLLOW_LIMIT-th
+    final link is still inspected, and a further link there is ELOOP.
+
+    Each of those lookups is a separate system call with its own
+    symbolic-link budget, while the writers' one open counts every link
+    it follows, in its directories and in its final name, against the
+    kernel's one limit (40 on Linux). So ``name`` as spelled is then
+    looked up once more with os.stat, and the kernel's own limit
+    decides: an ELOOP there propagates. Only a FileNotFoundError from a
+    final name's os.lstat, after its parent directory was found, ends
+    the walk as the expected absence, and only after that is a
+    FileNotFoundError from the os.stat of ``name`` as spelled the same
+    absence; any other OSError, from the walk or from that os.stat,
+    propagates. Nothing is created, opened for writing or removed.
     """
-    for _ in range(_SYMLINK_FOLLOW_LIMIT):
+    spelled = name
+    absent = False
+    for followed in range(_SYMLINK_FOLLOW_LIMIT + 1):
         parent = os.path.dirname(name) or os.curdir
         os.stat(parent)
         try:
             info = os.lstat(name)
         except FileNotFoundError:
-            return
+            absent = True
+            break
         if not stat.S_ISLNK(info.st_mode):
-            return
+            break
+        if followed == _SYMLINK_FOLLOW_LIMIT:
+            raise OSError(errno.ELOOP, "too many levels of symbolic links",
+                          name)
         name = os.path.join(parent, os.readlink(name))
-    raise OSError(errno.ELOOP, "too many levels of symbolic links", name)
+    try:
+        os.stat(spelled)
+    except FileNotFoundError:
+        if not absent:
+            raise
 
 
 def _entry_lookup(name: str) -> tuple:
@@ -1217,7 +1240,9 @@ def _entry_lookup(name: str) -> tuple:
     ``name`` is first walked as the writers would walk it
     (_walk_as_open), so a missing component before its final name, in
     the name or in a symbolic link's target, raises there, even when a
-    later ``..`` would cancel it. ``name`` is then resolved by
+    later ``..`` would cancel it, and so does a name whose one lookup
+    would follow more symbolic links than the kernel allows (ELOOP).
+    ``name`` is then resolved by
     os.path.realpath with os.path.ALLOW_MISSING (symlinks, a dangling
     final one included, and ``..`` components), and the file is looked
     up with os.stat, which follows symbolic links as the driver's create

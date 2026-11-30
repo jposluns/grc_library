@@ -5586,8 +5586,12 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
         residual's example), exit 2 before the shard starts (its popen
         refuses to spawn), whether or not the filesystem folds case, and
         no file is created. Without rule 2 neither name has a file, so
-        nothing refuses and the popen fails the test; a rule 2 that
-        compares str.lower instead fails the sharp-s case."""
+        nothing refuses and the popen fails the test. The sharp-s case
+        tests rule 2's behaviour: a rule 2 that compares str.lower
+        instead fails it. It pins that behaviour, not the residual's
+        wording: restoring the earlier residual text, which named only
+        names differing in case, in the docstrings or the tools README
+        leaves this test passing."""
         runner = self._runner()
         root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
         out = root / "out"
@@ -5679,6 +5683,123 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
                 self._assert_no_sentinel(err)
                 self.assertFalse(os.path.lexists(path))
                 self.assertFalse(os.path.lexists(out / "output.txt"))
+        self.assertEqual(existing.read_text(), "earlier_step=1\n")
+
+    def _link_chain(self, directory: Path, stem: str, count: int,
+                    end: Path) -> Path:
+        """``count`` chained symbolic links in ``directory``, each naming
+        the next by its absolute path and the last naming ``end``; the
+        first link."""
+        links = [directory / ("%s%02d" % (stem, i)) for i in range(count)]
+        for link, target in zip(links, links[1:] + [end]):
+            link.symlink_to(target)
+        return links[0]
+
+    def _directory_link_chain(self, root: Path, target: Path,
+                              count: int) -> Path:
+        """``count`` chained directory symbolic links under root/dirs,
+        the first naming ``target``; the last link, whose lookup follows
+        all ``count`` links."""
+        dirs = root / "dirs"
+        dirs.mkdir()
+        previous = target
+        for i in range(count):
+            link = dirs / ("d%02d" % i)
+            link.symlink_to(previous, target_is_directory=True)
+            previous = link
+        return previous
+
+    def _require_linux_link_limit(self) -> None:
+        if not sys.platform.startswith("linux"):
+            self.skipTest("the 40-link limit of one lookup is Linux's")
+
+    def test_symlink_limit_of_one_lookup_refuses_with_no_child(self) -> None:
+        """FLIP (rule 3, the kernel's symbolic-link limit): a GITHUB_OUTPUT
+        whose one lookup would follow 41 symbolic links, one more than
+        Linux allows, refuses the run (exit 2, "cannot establish") before
+        the shard starts, its popen refusing to spawn: a parent path
+        through 30 chained directory links whose final name is a chain of
+        11 links to an absent name, and chains of 41 final links to an
+        existing file and to an absent name. The test first asserts that
+        the kernel's os.stat of each raises ELOOP. Neither FILE nor any
+        chain's end is created, and the existing file keeps its bytes. A
+        walk that gives each parent lookup its own budget and counts only
+        final-name links accepts the first case and launches the child,
+        and the popen fails the test; the 41-link chains are refused both
+        by the walk's own limit and by the os.stat of the name as
+        spelled, either alone."""
+        self._require_linux_link_limit()
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
+        out = root / "out"
+        path = out / "results.json"
+        existing = out / "github-output.txt"
+        existing.write_text("earlier_step=1\n")
+        deep = self._directory_link_chain(root, out, 30)
+        cases = (("30 directory links then 11 final links",
+                  deep / self._link_chain(out, "mixed", 11,
+                                          out / "mixed.txt").name),
+                 ("41 final links to an existing file",
+                  self._link_chain(out, "file", 41, existing)),
+                 ("41 final links to an absent name",
+                  self._link_chain(out, "gone", 41, out / "gone.txt")))
+        for name, github_output in cases:
+            with self.subTest(case=name):
+                with self.assertRaises(OSError) as caught:
+                    os.stat(github_output)
+                self.assertEqual(caught.exception.errno, errno.ELOOP)
+                code, _out, err = self._record_run(
+                    runner, root, 1, 1, path,
+                    self._env(GITHUB_OUTPUT=str(github_output)),
+                    popen=_no_child_popen)
+                self.assertEqual(code, 2, err)
+                self.assertIn("cannot establish whether", err)
+                self._assert_no_sentinel(err)
+                self.assertFalse(os.path.lexists(path))
+        for end in ("mixed.txt", "gone.txt"):
+            self.assertFalse(os.path.lexists(out / end), end)
+        self.assertEqual(existing.read_text(), "earlier_step=1\n")
+
+    def test_forty_links_in_one_lookup_are_not_refused(self) -> None:
+        """FLIP (no false refusal at the kernel's limit): a GITHUB_OUTPUT
+        whose one lookup follows exactly 40 symbolic links, the most
+        Linux allows, is not refused: chains of 40 final links to an
+        existing file and to an absent name in an existing directory,
+        and a parent path through 30 chained directory links whose final
+        name is a chain of 10 links to an absent name. The test first
+        asserts that the kernel's os.stat of each finds the file or
+        reports it absent (no ELOOP). The check returns no refusal, and
+        no file is created or changed. A walk that raises ELOOP after
+        its fortieth final link without inspecting the target reached
+        through it refuses both 40-link chains and fails the test."""
+        self._require_linux_link_limit()
+        refusal = self._runner()["results_record_output_refusal"]
+        root = self._tmp_repo({})
+        out = root / "out"
+        existing = out / "github-output.txt"
+        existing.write_text("earlier_step=1\n")
+        deep = self._directory_link_chain(root, out, 30)
+        cases = (("40 final links to an existing file",
+                  self._link_chain(out, "file", 40, existing), True),
+                 ("40 final links to an absent name",
+                  self._link_chain(out, "gone", 40, out / "gone.txt"),
+                  False),
+                 ("30 directory links then 10 final links",
+                  deep / self._link_chain(out, "mixed", 10,
+                                          out / "mixed.txt").name,
+                  False))
+        for name, github_output, exists in cases:
+            with self.subTest(case=name):
+                if exists:
+                    self.assertTrue(os.path.isfile(github_output))
+                else:
+                    with self.assertRaises(FileNotFoundError):
+                        os.stat(github_output)
+                env = self._env(GITHUB_OUTPUT=str(github_output))
+                with mock.patch.dict(os.environ, env, clear=True):
+                    self.assertIsNone(refusal(str(out / "results.json")))
+        for end in ("results.json", "gone.txt", "mixed.txt"):
+            self.assertFalse(os.path.lexists(out / end), end)
         self.assertEqual(existing.read_text(), "earlier_step=1\n")
 
     def test_check_creates_no_file_at_either_destination(self) -> None:
