@@ -1578,6 +1578,25 @@ class PositiveAllowTests(unittest.TestCase):
                         self.assertEqual(str(caught.exception), failure)
                 proc.poll.assert_not_called()
 
+    def test_a_mask_first_matching_after_the_deadline_fails(self):
+        # The first read misses and the second matches, and the deadline passes between
+        # the two reads, so the wait fails as no mask. The remaining budget must be read
+        # again on every pass: a wait that computes it once before the loop returns here.
+        expected = 0
+        for signum in signal.valid_signals():
+            if signum not in (signal.SIGKILL, signal.SIGSTOP):
+                expected |= 1 << (signum - 1)
+        no_mask = "no signal mask within " + str(self.MASK_WAIT_SECONDS) + " s"
+        proc = mock.Mock(pid=0)
+        proc.poll.return_value = None
+        clock = [1000.0, 1000.5, 1000.0 + self.MASK_WAIT_SECONDS]
+        with mock.patch.object(self, "_status", side_effect=[0, expected]), \
+                mock.patch.object(time, "monotonic", side_effect=clock):
+            with self.assertRaises(self.failureException) as caught:
+                self._wait_for_mask(proc)
+        self.assertEqual(str(caught.exception), no_mask)
+        proc.poll.assert_called_once_with()
+
     @unittest.skipUnless(Path("/proc/self/status").exists(), "needs /proc to see the mask")
     def test_signals_that_change_nothing_still_allow(self):
         for signum in (signal.SIGWINCH, signal.SIGCHLD, signal.SIGURG, signal.SIGPIPE):
