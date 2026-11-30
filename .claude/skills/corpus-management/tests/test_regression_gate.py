@@ -2900,15 +2900,18 @@ class RegressionGateShardTests(unittest.TestCase):
         --results-record FILE, --verify-shards K and --extra-suite).
         The environment is scrubbed, so each refusal is the argument
         check's own, never the GRC_EXTRA_SUITE_ROOT rules' (ExtraSuiteRootTests
-        runs this test with that variable exported)."""
+        runs this test with that variable exported). FLIP: a trailing
+        argument after --results-record FILE is refused by the
+        four-argument rule itself: the case supplies a valid record
+        token, so a looser rule would reach shard_main (which fails
+        the test here), and it asserts the malformed-form diagnostic."""
         runner = self._runner()
         for argv in (["--shard", "0/6"], ["--shard", "7/6"],
                      ["--shard", "x/6"], ["--shard", "1/0"], ["--shard"],
                      ["--verify-shards"], ["--verify-shards", "0"],
                      ["--verify-shards", "x"], ["--bogus"],
                      ["--shard", "1/6", "extra"],
-                     ["--extra-suite", "extra"],
-                     ["--shard", "1/6", "--results-record", "f", "extra"]):
+                     ["--extra-suite", "extra"]):
             with self.subTest(argv=argv):
                 with mock.patch.dict(os.environ, _minimal_environ(),
                                      clear=True):
@@ -2916,6 +2919,24 @@ class RegressionGateShardTests(unittest.TestCase):
                 self.assertEqual(code, 2, err)
                 self.assertIn("REFUSED", err)
                 self.assertNotIn("GRC_EXTRA_SUITE_ROOT", err)
+        argv = ["--shard", "1/6", "--results-record", "f", "extra"]
+
+        def no_shard_dispatch(*args, **kwargs):
+            raise AssertionError("a malformed --results-record form "
+                                 "reached shard_main: %r" % (argv,))
+
+        with self.subTest(argv=argv):
+            env = dict(_minimal_environ(),
+                       GRC_REGRESSION_RECORD_TOKEN=RECORD_TOKEN)
+            with mock.patch.dict(runner["cli"].__globals__,
+                                 {"shard_main": no_shard_dispatch}), \
+                    mock.patch.dict(os.environ, env, clear=True):
+                code, _out, err = self._call(runner["cli"], argv=argv,
+                                             popen=_no_child_popen)
+            self.assertEqual(code, 2, err)
+            self.assertIn("REFUSED: --results-record is accepted only as "
+                          "--shard I/K --results-record FILE", err)
+            self.assertNotIn("GRC_EXTRA_SUITE_ROOT", err)
 
 
 class _RecordingPopen(_FakePopen):
@@ -4814,18 +4835,25 @@ class ExtraSuiteRootTests(unittest.TestCase):
     def test_shard_refused_verify_shards_runs_while_set(self) -> None:
         """FLIP: --shard covers this skill's suite only, so with the
         variable set it is refused (exit 2) before any child starts, not
-        run with the extra suite left out silently; --verify-shards runs
+        run with the extra suite left out silently, in both its forms
+        (--shard I/K, and --shard I/K --results-record FILE with a valid
+        record token, so the refusal is the extra-suite one);
+        --verify-shards runs
         no test, so it neither reads nor checks the variable (the local
         server runs it after the whole runner) and starts its selection
         child whatever the value."""
         runner = self._runner()
         root = self._extra_root()
-        fake = _RecordingPopen()
-        code, out, err = self._cli(runner, ["--shard", "1/6"], fake,
-                                   extra=str(root))
-        self.assertEqual(code, 2, out + err)
-        self.assertEqual(fake.commands, [])
-        self.assertIn("GRC_EXTRA_SUITE_ROOT is set", err)
+        for argv in (["--shard", "1/6"],
+                     ["--shard", "1/6", "--results-record", "f"]):
+            with self.subTest(argv=argv):
+                fake = _RecordingPopen()
+                code, out, err = self._cli(
+                    runner, argv, fake, extra=str(root),
+                    more={"GRC_REGRESSION_RECORD_TOKEN": RECORD_TOKEN})
+                self.assertEqual(code, 2, out + err)
+                self.assertEqual(fake.commands, [])
+                self.assertIn("GRC_EXTRA_SUITE_ROOT is set", err)
         for value in (str(root), "", "relative/suite"):
             with self.subTest(value=value):
                 fake = _RecordingPopen()
@@ -5373,8 +5401,10 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
         self.assertEqual(self._load(path)["token"], RECORD_TOKEN)
 
     def test_missing_or_empty_file_argument_refuses(self) -> None:
-        """Refusal: --results-record with no FILE after it (CLI), and an
-        empty FILE (shard_main), exit 2 before any child is spawned."""
+        """Refusal: --results-record with no FILE after it (CLI) exits 2
+        with the malformed-form diagnostic, and an empty FILE
+        (shard_main) exits 2 before any child is spawned (its popen
+        refuses to spawn one)."""
         runner = self._runner()
         with mock.patch.dict(os.environ, self._env(), clear=True):
             code, _out, err = self._call(
@@ -5455,6 +5485,46 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
                     code, _out, err = self._call(runner["cli"], argv=argv)
                 self.assertEqual(code, 2, err)
                 self.assertIn("--results-record is accepted only", err)
+
+    def test_record_file_that_is_github_output_refuses(self) -> None:
+        """FLIP (refusal): FILE that names the GITHUB_OUTPUT file, by
+        the same path or through an alias (a ``..`` component, a
+        symlinked directory, GITHUB_OUTPUT a dangling symlink to FILE,
+        a hard link to an existing GITHUB_OUTPUT file), exits 2 before
+        the shard starts (its popen refuses to spawn), so the parent
+        never appends its outputs to the record; neither file is
+        created or changed."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
+        out = root / "out"
+        (root / "alias").symlink_to(out, target_is_directory=True)
+        existing = out / "github-output-existing.txt"
+        existing.write_text("precious\n")
+        os.link(existing, out / "hard-link.json")
+        (out / "github-output-link.txt").symlink_to(out / "linked.json")
+        cases = (
+            ("same path", out / "same.json", out / "same.json"),
+            ("dot-dot", out / ".." / "out" / "dotdot.json",
+             out / "dotdot.json"),
+            ("symlinked directory", root / "alias" / "viadir.json",
+             out / "viadir.json"),
+            ("dangling symlink", out / "linked.json",
+             out / "github-output-link.txt"),
+            ("hard link", out / "hard-link.json", existing),
+        )
+        for name, path, github_output in cases:
+            with self.subTest(alias=name):
+                code, _out, err = self._record_run(
+                    runner, root, 1, 1, path,
+                    self._env(GITHUB_OUTPUT=str(github_output)),
+                    popen=_no_child_popen)
+                self.assertEqual(code, 2, err)
+                self.assertIn("name the same file", err)
+                self._assert_no_sentinel(err)
+        for name in ("same.json", "dotdot.json", "viadir.json",
+                     "linked.json"):
+            self.assertFalse(os.path.lexists(out / name), name)
+        self.assertEqual(existing.read_text(), "precious\n")
 
     def test_existing_file_is_never_overwritten(self) -> None:
         """Refusal (O_EXCL): an existing FILE exits 2 with no sentinel and
@@ -5564,8 +5634,10 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
 
     def test_cli_dispatches_a_results_record_shard(self) -> None:
         """Dispatch: cli() with ``--shard 2/2 --results-record FILE``
-        calls shard_main with the parsed shard, FILE and cli()'s child
-        runner (subprocess.Popen by default), and that shard,
+        calls shard_main with the parsed shard, FILE and cli()'s own
+        child runner (FLIP: a distinct wrapper around subprocess.Popen
+        is passed to cli() and must be the one forwarded, so a
+        hard-coded subprocess.Popen fails), and that shard,
         run over a synthetic suite, exits 0 and writes its record (shard
         2/2, the token, its selected units). Pins cli()'s four-argument
         results-record branch: without it the form is refused (exit 2)."""
@@ -5581,15 +5653,23 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
             calls.append((index, count, dict(kwargs)))
             return real_shard_main(index, count, repo_root=root, **kwargs)
 
+        launches = []
+
+        def popen_wrapper(*args, **kwargs):
+            launches.append(args[:1])
+            return subprocess.Popen(*args, **kwargs)
+
         with mock.patch.dict(namespace,
                              {"shard_main": shard_main_over_synthetic_suite}):
             with mock.patch.dict(os.environ, self._env(), clear=True):
                 code, out, err = self._call(
                     runner["cli"],
-                    argv=["--shard", "2/2", "--results-record", str(path)])
+                    argv=["--shard", "2/2", "--results-record", str(path)],
+                    popen=popen_wrapper)
         self.assertEqual(code, 0, err)
-        self.assertEqual(calls, [(2, 2, {"popen": subprocess.Popen,
+        self.assertEqual(calls, [(2, 2, {"popen": popen_wrapper,
                                          "results_record": str(path)})])
+        self.assertEqual(len(launches), 1, "the wrapper started the child")
         self.assertNotIn(RECORD_TOKEN, out + err)
         record = self._load(path)
         self.assertEqual(record["shard"], "2/2")

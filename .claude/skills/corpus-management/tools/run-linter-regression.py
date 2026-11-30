@@ -417,7 +417,12 @@ The record carries a per-shard token that the caller supplies in the
 environment variable ``GRC_REGRESSION_RECORD_TOKEN``, which this runner
 defines (``RESULTS_RECORD_TOKEN_ENV``); when ``--results-record`` is
 given and that variable is unset or empty, or FILE is empty, the run is
-refused (exit 2) before any test runs. The driver reads the token
+refused (exit 2) before any test runs. When ``GITHUB_OUTPUT`` is set
+and names the same file as FILE, by the same path or through an alias
+(a symlink, a ``..`` component or a hard link), the run is refused
+(exit 2) before the shard starts, because the parent appends its
+outputs to ``GITHUB_OUTPUT`` after the record is written. The driver
+reads the token
 before importing any test module and removes it from its own
 ``os.environ``, so the subprocesses a test starts do not inherit it.
 The record is one JSON object: ``schema`` 1, ``token``, ``shard`` (the
@@ -1147,6 +1152,53 @@ def results_record_refusal(path: str) -> str | None:
     return None
 
 
+def _same_file_entry(first: str, second: str) -> bool:
+    """True when the two paths name one file, through any alias.
+
+    Two existing files are compared by device and inode (a symlink
+    followed, a hard link included). Otherwise each path is resolved
+    (symlinks, a dangling final one included, and ``..`` components)
+    and compared by its parent directory's device and inode and its
+    final name, or by the resolved path when that directory cannot be
+    read.
+    """
+    try:
+        if os.path.samefile(first, second):
+            return True
+    except OSError:
+        pass
+    keys = []
+    for name in (first, second):
+        real = os.path.realpath(name)
+        parent, leaf = os.path.split(real)
+        try:
+            info = os.stat(parent)
+        except OSError:
+            keys.append(("path", real))
+        else:
+            keys.append((info.st_dev, info.st_ino, leaf))
+    return keys[0] == keys[1]
+
+
+def results_record_output_refusal(path: str) -> str | None:
+    """Refusal message when FILE is the ``GITHUB_OUTPUT`` file.
+
+    ``path`` is FILE made absolute. The parent appends the shard's
+    outputs to ``GITHUB_OUTPUT`` after the driver writes the record,
+    so one file serving as both would no longer hold the single JSON
+    object. Aliases count (_same_file_entry). No-op (None) when
+    ``GITHUB_OUTPUT`` is unset or empty.
+    """
+    target = os.environ.get("GITHUB_OUTPUT")
+    if not target:
+        return None
+    if _same_file_entry(path, target):
+        return ("--results-record FILE %s and GITHUB_OUTPUT (%s) name "
+                "the same file; the shard's outputs would be appended "
+                "to its record" % (path, target))
+    return None
+
+
 def write_results_record(path, record: dict) -> str | None:
     """Write ``record`` as JSON to ``path`` once; a refusal message when
     it cannot.
@@ -1733,6 +1785,8 @@ def shard_main(index: int, count: int, repo_root: Path = SUITE_ROOT,
 
     With ``results_record`` (the FILE of ``--results-record``), the request
     is checked first (results_record_refusal: exit 2 before any test runs),
+    then FILE is refused when it is the ``GITHUB_OUTPUT`` file
+    (results_record_output_refusal: exit 2 before the shard starts),
     and the driver writes the record to FILE made absolute here by joining
     it to the working directory, so neither a symlink nor a ``..``
     component is resolved.
@@ -1740,11 +1794,13 @@ def shard_main(index: int, count: int, repo_root: Path = SUITE_ROOT,
     extra_args: tuple[str, ...] = ()
     if results_record is not None:
         refusal = results_record_refusal(results_record)
+        record_path = os.path.join(os.getcwd(), results_record)
+        if refusal is None:
+            refusal = results_record_output_refusal(record_path)
         if refusal is not None:
             print("REFUSED: " + refusal, file=sys.stderr)
             return 2
-        extra_args = ("--results-record",
-                      os.path.join(os.getcwd(), results_record))
+        extra_args = ("--results-record", record_path)
     returncode, lines, nonce, modules = _run_shard_driver(
         "%d/%d" % (index, count), repo_root, popen, extra_args)
     if lines is None:

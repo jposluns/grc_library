@@ -2,9 +2,6 @@
 
 This file records the GRC Library's changes as weekly summaries only, one section per ISO week that had changes, newest first; a week's summary is written once that week has ended, and summaries older than three months may be grouped by month. The record of each individual change is kept privately and is not published here. The library as a whole is versioned by Calendar Versioning (CalVer).
 
-**Week of 2026-11-30 (PRs #51)**
-The linter regression runner gained a results record: with --shard I/K --results-record FILE, a shard writes one JSON record of its tests' outcomes, carrying a per-shard token taken from a named environment variable. The flag is refused with a plain run or with --verify-shards, and an existing file at FILE is never followed or overwritten. New gate 36 tests cover the record's shape, outcomes, digests and refusals, and the tools README and the audit programme specification document the flag and its residual.
-
 ## Week of 2026-11-16
 
 - Tool fixes landed in PR #33. Tool messages, labels, tests, help text and comments drop internal work identifiers, each replaced by a phrase naming what it guards. The todo-number permanence gate reads private backlog exemptions from the private sibling, and its exemption rows are checked against their documented form. Gate 62 refuses a local-section exception path whose parenthesized link is never closed, skipping parentheses in code spans or escaped, with a stated residual for a code span that also encloses the link. The compiler refuses a symlinked core at its own pre-check.
