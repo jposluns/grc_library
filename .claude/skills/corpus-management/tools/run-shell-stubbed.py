@@ -1792,12 +1792,15 @@ def _supervise_test(callback, ceiling, name, cleanup_wait=TEST_WAIT, report=True
 # (a) The live case, _cleanup_deadline_check, proves that the public self-test supervisor bounds a kill
 #     hanging in run's cleanup at all, and that a wiring regression is caught. It passes only when the inner
 #     supervisor kills the hung probe and reports self-test-execution-deadline, the probe exits zero, and
-#     the outer supervisor returns less than CLEANUP_HANG_EMERGENCY after a time taken just before it forks
-#     the probe. That emergency limit is a generous wall-clock bound and the live case's only bound, on all
-#     three phases together: in the live case the kill-to-return phase is bounded only by
-#     CLEANUP_HANG_EMERGENCY. The bound is enforced on the success path as well as while the probe runs: the
-#     outer supervisor kills a probe still running at it, and a success it returns at or after it (a
-#     completion its polling observed late) fails too. Either way the stage is
+#     the case reaches its success decision less than CLEANUP_HANG_EMERGENCY after a time taken just
+#     before the outer supervisor forks the probe. That emergency limit is a generous wall-clock bound and
+#     the live case's only bound, on all three phases together and on the case's processing after them:
+#     in the live case the kill-to-return phase is bounded only by CLEANUP_HANG_EMERGENCY. The bound is
+#     enforced on the success path as well as while the probe runs: the outer supervisor kills a probe
+#     still running at it, and a success decided at or after it fails too. The time for that decision is
+#     taken just before it, after the outer supervisor has returned, the ready file has been read and its
+#     temporary file closed, so a completion the supervisor's polling observed late and readiness
+#     processing that crosses the bound both fail. Either way the stage is
 #     host-exhausted-or-wiring-regression, a failure and never a pass: with the supervisor wiring removed the
 #     probe hangs in the kill for good and always ends there, and a host exhausted for that long ends there
 #     too. The live case does not assert how tight any phase is under load; its reason still reports the
@@ -1837,9 +1840,11 @@ def _cleanup_deadline_check() -> str:
     """The cleanup-hang-deadline case, part (a) of the proof described above CLEANUP_HANG_BASE: a kill that
     hangs inside run's cleanup is bounded at all by the public self-test supervisor, and a wiring regression
     is caught. Its only bound is CLEANUP_HANG_EMERGENCY, measured from a time taken just before the outer
-    supervisor forks the probe, on the hung probe's whole life: the inner fork to the ready write, the ready
-    write to the kill, and the kill to the inner supervisor's return. In the live case the kill-to-return
-    time is bounded only by CLEANUP_HANG_EMERGENCY. It does not assert how tight any phase is under load;
+    supervisor forks the probe to a time taken just before the success decision, on the hung probe's whole
+    life and the case's processing after it: the inner fork to the ready write, the ready write to the
+    kill, the kill to the inner supervisor's return, then the outer supervisor's return, the ready-file
+    read and the close of its temporary file. In the live case the kill-to-return time is bounded only by
+    CLEANUP_HANG_EMERGENCY. It does not assert how tight any phase is under load;
     part (b), _hang_bound_outcomes with a stubbed clock, bounds the ready-to-kill and kill-to-return phases
     in a model. Returns "" when it passes, else a reason naming the stage reached (calibration,
     host-exhausted-or-wiring-regression, before-kill, cleanup, inner-deadline-missing,
@@ -1847,11 +1852,12 @@ def _cleanup_deadline_check() -> str:
     reason after calibration also gives the time the ready file records (or never), the hang limit and the
     calibration time, while the calibration reason carries only rc, failure, clean and elapsed. A failure at
     the emergency bound, which names the check in flight, is the host-exhausted-or-wiring-regression stage
-    whether or not the ready file was written, even with a cleanup suffix after it. So is an outer
-    supervisor that returns CLEANUP_HANG_EMERGENCY or more after that time, even with a success: a
-    completion its polling observed at or after the bound does not pass. Otherwise a ready file that
-    records no time (_ready_time) is the before-kill stage, and a failure naming only a cleanup or an
-    unverified cleanup is the cleanup stage."""
+    whether or not the ready file was written, even with a cleanup suffix after it. So is a success decided
+    CLEANUP_HANG_EMERGENCY or more after that time: the time is taken just before the success decision,
+    after the outer supervisor returns, the ready file is read and its temporary file is closed, so neither
+    a completion the supervisor's polling observed at or after the bound nor readiness processing that
+    crosses the bound passes. Otherwise a ready file that records no time (_ready_time) is the before-kill
+    stage, and a failure naming only a cleanup or an unverified cleanup is the cleanup stage."""
     start = time.monotonic()
 
     def calibrate():
@@ -1895,23 +1901,27 @@ def _cleanup_deadline_check() -> str:
                 return 2
             return 0 if "self-test-execution-deadline" in output.getvalue() else 3
         # Part (a): the emergency bound is the outer supervisor's only bound, measured from a time taken
-        # before its fork and enforced on the success path too: the supervisor checks it only while the
-        # probe runs, so a completion its polling observes late would otherwise pass. No tight bound is
-        # measured live; part (b) bounds the later phases with a stubbed clock.
+        # before its fork and enforced on the success path too (late, below): the supervisor checks it
+        # only while the probe runs, so a completion its polling observes late would otherwise pass. No
+        # tight bound is measured live; part (b) bounds the later phases with a stubbed clock.
         forked_by = time.monotonic()
         rc, failure, clean = _supervise_test(
             probe, CLEANUP_HANG_EMERGENCY, "cleanup-hang-regression-wrapper",
             cleanup_wait=CLEANUP_HANG_CLEANUP_WAIT, report=False)
-        late = time.monotonic() - forked_by >= CLEANUP_HANG_EMERGENCY
         written = _ready_time(ready.name)
     elapsed = time.monotonic() - start
+    # Lateness is measured from forked_by just before the success decision, after the ready-file read and
+    # the close of the temporary file, so processing that crosses the bound after the supervisor returns
+    # fails as a late return does.
+    late = time.monotonic() - forked_by >= CLEANUP_HANG_EMERGENCY
     if rc == 0 and failure is None and clean and written is not None and not late:
         return ""
     if late or (failure is not None and ":in-flight=" in failure):
-        # The emergency bound was reached: the outer supervisor killed the probe, or returned at or after
-        # the bound, a success included. The inner supervisor did not end the probe in time. That names a
-        # wiring regression or an exhausted host, never a pass; a cleanup suffix added after the name of
-        # the check in flight does not change that.
+        # The emergency bound was reached: the outer supervisor killed the probe, or the success decision
+        # came at or after the bound, a success included, whether the outer supervisor returned late or
+        # the ready-file read and the close of its temporary file crossed it. The case did not end within
+        # the bound. That names a wiring regression or an exhausted host, never a pass; a cleanup suffix
+        # added after the name of the check in flight does not change that.
         stage = "host-exhausted-or-wiring-regression"
     elif written is None:
         stage = "before-kill"

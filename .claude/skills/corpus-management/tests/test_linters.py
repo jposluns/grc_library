@@ -20341,18 +20341,46 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
         of 90.0, with a cleanup wait of 20.0, measured from a time taken just before the wrapper call (the
         stand-in's fork) and enforced on the success path too: a success the wrapper call returns 90.0 or
         95.0 after that time, at the bound or after it, is the host-exhausted-or-wiring-regression stage,
-        and one it returns 89.5 after that time passes. The later phases are bounded apart, in a model, by
-        test_run_shell_stubbed_hang_bound_tightness."""
+        and one it returns 89.5 after that time passes. The bound is measured just before the success
+        decision, so the case's readiness processing after the wrapper call counts too: with a stand-in
+        _ready_time that advances the clock by the case's reading time after the real read, and a stand-in
+        temporary file whose context exit advances it by the case's closing time, a success the wrapper
+        call returns 89.5 after that time is the host-exhausted-or-wiring-regression stage when the read
+        takes 1.0 or the close takes 1.0, and passes when they take 0.25 each after a return at 89.0. The
+        later phases are bounded apart, in a model, by test_run_shell_stubbed_hang_bound_tightness."""
         result = self._run_shell_stubbed_unparsable_member(
             "import tempfile as real_tempfile\n"
             "now = [100.0]\n"
             "clock = types.SimpleNamespace(monotonic=lambda: now[0])\n"
             "files = []\n"
+            "delays = {'reading': 0.0, 'closing': 0.0}\n"
+            "class Timed:\n"
+            "    # The real temporary file; its context exit advances the clock by the closing time.\n"
+            "    def __init__(self, inner):\n"
+            "        self.inner, self.name = inner, inner.name\n"
+            "    def write(self, data):\n"
+            "        return self.inner.write(data)\n"
+            "    def flush(self):\n"
+            "        return self.inner.flush()\n"
+            "    def __enter__(self):\n"
+            "        self.inner.__enter__()\n"
+            "        return self\n"
+            "    def __exit__(self, *exc):\n"
+            "        answer = self.inner.__exit__(*exc)\n"
+            "        now[0] += delays['closing']\n"
+            "        return answer\n"
             "def named(*args, **kwargs):\n"
-            "    files.append(real_tempfile.NamedTemporaryFile())\n"
+            "    files.append(Timed(real_tempfile.NamedTemporaryFile()))\n"
             "    return files[-1]\n"
-            "def check(calibration, outcome, written, measured=0.5, wrapper=5.0):\n"
+            "real_ready = t['_ready_time']\n"
+            "def ready_time(path):\n"
+            "    # The real read, then the case's reading time on the clock.\n"
+            "    value = real_ready(path)\n"
+            "    now[0] += delays['reading']\n"
+            "    return value\n"
+            "def check(calibration, outcome, written, measured=0.5, wrapper=5.0, reading=0.0, closing=0.0):\n"
             "    calls = []\n"
+            "    delays.update(reading=reading, closing=closing)\n"
             "    def supervise(callback, ceiling, name, cleanup_wait=None, report=True):\n"
             "        calls.append([name, ceiling, cleanup_wait, report])\n"
             "        if name == 'cleanup-hang-calibration':\n"
@@ -20366,6 +20394,7 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
             "        return outcome\n"
             "    now[0] = 100.0\n"
             "    probe = clone('_cleanup_deadline_check', _supervise_test=supervise, time=clock,\n"
+            "                  _ready_time=ready_time,\n"
             "                  tempfile=types.SimpleNamespace(NamedTemporaryFile=named))\n"
             "    return [probe(), calls]\n"
             "ok, wrap = (0, None, True), 'cleanup-hang-regression-wrapper'\n"
@@ -20386,6 +20415,9 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
             "    check(ok, (0, None, True), True, wrapper=89.5),\n"
             "    check(ok, (0, None, True), True, wrapper=90.0),\n"
             "    check(ok, (0, None, True), True, wrapper=95.0),\n"
+            "    check(ok, (0, None, True), True, wrapper=89.5, reading=1.0),\n"
+            "    check(ok, (0, None, True), True, wrapper=89.5, closing=1.0),\n"
+            "    check(ok, (0, None, True), True, wrapper=89.0, reading=0.25, closing=0.25),\n"
             "]\n"
             "print('RESULT', json.dumps(cases))\n"
             "print('DOC', ' '.join(t['_cleanup_deadline_check'].__doc__.split()))\n")
@@ -20416,6 +20448,9 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
             ["", calls],
             [reason(emergency, 0, None, True, "1.75s", elapsed="90.50"), calls],
             [reason(emergency, 0, None, True, "1.75s", elapsed="95.50"), calls],
+            [reason(emergency, 0, None, True, "1.75s", elapsed="91.00"), calls],
+            [reason(emergency, 0, None, True, "1.75s", elapsed="91.00"), calls],
+            ["", calls],
         ]
         lines = result.stdout.splitlines()
         self.assertEqual(len(lines), 2, detail)
@@ -20425,8 +20460,9 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
                       "being the probe's exit code)", lines[1], detail)
         self.assertIn("In the live case the kill-to-return time is bounded only by CLEANUP_HANG_EMERGENCY.",
                       lines[1], detail)
-        self.assertIn("So is an outer supervisor that returns CLEANUP_HANG_EMERGENCY or more after that time, "
-                      "even with a success", lines[1], detail)
+        self.assertIn("So is a success decided CLEANUP_HANG_EMERGENCY or more after that time: the time is taken "
+                      "just before the success decision, after the outer supervisor returns, the ready file is "
+                      "read and its temporary file is closed", lines[1], detail)
 
     def test_run_shell_stubbed_hang_bound_tightness(self) -> None:
         """Part (b) of the cleanup-hang proof: in a model, the ready-to-kill and kill-to-return phases, which
@@ -49123,7 +49159,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         residual-scan.py NO_FS F c4c8e1807e87e490bdf9958f631ee9ee333c747846317014b354f81d5c7c7948
         run-linter-regression.py WRITE F 066bca5f81e02b6de47b880bf12f175f69a4eb9bf29338a604d7a648334ad568
         run-pr-time-checks.sh FIXED F 1c07008870b9cf5b7fe0febe7bbd05c38678701d9ff9bf010350cc0fd440e372
-        run-shell-stubbed.py NO_FS F 42ff6353daba7914fcafdb88a273f9532d548d0f56fcb5489a587d5ea6d8b898
+        run-shell-stubbed.py NO_FS F cd213701c8efe3fe86f798a554f6d735bb9eea132a1a565c6742bd6fa582a74a
         run_all_audits.sh FIXED F ea694f8056b43e6361f4136a570af3b28be017c117640127e280d5f71632c3f4
         safe_fs.py PASSIVE F 13c29f1625ffc04ba289a42a2ba241e2d68a77c9420b114f2a96e58c4b5ad35a
         scan-publication-instruction-content.py OWN F 62fd62e2345b14ae59e33db7ef62cf131bdbdb9eb2f75cc3f5bab3391cbdd17f
