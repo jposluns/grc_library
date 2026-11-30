@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import os
 import re
 import runpy
@@ -4972,6 +4973,455 @@ class ExtraSuiteRootWithoutGitTests(unittest.TestCase):
                                  for test in skipped),
                              (never_reaches_git, skipped))
         self.assertGreater(result.testsRun, 0)
+
+
+# Results-record fixtures (posterbuild step S3). One occurrence per outcome
+# value the shard driver records, plus a class whose setUpClass raises
+# SkipTest, whose occurrences are recorded as not_started.
+RECORD_OUTCOME_MODULE = """\
+import unittest
+
+
+class OutcomeTests(unittest.TestCase):
+    def test_a_passed(self):
+        pass
+
+    def test_b_failed(self):
+        self.fail("recorded as failed")
+
+    def test_c_error(self):
+        raise RuntimeError("recorded as error")
+
+    @unittest.skip("skipped on purpose")
+    def test_d_skipped(self):
+        pass
+
+    @unittest.expectedFailure
+    def test_e_expected_failure(self):
+        self.fail("an expected failure")
+
+    @unittest.expectedFailure
+    def test_f_unexpected_success(self):
+        pass
+
+
+class NotStartedTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        raise unittest.SkipTest("class set-up skipped on purpose")
+
+    def test_a(self):
+        pass
+
+    def test_b(self):
+        pass
+"""
+
+# Load order differs from sorted order (ZetaTests before AlphaTests), so a
+# units_total that is not sorted is visible; ZetaTests holds two cases.
+RECORD_REORDERED_MODULE = """\
+import unittest
+
+
+class AlphaTests(unittest.TestCase):
+    def test_alpha(self):
+        pass
+
+
+class ZetaTests(unittest.TestCase):
+    def test_one(self):
+        pass
+
+    def test_two(self):
+        pass
+
+
+def load_tests(loader, tests, pattern):
+    suite = unittest.TestSuite()
+    suite.addTests(loader.loadTestsFromTestCase(ZetaTests))
+    suite.addTests(loader.loadTestsFromTestCase(AlphaTests))
+    return suite
+"""
+
+# Writes what it sees of the record token at import time, inside a test,
+# and in a subprocess the test starts, to env-probe.txt beside tests/.
+RECORD_ENV_PROBE_MODULE = """\
+import os
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+PROBE = Path(__file__).resolve().parents[1] / "env-probe.txt"
+PROBE.write_text("import=%r\\n" % (
+    os.environ.get("GRC_REGRESSION_RECORD_TOKEN"),))
+
+
+class EnvProbeTests(unittest.TestCase):
+    def test_probe(self):
+        child = subprocess.run(
+            [sys.executable, "-c",
+             "import os; print(repr(os.environ.get("
+             "'GRC_REGRESSION_RECORD_TOKEN')))"],
+            capture_output=True, text=True, timeout=60)
+        with PROBE.open("a") as fh:
+            fh.write("test=%r\\nsubprocess=%s\\n" % (
+                os.environ.get("GRC_REGRESSION_RECORD_TOKEN"),
+                child.stdout.strip()))
+"""
+
+RECORD_TOKEN_ENV = "GRC_REGRESSION_RECORD_TOKEN"
+RECORD_TOKEN = "gate36-record-token-5f1c"
+
+
+def _no_child_popen(*args, **kwargs):
+    """A popen for refusal tests: a refused request must spawn no child."""
+    raise AssertionError("a refused --results-record request spawned a "
+                         "child: %r" % (args[:1],))
+
+
+class RegressionGateResultsRecordTests(unittest.TestCase):
+    """Gate 36 --results-record (posterbuild step S3, the offline tests of
+    S2): ``--shard I/K --results-record FILE`` has the shard child write
+    one JSON record of the shard's selected occurrences, carrying the
+    per-shard token from GRC_REGRESSION_RECORD_TOKEN. Each test names in
+    its docstring what it pins; each fails when the code it pins is
+    removed or inverted."""
+
+    SHARD_COUNT = 6
+    WEIGHTS = '{\n  "schema": 1,\n  "units": {}\n}\n'
+
+    def _runner(self):
+        return runpy.run_path(str(RUNNER_PATH))
+
+    def _call(self, func, **kwargs):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = func(**kwargs)
+        return code, out.getvalue(), err.getvalue()
+
+    def _tmp_repo(self, files: dict[str, str]) -> Path:
+        root = Path(tempfile.mkdtemp(prefix="gate36-record-"))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        (root / "tests").mkdir()
+        (root / "tests" / "__init__.py").write_text("")
+        for rel, body in files.items():
+            (root / "tests" / rel).write_text(body)
+        (root / "tests" / "regression-shard-weights.json").write_text(
+            self.WEIGHTS)
+        (root / "out").mkdir()
+        return root
+
+    def _env(self, token: str | None = RECORD_TOKEN, **extra) -> dict:
+        env = dict(_minimal_environ(), **extra)
+        if token is not None:
+            env[RECORD_TOKEN_ENV] = token
+        return env
+
+    def _record_run(self, runner, root: Path, index: int, count: int,
+                    path, env: dict | None = None, popen=None):
+        kwargs = {"index": index, "count": count, "repo_root": root,
+                  "results_record": str(path)}
+        if popen is not None:
+            kwargs["popen"] = popen
+        with mock.patch.dict(os.environ, self._env() if env is None else env,
+                             clear=True):
+            return self._call(runner["shard_main"], **kwargs)
+
+    def _load(self, path) -> dict:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+
+    def _outcome_record(self, runner) -> tuple[int, str, dict]:
+        root = self._tmp_repo({"test_aa_outcomes.py": RECORD_OUTCOME_MODULE})
+        path = root / "out" / "results.json"
+        code, _out, err = self._record_run(runner, root, 1, 1, path)
+        self.assertTrue(path.is_file(), err)
+        return code, err, self._load(path)
+
+    def _assert_no_sentinel(self, err: str) -> None:
+        self.assertNotIn("REGRESSION-SHARD-RESULT ", err)
+
+    def test_record_schema_for_a_passing_shard(self) -> None:
+        """Schema: a passing shard (exit 0) writes a record holding exactly
+        schema 1, the token, the shard spec, units_total (every unit key of
+        the whole load, sorted) and units with key, size and cases; the
+        token is not printed. Pins the writer's record dict."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE,
+                               "test_bb_reordered.py": RECORD_REORDERED_MODULE})
+        everything = ["tests.test_aa_one:PassingTests#0",
+                      "tests.test_bb_reordered:AlphaTests#0",
+                      "tests.test_bb_reordered:ZetaTests#0"]
+        sizes = {}
+        for index in (1, 2):
+            path = root / "out" / ("results-%d.json" % index)
+            code, out, err = self._record_run(runner, root, index, 2, path)
+            self.assertEqual(code, 0, err)
+            self.assertNotIn(RECORD_TOKEN, out + err)
+            record = self._load(path)
+            self.assertEqual(sorted(record),
+                             ["schema", "shard", "token", "units",
+                              "units_total"])
+            self.assertEqual(record["schema"], 1)
+            self.assertIs(type(record["schema"]), int)
+            self.assertEqual(record["token"], RECORD_TOKEN)
+            self.assertEqual(record["shard"], "%d/2" % index)
+            self.assertEqual(record["units_total"], everything,
+                             "units_total is every unit key, sorted")
+            self.assertTrue(record["units"])
+            for unit in record["units"]:
+                self.assertEqual(sorted(unit), ["cases", "key", "size"])
+                self.assertIs(type(unit["size"]), int)
+                for case in unit["cases"]:
+                    self.assertEqual(sorted(case),
+                                     ["id", "index", "outcome", "reason"])
+                    self.assertEqual(case["outcome"], "passed")
+                    self.assertEqual(case["reason"], "")
+                sizes[unit["key"]] = unit["size"]
+        self.assertEqual(sizes, {"tests.test_aa_one:PassingTests#0": 1,
+                                 "tests.test_bb_reordered:AlphaTests#0": 1,
+                                 "tests.test_bb_reordered:ZetaTests#0": 2})
+
+    def test_record_written_for_a_failing_shard(self) -> None:
+        """Outcomes: a shard that unittest reports as failed (exit 1) still
+        writes its record, with the failing case recorded as failed."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_fails.py": FAILING_MODULE})
+        path = root / "out" / "results.json"
+        code, _out, err = self._record_run(runner, root, 1, 1, path)
+        self.assertEqual(code, 1, err)
+        self.assertTrue(path.is_file(), "a failing shard writes its record")
+        record = self._load(path)
+        self.assertEqual(
+            [(case["id"], case["outcome"]) for unit in record["units"]
+             for case in unit["cases"]],
+            [("tests.test_aa_fails.FailingTests.test_fails", "failed")])
+
+    def test_record_has_one_case_per_outcome_value(self) -> None:
+        """Outcomes: each outcome value S2 records appears for its case,
+        with the skip reason for skipped and not_started (a setUpClass
+        SkipTest) and an empty reason otherwise."""
+        runner = self._runner()
+        code, err, record = self._outcome_record(runner)
+        self.assertEqual(code, 1, err)
+        got = {".".join(case["id"].split(".")[-2:]):
+               (case["outcome"], case["reason"])
+               for unit in record["units"] for case in unit["cases"]}
+        self.assertEqual(got, {
+            "OutcomeTests.test_a_passed": ("passed", ""),
+            "OutcomeTests.test_b_failed": ("failed", ""),
+            "OutcomeTests.test_c_error": ("error", ""),
+            "OutcomeTests.test_d_skipped": ("skipped", "skipped on purpose"),
+            "OutcomeTests.test_e_expected_failure": ("expected_failure", ""),
+            "OutcomeTests.test_f_unexpected_success":
+                ("unexpected_success", ""),
+            "NotStartedTests.test_a":
+                ("not_started", "class set-up skipped on purpose"),
+            "NotStartedTests.test_b":
+                ("not_started", "class set-up skipped on purpose"),
+        })
+        self.assertEqual(
+            sorted({outcome for outcome, _reason in got.values()}),
+            sorted(runner["RESULTS_RECORD_OUTCOMES"]),
+            "every outcome value the runner defines is exercised")
+
+    def test_record_indexes_run_from_zero_to_size(self) -> None:
+        """Indexes: in each unit, len(cases) == size and the indexes are
+        exactly 0..size-1, in suite order, with size the unit's
+        occurrence count."""
+        runner = self._runner()
+        _code, err, record = self._outcome_record(runner)
+        sizes = {}
+        for unit in record["units"]:
+            self.assertEqual(len(unit["cases"]), unit["size"], err)
+            self.assertEqual([case["index"] for case in unit["cases"]],
+                             list(range(unit["size"])))
+            sizes[unit["key"]] = unit["size"]
+        self.assertEqual(sizes, {"tests.test_aa_outcomes:OutcomeTests#0": 6,
+                                 "tests.test_aa_outcomes:NotStartedTests#0": 2})
+
+    def test_record_digests_match_the_shard_outputs(self) -> None:
+        """Digests: over six shards, unit_set_digest(units_total) equals
+        each shard's units_sha256 output, the digest of its record's unit
+        keys equals its selected_sha256 output, all six units_total lists
+        agree, and the six selections are disjoint with union units_total
+        (the poster's record checks, applied to the writer)."""
+        runner = self._runner()
+        files = {"test_m%d.py" % n: PASSING_MODULE for n in range(1, 7)}
+        files["test_m7.py"] = RECORD_REORDERED_MODULE
+        root = self._tmp_repo(files)
+        digest = runner["unit_set_digest"]
+        totals, selections = [], []
+        for index in range(1, self.SHARD_COUNT + 1):
+            path = root / "out" / ("results-%d.json" % index)
+            outputs = root / "out" / ("github-output-%d.txt" % index)
+            env = self._env(GITHUB_OUTPUT=str(outputs))
+            code, _out, err = self._record_run(runner, root, index,
+                                               self.SHARD_COUNT, path, env)
+            self.assertEqual(code, 0, err)
+            published = dict(line.partition("=")[::2] for line in
+                             outputs.read_text(encoding="utf-8").splitlines()
+                             if line.startswith(("units_sha256=",
+                                                 "selected_sha256=")))
+            record = self._load(path)
+            keys = [unit["key"] for unit in record["units"]]
+            self.assertEqual(digest(record["units_total"]),
+                             published["units_sha256"])
+            self.assertEqual(digest(keys), published["selected_sha256"])
+            totals.append(record["units_total"])
+            selections.append(keys)
+        self.assertEqual(len(totals[0]), 8)
+        for total in totals[1:]:
+            self.assertEqual(total, totals[0])
+        union = [key for keys in selections for key in keys]
+        self.assertEqual(len(union), len(set(union)),
+                         "the six selections are pairwise disjoint")
+        self.assertEqual(sorted(union), totals[0],
+                         "the six selections' union is units_total")
+
+    def test_token_leaves_the_environment_before_test_modules_load(self) -> None:
+        """The driver takes the token out of os.environ before importing any
+        test module: a test module does not see it at import time or in a
+        test, a subprocess a test starts does not inherit it, and the
+        record still carries it."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_probe.py": RECORD_ENV_PROBE_MODULE})
+        path = root / "out" / "results.json"
+        code, _out, err = self._record_run(runner, root, 1, 1, path)
+        self.assertEqual(code, 0, err)
+        self.assertEqual((root / "env-probe.txt").read_text(),
+                         "import=None\ntest=None\nsubprocess=None\n")
+        self.assertEqual(self._load(path)["token"], RECORD_TOKEN)
+
+    def test_missing_or_empty_file_argument_refuses(self) -> None:
+        """Refusal: --results-record with no FILE after it (CLI), and an
+        empty FILE (shard_main), exit 2 before any child is spawned."""
+        runner = self._runner()
+        with mock.patch.dict(os.environ, self._env(), clear=True):
+            code, _out, err = self._call(
+                runner["cli"], argv=["--shard", "1/6", "--results-record"])
+        self.assertEqual(code, 2, err)
+        self.assertIn("--results-record is accepted only as --shard I/K "
+                      "--results-record FILE", err)
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
+        code, _out, err = self._record_run(runner, root, 1, 1, "",
+                                           popen=_no_child_popen)
+        self.assertEqual(code, 2, err)
+        self.assertIn("needs a nonempty FILE", err)
+
+    def test_unset_or_empty_token_refuses_before_any_test_runs(self) -> None:
+        """Refusal: with GRC_REGRESSION_RECORD_TOKEN unset or empty,
+        shard_main exits 2, names the variable, spawns no child and
+        creates no FILE."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
+        path = root / "out" / "results.json"
+        for token in (None, ""):
+            with self.subTest(token=token):
+                code, _out, err = self._record_run(
+                    runner, root, 1, 1, path, self._env(token),
+                    popen=_no_child_popen)
+                self.assertEqual(code, 2, err)
+                self.assertIn(RECORD_TOKEN_ENV, err)
+                self.assertFalse(os.path.lexists(path))
+
+    def test_driver_refuses_a_record_it_cannot_honour(self) -> None:
+        """Refusal in the child driver itself (exit 2, no FILE): an unset
+        or empty token, a verify run, and a relative record path, so a
+        caller that bypasses the parent's checks is still refused."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
+        path = root / "out" / "results.json"
+        weights = str(root / "tests" / "regression-shard-weights.json")
+        cases = (("1/1", str(path), None), ("1/1", str(path), ""),
+                 ("verify/1", str(path), RECORD_TOKEN),
+                 ("1/1", "out/results.json", RECORD_TOKEN))
+        for spec, record_path, token in cases:
+            with self.subTest(spec=spec, path=record_path, token=token):
+                with mock.patch.dict(os.environ, self._env(token),
+                                     clear=True):
+                    proc = subprocess.run(
+                        [sys.executable, "-c", runner["_SHARD_DRIVER"],
+                         "tests.test_aa_one", "--shard-spec", spec,
+                         "--tool", str(RUNNER_PATH), "--weights", weights,
+                         "--results-record", record_path],
+                        cwd=str(root), input="0" * 32 + "\n",
+                        capture_output=True, text=True, timeout=120)
+                self.assertEqual(proc.returncode, 2, proc.stderr)
+                self.assertIn("REFUSED: a results record needs", proc.stderr)
+                self.assertFalse(os.path.lexists(path))
+
+    def test_results_record_in_a_plain_run_refuses(self) -> None:
+        """Refusal: --results-record without --shard (a plain run, or
+        placed before --shard) exits 2 with the results-record refusal."""
+        runner = self._runner()
+        for argv in (["--results-record", "results.json"],
+                     ["--results-record", "results.json", "--shard", "1/6"]):
+            with self.subTest(argv=argv):
+                with mock.patch.dict(os.environ, self._env(), clear=True):
+                    code, _out, err = self._call(runner["cli"], argv=argv)
+                self.assertEqual(code, 2, err)
+                self.assertIn("--results-record is accepted only", err)
+
+    def test_results_record_with_verify_shards_refuses(self) -> None:
+        """Refusal: --results-record with --verify-shards exits 2 with the
+        results-record refusal."""
+        runner = self._runner()
+        for argv in (["--verify-shards", "6", "--results-record",
+                      "results.json"],
+                     ["--results-record", "results.json",
+                      "--verify-shards", "6"]):
+            with self.subTest(argv=argv):
+                with mock.patch.dict(os.environ, self._env(), clear=True):
+                    code, _out, err = self._call(runner["cli"], argv=argv)
+                self.assertEqual(code, 2, err)
+                self.assertIn("--results-record is accepted only", err)
+
+    def test_existing_file_is_never_overwritten(self) -> None:
+        """Refusal (O_EXCL): an existing FILE exits 2 with no sentinel and
+        keeps its bytes."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
+        path = root / "out" / "results.json"
+        path.write_text("precious\n")
+        code, _out, err = self._record_run(runner, root, 1, 1, path)
+        self.assertEqual(code, 2, err)
+        self.assertIn("cannot create the results record", err)
+        self._assert_no_sentinel(err)
+        self.assertEqual(path.read_text(), "precious\n")
+
+    def test_symlinked_file_is_never_followed(self) -> None:
+        """Refusal (O_NOFOLLOW with O_EXCL): a symlink at FILE, dangling or
+        pointing at an existing file, exits 2 with no sentinel; the link
+        is not followed, so its target is neither created nor changed."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
+        existing = root / "out" / "existing.txt"
+        existing.write_text("precious\n")
+        dangling = root / "out" / "absent.txt"
+        for name, target in (("dangling", dangling), ("existing", existing)):
+            with self.subTest(link=name):
+                link = root / "out" / ("link-%s.json" % name)
+                os.symlink(target, link)
+                code, _out, err = self._record_run(runner, root, 1, 1, link)
+                self.assertEqual(code, 2, err)
+                self.assertIn("cannot create the results record", err)
+                self._assert_no_sentinel(err)
+                self.assertTrue(link.is_symlink())
+        self.assertFalse(os.path.lexists(dangling))
+        self.assertEqual(existing.read_text(), "precious\n")
+
+    def test_unwritable_file_refuses(self) -> None:
+        """Refusal: a FILE that cannot be created (its directory does not
+        exist) exits 2 with no sentinel."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
+        path = root / "no-such-dir" / "results.json"
+        code, _out, err = self._record_run(runner, root, 1, 1, path)
+        self.assertEqual(code, 2, err)
+        self.assertIn("cannot create the results record", err)
+        self._assert_no_sentinel(err)
+        self.assertFalse(os.path.lexists(path))
 
 
 class ReconcileRegressionShardsTests(unittest.TestCase):
