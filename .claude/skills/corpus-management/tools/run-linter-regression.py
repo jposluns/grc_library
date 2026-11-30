@@ -431,9 +431,16 @@ its ``key``, its ``size`` (the unit's occurrence count) and its
 occurrence that a ``SkipTest`` in ``setUpClass`` kept from starting
 (the occurrences the sentinel counts as ``notStarted``), a failing
 subtest makes its test ``failed`` (``error`` when the subtest raised
-something other than the test's failure exception), ``error`` outranks
-``failed`` and both outrank any other outcome recorded for the same
-occurrence, and an occurrence with no recorded outcome that is not
+something other than the test's failure exception), a ``SkipTest``
+raised inside a subtest is attached to its test's occurrence (unittest
+reports that skip on the subtest object, recognized through unittest's
+private ``_SubTest`` class, an accepted residual like
+``_previousTestClass``, and reports no success for the test), ``error``
+outranks ``failed`` and both outrank any other outcome recorded for the
+same occurrence, among the other outcomes the first one recorded for
+the occurrence holds (so a test whose subtests skip while none fails or
+raises is ``skipped`` with the first skip's reason), and an occurrence
+with no recorded outcome that is not
 ``not_started`` (it never started because a class or module set-up
 raised, which makes the run fail, or it started and reported nothing)
 is ``error``, never ``passed``. ``reason`` is the skip reason for
@@ -448,7 +455,7 @@ failed (exit 1). The parent's sentinel and ``GITHUB_OUTPUT`` checks
 still run after the record is written, so a record on disk does not by
 itself mean the shard was accepted; the exit status decides. FILE is
 made absolute against the caller's working directory, without
-resolving symlinks. Residual: the token is in the driver's own process
+resolving symlinks or collapsing ``..`` components. Residual: the token is in the driver's own process
 (in its environment at start and in a module-level global of
 ``__main__``), so test code in the child can read it and forge a
 record, as it can forge the sentinel (the in-process residual above).
@@ -1370,8 +1377,13 @@ credited_by_module = dict.fromkeys(modules, 0)
 # (outcome, reason) for an occurrence that started, and the setUpClass
 # skip reason for one that settle() counts as not started. An outcome is
 # noted only for the occurrence that last matched a start, by identity,
-# so a class-level or module-level error holder is never one. error
-# outranks failed, and both outrank the other outcomes.
+# so a class-level or module-level error holder is never one. A skip
+# raised inside self.subTest(...) arrives on the subtest object
+# (unittest's private _SubTest) and is noted for its parent case, so it
+# is attached to the parent occurrence. error outranks failed, and both
+# outrank the other outcomes; among those, the first one noted holds (a
+# test whose subtests skip, with no failure or error, is skipped with
+# the first skip's reason).
 outcomes = {}
 not_started_reasons = {}
 OUTCOME_SEVERITY = {"failed": 1, "error": 2}
@@ -1431,7 +1443,10 @@ class ShardResult(unittest.TextTestResult):
             self.last_record = run
         else:
             self.last_record = None
-            note_outcome(self, test, "skipped", reason)
+            if isinstance(test, unittest.case._SubTest):
+                note_outcome(self, test.test_case, "skipped", reason)
+            else:
+                note_outcome(self, test, "skipped", reason)
         super().addSkip(test, reason)
     def startTest(self, test):
         global credited
@@ -1718,8 +1733,9 @@ def shard_main(index: int, count: int, repo_root: Path = SUITE_ROOT,
 
     With ``results_record`` (the FILE of ``--results-record``), the request
     is checked first (results_record_refusal: exit 2 before any test runs),
-    and the driver writes the record to FILE made absolute here, without
-    resolving symlinks.
+    and the driver writes the record to FILE made absolute here by joining
+    it to the working directory, so neither a symlink nor a ``..``
+    component is resolved.
     """
     extra_args: tuple[str, ...] = ()
     if results_record is not None:
@@ -1727,7 +1743,8 @@ def shard_main(index: int, count: int, repo_root: Path = SUITE_ROOT,
         if refusal is not None:
             print("REFUSED: " + refusal, file=sys.stderr)
             return 2
-        extra_args = ("--results-record", os.path.abspath(results_record))
+        extra_args = ("--results-record",
+                      os.path.join(os.getcwd(), results_record))
     returncode, lines, nonce, modules = _run_shard_driver(
         "%d/%d" % (index, count), repo_root, popen, extra_args)
     if lines is None:

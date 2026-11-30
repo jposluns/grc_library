@@ -2895,7 +2895,9 @@ class RegressionGateShardTests(unittest.TestCase):
 
     def test_cli_refuses_malformed_shard_arguments(self) -> None:
         """The CLI refuses a malformed or unknown argument (exit 2)
-        before any child is spawned; only the documented forms dispatch.
+        before any child is spawned; only the five documented forms
+        dispatch (no argument, --shard I/K, --shard I/K
+        --results-record FILE, --verify-shards K and --extra-suite).
         The environment is scrubbed, so each refusal is the argument
         check's own, never the GRC_EXTRA_SUITE_ROOT rules' (ExtraSuiteRootTests
         runs this test with that variable exported)."""
@@ -2905,7 +2907,8 @@ class RegressionGateShardTests(unittest.TestCase):
                      ["--verify-shards"], ["--verify-shards", "0"],
                      ["--verify-shards", "x"], ["--bogus"],
                      ["--shard", "1/6", "extra"],
-                     ["--extra-suite", "extra"]):
+                     ["--extra-suite", "extra"],
+                     ["--shard", "1/6", "--results-record", "f", "extra"]):
             with self.subTest(argv=argv):
                 with mock.patch.dict(os.environ, _minimal_environ(),
                                      clear=True):
@@ -4975,7 +4978,7 @@ class ExtraSuiteRootWithoutGitTests(unittest.TestCase):
         self.assertGreater(result.testsRun, 0)
 
 
-# Results-record fixtures (posterbuild step S3). One occurrence per outcome
+# Results-record fixtures. One occurrence per outcome
 # value the shard driver records, plus a class whose setUpClass raises
 # SkipTest, whose occurrences are recorded as not_started.
 RECORD_OUTCOME_MODULE = """\
@@ -5070,6 +5073,79 @@ class EnvProbeTests(unittest.TestCase):
                 child.stdout.strip()))
 """
 
+# A test whose subtests pass except ones that raise SkipTest: unittest
+# reports each such skip on the subtest object and no success for the
+# test. test_skips_one_subtest otherwise passes.
+RECORD_SUBTEST_SKIP_MODULE = """\
+import unittest
+
+
+class SubtestSkipTests(unittest.TestCase):
+    def test_plain_pass(self):
+        pass
+
+    def test_skips_one_subtest(self):
+        for n in range(3):
+            with self.subTest(n=n):
+                if n == 1:
+                    self.skipTest("subtest skipped on purpose")
+
+    def test_skips_two_subtests(self):
+        for n in range(3):
+            with self.subTest(n=n):
+                if n:
+                    self.skipTest("subtest %d skipped" % n)
+"""
+
+# Subtests that fail, raise, or fail after a skipped subtest: unittest
+# reports each through addSubTest on the parent, never addFailure or
+# addError.
+RECORD_SUBTEST_OUTCOME_MODULE = """\
+import unittest
+
+
+class SubtestOutcomeTests(unittest.TestCase):
+    def test_a_failing_subtest(self):
+        for n in range(2):
+            with self.subTest(n=n):
+                self.assertEqual(n, 0)
+
+    def test_b_raising_subtest(self):
+        for n in range(2):
+            with self.subTest(n=n):
+                if n:
+                    raise RuntimeError("subtest raised on purpose")
+
+    def test_c_skipped_then_failing_subtest(self):
+        with self.subTest(n=0):
+            self.skipTest("subtest skipped before a failure")
+        with self.subTest(n=1):
+            self.fail("subtest failed after a skip")
+"""
+
+# A class whose setUpClass raises (not SkipTest): its tests never start
+# and no outcome is recorded for them.
+RECORD_SETUP_ERROR_MODULE = """\
+import unittest
+
+
+class PassingFirstTests(unittest.TestCase):
+    def test_passes(self):
+        pass
+
+
+class BrokenSetUpClassTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        raise RuntimeError("class set-up raised on purpose")
+
+    def test_a(self):
+        pass
+
+    def test_b(self):
+        pass
+"""
+
 RECORD_TOKEN_ENV = "GRC_REGRESSION_RECORD_TOKEN"
 RECORD_TOKEN = "gate36-record-token-5f1c"
 
@@ -5081,12 +5157,14 @@ def _no_child_popen(*args, **kwargs):
 
 
 class RegressionGateResultsRecordTests(unittest.TestCase):
-    """Gate 36 --results-record (posterbuild step S3, the offline tests of
-    S2): ``--shard I/K --results-record FILE`` has the shard child write
+    """Gate 36 --results-record, the offline tests of the results-record
+    mode: ``--shard I/K --results-record FILE`` has the shard child write
     one JSON record of the shard's selected occurrences, carrying the
     per-shard token from GRC_REGRESSION_RECORD_TOKEN. Each test names in
     its docstring what it pins; each fails when the code it pins is
-    removed or inverted."""
+    removed or inverted. One flag is not pinned: O_EXCL is what refuses
+    a symlink at FILE, and O_NOFOLLOW is defence in depth that no test
+    pins."""
 
     SHARD_COUNT = 6
     WEIGHTS = '{\n  "schema": 1,\n  "units": {}\n}\n'
@@ -5198,7 +5276,8 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
             [("tests.test_aa_fails.FailingTests.test_fails", "failed")])
 
     def test_record_has_one_case_per_outcome_value(self) -> None:
-        """Outcomes: each outcome value S2 records appears for its case,
+        """Outcomes: each outcome value the shard driver records appears
+        for its case,
         with the skip reason for skipped and not_started (a setUpClass
         SkipTest) and an empty reason otherwise."""
         runner = self._runner()
@@ -5391,9 +5470,11 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
         self.assertEqual(path.read_text(), "precious\n")
 
     def test_symlinked_file_is_never_followed(self) -> None:
-        """Refusal (O_NOFOLLOW with O_EXCL): a symlink at FILE, dangling or
-        pointing at an existing file, exits 2 with no sentinel; the link
-        is not followed, so its target is neither created nor changed."""
+        """Refusal (O_EXCL): a symlink at FILE, dangling or pointing at an
+        existing file, exits 2 with no sentinel; the link is not followed,
+        so its target is neither created nor changed. O_EXCL is what
+        refuses the symlink; O_NOFOLLOW is defence in depth that no test
+        pins."""
         runner = self._runner()
         root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
         existing = root / "out" / "existing.txt"
@@ -5422,6 +5503,99 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
         self.assertIn("cannot create the results record", err)
         self._assert_no_sentinel(err)
         self.assertFalse(os.path.lexists(path))
+
+    def _outcomes_by_id(self, record: dict) -> dict:
+        return {case["id"].rpartition(".")[2]:
+                (case["outcome"], case["reason"])
+                for unit in record["units"] for case in unit["cases"]}
+
+    def test_record_attaches_a_subtest_skip_to_its_test(self) -> None:
+        """Outcomes (subtest skip): a SkipTest raised inside self.subTest
+        reaches the result on the subtest object, and unittest reports no
+        success for the test. The record attaches the skip to the test's
+        occurrence, so an otherwise passing test with a skipped subtest is
+        skipped with that reason (never error), the shard exits 0, and of
+        two subtest skips in one test the first reason holds."""
+        runner = self._runner()
+        root = self._tmp_repo(
+            {"test_aa_subskip.py": RECORD_SUBTEST_SKIP_MODULE})
+        path = root / "out" / "results.json"
+        code, _out, err = self._record_run(runner, root, 1, 1, path)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self._outcomes_by_id(self._load(path)), {
+            "test_plain_pass": ("passed", ""),
+            "test_skips_one_subtest": ("skipped", "subtest skipped on purpose"),
+            "test_skips_two_subtests": ("skipped", "subtest 1 skipped"),
+        })
+
+    def test_record_failing_and_raising_subtests(self) -> None:
+        """Outcomes (addSubTest): a failing subtest makes its test failed,
+        a subtest raising anything else makes it error, and a failing
+        subtest after a skipped one makes its test failed (failed outranks
+        skipped); the shard exits 1."""
+        runner = self._runner()
+        root = self._tmp_repo(
+            {"test_aa_subtests.py": RECORD_SUBTEST_OUTCOME_MODULE})
+        path = root / "out" / "results.json"
+        code, _out, err = self._record_run(runner, root, 1, 1, path)
+        self.assertEqual(code, 1, err)
+        self.assertEqual(self._outcomes_by_id(self._load(path)), {
+            "test_a_failing_subtest": ("failed", ""),
+            "test_b_raising_subtest": ("error", ""),
+            "test_c_skipped_then_failing_subtest": ("failed", ""),
+        })
+
+    def test_record_occurrence_without_an_outcome_is_error(self) -> None:
+        """Outcomes (no recorded outcome): the tests of a class whose
+        setUpClass raises never start and record nothing; each is error
+        with an empty reason, never passed, while the class run before it
+        records passed; the shard exits 1."""
+        runner = self._runner()
+        root = self._tmp_repo(
+            {"test_aa_setup_error.py": RECORD_SETUP_ERROR_MODULE})
+        path = root / "out" / "results.json"
+        code, _out, err = self._record_run(runner, root, 1, 1, path)
+        self.assertEqual(code, 1, err)
+        self.assertEqual(self._outcomes_by_id(self._load(path)), {
+            "test_passes": ("passed", ""),
+            "test_a": ("error", ""),
+            "test_b": ("error", ""),
+        })
+
+    def test_cli_dispatches_a_results_record_shard(self) -> None:
+        """Dispatch: cli() with ``--shard 2/2 --results-record FILE``
+        calls shard_main with the parsed shard, FILE and cli()'s child
+        runner (subprocess.Popen by default), and that shard,
+        run over a synthetic suite, exits 0 and writes its record (shard
+        2/2, the token, its selected units). Pins cli()'s four-argument
+        results-record branch: without it the form is refused (exit 2)."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE,
+                               "test_bb_reordered.py": RECORD_REORDERED_MODULE})
+        path = root / "out" / "results.json"
+        namespace = runner["cli"].__globals__
+        real_shard_main = namespace["shard_main"]
+        calls = []
+
+        def shard_main_over_synthetic_suite(index, count, **kwargs):
+            calls.append((index, count, dict(kwargs)))
+            return real_shard_main(index, count, repo_root=root, **kwargs)
+
+        with mock.patch.dict(namespace,
+                             {"shard_main": shard_main_over_synthetic_suite}):
+            with mock.patch.dict(os.environ, self._env(), clear=True):
+                code, out, err = self._call(
+                    runner["cli"],
+                    argv=["--shard", "2/2", "--results-record", str(path)])
+        self.assertEqual(code, 0, err)
+        self.assertEqual(calls, [(2, 2, {"popen": subprocess.Popen,
+                                         "results_record": str(path)})])
+        self.assertNotIn(RECORD_TOKEN, out + err)
+        record = self._load(path)
+        self.assertEqual(record["shard"], "2/2")
+        self.assertEqual(record["token"], RECORD_TOKEN)
+        self.assertTrue(record["units"])
+        self.assertEqual(len(record["units_total"]), 3)
 
 
 class ReconcileRegressionShardsTests(unittest.TestCase):
