@@ -417,23 +417,26 @@ The record carries a per-shard token that the caller supplies in the
 environment variable ``GRC_REGRESSION_RECORD_TOKEN``, which this runner
 defines (``RESULTS_RECORD_TOKEN_ENV``); when ``--results-record`` is
 given and that variable is unset or empty, or FILE is empty, the run is
-refused (exit 2) before any test runs. When ``GITHUB_OUTPUT`` is set
-and the filesystem shows it naming the same file as FILE, the run is
-refused (exit 2) before the shard starts, because the parent appends
-its outputs to ``GITHUB_OUTPUT`` after the record is written. The
-check compares device and inode, and it decides an absent name by
-creating an empty file there before the shard starts and removing it
-again, so the same path, a symlink, a ``..`` component, a hard link
-and two names that differ only in case on a case-insensitive
-filesystem all count, while distinct names on a case-sensitive
-filesystem do not; no name is lowercased. Residual: the check holds
-at the moment it runs, so a pathname change between it and the
-driver's create or the parent's append is not seen; a name whose file
-cannot be created there (its directory missing or not writable) is
-decided only by device and inode and by its resolved parent directory
-and final name; and the transient file changes its directory's
-modification time (_same_file_entry). The driver
-reads the token
+refused (exit 2) before any test runs. When ``GITHUB_OUTPUT`` is set,
+the run is refused (exit 2) before the shard starts when the same-file
+check below refuses FILE and ``GITHUB_OUTPUT`` as one file, because the
+parent appends its outputs to ``GITHUB_OUTPUT`` after the record is
+written. The check creates, opens for writing or removes no file at
+either name. It refuses when (1) both names exist and are the same file
+(device and inode, following symbolic links as the writers would, so
+the same path, a symlink, a ``..`` component and a hard link count),
+when (2) their resolved parent directories are the same directory
+(device and inode) and their final names are equal under
+``str.casefold``, or when (3) a lookup it needs raises an error other
+than the expected absence of a final name (a missing directory
+included); a failed lookup is a refusal, never read as distinct names.
+Residual: rule (2) also refuses names that differ only in case, which a
+case-sensitive filesystem would keep distinct, a deliberate fail-safe
+over-refusal; other filesystem-level equivalences of absent names
+(Unicode normalization, for example) are not detected; and the result
+holds only at the moment of the check, so a pathname change between it
+and the driver's create or the parent's append is not seen
+(_same_file_entry). The driver reads the token
 before importing any test module and removes it from its own
 ``os.environ``, so the subprocesses a test starts do not inherit it.
 The record is one JSON object: ``schema`` 1, ``token``, ``shard`` (the
@@ -1163,101 +1166,61 @@ def results_record_refusal(path: str) -> str | None:
     return None
 
 
-def _resolved_entry_key(name: str) -> tuple:
-    """The entry key of ``name`` resolved: its parent directory's device
-    and inode and its final name, or the resolved path when that
-    directory cannot be read.
+def _entry_lookup(name: str) -> tuple:
+    """The lookups the same-file check needs for ``name``: its resolved
+    parent directory's device and inode, its resolved final name, and
+    the device and inode of the file it names (None when that final
+    name is absent).
 
-    ``name`` is resolved by os.path.realpath (symlinks, a dangling final
-    one included, and ``..`` components). The parent directory is
-    compared by device and inode, not by its resolved spelling, so two
-    spellings of one directory that resolution leaves apart (a bind
-    mount, for example) still give one key. Nothing is created.
+    ``name`` is resolved by os.path.realpath with os.path.ALLOW_MISSING
+    (symlinks, a dangling final one included, and ``..`` components),
+    and the file is looked up with os.stat, which follows symbolic links
+    as the driver's create and the parent's append would. Only a
+    FileNotFoundError from that last os.stat, after the parent directory
+    was found, is read as the expected absence of the final name; any
+    other OSError, from the resolution, from the parent directory's
+    lookup (a missing directory included) or from the final lookup,
+    propagates. Nothing is created, opened for writing or removed.
     """
-    real = os.path.realpath(name)
+    real = os.path.realpath(name, strict=os.path.ALLOW_MISSING)
     parent, leaf = os.path.split(real)
+    parent_info = os.stat(parent)
     try:
-        info = os.stat(parent)
-    except OSError:
-        return ("path", real)
-    return (info.st_dev, info.st_ino, leaf)
-
-
-def _probed_same_file(first: str, second: str) -> bool:
-    """Whether the two paths name one file, decided by creating it.
-
-    For each path in turn, an empty file is created at its resolved name
-    (os.path.realpath) with O_CREAT|O_EXCL|O_NOFOLLOW; an existing entry
-    there, the other path's file just created included, is left alone,
-    and so is a name whose file cannot be created. The two paths are
-    then compared by device and inode (os.path.samefile, symlinks
-    followed), and each file created here is removed again when its
-    entry is still the file created. The filesystem's own name lookup
-    decides: two names that differ only in case reach one file on a
-    case-insensitive filesystem and two on a case-sensitive one, and no
-    name is lowercased. An OSError other than a refused create (a
-    created file that cannot be removed, for example) propagates.
-    """
-    flags = (os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
-             | getattr(os, "O_CLOEXEC", 0))
-    created = []
-    try:
-        for name in (first, second):
-            real = os.path.realpath(name)
-            try:
-                fd = os.open(real, flags, 0o600)
-            except OSError:
-                continue
-            try:
-                info = os.fstat(fd)
-            finally:
-                os.close(fd)
-            created.append((real, info.st_dev, info.st_ino))
-        try:
-            return os.path.samefile(first, second)
-        except OSError:
-            return False
-    finally:
-        for real, device, inode in reversed(created):
-            try:
-                info = os.lstat(real)
-            except FileNotFoundError:
-                continue
-            if (info.st_dev, info.st_ino) == (device, inode):
-                os.unlink(real)
+        info = os.stat(real)
+    except FileNotFoundError:
+        identity = None
+    else:
+        identity = (info.st_dev, info.st_ino)
+    return (parent_info.st_dev, parent_info.st_ino), leaf, identity
 
 
 def _same_file_entry(first: str, second: str) -> bool:
-    """True when the filesystem shows the two paths naming one file.
+    """True when the same-file check refuses the two paths as one file.
 
-    Three stages, each decided by the filesystem and none by comparing
-    lowercased or otherwise folded spellings. Two existing files are
-    compared by device and inode (a symlink followed, a hard link
-    included). Then each path's resolved entry key is compared
-    (_resolved_entry_key: the parent directory's device and inode and
-    the final name, which covers a dangling symlink and a ``..``
-    component without creating anything). Then a path with no file
-    behind it is decided by creating that file (_probed_same_file), so
-    two names that differ only in case are one file on a
-    case-insensitive filesystem and two on a case-sensitive one.
+    Both paths are looked up first (_entry_lookup). The check refuses
+    when (1) both names exist and are the same file (device and inode,
+    following symbolic links as the writers would, a hard link
+    included), or (2) the resolved parent directories are the same
+    directory (device and inode) and the final names are equal under
+    str.casefold, or (3) a lookup it needs raises an error other than
+    the expected absence of a final name: that OSError propagates to
+    the caller's refusal and is never read as distinct names. The check
+    creates, opens for writing or removes no file at either path.
 
-    Residual: the answer holds at the moment of the check, so a pathname
+    Residual: rule (2) refuses names that differ only in case, which a
+    case-sensitive filesystem would keep distinct; that over-refusal is
+    deliberate and fail-safe. Other filesystem-level equivalences of
+    absent names (Unicode normalization, for example) are not detected,
+    and the result holds only at the moment of the check, so a pathname
     change between it and the driver's create or the parent's append is
-    not seen. A name whose file cannot be created (its directory missing
-    or not writable) is decided by the first two stages only, so an
-    alias that shows only once such a file exists is not seen. The
-    transient file changes its directory's modification time, and one
-    replaced by another entry before its removal is left in place. An
-    OSError from _probed_same_file propagates.
+    not seen.
     """
-    try:
-        if os.path.samefile(first, second):
-            return True
-    except OSError:
-        pass
-    if _resolved_entry_key(first) == _resolved_entry_key(second):
+    first_parent, first_leaf, first_file = _entry_lookup(first)
+    second_parent, second_leaf, second_file = _entry_lookup(second)
+    if first_file is not None and first_file == second_file:
         return True
-    return _probed_same_file(first, second)
+    return (first_parent == second_parent
+            and first_leaf.casefold() == second_leaf.casefold())
 
 
 def results_record_output_refusal(path: str) -> str | None:
@@ -1266,10 +1229,9 @@ def results_record_output_refusal(path: str) -> str | None:
     ``path`` is FILE made absolute. The parent appends the shard's
     outputs to ``GITHUB_OUTPUT`` after the driver writes the record,
     so one file serving as both would no longer hold the single JSON
-    object. The filesystem decides whether the two name one file
-    (_same_file_entry, which states its residual), and a check that
-    cannot finish is a refusal too. No-op (None) when ``GITHUB_OUTPUT``
-    is unset or empty.
+    object. _same_file_entry decides, and states its rules and residual;
+    a lookup error it raises is a refusal too, never read as distinct
+    names. No-op (None) when ``GITHUB_OUTPUT`` is unset or empty.
     """
     target = os.environ.get("GITHUB_OUTPUT")
     if not target:
