@@ -20326,18 +20326,20 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
                          + json.dumps([[], [], [True]]) + " True " + json.dumps([{}, {}]) + "\n", detail)
 
     def test_run_shell_stubbed_cleanup_deadline_reasons_and_bound(self) -> None:
-        """The reason _cleanup_deadline_check returns for each outcome, and the hang bound it gives the outer
+        """The reason _cleanup_deadline_check returns for each outcome, and the bounds it gives the outer
         supervisor. A clone of the check runs with no real process: its clock is a counter that starts at
         100.0, its _supervise_test is a stand-in that advances the clock by the calibration time for the
-        calibration call and by 5.0 for the wrapper call, writes the ready file (sid 4242 and a time 1.25 s
-        after the wrapper call starts) when the case asks for it, and returns the case's (rc, failure, clean).
-        A failure with no ready file written is the before-kill stage. Once the ready file was written, a
-        failure naming the check in flight is the outer deadline even when a cleanup suffix follows, and a
-        failure naming only a cleanup or an unverified cleanup is the cleanup stage. The calibration reason
-        carries only rc, failure, clean and elapsed. The bound is the base
-        plus the scale times the calibration time, capped, and the outer ceiling is that bound plus 7.0. The
-        calibration call has no stall bound; the wrapper call is killed past its ceiling only after 7.0 s
-        without progress of the probe, or at 60.0 s."""
+        calibration call and by 5.0 for the wrapper call, writes the ready file (sid 4242, a time 1.25 s
+        after the wrapper call starts and a newline) when the case asks for it, records what the wrapper's
+        ready callable returns before and after that write, and returns the case's (rc, failure, clean). A
+        failure of the emergency bound is the host-exhausted stage, with or without the ready file, even
+        when a cleanup suffix follows. Otherwise a failure with no ready file written is the before-kill
+        stage. Once the ready file was written, a failure naming the check in flight is the outer deadline
+        even when a cleanup suffix follows, and a failure naming only a cleanup or an unverified cleanup is
+        the cleanup stage. The calibration reason carries only rc, failure, clean and elapsed. The hang
+        bound is the base plus the scale times the calibration time, capped. The calibration call has no
+        ready bound; the wrapper call's bound under test is the hang bound plus 7.0 from the time in the
+        ready file (None until it is written), its emergency ceiling is 60.0 and its cleanup wait 20.0."""
         result = self._run_shell_stubbed_unparsable_member(
             "import tempfile as real_tempfile\n"
             "now = [100.0]\n"
@@ -20346,18 +20348,19 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
             "def named(*args, **kwargs):\n"
             "    files.append(real_tempfile.NamedTemporaryFile())\n"
             "    return files[-1]\n"
-            "def check(calibration, outcome, ready, measured=0.5):\n"
+            "def check(calibration, outcome, written, measured=0.5):\n"
             "    calls = []\n"
-            "    def supervise(callback, ceiling, name, cleanup_wait=None, report=True, stall=None, stall_cap=None):\n"
-            "        calls.append([name, ceiling, cleanup_wait, report])\n"
-            "        expected = (None, None) if name == 'cleanup-hang-calibration' else (7.0, 60.0)\n"
-            "        assert (stall, stall_cap) == expected, (name, stall, stall_cap)\n"
+            "    def supervise(callback, ceiling, name, cleanup_wait=None, report=True, ready=None,\n"
+            "                  after_ready=None):\n"
             "        if name == 'cleanup-hang-calibration':\n"
+            "            calls.append([name, ceiling, cleanup_wait, report, ready, after_ready])\n"
             "            now[0] += measured\n"
             "            return calibration\n"
-            "        if ready:\n"
-            "            files[-1].write(('4242 %.3f' % (now[0] + 1.25)).encode())\n"
+            "        before = ready()\n"
+            "        if written:\n"
+            "            files[-1].write(('4242 %.3f\\n' % (now[0] + 1.25)).encode())\n"
             "            files[-1].flush()\n"
+            "        calls.append([name, ceiling, cleanup_wait, report, after_ready, before, ready()])\n"
             "        now[0] += 5.0\n"
             "        return outcome\n"
             "    now[0] = 100.0\n"
@@ -20368,6 +20371,8 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
             "cases = [\n"
             "    check((1, None, True), ok, True),\n"
             "    check(ok, (1, wrap + ':in-flight=unrecorded', True), False),\n"
+            "    check(ok, (1, wrap + ':host-exhausted:in-flight=unrecorded', True), False),\n"
+            "    check(ok, (1, wrap + ':host-exhausted:in-flight=cleanup-hang:cleanup', False), True),\n"
             "    check(ok, (1, wrap + ':in-flight=cleanup-hang', True), True),\n"
             "    check(ok, (1, wrap + ':in-flight=cleanup-hang:cleanup', False), True),\n"
             "    check(ok, (2, None, True), True),\n"
@@ -20383,15 +20388,19 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
         detail = f"\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}"
         self.assertEqual(result.returncode, 0, detail)
         wrap = "cleanup-hang-regression-wrapper"
-        calibration = ["cleanup-hang-calibration", 30.0, 5.0, False]
-        def calls(ceiling):
-            return [calibration, [wrap, ceiling, 5.0, False]]
+        calibration = ["cleanup-hang-calibration", 30.0, 5.0, False, None, None]
+        def calls(after_ready, ready=101.75):
+            return [calibration, [wrap, 60.0, 20.0, False, after_ready, None, ready]]
         def reason(stage, rc, failure, clean, ready_at, hang="5.00", measured="0.50", elapsed="5.50"):
             return (f"stage={stage} rc={rc} failure={failure} clean={clean} elapsed={elapsed}s "
                     f"ready-at={ready_at} hang-limit={hang}s calibration={measured}s")
         expected = [
             ["stage=calibration rc=1 failure=None clean=True elapsed=0.50s", [calibration]],
-            [reason("before-kill", 1, wrap + ":in-flight=unrecorded", True, "never"), calls(12.0)],
+            [reason("before-kill", 1, wrap + ":in-flight=unrecorded", True, "never"), calls(12.0, None)],
+            [reason("host-exhausted", 1, wrap + ":host-exhausted:in-flight=unrecorded", True, "never"),
+             calls(12.0, None)],
+            [reason("host-exhausted", 1, wrap + ":host-exhausted:in-flight=cleanup-hang:cleanup", False, "1.75s"),
+             calls(12.0)],
             [reason("outer-deadline", 1, wrap + ":in-flight=cleanup-hang", True, "1.75s"), calls(12.0)],
             [reason("outer-deadline", 1, wrap + ":in-flight=cleanup-hang:cleanup", False, "1.75s"), calls(12.0)],
             [reason("inner-deadline-missing", 2, None, True, "1.75s"), calls(12.0)],
@@ -20399,16 +20408,48 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
             [reason("cleanup", 1, wrap + ":cleanup", False, "1.75s"), calls(12.0)],
             [reason("cleanup", 1, wrap + ":cleanup-unverified", False, "1.75s"), calls(12.0)],
             ["", calls(12.0)],
-            ["", calls(34.0)],
+            ["", calls(34.0, 107.25)],
             [reason("inner-deadline-missing", 2, None, True, "11.25s", hang="30.00", measured="10.00",
-                    elapsed="15.00"), calls(37.0)],
+                    elapsed="15.00"), calls(37.0, 111.25)],
         ]
         lines = result.stdout.splitlines()
         self.assertEqual(len(lines), 2, detail)
         self.assertEqual(lines[0], "RESULT " + json.dumps(expected), detail)
-        self.assertIn("a reason naming the stage reached (calibration, before-kill, outer-deadline, cleanup, "
-                      "inner-deadline-missing, inner-deadline-unnamed or probe-exit-N, N being the probe's exit "
-                      "code)", lines[1], detail)
+        self.assertIn("a reason naming the stage reached (calibration, host-exhausted, before-kill, "
+                      "outer-deadline, cleanup, inner-deadline-missing, inner-deadline-unnamed or probe-exit-N, N "
+                      "being the probe's exit code)", lines[1], detail)
+
+    def test_run_shell_stubbed_ready_bound_branches(self) -> None:
+        """Each branch of _supervise_test's ready bound, run by _ready_bound_outcomes on a clone whose clock
+        gains 1.0 per loop check and whose ready is a stand-in for _ready_time, over a real forked worker.
+        Never ready: the emergency ceiling (10.0) kills it as host-exhausted. Ready at 4.0 with an
+        after-ready bound of 3.0: killed at 7.0 as the bound under test, not at 3.0, so the clock starts at
+        readiness. Ready at 8.0: the bound (11.0) lies past the ceiling, so the ceiling kills it as
+        host-exhausted. Ready at 7.0: the bound and the ceiling are both reached at 10.0, and the bound
+        under test is the one reported. A file readable only from 6.0 that records 2.0: killed at 6.0, the
+        first check past 2.0 plus 3.0, so the recorded time, not the time it was read, starts the bound. A
+        worker that exits is not killed. ready or after_ready alone is a ValueError. _ready_time takes only
+        a complete two-field line with a final newline and a finite time. The expected values are written
+        here, apart from READY_BOUND_EXPECTED, which the self-test compares with."""
+        result = self._run_shell_stubbed_unparsable_member(
+            "print('RESULT', json.dumps(t['_ready_bound_outcomes']()))\n"
+            "print('SAME', t['_ready_bound_outcomes']() == t['READY_BOUND_EXPECTED'])\n")
+        detail = f"\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}"
+        self.assertEqual(result.returncode, 0, detail)
+        probe = "ready-probe"
+        expected = [
+            ["never-ready", 1, probe + ":host-exhausted:in-flight=unrecorded", True, 10.0],
+            ["ready-then-bound", 1, probe + ":in-flight=unrecorded", True, 7.0],
+            ["ready-past-emergency", 1, probe + ":host-exhausted:in-flight=unrecorded", True, 10.0],
+            ["both-at-once", 1, probe + ":in-flight=unrecorded", True, 10.0],
+            ["late-file", 1, probe + ":in-flight=unrecorded", True, 6.0],
+            ["exits", 0, None, True, None],
+            ["ready-alone", "ValueError"],
+            ["after-ready-alone", "ValueError"],
+            ["missing", None], ["", None], ["4242", None], ["4242 12.5", None], ["4242 12.5\n", 12.5],
+            ["4242 x\n", None], ["4242 nan\n", None], ["4242 inf\n", None], ["1 2 3\n", None],
+        ]
+        self.assertEqual(result.stdout, "RESULT " + json.dumps(expected) + "\nSAME True\n", detail)
 
     def test_run_shell_stubbed_settlement_except_raise_is_a_stated_exit(self) -> None:
         """The stated exit of a second raise inside the settlement's except clause: a clone of run calls a
@@ -49070,7 +49111,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         residual-scan.py NO_FS F c4c8e1807e87e490bdf9958f631ee9ee333c747846317014b354f81d5c7c7948
         run-linter-regression.py WRITE F 066bca5f81e02b6de47b880bf12f175f69a4eb9bf29338a604d7a648334ad568
         run-pr-time-checks.sh FIXED F 1c07008870b9cf5b7fe0febe7bbd05c38678701d9ff9bf010350cc0fd440e372
-        run-shell-stubbed.py NO_FS F defa8d2e30cafaba378ea01b3b931ae4527204bc7ed069f78eabb1c2fd2af9fe
+        run-shell-stubbed.py NO_FS F 93001d08090da4097f971ee17da46b7e9987f7c8758126ba199f160257375f51
         run_all_audits.sh FIXED F ea694f8056b43e6361f4136a570af3b28be017c117640127e280d5f71632c3f4
         safe_fs.py PASSIVE F 13c29f1625ffc04ba289a42a2ba241e2d68a77c9420b114f2a96e58c4b5ad35a
         scan-publication-instruction-content.py OWN F 62fd62e2345b14ae59e33db7ef62cf131bdbdb9eb2f75cc3f5bab3391cbdd17f
