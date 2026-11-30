@@ -5156,7 +5156,9 @@ class SubtestOutcomeTests(unittest.TestCase):
 # One test whose subtests mix an error with a skip or a failure, in each
 # order: each is reported through addSkip (on the subtest object) or
 # addSubTest on the parent, so its error is recorded only by addSubTest's
-# explicit error call and holds only through error's precedence.
+# explicit error call.
+# Each order pair pins precedence together: one order alone would also pass
+# under a first-recorded or a last-recorded rule, so keep both orders.
 RECORD_SUBTEST_ERROR_MIX_MODULE = """\
 import unittest
 
