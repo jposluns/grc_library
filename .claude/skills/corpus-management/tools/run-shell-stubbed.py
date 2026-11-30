@@ -1645,13 +1645,34 @@ def _test_in_flight(parent):
         return "unrecorded"
 
 
-def _supervise_test(callback, ceiling, name, cleanup_wait=TEST_WAIT, report=True):
+def _test_progress(pid):
+    """The context switches of pid's main thread so far (voluntary plus involuntary), or None if unreadable.
+
+    A process that is scheduled at all, however slowly on a loaded host, adds to it; one asleep in a
+    blocking call (time.sleep, a wait that never returns) does not."""
+    try:
+        with open(f"/proc/{pid}/status", encoding="utf-8", errors="replace") as stream:
+            fields = dict(line.split(":", 1) for line in stream.read().splitlines() if ":" in line)
+        return int(fields["voluntary_ctxt_switches"]) + int(fields["nonvoluntary_ctxt_switches"])
+    except (OSError, KeyError, ValueError):
+        return None
+
+
+def _supervise_test(callback, ceiling, name, cleanup_wait=TEST_WAIT, report=True, stall=None, stall_cap=None):
     """Supervise the entire test, including waits inside production cleanup.
 
     Only self-test callers use this Linux subreaper. The supervising process
     never runs the callback or its mocks. Stop parents before enumerating their
     children, then kill and reap the owned tree, including separate sessions.
     The private directory belongs to this supervisor, not the blocked worker.
+
+    With stall set, the ceiling is a bound on lack of progress rather than on
+    wall time alone: past the ceiling the worker is killed only once its own
+    process has made no progress (_test_progress) for stall seconds, or once
+    max(ceiling, stall_cap) seconds have passed, whichever comes first. A
+    worker blocked for good is still killed at the ceiling; one that is merely
+    slowed by host load keeps running up to the cap. An unreadable progress
+    count is no progress, so the plain ceiling applies.
     """
     import ctypes
     previous = ctypes.c_int()
@@ -1703,11 +1724,19 @@ def _supervise_test(callback, ceiling, name, cleanup_wait=TEST_WAIT, report=True
             sys.stderr.flush()
             os._exit(rc)
         deadline = time.monotonic() + ceiling
+        hard = deadline if stall is None else deadline - ceiling + max(ceiling, stall_cap or ceiling)
+        seen, progressed = object(), None
         while True:
             done, status = os.waitpid(worker, os.WNOHANG)
             if done:
                 break
-            if time.monotonic() >= deadline:
+            now = time.monotonic()
+            if stall is not None:
+                count = _test_progress(worker)
+                if count is not None and count != seen:
+                    seen, progressed = count, now
+            if now >= deadline and (stall is None or now >= hard or progressed is None
+                                    or now - progressed >= stall):
                 failure = name
                 break
             time.sleep(0.02)
@@ -1762,10 +1791,20 @@ def _supervise_test(callback, ceiling, name, cleanup_wait=TEST_WAIT, report=True
 # those slows down on a loaded host, so a fixed 3.0 s limit can expire first for reasons unrelated to the
 # code. The limit is therefore the base plus CLEANUP_HANG_SCALE times the time the same steps took just
 # before (a supervised run of a bash `true`), capped so the case stays well inside the self-test's own
-# execution deadline; the outer supervisor keeps its 7.0 s margin above that limit.
+# execution deadline.
+# The outer supervisor's ceiling is that limit plus CLEANUP_HANG_MARGIN, but the calibration is measured
+# once, so load arriving after it could push the inner supervisor's kill, cleanup and return past a fixed
+# wall-clock margin. The outer bound is therefore one of progress: past its ceiling the probe is killed
+# once the probe process (the inner supervisor, which polls every 0.02 s while it works) has made no
+# progress for CLEANUP_HANG_STALL seconds, or at CLEANUP_HANG_OUTER_CAP seconds in any case. With the
+# supervisor wiring removed the probe itself sleeps in the hung kill, makes no progress, and is still killed
+# at the ceiling. The cap keeps the case well inside the self-test's own execution deadline.
 CLEANUP_HANG_BASE = 3.0
 CLEANUP_HANG_SCALE = 4.0
 CLEANUP_HANG_CAP = 30.0
+CLEANUP_HANG_MARGIN = 7.0
+CLEANUP_HANG_STALL = 7.0
+CLEANUP_HANG_OUTER_CAP = 60.0
 
 
 def _cleanup_deadline_check() -> str:
@@ -1821,8 +1860,8 @@ def _cleanup_deadline_check() -> str:
                 return 2
             return 0 if "self-test-execution-deadline" in output.getvalue() else 3
         rc, failure, clean = _supervise_test(
-            probe, hang + 7.0, "cleanup-hang-regression-wrapper",
-            cleanup_wait=5.0, report=False)
+            probe, hang + CLEANUP_HANG_MARGIN, "cleanup-hang-regression-wrapper",
+            cleanup_wait=5.0, report=False, stall=CLEANUP_HANG_STALL, stall_cap=CLEANUP_HANG_OUTER_CAP)
         ready.seek(0)
         written = ready.read().decode("utf-8", "replace").split()
     elapsed = time.monotonic() - start

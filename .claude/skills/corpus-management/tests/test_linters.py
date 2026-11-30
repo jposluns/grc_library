@@ -20335,7 +20335,9 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
         failure naming the check in flight is the outer deadline even when a cleanup suffix follows, and a
         failure naming only a cleanup or an unverified cleanup is the cleanup stage. The calibration reason
         carries only rc, failure, clean and elapsed. The bound is the base
-        plus the scale times the calibration time, capped, and the outer ceiling is that bound plus 7.0."""
+        plus the scale times the calibration time, capped, and the outer ceiling is that bound plus 7.0. The
+        calibration call has no stall bound; the wrapper call is killed past its ceiling only after 7.0 s
+        without progress of the probe, or at 60.0 s."""
         result = self._run_shell_stubbed_unparsable_member(
             "import tempfile as real_tempfile\n"
             "now = [100.0]\n"
@@ -20346,8 +20348,10 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
             "    return files[-1]\n"
             "def check(calibration, outcome, ready, measured=0.5):\n"
             "    calls = []\n"
-            "    def supervise(callback, ceiling, name, cleanup_wait=None, report=True):\n"
+            "    def supervise(callback, ceiling, name, cleanup_wait=None, report=True, stall=None, stall_cap=None):\n"
             "        calls.append([name, ceiling, cleanup_wait, report])\n"
+            "        expected = (None, None) if name == 'cleanup-hang-calibration' else (7.0, 60.0)\n"
+            "        assert (stall, stall_cap) == expected, (name, stall, stall_cap)\n"
             "        if name == 'cleanup-hang-calibration':\n"
             "            now[0] += measured\n"
             "            return calibration\n"
@@ -49066,7 +49070,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         residual-scan.py NO_FS F c4c8e1807e87e490bdf9958f631ee9ee333c747846317014b354f81d5c7c7948
         run-linter-regression.py WRITE F 066bca5f81e02b6de47b880bf12f175f69a4eb9bf29338a604d7a648334ad568
         run-pr-time-checks.sh FIXED F 1c07008870b9cf5b7fe0febe7bbd05c38678701d9ff9bf010350cc0fd440e372
-        run-shell-stubbed.py NO_FS F 38d59f2282a5706ea75fb9c9b109aa3e3a61fd45203def3f7fda5367fcbcb415
+        run-shell-stubbed.py NO_FS F defa8d2e30cafaba378ea01b3b931ae4527204bc7ed069f78eabb1c2fd2af9fe
         run_all_audits.sh FIXED F ea694f8056b43e6361f4136a570af3b28be017c117640127e280d5f71632c3f4
         safe_fs.py PASSIVE F 13c29f1625ffc04ba289a42a2ba241e2d68a77c9420b114f2a96e58c4b5ad35a
         scan-publication-instruction-content.py OWN F 62fd62e2345b14ae59e33db7ef62cf131bdbdb9eb2f75cc3f5bab3391cbdd17f
