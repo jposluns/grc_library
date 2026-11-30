@@ -418,10 +418,21 @@ environment variable ``GRC_REGRESSION_RECORD_TOKEN``, which this runner
 defines (``RESULTS_RECORD_TOKEN_ENV``); when ``--results-record`` is
 given and that variable is unset or empty, or FILE is empty, the run is
 refused (exit 2) before any test runs. When ``GITHUB_OUTPUT`` is set
-and names the same file as FILE, by the same path or through an alias
-(a symlink, a ``..`` component or a hard link), the run is refused
-(exit 2) before the shard starts, because the parent appends its
-outputs to ``GITHUB_OUTPUT`` after the record is written. The driver
+and the filesystem shows it naming the same file as FILE, the run is
+refused (exit 2) before the shard starts, because the parent appends
+its outputs to ``GITHUB_OUTPUT`` after the record is written. The
+check compares device and inode, and it decides an absent name by
+creating an empty file there before the shard starts and removing it
+again, so the same path, a symlink, a ``..`` component, a hard link
+and two names that differ only in case on a case-insensitive
+filesystem all count, while distinct names on a case-sensitive
+filesystem do not; no name is lowercased. Residual: the check holds
+at the moment it runs, so a pathname change between it and the
+driver's create or the parent's append is not seen; a name whose file
+cannot be created there (its directory missing or not writable) is
+decided only by device and inode and by its resolved parent directory
+and final name; and the transient file changes its directory's
+modification time (_same_file_entry). The driver
 reads the token
 before importing any test module and removes it from its own
 ``os.environ``, so the subprocesses a test starts do not inherit it.
@@ -1152,32 +1163,101 @@ def results_record_refusal(path: str) -> str | None:
     return None
 
 
-def _same_file_entry(first: str, second: str) -> bool:
-    """True when the two paths name one file, through any alias.
+def _resolved_entry_key(name: str) -> tuple:
+    """The entry key of ``name`` resolved: its parent directory's device
+    and inode and its final name, or the resolved path when that
+    directory cannot be read.
 
-    Two existing files are compared by device and inode (a symlink
-    followed, a hard link included). Otherwise each path is resolved
-    (symlinks, a dangling final one included, and ``..`` components)
-    and compared by its parent directory's device and inode and its
-    final name, or by the resolved path when that directory cannot be
-    read.
+    ``name`` is resolved by os.path.realpath (symlinks, a dangling final
+    one included, and ``..`` components). The parent directory is
+    compared by device and inode, not by its resolved spelling, so two
+    spellings of one directory that resolution leaves apart (a bind
+    mount, for example) still give one key. Nothing is created.
+    """
+    real = os.path.realpath(name)
+    parent, leaf = os.path.split(real)
+    try:
+        info = os.stat(parent)
+    except OSError:
+        return ("path", real)
+    return (info.st_dev, info.st_ino, leaf)
+
+
+def _probed_same_file(first: str, second: str) -> bool:
+    """Whether the two paths name one file, decided by creating it.
+
+    For each path in turn, an empty file is created at its resolved name
+    (os.path.realpath) with O_CREAT|O_EXCL|O_NOFOLLOW; an existing entry
+    there, the other path's file just created included, is left alone,
+    and so is a name whose file cannot be created. The two paths are
+    then compared by device and inode (os.path.samefile, symlinks
+    followed), and each file created here is removed again when its
+    entry is still the file created. The filesystem's own name lookup
+    decides: two names that differ only in case reach one file on a
+    case-insensitive filesystem and two on a case-sensitive one, and no
+    name is lowercased. An OSError other than a refused create (a
+    created file that cannot be removed, for example) propagates.
+    """
+    flags = (os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
+             | getattr(os, "O_CLOEXEC", 0))
+    created = []
+    try:
+        for name in (first, second):
+            real = os.path.realpath(name)
+            try:
+                fd = os.open(real, flags, 0o600)
+            except OSError:
+                continue
+            try:
+                info = os.fstat(fd)
+            finally:
+                os.close(fd)
+            created.append((real, info.st_dev, info.st_ino))
+        try:
+            return os.path.samefile(first, second)
+        except OSError:
+            return False
+    finally:
+        for real, device, inode in reversed(created):
+            try:
+                info = os.lstat(real)
+            except FileNotFoundError:
+                continue
+            if (info.st_dev, info.st_ino) == (device, inode):
+                os.unlink(real)
+
+
+def _same_file_entry(first: str, second: str) -> bool:
+    """True when the filesystem shows the two paths naming one file.
+
+    Three stages, each decided by the filesystem and none by comparing
+    lowercased or otherwise folded spellings. Two existing files are
+    compared by device and inode (a symlink followed, a hard link
+    included). Then each path's resolved entry key is compared
+    (_resolved_entry_key: the parent directory's device and inode and
+    the final name, which covers a dangling symlink and a ``..``
+    component without creating anything). Then a path with no file
+    behind it is decided by creating that file (_probed_same_file), so
+    two names that differ only in case are one file on a
+    case-insensitive filesystem and two on a case-sensitive one.
+
+    Residual: the answer holds at the moment of the check, so a pathname
+    change between it and the driver's create or the parent's append is
+    not seen. A name whose file cannot be created (its directory missing
+    or not writable) is decided by the first two stages only, so an
+    alias that shows only once such a file exists is not seen. The
+    transient file changes its directory's modification time, and one
+    replaced by another entry before its removal is left in place. An
+    OSError from _probed_same_file propagates.
     """
     try:
         if os.path.samefile(first, second):
             return True
     except OSError:
         pass
-    keys = []
-    for name in (first, second):
-        real = os.path.realpath(name)
-        parent, leaf = os.path.split(real)
-        try:
-            info = os.stat(parent)
-        except OSError:
-            keys.append(("path", real))
-        else:
-            keys.append((info.st_dev, info.st_ino, leaf))
-    return keys[0] == keys[1]
+    if _resolved_entry_key(first) == _resolved_entry_key(second):
+        return True
+    return _probed_same_file(first, second)
 
 
 def results_record_output_refusal(path: str) -> str | None:
@@ -1186,13 +1266,21 @@ def results_record_output_refusal(path: str) -> str | None:
     ``path`` is FILE made absolute. The parent appends the shard's
     outputs to ``GITHUB_OUTPUT`` after the driver writes the record,
     so one file serving as both would no longer hold the single JSON
-    object. Aliases count (_same_file_entry). No-op (None) when
-    ``GITHUB_OUTPUT`` is unset or empty.
+    object. The filesystem decides whether the two name one file
+    (_same_file_entry, which states its residual), and a check that
+    cannot finish is a refusal too. No-op (None) when ``GITHUB_OUTPUT``
+    is unset or empty.
     """
     target = os.environ.get("GITHUB_OUTPUT")
     if not target:
         return None
-    if _same_file_entry(path, target):
+    try:
+        same = _same_file_entry(path, target)
+    except OSError as exc:
+        return ("cannot establish whether --results-record FILE %s and "
+                "GITHUB_OUTPUT (%s) name the same file: %s"
+                % (path, target, exc))
+    if same:
         return ("--results-record FILE %s and GITHUB_OUTPUT (%s) name "
                 "the same file; the shard's outputs would be appended "
                 "to its record" % (path, target))

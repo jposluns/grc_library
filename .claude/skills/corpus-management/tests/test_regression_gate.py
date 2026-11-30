@@ -5192,7 +5192,10 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
     its docstring what it pins; each fails when the code it pins is
     removed or inverted. One flag is not pinned: O_EXCL is what refuses
     a symlink at FILE, and O_NOFOLLOW is defence in depth that no test
-    pins."""
+    pins. The two case-variant tests depend on the filesystem of the
+    temporary directory: the collision test runs only where it folds
+    case and the distinct-names test only where it does not, and the
+    other one is skipped."""
 
     SHARD_COUNT = 6
     WEIGHTS = '{\n  "schema": 1,\n  "units": {}\n}\n'
@@ -5333,16 +5336,32 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
             "every outcome value the runner defines is exercised")
 
     def test_record_indexes_run_from_zero_to_size(self) -> None:
-        """Indexes: in each unit, len(cases) == size and the indexes are
-        exactly 0..size-1, in suite order, with size the unit's
-        occurrence count."""
+        """Indexes: in each unit, len(cases) == size, size is the unit's
+        occurrence count, and the ordered (index, id) pairs are exactly
+        the unit's occurrences in suite order numbered 0..size-1, so each
+        index labels its own occurrence. The fixture's order within a
+        class is known (unittest loads a class's test methods sorted by
+        name), so a writer that reorders a unit's cases and numbers them
+        afresh fails here."""
         runner = self._runner()
         _code, err, record = self._outcome_record(runner)
+        prefix = "tests.test_aa_outcomes."
+        expected = {
+            "tests.test_aa_outcomes:OutcomeTests#0": [
+                prefix + "OutcomeTests." + name for name in (
+                    "test_a_passed", "test_b_failed", "test_c_error",
+                    "test_d_skipped", "test_e_expected_failure",
+                    "test_f_unexpected_success")],
+            "tests.test_aa_outcomes:NotStartedTests#0": [
+                prefix + "NotStartedTests.test_a",
+                prefix + "NotStartedTests.test_b"],
+        }
         sizes = {}
         for unit in record["units"]:
             self.assertEqual(len(unit["cases"]), unit["size"], err)
-            self.assertEqual([case["index"] for case in unit["cases"]],
-                             list(range(unit["size"])))
+            self.assertEqual(
+                [(case["index"], case["id"]) for case in unit["cases"]],
+                list(enumerate(expected[unit["key"]])), err)
             sizes[unit["key"]] = unit["size"]
         self.assertEqual(sizes, {"tests.test_aa_outcomes:OutcomeTests#0": 6,
                                  "tests.test_aa_outcomes:NotStartedTests#0": 2})
@@ -5525,6 +5544,119 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
                      "linked.json"):
             self.assertFalse(os.path.lexists(out / name), name)
         self.assertEqual(existing.read_text(), "precious\n")
+
+    def _folds_case(self, directory: Path) -> bool:
+        """Whether names in ``directory`` that differ only in case reach
+        one entry (a case-insensitive filesystem)."""
+        probe = directory / "case-probe.tmp"
+        probe.write_text("")
+        try:
+            return os.path.lexists(directory / "CASE-PROBE.TMP")
+        finally:
+            probe.unlink()
+
+    def test_case_variant_names_refuse_where_the_filesystem_folds_case(
+            self) -> None:
+        """FLIP (refusal; runs only where the temporary directory is
+        case-insensitive, skipped elsewhere): FILE and a GITHUB_OUTPUT
+        whose names differ only in case, both absent, or GITHUB_OUTPUT
+        a dangling symlink to the case variant of an absent FILE, are
+        one file there, so the run exits 2 before the shard starts (its
+        popen refuses to spawn) and leaves no file at FILE. Neither
+        absent name has a device and inode and the resolved final names
+        differ, so this pins the creating probe (_probed_same_file)."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
+        out = root / "out"
+        if not self._folds_case(out):
+            self.skipTest("the temporary directory's filesystem is "
+                          "case-sensitive")
+        link = out / "github-output-case-link.txt"
+        link.symlink_to(out / "LINKED.json")
+        cases = (("both absent", out / "results.json", out / "RESULTS.json"),
+                 ("dangling symlink to the case variant",
+                  out / "linked.json", link))
+        for name, path, github_output in cases:
+            with self.subTest(case=name):
+                code, _out, err = self._record_run(
+                    runner, root, 1, 1, path,
+                    self._env(GITHUB_OUTPUT=str(github_output)),
+                    popen=_no_child_popen)
+                self.assertEqual(code, 2, err)
+                self.assertIn("name the same file", err)
+                self._assert_no_sentinel(err)
+                self.assertFalse(os.path.lexists(path), name)
+
+    def test_case_variant_names_run_where_the_filesystem_keeps_case(
+            self) -> None:
+        """FLIP (no false refusal; runs only where the temporary
+        directory is case-sensitive, skipped elsewhere): FILE and a
+        GITHUB_OUTPUT whose names differ only in case, both absent, are
+        two files there, so the shard runs (exit 0), FILE holds the one
+        JSON record and GITHUB_OUTPUT the outputs. Pins that the check
+        decides from the filesystem and never compares lowercased
+        names."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
+        out = root / "out"
+        if self._folds_case(out):
+            self.skipTest("the temporary directory's filesystem is "
+                          "case-insensitive")
+        path, github_output = out / "results.json", out / "RESULTS.json"
+        code, _out, err = self._record_run(
+            runner, root, 1, 1, path,
+            self._env(GITHUB_OUTPUT=str(github_output)))
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self._load(path)["token"], RECORD_TOKEN)
+        self.assertIn("units_sha256=",
+                      github_output.read_text(encoding="utf-8"))
+
+    def test_probe_decides_an_absent_name_and_removes_its_file(
+            self) -> None:
+        """FLIP (the creating probe, on any filesystem): with the
+        resolved-key stage stubbed to tell every pair apart, an absent
+        FILE and a GITHUB_OUTPUT that is a dangling symlink to it are
+        still one file, because the probe creates FILE and finds
+        GITHUB_OUTPUT reaching it; two distinct absent names are two
+        files; and no file the probe created is left (the symlink stays
+        dangling). Pins _probed_same_file and its call in
+        _same_file_entry."""
+        runner = self._runner()
+        same_file = runner["_same_file_entry"]
+        root = self._tmp_repo({})
+        out = root / "out"
+        link = out / "github-output-link.txt"
+        link.symlink_to(out / "probed.json")
+        with mock.patch.dict(same_file.__globals__, {
+                "_resolved_entry_key": lambda name: ("apart", name)}):
+            self.assertTrue(same_file(str(out / "probed.json"), str(link)))
+            self.assertFalse(same_file(str(out / "a.json"),
+                                       str(out / "b.json")))
+        self.assertEqual(sorted(entry.name for entry in out.iterdir()),
+                         ["github-output-link.txt"])
+
+    def test_parent_directory_identity_decides_unresolved_spellings(
+            self) -> None:
+        """FLIP (the parent-directory comparison): with os.path.realpath
+        stubbed to return its argument unresolved and the creating probe
+        stubbed out, two spellings of one directory (the directory and a
+        symlink to it) with one final name are one entry, because the
+        parents are compared by device and inode, while two final names
+        in one directory are two. A comparison of the resolved path
+        strings fails the first assertion."""
+        runner = self._runner()
+        same_file = runner["_same_file_entry"]
+        root = self._tmp_repo({})
+        out = root / "out"
+        (root / "alias").symlink_to(out, target_is_directory=True)
+        with mock.patch.object(os.path, "realpath",
+                               lambda name, **_kwargs: name), \
+                mock.patch.dict(same_file.__globals__, {
+                    "_probed_same_file": lambda first, second: False}):
+            self.assertTrue(same_file(str(root / "alias" / "x.json"),
+                                      str(out / "x.json")))
+            self.assertFalse(same_file(str(out / "x.json"),
+                                       str(out / "y.json")))
 
     def test_existing_file_is_never_overwritten(self) -> None:
         """Refusal (O_EXCL): an existing FILE exits 2 with no sentinel and
