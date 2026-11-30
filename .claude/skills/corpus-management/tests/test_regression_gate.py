@@ -17,8 +17,11 @@ variable can make a refusal assertion pass vacuously.
 
 from __future__ import annotations
 
+import builtins
 import contextlib
+import errno
 import io
+import json
 import os
 import re
 import runpy
@@ -2894,10 +2897,16 @@ class RegressionGateShardTests(unittest.TestCase):
 
     def test_cli_refuses_malformed_shard_arguments(self) -> None:
         """The CLI refuses a malformed or unknown argument (exit 2)
-        before any child is spawned; only the documented forms dispatch.
+        before any child is spawned; only the five documented forms
+        dispatch (no argument, --shard I/K, --shard I/K
+        --results-record FILE, --verify-shards K and --extra-suite).
         The environment is scrubbed, so each refusal is the argument
         check's own, never the GRC_EXTRA_SUITE_ROOT rules' (ExtraSuiteRootTests
-        runs this test with that variable exported)."""
+        runs this test with that variable exported). FLIP: a trailing
+        argument after --results-record FILE is refused by the
+        four-argument rule itself: the case supplies a valid record
+        token, so a looser rule would reach shard_main (which fails
+        the test here), and it asserts the malformed-form diagnostic."""
         runner = self._runner()
         for argv in (["--shard", "0/6"], ["--shard", "7/6"],
                      ["--shard", "x/6"], ["--shard", "1/0"], ["--shard"],
@@ -2912,6 +2921,24 @@ class RegressionGateShardTests(unittest.TestCase):
                 self.assertEqual(code, 2, err)
                 self.assertIn("REFUSED", err)
                 self.assertNotIn("GRC_EXTRA_SUITE_ROOT", err)
+        argv = ["--shard", "1/6", "--results-record", "f", "extra"]
+
+        def no_shard_dispatch(*args, **kwargs):
+            raise AssertionError("a malformed --results-record form "
+                                 "reached shard_main: %r" % (argv,))
+
+        with self.subTest(argv=argv):
+            env = dict(_minimal_environ(),
+                       GRC_REGRESSION_RECORD_TOKEN=RECORD_TOKEN)
+            with mock.patch.dict(runner["cli"].__globals__,
+                                 {"shard_main": no_shard_dispatch}), \
+                    mock.patch.dict(os.environ, env, clear=True):
+                code, _out, err = self._call(runner["cli"], argv=argv,
+                                             popen=_no_child_popen)
+            self.assertEqual(code, 2, err)
+            self.assertIn("REFUSED: --results-record is accepted only as "
+                          "--shard I/K --results-record FILE", err)
+            self.assertNotIn("GRC_EXTRA_SUITE_ROOT", err)
 
 
 class _RecordingPopen(_FakePopen):
@@ -4810,18 +4837,25 @@ class ExtraSuiteRootTests(unittest.TestCase):
     def test_shard_refused_verify_shards_runs_while_set(self) -> None:
         """FLIP: --shard covers this skill's suite only, so with the
         variable set it is refused (exit 2) before any child starts, not
-        run with the extra suite left out silently; --verify-shards runs
+        run with the extra suite left out silently, in both its forms
+        (--shard I/K, and --shard I/K --results-record FILE with a valid
+        record token, so the refusal is the extra-suite one);
+        --verify-shards runs
         no test, so it neither reads nor checks the variable (the local
         server runs it after the whole runner) and starts its selection
         child whatever the value."""
         runner = self._runner()
         root = self._extra_root()
-        fake = _RecordingPopen()
-        code, out, err = self._cli(runner, ["--shard", "1/6"], fake,
-                                   extra=str(root))
-        self.assertEqual(code, 2, out + err)
-        self.assertEqual(fake.commands, [])
-        self.assertIn("GRC_EXTRA_SUITE_ROOT is set", err)
+        for argv in (["--shard", "1/6"],
+                     ["--shard", "1/6", "--results-record", "f"]):
+            with self.subTest(argv=argv):
+                fake = _RecordingPopen()
+                code, out, err = self._cli(
+                    runner, argv, fake, extra=str(root),
+                    more={"GRC_REGRESSION_RECORD_TOKEN": RECORD_TOKEN})
+                self.assertEqual(code, 2, out + err)
+                self.assertEqual(fake.commands, [])
+                self.assertIn("GRC_EXTRA_SUITE_ROOT is set", err)
         for value in (str(root), "", "relative/suite"):
             with self.subTest(value=value):
                 fake = _RecordingPopen()
@@ -4972,6 +5006,1041 @@ class ExtraSuiteRootWithoutGitTests(unittest.TestCase):
                                  for test in skipped),
                              (never_reaches_git, skipped))
         self.assertGreater(result.testsRun, 0)
+
+
+# Results-record fixtures. One occurrence per outcome
+# value the shard driver records, plus a class whose setUpClass raises
+# SkipTest, whose occurrences are recorded as not_started.
+RECORD_OUTCOME_MODULE = """\
+import unittest
+
+
+class OutcomeTests(unittest.TestCase):
+    def test_a_passed(self):
+        pass
+
+    def test_b_failed(self):
+        self.fail("recorded as failed")
+
+    def test_c_error(self):
+        raise RuntimeError("recorded as error")
+
+    @unittest.skip("skipped on purpose")
+    def test_d_skipped(self):
+        pass
+
+    @unittest.expectedFailure
+    def test_e_expected_failure(self):
+        self.fail("an expected failure")
+
+    @unittest.expectedFailure
+    def test_f_unexpected_success(self):
+        pass
+
+
+class NotStartedTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        raise unittest.SkipTest("class set-up skipped on purpose")
+
+    def test_a(self):
+        pass
+
+    def test_b(self):
+        pass
+"""
+
+# Load order differs from sorted order (ZetaTests before AlphaTests), so a
+# units_total that is not sorted is visible; ZetaTests holds two cases.
+RECORD_REORDERED_MODULE = """\
+import unittest
+
+
+class AlphaTests(unittest.TestCase):
+    def test_alpha(self):
+        pass
+
+
+class ZetaTests(unittest.TestCase):
+    def test_one(self):
+        pass
+
+    def test_two(self):
+        pass
+
+
+def load_tests(loader, tests, pattern):
+    suite = unittest.TestSuite()
+    suite.addTests(loader.loadTestsFromTestCase(ZetaTests))
+    suite.addTests(loader.loadTestsFromTestCase(AlphaTests))
+    return suite
+"""
+
+# Writes what it sees of the record token at import time, inside a test,
+# and in a subprocess the test starts, to env-probe.txt beside tests/.
+RECORD_ENV_PROBE_MODULE = """\
+import os
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+PROBE = Path(__file__).resolve().parents[1] / "env-probe.txt"
+PROBE.write_text("import=%r\\n" % (
+    os.environ.get("GRC_REGRESSION_RECORD_TOKEN"),))
+
+
+class EnvProbeTests(unittest.TestCase):
+    def test_probe(self):
+        child = subprocess.run(
+            [sys.executable, "-c",
+             "import os; print(repr(os.environ.get("
+             "'GRC_REGRESSION_RECORD_TOKEN')))"],
+            capture_output=True, text=True, timeout=60)
+        with PROBE.open("a") as fh:
+            fh.write("test=%r\\nsubprocess=%s\\n" % (
+                os.environ.get("GRC_REGRESSION_RECORD_TOKEN"),
+                child.stdout.strip()))
+"""
+
+# A test whose subtests pass except ones that raise SkipTest: unittest
+# reports each such skip on the subtest object and no success for the
+# test. test_skips_one_subtest otherwise passes.
+RECORD_SUBTEST_SKIP_MODULE = """\
+import unittest
+
+
+class SubtestSkipTests(unittest.TestCase):
+    def test_plain_pass(self):
+        pass
+
+    def test_skips_one_subtest(self):
+        for n in range(3):
+            with self.subTest(n=n):
+                if n == 1:
+                    self.skipTest("subtest skipped on purpose")
+
+    def test_skips_two_subtests(self):
+        for n in range(3):
+            with self.subTest(n=n):
+                if n:
+                    self.skipTest("subtest %d skipped" % n)
+"""
+
+# Subtests that fail, raise, or fail after a skipped subtest: unittest
+# reports each through addSubTest on the parent, never addFailure or
+# addError.
+RECORD_SUBTEST_OUTCOME_MODULE = """\
+import unittest
+
+
+class SubtestOutcomeTests(unittest.TestCase):
+    def test_a_failing_subtest(self):
+        for n in range(2):
+            with self.subTest(n=n):
+                self.assertEqual(n, 0)
+
+    def test_b_raising_subtest(self):
+        for n in range(2):
+            with self.subTest(n=n):
+                if n:
+                    raise RuntimeError("subtest raised on purpose")
+
+    def test_c_skipped_then_failing_subtest(self):
+        with self.subTest(n=0):
+            self.skipTest("subtest skipped before a failure")
+        with self.subTest(n=1):
+            self.fail("subtest failed after a skip")
+"""
+
+# A class whose setUpClass raises (not SkipTest): its tests never start
+# and no outcome is recorded for them.
+RECORD_SETUP_ERROR_MODULE = """\
+import unittest
+
+
+class PassingFirstTests(unittest.TestCase):
+    def test_passes(self):
+        pass
+
+
+class BrokenSetUpClassTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        raise RuntimeError("class set-up raised on purpose")
+
+    def test_a(self):
+        pass
+
+    def test_b(self):
+        pass
+"""
+
+RECORD_TOKEN_ENV = "GRC_REGRESSION_RECORD_TOKEN"
+RECORD_TOKEN = "gate36-record-token-5f1c"
+
+
+def _no_child_popen(*args, **kwargs):
+    """A popen for refusal tests: a refused request must spawn no child."""
+    raise AssertionError("a refused --results-record request spawned a "
+                         "child: %r" % (args[:1],))
+
+
+class RegressionGateResultsRecordTests(unittest.TestCase):
+    """Gate 36 --results-record, the offline tests of the results-record
+    mode: ``--shard I/K --results-record FILE`` has the shard child write
+    one JSON record of the shard's selected occurrences, carrying the
+    per-shard token from GRC_REGRESSION_RECORD_TOKEN. Each test names in
+    its docstring what it pins; each fails when the code it pins is
+    removed or inverted. One flag is not pinned: O_EXCL is what refuses
+    a symlink at FILE, and O_NOFOLLOW is defence in depth that no test
+    pins. The same-file check's tests run on any filesystem, whether or
+    not it folds case, and under any temporary directory, a symlinked
+    one included, because _tmp_repo resolves its root first."""
+
+    SHARD_COUNT = 6
+    WEIGHTS = '{\n  "schema": 1,\n  "units": {}\n}\n'
+
+    def _runner(self):
+        return runpy.run_path(str(RUNNER_PATH))
+
+    def _call(self, func, **kwargs):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = func(**kwargs)
+        return code, out.getvalue(), err.getvalue()
+
+    def _tmp_repo(self, files: dict[str, str]) -> Path:
+        root = Path(tempfile.mkdtemp(prefix="gate36-record-")).resolve()
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        (root / "tests").mkdir()
+        (root / "tests" / "__init__.py").write_text("")
+        for rel, body in files.items():
+            (root / "tests" / rel).write_text(body)
+        (root / "tests" / "regression-shard-weights.json").write_text(
+            self.WEIGHTS)
+        (root / "out").mkdir()
+        return root
+
+    def _env(self, token: str | None = RECORD_TOKEN, **extra) -> dict:
+        env = dict(_minimal_environ(), **extra)
+        if token is not None:
+            env[RECORD_TOKEN_ENV] = token
+        return env
+
+    def _record_run(self, runner, root: Path, index: int, count: int,
+                    path, env: dict | None = None, popen=None):
+        kwargs = {"index": index, "count": count, "repo_root": root,
+                  "results_record": str(path)}
+        if popen is not None:
+            kwargs["popen"] = popen
+        with mock.patch.dict(os.environ, self._env() if env is None else env,
+                             clear=True):
+            return self._call(runner["shard_main"], **kwargs)
+
+    def _load(self, path) -> dict:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+
+    def _outcome_record(self, runner) -> tuple[int, str, dict]:
+        root = self._tmp_repo({"test_aa_outcomes.py": RECORD_OUTCOME_MODULE})
+        path = root / "out" / "results.json"
+        code, _out, err = self._record_run(runner, root, 1, 1, path)
+        self.assertTrue(path.is_file(), err)
+        return code, err, self._load(path)
+
+    def _assert_no_sentinel(self, err: str) -> None:
+        self.assertNotIn("REGRESSION-SHARD-RESULT ", err)
+
+    def test_record_schema_for_a_passing_shard(self) -> None:
+        """Schema: a passing shard (exit 0) writes a record holding exactly
+        schema 1, the token, the shard spec, units_total (every unit key of
+        the whole load, sorted) and units with key, size and cases; the
+        token is not printed. Pins the writer's record dict."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE,
+                               "test_bb_reordered.py": RECORD_REORDERED_MODULE})
+        everything = ["tests.test_aa_one:PassingTests#0",
+                      "tests.test_bb_reordered:AlphaTests#0",
+                      "tests.test_bb_reordered:ZetaTests#0"]
+        sizes = {}
+        for index in (1, 2):
+            path = root / "out" / ("results-%d.json" % index)
+            code, out, err = self._record_run(runner, root, index, 2, path)
+            self.assertEqual(code, 0, err)
+            self.assertNotIn(RECORD_TOKEN, out + err)
+            record = self._load(path)
+            self.assertEqual(sorted(record),
+                             ["schema", "shard", "token", "units",
+                              "units_total"])
+            self.assertEqual(record["schema"], 1)
+            self.assertIs(type(record["schema"]), int)
+            self.assertEqual(record["token"], RECORD_TOKEN)
+            self.assertEqual(record["shard"], "%d/2" % index)
+            self.assertEqual(record["units_total"], everything,
+                             "units_total is every unit key, sorted")
+            self.assertTrue(record["units"])
+            for unit in record["units"]:
+                self.assertEqual(sorted(unit), ["cases", "key", "size"])
+                self.assertIs(type(unit["size"]), int)
+                for case in unit["cases"]:
+                    self.assertEqual(sorted(case),
+                                     ["id", "index", "outcome", "reason"])
+                    self.assertEqual(case["outcome"], "passed")
+                    self.assertEqual(case["reason"], "")
+                sizes[unit["key"]] = unit["size"]
+        self.assertEqual(sizes, {"tests.test_aa_one:PassingTests#0": 1,
+                                 "tests.test_bb_reordered:AlphaTests#0": 1,
+                                 "tests.test_bb_reordered:ZetaTests#0": 2})
+
+    def test_record_written_for_a_failing_shard(self) -> None:
+        """Outcomes: a shard that unittest reports as failed (exit 1) still
+        writes its record, with the failing case recorded as failed."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_fails.py": FAILING_MODULE})
+        path = root / "out" / "results.json"
+        code, _out, err = self._record_run(runner, root, 1, 1, path)
+        self.assertEqual(code, 1, err)
+        self.assertTrue(path.is_file(), "a failing shard writes its record")
+        record = self._load(path)
+        self.assertEqual(
+            [(case["id"], case["outcome"]) for unit in record["units"]
+             for case in unit["cases"]],
+            [("tests.test_aa_fails.FailingTests.test_fails", "failed")])
+
+    def test_record_has_one_case_per_outcome_value(self) -> None:
+        """Outcomes: each outcome value the shard driver records appears
+        for its case,
+        with the skip reason for skipped and not_started (a setUpClass
+        SkipTest) and an empty reason otherwise."""
+        runner = self._runner()
+        code, err, record = self._outcome_record(runner)
+        self.assertEqual(code, 1, err)
+        got = {".".join(case["id"].split(".")[-2:]):
+               (case["outcome"], case["reason"])
+               for unit in record["units"] for case in unit["cases"]}
+        self.assertEqual(got, {
+            "OutcomeTests.test_a_passed": ("passed", ""),
+            "OutcomeTests.test_b_failed": ("failed", ""),
+            "OutcomeTests.test_c_error": ("error", ""),
+            "OutcomeTests.test_d_skipped": ("skipped", "skipped on purpose"),
+            "OutcomeTests.test_e_expected_failure": ("expected_failure", ""),
+            "OutcomeTests.test_f_unexpected_success":
+                ("unexpected_success", ""),
+            "NotStartedTests.test_a":
+                ("not_started", "class set-up skipped on purpose"),
+            "NotStartedTests.test_b":
+                ("not_started", "class set-up skipped on purpose"),
+        })
+        self.assertEqual(
+            sorted({outcome for outcome, _reason in got.values()}),
+            sorted(runner["RESULTS_RECORD_OUTCOMES"]),
+            "every outcome value the runner defines is exercised")
+
+    def test_record_indexes_run_from_zero_to_size(self) -> None:
+        """Indexes: in each unit, len(cases) == size, size is the unit's
+        occurrence count, and the ordered (index, id) pairs are exactly
+        the unit's occurrences in suite order numbered 0..size-1, so each
+        index labels its own occurrence. The fixture's order within a
+        class is known (unittest loads a class's test methods sorted by
+        name), so a writer that reorders a unit's cases and numbers them
+        afresh fails here."""
+        runner = self._runner()
+        _code, err, record = self._outcome_record(runner)
+        prefix = "tests.test_aa_outcomes."
+        expected = {
+            "tests.test_aa_outcomes:OutcomeTests#0": [
+                prefix + "OutcomeTests." + name for name in (
+                    "test_a_passed", "test_b_failed", "test_c_error",
+                    "test_d_skipped", "test_e_expected_failure",
+                    "test_f_unexpected_success")],
+            "tests.test_aa_outcomes:NotStartedTests#0": [
+                prefix + "NotStartedTests.test_a",
+                prefix + "NotStartedTests.test_b"],
+        }
+        sizes = {}
+        for unit in record["units"]:
+            self.assertEqual(len(unit["cases"]), unit["size"], err)
+            self.assertEqual(
+                [(case["index"], case["id"]) for case in unit["cases"]],
+                list(enumerate(expected[unit["key"]])), err)
+            sizes[unit["key"]] = unit["size"]
+        self.assertEqual(sizes, {"tests.test_aa_outcomes:OutcomeTests#0": 6,
+                                 "tests.test_aa_outcomes:NotStartedTests#0": 2})
+
+    def test_record_digests_match_the_shard_outputs(self) -> None:
+        """Digests: over six shards, unit_set_digest(units_total) equals
+        each shard's units_sha256 output, the digest of its record's unit
+        keys equals its selected_sha256 output, all six units_total lists
+        agree, and the six selections are disjoint with union units_total
+        (the poster's record checks, applied to the writer)."""
+        runner = self._runner()
+        files = {"test_m%d.py" % n: PASSING_MODULE for n in range(1, 7)}
+        files["test_m7.py"] = RECORD_REORDERED_MODULE
+        root = self._tmp_repo(files)
+        digest = runner["unit_set_digest"]
+        totals, selections = [], []
+        for index in range(1, self.SHARD_COUNT + 1):
+            path = root / "out" / ("results-%d.json" % index)
+            outputs = root / "out" / ("github-output-%d.txt" % index)
+            env = self._env(GITHUB_OUTPUT=str(outputs))
+            code, _out, err = self._record_run(runner, root, index,
+                                               self.SHARD_COUNT, path, env)
+            self.assertEqual(code, 0, err)
+            published = dict(line.partition("=")[::2] for line in
+                             outputs.read_text(encoding="utf-8").splitlines()
+                             if line.startswith(("units_sha256=",
+                                                 "selected_sha256=")))
+            record = self._load(path)
+            keys = [unit["key"] for unit in record["units"]]
+            self.assertEqual(digest(record["units_total"]),
+                             published["units_sha256"])
+            self.assertEqual(digest(keys), published["selected_sha256"])
+            totals.append(record["units_total"])
+            selections.append(keys)
+        self.assertEqual(len(totals[0]), 8)
+        for total in totals[1:]:
+            self.assertEqual(total, totals[0])
+        union = [key for keys in selections for key in keys]
+        self.assertEqual(len(union), len(set(union)),
+                         "the six selections are pairwise disjoint")
+        self.assertEqual(sorted(union), totals[0],
+                         "the six selections' union is units_total")
+
+    def test_token_leaves_the_environment_before_test_modules_load(self) -> None:
+        """The driver takes the token out of os.environ before importing any
+        test module: a test module does not see it at import time or in a
+        test, a subprocess a test starts does not inherit it, and the
+        record still carries it."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_probe.py": RECORD_ENV_PROBE_MODULE})
+        path = root / "out" / "results.json"
+        code, _out, err = self._record_run(runner, root, 1, 1, path)
+        self.assertEqual(code, 0, err)
+        self.assertEqual((root / "env-probe.txt").read_text(),
+                         "import=None\ntest=None\nsubprocess=None\n")
+        self.assertEqual(self._load(path)["token"], RECORD_TOKEN)
+
+    def test_missing_or_empty_file_argument_refuses(self) -> None:
+        """Refusal: --results-record with no FILE after it (CLI) exits 2
+        with the malformed-form diagnostic, and an empty FILE
+        (shard_main) exits 2 before any child is spawned (its popen
+        refuses to spawn one)."""
+        runner = self._runner()
+        with mock.patch.dict(os.environ, self._env(), clear=True):
+            code, _out, err = self._call(
+                runner["cli"], argv=["--shard", "1/6", "--results-record"])
+        self.assertEqual(code, 2, err)
+        self.assertIn("--results-record is accepted only as --shard I/K "
+                      "--results-record FILE", err)
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
+        code, _out, err = self._record_run(runner, root, 1, 1, "",
+                                           popen=_no_child_popen)
+        self.assertEqual(code, 2, err)
+        self.assertIn("needs a nonempty FILE", err)
+
+    def test_unset_or_empty_token_refuses_before_any_test_runs(self) -> None:
+        """Refusal: with GRC_REGRESSION_RECORD_TOKEN unset or empty,
+        shard_main exits 2, names the variable, spawns no child and
+        creates no FILE."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
+        path = root / "out" / "results.json"
+        for token in (None, ""):
+            with self.subTest(token=token):
+                code, _out, err = self._record_run(
+                    runner, root, 1, 1, path, self._env(token),
+                    popen=_no_child_popen)
+                self.assertEqual(code, 2, err)
+                self.assertIn(RECORD_TOKEN_ENV, err)
+                self.assertFalse(os.path.lexists(path))
+
+    def test_driver_refuses_a_record_it_cannot_honour(self) -> None:
+        """Refusal in the child driver itself (exit 2, no FILE): an unset
+        or empty token, a verify run, and a relative record path, so a
+        caller that bypasses the parent's checks is still refused."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
+        path = root / "out" / "results.json"
+        weights = str(root / "tests" / "regression-shard-weights.json")
+        cases = (("1/1", str(path), None), ("1/1", str(path), ""),
+                 ("verify/1", str(path), RECORD_TOKEN),
+                 ("1/1", "out/results.json", RECORD_TOKEN))
+        for spec, record_path, token in cases:
+            with self.subTest(spec=spec, path=record_path, token=token):
+                with mock.patch.dict(os.environ, self._env(token),
+                                     clear=True):
+                    proc = subprocess.run(
+                        [sys.executable, "-c", runner["_SHARD_DRIVER"],
+                         "tests.test_aa_one", "--shard-spec", spec,
+                         "--tool", str(RUNNER_PATH), "--weights", weights,
+                         "--results-record", record_path],
+                        cwd=str(root), input="0" * 32 + "\n",
+                        capture_output=True, text=True, timeout=120)
+                self.assertEqual(proc.returncode, 2, proc.stderr)
+                self.assertIn("REFUSED: a results record needs", proc.stderr)
+                self.assertFalse(os.path.lexists(path))
+
+    def test_results_record_in_a_plain_run_refuses(self) -> None:
+        """Refusal: --results-record without --shard (a plain run, or
+        placed before --shard) exits 2 with the results-record refusal."""
+        runner = self._runner()
+        for argv in (["--results-record", "results.json"],
+                     ["--results-record", "results.json", "--shard", "1/6"]):
+            with self.subTest(argv=argv):
+                with mock.patch.dict(os.environ, self._env(), clear=True):
+                    code, _out, err = self._call(runner["cli"], argv=argv)
+                self.assertEqual(code, 2, err)
+                self.assertIn("--results-record is accepted only", err)
+
+    def test_results_record_with_verify_shards_refuses(self) -> None:
+        """Refusal: --results-record with --verify-shards exits 2 with the
+        results-record refusal."""
+        runner = self._runner()
+        for argv in (["--verify-shards", "6", "--results-record",
+                      "results.json"],
+                     ["--results-record", "results.json",
+                      "--verify-shards", "6"]):
+            with self.subTest(argv=argv):
+                with mock.patch.dict(os.environ, self._env(), clear=True):
+                    code, _out, err = self._call(runner["cli"], argv=argv)
+                self.assertEqual(code, 2, err)
+                self.assertIn("--results-record is accepted only", err)
+
+    def test_record_file_that_is_github_output_refuses(self) -> None:
+        """FLIP (refusal): FILE that names the GITHUB_OUTPUT file, by
+        the same path or through an alias (a ``..`` component, a
+        symlinked directory, GITHUB_OUTPUT a dangling symlink to FILE,
+        a hard link to an existing GITHUB_OUTPUT file), exits 2 before
+        the shard starts (its popen refuses to spawn), so the parent
+        never appends its outputs to the record; neither file is
+        created or changed."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
+        out = root / "out"
+        (root / "alias").symlink_to(out, target_is_directory=True)
+        existing = out / "github-output-existing.txt"
+        existing.write_text("precious\n")
+        os.link(existing, out / "hard-link.json")
+        (out / "github-output-link.txt").symlink_to(out / "linked.json")
+        cases = (
+            ("same path", out / "same.json", out / "same.json"),
+            ("dot-dot", out / ".." / "out" / "dotdot.json",
+             out / "dotdot.json"),
+            ("symlinked directory", root / "alias" / "viadir.json",
+             out / "viadir.json"),
+            ("dangling symlink", out / "linked.json",
+             out / "github-output-link.txt"),
+            ("hard link", out / "hard-link.json", existing),
+        )
+        for name, path, github_output in cases:
+            with self.subTest(alias=name):
+                code, _out, err = self._record_run(
+                    runner, root, 1, 1, path,
+                    self._env(GITHUB_OUTPUT=str(github_output)),
+                    popen=_no_child_popen)
+                self.assertEqual(code, 2, err)
+                self.assertIn("name the same file", err)
+                self._assert_no_sentinel(err)
+        for name in ("same.json", "dotdot.json", "viadir.json",
+                     "linked.json"):
+            self.assertFalse(os.path.lexists(out / name), name)
+        self.assertEqual(existing.read_text(), "precious\n")
+
+    def test_existing_names_of_one_file_are_one_file(self) -> None:
+        """FLIP (rule 1, device and inode of existing names): with
+        os.path.realpath stubbed to return its argument unresolved, so
+        that the parent-and-final-name rule cannot match, an existing
+        file and a symlink to it, and an existing file and a hard link to
+        it, are one file, because os.stat follows the symlink as the
+        writers would and a hard link shares the inode; two distinct
+        existing files are not, and no file changes. Without rule 1 the
+        first two assertions fail."""
+        runner = self._runner()
+        same_file = runner["_same_file_entry"]
+        root = self._tmp_repo({})
+        out = root / "out"
+        target = out / "github-output.txt"
+        target.write_text("earlier_step=1\n")
+        (out / "symlink.json").symlink_to(target)
+        os.link(target, out / "hard-link.json")
+        (out / "other.txt").write_text("other\n")
+        with mock.patch.object(os.path, "realpath",
+                               lambda name, **_kwargs: name):
+            self.assertTrue(same_file(str(out / "symlink.json"),
+                                      str(target)))
+            self.assertTrue(same_file(str(out / "hard-link.json"),
+                                      str(target)))
+            self.assertFalse(same_file(str(out / "other.txt"),
+                                       str(target)))
+        self.assertEqual(target.read_text(), "earlier_step=1\n")
+        self.assertEqual(sorted(entry.name for entry in out.iterdir()),
+                         ["github-output.txt", "hard-link.json",
+                          "other.txt", "symlink.json"])
+
+    def test_case_variant_names_in_one_directory_refuse(self) -> None:
+        """FLIP (rule 2, on any filesystem): FILE and a GITHUB_OUTPUT whose
+        absent final names in one directory are equal under
+        str.casefold, names that differ only in case (named directly or
+        through a symlinked directory) and names that differ by more
+        than case (strasse.json and its sharp-s spelling, the stated
+        residual's example), exit 2 before the shard starts (its popen
+        refuses to spawn), whether or not the filesystem folds case, and
+        no file is created. Without rule 2 neither name has a file, so
+        nothing refuses and the popen fails the test. The sharp-s case
+        tests rule 2's behaviour: a rule 2 that compares str.lower
+        instead fails it. It pins that behaviour, not the residual's
+        wording: restoring the earlier residual text, which named only
+        names differing in case, in the docstrings or the tools README
+        leaves this test passing."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
+        out = root / "out"
+        (root / "alias").symlink_to(out, target_is_directory=True)
+        cases = (("one directory", out / "results.json",
+                  out / "RESULTS.json"),
+                 ("symlinked directory", root / "alias" / "Results.JSON",
+                  out / "results.json"),
+                 ("full case folding", out / "stra\u00dfe.json",
+                  out / "strasse.json"))
+        for name, path, github_output in cases:
+            with self.subTest(case=name):
+                code, _out, err = self._record_run(
+                    runner, root, 1, 1, path,
+                    self._env(GITHUB_OUTPUT=str(github_output)),
+                    popen=_no_child_popen)
+                self.assertEqual(code, 2, err)
+                self.assertIn("name the same file", err)
+                self._assert_no_sentinel(err)
+        self.assertEqual(list(out.iterdir()), [])
+
+    def test_distinct_names_in_different_directories_run(self) -> None:
+        """FLIP (no false refusal): FILE and a GITHUB_OUTPUT with the same
+        absent final name in two different directories are distinct, so
+        the shard runs (exit 0), FILE holds the one JSON record and
+        GITHUB_OUTPUT the outputs. A rule 2 that compares final names
+        without their parent directories refuses the run and fails
+        it."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
+        (root / "out" / "one").mkdir()
+        (root / "out" / "two").mkdir()
+        path = root / "out" / "one" / "results.json"
+        github_output = root / "out" / "two" / "results.json"
+        code, _out, err = self._record_run(
+            runner, root, 1, 1, path,
+            self._env(GITHUB_OUTPUT=str(github_output)))
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self._load(path)["token"], RECORD_TOKEN)
+        self.assertIn("units_sha256=",
+                      github_output.read_text(encoding="utf-8"))
+
+    def test_lookup_error_refuses_with_no_child(self) -> None:
+        """FLIP (rule 3, fail closed): a lookup the check needs that
+        raises an error other than the absence of a final name refuses
+        the run (exit 2, "cannot establish") before the shard starts, its
+        popen refusing to spawn: an injected EIO from os.stat of an
+        existing GITHUB_OUTPUT file, a GITHUB_OUTPUT whose directory is
+        missing, one whose missing directory a later ``..`` would cancel
+        (missing/../output.txt), and a GITHUB_OUTPUT that is a symbolic
+        link to such a path: the parent's append would fail at the
+        missing directory, which a resolution that lets ``..`` cancel it
+        would not see. GITHUB_OUTPUT keeps its bytes, and neither FILE
+        nor output.txt is created. A check that reads a failed lookup as
+        distinct names, or that looks up only the resolved path, launches
+        the child, and the popen fails the test."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
+        out = root / "out"
+        path = out / "results.json"
+        existing = out / "github-output.txt"
+        existing.write_text("earlier_step=1\n")
+        real_stat = os.stat
+
+        def failing_stat(name, *args, **kwargs):
+            if os.fspath(name) == str(existing):
+                raise OSError(errno.EIO, "injected lookup error",
+                              os.fspath(name))
+            return real_stat(name, *args, **kwargs)
+
+        link = out / "github-output-link.txt"
+        link.symlink_to(out / "missing" / ".." / "output.txt")
+        cases = (("injected EIO", existing, failing_stat),
+                 ("missing directory", out / "missing" / "output.txt",
+                  real_stat),
+                 ("missing directory then ..",
+                  out / "missing" / ".." / "output.txt", real_stat),
+                 ("symlink to a missing directory then ..", link,
+                  real_stat))
+        for name, github_output, stat in cases:
+            with self.subTest(case=name):
+                with mock.patch.object(os, "stat", stat):
+                    code, _out, err = self._record_run(
+                        runner, root, 1, 1, path,
+                        self._env(GITHUB_OUTPUT=str(github_output)),
+                        popen=_no_child_popen)
+                self.assertEqual(code, 2, err)
+                self.assertIn("cannot establish whether", err)
+                self._assert_no_sentinel(err)
+                self.assertFalse(os.path.lexists(path))
+                self.assertFalse(os.path.lexists(out / "output.txt"))
+        self.assertEqual(existing.read_text(), "earlier_step=1\n")
+
+    def _link_chain(self, directory: Path, stem: str, count: int,
+                    end: Path) -> Path:
+        """``count`` chained symbolic links in ``directory``, each naming
+        the next by its absolute path and the last naming ``end``; the
+        first link."""
+        links = [directory / ("%s%02d" % (stem, i)) for i in range(count)]
+        for link, target in zip(links, links[1:] + [end]):
+            link.symlink_to(target)
+        return links[0]
+
+    def _directory_link_chain(self, root: Path, target: Path,
+                              count: int) -> Path:
+        """``count`` chained directory symbolic links under root/dirs,
+        the first naming ``target``; the last link, whose lookup follows
+        all ``count`` links."""
+        dirs = root / "dirs"
+        dirs.mkdir()
+        previous = target
+        for i in range(count):
+            link = dirs / ("d%02d" % i)
+            link.symlink_to(previous, target_is_directory=True)
+            previous = link
+        return previous
+
+    def _require_linux_link_limit(self) -> None:
+        if not sys.platform.startswith("linux"):
+            self.skipTest("the 40-link limit of one lookup is Linux's")
+
+    def test_symlink_limit_of_one_lookup_refuses_with_no_child(self) -> None:
+        """FLIP (rule 3, the kernel's symbolic-link limit): a GITHUB_OUTPUT
+        whose one lookup would follow 41 symbolic links, one more than
+        Linux allows, refuses the run (exit 2, "cannot establish") before
+        the shard starts, its popen refusing to spawn: a parent path
+        through 30 chained directory links whose final name is a chain of
+        11 links to an absent name, and chains of 41 final links to an
+        existing file and to an absent name. The test first asserts that
+        the kernel's os.stat of each raises ELOOP. Neither FILE nor any
+        chain's end is created, and the existing file keeps its bytes. A
+        walk that gives each parent lookup its own budget and counts only
+        final-name links accepts the first case and launches the child,
+        and the popen fails the test; the 41-link chains are refused both
+        by the walk's own limit and by the os.stat of the name as
+        spelled, either alone."""
+        self._require_linux_link_limit()
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
+        out = root / "out"
+        path = out / "results.json"
+        existing = out / "github-output.txt"
+        existing.write_text("earlier_step=1\n")
+        deep = self._directory_link_chain(root, out, 30)
+        cases = (("30 directory links then 11 final links",
+                  deep / self._link_chain(out, "mixed", 11,
+                                          out / "mixed.txt").name),
+                 ("41 final links to an existing file",
+                  self._link_chain(out, "file", 41, existing)),
+                 ("41 final links to an absent name",
+                  self._link_chain(out, "gone", 41, out / "gone.txt")))
+        for name, github_output in cases:
+            with self.subTest(case=name):
+                with self.assertRaises(OSError) as caught:
+                    os.stat(github_output)
+                self.assertEqual(caught.exception.errno, errno.ELOOP)
+                code, _out, err = self._record_run(
+                    runner, root, 1, 1, path,
+                    self._env(GITHUB_OUTPUT=str(github_output)),
+                    popen=_no_child_popen)
+                self.assertEqual(code, 2, err)
+                self.assertIn("cannot establish whether", err)
+                self._assert_no_sentinel(err)
+                self.assertFalse(os.path.lexists(path))
+        for end in ("mixed.txt", "gone.txt"):
+            self.assertFalse(os.path.lexists(out / end), end)
+        self.assertEqual(existing.read_text(), "earlier_step=1\n")
+
+    def test_forty_links_in_one_lookup_are_not_refused(self) -> None:
+        """FLIP (no false refusal at the kernel's limit): a GITHUB_OUTPUT
+        whose one lookup follows exactly 40 symbolic links, the most
+        Linux allows, is not refused: chains of 40 final links to an
+        existing file and to an absent name in an existing directory,
+        and a parent path through 30 chained directory links whose final
+        name is a chain of 10 links to an absent name. The test first
+        asserts that the kernel's os.stat of each finds the file or
+        reports it absent (no ELOOP). The check returns no refusal, and
+        no file is created or changed. A walk that raises ELOOP after
+        its fortieth final link without inspecting the target reached
+        through it refuses both 40-link chains and fails the test."""
+        self._require_linux_link_limit()
+        refusal = self._runner()["results_record_output_refusal"]
+        root = self._tmp_repo({})
+        out = root / "out"
+        existing = out / "github-output.txt"
+        existing.write_text("earlier_step=1\n")
+        deep = self._directory_link_chain(root, out, 30)
+        cases = (("40 final links to an existing file",
+                  self._link_chain(out, "file", 40, existing), True),
+                 ("40 final links to an absent name",
+                  self._link_chain(out, "gone", 40, out / "gone.txt"),
+                  False),
+                 ("30 directory links then 10 final links",
+                  deep / self._link_chain(out, "mixed", 10,
+                                          out / "mixed.txt").name,
+                  False))
+        for name, github_output, exists in cases:
+            with self.subTest(case=name):
+                if exists:
+                    self.assertTrue(os.path.isfile(github_output))
+                else:
+                    with self.assertRaises(FileNotFoundError):
+                        os.stat(github_output)
+                env = self._env(GITHUB_OUTPUT=str(github_output))
+                with mock.patch.dict(os.environ, env, clear=True):
+                    self.assertIsNone(refusal(str(out / "results.json")))
+        for end in ("results.json", "gone.txt", "mixed.txt"):
+            self.assertFalse(os.path.lexists(out / end), end)
+        self.assertEqual(existing.read_text(), "earlier_step=1\n")
+
+    def test_check_creates_no_file_at_either_destination(self) -> None:
+        """FLIP (no probe): the check creates, opens for writing or
+        removes no file at either destination. For absent names it
+        accepts (two directories), absent names it refuses (case
+        variants in one directory) and an existing GITHUB_OUTPUT, no
+        os.open call with a write, create, truncate or append flag and no
+        open or io.open call with a w, a, x or + mode is made during the
+        check, each directory's entries and modification time (first set
+        to a fixed past value) are unchanged, and the existing file keeps
+        its size, bytes and modification time. A check that creates a
+        file at an absent name, even one it removes again, changes the
+        directory's modification time and fails it; a check that opens a
+        name for writing through those calls, even one that writes
+        nothing, fails the open assertion."""
+        runner = self._runner()
+        refusal = runner["results_record_output_refusal"]
+        root = self._tmp_repo({})
+        one, two = root / "out" / "one", root / "out" / "two"
+        one.mkdir()
+        two.mkdir()
+        existing = two / "github-output.txt"
+        existing.write_text("earlier_step=1\n")
+        past = 1_000_000_000 * 1_000_000_000
+        write_flags = (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC
+                       | os.O_APPEND)
+        write_opens = []
+        real_os_open, real_open = os.open, builtins.open
+
+        def guarded_os_open(file, flags, *args, **kwargs):
+            if flags & write_flags:
+                write_opens.append(("os.open", file, flags))
+            return real_os_open(file, flags, *args, **kwargs)
+
+        def guarded_open(file, mode="r", *args, **kwargs):
+            if set(mode) & set("wax+"):
+                write_opens.append(("open", file, mode))
+            return real_open(file, mode, *args, **kwargs)
+
+        def snapshot():
+            return ([(sorted(entry.name for entry in directory.iterdir()),
+                      directory.stat().st_mtime_ns)
+                     for directory in (one, two)],
+                    existing.stat().st_size, existing.stat().st_mtime_ns)
+
+        cases = (("accepted, both absent", one / "results.json",
+                  two / "results.json", False),
+                 ("refused, case variants", one / "results.json",
+                  one / "RESULTS.json", True),
+                 ("accepted, GITHUB_OUTPUT exists", one / "results.json",
+                  existing, False))
+        for name, path, github_output, refused in cases:
+            with self.subTest(case=name):
+                for entry in (one, two, existing):
+                    os.utime(entry, ns=(past, past))
+                before = snapshot()
+                write_opens.clear()
+                with (mock.patch.dict(
+                        os.environ, {"GITHUB_OUTPUT": str(github_output)},
+                        clear=True),
+                      mock.patch.object(os, "open", guarded_os_open),
+                      mock.patch.object(builtins, "open", guarded_open),
+                      mock.patch.object(io, "open", guarded_open)):
+                    message = refusal(str(path))
+                self.assertEqual(write_opens, [])
+                self.assertEqual(message is not None, refused, message)
+                self.assertEqual(snapshot(), before)
+        self.assertEqual(existing.read_text(), "earlier_step=1\n")
+
+    def test_parent_directory_identity_decides_unresolved_spellings(
+            self) -> None:
+        """FLIP (the parent-directory comparison): with os.path.realpath
+        stubbed to return its argument unresolved, two spellings of one
+        directory (the directory and a symlink to it) with one final
+        name are one entry, because the parents are compared by device
+        and inode, while two final names in one directory are two. A
+        comparison of the resolved path strings fails the first
+        assertion."""
+        runner = self._runner()
+        same_file = runner["_same_file_entry"]
+        root = self._tmp_repo({})
+        out = root / "out"
+        (root / "alias").symlink_to(out, target_is_directory=True)
+        with mock.patch.object(os.path, "realpath",
+                               lambda name, **_kwargs: name):
+            self.assertTrue(same_file(str(root / "alias" / "x.json"),
+                                      str(out / "x.json")))
+            self.assertFalse(same_file(str(out / "x.json"),
+                                       str(out / "y.json")))
+
+    def test_existing_file_is_never_overwritten(self) -> None:
+        """Refusal (O_EXCL): an existing FILE exits 2 with no sentinel and
+        keeps its bytes."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
+        path = root / "out" / "results.json"
+        path.write_text("precious\n")
+        code, _out, err = self._record_run(runner, root, 1, 1, path)
+        self.assertEqual(code, 2, err)
+        self.assertIn("cannot create the results record", err)
+        self._assert_no_sentinel(err)
+        self.assertEqual(path.read_text(), "precious\n")
+
+    def test_symlinked_file_is_never_followed(self) -> None:
+        """Refusal (O_EXCL): a symlink at FILE, dangling or pointing at an
+        existing file, exits 2 with no sentinel; the link is not followed,
+        so its target is neither created nor changed. O_EXCL is what
+        refuses the symlink; O_NOFOLLOW is defence in depth that no test
+        pins."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
+        existing = root / "out" / "existing.txt"
+        existing.write_text("precious\n")
+        dangling = root / "out" / "absent.txt"
+        for name, target in (("dangling", dangling), ("existing", existing)):
+            with self.subTest(link=name):
+                link = root / "out" / ("link-%s.json" % name)
+                os.symlink(target, link)
+                code, _out, err = self._record_run(runner, root, 1, 1, link)
+                self.assertEqual(code, 2, err)
+                self.assertIn("cannot create the results record", err)
+                self._assert_no_sentinel(err)
+                self.assertTrue(link.is_symlink())
+        self.assertFalse(os.path.lexists(dangling))
+        self.assertEqual(existing.read_text(), "precious\n")
+
+    def test_unwritable_file_refuses(self) -> None:
+        """Refusal: a FILE that cannot be created (its directory does not
+        exist) exits 2 with no sentinel."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
+        path = root / "no-such-dir" / "results.json"
+        code, _out, err = self._record_run(runner, root, 1, 1, path)
+        self.assertEqual(code, 2, err)
+        self.assertIn("cannot create the results record", err)
+        self._assert_no_sentinel(err)
+        self.assertFalse(os.path.lexists(path))
+
+    def _outcomes_by_id(self, record: dict) -> dict:
+        return {case["id"].rpartition(".")[2]:
+                (case["outcome"], case["reason"])
+                for unit in record["units"] for case in unit["cases"]}
+
+    def test_record_attaches_a_subtest_skip_to_its_test(self) -> None:
+        """Outcomes (subtest skip): a SkipTest raised inside self.subTest
+        reaches the result on the subtest object, and unittest reports no
+        success for the test. The record attaches the skip to the test's
+        occurrence, so an otherwise passing test with a skipped subtest is
+        skipped with that reason (never error), the shard exits 0, and of
+        two subtest skips in one test the first reason holds."""
+        runner = self._runner()
+        root = self._tmp_repo(
+            {"test_aa_subskip.py": RECORD_SUBTEST_SKIP_MODULE})
+        path = root / "out" / "results.json"
+        code, _out, err = self._record_run(runner, root, 1, 1, path)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self._outcomes_by_id(self._load(path)), {
+            "test_plain_pass": ("passed", ""),
+            "test_skips_one_subtest": ("skipped", "subtest skipped on purpose"),
+            "test_skips_two_subtests": ("skipped", "subtest 1 skipped"),
+        })
+
+    def test_record_failing_and_raising_subtests(self) -> None:
+        """Outcomes (addSubTest): a failing subtest makes its test failed,
+        a subtest raising anything else makes it error, and a failing
+        subtest after a skipped one makes its test failed (failed outranks
+        skipped); the shard exits 1."""
+        runner = self._runner()
+        root = self._tmp_repo(
+            {"test_aa_subtests.py": RECORD_SUBTEST_OUTCOME_MODULE})
+        path = root / "out" / "results.json"
+        code, _out, err = self._record_run(runner, root, 1, 1, path)
+        self.assertEqual(code, 1, err)
+        self.assertEqual(self._outcomes_by_id(self._load(path)), {
+            "test_a_failing_subtest": ("failed", ""),
+            "test_b_raising_subtest": ("error", ""),
+            "test_c_skipped_then_failing_subtest": ("failed", ""),
+        })
+
+    def test_record_occurrence_without_an_outcome_is_error(self) -> None:
+        """Outcomes (no recorded outcome): the tests of a class whose
+        setUpClass raises never start and record nothing; each is error
+        with an empty reason, never passed, while the class run before it
+        records passed; the shard exits 1."""
+        runner = self._runner()
+        root = self._tmp_repo(
+            {"test_aa_setup_error.py": RECORD_SETUP_ERROR_MODULE})
+        path = root / "out" / "results.json"
+        code, _out, err = self._record_run(runner, root, 1, 1, path)
+        self.assertEqual(code, 1, err)
+        self.assertEqual(self._outcomes_by_id(self._load(path)), {
+            "test_passes": ("passed", ""),
+            "test_a": ("error", ""),
+            "test_b": ("error", ""),
+        })
+
+    def test_cli_dispatches_a_results_record_shard(self) -> None:
+        """Dispatch: cli() with ``--shard 2/2 --results-record FILE``
+        calls shard_main with the parsed shard, FILE and cli()'s own
+        child runner (FLIP: a distinct wrapper around subprocess.Popen
+        is passed to cli() and must be the one forwarded, so a
+        hard-coded subprocess.Popen fails), and that shard,
+        run over a synthetic suite, exits 0 and writes its record (shard
+        2/2, the token, its selected units). Pins cli()'s four-argument
+        results-record branch: without it the form is refused (exit 2)."""
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE,
+                               "test_bb_reordered.py": RECORD_REORDERED_MODULE})
+        path = root / "out" / "results.json"
+        namespace = runner["cli"].__globals__
+        real_shard_main = namespace["shard_main"]
+        calls = []
+
+        def shard_main_over_synthetic_suite(index, count, **kwargs):
+            calls.append((index, count, dict(kwargs)))
+            return real_shard_main(index, count, repo_root=root, **kwargs)
+
+        launches = []
+
+        def popen_wrapper(*args, **kwargs):
+            launches.append(args[:1])
+            return subprocess.Popen(*args, **kwargs)
+
+        with mock.patch.dict(namespace,
+                             {"shard_main": shard_main_over_synthetic_suite}):
+            with mock.patch.dict(os.environ, self._env(), clear=True):
+                code, out, err = self._call(
+                    runner["cli"],
+                    argv=["--shard", "2/2", "--results-record", str(path)],
+                    popen=popen_wrapper)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(calls, [(2, 2, {"popen": popen_wrapper,
+                                         "results_record": str(path)})])
+        self.assertEqual(len(launches), 1, "the wrapper started the child")
+        self.assertNotIn(RECORD_TOKEN, out + err)
+        record = self._load(path)
+        self.assertEqual(record["shard"], "2/2")
+        self.assertEqual(record["token"], RECORD_TOKEN)
+        self.assertTrue(record["units"])
+        self.assertEqual(len(record["units_total"]), 3)
 
 
 class ReconcileRegressionShardsTests(unittest.TestCase):

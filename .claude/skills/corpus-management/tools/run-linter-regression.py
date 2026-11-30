@@ -216,8 +216,10 @@ its one extra, last line.
 Exit code is otherwise forwarded from unittest: 0 if all tests pass,
 non-zero on failure (1 when unittest reports a failure or an error).
 
-Shard mode (no caller other than the pre-push guard's local shards uses
-it): ``--shard I/K`` runs one deterministic slice of the same suite, and
+Shard mode (the pre-push guard's local shards use it, and so does an
+external caller that adds ``--results-record FILE``, described in the
+results-record section below): ``--shard I/K`` runs one deterministic
+slice of the same suite, and
 ``--verify-shards K`` checks the slicing without running a test. A UNIT
 is a maximal run of consecutive occurrences of one class object within
 one module's loaded suite, flattened in suite order, exactly the unit
@@ -406,11 +408,93 @@ refusal messages keep the literal
 names its directory only through its ``GRC_EXTRA_SUITE_ROOT=`` prefix
 (before any run) or the preceding ``Extra suite root`` line.
 
+Results record: ``--shard I/K --results-record FILE`` (in exactly that
+argument order) runs shard I of K as above and has the shard child
+driver write a JSON record of the shard's selected occurrences to FILE.
+``--results-record`` is valid only with ``--shard``: with a plain run,
+with ``--verify-shards`` or in any other form it is a refusal (exit 2).
+The record carries a per-shard token that the caller supplies in the
+environment variable ``GRC_REGRESSION_RECORD_TOKEN``, which this runner
+defines (``RESULTS_RECORD_TOKEN_ENV``); when ``--results-record`` is
+given and that variable is unset or empty, or FILE is empty, the run is
+refused (exit 2) before any test runs. When ``GITHUB_OUTPUT`` is set,
+the run is refused (exit 2) before the shard starts when the same-file
+check below refuses FILE and ``GITHUB_OUTPUT`` as one file, because the
+parent appends its outputs to ``GITHUB_OUTPUT`` after the record is
+written. The check creates, opens for writing or removes no file at
+either name. It refuses when (1) both names exist and are the same file
+(device and inode, following symbolic links as the writers would, so
+the same path, a symlink, a ``..`` component and a hard link count),
+when (2) their resolved parent directories are the same directory
+(device and inode) and their final names are equal under
+``str.casefold``, or when (3) a lookup it needs raises an error other
+than the expected absence of a final name (a missing directory
+included); a failed lookup is a refusal, never read as distinct names.
+Each name is first walked as the writers would walk it, so only its
+final name may be absent: a missing component that a later ``..`` would
+cancel, in the name or in a symbolic link's target, is a refusal under
+(3), never resolved away. The name as spelled is then looked up once
+more with os.stat, so the kernel's own limit on the symbolic links one
+lookup follows (40 on Linux, the links in its directories and in its
+final name counted together) decides, and an ELOOP there is a refusal
+under (3) too (_walk_as_open).
+Residual: rule (2) also refuses names that a case-sensitive filesystem
+would keep distinct: names that differ only in case, and names that
+``str.casefold`` equates beyond case (full case folding, so
+``strasse.json`` and ``straße.json``, for example), a deliberate
+fail-safe over-refusal; other filesystem-level equivalences of absent names
+(Unicode normalization, for example) are not detected; and the result
+holds only at the moment of the check, so a pathname change between it
+and the driver's create or the parent's append is not seen
+(_same_file_entry). The driver reads the token
+before importing any test module and removes it from its own
+``os.environ``, so the subprocesses a test starts do not inherit it.
+The record is one JSON object: ``schema`` 1, ``token``, ``shard`` (the
+``I/K`` spec), ``units_total`` (every unit key of the whole load,
+sorted) and ``units``, one entry per selected unit in suite order with
+its ``key``, its ``size`` (the unit's occurrence count) and its
+``cases``, one per occurrence in suite order with ``index`` (from 0),
+``id`` (``case.id()``), ``outcome`` and ``reason``. The outcome is
+``passed``, ``failed``, ``error``, ``skipped``, ``expected_failure``,
+``unexpected_success`` or ``not_started``: ``not_started`` is an
+occurrence that a ``SkipTest`` in ``setUpClass`` kept from starting
+(the occurrences the sentinel counts as ``notStarted``), a failing
+subtest makes its test ``failed`` (``error`` when the subtest raised
+something other than the test's failure exception), a ``SkipTest``
+raised inside a subtest is attached to its test's occurrence (unittest
+reports that skip on the subtest object, recognized through unittest's
+private ``_SubTest`` class, an accepted residual like
+``_previousTestClass``, and reports no success for the test), ``error``
+outranks ``failed`` and both outrank any other outcome recorded for the
+same occurrence, among the other outcomes the first one recorded for
+the occurrence holds (so a test whose subtests skip while none fails or
+raises is ``skipped`` with the first skip's reason), and an occurrence
+with no recorded outcome that is not
+``not_started`` (it never started because a class or module set-up
+raised, which makes the run fail, or it started and reported nothing)
+is ``error``, never ``passed``. ``reason`` is the skip reason for
+``skipped`` and ``not_started`` and empty otherwise. The driver writes
+the record once, after its own per-unit accounting holds and before
+its sentinel, by opening FILE with ``O_CREAT|O_EXCL|O_NOFOLLOW``: an
+existing entry at FILE (a symlink included) is never followed or
+overwritten, and a FILE that cannot be created or fully written is a
+refusal (exit 2, with no sentinel). The driver writes no record when
+it refuses earlier, and does write one for a run unittest reports as
+failed (exit 1). The parent's sentinel and ``GITHUB_OUTPUT`` checks
+still run after the record is written, so a record on disk does not by
+itself mean the shard was accepted; the exit status decides. FILE is
+made absolute against the caller's working directory, without
+resolving symlinks or collapsing ``..`` components. Residual: the token is in the driver's own process
+(in its environment at start and in a module-level global of
+``__main__``), so test code in the child can read it and forge a
+record, as it can forge the sentinel (the in-process residual above).
+
 Stdlib-only Python 3.14.
 """
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import json
 import os
@@ -458,6 +542,15 @@ PUBLIC_CHECKOUT_ENV = "GRC_PUBLIC_CHECKOUT"
 # the clone itself in this variable, and the extra root is refused inside
 # either.
 GUARD_CLONE_ENV = "GRC_GUARD_CLONE_ROOT"
+
+# Results-record constants (see the docstring's results-record section).
+# This runner defines the environment variable that carries the per-shard
+# record token to ``--shard I/K --results-record FILE``.
+RESULTS_RECORD_TOKEN_ENV = "GRC_REGRESSION_RECORD_TOKEN"
+RESULTS_RECORD_SCHEMA_VERSION = 1
+RESULTS_RECORD_OUTCOMES = ("passed", "failed", "error", "skipped",
+                           "expected_failure", "unexpected_success",
+                           "not_started")
 
 # Child driver: FIRST consume the per-run nonce from stdin and rebind
 # stdin to os.devnull (closing the pipe), before any test module is
@@ -1067,6 +1160,205 @@ def unit_set_digest(unit_keys) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def results_record_refusal(path: str) -> str | None:
+    """Refusal message unless a results record can be requested.
+
+    FILE must be nonempty and the per-shard record token must be set,
+    nonempty, in ``RESULTS_RECORD_TOKEN_ENV``. The parent checks this
+    before any test runs; the driver checks the token again before it
+    imports any test module. The token itself is never printed.
+    """
+    if not path:
+        return "--results-record needs a nonempty FILE"
+    if not os.environ.get(RESULTS_RECORD_TOKEN_ENV):
+        return ("--results-record needs the per-shard record token in the "
+                "%s environment variable, which is unset or empty"
+                % RESULTS_RECORD_TOKEN_ENV)
+    return None
+
+
+_SYMLINK_FOLLOW_LIMIT = 40
+
+
+def _walk_as_open(name: str) -> None:
+    """Walk ``name`` as the driver's create and the parent's append
+    would, up to its final name; an OSError when that walk fails before
+    the final name or the kernel refuses ``name`` as spelled.
+
+    os.path.realpath with os.path.ALLOW_MISSING lets a later ``..``
+    cancel a missing component (``missing/../x`` resolves to ``x``),
+    while open fails at the missing component. So the parent directory
+    of ``name`` as spelled is looked up with os.stat, which the kernel
+    resolves as open would (symbolic links followed, each ``..``
+    applied to the directory reached before it), and the final name is
+    looked up with os.lstat. When the final name is a symbolic link, its
+    target (relative to the parent directory as spelled) is walked the
+    same way. The target reached through the _SYMLINK_FOLLOW_LIMIT-th
+    final link is still inspected, and a further link there is ELOOP.
+
+    Each of those lookups is a separate system call with its own
+    symbolic-link budget, while the writers' one open counts every link
+    it follows, in its directories and in its final name, against the
+    kernel's one limit (40 on Linux). So ``name`` as spelled is then
+    looked up once more with os.stat, and the kernel's own limit
+    decides: an ELOOP there propagates. Only a FileNotFoundError from a
+    final name's os.lstat, after its parent directory was found, ends
+    the walk as the expected absence, and only after that is a
+    FileNotFoundError from the os.stat of ``name`` as spelled the same
+    absence; any other OSError, from the walk or from that os.stat,
+    propagates. Nothing is created, opened for writing or removed.
+    """
+    spelled = name
+    absent = False
+    for followed in range(_SYMLINK_FOLLOW_LIMIT + 1):
+        parent = os.path.dirname(name) or os.curdir
+        os.stat(parent)
+        try:
+            info = os.lstat(name)
+        except FileNotFoundError:
+            absent = True
+            break
+        if not stat.S_ISLNK(info.st_mode):
+            break
+        if followed == _SYMLINK_FOLLOW_LIMIT:
+            raise OSError(errno.ELOOP, "too many levels of symbolic links",
+                          name)
+        name = os.path.join(parent, os.readlink(name))
+    try:
+        os.stat(spelled)
+    except FileNotFoundError:
+        if not absent:
+            raise
+
+
+def _entry_lookup(name: str) -> tuple:
+    """The lookups the same-file check needs for ``name``: its resolved
+    parent directory's device and inode, its resolved final name, and
+    the device and inode of the file it names (None when that final
+    name is absent).
+
+    ``name`` is first walked as the writers would walk it
+    (_walk_as_open), so a missing component before its final name, in
+    the name or in a symbolic link's target, raises there, even when a
+    later ``..`` would cancel it, and so does a name whose one lookup
+    would follow more symbolic links than the kernel allows (ELOOP).
+    ``name`` is then resolved by
+    os.path.realpath with os.path.ALLOW_MISSING (symlinks, a dangling
+    final one included, and ``..`` components), and the file is looked
+    up with os.stat, which follows symbolic links as the driver's create
+    and the parent's append would. Only a FileNotFoundError from that
+    last os.stat, after the parent directory was found, is read as the
+    expected absence of the final name; any other OSError, from the
+    walk, from the resolution, from the parent directory's lookup (a
+    missing directory included) or from the final lookup, propagates.
+    Nothing is created, opened for writing or removed.
+    """
+    _walk_as_open(name)
+    real = os.path.realpath(name, strict=os.path.ALLOW_MISSING)
+    parent, leaf = os.path.split(real)
+    parent_info = os.stat(parent)
+    try:
+        info = os.stat(real)
+    except FileNotFoundError:
+        identity = None
+    else:
+        identity = (info.st_dev, info.st_ino)
+    return (parent_info.st_dev, parent_info.st_ino), leaf, identity
+
+
+def _same_file_entry(first: str, second: str) -> bool:
+    """True when the same-file check refuses the two paths as one file.
+
+    Both paths are looked up first (_entry_lookup). The check refuses
+    when (1) both names exist and are the same file (device and inode,
+    following symbolic links as the writers would, a hard link
+    included), or (2) the resolved parent directories are the same
+    directory (device and inode) and the final names are equal under
+    str.casefold, or (3) a lookup it needs raises an error other than
+    the expected absence of a final name: that OSError propagates to
+    the caller's refusal and is never read as distinct names. The check
+    creates, opens for writing or removes no file at either path.
+
+    Residual: rule (2) refuses names that a case-sensitive filesystem
+    would keep distinct: names that differ only in case, and names that
+    str.casefold equates beyond case (full case folding, so strasse.json
+    and straße.json, for example); that over-refusal is deliberate and
+    fail-safe. Other filesystem-level equivalences of
+    absent names (Unicode normalization, for example) are not detected,
+    and the result holds only at the moment of the check, so a pathname
+    change between it and the driver's create or the parent's append is
+    not seen.
+    """
+    first_parent, first_leaf, first_file = _entry_lookup(first)
+    second_parent, second_leaf, second_file = _entry_lookup(second)
+    if first_file is not None and first_file == second_file:
+        return True
+    return (first_parent == second_parent
+            and first_leaf.casefold() == second_leaf.casefold())
+
+
+def results_record_output_refusal(path: str) -> str | None:
+    """Refusal message when FILE is the ``GITHUB_OUTPUT`` file.
+
+    ``path`` is FILE made absolute. The parent appends the shard's
+    outputs to ``GITHUB_OUTPUT`` after the driver writes the record,
+    so one file serving as both would no longer hold the single JSON
+    object. _same_file_entry decides, and states its rules and residual;
+    a lookup error it raises is a refusal too, never read as distinct
+    names. No-op (None) when ``GITHUB_OUTPUT`` is unset or empty.
+    """
+    target = os.environ.get("GITHUB_OUTPUT")
+    if not target:
+        return None
+    try:
+        same = _same_file_entry(path, target)
+    except OSError as exc:
+        return ("cannot establish whether --results-record FILE %s and "
+                "GITHUB_OUTPUT (%s) name the same file: %s"
+                % (path, target, exc))
+    if same:
+        return ("--results-record FILE %s and GITHUB_OUTPUT (%s) name "
+                "the same file; the shard's outputs would be appended "
+                "to its record" % (path, target))
+    return None
+
+
+def write_results_record(path, record: dict) -> str | None:
+    """Write ``record`` as JSON to ``path`` once; a refusal message when
+    it cannot.
+
+    ``path`` is opened with O_CREAT|O_EXCL|O_NOFOLLOW, so an existing
+    entry there (a symlink included, dangling or not) is never followed,
+    truncated or overwritten. A record that cannot be created or fully
+    written is a refusal (exit 2 in the driver); a partial file left by a
+    failed write is not a valid record, and the refusal says so.
+    """
+    data = (json.dumps(record, ensure_ascii=True) + "\n").encode("ascii")
+    flags = (os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
+             | getattr(os, "O_CLOEXEC", 0))
+    try:
+        fd = os.open(path, flags, 0o644)
+    except OSError as exc:
+        return "cannot create the results record %s: %s" % (path, exc)
+    message = None
+    try:
+        view = memoryview(data)
+        while view:
+            written = os.write(fd, view)
+            if written < 1:
+                raise OSError("the write made no progress")
+            view = view[written:]
+    except OSError as exc:
+        message = ("cannot write the results record %s (the partial file "
+                   "is not a valid record): %s" % (path, exc))
+    try:
+        os.close(fd)
+    except OSError as exc:
+        if message is None:
+            message = "cannot close the results record %s: %s" % (path, exc)
+    return message
+
+
 def parse_shard_count(text: str) -> int:
     """The shard count K from its decimal spelling, or a ValueError."""
     if not (text.isascii() and text.isdigit()) or int(text) < 1:
@@ -1103,7 +1395,11 @@ def parse_shard_spec(text: str) -> tuple[int, int]:
 # the digests of the total and selected unit lists; the parent reconciles
 # those counts and, when GITHUB_OUTPUT is set, publishes them as the
 # ``credited`` output for the cross-shard per-module check, beside the
-# digests.
+# digests. With ``--results-record F`` on its argv the driver also records
+# one outcome per selected occurrence and, once its own accounting holds,
+# writes the results record to F (write_results_record) before the
+# sentinel; it reads the record token from RESULTS_RECORD_TOKEN_ENV before
+# importing any test module.
 _SHARD_DRIVER = """\
 import importlib
 import importlib.util
@@ -1123,6 +1419,10 @@ if argv.count("--shard-spec") != 1:
 split = argv.index("--shard-spec")
 modules = argv[:split]
 tail = argv[split + 1:]
+record_path = None
+if len(tail) == 7 and tail[5] == "--results-record":
+    record_path = tail[6]
+    tail = tail[:5]
 if len(tail) != 5 or tail[1] != "--tool" or tail[3] != "--weights":
     print("REFUSED: the shard driver's argv tail is not "
           "--shard-spec S --tool T --weights W", file=sys.stderr)
@@ -1153,6 +1453,18 @@ try:
 except ValueError as exc:
     print("REFUSED: %s" % exc, file=sys.stderr)
     sys.exit(2)
+# A results record needs the per-shard token. It is read here, before any
+# test module is imported, and removed from os.environ so the subprocesses
+# a test starts do not inherit it (test code in this process can still
+# read record_token: the documented in-process residual).
+record_token = None
+if record_path is not None:
+    record_token = os.environ.pop(tool.RESULTS_RECORD_TOKEN_ENV, "")
+    if verify_only or not record_token or not os.path.isabs(record_path):
+        print("REFUSED: a results record needs a shard run, an absolute "
+              "record path and a nonempty %s" % tool.RESULTS_RECORD_TOKEN_ENV,
+              file=sys.stderr)
+        sys.exit(2)
 failed = False
 for name in modules:
     try:
@@ -1237,13 +1549,37 @@ credited = 0
 # a module none of this shard's units came from), so the sentinel reports a
 # complete per-module row the reconcile step can sum across shards.
 credited_by_module = dict.fromkeys(modules, 0)
+# Outcomes for the results record, by position in shard_occurrences:
+# (outcome, reason) for an occurrence that started, and the setUpClass
+# skip reason for one that settle() counts as not started. An outcome is
+# noted only for the occurrence that last matched a start, by identity,
+# so a class-level or module-level error holder is never one. A skip
+# raised inside self.subTest(...) arrives on the subtest object
+# (unittest's private _SubTest) and is noted for its parent case, so it
+# is attached to the parent occurrence. error outranks failed, and both
+# outrank the other outcomes; among those, the first one noted holds (a
+# test whose subtests skip, with no failure or error, is skipped with
+# the first skip's reason).
+outcomes = {}
+not_started_reasons = {}
+OUTCOME_SEVERITY = {"failed": 1, "error": 2}
+def note_outcome(result, test, outcome, reason=""):
+    position = result.current
+    if position is None or shard_occurrences[position][0] is not test:
+        return
+    held = outcomes.get(position)
+    if (held is None or OUTCOME_SEVERITY.get(outcome, 0)
+            > OUTCOME_SEVERITY.get(held[0], 0)):
+        outcomes[position] = (outcome, str(reason))
 class ShardResult(unittest.TextTestResult):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.next_occurrence = 0
         self.class_skips = {}
+        self.class_skip_reasons = {}
         self.last_record = None
         self.not_started = 0
+        self.current = None
     def settle(self, upto):
         previous = None
         covered = False
@@ -1254,12 +1590,15 @@ class ShardResult(unittest.TextTestResult):
                 covered = self.class_skips.get(holder, 0) > 0
                 if covered:
                     self.class_skips[holder] -= 1
+                    reason = self.class_skip_reasons[holder].pop(0)
                 previous = case.__class__
             if covered:
                 self.not_started += 1
                 not_started_by_unit[key] += 1
+                not_started_reasons[position] = reason
         self.next_occurrence = upto
         self.class_skips.clear()
+        self.class_skip_reasons.clear()
     def addSkip(self, test, reason):
         holder = test.id()
         if holder.startswith("setUpClass (") and holder.endswith(")"):
@@ -1276,24 +1615,54 @@ class ShardResult(unittest.TextTestResult):
             last = self.last_record
             if last is None or last[0] != run[0] or last[1] is not run[1]:
                 self.class_skips[holder] = self.class_skips.get(holder, 0) + 1
+                self.class_skip_reasons.setdefault(holder, []).append(reason)
             self.last_record = run
         else:
             self.last_record = None
+            if isinstance(test, unittest.case._SubTest):
+                note_outcome(self, test.test_case, "skipped", reason)
+            else:
+                note_outcome(self, test, "skipped", reason)
         super().addSkip(test, reason)
     def startTest(self, test):
         global credited
         self.last_record = None
+        self.current = None
         for position in range(self.next_occurrence, len(shard_occurrences)):
             case, key, name = shard_occurrences[position]
             if case is test:
                 self.settle(position)
                 self.next_occurrence = position + 1
                 started_any[key] += 1
+                self.current = position
                 if not getattr(test.__class__, "__unittest_skip__", False):
                     credited += 1
                     credited_by_module[name] += 1
                 break
         super().startTest(test)
+    def addSuccess(self, test):
+        note_outcome(self, test, "passed")
+        super().addSuccess(test)
+    def addFailure(self, test, err):
+        note_outcome(self, test, "failed")
+        super().addFailure(test, err)
+    def addError(self, test, err):
+        note_outcome(self, test, "error")
+        super().addError(test, err)
+    def addExpectedFailure(self, test, err):
+        note_outcome(self, test, "expected_failure")
+        super().addExpectedFailure(test, err)
+    def addUnexpectedSuccess(self, test):
+        note_outcome(self, test, "unexpected_success")
+        super().addUnexpectedSuccess(test)
+    def addSubTest(self, test, subtest, err):
+        if err is not None:
+            if issubclass(err[0], getattr(test, "failureException",
+                                          AssertionError)):
+                note_outcome(self, test, "failed")
+            else:
+                note_outcome(self, test, "error")
+        super().addSubTest(test, subtest, err)
 suite = unittest.TestSuite(case for case, _key, _name in shard_occurrences)
 runner = unittest.TextTestRunner(resultclass=ShardResult)
 result = runner.run(suite)
@@ -1315,6 +1684,40 @@ if result.wasSuccessful():
         failed = True
 if failed:
     sys.exit(2)
+if record_path is not None:
+    cases_by_unit = {key: [] for key in selection[shard_index]}
+    try:
+        for position, (case, key, _name) in enumerate(shard_occurrences):
+            if position in outcomes:
+                outcome, reason = outcomes[position]
+            elif position in not_started_reasons:
+                outcome = "not_started"
+                reason = str(not_started_reasons[position])
+            else:
+                # No outcome and no setUpClass skip: it never started
+                # because a class or module set-up raised (the run is then
+                # not green; on a green run the per-unit accounting above
+                # refuses this), or it started and reported nothing. It is
+                # recorded as error, never as passed.
+                outcome, reason = "error", ""
+            cases_by_unit[key].append({"index": len(cases_by_unit[key]),
+                                       "id": str(case.id()),
+                                       "outcome": outcome, "reason": reason})
+    except Exception as exc:
+        print("REFUSED: cannot build the results record: %r" % (exc,),
+              file=sys.stderr)
+        sys.exit(2)
+    message = tool.write_results_record(record_path, {
+        "schema": tool.RESULTS_RECORD_SCHEMA_VERSION,
+        "token": record_token,
+        "shard": "%d/%d" % (shard_index, shard_count),
+        "units_total": sorted(unit_keys),
+        "units": [{"key": key, "size": unit_sizes[key],
+                   "cases": cases_by_unit[key]}
+                  for key in selection[shard_index]]})
+    if message is not None:
+        print("REFUSED: %s" % message, file=sys.stderr)
+        sys.exit(2)
 print("REGRESSION-SHARD-RESULT %s shard=%d/%d testsRun=%d notStarted=%d "
       "wasSuccessful=%s selected=%d units=%d unitset=%s selection=%s "
       "credited=%d %s"
@@ -1362,13 +1765,15 @@ def _refuse(lines: list[str], message: str) -> int:
     return 2
 
 
-def _run_shard_driver(spec_text: str, repo_root: Path, popen):
+def _run_shard_driver(spec_text: str, repo_root: Path, popen,
+                      extra_args: tuple[str, ...] = ()):
     """Spawn the shard driver; (returncode, stderr lines, nonce).
 
     Mirrors main(): discovery and the completeness self-check run here
     in the parent, the nonce travels over the child's stdin, and the
     child's stderr streams through while being accumulated. On a parent
-    refusal the lines are None and the returncode is 2.
+    refusal the lines are None and the returncode is 2. ``extra_args``
+    (``--results-record F`` or nothing) is appended to the driver's argv.
     """
     modules = discover_test_modules(repo_root)
     refusal = completeness_refusal(modules, repo_root)
@@ -1384,7 +1789,8 @@ def _run_shard_driver(spec_text: str, repo_root: Path, popen):
         [sys.executable, "-c", _SHARD_DRIVER, *modules,
          "--shard-spec", spec_text,
          "--tool", str(Path(__file__).resolve()),
-         "--weights", str(Path(repo_root) / WEIGHTS_SUITE_RELATIVE)],
+         "--weights", str(Path(repo_root) / WEIGHTS_SUITE_RELATIVE),
+         *extra_args],
         cwd=str(repo_root),
         stdin=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -1497,10 +1903,30 @@ def _write_credited_output(counts: dict[str, int],
 
 
 def shard_main(index: int, count: int, repo_root: Path = SUITE_ROOT,
-               popen=subprocess.Popen) -> int:
-    """Run shard ``index`` of ``count``; forwarded unittest exit code."""
+               popen=subprocess.Popen,
+               results_record: str | None = None) -> int:
+    """Run shard ``index`` of ``count``; forwarded unittest exit code.
+
+    With ``results_record`` (the FILE of ``--results-record``), the request
+    is checked first (results_record_refusal: exit 2 before any test runs),
+    then FILE is refused when it is the ``GITHUB_OUTPUT`` file
+    (results_record_output_refusal: exit 2 before the shard starts),
+    and the driver writes the record to FILE made absolute here by joining
+    it to the working directory, so neither a symlink nor a ``..``
+    component is resolved.
+    """
+    extra_args: tuple[str, ...] = ()
+    if results_record is not None:
+        refusal = results_record_refusal(results_record)
+        record_path = os.path.join(os.getcwd(), results_record)
+        if refusal is None:
+            refusal = results_record_output_refusal(record_path)
+        if refusal is not None:
+            print("REFUSED: " + refusal, file=sys.stderr)
+            return 2
+        extra_args = ("--results-record", record_path)
     returncode, lines, nonce, modules = _run_shard_driver(
-        "%d/%d" % (index, count), repo_root, popen)
+        "%d/%d" % (index, count), repo_root, popen, extra_args)
     if lines is None:
         return returncode
     if returncode == 0:
@@ -2143,8 +2569,11 @@ def cli(argv: list[str] | None = None, popen=subprocess.Popen) -> int:
     K`` are the shard modes the pre-push guard's local shards and the
     local server use (``--shard`` is refused while GRC_EXTRA_SUITE_ROOT
     is set; ``--verify-shards`` runs no test and ignores it);
-    ``--extra-suite`` runs the extra suite alone, as the pre-push
-    guard's step 1c does. Anything else is a refusal (exit 2), never a silent full run."""
+    ``--shard I/K --results-record FILE`` also writes the results
+    record (see the module docstring); ``--results-record`` in any
+    other form, a plain run, ``--verify-shards`` or ``--extra-suite``
+    included, is refused; ``--extra-suite`` runs the extra suite
+    alone, as the pre-push guard's step 1c does. Anything else is a refusal (exit 2), never a silent full run."""
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv[:1] == ["--verify-shards"]:
         # No test runs, so no suite can be left out: the variable is
@@ -2175,14 +2604,25 @@ def cli(argv: list[str] | None = None, popen=subprocess.Popen) -> int:
         if argv[0] == "--shard" and len(argv) == 2:
             index, count = parse_shard_spec(argv[1])
             return shard_main(index, count, popen=popen)
+        if (argv[0] == "--shard" and len(argv) == 4
+                and argv[2] == "--results-record"):
+            index, count = parse_shard_spec(argv[1])
+            return shard_main(index, count, popen=popen,
+                              results_record=argv[3])
         if argv[0] == "--verify-shards" and len(argv) == 2:
             return verify_shards_main(parse_shard_count(argv[1]),
                                       popen=popen)
     except ValueError as exc:
         print("REFUSED: " + str(exc), file=sys.stderr)
         return 2
-    print("REFUSED: usage: run-linter-regression.py [--shard I/K | "
-          "--verify-shards K | --extra-suite] (no other argument)",
+    if "--results-record" in argv:
+        print("REFUSED: --results-record is accepted only as --shard I/K "
+              "--results-record FILE, never with a plain run or "
+              "--verify-shards", file=sys.stderr)
+        return 2
+    print("REFUSED: usage: run-linter-regression.py [--shard I/K "
+          "[--results-record FILE] | --verify-shards K | --extra-suite] "
+          "(no other argument)",
           file=sys.stderr)
     return 2
 
