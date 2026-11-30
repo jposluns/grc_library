@@ -1497,20 +1497,10 @@ class PositiveAllowTests(unittest.TestCase):
         for signum in signal.valid_signals():
             if signum not in (signal.SIGKILL, signal.SIGSTOP):
                 expected |= 1 << (signum - 1)
-        # This wait does not make the test independent of host load. Two separate
-        # intervals apply. First, the hook allows 30 s (_FC_DEADLINE_SECONDS in the hook)
-        # for the decision process from its communicate call (block-bulk-git-add.py line
-        # 231). That call comes after the mask is set (line 39), so time between the mask
-        # and communicate is outside that 30 s. Time after communicate is inside it: any
-        # rest of this wait, the payload sent in _finish and the decision itself. A test
-        # descheduled there for longer than 30 s fails, because the hook fails closed;
-        # closing that window would need a test-only synchronization inside the hook,
-        # which the panel ruled out. Second, this helper independently requires seeing a
-        # matching mask with budget still remaining within its MASK_WAIT_SECONDS polling
-        # interval. That interval covers the whole poll, including any time after the
-        # mask is set, so a mask first seen with no budget left fails as no mask, even if
-        # it was set in time. An exit's output is collected within the remaining budget
-        # only.
+        # This wait is bounded by MASK_WAIT_SECONDS: a matching mask must be seen with budget
+        # still remaining in that interval. The hook's own decision deadline is the
+        # communicate call with timeout=_FC_DEADLINE_SECONDS in block-bulk-git-add.py; a test
+        # delayed past that deadline before it writes its payload is refused (accepted residual).
         deadline = time.monotonic() + self.MASK_WAIT_SECONDS
         while True:
             mask = self._status(proc.pid, "SigBlk")
@@ -1577,10 +1567,9 @@ class PositiveAllowTests(unittest.TestCase):
                                       ("after the deadline", 1, no_mask)):
             with self.subTest(case=case):
                 later = self.MASK_WAIT_SECONDS + offset
-                clock = iter((1000.0,))
+                clock = [1000.0, 1000.0 + later]
                 with mock.patch.object(self, "_status", return_value=expected), \
-                        mock.patch.object(time, "monotonic",
-                                          side_effect=lambda: next(clock, 1000.0 + later)):
+                        mock.patch.object(time, "monotonic", side_effect=clock):
                     if failure is None:
                         self.assertIsNone(self._wait_for_mask(proc))
                     else:
