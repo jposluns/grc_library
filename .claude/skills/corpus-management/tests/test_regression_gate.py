@@ -17,6 +17,7 @@ variable can make a refusal assertion pass vacuously.
 
 from __future__ import annotations
 
+import builtins
 import contextlib
 import errno
 import io
@@ -5194,7 +5195,8 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
     removed or inverted. One flag is not pinned: O_EXCL is what refuses
     a symlink at FILE, and O_NOFOLLOW is defence in depth that no test
     pins. The same-file check's tests run on any filesystem, whether or
-    not it folds case."""
+    not it folds case, and under any temporary directory, a symlinked
+    one included, because _tmp_repo resolves its root first."""
 
     SHARD_COUNT = 6
     WEIGHTS = '{\n  "schema": 1,\n  "units": {}\n}\n'
@@ -5209,7 +5211,7 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
         return code, out.getvalue(), err.getvalue()
 
     def _tmp_repo(self, files: dict[str, str]) -> Path:
-        root = Path(tempfile.mkdtemp(prefix="gate36-record-"))
+        root = Path(tempfile.mkdtemp(prefix="gate36-record-")).resolve()
         self.addCleanup(shutil.rmtree, root, ignore_errors=True)
         (root / "tests").mkdir()
         (root / "tests" / "__init__.py").write_text("")
@@ -5577,12 +5579,15 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
 
     def test_case_variant_names_in_one_directory_refuse(self) -> None:
         """FLIP (rule 2, on any filesystem): FILE and a GITHUB_OUTPUT whose
-        absent final names in one directory differ only in case, named
-        directly or through a symlinked directory, exit 2 before the
-        shard starts (its popen refuses to spawn), whether or not the
-        filesystem folds case, and no file is created. Without rule 2
-        neither name has a file, so nothing refuses and the popen fails
-        the test."""
+        absent final names in one directory are equal under
+        str.casefold, names that differ only in case (named directly or
+        through a symlinked directory) and names that differ by more
+        than case (strasse.json and its sharp-s spelling, the stated
+        residual's example), exit 2 before the shard starts (its popen
+        refuses to spawn), whether or not the filesystem folds case, and
+        no file is created. Without rule 2 neither name has a file, so
+        nothing refuses and the popen fails the test; a rule 2 that
+        compares str.lower instead fails the sharp-s case."""
         runner = self._runner()
         root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
         out = root / "out"
@@ -5590,7 +5595,9 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
         cases = (("one directory", out / "results.json",
                   out / "RESULTS.json"),
                  ("symlinked directory", root / "alias" / "Results.JSON",
-                  out / "results.json"))
+                  out / "results.json"),
+                 ("full case folding", out / "stra\u00dfe.json",
+                  out / "strasse.json"))
         for name, path, github_output in cases:
             with self.subTest(case=name):
                 code, _out, err = self._record_run(
@@ -5628,10 +5635,15 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
         raises an error other than the absence of a final name refuses
         the run (exit 2, "cannot establish") before the shard starts, its
         popen refusing to spawn: an injected EIO from os.stat of an
-        existing GITHUB_OUTPUT file, and a GITHUB_OUTPUT whose directory
-        is missing. GITHUB_OUTPUT keeps its bytes and FILE is not
-        created. A check that reads a failed lookup as distinct names
-        launches the child, and the popen fails the test."""
+        existing GITHUB_OUTPUT file, a GITHUB_OUTPUT whose directory is
+        missing, one whose missing directory a later ``..`` would cancel
+        (missing/../output.txt), and a GITHUB_OUTPUT that is a symbolic
+        link to such a path: the parent's append would fail at the
+        missing directory, which a resolution that lets ``..`` cancel it
+        would not see. GITHUB_OUTPUT keeps its bytes, and neither FILE
+        nor output.txt is created. A check that reads a failed lookup as
+        distinct names, or that looks up only the resolved path, launches
+        the child, and the popen fails the test."""
         runner = self._runner()
         root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
         out = root / "out"
@@ -5646,8 +5658,14 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
                               os.fspath(name))
             return real_stat(name, *args, **kwargs)
 
+        link = out / "github-output-link.txt"
+        link.symlink_to(out / "missing" / ".." / "output.txt")
         cases = (("injected EIO", existing, failing_stat),
                  ("missing directory", out / "missing" / "output.txt",
+                  real_stat),
+                 ("missing directory then ..",
+                  out / "missing" / ".." / "output.txt", real_stat),
+                 ("symlink to a missing directory then ..", link,
                   real_stat))
         for name, github_output, stat in cases:
             with self.subTest(case=name):
@@ -5660,18 +5678,23 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
                 self.assertIn("cannot establish whether", err)
                 self._assert_no_sentinel(err)
                 self.assertFalse(os.path.lexists(path))
+                self.assertFalse(os.path.lexists(out / "output.txt"))
         self.assertEqual(existing.read_text(), "earlier_step=1\n")
 
     def test_check_creates_no_file_at_either_destination(self) -> None:
         """FLIP (no probe): the check creates, opens for writing or
         removes no file at either destination. For absent names it
         accepts (two directories), absent names it refuses (case
-        variants in one directory) and an existing GITHUB_OUTPUT, each
-        directory's entries and modification time (first set to a fixed
-        past value) are unchanged, and the existing file keeps its size,
-        bytes and modification time. A check that creates a file at an
-        absent name, even one it removes again, changes the directory's
-        modification time and fails it."""
+        variants in one directory) and an existing GITHUB_OUTPUT, no
+        os.open call with a write, create, truncate or append flag and no
+        open or io.open call with a w, a, x or + mode is made during the
+        check, each directory's entries and modification time (first set
+        to a fixed past value) are unchanged, and the existing file keeps
+        its size, bytes and modification time. A check that creates a
+        file at an absent name, even one it removes again, changes the
+        directory's modification time and fails it; a check that opens a
+        name for writing through those calls, even one that writes
+        nothing, fails the open assertion."""
         runner = self._runner()
         refusal = runner["results_record_output_refusal"]
         root = self._tmp_repo({})
@@ -5681,6 +5704,20 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
         existing = two / "github-output.txt"
         existing.write_text("earlier_step=1\n")
         past = 1_000_000_000 * 1_000_000_000
+        write_flags = (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC
+                       | os.O_APPEND)
+        write_opens = []
+        real_os_open, real_open = os.open, builtins.open
+
+        def guarded_os_open(file, flags, *args, **kwargs):
+            if flags & write_flags:
+                write_opens.append(("os.open", file, flags))
+            return real_os_open(file, flags, *args, **kwargs)
+
+        def guarded_open(file, mode="r", *args, **kwargs):
+            if set(mode) & set("wax+"):
+                write_opens.append(("open", file, mode))
+            return real_open(file, mode, *args, **kwargs)
 
         def snapshot():
             return ([(sorted(entry.name for entry in directory.iterdir()),
@@ -5699,10 +5736,15 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
                 for entry in (one, two, existing):
                     os.utime(entry, ns=(past, past))
                 before = snapshot()
-                with mock.patch.dict(
+                write_opens.clear()
+                with (mock.patch.dict(
                         os.environ, {"GITHUB_OUTPUT": str(github_output)},
-                        clear=True):
+                        clear=True),
+                      mock.patch.object(os, "open", guarded_os_open),
+                      mock.patch.object(builtins, "open", guarded_open),
+                      mock.patch.object(io, "open", guarded_open)):
                     message = refusal(str(path))
+                self.assertEqual(write_opens, [])
                 self.assertEqual(message is not None, refused, message)
                 self.assertEqual(snapshot(), before)
         self.assertEqual(existing.read_text(), "earlier_step=1\n")

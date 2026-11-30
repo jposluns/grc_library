@@ -430,9 +430,15 @@ when (2) their resolved parent directories are the same directory
 ``str.casefold``, or when (3) a lookup it needs raises an error other
 than the expected absence of a final name (a missing directory
 included); a failed lookup is a refusal, never read as distinct names.
-Residual: rule (2) also refuses names that differ only in case, which a
-case-sensitive filesystem would keep distinct, a deliberate fail-safe
-over-refusal; other filesystem-level equivalences of absent names
+Each name is first walked as the writers would walk it, so only its
+final name may be absent: a missing component that a later ``..`` would
+cancel, in the name or in a symbolic link's target, is a refusal under
+(3), never resolved away (_walk_as_open).
+Residual: rule (2) also refuses names that a case-sensitive filesystem
+would keep distinct: names that differ only in case, and names that
+``str.casefold`` equates beyond case (full case folding, so
+``strasse.json`` and ``straße.json``, for example), a deliberate
+fail-safe over-refusal; other filesystem-level equivalences of absent names
 (Unicode normalization, for example) are not detected; and the result
 holds only at the moment of the check, so a pathname change between it
 and the driver's create or the parent's append is not seen
@@ -484,6 +490,7 @@ Stdlib-only Python 3.14.
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import json
 import os
@@ -1166,22 +1173,62 @@ def results_record_refusal(path: str) -> str | None:
     return None
 
 
+_SYMLINK_FOLLOW_LIMIT = 40
+
+
+def _walk_as_open(name: str) -> None:
+    """Walk ``name`` as the driver's create and the parent's append
+    would, up to its final name; an OSError when that walk fails before
+    the final name.
+
+    os.path.realpath with os.path.ALLOW_MISSING lets a later ``..``
+    cancel a missing component (``missing/../x`` resolves to ``x``),
+    while open fails at the missing component. So the parent directory
+    of ``name`` as spelled is looked up with os.stat, which the kernel
+    resolves as open would (symbolic links followed, each ``..``
+    applied to the directory reached before it), and the final name is
+    looked up with os.lstat. When the final name is a symbolic link, its
+    target (relative to the parent directory as spelled) is walked the
+    same way, up to _SYMLINK_FOLLOW_LIMIT links, then ELOOP. Only a
+    FileNotFoundError from a final name's os.lstat, after its parent
+    directory was found, ends the walk as the expected absence; any
+    other OSError propagates. Nothing is created, opened for writing or
+    removed.
+    """
+    for _ in range(_SYMLINK_FOLLOW_LIMIT):
+        parent = os.path.dirname(name) or os.curdir
+        os.stat(parent)
+        try:
+            info = os.lstat(name)
+        except FileNotFoundError:
+            return
+        if not stat.S_ISLNK(info.st_mode):
+            return
+        name = os.path.join(parent, os.readlink(name))
+    raise OSError(errno.ELOOP, "too many levels of symbolic links", name)
+
+
 def _entry_lookup(name: str) -> tuple:
     """The lookups the same-file check needs for ``name``: its resolved
     parent directory's device and inode, its resolved final name, and
     the device and inode of the file it names (None when that final
     name is absent).
 
-    ``name`` is resolved by os.path.realpath with os.path.ALLOW_MISSING
-    (symlinks, a dangling final one included, and ``..`` components),
-    and the file is looked up with os.stat, which follows symbolic links
-    as the driver's create and the parent's append would. Only a
-    FileNotFoundError from that last os.stat, after the parent directory
-    was found, is read as the expected absence of the final name; any
-    other OSError, from the resolution, from the parent directory's
-    lookup (a missing directory included) or from the final lookup,
-    propagates. Nothing is created, opened for writing or removed.
+    ``name`` is first walked as the writers would walk it
+    (_walk_as_open), so a missing component before its final name, in
+    the name or in a symbolic link's target, raises there, even when a
+    later ``..`` would cancel it. ``name`` is then resolved by
+    os.path.realpath with os.path.ALLOW_MISSING (symlinks, a dangling
+    final one included, and ``..`` components), and the file is looked
+    up with os.stat, which follows symbolic links as the driver's create
+    and the parent's append would. Only a FileNotFoundError from that
+    last os.stat, after the parent directory was found, is read as the
+    expected absence of the final name; any other OSError, from the
+    walk, from the resolution, from the parent directory's lookup (a
+    missing directory included) or from the final lookup, propagates.
+    Nothing is created, opened for writing or removed.
     """
+    _walk_as_open(name)
     real = os.path.realpath(name, strict=os.path.ALLOW_MISSING)
     parent, leaf = os.path.split(real)
     parent_info = os.stat(parent)
@@ -1207,9 +1254,11 @@ def _same_file_entry(first: str, second: str) -> bool:
     the caller's refusal and is never read as distinct names. The check
     creates, opens for writing or removes no file at either path.
 
-    Residual: rule (2) refuses names that differ only in case, which a
-    case-sensitive filesystem would keep distinct; that over-refusal is
-    deliberate and fail-safe. Other filesystem-level equivalences of
+    Residual: rule (2) refuses names that a case-sensitive filesystem
+    would keep distinct: names that differ only in case, and names that
+    str.casefold equates beyond case (full case folding, so strasse.json
+    and straße.json, for example); that over-refusal is deliberate and
+    fail-safe. Other filesystem-level equivalences of
     absent names (Unicode normalization, for example) are not detected,
     and the result holds only at the moment of the check, so a pathname
     change between it and the driver's create or the parent's append is
