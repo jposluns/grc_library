@@ -49064,7 +49064,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         quick-guard.sh FIXED F f5887a6bbcc8577045dd857399874503304003351db1bdac25effe936aecf790
         reconcile-regression-shards.py OWN F 397fea486ab474661a089a4743158522729150686312b113a9319a88e092c761
         residual-scan.py NO_FS F c4c8e1807e87e490bdf9958f631ee9ee333c747846317014b354f81d5c7c7948
-        run-linter-regression.py FIXED F a3bbde50a8b61ace6e6937dcf96cc3611939764ed80289774290b751df63f3a4
+        run-linter-regression.py WRITE F 2e7163ae4ee9c0e1e48cfdd390197cba38432289256c262fb7ff927902141b2b
         run-pr-time-checks.sh FIXED F 1c07008870b9cf5b7fe0febe7bbd05c38678701d9ff9bf010350cc0fd440e372
         run-shell-stubbed.py NO_FS F 38d59f2282a5706ea75fb9c9b109aa3e3a61fd45203def3f7fda5367fcbcb415
         run_all_audits.sh FIXED F ea694f8056b43e6361f4136a570af3b28be017c117640127e280d5f71632c3f4
