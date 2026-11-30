@@ -1786,25 +1786,38 @@ def _supervise_test(callback, ceiling, name, cleanup_wait=TEST_WAIT, report=True
 # execution deadline.
 # A live wall-clock bound cannot be both tight and independent of load on a loaded host: a gate run failed
 # with the probe ready at 0.57 s of 18.78 s, so its stretch came after readiness, during the inner
-# supervisor's kill, cleanup and return. The proof is therefore split in two parts, and both are kept.
+# supervisor's kill, cleanup and return. The proof is therefore split in two parts, and both are kept. The
+# hung probe's life has three phases: from the inner fork to the ready write, from the ready write to the
+# inner supervisor's first signal (the kill), and from the kill to the inner supervisor's return.
 # (a) The live case, _cleanup_deadline_check, proves that the public self-test supervisor bounds a kill
 #     hanging in run's cleanup at all, and that a wiring regression is caught. It passes only when the inner
-#     supervisor kills the hung probe and reports self-test-execution-deadline before CLEANUP_HANG_EMERGENCY,
-#     a generous wall-clock bound from the probe's fork and the outer supervisor's only bound. When that
-#     bound is reached instead, the stage is host-exhausted-or-wiring-regression, a failure and never a
-#     pass: with the supervisor wiring removed the probe hangs in the kill for good and always ends there,
-#     and a host exhausted for that long ends there too. The live case no longer asserts the tightness under
-#     load; its reason still reports the elapsed and ready times for diagnosis.
-# (b) The tightness, that the public supervisor's bound fires within the hang limit plus CLEANUP_HANG_MARGIN
-#     measured from readiness, is proven by _hang_bound_outcomes: deterministic runs of _self_test over
-#     _supervise_test with a stubbed clock and stand-in ready times, compared with HANG_BOUND_EXPECTED by the
-#     self-test check hang-bound-tight, and with values written apart by the unit test
-#     test_run_shell_stubbed_hang_bound_tightness. A removed or loosened bound changes those values.
+#     supervisor kills the hung probe and reports self-test-execution-deadline, the probe exits zero, and
+#     the outer supervisor returns less than CLEANUP_HANG_EMERGENCY after a time taken just before it forks
+#     the probe. That emergency limit is a generous wall-clock bound and the live case's only bound, on all
+#     three phases together: in the live case the kill-to-return phase is bounded only by
+#     CLEANUP_HANG_EMERGENCY. The bound is enforced on the success path as well as while the probe runs: the
+#     outer supervisor kills a probe still running at it, and a success it returns at or after it (a
+#     completion its polling observed late) fails too. Either way the stage is
+#     host-exhausted-or-wiring-regression, a failure and never a pass: with the supervisor wiring removed the
+#     probe hangs in the kill for good and always ends there, and a host exhausted for that long ends there
+#     too. The live case does not assert how tight any phase is under load; its reason still reports the
+#     elapsed and ready times for diagnosis.
+# (b) _hang_bound_outcomes bounds the ready-to-kill and kill-to-return phases in a model: deterministic runs
+#     of _self_test over _supervise_test with a stubbed clock that gains a step at each of the supervisor's
+#     sleeps, stand-in ready times and a worker that hangs for good. It pins the clock at the kill
+#     (killed-at) and when the supervisor returns (returned-at), and checks that the return lies within the
+#     hang limit plus CLEANUP_HANG_MARGIN of readiness. Its values are compared with HANG_BOUND_EXPECTED by
+#     the self-test check hang-bound-tight, and with values written apart by the unit test
+#     test_run_shell_stubbed_hang_bound_tightness. A removed or loosened bound, or a cleanup that polls
+#     longer after the kill, changes those values. The model counts the supervisor's polls, not real time:
+#     kill-to-return work that does not poll (a slow /proc read, the reap of a real run tree) is not seen
+#     there. The first phase is bounded by the hang limit itself, measured from the inner fork.
 # The outer supervisor's cleanup after a kill gets CLEANUP_HANG_CLEANUP_WAIT rather than 5.0 s, because a
 # loaded gate run reported clean=False after a kill: its 5.0 s ended before the probe's tree and directory
 # were shown gone. The case's worst case (30 s calibration and 5 s cleanup, then 90 s and 20 s) stays well
 # inside the self-test's execution deadline. This reduces the case's load sensitivity; it does not remove
-# it: a probe kept by load from ending within CLEANUP_HANG_EMERGENCY, a cleanup longer than
+# it: a probe kept by load from ending within CLEANUP_HANG_EMERGENCY, load between the inner fork and the
+# ready write longer than the hang limit (stage before-kill), a cleanup longer than
 # CLEANUP_HANG_CLEANUP_WAIT, and a calibration longer than CLEANUP_HANG_CAP still fail the case.
 CLEANUP_HANG_BASE = 3.0
 CLEANUP_HANG_SCALE = 4.0
@@ -1823,17 +1836,22 @@ def _cleanup_hang_limit(measured):
 def _cleanup_deadline_check() -> str:
     """The cleanup-hang-deadline case, part (a) of the proof described above CLEANUP_HANG_BASE: a kill that
     hangs inside run's cleanup is bounded at all by the public self-test supervisor, and a wiring regression
-    is caught. It does not assert how tight that bound is under load; part (b), _hang_bound_outcomes with a
-    stubbed clock, proves the tightness. Returns "" when it passes, else a reason naming the stage reached
-    (calibration, host-exhausted-or-wiring-regression, before-kill, cleanup, inner-deadline-missing,
+    is caught. Its only bound is CLEANUP_HANG_EMERGENCY, measured from a time taken just before the outer
+    supervisor forks the probe, on the hung probe's whole life: the inner fork to the ready write, the ready
+    write to the kill, and the kill to the inner supervisor's return. In the live case the kill-to-return
+    time is bounded only by CLEANUP_HANG_EMERGENCY. It does not assert how tight any phase is under load;
+    part (b), _hang_bound_outcomes with a stubbed clock, bounds the ready-to-kill and kill-to-return phases
+    in a model. Returns "" when it passes, else a reason naming the stage reached (calibration,
+    host-exhausted-or-wiring-regression, before-kill, cleanup, inner-deadline-missing,
     inner-deadline-unnamed or probe-exit-N, N being the probe's exit code) and the elapsed time; every
     reason after calibration also gives the time the ready file records (or never), the hang limit and the
-    calibration time, while the calibration reason carries only rc, failure, clean and elapsed. The outer
-    supervisor's only bound is CLEANUP_HANG_EMERGENCY from the probe's fork. A failure at that bound, which
-    names the check in flight, is the host-exhausted-or-wiring-regression stage whether or not the ready
-    file was written, even with a cleanup suffix after it. Otherwise a ready file that records no time
-    (_ready_time) is the before-kill stage, and a failure naming only a cleanup or an unverified cleanup is
-    the cleanup stage."""
+    calibration time, while the calibration reason carries only rc, failure, clean and elapsed. A failure at
+    the emergency bound, which names the check in flight, is the host-exhausted-or-wiring-regression stage
+    whether or not the ready file was written, even with a cleanup suffix after it. So is an outer
+    supervisor that returns CLEANUP_HANG_EMERGENCY or more after that time, even with a success: a
+    completion its polling observed at or after the bound does not pass. Otherwise a ready file that
+    records no time (_ready_time) is the before-kill stage, and a failure naming only a cleanup or an
+    unverified cleanup is the cleanup stage."""
     start = time.monotonic()
 
     def calibrate():
@@ -1876,19 +1894,24 @@ def _cleanup_deadline_check() -> str:
             if rc != 1:
                 return 2
             return 0 if "self-test-execution-deadline" in output.getvalue() else 3
-        # Part (a): the emergency bound is the outer supervisor's only bound. No tight bound is measured
-        # live; part (b) proves the tightness with a stubbed clock.
+        # Part (a): the emergency bound is the outer supervisor's only bound, measured from a time taken
+        # before its fork and enforced on the success path too: the supervisor checks it only while the
+        # probe runs, so a completion its polling observes late would otherwise pass. No tight bound is
+        # measured live; part (b) bounds the later phases with a stubbed clock.
+        forked_by = time.monotonic()
         rc, failure, clean = _supervise_test(
             probe, CLEANUP_HANG_EMERGENCY, "cleanup-hang-regression-wrapper",
             cleanup_wait=CLEANUP_HANG_CLEANUP_WAIT, report=False)
+        late = time.monotonic() - forked_by >= CLEANUP_HANG_EMERGENCY
         written = _ready_time(ready.name)
     elapsed = time.monotonic() - start
-    if rc == 0 and failure is None and clean and written is not None:
+    if rc == 0 and failure is None and clean and written is not None and not late:
         return ""
-    if failure is not None and ":in-flight=" in failure:
-        # The emergency bound was reached and the outer supervisor killed the probe: the inner supervisor
-        # did not end it in time. That names a wiring regression or an exhausted host, never a pass; a
-        # cleanup suffix added after the name of the check in flight does not change that.
+    if late or (failure is not None and ":in-flight=" in failure):
+        # The emergency bound was reached: the outer supervisor killed the probe, or returned at or after
+        # the bound, a success included. The inner supervisor did not end the probe in time. That names a
+        # wiring regression or an exhausted host, never a pass; a cleanup suffix added after the name of
+        # the check in flight does not change that.
         stage = "host-exhausted-or-wiring-regression"
     elif written is None:
         stage = "before-kill"
@@ -1961,15 +1984,18 @@ def _in_flight_stages_check():
 
 
 # The stand-in clock of _hang_bound_outcomes gains HANG_BOUND_STEP at each sleep of the supervisor, and
-# raises once when it reaches HANG_BOUND_STOP, so a removed bound fails instead of hanging the self-test.
+# raises once when it reaches HANG_BOUND_STOP before a kill is recorded, so a removed bound fails instead of
+# hanging the self-test, and the stop never fires during the supervisor's cleanup.
 HANG_BOUND_STEP = 0.5
 HANG_BOUND_STOP = 100.0
 
 
 def _hang_bound_outcomes():
-    """Part (b) of the cleanup-hang proof described above CLEANUP_HANG_BASE: the tightness that the live
-    case, _cleanup_deadline_check, no longer asserts under load. Returns [calibration, ready-at, hang-limit,
-    rc, deadline-named, killed-at, within] for each case, then [content, result] for each _ready_time input.
+    """Part (b) of the cleanup-hang proof described above CLEANUP_HANG_BASE: in a model, the tightness of
+    the ready-to-kill and kill-to-return phases, which the live case, _cleanup_deadline_check, bounds only by
+    CLEANUP_HANG_EMERGENCY. Returns [calibration, ready-at, hang-limit, rc, deadline-named, killed-at,
+    returned-at, within] for each case, then [check, exception name or None] for each check of the stand-in
+    clock's stop, then [content, result] for each _ready_time input.
 
     Each case runs the public wiring, a clone of _self_test, over a clone of _supervise_test, with the
     globals the live case's probe sets: TEST_WAIT 0.1 and TEST_PROCESS_WAIT the hang limit less 0.1, the
@@ -1978,26 +2004,48 @@ def _hang_bound_outcomes():
     sees the next step. The worker is a real forked process that hangs for good, as the modelled kill does
     once it has written its ready file; ready-at is a stand-in for the time that file records, at or after
     the fork. The clone's os.kill records the clock at the first signal (the kill), so killed-at is the
-    check at which the bound fired. deadline-named is whether _self_test's output names
-    self-test-execution-deadline. within is whether killed-at lies within the hang limit plus
-    CLEANUP_HANG_MARGIN of ready-at. A removed bound never kills in the loop: the clock raises once at
-    HANG_BOUND_STOP, the supervisor's cleanup kills the worker, and _self_test reports the error, so
-    deadline-named and within are False. A loosened bound moves killed-at."""
+    check at which the bound fired. After a SIGKILL it waits, in real time and without reaping, for the
+    killed process to exit, so the supervisor's next reap finds it and the number of cleanup polls does not
+    depend on how fast the host delivers the kill. returned-at is the clock when the supervisor clone
+    returns to _self_test, so returned-at less killed-at is the kill-to-return phase counted in the
+    supervisor's polls. deadline-named is whether _self_test's output names self-test-execution-deadline.
+    within is whether returned-at lies within the hang limit plus CLEANUP_HANG_MARGIN of ready-at. The model
+    counts polls, not real time: kill-to-return work that does not poll (a slow /proc read, the reap of a
+    real run tree) is not seen here, and the live case bounds it only by CLEANUP_HANG_EMERGENCY.
+
+    The stand-in clock raises once at HANG_BOUND_STOP, but only while no kill is recorded, so it can fire
+    while the supervisor's loop waits for its bound and never during its cleanup. A removed bound never
+    kills in the loop: the clock raises, the supervisor's cleanup kills the worker, and _self_test reports
+    the error, so deadline-named and within are False and returned-at is None. The stop checks set the
+    clock one step before HANG_BOUND_STOP and sleep once: with no kill recorded (stop-before-kill) the sleep
+    raises RuntimeError; with a kill recorded through the stand-in os.kill (signal 0 to this process, which
+    sends nothing) it does not (stop-after-kill). A loosened bound moves killed-at, and a cleanup that polls
+    longer after the kill moves returned-at."""
     import types
     outcomes = []
-    for measured, ready_at in ((0.0, 0.0), (0.0, 2.5), (0.37, 0.0), (0.37, 4.0), (10.0, 0.0), (10.0, 29.5)):
-        hang = _cleanup_hang_limit(measured)
+
+    def stand_ins():
         clock, killed, stopped = [0.0], [], []
         def sleep(seconds):
             time.sleep(seconds)
             clock[0] += HANG_BOUND_STEP
-            if clock[0] >= HANG_BOUND_STOP and not stopped:
+            # Disarmed once a kill is recorded: the stop fires only while the loop waits for the bound.
+            if clock[0] >= HANG_BOUND_STOP and not stopped and not killed:
                 stopped.append(clock[0])
                 raise RuntimeError("no bound fired before the stand-in clock's stop")
         def kill(pid, sig):
             if not killed:
                 killed.append(clock[0])
             os.kill(pid, sig)
+            if sig == signal.SIGKILL:
+                # Wait for the exit without reaping it, so the supervisor's own reap finds it at once.
+                with contextlib.suppress(ChildProcessError):
+                    os.waitid(os.P_PID, pid, os.WEXITED | os.WNOWAIT)
+        return clock, killed, sleep, kill
+
+    for measured, ready_at in ((0.0, 0.0), (0.0, 2.5), (0.37, 0.0), (0.37, 4.0), (10.0, 0.0), (10.0, 29.5)):
+        hang = _cleanup_hang_limit(measured)
+        clock, killed, sleep, kill = stand_ins()
         def worker():
             while True:
                 time.sleep(60)
@@ -2006,17 +2054,33 @@ def _hang_bound_outcomes():
         g["os"] = types.SimpleNamespace(**{**vars(os), "kill": kill})
         supervise = types.FunctionType(_supervise_test.__code__, g, _supervise_test.__name__,
                                        _supervise_test.__defaults__)
+        returned = []
+        def supervised(*args, _supervise=supervise, _clock=clock, _returned=returned, **kwargs):
+            answer = _supervise(*args, **kwargs)
+            _returned.append(_clock[0])
+            return answer
         h = dict(_self_test.__globals__)
-        h.update(_supervise_test=supervise, _self_test_worker=worker, TEST_WAIT=0.1,
+        h.update(_supervise_test=supervised, _self_test_worker=worker, TEST_WAIT=0.1,
                  TEST_PROCESS_WAIT=hang - 0.1)
         public = types.FunctionType(_self_test.__code__, h, _self_test.__name__, _self_test.__defaults__)
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             rc = public()
         at = killed[0] if killed else None
+        back = returned[0] if returned else None
         outcomes.append([measured, ready_at, round(hang, 2), rc,
-                         "self-test-execution-deadline" in output.getvalue(), at,
-                         at is not None and at - ready_at <= hang + CLEANUP_HANG_MARGIN])
+                         "self-test-execution-deadline" in output.getvalue(), at, back,
+                         back is not None and back - ready_at <= hang + CLEANUP_HANG_MARGIN])
+    for check, kill_first in (("stop-before-kill", False), ("stop-after-kill", True)):
+        clock, killed, sleep, kill = stand_ins()
+        if kill_first:
+            kill(os.getpid(), 0)
+        clock[0] = HANG_BOUND_STOP - HANG_BOUND_STEP
+        try:
+            sleep(0)
+            outcomes.append([check, None])
+        except RuntimeError as exc:
+            outcomes.append([check, type(exc).__name__])
     with tempfile.TemporaryDirectory(prefix="ready-time-") as where:
         path = os.path.join(where, "ready")
         outcomes.append(["missing", _ready_time(path)])
@@ -2029,14 +2093,16 @@ def _hang_bound_outcomes():
 
 
 # What _hang_bound_outcomes returns when the public supervisor's bound fires at the first check at or past
-# the hang limit, and _ready_time behaves as its docstring states.
+# the hang limit, its cleanup returns with no further poll, the stand-in clock's stop is disarmed by a kill,
+# and _ready_time behaves as its docstring states.
 HANG_BOUND_EXPECTED = [
-    [0.0, 0.0, 3.0, 1, True, 3.0, True],
-    [0.0, 2.5, 3.0, 1, True, 3.0, True],
-    [0.37, 0.0, 4.48, 1, True, 4.5, True],
-    [0.37, 4.0, 4.48, 1, True, 4.5, True],
-    [10.0, 0.0, 30.0, 1, True, 30.0, True],
-    [10.0, 29.5, 30.0, 1, True, 30.0, True],
+    [0.0, 0.0, 3.0, 1, True, 3.0, 3.0, True],
+    [0.0, 2.5, 3.0, 1, True, 3.0, 3.0, True],
+    [0.37, 0.0, 4.48, 1, True, 4.5, 4.5, True],
+    [0.37, 4.0, 4.48, 1, True, 4.5, 4.5, True],
+    [10.0, 0.0, 30.0, 1, True, 30.0, 30.0, True],
+    [10.0, 29.5, 30.0, 1, True, 30.0, 30.0, True],
+    ["stop-before-kill", "RuntimeError"], ["stop-after-kill", None],
     ["missing", None], ["", None], ["4242", None], ["4242 12.5", None], ["4242 12.5\n", 12.5],
     ["4242 x\n", None], ["4242 nan\n", None], ["4242 inf\n", None], ["1 2 3\n", None],
 ]

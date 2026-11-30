@@ -20338,7 +20338,10 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
         before-kill stage, and a failure naming only a cleanup or an unverified cleanup is the cleanup stage.
         The calibration reason carries only rc, failure, clean and elapsed. The hang limit is the base plus
         the scale times the calibration time, capped. The wrapper call's only bound is the emergency ceiling
-        of 90.0, with a cleanup wait of 20.0; the tightness is proven apart, by
+        of 90.0, with a cleanup wait of 20.0, measured from a time taken just before the wrapper call (the
+        stand-in's fork) and enforced on the success path too: a success the wrapper call returns 90.0 or
+        95.0 after that time, at the bound or after it, is the host-exhausted-or-wiring-regression stage,
+        and one it returns 89.5 after that time passes. The later phases are bounded apart, in a model, by
         test_run_shell_stubbed_hang_bound_tightness."""
         result = self._run_shell_stubbed_unparsable_member(
             "import tempfile as real_tempfile\n"
@@ -20348,7 +20351,7 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
             "def named(*args, **kwargs):\n"
             "    files.append(real_tempfile.NamedTemporaryFile())\n"
             "    return files[-1]\n"
-            "def check(calibration, outcome, written, measured=0.5):\n"
+            "def check(calibration, outcome, written, measured=0.5, wrapper=5.0):\n"
             "    calls = []\n"
             "    def supervise(callback, ceiling, name, cleanup_wait=None, report=True):\n"
             "        calls.append([name, ceiling, cleanup_wait, report])\n"
@@ -20359,7 +20362,7 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
             "            end = '' if written == 'torn' else '\\n'\n"
             "            files[-1].write(('4242 %.3f' % (now[0] + 1.25) + end).encode())\n"
             "            files[-1].flush()\n"
-            "        now[0] += 5.0\n"
+            "        now[0] += wrapper\n"
             "        return outcome\n"
             "    now[0] = 100.0\n"
             "    probe = clone('_cleanup_deadline_check', _supervise_test=supervise, time=clock,\n"
@@ -20380,6 +20383,9 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
             "    check(ok, (0, None, True), True),\n"
             "    check(ok, (0, None, True), True, measured=6.0),\n"
             "    check(ok, (2, None, True), True, measured=10.0),\n"
+            "    check(ok, (0, None, True), True, wrapper=89.5),\n"
+            "    check(ok, (0, None, True), True, wrapper=90.0),\n"
+            "    check(ok, (0, None, True), True, wrapper=95.0),\n"
             "]\n"
             "print('RESULT', json.dumps(cases))\n"
             "print('DOC', ' '.join(t['_cleanup_deadline_check'].__doc__.split()))\n")
@@ -20407,6 +20413,9 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
             ["", calls],
             [reason("inner-deadline-missing", 2, None, True, "11.25s", hang="30.00", measured="10.00",
                     elapsed="15.00"), calls],
+            ["", calls],
+            [reason(emergency, 0, None, True, "1.75s", elapsed="90.50"), calls],
+            [reason(emergency, 0, None, True, "1.75s", elapsed="95.50"), calls],
         ]
         lines = result.stdout.splitlines()
         self.assertEqual(len(lines), 2, detail)
@@ -20414,34 +20423,41 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
         self.assertIn("a reason naming the stage reached (calibration, host-exhausted-or-wiring-regression, "
                       "before-kill, cleanup, inner-deadline-missing, inner-deadline-unnamed or probe-exit-N, N "
                       "being the probe's exit code)", lines[1], detail)
-        self.assertIn("It does not assert how tight that bound is under load; part (b), _hang_bound_outcomes",
+        self.assertIn("In the live case the kill-to-return time is bounded only by CLEANUP_HANG_EMERGENCY.",
                       lines[1], detail)
+        self.assertIn("So is an outer supervisor that returns CLEANUP_HANG_EMERGENCY or more after that time, "
+                      "even with a success", lines[1], detail)
 
     def test_run_shell_stubbed_hang_bound_tightness(self) -> None:
-        """Part (b) of the cleanup-hang proof: the tightness that the live case no longer asserts under load.
-        _hang_bound_outcomes runs a clone of _self_test, the public wiring, over a clone of _supervise_test
-        whose clock reads 0.0 at the fork and gains 0.5 per loop check, with a real forked worker that hangs
-        for good and the globals the live case's probe sets. For calibration times 0.0, 0.37 and 10.0 the
-        hang limits are 3.0, 4.48 and 30.0 (capped), and the bound fires at the first check at or past the
-        hang limit: 3.0, 4.5 and 30.0, with rc 1 and the self-test-execution-deadline failure named. For
-        each, a stand-in ready time at the fork (the worst case) and one just before the kill both find the
-        kill within the hang limit plus 7.0 (CLEANUP_HANG_MARGIN) of readiness. A removed bound (the worker
-        killed only by the cleanup after the clock's stop at 100.0) or a loosened one (a later killed-at)
-        changes these values. _ready_time, with which the live case reads its ready file, takes only a
-        complete two-field line with a final newline and a finite time. The expected values are written
-        here, apart from HANG_BOUND_EXPECTED, which the self-test compares with."""
+        """Part (b) of the cleanup-hang proof: in a model, the ready-to-kill and kill-to-return phases, which
+        the live case bounds only by its 90.0 emergency limit. _hang_bound_outcomes runs a clone of
+        _self_test, the public wiring, over a clone of _supervise_test whose clock reads 0.0 at the fork and
+        gains 0.5 per poll, with a real forked worker that hangs for good and the globals the live case's
+        probe sets. For calibration times 0.0, 0.37 and 10.0 the hang limits are 3.0, 4.48 and 30.0
+        (capped), and the bound fires (killed-at) at the first check at or past the hang limit: 3.0, 4.5 and
+        30.0, with rc 1 and the self-test-execution-deadline failure named. The supervisor clone returns
+        (returned-at) at the same clock reading, with no cleanup poll after the kill. For each, a stand-in
+        ready time at the fork (the worst case) and one just before the kill both find the return within
+        the hang limit plus 7.0 (CLEANUP_HANG_MARGIN) of readiness. A removed bound (the worker killed only
+        by the cleanup after the clock's stop at 100.0, so no return is recorded), a loosened one (a later
+        killed-at) or a cleanup that polls longer after the kill (a later returned-at) changes these values.
+        The clock's stop raises with no kill recorded and not once a kill is recorded, so it cannot fire
+        during the supervisor's cleanup. _ready_time, with which the live case reads its ready file, takes
+        only a complete two-field line with a final newline and a finite time. The expected values are
+        written here, apart from HANG_BOUND_EXPECTED, which the self-test compares with."""
         result = self._run_shell_stubbed_unparsable_member(
             "print('RESULT', json.dumps(t['_hang_bound_outcomes']()))\n"
             "print('SAME', t['_hang_bound_outcomes']() == t['HANG_BOUND_EXPECTED'])\n")
         detail = f"\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}"
         self.assertEqual(result.returncode, 0, detail)
         expected = [
-            [0.0, 0.0, 3.0, 1, True, 3.0, True],
-            [0.0, 2.5, 3.0, 1, True, 3.0, True],
-            [0.37, 0.0, 4.48, 1, True, 4.5, True],
-            [0.37, 4.0, 4.48, 1, True, 4.5, True],
-            [10.0, 0.0, 30.0, 1, True, 30.0, True],
-            [10.0, 29.5, 30.0, 1, True, 30.0, True],
+            [0.0, 0.0, 3.0, 1, True, 3.0, 3.0, True],
+            [0.0, 2.5, 3.0, 1, True, 3.0, 3.0, True],
+            [0.37, 0.0, 4.48, 1, True, 4.5, 4.5, True],
+            [0.37, 4.0, 4.48, 1, True, 4.5, 4.5, True],
+            [10.0, 0.0, 30.0, 1, True, 30.0, 30.0, True],
+            [10.0, 29.5, 30.0, 1, True, 30.0, 30.0, True],
+            ["stop-before-kill", "RuntimeError"], ["stop-after-kill", None],
             ["missing", None], ["", None], ["4242", None], ["4242 12.5", None], ["4242 12.5\n", 12.5],
             ["4242 x\n", None], ["4242 nan\n", None], ["4242 inf\n", None], ["1 2 3\n", None],
         ]
@@ -49107,7 +49123,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         residual-scan.py NO_FS F c4c8e1807e87e490bdf9958f631ee9ee333c747846317014b354f81d5c7c7948
         run-linter-regression.py WRITE F 066bca5f81e02b6de47b880bf12f175f69a4eb9bf29338a604d7a648334ad568
         run-pr-time-checks.sh FIXED F 1c07008870b9cf5b7fe0febe7bbd05c38678701d9ff9bf010350cc0fd440e372
-        run-shell-stubbed.py NO_FS F 42c2927f49a93e8182a7a9d2c8779f1784286868cf94ab74d0e87017055f5215
+        run-shell-stubbed.py NO_FS F 42ff6353daba7914fcafdb88a273f9532d548d0f56fcb5489a587d5ea6d8b898
         run_all_audits.sh FIXED F ea694f8056b43e6361f4136a570af3b28be017c117640127e280d5f71632c3f4
         safe_fs.py PASSIVE F 13c29f1625ffc04ba289a42a2ba241e2d68a77c9420b114f2a96e58c4b5ad35a
         scan-publication-instruction-content.py OWN F 62fd62e2345b14ae59e33db7ef62cf131bdbdb9eb2f75cc3f5bab3391cbdd17f
