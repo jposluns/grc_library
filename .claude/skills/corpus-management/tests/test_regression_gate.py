@@ -5153,6 +5153,40 @@ class SubtestOutcomeTests(unittest.TestCase):
             self.fail("subtest failed after a skip")
 """
 
+# One test whose subtests mix an error with a skip or a failure, in each
+# order: each is reported through addSkip (on the subtest object) or
+# addSubTest on the parent, so its error is recorded only by addSubTest's
+# explicit error call and holds only through error's precedence.
+RECORD_SUBTEST_ERROR_MIX_MODULE = """\
+import unittest
+
+
+class SubtestErrorMixTests(unittest.TestCase):
+    def test_a_skipped_then_raising_subtest(self):
+        with self.subTest(n=0):
+            self.skipTest("subtest skipped before an error")
+        with self.subTest(n=1):
+            raise RuntimeError("subtest raised after a skip")
+
+    def test_b_raising_then_skipped_subtest(self):
+        with self.subTest(n=0):
+            raise RuntimeError("subtest raised before a skip")
+        with self.subTest(n=1):
+            self.skipTest("subtest skipped after an error")
+
+    def test_c_failing_then_raising_subtest(self):
+        with self.subTest(n=0):
+            self.fail("subtest failed before an error")
+        with self.subTest(n=1):
+            raise RuntimeError("subtest raised after a failure")
+
+    def test_d_raising_then_failing_subtest(self):
+        with self.subTest(n=0):
+            raise RuntimeError("subtest raised before a failure")
+        with self.subTest(n=1):
+            self.fail("subtest failed after an error")
+"""
+
 # A class whose setUpClass raises (not SkipTest): its tests never start
 # and no outcome is recorded for them.
 RECORD_SETUP_ERROR_MODULE = """\
@@ -5979,6 +6013,31 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
             "test_b_raising_subtest": ("error", ""),
             "test_c_skipped_then_failing_subtest": ("failed", ""),
         })
+
+    def test_record_error_outranks_a_mixed_skip_or_failure(self) -> None:
+        """Outcomes (error precedence): a test whose subtests mix an error
+        with a skip, or with a failure, in either order, is error with an
+        empty reason; the shard exits 1. Pins addSubTest's explicit error
+        call (FLIP: without it each test keeps its skip, with the skip's
+        reason, or its failure, because record construction supplies error
+        only to an occurrence with no outcome at all) and error's
+        precedence over failed and skipped (FLIP: a precedence under which
+        a failure or a skip outranks an error records skipped or failed)."""
+        runner = self._runner()
+        root = self._tmp_repo(
+            {"test_aa_errormix.py": RECORD_SUBTEST_ERROR_MIX_MODULE})
+        path = root / "out" / "results.json"
+        code, _out, err = self._record_run(runner, root, 1, 1, path)
+        self.assertEqual(code, 1, err)
+        outcomes = self._outcomes_by_id(self._load(path))
+        fixtures = ["test_a_skipped_then_raising_subtest",
+                    "test_b_raising_then_skipped_subtest",
+                    "test_c_failing_then_raising_subtest",
+                    "test_d_raising_then_failing_subtest"]
+        self.assertEqual(sorted(outcomes), fixtures)
+        for name in fixtures:
+            with self.subTest(fixture=name):
+                self.assertEqual(outcomes[name], ("error", ""))
 
     def test_record_occurrence_without_an_outcome_is_error(self) -> None:
         """Outcomes (no recorded outcome): the tests of a class whose
