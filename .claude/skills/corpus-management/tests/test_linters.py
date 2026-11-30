@@ -48906,7 +48906,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
     # Exact path, policy, mode, sha256. Update only after path-argument review.
     INVENTORY = """
         detect-collection-candidates.py NO_FS F d18a8090aa251bae2b14d4aeaf740fd96314cb2628f26c4f8f33f2f714acbb60
-        README.md DATA F 0983d9088e41a18e790752e3c4987faa791a266e874e69a0ace38250a4291104
+        README.md DATA F 791a8a7443ce8aa147ca58b10cd6de17bfa6311f85d29b5c147b42eb31e8d21a
         adopt-bootstrap-ref.py OWN F ec19e2c45233ad02ca422349c0778a3c17463e6fc23fe9bf0591d822ac8d531c
         adopt-preflight-guard.py FIXED F 73ab980af0fa53c8a485af18b7bdaee1b7bfef218c37982593e30c66d7f85f66
         aiqt_bootstrap.py PASSIVE F 1f617d3d14213da6e225dabc21c49c253a3738531304e5c7924e87878c1d2206
@@ -49053,7 +49053,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-web-corpus-links.py OWN F e69c56be54024ab612c87f8a39f39807334f029426e5e266f860f41ff251479f
         lint_common.py PASSIVE F c6e66110ba84b8ff97a2c10a17b7d6483b6c43bc6faebcd3409b161f3eeb86c9
         matrix_code_parse.py PASSIVE F 62df77ba801019b06afea2a1474836a90dc2e8385f7d99becef9d393c511f622
-        measure-regression-timings.py WRITE F 5fced36399a5580d6d4474d0f04c5c4db02b7dfb16ee32b7d95a4cdb70f04c4b
+        measure-regression-timings.py WRITE F 1fca503f14f0629108324b120394fbb6cd21fc8f00e1db21bf3fde01241297be
         nist_csf_reference.py PASSIVE F 4ba36a9172b5e3c4cd873dc1ae2db7425db94310b801c8f343de55b59ee078c7
         pre-push-guard.sh FIXED F 9d808a10c1a843043a5a680062088bd62d0799ec1c6414443250e9a2cf42177f
         pre-push-hook.py TRANSPORT F 4815dee626229ff9c6333fd5a693d82be2b56e42a3408687ca86d4a454d66d74
@@ -92425,67 +92425,6 @@ class CollectionCandidatePortTests(unittest.TestCase):
         self.assertIn("unrecognized arguments", result.stderr)
 
 
-class RegressionTimingWorkflowTests(unittest.TestCase):
-    """Keep the manual timing job and its hidden output upload runnable."""
-
-    @staticmethod
-    def contract(text):
-        # Ignore comments and blank lines, but compare every executable line.
-        # Setup action pins and Python version must equal the quality workflow.
-        lines = [line.rstrip() for line in text.splitlines()
-                 if line.strip() and not line.lstrip().startswith("#")]
-        expected = [
-            "name: Regression suite timing measurement", "on:", "  workflow_dispatch:",
-            "permissions:", "  contents: read", "jobs:", "  measure:",
-            "    name: Measure per-unit regression timings", "    runs-on: ubuntu-latest", "    steps:",
-            "      - name: Checkout",
-            "        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
-            "        with:", "          fetch-depth: 0", "      - name: Set up Python",
-            "        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0",
-            "        with:", '          python-version: "3.14"',
-            "      - name: Install pinned dependencies", "        run: python3 -m pip install -r requirements.txt",
-            "      - name: Measure per-unit regression suite timings",
-            "        id: measurement", "        run: |",
-            '          weights_dir="$(mktemp -d)"',
-            '          python3 .claude/skills/corpus-management/tools/measure-regression-timings.py --output "$weights_dir/regression-shard-weights.json"',
-            '          echo "weights=$weights_dir/regression-shard-weights.json" >> "$GITHUB_OUTPUT"',
-            "      - name: Upload shard-weights artefact",
-            "        if: ${{ success() && steps.measurement.outcome == 'success' }}",
-            "        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4",
-            "        with:", "          name: regression-shard-weights",
-            "          path: ${{ steps.measurement.outputs.weights }}",
-            "          include-hidden-files: true", "          if-no-files-found: error",
-        ]
-        return lines == expected
-
-    def test_live_workflow_and_setup_parity(self):
-        text = (REPO_ROOT / ".github/workflows/regression-timings.yml").read_text()
-        self.assertTrue(self.contract(text))
-        quality = (REPO_ROOT / ".github/workflows/quality.yml").read_text()
-        for line in text.splitlines():
-            if "actions/checkout@" in line or "actions/setup-python@" in line or "python-version:" in line:
-                self.assertIn(line, quality)
-
-    def test_each_workflow_flip_is_caught(self):
-        text = (REPO_ROOT / ".github/workflows/regression-timings.yml").read_text()
-        self.assertTrue(self.contract(text))
-        for before, after in (("workflow_dispatch:", "pull_request:"),
-                              ("contents: read", "contents: write"),
-                              ('python-version: "3.14"', 'python-version: "3.11"'),
-                              ("fetch-depth: 0", "fetch-depth: 1"),
-                              ("if: ${{ success() && steps.measurement.outcome == 'success' }}", "if: always()"),
-                              ('weights_dir="$(mktemp -d)"', 'weights_dir="."'),
-                              ("steps.measurement.outputs.weights", "github.workspace"),
-                              ("include-hidden-files: true", "include-hidden-files: false"),
-                              ("if-no-files-found: error", "if-no-files-found: warn"),
-                              ('--output "$weights_dir/regression-shard-weights.json"', ""),
-                              ("python3 .claude/skills/corpus-management/tools/measure-regression-timings.py",
-                               "true")):
-            with self.subTest(before=before):
-                self.assertIn(before, text)
-                self.assertFalse(self.contract(text.replace(before, after)))
-
-
 class RegressionTimingMeasurementTests(unittest.TestCase):
     """Per-unit timing measurement for the regression suite.
 
@@ -92497,7 +92436,7 @@ class RegressionTimingMeasurementTests(unittest.TestCase):
     version, sorted keys and stable formatting. A module that loads
     zero test cases is a refusal, mirroring the regression gate. Each
     test here fails without that behaviour. The tool is wired into no
-    gate surface; only the dispatch-only timing workflow runs it.
+    gate surface; it runs only when invoked directly.
 
     Each module is imported explicitly before its tests load, so an
     import-time raise is refused (exit 2, naming the module, no weights
@@ -92638,11 +92577,11 @@ class RegressionTimingMeasurementTests(unittest.TestCase):
             module_body, encoding="utf-8")
         return root
 
-    def test_workflow_publishes_only_fresh_successful_measurement(self):
-        import textwrap
-
-        workflow = (REPO_ROOT / ".github/workflows/regression-timings.yml").read_text()
-        script = textwrap.dedent(workflow.split("        run: |\n", 1)[1].split("\n\n", 1)[0])
+    def test_output_run_leaves_tracked_weights_unchanged(self):
+        # The tool runs directly with --output in a temporary directory. The
+        # fixture's tracked weights file sits at the tool's default output
+        # path and keeps its bytes whether the measured module passes (exit 0),
+        # fails (exit 1) or is refused (exit 2); a refusal writes no weights.
         for body, expected in (
                 ("import unittest\nclass TinyTests(unittest.TestCase):\n"
                  "    def test_tiny(self): pass\n", 0),
@@ -92651,27 +92590,22 @@ class RegressionTimingMeasurementTests(unittest.TestCase):
                 ("raise ImportError('refusal')\n", 2)):
             with self.subTest(expected=expected):
                 root = self._tool_fixture_repo("test_tiny_fixture", body)
-                tracked = root / SKILL_TOOLS_REL.parent / "tests" / "regression-shard-weights.json"
-                stale = '{"schema": 1, "units": {"stale:Tests#0": 99}}\n'
-                tracked.write_text(stale, encoding="utf-8")
-                output = root / "step-output"
-                output.touch()
-                temporary = root / "temporary"
-                temporary.mkdir()
+                tracked = root / ".claude/skills/corpus-management/tests/regression-shard-weights.json"
+                self.assertEqual(tracked, root / SKILL_TOOLS_REL.parent / "tests" / "regression-shard-weights.json")
+                stale = b'{"schema": 1, "units": {"stale:Tests#0": 99}}\n'
+                tracked.write_bytes(stale)
+                temporary = Path(tempfile.mkdtemp(dir=FIXTURE_DIR))
+                self.addCleanup(_force_rmtree, temporary)
+                fresh = temporary / "regression-shard-weights.json"
                 result = subprocess.run(
-                    ["bash", "-e", "-c", script], cwd=root,
-                    env={**os.environ, "GITHUB_OUTPUT": str(output), "TMPDIR": str(temporary)},
-                    capture_output=True, text=True, timeout=60)
+                    [sys.executable, "-I", str(root / self.TOOL), "--output", str(fresh)],
+                    cwd=str(root), capture_output=True, text=True, timeout=60)
                 self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
-                self.assertEqual(tracked.read_text(), stale)
-                if expected:
-                    self.assertEqual(output.read_text(), "")
+                self.assertEqual(tracked.read_bytes(), stale)
+                if expected == 2:
+                    self.assertFalse(fresh.exists(), "a refusal must write no weights file")
                 else:
-                    key, value = output.read_text().strip().split("=", 1)
-                    self.assertEqual(key, "weights")
-                    fresh = Path(value)
-                    self.assertTrue(fresh.is_relative_to(temporary))
-                    weights = json.loads(fresh.read_text())
+                    weights = json.loads(fresh.read_text(encoding="utf-8"))
                     self.assertEqual(set(weights["units"]), {"tests.test_tiny_fixture:TinyTests#0"})
 
     def test_import_error_module_refused_without_weights_file(self):

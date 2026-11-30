@@ -13,9 +13,7 @@ the gate inventory in the audit-programme specification
 pre-commit configuration do not list it. Like every ``.claude/skills/corpus-management/tools/`` file it
 has an ordinary inventory pin row in ``ExplicitPathCliInventoryTests``
 (``.claude/skills/corpus-management/tests/test_linters.py``), which pins its bytes and path policy
-without running it. The manual-only workflow
-``.github/workflows/regression-timings.yml`` measures on a CI runner and
-uploads fresh weights as an artefact only after a successful measurement.
+without running it.
 Gate 36 remains local; these advisory measurements do not replace it.
 
 A UNIT is a maximal run of consecutive occurrences of one class object
