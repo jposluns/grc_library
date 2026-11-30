@@ -1471,24 +1471,38 @@ class PositiveAllowTests(unittest.TestCase):
     # signals nor exits into a failed subtest instead of a hung shard. The old 20 s poll
     # failed on gate 36 shard 4 (8 shards in parallel); its log does not show whether it
     # ran out or stopped on the stray mask described below. The slowest wait seen while
-    # this bound was set was 0.11 s (3 gate 36 shards in parallel beside the test, the
-    # most the run's process cap allowed), and the hook's own decision deadline is 30 s;
-    # 300 s is far above both, and a stuck start still ends.
+    # this bound was set was 0.13 s (0.131 s, in the second loaded run; 3 gate 36 shards
+    # in parallel beside the test, the most the run's process cap allowed), and the hook's
+    # own decision deadline is 30 s; 300 s is far above both, and a stuck start still ends.
+    # The 30 s deadline still bounds the time from the mask to the payload; see the
+    # comment beside the wait in _wait_for_mask.
     MASK_WAIT_SECONDS = 300
 
     def _wait_for_mask(self, proc):
-        """Wait until the supervisor has blocked its signals (its first act) or has exited,
-        whichever comes first. An exit first fails with its exit status and output; the
-        whole wait is bounded once, by MASK_WAIT_SECONDS.
+        """Wait until the supervisor shows the hook's signal mask (blocking its signals is
+        its first act) or has exited, whichever comes first. An exit first fails with its
+        exit status and output; the whole wait is bounded once, by MASK_WAIT_SECONDS.
 
         SigBlk must equal the hook's mask exactly: every valid signal (SIGKILL and SIGSTOP
         never show). A fresh python3 that blocks nothing can briefly show every signal
         blocked, 32 and 33 included, before its own code runs; valid_signals() leaves 32
-        and 33 out, so that mask does not match and a signal is not sent too early."""
+        and 33 out, so that mask does not match.
+
+        The exact-mask match is a readiness signal, not proof that the hook blocked its
+        signals: a supervisor that does not block can still show that mask for a moment.
+        The refusal assertions after the signal is sent are what catch a hook that does
+        not block."""
         expected = 0
         for signum in signal.valid_signals():
             if signum not in (signal.SIGKILL, signal.SIGSTOP):
                 expected |= 1 << (signum - 1)
+        # This wait does not make the test independent of host load. The hook's own 30 s
+        # decision deadline (_FC_DEADLINE_SECONDS in the hook) starts when the supervisor
+        # starts the decision process, after it has blocked its signals, so the window
+        # from seeing the mask here to sending the payload in _finish is still bounded by
+        # 30 s, not by MASK_WAIT_SECONDS. A test descheduled for longer than that fails,
+        # because the hook fails closed. Closing that window would need a test-only
+        # synchronization inside the hook, which the panel ruled out (D-2549).
         deadline = time.monotonic() + self.MASK_WAIT_SECONDS
         while self._status(proc.pid, "SigBlk") != expected:
             if proc.poll() is not None:
