@@ -1,13 +1,6 @@
 #!/usr/bin/env python3
 """PreToolUse: auto-bump (or, failing that, refuse) a `git commit` that changes a versioned document's body without bumping it.
 
-Command-text residual: this hook inspects tool_input.command, not execution.
-Commands inside a script file, a heredoc fed to a shell, or a subprocess are
-not generally visible. Recognizing selected shell or heredoc forms does not
-provide recursive inspection of the programs they execute. See
-.claude/skills/corpus-management/docs/guide-command-text-hooks.md for each hook's
-limits and the independent staged-path pre-commit check.
-
 WHY THIS IS A HOOK AND NOT A CONVENTION. The convention existed, is written down in two
 places, and was still repeatedly broken, including a downstream miss (the derived artefacts
 left unregenerated after a bump): the rule was known, restated precisely, and then missed
@@ -20,70 +13,312 @@ the repair is itself a new commit touching the same file, which is how one miss 
 D4 repair that moved a `Date` became a gate-40 failure, whose repair became a gate-33 failure. The
 fix has to fire at the moment of the commit, where the correction is free.
 
-WHAT IT READS. The STAGED diff (`git diff --cached`), targeting `project_root()` via `git -C`.
-That root is derived from the hook's own location (NOT the command's `-C` target or the runtime cwd).
-The Git subprocesses inherit ambient Git environment variables, so `GIT_DIR` / `GIT_WORK_TREE`
-pointing at a scratch repository can redirect Git despite `-C`; working-file reads still use
-`project_root()`. It does not
-simulate preceding commands, a `commit -a`, or a path-selected commit, so any of those can make the
-inspected index differ from what the eventual commit contains. Eligibility comes from WORKING-TREE
-contents: a staged `.md` file outside `.claude/skills/corpus-management/src/` whose working file carries its own column-zero
-Version key (`**Version:**`, or `**README Version:**` for the root README.md; see version_key). For each, it asks whether a changed line is non-metadata (a column-zero `**Key:** value`
-line, matched anywhere, is treated as metadata; a blank changed line is ignored) while no changed line is
-the path's own Version key. This is a lighter, commit-time cousin of gate 40's committed-history check (gate
-40 remains the authority and compares differently); it checks only that the path's own Version line was
-added or removed, not that the value increments. Eligible paths come from `git diff --cached --name-only`
-filtered to staged `.md` files (outside `.claude/skills/corpus-management/src/`) whose working file carries that key (a
-per-file read error skips only that file). Git-quoted (including octal-escaped) `--name-only` paths are
-not decoded before suffix checks and working-file reads, so a file can fail eligibility and never enter
-`versioned`. The diff-header parser associates hunks by splitting each header at its first ` b/` and
-requiring the resulting path to be in `versioned`; a ` b/`-containing or Git-quoted header path can also
-break that association. Quoting can therefore defeat eligibility as well as hunk association.
+WHY AN ESCAPE HATCH. Some body edits genuinely do not warrant a bump, and without a sanctioned
+opt-out an author whose edit genuinely does not warrant one has no clean path, so the guard
+becomes friction that invites disabling it wholesale, which is worse than a hatch that, by
+convention, leaves a reason in the commit message where a reader can see it.
 
-WHAT IT DOES, AND WHAT IT DELIBERATELY DOES NOT.
-  - AUTO-FIXES FIRST, THEN BLOCKS: on a staged body change to a versioned
-    file with no staged `Version` change, it attempts a PATCH increment of the FIRST numeric `**Version:**` match before the metadata-region
-    boundary (skipping an earlier bracketed-template Version),
-    updates the first matching `**Date:**` in the leading metadata region IF one is present (otherwise the
-    Date is left unchanged), writes the file, then re-stages it. The write-then-stage is not transactional,
-    so a later failure can leave the working file modified. It reports the file(s) it could NOT auto-bump
-    (the root README.md, which is never auto-bumped because its `**README Version:**` moves once per PR
-    with the CalVer; other unstaged changes present; no `SEMVER_VERSION` match before the metadata-region
-    end; or an Exception during the attempt) and BLOCKS THE WHOLE tool call if any remain; auto-bumps done earlier in
-    the same run are kept.
-  - ALSO WARNS (never blocks), only when the offender list is empty, over the eligible
-    working-tree-VERSIONED staged paths (not every staged `.md`), for those in a subdirectory outside
-    `.working/` and `.claude/` when none of the derived artefacts is staged alongside them
-    (a corpus path checks the TAXONOMY_GENERATED artefacts; an executive
-    path checks the NARRATIVE_GENERATED artefact; see the constants below). It does NOT verify that a `**Version:**` value actually moved, so a
-    Date-only staged change can trigger it; it warns rather than blocks because the regeneration order
-    matters and the generated artefacts can be staged alongside the document without unstaging it.
-  - DOES NOT block a `Version` bump whose `Date` is stale: delta gate D4 owns that comparison, it
-    needs the commit's own date which does not exist yet at PreToolUse time, and duplicating it here
-    from a guessed date would be a check whose input cannot answer it.
-  - DOES NOT touch files with no own Version key (`**Version:**`; README.md: `**README Version:**`).
-  - DOES NOT act on a `git commit --amend`: an amend reuses an existing commit and its diff is not
-    the staged set alone, so the hook leaves it (the refuse-what-you-cannot-answer discipline); a
-    staged body change amended in is NOT version-checked here (gate 40 / D2 remain the authority).
-
-FAIL-OPEN, BUT NOT UNIVERSALLY. A failure during the INITIAL JSON parse, repository location, or
-staged-diff inspection ALLOWS the commit; an error reading one candidate working file skips only that
-file, so other offenders can still block. A failure DURING an offender's auto-bump (a `git diff`/`git add`
-error, or any exception in `try_auto_bump`) is caught as an unsuccessful attempt, which keeps that file a
-blocking offender rather than allowing. A guard that blocks all work when it breaks gets removed within a
-day, which is why the read path fails open; the
-auto-bump path fails toward the block it was already going to issue. Defence in depth under gates 40 and
-D2, which remain the authority.
-
-THE ESCAPE HATCH IS DELIBERATE AND NARROW. A command whose text contains the bare token
-`VersionBump: none` excuses the root README.md only (matched anywhere in the command string; the
-`<reason>` is a CONVENTION for a reader of the commit, NOT mechanically required or checked by this hook); every
-other staged document is still auto-bumped or blocked. Some body edits genuinely do
-not warrant a bump, and without a sanctioned opt-out an author whose edit genuinely does not warrant one
-has no clean path, so the guard becomes friction that invites disabling it wholesale, which is worse than a
-hatch that, by convention, leaves a reason in the commit message where a reader can see it.
+What this hook refuses, under what condition, and what it does not cover (commands
+inside a script file, a heredoc fed to a shell or a subprocess among them) is stated
+in one place: rows U1 to U10 and the hook-wide rows F1 to F15 of the table in
+.claude/skills/corpus-management/docs/guide-command-text-hooks.md.
+Each row cites the line of code it rests on.
 """
 from __future__ import annotations
+
+# FAIL-CLOSED GUARD (owner ruling). The same block opens each Bash guard hook; only the line
+# that names the hook differs, and test_bash_hook_gaps.py checks that the copies match.
+# Run as a program for a payload (python3 -I <hook>.py), this file is a supervisor: it
+# runs the hook's decision in a child process (this file again, with _FC_DECIDE) and
+# reads the verdict record the child writes to a pipe the two share (_fc_run). What the
+# guard refuses, under what condition, and what it does not cover: rows F1 to F15 of the
+# table in .claude/skills/corpus-management/docs/guide-command-text-hooks.md.
+import _signal as _fc_signal
+import os as _fc_os
+import sys as _fc_sys
+
+_FC_HOOK, _FC_FILE = 'unbumped-version-commit', 'block-unbumped-version-commit.py'
+_FC_DEADLINE_SECONDS = 30
+_FC_DECIDE = "--fail-closed-decide"
+_FC_ARMED = __name__ == "__main__"
+_FC_SUPERVISOR = _FC_ARMED and _fc_sys.argv[1:2] not in (["--self-test"], [_FC_DECIDE])
+_FC_MASK_ERRORS = []    # an error while blocking the signals (row F15)
+if _FC_SUPERVISOR:
+    try:
+        _fc_signal.pthread_sigmask(_fc_signal.SIG_BLOCK, _fc_signal.valid_signals())
+    except BaseException as _fc_exc:
+        _FC_MASK_ERRORS.append(_fc_exc)
+_FC_VERDICT = []        # in the decision process: the verdict pipe's descriptor and nonce
+_FC_ERRORS = []         # the one line of each internal error main() reported
+_FC_STDERR_TAIL = [b"\n"]   # the last byte the supervisor wrote to stderr
+# Signals whose default action ignores them or continues the process (SIGCHLD comes from
+# the decision process ending): row F7 of the table in the command-text hooks guide.
+_FC_HARMLESS = frozenset(("SIGCHLD", "SIGCONT", "SIGURG", "SIGWINCH"))
+
+
+def _fc_text(text) -> str:
+    """text as one line: each character that is neither printable nor a space separator
+    is replaced by its ascii() escape, and the text is cut to 300 characters."""
+    try:
+        import unicodedata
+        text = "".join(char if char.isprintable() or unicodedata.category(char) == "Zs"
+                       else ascii(char)[1:-1] for char in text)
+    except BaseException:
+        text = ascii(str(text))[1:-1]
+    if len(text) > 300:
+        text = text[:297] + "..."
+    return text
+
+
+def _fc_line(exc) -> str:
+    """The one refusal line for exc, without its newline: the hook, its file and the error.
+
+    exc is an exception, or a str that is already the error text (_fc_supervise)."""
+    if isinstance(exc, str):
+        text = exc
+    else:
+        try:
+            detail = str(exc)
+        except BaseException:
+            detail = "(its message could not be read)"
+        text = type(exc).__name__ + (": " + detail if detail else "")
+    return ("BLOCKED (" + _FC_HOOK + "): internal error in " + _FC_FILE
+            + ", so the tool call is refused (fail closed): " + _fc_text(text))
+
+
+def internal_error(exc) -> int:
+    """Record and print the one line for an internal error inside main(), and return 2. In
+    the decision process the record makes the verdict ERROR (_fc_run). What the supervisor
+    then writes, and when that line is missing: rows F3 and F12 of the table in the
+    command-text hooks guide."""
+    line = _fc_line(exc)
+    _FC_ERRORS.append(line)
+    try:
+        print(line, file=_fc_sys.stderr)
+    except BaseException:
+        pass
+    return 2
+
+
+def _fc_other_tool(payload) -> bool:
+    """True for a call to a tool other than Bash: a payload object whose tool_name is a
+    string other than "Bash". False for a missing or null tool_name; a tool_name of any
+    other type raises TypeError. Which hooks call this, and what each does with the
+    result: rows F5 and F14 of the table in the command-text hooks guide."""
+    if not isinstance(payload, dict):
+        return False                                # _fc_command raises (row F5)
+    name = payload.get("tool_name")
+    if name is None:
+        return False
+    if not isinstance(name, str):
+        raise TypeError("tool_name is not a string")
+    return name != "Bash"
+
+
+def _fc_command(payload) -> str:
+    """tool_input.command of a PreToolUse payload; "" when it is absent or null.
+
+    Raises TypeError for a payload that is not a JSON object, a tool_input that is not an
+    object, or a command that is not a string. A payload that is not JSON raises from
+    json.load before this is reached. What the hook then does: row F5 of the table in the
+    command-text hooks guide.
+    """
+    if not isinstance(payload, dict):
+        raise TypeError("the payload is not a JSON object")
+    tool_input = payload.get("tool_input")
+    if tool_input is None:
+        tool_input = {}
+    if not isinstance(tool_input, dict):
+        raise TypeError("tool_input is not a JSON object")
+    command = tool_input.get("command")
+    if command is None:
+        command = ""
+    if not isinstance(command, str):
+        raise TypeError("tool_input.command is not a string")
+    return command
+
+
+def _fc_isolation_refusal(exc) -> bool:
+    """True for _load_sibling's own refusal, in a hook that has that loader: SystemExit(2)
+    raised by its _refuse in this file. Its callers raise such an exception again instead
+    of passing it to internal_error. In a hook without _load_sibling it is never True. What
+    the hook then writes: row F4 of the table in the command-text hooks guide."""
+    tb = getattr(exc, "__traceback__", None)
+    while tb is not None and tb.tb_next is not None:
+        tb = tb.tb_next
+    return (isinstance(exc, SystemExit) and exc.code == 2 and tb is not None
+            and tb.tb_frame.f_code.co_name == "_refuse"
+            and _fc_os.path.abspath(tb.tb_frame.f_code.co_filename)
+            == _fc_os.path.abspath(__file__))
+
+
+def _fc_signal_name(signum) -> str:
+    try:
+        import signal
+        return signal.Signals(signum).name
+    except ValueError:
+        return "signal number " + str(signum)
+
+
+def _fc_refusing(signum) -> bool:
+    """True for a signal that is not in _FC_HARMLESS and whose handler here is not SIG_IGN
+    (Python ignores SIGPIPE and SIGXFSZ). What a pending signal of each kind does: rows F6
+    and F7 of the table in the command-text hooks guide."""
+    return not (_fc_signal_name(signum) in _FC_HARMLESS
+                or _fc_signal.getsignal(signum) == _fc_signal.SIG_IGN)
+
+
+def _fc_no_signal():
+    """Raise InterruptedError when a signal for which _fc_refusing is True is pending for
+    the supervisor, blocked since its first act (row F6)."""
+    for signum in sorted(_fc_signal.sigpending()):
+        if _fc_refusing(signum):
+            raise InterruptedError("signal " + _fc_signal_name(signum) + " before the verdict")
+
+
+def _fc_write(descriptor, data):
+    while data:
+        written = _fc_os.write(descriptor, data)
+        if descriptor == 2 and written:
+            _FC_STDERR_TAIL[0] = data[written - 1:written]
+        data = data[written:]
+
+
+def _fc_accept():
+    """The acceptance point, called for the exact ALLOW record once the child's output is
+    copied. Never returns.
+
+    While every signal is still blocked, the default action of each signal _fc_refusing
+    names is restored (SIGKILL and SIGSTOP are skipped), and _fc_no_signal checks that
+    none is pending; an error there raises to _fc_supervise. Then every signal is
+    unblocked and the process calls os._exit(0), with no Python shutdown. What it allows:
+    row F1. What a signal that arrives after the check does: rows F7 and F8 of the
+    table in the command-text hooks guide."""
+    for signum in sorted(_fc_signal.valid_signals()):
+        if signum in (_fc_signal.SIGKILL, _fc_signal.SIGSTOP) or not _fc_refusing(signum):
+            continue
+        _fc_signal.signal(signum, _fc_signal.SIG_DFL)
+    _fc_no_signal()
+    _fc_signal.pthread_sigmask(_fc_signal.SIG_SETMASK, ())
+    _fc_os._exit(0)
+
+
+def _fc_ending(code, err) -> str:
+    """The error text for a decision process that wrote no usable verdict: the last line of
+    its traceback when it printed one, and how it ended."""
+    if code < 0:
+        how = "ended by signal " + _fc_signal_name(-code)
+    else:
+        how = "exited with status " + str(code)
+    text = err.decode("utf-8", "backslashreplace")
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if "Traceback (most recent call last):" in text and lines:
+        return lines[-1] + " (the decision process " + how + " without a verdict)"
+    return "NoVerdict: the decision process " + how + " without a verdict"
+
+
+def _fc_supervise():
+    """Run the decision in a child process, then exit. Never returns.
+
+    It calls _fc_accept for the exact ALLOW record, and otherwise reaches its finally
+    clause, which raises SystemExit(2). The supervisor writes only with os.write. What it
+    refuses and what it does not cover (a signal that ends it and a failed write of the
+    one line among them): rows F1 to F15 of the table in the command-text hooks guide."""
+    try:
+        if _FC_MASK_ERRORS:
+            raise _FC_MASK_ERRORS[0]
+        import subprocess
+        import sys
+        read_end, write_end = _fc_os.pipe()
+        nonce = _fc_os.urandom(16).hex().encode("ascii")
+        child = subprocess.Popen(
+            [sys.executable, "-I", _fc_os.path.abspath(__file__), _FC_DECIDE,
+             str(write_end), nonce.decode("ascii"), *sys.argv[1:]],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, pass_fds=(write_end,))
+        _fc_os.close(write_end)
+        try:
+            out, err = child.communicate(timeout=_FC_DEADLINE_SECONDS)
+        except subprocess.TimeoutExpired:
+            child.kill()
+            raise TimeoutError("no verdict within the hook's deadline of "
+                               + str(_FC_DEADLINE_SECONDS) + " s") from None
+        _fc_os.set_blocking(read_end, False)
+        try:
+            record = _fc_os.read(read_end, 65536)
+        except BlockingIOError:
+            record = b""
+        _fc_no_signal()
+        status = child.returncode
+        if status == 0 and record == b"ALLOW " + nonce + b"\n":
+            _fc_write(1, out)
+            _fc_write(2, err)
+            _fc_accept()                                # never returns (row F1)
+        elif status == 2 and record == b"REFUSE " + nonce + b"\n":
+            _fc_write(1, out)
+            _fc_write(2, err)
+        else:
+            error = b"ERROR " + nonce + b" "
+            if (status == 2 and record.startswith(error) and record.endswith(b"\n")
+                    and record.count(b"\n") == 1):
+                line = record[len(error):]
+            elif (status == 2 and not record and err.endswith(b"\n")
+                  and err.count(b"\n") == 1
+                  and err.startswith(b"BLOCKED (hook-helper-isolation): ")):
+                line = err                              # _load_sibling's own refusal
+            else:
+                line = (_fc_line(_fc_ending(status, err)) + "\n").encode(
+                    "utf-8", "backslashreplace")
+            _fc_write(2, line)
+    except BaseException as exc:
+        try:
+            line = (_fc_line(exc) + "\n").encode("utf-8", "backslashreplace")
+            if _FC_STDERR_TAIL[0] != b"\n":
+                line = b"\n" + line                     # copied output ended mid-line
+            _fc_write(2, line)
+        except BaseException:
+            pass
+    finally:
+        raise SystemExit(2)
+
+
+def _fc_run(entry, *args):
+    """Run entry(*args), the hook's main() or self-test, and end with its result. In the
+    decision process the last act writes the verdict record: ERROR when main() reported
+    an internal error, else ALLOW for 0 and REFUSE for 2; any other result writes none.
+    An exception of any class from entry goes to internal_error, except _load_sibling's
+    own refusal, which is raised again. What each ending does: rows F2 to F4 and F12 of
+    the table in the command-text hooks guide."""
+    try:
+        code = entry(*args)
+    except BaseException as exc:
+        if _fc_isolation_refusal(exc):
+            raise
+        code = internal_error(exc)
+    if not _FC_VERDICT:
+        _fc_sys.exit(code)
+    descriptor, nonce = _FC_VERDICT
+    if _FC_ERRORS:
+        record, code = "ERROR " + nonce + " " + _FC_ERRORS[0], 2
+    elif code == 0:
+        record = "ALLOW " + nonce
+    elif code == 2:
+        record = "REFUSE " + nonce
+    else:
+        record = ""
+    _fc_sys.stdout.flush()
+    _fc_sys.stderr.flush()
+    if record:
+        _fc_write(descriptor, (record + "\n").encode("utf-8", "backslashreplace"))
+    _fc_os._exit(code)
+
+
+if _FC_SUPERVISOR:
+    _fc_supervise()
+if _FC_ARMED and _fc_sys.argv[1:2] == [_FC_DECIDE]:
+    _FC_VERDICT.extend((int(_fc_sys.argv[2]), _fc_sys.argv[3]))
+    del _fc_sys.argv[1:4]
+    _fc_signal.pthread_sigmask(_fc_signal.SIG_SETMASK, ())
+# END FAIL-CLOSED GUARD
 
 import json
 import os
@@ -232,7 +467,8 @@ COMMIT_RE = re.compile(r"\bgit\b(?:\s+-C\s+\S+)*\s+commit\b")
 def is_commit(cmd: str) -> bool:
     """PURE. Does the flattened command text contain `git`, optional whitespace-delimited `-C`
     operands, and `commit` (a textual match, not a guarantee a commit will be created: `git commit
-    --dry-run` and `echo 'git commit'` both match)? Any `--amend` substring anywhere exempts it."""
+    --dry-run` and `echo 'git commit'` both match)? An `--amend` substring anywhere makes it
+    False; what that leaves unchecked: rows U5 and U10 of the command-text hooks guide."""
     flat = " ".join(cmd.split())
     if not COMMIT_RE.search(flat):
         return False
@@ -242,12 +478,13 @@ def is_commit(cmd: str) -> bool:
 
 
 def commit_target(cmd: str, cwd: str):
-    """Text-derived, reading the filesystem only to resolve -C symlinks as chdir does. The directory a `git ... commit` in `cmd` runs in: `cwd`, then any `cd <dir>` earlier in
-    the same command, then the commit's own `-C` operands, applied in order as git applies them.
-    Returns None when the target cannot be determined from the text (a quoted, variable, or `~`
-    operand), so the caller steps aside rather than inspect a checkout the commit may not touch
-    (otherwise the guard would read, and even auto-bump, ITS OWN checkout for a commit
-    aimed at another worktree)."""
+    """Text-derived; reads no filesystem. The directory a `git ... commit` in `cmd` runs in, or
+    None when the text alone cannot settle it; what the caller then does, and what that leaves
+    unchecked: row U5 of the table in the command-text hooks guide. Returns `cwd` only for exactly one
+    matched commit whose `git` stands alone, with nothing before it in its own command segment,
+    every earlier segment a plain `git` invocation, no `-C` on the commit, and no ( ) ` { },
+    quote, backslash, newline-separated command, cd, pushd or popd before it. Every other text
+    returns None: a `cd <dir>` or a `-C <dir>` is never applied or resolved."""
     flat = " ".join(cmd.split())
     matches = list(COMMIT_RE.finditer(flat))
     if len(matches) != 1:
@@ -266,7 +503,7 @@ def commit_target(cmd: str, cwd: str):
     # A quote in the prefix can hide a separator inside one argument and forge a "plain git
     # segment" (for example `git submodule foreach ':; git commit'`, `-c alias.x='!:; git
     # commit'`), so quotes are undeterminable too. Cost, accepted: `git add 'a b' && git commit`
-    # steps aside; the git-native check still refuses in the real target.
+    # steps aside (row U5).
     # The backslash is the third POSIX quoting mechanism (for example `git submodule foreach
     # :\; git commit` runs the commit in each submodule), so it is undeterminable too.
     if any(t in prefix for t in ("(", ")", "`", "{", "}", "'", '"', "\\")) or "\n" in raw_prefix.strip():
@@ -275,7 +512,7 @@ def commit_target(cmd: str, cwd: str):
     # on execution (a failed cd, `||`, a `;` after a failed step), which text cannot settle.
     # Only the commit's own -C operands are used; those cannot fail silently
     # (git exits instead of committing). The cost, accepted: a `cd x && ... && git commit` gets no
-    # auto-bump here; the git-native commit-msg check in that checkout still refuses it.
+    # auto-bump here (row U5).
     if re.search(r"\b(?:cd|pushd|popd)\b", prefix):
         return None
     # ALLOWLIST, not a blocklist (env assignments, `env -C`, `source`, an
@@ -283,8 +520,8 @@ def commit_target(cmd: str, cwd: str):
     # read from the text only when the matched `git` stands alone (not the tail of `repo.git` or a
     # path), the commit's own command segment has nothing before `git` (no `GIT_DIR=`/`env` prefix),
     # and every earlier segment is itself a plain `git` invocation, which cannot change the shell's
-    # directory. Anything else steps aside; the git-native commit-msg check in the real target still
-    # refuses. Residue, stated: a user alias or function NAMED `git` is not detectable from text.
+    # directory. Anything else steps aside (row U5). A user alias or function named `git`: row
+    # U10.
     if m.start() > 0 and flat[m.start() - 1] not in " ;&|":
         return None
     segments = re.split(r"&&|\|\||[;|&]", prefix)
@@ -297,7 +534,7 @@ def commit_target(cmd: str, cwd: str):
     # intermediates, symlinks, /proc/self under several spellings, and a trailing `..`
     # cancelling a /proc/self step) can make this guard resolve a directory git does
     # not run in. Text plus this process's filesystem view cannot settle git's chdir, so the guard
-    # no longer tries: a -C commit is left to the git-native commit-msg check in the real target.
+    # no longer tries: a -C commit is left alone (row U5).
     # Cost, accepted: no auto-bump here for a -C commit.
     if re.search(r"\s-C\s", m.group(0)):
         return None
@@ -444,8 +681,8 @@ def try_auto_bump(root: Path, path: str, today: str) -> bool:
     """Attempt a patch Version bump + Date update on an offender and re-stage it. Return True on
     success, False (caller blocks) when the file has OTHER unstaged changes (auto-staging would grab
     them), cannot be read, has no `SEMVER_VERSION` match before the metadata-region end, or any
-    Exception occurs during the attempt. The write-then-stage is not transactional, so a failure after
-    the write can leave the working file modified.
+    Exception occurs during the attempt. What a failed attempt can leave behind, and what the
+    caller then does: rows U2 and U1 of the table in the command-text hooks guide.
 
     The root README.md is never auto-bumped: its own key, ``**README Version:**``, is
     bumped once per PR with the library CalVer, and ``bump_semver`` would otherwise repair a
@@ -489,135 +726,154 @@ def escape_filter(bad, opted):
 
 
 def main() -> int:
+    # An exception not handled below goes to internal_error (rows F3 and F12).
     try:
         payload = json.load(sys.stdin)
-    except Exception:
-        return 0
-    if payload.get("tool_name") != "Bash":
-        return 0
-    cmd = (payload.get("tool_input") or {}).get("command", "") or ""
-    if not is_commit(cmd):
-        return 0
-    # The VersionBump: none escape covers README.md only (its README Version is bumped once per PR,
-    # at the last pre-push commit); any other versioned document is still bumped or refused.
-    opted = bool(OPT_OUT.search(cmd))
-    # Act ONLY on this guard's own checkout. A commit aimed elsewhere (another worktree via `git -C`
-    # or `cd`) is left to that checkout's git-native commit-msg check; an undeterminable
-    # target is also left alone rather than guessed.
-    # With no payload cwd and no `cd`/`-C` in the command there is nothing to resolve: the commit
-    # runs where this guard runs (the previous behaviour). Resolution goes through git() only.
-    try:
-        target = commit_target(cmd, payload.get("cwd") or "")
-        if target is None:
+        if _fc_other_tool(payload):         # a missing tool_name is read as Bash
             return 0
-        if target:
-            top = git(Path(target), "rev-parse", "--show-toplevel").strip()
-            if Path(top).resolve() != project_root().resolve():
-                return 0
-    except Exception:
-        return 0
-
-    try:
-        root = project_root()
-        staged = [p for p in git(root, "diff", "--cached", "--name-only").splitlines() if p]
-        if not staged:
+        cmd = _fc_command(payload)          # a malformed payload raises (row F5)
+        if not is_commit(cmd):
             return 0
-        versioned = set()
-        for p in staged:
-            if p.startswith(".claude/skills/corpus-management/src/"):
-                continue
-            # Generated artefacts carry their own Version lines but are REGENERATED, never hand-bumped
-            # (gates 33/34/85 check them); a regenerated scorecard row is not a body edit to bump.
-            if p in GENERATED:
-                continue
-            f = root / p
-            try:
-                ftext = f.read_text(errors="replace")
-                # A double leading BOM is malformed: select the file rather than skip it, so the
-                # commit is judged (and refused) instead of passing unexamined.
-                if f.suffix == ".md" and (version_key(p).search(ftext.removeprefix(BOM))
-                                          or ftext.startswith(BOM * 2)):
-                    versioned.add(p)
-            except OSError:
-                continue
-        # UTC-rollover co-bump NOTE (non-blocking): covers README's different Version key too.
+        # The VersionBump: none escape (README.md's README Version is bumped once per PR, at the
+        # last pre-push commit): row U8.
+        opted = bool(OPT_OUT.search(cmd))
+        # Act ONLY on this guard's own checkout. A commit aimed elsewhere (another worktree via `git -C`
+        # or `cd`) is left to that checkout's git-native commit-msg check; an undeterminable
+        # target is also left alone rather than guessed.
+        # With no payload cwd and no `cd`/`-C` in the command there is nothing to resolve: the commit
+        # runs where this guard runs (the previous behaviour). Resolution goes through git() only.
         try:
+            target = commit_target(cmd, payload.get("cwd") or "")
+            if target is None:
+                return 0
+            if target:
+                top = git(Path(target), "rev-parse", "--show-toplevel").strip()
+                if Path(top).resolve() != project_root().resolve():
+                    return 0
+        except BaseException as exc:
+            return internal_error(exc)
+
+        # The date-lag NOTE is printed once the inspection has finished: row U9.
+        lag_note = None
+        try:
+            root = project_root()
+            staged = [p for p in git(root, "diff", "--cached", "--name-only").splitlines() if p]
+            if not staged:
+                return 0
+            versioned = set()
+            deleted = None                  # the staged deletions, read only when needed
+            for p in staged:
+                if p.startswith(".claude/skills/corpus-management/src/"):
+                    continue
+                # Generated artefacts carry their own Version lines but are REGENERATED, never hand-bumped
+                # (gates 33/34/85 check them); a regenerated scorecard row is not a body edit to bump.
+                if p in GENERATED:
+                    continue
+                f = root / p
+                # Only a .md file can be selected below, so no other staged path is read.
+                if f.suffix != ".md":
+                    continue
+                # A read error on a candidate raises, where it used to skip the file, and a staged
+                # deletion is skipped: row U4.
+                try:
+                    ftext = f.read_text(errors="replace")
+                except FileNotFoundError:
+                    if deleted is None:
+                        deleted = set(git(root, "diff", "--cached", "--name-only",
+                                          "--diff-filter=D").splitlines())
+                    if p in deleted:
+                        continue
+                    raise
+                # A double leading BOM is malformed: the file is selected rather than skipped
+                # (row U3).
+                if version_key(p).search(ftext.removeprefix(BOM)) or ftext.startswith(BOM * 2):
+                    versioned.add(p)
+            # UTC-rollover co-bump NOTE (non-blocking): covers README's different Version key too.
+            # An error while the NOTE is worked out goes to internal_error below (row U6).
             md = sorted(p for p in staged if p.endswith(".md") and p not in GENERATED
                         and not p.startswith(".claude/skills/corpus-management/src/"))
             if md:
                 today_note = datetime.now(timezone.utc).strftime("%Y-%m-%d")
                 vdiff = git(root, "diff", "--cached", "--unified=0", "--", *md)
-                texts = {p: git(root, "show", f":{p}") for p in md}
+                if deleted is None:         # a staged deletion has no staged text to show
+                    deleted = set(git(root, "diff", "--cached", "--name-only", "--diff-filter=D").splitlines())
+                texts = {p: git(root, "show", f":{p}") for p in md if p not in deleted}
                 lag = stale_date_after_bump(vdiff, texts, today_note)
                 if lag:
-                    print("NOTE (version-bump guard): a staged Version/README Version change carries a "
-                          f"**Date:** that is not today UTC ({today_note}): "
-                          f"{', '.join(_printable(p) for p in lag)}. Co-bump the "
-                          "Date in THIS commit (a later Date-only commit fails gate 40); D4 blocks at push.",
-                          file=sys.stderr)
-        except Exception:
-            pass
-        if not versioned:
+                    lag_note = ("NOTE (version-bump guard): a staged Version/README Version change carries a "
+                                f"**Date:** that is not today UTC ({today_note}): "
+                                f"{', '.join(_printable(p) for p in lag)}. Co-bump the "
+                                "Date in THIS commit (a later Date-only commit fails gate 40); D4 blocks at push.")
+            if not versioned:
+                if lag_note:
+                    print(lag_note, file=sys.stderr)
+                return 0
+            diff = git(root, "diff", "--cached", "--unified=0", "--", *sorted(versioned))
+            bad = offenders(diff, versioned)
+            bad = escape_filter(bad, opted)
+        except BaseException as exc:
+            return internal_error(exc)  # guide rows U4, U6 and F3
+
+        if not bad:
+            if lag_note:
+                print(lag_note, file=sys.stderr)
+            # The sixth-instance shape: a versioned corpus document staged without its derived
+            # artefacts (row U6). Regeneration order matters, and the generated artefacts can be
+            # staged alongside the document without unstaging it.
+            moved = [p for p in versioned if "/" in p and not p.startswith((".working/", ".claude/"))]
+            exec_pages = [p for p in moved if p.startswith("executive/")]
+            corpus_pages = [p for p in moved if not p.startswith("executive/")]
+            if corpus_pages and not any(g in staged for g in TAXONOMY_GENERATED):
+                print("NOTE (version-bump guard): a versioned corpus document is staged and none of "
+                      f"{', '.join(TAXONOMY_GENERATED)} is staged. If this document feeds the taxonomy, "
+                      "run `python3 .claude/skills/corpus-management/tools/build-taxonomy.py` FIRST, then build-portal.py, and stage both. "
+                      "Gate 33 catches it otherwise, six minutes from now.", file=sys.stderr)
+            if exec_pages and not any(g in staged for g in NARRATIVE_GENERATED):
+                print("NOTE (version-bump guard): a versioned executive/ page is staged and .claude/skills/corpus-management/data/narrative.yml "
+                      "is not staged. Run `python3 .claude/skills/corpus-management/tools/build-narrative-registry.py` and stage it. "
+                      "Gate 85 catches it otherwise, six minutes from now.", file=sys.stderr)
             return 0
-        diff = git(root, "diff", "--cached", "--unified=0", "--", *sorted(versioned))
-        bad = offenders(diff, versioned)
-        bad = escape_filter(bad, opted)
-    except Exception:
-        return 0  # fail OPEN, deliberately: see the module docstring
 
-    if not bad:
-        # The sixth-instance shape: a versioned corpus document staged without its derived
-        # artefacts. This does NOT verify a Version actually moved (a Date-only staged change can
-        # trigger it). A WARNING, not a block: regeneration order matters, and the generated artefacts
-        # can be staged alongside the document without unstaging it.
-        moved = [p for p in versioned if "/" in p and not p.startswith((".working/", ".claude/"))]
-        exec_pages = [p for p in moved if p.startswith("executive/")]
-        corpus_pages = [p for p in moved if not p.startswith("executive/")]
-        if corpus_pages and not any(g in staged for g in TAXONOMY_GENERATED):
-            print("NOTE (version-bump guard): a versioned corpus document is staged and none of "
-                  f"{', '.join(TAXONOMY_GENERATED)} is staged. If this document feeds the taxonomy, "
-                  "run `python3 .claude/skills/corpus-management/tools/build-taxonomy.py` FIRST, then build-portal.py, and stage both. "
-                  "Gate 33 catches it otherwise, six minutes from now.", file=sys.stderr)
-        if exec_pages and not any(g in staged for g in NARRATIVE_GENERATED):
-            print("NOTE (version-bump guard): a versioned executive/ page is staged and .claude/skills/corpus-management/data/narrative.yml "
-                  "is not staged. Run `python3 .claude/skills/corpus-management/tools/build-narrative-registry.py` and stage it. "
-                  "Gate 85 catches it otherwise, six minutes from now.", file=sys.stderr)
-        return 0
+        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        fixed, remaining = [], []
+        for p in bad:
+            (fixed if try_auto_bump(root, p, today) else remaining).append(p)
+        # The date-lag NOTE is printed only once every auto-bump attempt has ended: row U9
+        # of the command-text hooks guide.
+        if lag_note:
+            print(lag_note, file=sys.stderr)
+        if fixed:
+            print("NOTE (version-bump guard): auto-bumped **Version:** (patch), set the first date-shaped "
+                  f"**Date:** before the metadata-region end to {today} if one exists, and re-staged: "
+                  f"{', '.join(_printable(p) for p in fixed)}. A PATCH "
+                  "bump is assumed; if a minor/major is intended, edit **Version:** yourself and re-commit.",
+                  file=sys.stderr)
+        if not remaining:
+            return 0
 
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    fixed, remaining = [], []
-    for p in bad:
-        (fixed if try_auto_bump(root, p, today) else remaining).append(p)
-    if fixed:
-        print("NOTE (version-bump guard): auto-bumped **Version:** (patch), set the first date-shaped "
-              f"**Date:** before the metadata-region end to {today} if one exists, and re-staged: "
-              f"{', '.join(_printable(p) for p in fixed)}. A PATCH "
-              "bump is assumed; if a minor/major is intended, edit **Version:** yourself and re-commit.",
-              file=sys.stderr)
-    if not remaining:
-        return 0
-
-    lines = [
-        "BLOCKED (unbumped-version-commit): a commit containing staged file(s) with a changed BODY, no "
-        "staged change to its own Version line (`**Version:**`; README.md: `**README Version:**`), and an "
-        "unsuccessful auto-bump (README.md is never auto-bumped; otherwise other unstaged changes "
-        "present, no numeric Version match before the metadata-region end such as a bracketed template, or an exception during the attempt):",
-        "",
-    ]
-    lines += [f"  - {_printable(p)}" for p in remaining]
-    lines += [
-        "",
-        "WHY: a body change without a Version+Date bump trips the delta gates (D2 on a body change "
-        "without a Version, D4 on a Version without a matching Date) and gate 40 (a later Date-only "
-        "commit is itself a body change post-dating the bump); this fires at commit time rather than "
-        "at the pre-push guard six minutes later.",
-        "",
-        "CONSIDER INSTEAD: bump `**Version:**` (README.md: `**README Version:**`) AND `**Date:**` in the "
-        "SAME edit, then re-stage. The `VersionBump: none <reason>` escape covers README.md only (its "
-        "README Version is bumped at the last commit before push); it does not excuse any other document.",
-    ]
-    print("\n".join(lines), file=sys.stderr)
-    return 2
+        lines = [
+            "BLOCKED (unbumped-version-commit): a commit containing staged file(s) with a changed BODY, no "
+            "staged change to its own Version line (`**Version:**`; README.md: `**README Version:**`), and an "
+            "unsuccessful auto-bump (README.md is never auto-bumped; otherwise other unstaged changes "
+            "present, no numeric Version match before the metadata-region end such as a bracketed template, or an exception during the attempt):",
+            "",
+        ]
+        lines += [f"  - {_printable(p)}" for p in remaining]
+        lines += [
+            "",
+            "WHY: a body change without a Version+Date bump trips the delta gates (D2 on a body change "
+            "without a Version, D4 on a Version without a matching Date) and gate 40 (a later Date-only "
+            "commit is itself a body change post-dating the bump); this fires at commit time rather than "
+            "at the pre-push guard six minutes later.",
+            "",
+            "CONSIDER INSTEAD: bump `**Version:**` (README.md: `**README Version:**`) AND `**Date:**` in the "
+            "SAME edit, then re-stage. The `VersionBump: none <reason>` escape covers README.md only (its "
+            "README Version is bumped at the last commit before push); it does not excuse any other document.",
+        ]
+        print("\n".join(lines), file=sys.stderr)
+        return 2
+    except BaseException as exc:            # rows F3 and F12 of the guide table
+        return internal_error(exc)
 
 
 def self_test() -> int:
@@ -885,4 +1141,4 @@ def self_test() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(self_test() if "--self-test" in sys.argv else main())
+    _fc_run(self_test if "--self-test" in sys.argv else main)

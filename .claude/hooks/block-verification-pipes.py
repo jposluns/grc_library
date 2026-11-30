@@ -1,223 +1,328 @@
 #!/usr/bin/env python3
 """PreToolUse Bash hook: reject pipe-masked verification commands.
 
-Command-text residual: this hook inspects tool_input.command, not execution.
-Commands inside a script file, a heredoc fed to a shell, or a subprocess are
-not generally visible. Recognizing selected shell or heredoc forms does not
-provide recursive inspection of the programs they execute. See
-.claude/skills/corpus-management/docs/guide-command-text-hooks.md for each hook's
-limits and the independent staged-path pre-commit check.
+Why: a pipeline's exit code reports its last stage, so a verification command piped into
+a truncating filter reports the FILTER, not the gate, and a real failure reads as a pass.
 
-Reads the PreToolUse JSON payload on stdin, inspects
-`tool_input.command`, and BLOCKS (exit 2, reason on stderr) any command that
-pipes a named verification command into a truncating filter, the pipe-masking
-failure shape whose pipeline exit code reports the FILTER, not the gate:
-
-    named commands:  git push (including global options), pre-push-guard.sh, run_all_audits.sh,
-                     run-pr-time-checks.sh, unittest, lint-*.py,
-                     preflight-changelog.py
-    truncating filters: tail, head, grep, sed, awk
-
-The sanctioned alternative is the wrapper
-`.claude/skills/corpus-management/tools/tail-safe.sh [-n LINES] -- <command>`
-(display truncation with the real exit code preserved), or a file-redirect
-capture (`cmd > log; CODE=$?`), both of which pass this hook.
-
-Exit protocol (Claude Code hooks): exit 0 allows the tool call; exit 2
-blocks it and feeds stderr back to the model as the reason. Any JSON parse
-failure allows (fail-open): this hook is a guardrail against one known
-mistake shape, not a security boundary, and a hook that could block all
-Bash on a malformed payload would be worse than the mistake it prevents.
-
-Acknowledged residuals (guardrail, not a parser): (1) a quoted or heredoc
-line whose text itself starts with a verification invocation still blocks
-(quote-blind by design; plain mentions as arguments pass via the
-command-position anchor); (2) `set -o pipefail` pipes still block even
-though pipefail unmasks the exit (uniformity is worth more than the edge);
-(3) piping the WRAPPER's own output truncates only display (it prints
-EXIT=<code>), allowed; (4) the named sets also cover
-run-linter-regression.py, build-*.py --check invocations, and the tee/wc
-sinks; a runner outside the named sets is still
-uncovered by design (the wrapper and the unpiped habit are the primary
-control); (5) because the named-verifier rule judges the raw text too,
-a pipe inside a comment on a verifier line may block (accepted false
-block, safe direction).
-
-The additional status-read guard covers multi-stage pipelines, including
-filters followed by another stage, EXCEPT the two narrowings
-documented below (a plain data-emitter first stage, and an executed &&
-continuation); single-command status reads remain allowed.
-After a | or |& the pipeline continues across ANY run of whitespace,
-comments, blank lines and backslash-newline line continuations (a bare
-backslash-newline yields no word at all, exactly as in bash, so a
-blank or comment line after a continued pipe does not split the
-pipeline), and a backslash-newline elsewhere joins its line onto the
-next, so a split pipeline is judged as one pipeline. It tracks literal set -o/+o pipefail
-(also short-option clusters ending in o) within a command list, and reads of
-the status parameter in the next command: $? and every parameter expansion
-of ? (${?}, ${?:-x}, ${?#0}, ${?%x}, ${?:+x}, ${#?} and similar), including
-inside double quotes, assignments and tests. Single quotes, escapes and
-comments do not count. The original named-verifier rule remains independent,
-including its pipefail policy, and blocks when PIPED matches EITHER the
-raw command text OR a view in which only backslash-newline line
-continuations are removed (legacy_view; no comment stripping at all,
-quotes untouched), so a continuation-split verifier pipeline blocks and
-no misread quote or comment boundary can delete a real pipe before the
-rule sees it.
-Bare background & is refused unless an unconditional,
-foreground, argument-free wait in the same shell scope drains all jobs.
-Arithmetic words: an unquoted $(( or a (( at a word boundary is one arithmetic word
-ONLY when its interior contains identifiers, digits, whitespace other than
-newline, arithmetic/bitwise operators, ? : comma, and simple $name or ${name}
-references. Parentheses, quotes, backslashes, substitutions, backticks,
-semicolons, newlines and all other characters reject that recognition.
-Rejected spans use ordinary shell tokenization, including their nested
-parentheses: an ampersand can then block valid complex arithmetic (accepted
-false block, safe direction), and shell syntax is not hidden in one word.
-This allowlist is lexical, not validation of an arithmetic expression.
-Shifts: a << or <<- inside a rejected span is refused (arithmetic-shift):
-a shift cannot be told from a heredoc there, and a heredoc reading would
-skip the commands after it. Complex arithmetic that shifts, or a real
-heredoc inside it, is a false block (safe direction).
-Span close: a rejected arithmetic span closes only at the adjacent )) that
-always ends (( ... )) and $(( ... )); a lone ) (a case pattern arm) only
-decrements its depth and never ends the span. Only space and tab (not
-\\r) separate words, so a CRLF heredoc delimiter keeps its \\r and matches
-its \\r terminator line instead of silently diverging.
-That close is not trusted to bound heredoc operators,
-because a nested adjacent )) inside the span (the nested-pair case)
-ends the tracking early while the outer arithmetic is still open. Any
-command that enters the rejected-arithmetic fallback and also contains <<
-anywhere refuses (arithmetic-shift), even where the fallback seems
-closed; complex arithmetic in the same command as an unrelated heredoc,
-shift or here-string is a false block (safe direction). Heredoc skipping
-refuses (heredoc-divergence) when the delimiter is not one plain
-[A-Za-z0-9_-] word after quote removal, or when any skipped body line ends
-in a backslash or holds a carriage return: bash can join, continue or
-terminate such lines differently from this guard's physical-line reading,
-so a LATER physically matching line could satisfy the unterminated-heredoc
-check while bash had already ended the heredoc and run the lines in between
-(the later-delimiter case). A quoted-delimiter heredoc whose body
-line ends in a backslash also refuses (false block, safe direction).
-The pipeline-status guard is narrowed in two deliberate ways: a
-two-stage pipeline whose first stage is a plain echo or printf data emitter
-("plain" is an allow-list judged after backslash-newline
-continuations are removed, so only literal text, quoted literals and simple
-$name/${name} references pass; any command substitution, backquote, bash-5.3
-${ cmd; } / ${| cmd; } brace substitution or ${name@OP} parameter operator
-disqualifies it; leading do, then, else and assignment words are skipped)
-feeds data into its consumer, whose
-status is exactly what $? then reads, so it sets no pending warning; and an
-executed single-command && continuation replaces the guarded pipeline's
-status (a skipped one leaves the pipeline's own nonzero status), so it
-clears the pending warning, while a || continuation keeps it because a
-skipped || branch leaves the masking filter's zero status readable.
-Deprecated $[ arithmetic: bash also reads $[ ... ] as arithmetic, and ends it
-only at its matching ] (nested [ ] count, parentheses do not). An unquoted
-$[ is one arithmetic word when its interior up to that ] holds only the
-(( allow-list characters and $name / ${name} references, plus parentheses (no <(
-or >( opener), nested [ ] subscripts, ${#name} and ${name[...]} references
-with a plain subscript, and nested $(( ... )) spans that pass the (( allow-list
-check; that is wider than the $(( allow-list. Otherwise, and whenever a
-backslash-newline splits the $ from the [, a $[ outside ${...} enters the
-rejected-arithmetic fallback with its << refusal (any << in the
-command, here-strings included), because bash reads << inside $[ ... ] as
-a shift, never a heredoc; that fallback has no )) of its own, so it stays
-open, recognizing no later ((, $(( or $[, until an adjacent )) or the end
-of the command. No trusted ] ends a rejected interior, so everything after
-that $[, to the end of the command or of its enclosing parenthesized or
-brace group, is inspected as one group with the pipefail state and pending
-warning in force at the $[, and a status read anywhere in that group
-refuses after a masking pipeline, whether that pipeline comes before the
-command holding the $[ or is that command itself (false blocks, safe
-direction). The group's jobs stay its own, but an unconditional,
-argument-free wait at the group's own level that starts after the ] bash
-pairs with that $[ also drains the jobs launched before the $[, as a wait
-after a rejected $(( ... )) does. A lexical scan finds that ]: it counts
-nested [ ] (not parentheses) and skips escapes, single quotes, double
-quotes and $( ... ) spans, whose parentheses it counts. A backquote
-anywhere in the command, #,
-$', ${, a substitution inside double quotes, a case or any [ inside
-$( ... ), or a backslash-newline after the [ and outside single quotes
-leaves the scan unsure (bash removes a backslash-newline before reading,
-so one can split a $( or any of those openers); that wait then drains
-nothing, nor does a wait $! or wait -n after a rejected $[ (false blocks,
-safe direction). Giving up at any [ inside $( ... ) covers [[, $[ and an
-array subscript in an assignment word or a compound-assignment key: bash
-reads a subscript to its matching ], so a ) inside one does not end the
-$( ... ).
-When a rejected $[ sits at an outer $[ group's own level, a wait that
-drains for it also counts at that outer group's own level.
-Inside ${...} a $[ stays part of the parameter word, unread,
-like a $( there. A double-quoted $[ outside ${...} whose interior fails
-that check, or whose opener a backslash-newline splits, refuses
-(quoted-arithmetic): double-quoted text is never tokenized, so a command
-substitution in it would stay hidden. Inside backquotes bash first removes
-one backslash level, so a $ right after a backslash-escaped backslash, $ or
-backquote can be literal there: a command holding a backslash and a
-backquote is judged twice, the second time with each such unquoted $[
-never one word and never grouped (the fallback, its interior tokenized in
-place), and either reading's refusal blocks. Without a backquote bash
-removes no backslash level, so a command with none is read once and an
-escaped $[ in it stays arithmetic. One backquote anywhere, even escaped or
-quoted, brings the second reading over the whole command, so an escaped
-$[ outside the backquotes can still refuse (false block, safe direction).
-A $ that bash pairs with the lone $ before it
-($$) opens no $[.
-An echo or printf stage holding $[, unquoted or double-quoted, is no plain
-emitter: like $((, it can run a command substitution stored in a variable
-(through an array subscript), and a failing expansion is masked by the filter.
-With exactly one prior launch in that scope, wait $! and wait -n also collect
-that job. Other targeted waits are not certified. Literal coproc launches
-are refused. Nesting beyond 64 groups or a RecursionError refuses with a
-shell-complexity message, never an allow decision or an uncaught crash.
-Heredoc bodies and delimiter words are skipped by these additional guards:
-<<WORD, quoted delimiters and <<-WORD (tab stripping) are recognized, including
-multiple heredocs on one line. The operator line is still inspected.
-
-Additional residuals: this is a lexical guard, not a Bash interpreter.
-Literal parenthesized and brace groups are inspected with local pipefail/job
-state; brace-group state sharing is not modeled, and exit-status propagation
-out of subshells, brace groups and command substitutions is not modeled: a
-status read after `(cmd | tail)`, `{ cmd | tail; }` or `x=$(cmd | tail)` is
-not flagged. Command substitutions, eval, shell strings, functions, aliases
-and here-strings are not interpreted; they can produce false positives or
-missed indirect commands. Heredoc expansions and executed heredoc scripts
-are not inspected; unusual delimiter syntax is not a full Bash grammar.
-A heredoc whose terminator is never matched before the end of the command is
-refused (heredoc-unterminated), never read as body that would hide
-later commands; a divergent delimiter or skipped body line (a non-plain
-delimiter word, a CR-bearing line, or a backslash-continued line) refuses
-(heredoc-divergence) even when a later physical line would match,
-rather than swallowing the commands in between. The legacy
-named-verifier regex still scans raw heredoc, comment and quoted text as
-disclosed above, both verbatim and with backslash-newline continuations
-removed; either match blocks.
-Conditional lists are conservative; loops/case/if and dynamic shell-option
-changes are not modeled. A literal wait is trusted to be the Bash builtin
-and to be reached (early exits/signals and overridden builtins are residuals).
-No completion is inferred for a child merely because it was launched.
+What this hook refuses, under what condition, and what it does not cover (commands
+inside a script file, a heredoc fed to a shell or a subprocess among them) is stated
+in one place: rows V1 to V11 and the hook-wide rows F1 to F15 of the table in
+.claude/skills/corpus-management/docs/guide-command-text-hooks.md.
+Each row cites the line of code it rests on.
 
 Self-test: `python3 .claude/hooks/block-verification-pipes.py --self-test`.
 """
+
+# FAIL-CLOSED GUARD (owner ruling). The same block opens each Bash guard hook; only the line
+# that names the hook differs, and test_bash_hook_gaps.py checks that the copies match.
+# Run as a program for a payload (python3 -I <hook>.py), this file is a supervisor: it
+# runs the hook's decision in a child process (this file again, with _FC_DECIDE) and
+# reads the verdict record the child writes to a pipe the two share (_fc_run). What the
+# guard refuses, under what condition, and what it does not cover: rows F1 to F15 of the
+# table in .claude/skills/corpus-management/docs/guide-command-text-hooks.md.
+import _signal as _fc_signal
+import os as _fc_os
+import sys as _fc_sys
+
+_FC_HOOK, _FC_FILE = 'verification-pipes', 'block-verification-pipes.py'
+_FC_DEADLINE_SECONDS = 30
+_FC_DECIDE = "--fail-closed-decide"
+_FC_ARMED = __name__ == "__main__"
+_FC_SUPERVISOR = _FC_ARMED and _fc_sys.argv[1:2] not in (["--self-test"], [_FC_DECIDE])
+_FC_MASK_ERRORS = []    # an error while blocking the signals (row F15)
+if _FC_SUPERVISOR:
+    try:
+        _fc_signal.pthread_sigmask(_fc_signal.SIG_BLOCK, _fc_signal.valid_signals())
+    except BaseException as _fc_exc:
+        _FC_MASK_ERRORS.append(_fc_exc)
+_FC_VERDICT = []        # in the decision process: the verdict pipe's descriptor and nonce
+_FC_ERRORS = []         # the one line of each internal error main() reported
+_FC_STDERR_TAIL = [b"\n"]   # the last byte the supervisor wrote to stderr
+# Signals whose default action ignores them or continues the process (SIGCHLD comes from
+# the decision process ending): row F7 of the table in the command-text hooks guide.
+_FC_HARMLESS = frozenset(("SIGCHLD", "SIGCONT", "SIGURG", "SIGWINCH"))
+
+
+def _fc_text(text) -> str:
+    """text as one line: each character that is neither printable nor a space separator
+    is replaced by its ascii() escape, and the text is cut to 300 characters."""
+    try:
+        import unicodedata
+        text = "".join(char if char.isprintable() or unicodedata.category(char) == "Zs"
+                       else ascii(char)[1:-1] for char in text)
+    except BaseException:
+        text = ascii(str(text))[1:-1]
+    if len(text) > 300:
+        text = text[:297] + "..."
+    return text
+
+
+def _fc_line(exc) -> str:
+    """The one refusal line for exc, without its newline: the hook, its file and the error.
+
+    exc is an exception, or a str that is already the error text (_fc_supervise)."""
+    if isinstance(exc, str):
+        text = exc
+    else:
+        try:
+            detail = str(exc)
+        except BaseException:
+            detail = "(its message could not be read)"
+        text = type(exc).__name__ + (": " + detail if detail else "")
+    return ("BLOCKED (" + _FC_HOOK + "): internal error in " + _FC_FILE
+            + ", so the tool call is refused (fail closed): " + _fc_text(text))
+
+
+def internal_error(exc) -> int:
+    """Record and print the one line for an internal error inside main(), and return 2. In
+    the decision process the record makes the verdict ERROR (_fc_run). What the supervisor
+    then writes, and when that line is missing: rows F3 and F12 of the table in the
+    command-text hooks guide."""
+    line = _fc_line(exc)
+    _FC_ERRORS.append(line)
+    try:
+        print(line, file=_fc_sys.stderr)
+    except BaseException:
+        pass
+    return 2
+
+
+def _fc_other_tool(payload) -> bool:
+    """True for a call to a tool other than Bash: a payload object whose tool_name is a
+    string other than "Bash". False for a missing or null tool_name; a tool_name of any
+    other type raises TypeError. Which hooks call this, and what each does with the
+    result: rows F5 and F14 of the table in the command-text hooks guide."""
+    if not isinstance(payload, dict):
+        return False                                # _fc_command raises (row F5)
+    name = payload.get("tool_name")
+    if name is None:
+        return False
+    if not isinstance(name, str):
+        raise TypeError("tool_name is not a string")
+    return name != "Bash"
+
+
+def _fc_command(payload) -> str:
+    """tool_input.command of a PreToolUse payload; "" when it is absent or null.
+
+    Raises TypeError for a payload that is not a JSON object, a tool_input that is not an
+    object, or a command that is not a string. A payload that is not JSON raises from
+    json.load before this is reached. What the hook then does: row F5 of the table in the
+    command-text hooks guide.
+    """
+    if not isinstance(payload, dict):
+        raise TypeError("the payload is not a JSON object")
+    tool_input = payload.get("tool_input")
+    if tool_input is None:
+        tool_input = {}
+    if not isinstance(tool_input, dict):
+        raise TypeError("tool_input is not a JSON object")
+    command = tool_input.get("command")
+    if command is None:
+        command = ""
+    if not isinstance(command, str):
+        raise TypeError("tool_input.command is not a string")
+    return command
+
+
+def _fc_isolation_refusal(exc) -> bool:
+    """True for _load_sibling's own refusal, in a hook that has that loader: SystemExit(2)
+    raised by its _refuse in this file. Its callers raise such an exception again instead
+    of passing it to internal_error. In a hook without _load_sibling it is never True. What
+    the hook then writes: row F4 of the table in the command-text hooks guide."""
+    tb = getattr(exc, "__traceback__", None)
+    while tb is not None and tb.tb_next is not None:
+        tb = tb.tb_next
+    return (isinstance(exc, SystemExit) and exc.code == 2 and tb is not None
+            and tb.tb_frame.f_code.co_name == "_refuse"
+            and _fc_os.path.abspath(tb.tb_frame.f_code.co_filename)
+            == _fc_os.path.abspath(__file__))
+
+
+def _fc_signal_name(signum) -> str:
+    try:
+        import signal
+        return signal.Signals(signum).name
+    except ValueError:
+        return "signal number " + str(signum)
+
+
+def _fc_refusing(signum) -> bool:
+    """True for a signal that is not in _FC_HARMLESS and whose handler here is not SIG_IGN
+    (Python ignores SIGPIPE and SIGXFSZ). What a pending signal of each kind does: rows F6
+    and F7 of the table in the command-text hooks guide."""
+    return not (_fc_signal_name(signum) in _FC_HARMLESS
+                or _fc_signal.getsignal(signum) == _fc_signal.SIG_IGN)
+
+
+def _fc_no_signal():
+    """Raise InterruptedError when a signal for which _fc_refusing is True is pending for
+    the supervisor, blocked since its first act (row F6)."""
+    for signum in sorted(_fc_signal.sigpending()):
+        if _fc_refusing(signum):
+            raise InterruptedError("signal " + _fc_signal_name(signum) + " before the verdict")
+
+
+def _fc_write(descriptor, data):
+    while data:
+        written = _fc_os.write(descriptor, data)
+        if descriptor == 2 and written:
+            _FC_STDERR_TAIL[0] = data[written - 1:written]
+        data = data[written:]
+
+
+def _fc_accept():
+    """The acceptance point, called for the exact ALLOW record once the child's output is
+    copied. Never returns.
+
+    While every signal is still blocked, the default action of each signal _fc_refusing
+    names is restored (SIGKILL and SIGSTOP are skipped), and _fc_no_signal checks that
+    none is pending; an error there raises to _fc_supervise. Then every signal is
+    unblocked and the process calls os._exit(0), with no Python shutdown. What it allows:
+    row F1. What a signal that arrives after the check does: rows F7 and F8 of the
+    table in the command-text hooks guide."""
+    for signum in sorted(_fc_signal.valid_signals()):
+        if signum in (_fc_signal.SIGKILL, _fc_signal.SIGSTOP) or not _fc_refusing(signum):
+            continue
+        _fc_signal.signal(signum, _fc_signal.SIG_DFL)
+    _fc_no_signal()
+    _fc_signal.pthread_sigmask(_fc_signal.SIG_SETMASK, ())
+    _fc_os._exit(0)
+
+
+def _fc_ending(code, err) -> str:
+    """The error text for a decision process that wrote no usable verdict: the last line of
+    its traceback when it printed one, and how it ended."""
+    if code < 0:
+        how = "ended by signal " + _fc_signal_name(-code)
+    else:
+        how = "exited with status " + str(code)
+    text = err.decode("utf-8", "backslashreplace")
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if "Traceback (most recent call last):" in text and lines:
+        return lines[-1] + " (the decision process " + how + " without a verdict)"
+    return "NoVerdict: the decision process " + how + " without a verdict"
+
+
+def _fc_supervise():
+    """Run the decision in a child process, then exit. Never returns.
+
+    It calls _fc_accept for the exact ALLOW record, and otherwise reaches its finally
+    clause, which raises SystemExit(2). The supervisor writes only with os.write. What it
+    refuses and what it does not cover (a signal that ends it and a failed write of the
+    one line among them): rows F1 to F15 of the table in the command-text hooks guide."""
+    try:
+        if _FC_MASK_ERRORS:
+            raise _FC_MASK_ERRORS[0]
+        import subprocess
+        import sys
+        read_end, write_end = _fc_os.pipe()
+        nonce = _fc_os.urandom(16).hex().encode("ascii")
+        child = subprocess.Popen(
+            [sys.executable, "-I", _fc_os.path.abspath(__file__), _FC_DECIDE,
+             str(write_end), nonce.decode("ascii"), *sys.argv[1:]],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, pass_fds=(write_end,))
+        _fc_os.close(write_end)
+        try:
+            out, err = child.communicate(timeout=_FC_DEADLINE_SECONDS)
+        except subprocess.TimeoutExpired:
+            child.kill()
+            raise TimeoutError("no verdict within the hook's deadline of "
+                               + str(_FC_DEADLINE_SECONDS) + " s") from None
+        _fc_os.set_blocking(read_end, False)
+        try:
+            record = _fc_os.read(read_end, 65536)
+        except BlockingIOError:
+            record = b""
+        _fc_no_signal()
+        status = child.returncode
+        if status == 0 and record == b"ALLOW " + nonce + b"\n":
+            _fc_write(1, out)
+            _fc_write(2, err)
+            _fc_accept()                                # never returns (row F1)
+        elif status == 2 and record == b"REFUSE " + nonce + b"\n":
+            _fc_write(1, out)
+            _fc_write(2, err)
+        else:
+            error = b"ERROR " + nonce + b" "
+            if (status == 2 and record.startswith(error) and record.endswith(b"\n")
+                    and record.count(b"\n") == 1):
+                line = record[len(error):]
+            elif (status == 2 and not record and err.endswith(b"\n")
+                  and err.count(b"\n") == 1
+                  and err.startswith(b"BLOCKED (hook-helper-isolation): ")):
+                line = err                              # _load_sibling's own refusal
+            else:
+                line = (_fc_line(_fc_ending(status, err)) + "\n").encode(
+                    "utf-8", "backslashreplace")
+            _fc_write(2, line)
+    except BaseException as exc:
+        try:
+            line = (_fc_line(exc) + "\n").encode("utf-8", "backslashreplace")
+            if _FC_STDERR_TAIL[0] != b"\n":
+                line = b"\n" + line                     # copied output ended mid-line
+            _fc_write(2, line)
+        except BaseException:
+            pass
+    finally:
+        raise SystemExit(2)
+
+
+def _fc_run(entry, *args):
+    """Run entry(*args), the hook's main() or self-test, and end with its result. In the
+    decision process the last act writes the verdict record: ERROR when main() reported
+    an internal error, else ALLOW for 0 and REFUSE for 2; any other result writes none.
+    An exception of any class from entry goes to internal_error, except _load_sibling's
+    own refusal, which is raised again. What each ending does: rows F2 to F4 and F12 of
+    the table in the command-text hooks guide."""
+    try:
+        code = entry(*args)
+    except BaseException as exc:
+        if _fc_isolation_refusal(exc):
+            raise
+        code = internal_error(exc)
+    if not _FC_VERDICT:
+        _fc_sys.exit(code)
+    descriptor, nonce = _FC_VERDICT
+    if _FC_ERRORS:
+        record, code = "ERROR " + nonce + " " + _FC_ERRORS[0], 2
+    elif code == 0:
+        record = "ALLOW " + nonce
+    elif code == 2:
+        record = "REFUSE " + nonce
+    else:
+        record = ""
+    _fc_sys.stdout.flush()
+    _fc_sys.stderr.flush()
+    if record:
+        _fc_write(descriptor, (record + "\n").encode("utf-8", "backslashreplace"))
+    _fc_os._exit(code)
+
+
+if _FC_SUPERVISOR:
+    _fc_supervise()
+if _FC_ARMED and _fc_sys.argv[1:2] == [_FC_DECIDE]:
+    _FC_VERDICT.extend((int(_fc_sys.argv[2]), _fc_sys.argv[3]))
+    del _fc_sys.argv[1:4]
+    _fc_signal.pthread_sigmask(_fc_signal.SIG_SETMASK, ())
+# END FAIL-CLOSED GUARD
 
 import json
 import re
 import sys
 
-# The settings.json launcher runs `python3 -I` (SECI-config-is-executable-trust-gate): no
-# directory ever enters sys.path, the colocated `_hook_state` recorder executes ONLY from
-# its reviewed source bytes, loaded at the recording site through _load_sibling below, and
-# no import statement names it anywhere in this file, so nothing planted beside this hook
-# (a decoy module, a __pycache__/*.pyc, a seeded sys.modules entry) can run.
-# MISSING-HELPER BEHAVIOUR: the decision still blocks; only the recording is skipped.
+# The colocated `_hook_state` recorder is loaded from its source bytes in main(), through
+# _load_sibling below, before the decision (SECI-config-is-executable-trust-gate); no
+# import statement names it in this file. What that load keeps out: row I1; which calls
+# a missing or broken helper, or one without record_block, refuses: row V11 of the table
+# in the command-text hooks guide.
 def _load_sibling(name, _cache={}):
     """Execute a reviewed repository helper's .py SOURCE BYTES and return the module.
 
-    SECI-config-is-executable-trust-gate: the settings.json launcher runs `python3 -I`,
-    this function never touches sys.path and never uses import machinery for the
-    helper, so nothing planted beside a hook (a stdlib-named decoy module, a
-    __pycache__/*.pyc) can execute, and no bytecode cache is ever read or written.
+    SECI-config-is-executable-trust-gate: it reads the helper's source bytes and runs them
+    with exec(compile(...)); it does not change sys.path and loads the helper through no
+    import statement. What that keeps out, and what it does not: row I1 of the table in
+    the command-text hooks guide.
     Containment is decided on the path AS LAUNCHED, before any symlink resolution:
     os.path.abspath(__file__) (unresolved) must sit at <root>/.claude/hooks/<hook>.py,
     and the root itself, .claude, .claude/hooks, the hook, the helper folder and the
@@ -226,20 +331,18 @@ def _load_sibling(name, _cache={}):
     else fails the real-path comparison. Only then are real paths compared, requiring
     the hook's and the helper's real locations to sit at exactly their expected places
     under the real repository root (ancestors ABOVE the root may be symlinks: both sides
-    of each comparison resolve them identically). Any violation is REFUSED fail-closed:
-    exit 2 with a clear message, raised as SystemExit so the hooks' fail-open
-    `except Exception` guards cannot swallow it. A MISSING helper is different: the
-    plain OSError propagates to the caller, which takes this hook's documented
-    missing-helper behaviour, never a sys.modules fallback.
+    of each comparison resolve them identically). Any violation calls _refuse, which
+    prints one line and raises SystemExit(2); what the hook then writes: row F4 of the
+    table in the command-text hooks guide. A MISSING helper is different: the plain
+    OSError propagates to the caller, never a sys.modules fallback; what the hook then
+    does: rows F3, R5 and V11 of that table.
 
     TEST-ONLY SEAM: when this hook is loaded AS A MODULE by the in-repo test harness
     (__name__ != "__main__"), a helper already present in sys.modules is reused, which
-    preserves the patch-the-helper-then-load-the-hook test contract. A production launch
-    is always a direct execution (__name__ == "__main__"), and neither the environment
-    nor any file in the tree can change that, so a production load NEVER consults a
-    pre-existing sys.modules entry: it always re-executes the reviewed source and
-    overwrites the entry (dependencies included: todo_index_rows reads lint_common from
-    the entry this loader has just written).
+    preserves the patch-the-helper-then-load-the-hook test contract. Run as a program
+    (__name__ == "__main__"), it executes the reviewed source again and overwrites the
+    entry (dependencies included: todo_index_rows reads lint_common from the entry this
+    loader has just written); row I1 of that table.
     """
     import os.path
     import sys
@@ -305,9 +408,10 @@ VERIFICATION = (
 FILTERS = r'(?:tail|head|grep|sed|awk|tee|wc)\b'
 # The verification command must sit at COMMAND POSITION in its pipeline
 # segment: at segment start (or after && / || / ; / & / newline / an
-# opening subshell or brace), optionally preceded by env assignments, an
-# interpreter (python3 [-m] / bash / sh / env), and a path prefix. This is
-# what distinguishes EXECUTING a verification command from merely
+# opening subshell or brace), optionally preceded by env assignments, a
+# runner (timeout <duration> or env) and assignments after it, an
+# interpreter (python or python3 [-m] / bash / sh), and a path prefix.
+# This is what distinguishes EXECUTING a verification command from merely
 # mentioning its filename as an argument (`grep -n X .claude/skills/corpus-management/tools/lint-foo.py |
 # head` inspects a file and masks nothing; it must pass).
 COMMAND_POS = (
@@ -504,7 +608,7 @@ def shell_tokens(command, cuts=None, backquoted=False):
             # The adjacency close below cannot be trusted to bound
             # heredoc operators (a nested adjacent )) inside the span ends
             # the tracking early), so a command that enters the fallback and
-            # contains << anywhere is refused outright.
+            # contains << anywhere yields ambiguous-shift (row V6).
             if "<<" in command:
                 shift = command.find("<<")
                 yield ("ambiguous-shift", "<<", shift, shift + 2, False)
@@ -520,14 +624,13 @@ def shell_tokens(command, cuts=None, backquoted=False):
                     # A rejected arithmetic span closes only at the
                     # adjacent )) that always ends a (( ... )) or $(( ... )),
                     # i.e. a ) immediately preceded by another ). A lone )
-                    # (a case pattern arm like `1)`) only decrements and can
-                    # never end the span, so it cannot drop tracking early and
-                    # let a later << start heredoc skipping.
+                    # (a case pattern arm like `1)`) only decrements and does
+                    # not end the span (row V6).
                     if (arithmetic_fallback <= 0 and i > 0
                             and command[i - 1] == ")"):
                         arithmetic_fallback = None
             if arithmetic_fallback is not None and op[0] in ("<<", "<<-"):
-                # Never let a shift start heredoc skipping; refuse.
+                # A shift here yields ambiguous-shift, not heredoc skipping (row V6).
                 yield ("ambiguous-shift", op[0], i, op.end(), False)
                 i = op.end()
                 continue
@@ -558,15 +661,14 @@ def shell_tokens(command, cuts=None, backquoted=False):
                             # line (unquoted delimiter) and treats a CR line
                             # differently from this physical-line reading, so
                             # it can terminate the heredoc EARLIER and run
-                            # the skipped lines; a later physical match would
-                            # defeat the unterminated-heredoc refusal. Refuse.
+                            # the skipped lines: row V6 (heredoc-divergence).
                             yield ("heredoc-divergence", line, op.start(), i,
                                    False)
                     if not matched:
                         # A terminator that is never matched before the
                         # end of the command (a CRLF or backslash-continued or
                         # otherwise divergent delimiter) would otherwise swallow
-                        # every later command as body. Refuse, fail closed.
+                        # every later command as body: row V9 (heredoc-unterminated).
                         yield ("heredoc-unterminated", terminator, op.start(), i,
                                False)
                 heredocs.clear()
@@ -618,7 +720,7 @@ def shell_tokens(command, cuts=None, backquoted=False):
                     and (bracket.end() != i + 2
                          or _bracket_end(command, i) is None)):
                 # Double-quoted text is never tokenized, so a command
-                # substitution in this interior would stay hidden; refuse.
+                # substitution in this interior would stay hidden (row V7).
                 yield ("quoted-arithmetic", "$[", i, bracket.end(), False)
             if (quote is None and arithmetic_fallback is None
                     and (bracket or command.startswith("$((", i))):
@@ -640,7 +742,7 @@ def shell_tokens(command, cuts=None, backquoted=False):
                     continue
                 if not parameter_depth:
                     arithmetic_fallback = 0
-                    # Same outright refusal as the (( entry above.
+                    # The same ambiguous-shift as the (( entry above (row V7).
                     if "<<" in command:
                         shift = command.find("<<")
                         yield ("ambiguous-shift", "<<", shift, shift + 2,
@@ -688,10 +790,10 @@ def legacy_view(command):
     Only backslash-newline line continuations are spliced out, exactly
     where the tokenizer consumes them; everything else, including quotes,
     comment text and raw heredoc text, stays byte-for-byte, so the
-    quote-blind and raw-heredoc residuals disclosed above are unchanged
+    quote-blind and raw-heredoc residuals of guide row V3 are unchanged
     and no comment stripping can delete a real pipe (a quoted # inside
     $( ) misread as a comment would cut the | tail that follows it).
-    PIPED judges the raw text too; either match blocks.
+    PIPED judges the raw text too: rows V3 and V10 of the command-text hooks guide.
     """
     cuts = []
     for _token in shell_tokens(command, cuts):
@@ -828,7 +930,7 @@ def shell_violation(command):
 
 def _shell_violation(command):
     # A command holding a backslash and a backquote is also judged in
-    # the backquote reading of shell_tokens; either reading's refusal blocks.
+    # the backquote reading of shell_tokens (row V7).
     # Without a backquote bash removes no backslash level, so that reading
     # could only add false blocks.
     found = _reading_violation(command, list(shell_tokens(command)))
@@ -897,9 +999,7 @@ def _reading_violation(command, tokens):
                     return ("coproc-background", span)
 
             def emits_data(stage):
-                # A plain echo or printf
-                # first stage only feeds data in, so its consumer's status is
-                # exactly what $? reads and nothing is masked. "Plain" is an
+                # A plain echo or printf first stage (row V6). "Plain" is an
                 # allow-list (emitter_is_plain) judged on the stage text with
                 # backslash-newline continuations removed first, so a
                 # substitution opener split by a continuation cannot
@@ -1028,17 +1128,20 @@ def command_is_blocked(command: str) -> bool:
 
 def main() -> int:
     try:
-        payload = json.load(sys.stdin)
-        command = payload.get('tool_input', {}).get('command', '')
-    except Exception:
-        return 0  # fail-open on malformed payload (see docstring)
-    if not isinstance(command, str):
-        return 0
-    violation = shell_violation(command)
-    if not violation and not piped_verifier(command):
-        return 0
+        # A malformed payload raises (json.load or _fc_command): row F5.
+        command = _fc_command(json.load(sys.stdin))
+        # The recorder loads before the decision; what a missing or broken helper, or one
+        # without record_block, then refuses: row V11 of the command-text hooks guide.
+        record_block = _load_sibling("_hook_state").record_block
+        violation = shell_violation(command)
+        if not violation and not piped_verifier(command):
+            return 0
+    except BaseException as exc:            # rows F3 and F12 of the guide table
+        if _fc_isolation_refusal(exc):
+            raise
+        return internal_error(exc)
     try:
-        _load_sibling("_hook_state").record_block(command, "verification-pipes")
+        record_block(command, "verification-pipes")   # row V11
     except Exception:
         pass
     if violation:
@@ -1324,6 +1427,4 @@ def self_test() -> int:
 
 
 if __name__ == '__main__':
-    if len(sys.argv) > 1 and sys.argv[1] == '--self-test':
-        sys.exit(self_test())
-    sys.exit(main())
+    _fc_run(self_test if len(sys.argv) > 1 and sys.argv[1] == '--self-test' else main)
