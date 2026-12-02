@@ -78,6 +78,24 @@ jobs:
       - name: Internal work reference floor audit
         run: python3 .claude/skills/corpus-management/tools/lint-internal-work-refs.py
 
+      - name: Fleet byte-binding audit
+        run: python3 .claude/skills/corpus-management/tools/lint-fleet-byte-binding.py
+
+      - name: Fleet pin-record schema audit
+        run: python3 .claude/skills/corpus-management/tools/lint-fleet-pin-schema.py
+
+      - name: Fleet review audit
+        run: python3 .claude/skills/corpus-management/tools/lint-fleet-review.py
+
+      - name: Fleet near-miss report audit
+        run: python3 .claude/skills/corpus-management/tools/lint-fleet-near-miss.py
+
+      - name: Fleet N6 dual withdrawal reading audit
+        run: python3 .claude/skills/corpus-management/tools/lint-fleet-n6-reading.py
+
+      - name: Fleet owner-report step audit
+        run: python3 .claude/skills/corpus-management/tools/lint-fleet-owner-report.py
+
       - name: Detect collection candidates on pack PRs (informational)
         run: python3 .claude/skills/corpus-management/tools/detect-collection-candidates.py --on-pr
 

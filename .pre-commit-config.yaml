@@ -671,3 +671,51 @@ repos:
         pass_filenames: false
         always_run: true
         verbose: true
+      - id: lint-fleet-byte-binding
+        name: Fleet byte-binding audit
+        entry: python3 .claude/skills/corpus-management/tools/lint-fleet-byte-binding.py
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: lint-fleet-install-route
+        name: Fleet install-route audit
+        entry: python3 .claude/skills/corpus-management/tools/lint-fleet-install-route.py
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: lint-fleet-inventory
+        name: Fleet inventory completeness audit
+        entry: python3 .claude/skills/corpus-management/tools/lint-fleet-inventory.py
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: lint-fleet-pin-schema
+        name: Fleet pin-record schema audit
+        entry: python3 .claude/skills/corpus-management/tools/lint-fleet-pin-schema.py
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: lint-fleet-review
+        name: Fleet review audit
+        entry: python3 .claude/skills/corpus-management/tools/lint-fleet-review.py
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: lint-fleet-near-miss
+        name: Fleet near-miss report audit
+        entry: python3 .claude/skills/corpus-management/tools/lint-fleet-near-miss.py
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: lint-fleet-n6-reading
+        name: Fleet N6 dual withdrawal reading audit
+        entry: python3 .claude/skills/corpus-management/tools/lint-fleet-n6-reading.py
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: lint-fleet-owner-report
+        name: Fleet owner-report step audit
+        entry: python3 .claude/skills/corpus-management/tools/lint-fleet-owner-report.py
+        language: system
+        pass_filenames: false
+        always_run: true

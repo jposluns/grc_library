@@ -358,7 +358,13 @@ RESIDUAL, stated (the same text the gate prints once on every run that gets past
     whose loads beyond the imports rule 11 reads are complete only as far as
     the reading behind each declaration; the run-time loads of test modules
     that copy or run repository tools are not fully declared in the load
-    map, and a separate backlog item covers a probe for them; a module a
+    map, and a separate backlog item covers a probe for them; the ten reads
+    of the [freeze.files] paths of fleet-inventory.toml that
+    lint-fleet-byte-binding.py makes (its line 186), and the same ten reads
+    that fleet_records.py makes (its line 421), are undeclarable
+    register-data reads, since their names come from the register's data
+    and a via cites only a tracked Python file, and they are covered by
+    this residual (paths built at run time are not seen); a module a
     [[published]] entry names is taken to be the file it lists, and a module an [[external]]
     entry names to be no tracked file; not seen as the import machinery: a
     name, attribute or key built at run time (getattr, a subscript or vars()
@@ -540,8 +546,8 @@ DECLARATIONS = frozenset({DESTINATIONS_PATH, LOAD_MAP_PATH, FORK_PATH})
 # The allowlist pin (rule 12): the number of [[dynamic]] entries of this
 # repository's load map and the digest allowlist_digest gives for it. The
 # docstring's "The allowlist pin" says when it is checked and how to update it.
-ALLOWLIST_SIZE = 119
-ALLOWLIST_SHA256 = "af7b53d4b146b91af3d34f21aa052460649b9aa0f1f8ff725cbcc7ba7fc6b104"
+ALLOWLIST_SIZE = 129
+ALLOWLIST_SHA256 = "f1a7987c1400fcc3920da4b2daa8c3e8adf20b260e4f5720197671bd2cae5af4"
 # The Claude Code configuration folders an adopter area may name.
 ADOPTER_AREAS = (".claude/rules/", ".claude/skills/", ".claude/commands/",
                  ".claude/agents/", ".claude/hooks/")
@@ -695,7 +701,15 @@ RESIDUAL = ("residual: the gate does not read what Python loads at run time: a "
             "reads are complete only as far as the reading behind each "
             "declaration; the run-time loads of test modules that copy or run "
             "repository tools are not fully declared in the load map, and a "
-            "separate backlog item covers a probe for them; a module a "
+            "separate backlog item covers a probe for them; the ten reads of "
+            "the [freeze.files] paths of fleet-inventory.toml that "
+            "lint-fleet-byte-binding.py makes (its line 186), and the same "
+            "ten reads that fleet_records.py makes (its line 421), are "
+            "undeclarable "
+            "register-data reads, since their names come from the register's "
+            "data and a via cites only a tracked Python file, and they are "
+            "covered by this residual (paths built at run time are not seen); "
+            "a module a "
             "[[published]] entry names is taken to be "
             "the file it lists, and a module an [[external]] entry names to be "
             "no tracked file; not seen as the import machinery: a name, "
@@ -940,7 +954,11 @@ def parse_dynamic(doc: dict) -> list[dict]:
 
     Each holds a ``source`` file, a nonempty ``note`` and a nonempty list of
     declared loads, each a table of exactly ``path`` (a file), ``line`` (a
-    line number of the source) and ``text`` (text that line holds).
+    line number, counted from 1, of the cited file: the source, or the file
+    ``via`` names when it is given) and ``text`` (text that line holds),
+    and an optional ``via``: a plain repository-relative path of a file
+    other than the source, which ``check_declared_lines`` reports as a
+    finding when it is not a tracked Python load source.
     """
     where = LOAD_MAP_PATH
     entries = doc.get("dynamic", [])

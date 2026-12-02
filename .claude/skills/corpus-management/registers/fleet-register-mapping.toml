@@ -1,0 +1,38 @@
+# Checked-in copy of the FR-PIN-1 r24 §9 mapping from artefact to register
+# project, which the pin-record schema check reads offline. The producer
+# register keeps the mapping until its header carries it (r24 register need
+# N3); this copy follows each revision by a reviewed edit.
+# Reader: .claude/skills/corpus-management/tools/fleet_records.py, which
+# enforces the field list below (an unknown or missing field exits 2).
+#
+# Fields:
+#   schema-version  1.
+#   rule            the FR-PIN-1 revision in force, as a checked-in value of
+#                   the form "FR-PIN-1 rN"; a pin record's rule field is
+#                   compared with it. Changing it is a reviewed edit.
+#   source          where the mapping below was copied from.
+#   [mapping]       table: artefact to register project. r24 §9 gives
+#                   "cleanlanguage plugin or skill" as one line; it is two
+#                   keys here, both mapping to cleanlanguage. r24 marks
+#                   the kind of the vendorreplies release zip unconfirmed.
+#   [unmapped]      table: an artefact §9 names with no register project yet,
+#                   to the reason. An artefact in neither table fails r24 §4a.
+# No artefact is in both tables.
+
+schema-version = 1
+rule = "FR-PIN-1 r24"
+source = "FR-PIN-1 r24 §9"
+
+[mapping]
+"secureconfig plugin" = "secureconfig-plugin"
+"secureconfig skill" = "secureconfig"
+"cleanlanguage plugin" = "cleanlanguage"
+"cleanlanguage skill" = "cleanlanguage"
+"auditthis plugin" = "auditthis-plugin"
+"auditthis skill" = "auditthis-skill"
+"aiqt skill zip" = "aiqt-skill"
+"vendorreplies release zip" = "vendorreplies"
+"jposluns/plugins catalogue" = "jposluns-plugins"
+
+[unmapped]
+"aiqt plugin" = "no register group: the register lists none for it (its aiqt group is the AIQT Guardrails rule pack, outside this rule, and never maps to the plugin); the mapping waits on the producer's first formal release of the plugin"

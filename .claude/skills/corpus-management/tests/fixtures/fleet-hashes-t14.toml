@@ -1,0 +1,50 @@
+# The T14 case of the pin plan's section 8.2, read with fleet-hashes-t14.txt
+# by the owner-report library fleet_owner_report.py and its tests. Row A,
+# 1.0.0, carries a malformed withdrawal line (a 63-hex digest) and then a
+# valid restore line, which cancels it; row B, 1.1.0, carries a valid
+# withdrawal line and then a malformed one (trailing text). The disable below
+# is the disable of a record. T14 expects three owner-report events: one per
+# malformed line, standing or cancelled, and one for the disable cause.
+# malformed-lines lists the one-based line numbers of the malformed lines in
+# fleet-hashes-t14.txt, counting LF line ends from its first line.
+# expected-events and the [[expected-event]] list below are gate 121's
+# independent oracle: the events T14 expects, in creation order, stated here
+# and never taken from the library under check. A malformed-line event names
+# its register project, its row, its line number, the line's exact text and
+# its cancelled flag; a disable-cause event names its register project, its
+# release, its cause and the finding of its [[disable]] entry.
+schema-version = 3
+project = "t14-fixture"
+fetch-utc = "2026-11-30T09:00:00Z"
+malformed-lines = [4, 8]
+cancelled-lines = [4]
+expected-events = 3
+
+[[disable]]
+register-project = "t14-fixture"
+release = "1.1.0"
+cause = "withdrawal"
+finding = "release 1.1.0 reads withdrawn by its comment lines under the section 7.2 reading"
+
+[[expected-event]]
+kind = "malformed-line"
+register-project = "t14-fixture"
+row = "t14-fixture 1.0.0 sha256:995ecd3dd89310ff97334eadef777270feaa31ce12de0cac7225b5cf1bc0e1f8"
+line-no = 4
+line = "# withdrawn t14-fixture 1.0.0 sha256:995ecd3dd89310ff97334eadef777270feaa31ce12de0cac7225b5cf1bc0e1f"
+cancelled = true
+
+[[expected-event]]
+kind = "malformed-line"
+register-project = "t14-fixture"
+row = "t14-fixture 1.1.0 sha256:38a6566c311e8d629041c6f5c57161fb0a422f775bee867ed7341b824daa918c"
+line-no = 8
+line = "# withdrawn t14-fixture 1.1.0 sha256:38a6566c311e8d629041c6f5c57161fb0a422f775bee867ed7341b824daa918c see notice"
+cancelled = false
+
+[[expected-event]]
+kind = "disable-cause"
+register-project = "t14-fixture"
+release = "1.1.0"
+cause = "withdrawal"
+finding = "release 1.1.0 reads withdrawn by its comment lines under the section 7.2 reading"

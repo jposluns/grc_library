@@ -1,0 +1,21 @@
+# Expected readings of the T10 fixture fleet-hashes-t10.txt, read by gate
+# 120, lint-fleet-n6-reading.py. Each case is one group of the fixture;
+# withdrawn-row-lines lists the one-based line numbers of the rows the
+# withdrawal parser must read withdrawn in N6 mode. Case a is a row whose
+# status is withdrawn with no withdrawal line; case b is a row whose status is
+# release with a standing withdrawal line. A build that reads only the status
+# reads case b not withdrawn and fails the gate. Line numbers count LF line
+# ends from the first line of fleet-hashes-t10.txt.
+schema-version = 1
+
+[[case]]
+name = "a"
+project = "t10-case-a"
+summary = "status withdrawn with no withdrawal or restore line"
+withdrawn-row-lines = [4]
+
+[[case]]
+name = "b"
+project = "t10-case-b"
+summary = "status release with a standing withdrawal line in the row's exact form"
+withdrawn-row-lines = [8]

@@ -1,0 +1,15 @@
+# Synthetic posluns hashes.txt for gate 119: the T9 near-miss cases, one group each; not a register copy
+
+## t9-case-a
+# Withdrawn t9-case-a 1.0.0 sha256:1a02666bda90be79b3971b39cb99fd5d437aeb49dc06f57ecc275c6fa4b55083
+t9-case-a 1.0.0 release sha256:1a02666bda90be79b3971b39cb99fd5d437aeb49dc06f57ecc275c6fa4b55083
+
+## t9-case-b
+t9-case-b 1.0.0 release sha256:a6b405d843285400248905c662fe4427a2057f3c1559ec56722f759b4fbd9465
+# withdrawn t9-case-b 1.0.0 sha256:a6b405d843285400248905c662fe4427a2057f3c1559ec56722f759b4fbd9465
+
+## t9-case-c
+# withdrawn t9-case-c 1.0.0 sha256:39e83189112300603b62dd7acd8477d3781073fb729afb9bac5d201e1b1288a0
+# RESTORED, this notice names no release
+t9-case-c 1.0.0 release sha256:39e83189112300603b62dd7acd8477d3781073fb729afb9bac5d201e1b1288a0
+t9-case-c 1.0.1 release sha256:f11ff0020b846c2e03df4e973b20b7ac8c82201962d35d5fb297d633f30f77a5

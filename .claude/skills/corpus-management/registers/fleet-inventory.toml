@@ -1,0 +1,99 @@
+# Fleet inventory: grc's own FR-PIN-1 file. It is not a pin record; the pin
+# records go in fleet-pins.toml beside this file, created with the first one.
+# Reader: .claude/skills/corpus-management/tools/fleet_records.py, which
+# enforces the field lists below (an unknown or missing field exits 2).
+#
+# Top level: schema-version = 1, then the three arrays below. Paths are
+# repository-relative POSIX paths with no empty, "." or ".." component.
+#
+# [[freeze]]: grc's byte binding of a held install before the producer
+# register's pre-rule record for it arrives (FR-PIN-1 r24 §8c). Fields:
+#   artefact          the artefact's name, as the §9 copy names it.
+#   register-project  its register project; must be a value of [mapping] in
+#                     fleet-register-mapping.toml.
+#   installed-path    the directory the copy is installed in.
+#   files             table: each bound file's path (under installed-path) to
+#                     its SHA-256, 64 lowercase hexadecimal characters.
+#   excluded          table: each path under installed-path that is not bound
+#                     to the reason it is not (a grc-authored file). A path
+#                     is bound or excluded, never both.
+#   disabled          table with exactly cause, utc and no-protection-lost.
+#                     cause is "" (in use), "withdrawal", "rejection",
+#                     "urgent-fix" or "several"; with "" the other two are "";
+#                     otherwise utc is YYYY-MM-DDTHH:MM:SSZ and
+#                     no-protection-lost is the r24 §8a record that disabling
+#                     removes no protection relied on. A disabled copy's
+#                     bytes stay bound: disabling changes no entry in files.
+#
+# [[out-of-scope]]: a tracked artefact FR-PIN-1 does not cover. Fields:
+#   path         a file path, or a directory path ending in /** for the
+#                whole subtree.
+#   r24-section  the r24 section that puts it out of scope, such as §1.
+#   reason       the reason, in words.
+#
+# [[own]]: grc's own list, the grc-authored files that look like an
+# installed artefact (a SKILL.md, LICENSE or NOTICE) but are grc's own work,
+# so no pin applies. Fields: path, reason.
+#
+# Every path appears in at most one entry of the three arrays. The freeze
+# SHA-256 values were computed from the tree at commit
+# 40caff69ddd066069833aefc8937085bdd282702. A change to a bound file changes
+# its value here in the same commit.
+
+schema-version = 1
+
+[[freeze]]
+artefact = "cleanlanguage skill"
+register-project = "cleanlanguage"
+installed-path = ".claude/skills/cleanlanguage"
+disabled = { cause = "", utc = "", no-protection-lost = "" }
+
+[freeze.files]
+".claude/skills/cleanlanguage/LICENSE" = "6743eb7eca003a5a85023c1964c0cac1a63b2baae4e365e2d1cc2a6f6cad7efe"
+".claude/skills/cleanlanguage/NOTICE.md" = "d2c5a1b0ff1641011effaf15026bc1d82d6cb9838a6e7acc49e9d5b6da72d55b"
+".claude/skills/cleanlanguage/SKILL.md" = "654a9c28c2454f877b6e35f95bcb45fd5bf08a92e8b7b3f7671b0d6ff537e620"
+".claude/skills/cleanlanguage/agents/openai.yaml" = "49f459fecc73bf42881e457f9273daf611ddc1d5e044bff414667e8914317f03"
+".claude/skills/cleanlanguage/assets/CL_icon.png" = "6b010e5e834df89f09fb3250dfda3fd186e613dea27598890d2c6451aa8ee16b"
+".claude/skills/cleanlanguage/assets/CL_icon.svg" = "420fe648500ec61aff16379512bd5ead9e74762c042699fd8059dc04624ecd1b"
+".claude/skills/cleanlanguage/references/anti-patterns.md" = "05eed615e9a0d3636a0c8d88c6ad108802b9bc32baa2c00852f9c61f0bd7dd25"
+".claude/skills/cleanlanguage/references/context-modes.md" = "8a51d25b50d9115463697e4cc30b163d5daac3c56197418bb6cf1a2cce3468b9"
+".claude/skills/cleanlanguage/references/examples.md" = "68ddc00dac88d15e04a9e27cf1be7cd0b18761392910bbfd32b2c1d10d35ce13"
+".claude/skills/cleanlanguage/references/qa-checklist.md" = "eede5a4794537104463ad2cb8f31ed9edeffe93d389dc76bedf5dd4ec569fe04"
+
+[freeze.excluded]
+".claude/skills/cleanlanguage/PROVENANCE.md" = "grc-authored provenance record for the vendored copy, not upstream bytes; it changes with grc's own provenance edits, so binding it would make each such edit a freeze edit"
+
+[[out-of-scope]]
+path = ".claude/aiqt/**"
+r24-section = "§1"
+reason = "the vendored AIQT rule pack: a vendored rule pack is not a skill under this rule"
+
+[[out-of-scope]]
+path = ".web/baseline/**"
+r24-section = "§1"
+reason = "the vendored site baseline template: not a plugin or skill, and baseline adoption otherwise stays project-local"
+
+[[out-of-scope]]
+path = ".web/site-card/pin.toml"
+r24-section = "§1"
+reason = "grc's own pin of the vendored site baseline template, outside this rule with the baseline"
+
+[[own]]
+path = "LICENSE"
+reason = "the repository's own licence file"
+
+[[own]]
+path = "NOTICE.md"
+reason = "the repository's own notice file"
+
+[[own]]
+path = ".claude/skills/adopt/SKILL.md"
+reason = "the adopt skill, grc's own work"
+
+[[own]]
+path = ".claude/skills/corpus-management/SKILL.md"
+reason = "the corpus-management skill, grc's own work"
+
+[[own]]
+path = ".claude/skills/corpus-management/src/core/skill/SKILL.md"
+reason = "the corpus-management skill pack source, grc's own work"
