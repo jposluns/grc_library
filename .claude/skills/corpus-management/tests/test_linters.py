@@ -35619,7 +35619,7 @@ class BaselineSiteCardDataTests(unittest.TestCase):
         header = self._header()
         self.assertIn("with no description field the builder's "
                       "card-tags.html would carry sub as og:description", header)
-        self.assertIn("grc does not use card-tags.html", header)
+        self.assertIn("This site does not use card-tags.html", header)
         # The facts behind it: the builder defaults description to sub, the
         # data file sets none, and the build reads no card-tags.html.
         builder = (REPO_ROOT / ".web" / "site-card" / "build_card.js").read_text(
@@ -49079,7 +49079,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-cobit-iso31000-citations.py CWD F bdb88516b2a7be63c386f9d302b931d8ab6c070b3837e9ea6e619babad61eeff
         lint-cobit-title-text.py CWD F effc72d7b5320bdfb6371840aa67de751c55f1f9d34f358909ac82092bedfba9
         lint-collection-enumeration-consistency.py NO_FS F be222202b9df1a9c628e982cbcbd1f104bca12c2948f6661119359494ee0d37f
-        lint-cross-destination-loads.py OWN F 1d33c5f2b511340916cafea1a441d1265c6f245dbb78b60957913a78a741ee2d
+        lint-cross-destination-loads.py OWN F 0e0157feeee8779519d7bbca84986281cf1239a03dc60404150836019bd4db3b
         lint-cross-doc-numbers.py CWD F 1e52e0be3d4b626dbadcbb0dff30aaec11e63b6404ca5577ecf5f562ece2b94d
         lint-cross-file-section-names.py CWD F 6e20b7114ab82452d0d9711e80c85235882baae36e108bae7a8ab25eb5830283
         lint-cross-file-section-refs.py CWD F eeaf1d07db7c72f64660a0964614ccb4de1cbd648cfebf94ba96e940b0575c48
@@ -93241,6 +93241,32 @@ class BaselinePinLinterTests(LinterTestCase):
                                 "a real directory"), 4, result.stdout)
         self.assertIn("4 baseline-pin finding(s).", result.stdout)
 
+    # The pin-version contract is equality: the pin's version is the release
+    # its card builder names in VERSION (baseline SPECIFICATION.md line 116,
+    # the Builder version label row). One exception, dated 2026-12-01:
+    # baseline 1.16.0 keeps the 1.15.2 version labels of the card builder and
+    # of line 1 of .web/baseline/baseline.css on purpose (the template
+    # owner's choice for this release; SPECIFICATION.md line 148), so pin
+    # 1.16.0 is accepted with both labels exactly 1.15.2, and no other pair
+    # is. The relabel is ruled for 1.16.1, not proposed: under
+    # the template owner's ruling of 2026-12-01 to relabel in 1.16.1, both
+    # labels become 1.16.1 in that release, so equality with the pin holds
+    # again from 1.16.1. This is not a less-or-equal rule.
+    PIN_LABEL_EXCEPTIONS = frozenset({
+        # (pin version, builder VERSION label, baseline.css line-1 label)
+        ("1.16.0", "1.15.2", "1.15.2"),
+    })
+
+    @classmethod
+    def pin_release_accepted(cls, pin_version: str, builder_label: str,
+                             stylesheet_label: str | None) -> bool:
+        """Whether the pin's version is accepted for these labels: equal to
+        the builder's label, or the one dated exception above."""
+        if (pin_version, builder_label,
+                stylesheet_label) in cls.PIN_LABEL_EXCEPTIONS:
+            return True
+        return pin_version == builder_label
+
     def test_repository_pin_version_is_the_card_builder_release(self) -> None:
         """In the earlier repository, the pin named 1.9.2 while its [files]
         table carried the 1.10.0 card builder. The builder states the
@@ -93256,12 +93282,49 @@ class BaselinePinLinterTests(LinterTestCase):
             encoding="utf-8")
         release = re.findall(r'^const VERSION = "(\d+\.\d+\.\d+)";$', builder,
                              re.M)
-        self.assertEqual(release, ["1.12.4"], "the pinned builder's release")
-        self.assertEqual(pin["version"], release[0],
-                         "the pin names the release of its card builder")
+        self.assertEqual(release, ["1.15.2"], "the pinned builder's release")
+        line_one = (REPO_ROOT / ".web" / "baseline" / "baseline.css").read_text(
+            encoding="utf-8").split("\n", 1)[0]
+        sheet = re.findall(r"^/\* baseline\.css (\d+\.\d+\.\d+): ", line_one)
+        self.assertTrue(
+            self.pin_release_accepted(pin["version"], release[0],
+                                      sheet[0] if sheet else None),
+            f"the pin names the release of its card builder (pin "
+            f"{pin['version']}, builder {release[0]}, baseline.css {sheet})")
         result = run_linter(self.SCRIPT)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn(f"(baseline {release[0]}).", result.stdout)
+        self.assertIn(f"(baseline {pin['version']}).", result.stdout)
+
+    def test_pin_label_exception_covers_one_pair_only(self) -> None:
+        """The dated exception (the template owner's choice to keep both
+        1.15.2 labels in 1.16.0) accepts pin 1.16.0 only with the builder's
+        and the stylesheet's labels both exactly 1.15.2; every other
+        pin must equal its builder's label. Widening the exception, for
+        example to any pin whose labels are 1.15.2, or adding any other
+        member to the table, fails here."""
+        accepted = (
+            ("1.16.0", "1.15.2", "1.15.2"),
+            ("1.15.2", "1.15.2", "1.15.2"),
+            ("1.12.4", "1.12.4", "1.12.4"),
+            ("1.17.0", "1.17.0", "1.15.2"),
+        )
+        refused = (
+            ("1.16.1", "1.15.2", "1.15.2"),
+            ("1.16.0", "1.15.2", "1.15.3"),
+            ("1.16.0", "1.15.2", None),
+            ("1.16.0", "1.15.3", "1.15.2"),
+            ("1.16.0", "1.15.3", "1.15.3"),
+        )
+        for case in accepted:
+            with self.subTest(case=case):
+                self.assertTrue(self.pin_release_accepted(*case), case)
+        for case in refused:
+            with self.subTest(case=case):
+                self.assertFalse(self.pin_release_accepted(*case), case)
+        self.assertEqual(
+            self.PIN_LABEL_EXCEPTIONS,
+            frozenset({("1.16.0", "1.15.2", "1.15.2")}),
+            "the dated exception table holds exactly the one pair")
 
     def test_pinned_tool_changed_byte_flagged(self) -> None:
         root = self._pin_fixture_root()
