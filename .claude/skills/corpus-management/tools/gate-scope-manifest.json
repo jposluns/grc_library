@@ -95,6 +95,7 @@
       "lint-citation-verification-freshness.py",
       "lint-claude-rules-sync.py",
       "lint-collection-enumeration-consistency.py",
+      "lint-cross-destination-loads.py",
       "lint-doctype-parity.py",
       "lint-gate-citation-inventory.py",
       "lint-gate-count-consistency.py",

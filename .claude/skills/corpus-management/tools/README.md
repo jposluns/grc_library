@@ -1,7 +1,7 @@
 # Repository tooling
 
-**Version:** 0.0.11\
-**Date:** 2026-11-30
+**Version:** 0.0.12\
+**Date:** 2026-12-02
 
 The Corpus-Management compiler (`build-corpus-management.py`) generates two full always-loaded
 prose rules, a compact rule index in the corpus-management skill directory (read when the skill
@@ -63,6 +63,8 @@ python3 .claude/skills/corpus-management/tools/build-taxonomy.py --check        
 ```
 
 Each script prints `OK: ...` on a clean run and exits zero. On findings it prints a grouped report and exits one (or two for environmental failure, e.g., a missing register).
+
+Gate 113, the cross-destination load map audit (`lint-cross-destination-loads.py`), is advisory for now (owner ruling, 2026-11-29). `run_all_audits.sh` and its pre-commit hook run it with `--advisory`: it prints each finding, and the reason a run cannot evaluate, as a `WARN` line and exits zero. Advisory means that a finding, or a run that cannot evaluate, never fails the run or the commit, while a crash of the gate itself (an uncaught error, which exits non-zero) still fails both. No gate 36 regression test runs the gate on this repository or reads its load map or destination file: each test of the gate, and each check on declarations, runs on a fixture tree or fixture text the test builds, and a broken fixture must fail it, so a fault in the gate or in the check still fails the suite while a finding in this repository's declarations fails no test. The gate's result on this repository is printed by the advisory runs above and never asserted by a test. The pre-push guard runs the runner's gate lines as written, so it passes the same flag. Run directly without `--advisory`, the gate exits one on findings and two when it cannot evaluate. Making it blocking is a later owner decision.
 
 To regenerate the auto-generated artefacts after editing document metadata or document structure, run without `--check`:
 
@@ -224,7 +226,7 @@ Unlike `run_all_audits.sh`, the FAST path does not show a passing gate's
 full. The FULL guard path shows them as the runner does: each gate runs with
 a per-gate `GRC_RUNNER_ECHO_TOKEN`, a passing gate's `DUE-SOON` lines are
 always echoed, and its `WARN` and `NOTE` lines are echoed when the gate
-printed the runner-echo marker with that token (gates 6, 72 and 106).
+printed the runner-echo marker with that token (gates 6, 72, 106 and 113).
 It prints a `FAST PATH` line naming the changed paths. The guard lists the
 gates itself, so `run_all_audits.sh` has no skip option. Skipped locally on
 the fast path only, and left to the local server run behind the

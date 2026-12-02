@@ -33,7 +33,7 @@
 #      run_gate does: a per-gate GRC_RUNNER_ECHO_TOKEN, a passing gate's
 #      DUE-SOON lines always shown, and its WARN and NOTE lines shown when
 #      the gate opted in by printing the runner-echo marker with that token
-#      (gates 6, 72 and 106). When the gate-list reading fails, the guard
+#      (gates 6, 72, 106 and 113). When the gate-list reading fails, the guard
 #      FAILS CLOSED to running .claude/skills/corpus-management/tools/run_all_audits.sh whole, gate 36
 #      included, so doubt never drops a check.
 #   1b. Gate 36 whole, as REGRESSION_SHARD_COUNT (6) parallel local shards:
@@ -2139,7 +2139,7 @@ fast_step() {
 # GRC_RUNNER_ECHO_TOKEN (CSPRNG, /dev/urandom fallback, else empty and said
 # so); on a pass its DUE-SOON lines are always shown, and its WARN and NOTE
 # lines too when the gate opted in by printing the runner-echo marker line
-# with this run's token (gates 6, 72 and 106; the token is the part data
+# with this run's token (gates 6, 72, 106 and 113; the token is the part data
 # cannot forge). A failing gate's output is printed in full before the guard
 # exits with the gate's status. The status is captured inside an `if`, as in
 # fast_step.

@@ -1,0 +1,572 @@
+# Corpus-Management plugin split: the destination of every tracked path under
+# .claude/, of the extra load sources outside it, and of every tracked file
+# outside it that a load names. Checked by
+# .claude/skills/corpus-management/tools/lint-cross-destination-loads.py, which
+# also checks the load map beside this file.
+#
+# Destination codes:
+#   P         plugin release; location relative to the plugin root
+#   D         plugin source repository, outside the release; location relative
+#             to that repository (its layout is a phase B decision, see OPEN)
+#   R         stays in this repository; location relative to its root
+#   R-legacy  an old path kept here as a forwarder; location relative to its root
+#   V         maintainer-only; location relative to the private repository
+#   X         stays here (R-located) until a fleet plugin replaces it, then retired
+#
+# An entry whose match ends in / is a directory prefix and its location is a
+# directory too; any other entry is an exact path. An exact entry wins over
+# every prefix and a longer prefix over a shorter one. "open" records why a
+# destination awaits an owner decision; the gate lists each one on every run
+# that evaluates, and a run that stops before evaluation (an invalid root, an
+# unreadable input or an argument error) lists none.
+#
+# "adopter = true" marks a Claude Code configuration folder where an
+# adopter's fork adds its own files (.claude/rules/, skills/, commands/,
+# agents/ or hooks/; a directory prefix, R, kept in place); the area entry is
+# never stale. This repository never tracks the fork declaration
+# .claude/corpus-management/adopter-paths.toml, so here a path that only an
+# area classifies fails the gate: every file this repository ships needs its
+# own entry. A fork adds that declaration (schema = 1, own = [paths or
+# directory prefixes inside the areas]); a path only an area classifies and
+# an own entry covers is then the fork's own, and the gate lists it and the
+# crossing loads from it as NOTE lines without failing. An unmapped crossing
+# load into it from a shipped file is a NOTE line only when the load map's
+# [[unshipped]] list names that pair; any other such load fails.
+#
+# The V entries below do name maintainer-only paths: each says that a tracked
+# file moves to the private repository at phase C and where it lands. This
+# file keeps them because the split needs a destination and a location for
+# every tracked path. The placement rule file decides which paths are
+# maintainer-only; a V entry records that decision for one path, and the gate
+# does not check the V entries against that file. The gate also does not fail
+# a maintainer-only file that a P, D or R entry below classifies (a new file
+# in the skill folder is P by default and would ship in the plugin release).
+#
+# R paths inside the skill folder land at .claude/corpus-management/ when the
+# R and X move runs; R paths that are native Claude Code configuration (the
+# project CLAUDE.md, settings, rules, other skills and commands) keep their
+# place, because phase A leaves Claude Code configuration unchanged.
+
+schema = 1
+
+# ---------------------------------------------------------------------------
+# Plugin release: the skill folder by default, then the overrides below.
+# ---------------------------------------------------------------------------
+
+[[path]]
+match = ".claude/skills/corpus-management/"
+destination = "P"
+location = "skills/corpus-management/"
+
+[[path]]
+match = ".claude/hooks/_hook_state.py"
+destination = "P"
+location = "hooks/_hook_state.py"
+
+[[path]]
+match = ".claude/hooks/_hookutil.py"
+destination = "P"
+location = "hooks/_hookutil.py"
+
+[[path]]
+match = ".claude/hooks/block-branch-to-main-edit.py"
+destination = "P"
+location = "hooks/block-branch-to-main-edit.py"
+
+[[path]]
+match = ".claude/hooks/block-bulk-git-add.py"
+destination = "P"
+location = "hooks/block-bulk-git-add.py"
+
+[[path]]
+match = ".claude/hooks/block-repeated-tool-failure.py"
+destination = "P"
+location = "hooks/block-repeated-tool-failure.py"
+
+[[path]]
+match = ".claude/hooks/block-stdin-interpreter.py"
+destination = "P"
+location = "hooks/block-stdin-interpreter.py"
+
+[[path]]
+match = ".claude/hooks/block-unbumped-version-commit.py"
+destination = "P"
+location = "hooks/block-unbumped-version-commit.py"
+
+[[path]]
+match = ".claude/hooks/block-verification-pipes.py"
+destination = "P"
+location = "hooks/block-verification-pipes.py"
+
+[[path]]
+match = ".claude/commands/claim-fit.md"
+destination = "P"
+location = "commands/claim-fit.md"
+
+[[path]]
+match = ".claude/commands/matrix-fit.md"
+destination = "P"
+location = "commands/matrix-fit.md"
+
+[[path]]
+match = ".claude/commands/reference-audit.md"
+destination = "P"
+location = "commands/reference-audit.md"
+
+[[path]]
+match = ".claude/commands/screen-publications.md"
+destination = "P"
+location = "commands/screen-publications.md"
+
+[[path]]
+match = ".claude/commands/validate-pr.md"
+destination = "P"
+location = "commands/validate-pr.md"
+
+[[path]]
+match = ".claude/commands/validate.md"
+destination = "P"
+location = "commands/validate.md"
+
+[[path]]
+match = ".claude/references/corpus-management/"
+destination = "P"
+location = "references/corpus-management/"
+
+[[path]]
+match = ".claude/skills/corpus-management/specs/instruction-ai-document-ingestion.md"
+destination = "P"
+location = "skills/corpus-management/specs/instruction-ai-document-ingestion.md"
+
+# ---------------------------------------------------------------------------
+# Stays in this repository: skill-folder project data and project tooling.
+# ---------------------------------------------------------------------------
+
+[[path]]
+match = ".claude/skills/corpus-management/adopter-config.json"
+destination = "R"
+location = ".claude/corpus-management/adopter-config.json"
+
+[[path]]
+match = ".claude/skills/corpus-management/data/"
+destination = "R"
+location = ".claude/corpus-management/data/"
+
+[[path]]
+match = ".claude/skills/corpus-management/registers/"
+destination = "R"
+location = ".claude/corpus-management/registers/"
+
+[[path]]
+match = ".claude/skills/corpus-management/specs/"
+destination = "R"
+location = ".claude/corpus-management/specs/"
+
+[[path]]
+match = ".claude/skills/corpus-management/tests/test_hook_installation.py"
+destination = "R"
+location = ".claude/corpus-management/tests/test_hook_installation.py"
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/run_all_audits.sh"
+destination = "R"
+location = ".claude/corpus-management/tools/run_all_audits.sh"
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/run-pr-time-checks.sh"
+destination = "R"
+location = ".claude/corpus-management/tools/run-pr-time-checks.sh"
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/gate-scope-manifest.json"
+destination = "R"
+location = ".claude/corpus-management/tools/gate-scope-manifest.json"
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/lint-audit-gate-parity.py"
+destination = "R"
+location = ".claude/corpus-management/tools/lint-audit-gate-parity.py"
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/lint-cross-destination-loads.py"
+destination = "R"
+location = ".claude/corpus-management/tools/lint-cross-destination-loads.py"
+note = "Sits in the skill tools folder until the R and X move, because gate 35 accepts gate scripts only there."
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/install-git-hooks.sh"
+destination = "R"
+location = ".claude/corpus-management/tools/install-git-hooks.sh"
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/git-hooks/"
+destination = "R-legacy"
+location = ".claude/skills/corpus-management/tools/git-hooks/"
+note = "The old dispatchers stay here byte-identical, because installed shims name them; the move adds new dispatchers at .claude/corpus-management/git-hooks/."
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/pre-push-hook.py"
+destination = "R-legacy"
+location = ".claude/skills/corpus-management/tools/pre-push-hook.py"
+note = "The move puts the tool at .claude/corpus-management/tools/pre-push-hook.py and leaves this path as a forwarder to it."
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/check-dirty-tree-push.py"
+destination = "R-legacy"
+location = ".claude/skills/corpus-management/tools/check-dirty-tree-push.py"
+note = "The move puts the tool at .claude/corpus-management/tools/check-dirty-tree-push.py and leaves this path as a forwarder to it."
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/adopt-preflight-guard.py"
+destination = "R"
+location = ".claude/corpus-management/tools/adopt-preflight-guard.py"
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/adopt-bootstrap-ref.py"
+destination = "R"
+location = ".claude/corpus-management/tools/adopt-bootstrap-ref.py"
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/alignment-register-aliases.json"
+destination = "R"
+location = ".claude/corpus-management/tools/alignment-register-aliases.json"
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/alignment-register-exclusions.json"
+destination = "R"
+location = ".claude/corpus-management/tools/alignment-register-exclusions.json"
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/alignment_citation_ids.json"
+destination = "R"
+location = ".claude/corpus-management/tools/alignment_citation_ids.json"
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/standards-currency-unpinned-baseline.json"
+destination = "R"
+location = ".claude/corpus-management/tools/standards-currency-unpinned-baseline.json"
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/sweep-preflight-exemptions.json"
+destination = "R"
+location = ".claude/corpus-management/tools/sweep-preflight-exemptions.json"
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/todo-number-floor.json"
+destination = "R"
+location = ".claude/corpus-management/tools/todo-number-floor.json"
+
+[[path]]
+match = ".claude/corpus-management/"
+destination = "R"
+location = ".claude/corpus-management/"
+
+# ---------------------------------------------------------------------------
+# Stays in this repository: native Claude Code configuration, kept in place.
+# ---------------------------------------------------------------------------
+
+[[path]]
+match = ".claude/CLAUDE.md"
+destination = "R"
+location = ".claude/CLAUDE.md"
+
+[[path]]
+match = ".claude/settings.json"
+destination = "R"
+location = ".claude/settings.json"
+
+[[path]]
+match = ".claude/commands/adopt.md"
+destination = "R"
+location = ".claude/commands/adopt.md"
+
+[[path]]
+match = ".claude/skills/adopt/"
+destination = "R"
+location = ".claude/skills/adopt/"
+
+[[path]]
+match = ".claude/rules/corpus-management/"
+destination = "R"
+location = ".claude/rules/corpus-management/"
+note = "Compiler output from the P pack source; the always-loaded copies stay in the project."
+
+[[path]]
+match = ".claude/aiqt/"
+destination = "R"
+location = ".claude/aiqt/"
+open = "Vendored AIQT pack. The fleet-plugin ruling installs fleet plugins from pinned marketplace entries instead of vendoring, and the guardrails reply pins aiqt to a release tag; if that plugin replaces this copy, the destination is X, not R. Owner decision."
+
+[[path]]
+match = ".claude/rules/aiqt/"
+destination = "R"
+location = ".claude/rules/aiqt/"
+open = "Local copies of the vendored AIQT rules; they follow the .claude/aiqt/ decision (R, or X once an aiqt fleet plugin replaces the vendored pack). Owner decision."
+
+[[path]]
+match = ".claude/rules/security/"
+destination = "R"
+location = ".claude/rules/security/"
+open = "Local copies of the vendored AIQT security rules; they follow the .claude/aiqt/ decision (R, or X once an aiqt fleet plugin replaces the vendored pack). Owner decision."
+
+[[path]]
+match = ".claude/skills/cleanlanguage/"
+destination = "R"
+location = ".claude/skills/cleanlanguage/"
+open = "Vendored cleanlanguage skill. Its fleet plugin is to be installed only after that project's review; once it is, this copy is X, not R. Owner decision."
+
+# ---------------------------------------------------------------------------
+# Outside .claude/: extra load sources the gate reads.
+# ---------------------------------------------------------------------------
+
+[[path]]
+match = ".pre-commit-config.yaml"
+destination = "R"
+location = ".pre-commit-config.yaml"
+
+[[path]]
+match = ".github/workflows/"
+destination = "R"
+location = ".github/workflows/"
+
+[[path]]
+match = ".github/workflows/pr-attribution.yml"
+destination = "V"
+location = ".github/workflows/pr-attribution.yml"
+
+# ---------------------------------------------------------------------------
+# Outside .claude/: tracked files a load names (a Markdown link or a Python
+# import or string that resolves to them). The corpus and the project files
+# stay in this repository; the site tree is maintainer-only. An entry here is
+# stale once nothing loads a file under it.
+# ---------------------------------------------------------------------------
+
+[[path]]
+match = "README.md"
+destination = "R"
+location = "README.md"
+
+[[path]]
+match = "CONTRIBUTING.md"
+destination = "R"
+location = "CONTRIBUTING.md"
+
+[[path]]
+match = ".working/"
+destination = "R"
+location = ".working/"
+
+[[path]]
+match = "ai/"
+destination = "R"
+location = "ai/"
+
+[[path]]
+match = "architecture/"
+destination = "R"
+location = "architecture/"
+
+[[path]]
+match = "compliance/"
+destination = "R"
+location = "compliance/"
+
+[[path]]
+match = "crypto/"
+destination = "R"
+location = "crypto/"
+
+[[path]]
+match = "dev-security/"
+destination = "R"
+location = "dev-security/"
+
+[[path]]
+match = "governance/"
+destination = "R"
+location = "governance/"
+
+[[path]]
+match = "operations/"
+destination = "R"
+location = "operations/"
+
+[[path]]
+match = "privacy/"
+destination = "R"
+location = "privacy/"
+
+[[path]]
+match = "risk/"
+destination = "R"
+location = "risk/"
+
+[[path]]
+match = "security/"
+destination = "R"
+location = "security/"
+
+[[path]]
+match = "supply-chain/"
+destination = "R"
+location = "supply-chain/"
+
+[[path]]
+match = ".web/"
+destination = "V"
+location = ".web/"
+note = "The site generator leaves this repository in the maintainer-only sweep."
+
+# ---------------------------------------------------------------------------
+# Adopter areas: Claude Code configuration folders where a fork adds its own
+# files. Every file this repository ships in them has its own entry above, so
+# only a fork's additions fall to these entries.
+# ---------------------------------------------------------------------------
+
+[[path]]
+match = ".claude/rules/"
+destination = "R"
+location = ".claude/rules/"
+adopter = true
+
+[[path]]
+match = ".claude/skills/"
+destination = "R"
+location = ".claude/skills/"
+adopter = true
+
+[[path]]
+match = ".claude/commands/"
+destination = "R"
+location = ".claude/commands/"
+adopter = true
+
+[[path]]
+match = ".claude/agents/"
+destination = "R"
+location = ".claude/agents/"
+adopter = true
+
+[[path]]
+match = ".claude/hooks/"
+destination = "R"
+location = ".claude/hooks/"
+adopter = true
+
+# ---------------------------------------------------------------------------
+# Plugin source repository, outside the release.
+# ---------------------------------------------------------------------------
+
+[[path]]
+match = ".claude/skills/corpus-management/tests/"
+destination = "D"
+location = "skills/corpus-management/tests/"
+open = "The plugin source repository layout (where the D tests and tools sit beside the plugin source) is not fixed; these locations mirror the plugin layout until phase B decides. Owner decision."
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/measure-regression-timings.py"
+destination = "D"
+location = "skills/corpus-management/tools/measure-regression-timings.py"
+open = "The plugin source repository layout is not fixed; this location mirrors the plugin layout until phase B decides. Owner decision."
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/reconcile-regression-shards.py"
+destination = "D"
+location = "skills/corpus-management/tools/reconcile-regression-shards.py"
+open = "The plugin source repository layout is not fixed; this location mirrors the plugin layout until phase B decides. Owner decision."
+
+# ---------------------------------------------------------------------------
+# Maintainer-only: moves to the private repository (tests by the suite split,
+# tools by the maintainer-only sweep). Both private folders are proposals.
+# ---------------------------------------------------------------------------
+
+[[path]]
+match = ".claude/skills/corpus-management/tests/test_web_draft.py"
+destination = "V"
+location = "maintainer-tests/tests/test_web_draft.py"
+open = "The private suite layout (maintainer-tests/tests/) is a proposal of the suite split, not yet created; the location is provisional. Owner decision."
+
+[[path]]
+match = ".claude/skills/corpus-management/tests/test_portability.py"
+destination = "V"
+location = "maintainer-tests/tests/test_portability.py"
+open = "The private suite layout (maintainer-tests/tests/) is a proposal of the suite split, not yet created; the location is provisional. Owner decision."
+
+[[path]]
+match = ".claude/skills/corpus-management/tests/fixtures/web-editions/"
+destination = "V"
+location = "maintainer-tests/tests/fixtures/web-editions/"
+open = "The private suite layout (maintainer-tests/tests/) is a proposal of the suite split, not yet created; the location is provisional. Owner decision."
+
+[[path]]
+match = ".claude/skills/corpus-management/tests/fixtures/pre-promotion-draft-inventory.txt"
+destination = "V"
+location = "maintainer-tests/tests/fixtures/pre-promotion-draft-inventory.txt"
+open = "The private suite layout (maintainer-tests/tests/) is a proposal of the suite split, not yet created; the location is provisional. Owner decision."
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/pre-push-guard.sh"
+destination = "V"
+location = "maintainer-tools/pre-push-guard.sh"
+open = "The private tools folder (maintainer-tools/) is a proposal; where the maintainer-only sweep puts the V tools in the private repository is not decided. Owner decision."
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/quick-guard.sh"
+destination = "V"
+location = "maintainer-tools/quick-guard.sh"
+open = "The private tools folder (maintainer-tools/) is a proposal; where the maintainer-only sweep puts the V tools in the private repository is not decided. Owner decision."
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/check-pr-attribution.py"
+destination = "V"
+location = "maintainer-tools/check-pr-attribution.py"
+open = "The private tools folder (maintainer-tools/) is a proposal; where the maintainer-only sweep puts the V tools in the private repository is not decided. Owner decision."
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/detect-collection-candidates.py"
+destination = "V"
+location = "maintainer-tools/detect-collection-candidates.py"
+open = "The private tools folder (maintainer-tools/) is a proposal; where the maintainer-only sweep puts the V tools in the private repository is not decided. Owner decision."
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/lint-baseline-pin.py"
+destination = "V"
+location = "maintainer-tools/lint-baseline-pin.py"
+open = "The private tools folder (maintainer-tools/) is a proposal; where the maintainer-only sweep puts the V tools in the private repository is not decided. Owner decision."
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/lint-web-corpus-links.py"
+destination = "V"
+location = "maintainer-tools/lint-web-corpus-links.py"
+open = "The private tools folder (maintainer-tools/) is a proposal; where the maintainer-only sweep puts the V tools in the private repository is not decided. Owner decision."
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/check-portability.sh"
+destination = "V"
+location = "maintainer-tools/check-portability.sh"
+open = "The private tools folder (maintainer-tools/) is a proposal; where the maintainer-only sweep puts the V tools in the private repository is not decided. Owner decision."
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/lint-internal-work-refs.py"
+destination = "V"
+location = "maintainer-tools/lint-internal-work-refs.py"
+open = "The private tools folder (maintainer-tools/) is a proposal; where the maintainer-only sweep puts the V tools in the private repository is not decided. Owner decision."
+
+# ---------------------------------------------------------------------------
+# Retired once fleet plugins replace them; R-located until then.
+# ---------------------------------------------------------------------------
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/lint-aiqt-vendor-digest.py"
+destination = "X"
+location = ".claude/corpus-management/tools/lint-aiqt-vendor-digest.py"
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/lint-claude-rules-sync.py"
+destination = "X"
+location = ".claude/corpus-management/tools/lint-claude-rules-sync.py"
+
+[[path]]
+match = ".claude/skills/corpus-management/tools/check-clean-language-upstream.py"
+destination = "X"
+location = ".claude/corpus-management/tools/check-clean-language-upstream.py"

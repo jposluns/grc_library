@@ -94,11 +94,12 @@ run_gate() {
         # shows lines that start with DUE-SOON (gate 72's due-soon band), so a
         # lapse shows at resume. A gate whose output has the exact marker line
         # below, followed by a space and this run's token, also shows lines that
-        # start with WARN or NOTE; only gates 6, 72 and 106 print it (RUNNER_ECHO_MARKER
-        # in their scripts, printed only when GRC_RUNNER_ECHO_TOKEN is set), gate 6
-        # for its UNPINNED and UNREGISTERED count line, gate 72 for its stale,
-        # future-dated and untiered lines and gate 106 for its
-        # low-headroom line. The key is a line the gate
+        # start with WARN or NOTE; only gates 6, 72, 106 and 113 print it
+        # (RUNNER_ECHO_MARKER in their scripts, printed only when
+        # GRC_RUNNER_ECHO_TOKEN is set), gate 6 for its UNPINNED and
+        # UNREGISTERED count line, gate 72 for its stale, future-dated and
+        # untiered lines, gate 106 for its low-headroom line and gate 113 for
+        # its OPEN classifications and adopter-area paths. The key is a line the gate
         # declares in its own output, not its script path, so a rename, move or
         # other invocation path of the script cannot switch the echo off. The
         # token is the part data cannot forge: the marker text is public, and gate
@@ -275,6 +276,13 @@ run_gate "Isolated-launch import audit"                          python3 .claude
 run_gate "Baseline-pin integrity audit"                          python3 .claude/skills/corpus-management/tools/lint-baseline-pin.py
 run_gate "Public hooks syntax and registration-parity audit"     python3 .claude/skills/corpus-management/tools/lint-hooks-syntax.py
 run_gate "Internal work reference floor audit"                    python3 .claude/skills/corpus-management/tools/lint-internal-work-refs.py
+# Gate 113 is advisory (owner ruling, 2026-11-29): with --advisory it prints
+# each finding as a WARN line, which this runner shows on a pass because the
+# gate prints the runner-echo marker, and exits 0, so it never fails this
+# run. Run directly without --advisory, it exits 1 on findings. Making it
+# blocking (dropping --advisory here, in .pre-commit-config.yaml and in
+# GATE_ARGV of lint-audit-gate-parity.py) is a later owner decision.
+run_gate "Cross-destination load map audit"                       python3 .claude/skills/corpus-management/tools/lint-cross-destination-loads.py --advisory
 
 # ----------------------------------------------------------------------
 # Summary

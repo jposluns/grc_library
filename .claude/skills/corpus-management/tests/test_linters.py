@@ -48939,11 +48939,14 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
     --aiqt-root; its parser and local validation dependencies are pinned below.
 
     DRIFT CHECK: A means sha256 of the exact AST surface; F means sha256 of all
-    file bytes. Both mode and digest are checked. The only certified AST grammar
+    file bytes; M means sha256 of all file bytes less the first YYYY-MM-DD value
+    right after **Date:** and one space at the start of a line (that value only),
+    for a .md file holding one, because the commit sets that Date and a pin must not change with it. Both mode and
+    digest are checked. The only certified AST grammar
     is an unaliased argparse import, one plain parser construction, literal
     add_argument declarations and one final parse_args call. Application code,
     forwarding, other imports, custom types/actions, parents and subparsers all
-    require F. Every current tool uses F. This deliberately requires review of
+    require F. Every current tool uses F, and the Markdown README uses M. This deliberately requires review of
     comments and unrelated edits too, including all shell edits.
 
     AST cross-check blind spots, exactly: _surface recognizes call spellings only,
@@ -48999,7 +49002,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
     # Exact path, policy, mode, sha256. Update only after path-argument review.
     INVENTORY = """
         detect-collection-candidates.py NO_FS F d18a8090aa251bae2b14d4aeaf740fd96314cb2628f26c4f8f33f2f714acbb60
-        README.md DATA F 791a8a7443ce8aa147ca58b10cd6de17bfa6311f85d29b5c147b42eb31e8d21a
+        README.md DATA M afd2152d95e960c65b7c6356d3f5e2f2fb0240934ae371ef7d691068b8bf2e6c
         adopt-bootstrap-ref.py OWN F ec19e2c45233ad02ca422349c0778a3c17463e6fc23fe9bf0591d822ac8d531c
         adopt-preflight-guard.py FIXED F 73ab980af0fa53c8a485af18b7bdaee1b7bfef218c37982593e30c66d7f85f66
         aiqt_bootstrap.py PASSIVE F 1f617d3d14213da6e225dabc21c49c253a3738531304e5c7924e87878c1d2206
@@ -49049,7 +49052,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         check-version-bump-on-pr.py NO_FS F c0aaefac08a658834846417e1049dd17cdec4caae3224914fcb64c863a8b2ad1
         citation_publishers.py PASSIVE F 8f367f75830d8b235e1019615b4e876c0ee562c6c5819e4bf4118325f1bb5dff
         cobit_iso31000_reference.py PASSIVE F 396aa674262ec1a794c27adb7ce50f8b2adbfe863eec66e7845a45a07fbd2c61
-        gate-scope-manifest.json DATA F 07d7bc133eabbffa5faba9a7136e2e4cde7fa9567357f177f8fa5ebd4292629a
+        gate-scope-manifest.json DATA F e5953f39f155617a9f9f004b5084487f29d88f82d929939c7ac2205f44d72712
         git-hooks/commit-msg MESSAGE F 64510e0d473663d37e6416287e8edce7b4043619e64fea8c5cb2a82200a5ab97
         git-hooks/pre-commit FIXED F 2e0764cdda683815ee41c7cc762d6834137ff6fc21c7e03e6a18cef65960a1ce
         git-hooks/pre-push TRANSPORT F a7e4da49d2f18e10ab2f88f31bf5264485486bd206f77aed0ed68c63bbb59a33
@@ -49061,7 +49064,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-aiqt-vendor-digest.py NO_FS F 49f26e0c53d3c6c5b88c455204bec8a092ddca252890e189f4dc988baf0e7c8d
         lint-alignment-citation-existence.py CWD F e7792b9664730a6b542285fa654de20ec9d39af7aa6cb553813ff2efa865152c
         lint-allowlist-spec-parity.py NO_FS F e8f452096456f55cd880fdb79b01ac18cadbcbfc966b67e1ab9b9ef43e8ea1db
-        lint-audit-gate-parity.py OWN F 148ce8b1ae56c2bc5241f04eebcbaad0d45d1640463b01cb25c4340d5751bb99
+        lint-audit-gate-parity.py OWN F 7dd556f1ee4935b0af2a408a743436f797d045c3502658914e3a91fa88bd159e
         lint-audit-spec-detailed-prose.py OWN F 49ba119b94f997b1c35560dab6087ef16c936a09c02a84f3fa02a1925412e390
         lint-bare-normative-shall.py ROOT F 0de8d8f46a8d953aa02ca38c8b86d8f08a5c642e1b900483f3008c2c3983e203
         lint-baseline-pin.py OWN F 33cbe14512f04fb1da1c9c0a44e53ecaef7e618968e8314a48b812b30595035a
@@ -49076,6 +49079,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-cobit-iso31000-citations.py CWD F bdb88516b2a7be63c386f9d302b931d8ab6c070b3837e9ea6e619babad61eeff
         lint-cobit-title-text.py CWD F effc72d7b5320bdfb6371840aa67de751c55f1f9d34f358909ac82092bedfba9
         lint-collection-enumeration-consistency.py NO_FS F be222202b9df1a9c628e982cbcbd1f104bca12c2948f6661119359494ee0d37f
+        lint-cross-destination-loads.py OWN F 1d33c5f2b511340916cafea1a441d1265c6f245dbb78b60957913a78a741ee2d
         lint-cross-doc-numbers.py CWD F 1e52e0be3d4b626dbadcbb0dff30aaec11e63b6404ca5577ecf5f562ece2b94d
         lint-cross-file-section-names.py CWD F 6e20b7114ab82452d0d9711e80c85235882baae36e108bae7a8ab25eb5830283
         lint-cross-file-section-refs.py CWD F eeaf1d07db7c72f64660a0964614ccb4de1cbd648cfebf94ba96e940b0575c48
@@ -49148,19 +49152,19 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         matrix_code_parse.py PASSIVE F 62df77ba801019b06afea2a1474836a90dc2e8385f7d99becef9d393c511f622
         measure-regression-timings.py WRITE F 1fca503f14f0629108324b120394fbb6cd21fc8f00e1db21bf3fde01241297be
         nist_csf_reference.py PASSIVE F 4ba36a9172b5e3c4cd873dc1ae2db7425db94310b801c8f343de55b59ee078c7
-        pre-push-guard.sh FIXED F 9d808a10c1a843043a5a680062088bd62d0799ec1c6414443250e9a2cf42177f
+        pre-push-guard.sh FIXED F 084c181b24b2b6acad6bc9f806ff64299521912af00370ff7a796972854ed9f8
         pre-push-hook.py TRANSPORT F 4815dee626229ff9c6333fd5a693d82be2b56e42a3408687ca86d4a454d66d74
         preflight-changelog.py NO_FS F 4a8ab78b13076b2fa1b61333766417034094db2a1e81269048d59fb14f9c50bf
         preflight-version-date.py NO_FS F 31cfe7d03173f406ba0d5b2ff2dfd0fcdf59686c94150aba3a597b3a714e0879
         preflight_language_runner.py CHILD F 7040c5428e5838a4ceaae070e632c4a94fc8035b63a04203ade4adc2fcb33403
         provision_citations.py PASSIVE F a65bc1c1df6d285f6a081f121762853a6eb5ef9e894ef864b5a5a7a758d8e6e7
-        quick-guard.sh FIXED F f5887a6bbcc8577045dd857399874503304003351db1bdac25effe936aecf790
+        quick-guard.sh FIXED F 00102bb5cef1f035cadf2eda72c6f67b14c7e9bdbe158b9be691aaa2b790d094
         reconcile-regression-shards.py OWN F 397fea486ab474661a089a4743158522729150686312b113a9319a88e092c761
         residual-scan.py NO_FS F c4c8e1807e87e490bdf9958f631ee9ee333c747846317014b354f81d5c7c7948
         run-linter-regression.py WRITE F 066bca5f81e02b6de47b880bf12f175f69a4eb9bf29338a604d7a648334ad568
         run-pr-time-checks.sh FIXED F 1c07008870b9cf5b7fe0febe7bbd05c38678701d9ff9bf010350cc0fd440e372
         run-shell-stubbed.py NO_FS F cd213701c8efe3fe86f798a554f6d735bb9eea132a1a565c6742bd6fa582a74a
-        run_all_audits.sh FIXED F ea694f8056b43e6361f4136a570af3b28be017c117640127e280d5f71632c3f4
+        run_all_audits.sh FIXED F 2eb44489d2b975b4eaab5473cd4f81057700d950b633fb86d78ce2d0cf8b0e6c
         safe_fs.py PASSIVE F 13c29f1625ffc04ba289a42a2ba241e2d68a77c9420b114f2a96e58c4b5ad35a
         scan-publication-instruction-content.py OWN F 62fd62e2345b14ae59e33db7ef62cf131bdbdb9eb2f75cc3f5bab3391cbdd17f
         skill-verdict-fields.json DATA F 3a9c5b89ed3acc1a7bdbda02b5630379c1ef016fc58b34e4338a485ad3fd4cb8
@@ -49299,7 +49303,13 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
     def _pin(cls, path, data):
         import hashlib
         import json
+        import re
         mode, payload = "F", data
+        if path.endswith(".md"):
+            undated = re.sub(rb"(?m)^(\*\*Date:\*\* )[0-9]{4}-[0-9]{2}-[0-9]{2}", rb"\1",
+                             data, count=1)
+            if undated != data:
+                mode, payload = "M", undated
         if path.endswith(".py"):
             try:
                 surface, exact = cls._surface(data)
@@ -49634,7 +49644,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         source = Path(__file__).read_text(encoding='utf-8')
         name = '.claude/skills/corpus-management/tools/README.md'
         updated = helper.refreshed(source, REPO_ROOT, [name], type(self))
-        self.assertIn('README.md DATA F ', updated)
+        self.assertIn('README.md DATA M ', updated)
         self.assertEqual(helper.refreshed(updated, REPO_ROOT, [name], type(self)), updated)
         for paths in ([], [name, name], ['../README.md'], ['README.md']):
             with self.subTest(paths=paths), self.assertRaises(ValueError):
@@ -49721,6 +49731,21 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
                 with self.subTest(path=name), self.assertRaises(ValueError):
                     helper.refreshed(source, root, [name], type(self))
             self.assertEqual(Path(__file__).read_text(encoding='utf-8'), source)
+
+    def test_readme_pin_survives_the_commit_time_date(self):
+        # The commit sets the README's Date line, so a pin over all of its bytes
+        # broke on every commit made on a later day. The pin leaves that value
+        # out, and only that value: any other edit still changes it.
+        import re
+        path = SKILL_ROOT / "tools" / "README.md"
+        data = path.read_bytes()
+        self.assertRegex(data, rb"(?m)^\*\*Date:\*\* [0-9]{4}-[0-9]{2}-[0-9]{2}")
+        row = self._rows(self.INVENTORY, 4)["README.md"]
+        self.assertEqual(row[1:], self._pin("README.md", data))
+        redated = re.sub(rb"(?m)^(\*\*Date:\*\* )[0-9-]+", rb"\g<1>2099-12-31", data, count=1)
+        self.assertNotEqual(redated, data)
+        self.assertEqual(self._pin("README.md", redated), self._pin("README.md", data))
+        self.assertNotEqual(self._pin("README.md", redated + b"x\n"), self._pin("README.md", data))
 
     def test_every_tool_file_has_exactly_one_policy_and_pin(self):
         files = self._files(SKILL_ROOT / "tools")
@@ -68460,6 +68485,7 @@ class CorpusManagementScanScopeTests(unittest.TestCase):
         lint-citation-verification-freshness.py
         lint-claude-rules-sync.py
         lint-collection-enumeration-consistency.py
+        lint-cross-destination-loads.py
         lint-doctype-parity.py
         lint-gate-citation-inventory.py
         lint-hooks-syntax.py
@@ -95585,6 +95611,2780 @@ class CompileCheckCoverageListingAndEscapeTests(unittest.TestCase):
         self.assertTrue(failures[0].startswith(f"{copy}: SyntaxError: "), failures)
         self.assertIn("invalid escape sequence", failures[0])
         self.assertIn(f"line {lineno})", failures[0])
+
+
+class CrossDestinationLoadsTests(LinterTestCase):
+    """.claude/skills/corpus-management/tools/lint-cross-destination-loads.py:
+    every tracked path under ``.claude/`` has one destination in
+    ``.claude/corpus-management/destinations.toml`` and every load found
+    between two destinations is listed in
+    ``.claude/corpus-management/load-map.toml``; a finding exits 1 and an
+    input the gate cannot evaluate exits 2 (never a pass).
+
+    Each fixture builds a synthetic repository root in a unique mkdtemp
+    directory under ``tests/tmp/``, stages its files in a fresh git index
+    there (git init and git add, no commit), since the gate reads only the
+    files git tracks, and points the gate at it with ``--root``. No test
+    runs the gate on this repository or reads its declaration files (the
+    rule stated above _literal_linter_loads): the gate's result on this
+    repository is printed by the advisory audit runner, never asserted.
+    """
+
+    SCRIPT = ".claude/skills/corpus-management/tools/lint-cross-destination-loads.py"
+    DEST = ".claude/corpus-management/destinations.toml"
+    MAP = ".claude/corpus-management/load-map.toml"
+    # A plugin skill folder, one project data file inside it (an exact entry
+    # that wins over the prefix) and the declaration folder itself.
+    BASE_ENTRIES = (
+        ('.claude/skills/demo/', 'P', 'skills/demo/'),
+        ('.claude/skills/demo/data.json', 'R', '.claude/corpus-management/data.json'),
+        ('.claude/corpus-management/', 'R', '.claude/corpus-management/'),
+    )
+    # The fork declaration, built from parts: the gate reads this file, and in
+    # a fork, where the declaration is tracked, a literal path here would be a
+    # D->R load into it (codex r3 finding 2).
+    FORK = ".claude/" + "corpus-management/adopter-paths.toml"
+    # The P tool names the R data file by its full path: one P->R load.
+    TOOL = 'DATA = ".claude/skills/demo/data.json"\n'
+    P_TO_R = ('.claude/skills/demo/tool.py', '.claude/skills/demo/data.json', 'P->R')
+
+    @staticmethod
+    def _entry(match: str, code: str, where: str, extra: str = "") -> str:
+        return (f'[[path]]\nmatch = "{match}"\ndestination = "{code}"\n'
+                f'location = "{where}"\n{extra}\n')
+
+    @classmethod
+    def _destinations(cls, *extra_entries: str, entries=None) -> str:
+        rows = cls.BASE_ENTRIES if entries is None else entries
+        return ("schema = 1\n\n" + "".join(cls._entry(*row) for row in rows)
+                + "".join(extra_entries))
+
+    @staticmethod
+    def _load_map(*loads: tuple[str, str, str]) -> str:
+        return "schema = 1\n\n" + "".join(
+            f'[[load]]\nsource = "{s}"\ntarget = "{t}"\nroute = "{r}"\n\n'
+            for s, t, r in loads)
+
+    def _git(self, root: Path, *args: str) -> None:
+        subprocess.run(["git", "-C", str(root), *args], check=True,
+                       capture_output=True)
+
+    def _root(self, *, destinations: str | None = None, load_map: str | None = None,
+              extra: dict[str, str] | None = None) -> Path:
+        FIXTURE_DIR.mkdir(parents=True, exist_ok=True)
+        root = Path(tempfile.mkdtemp(prefix="cross-destination-loads-", dir=FIXTURE_DIR))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        files = {
+            ".claude/skills/demo/tool.py": self.TOOL,
+            ".claude/skills/demo/data.json": "{}\n",
+            self.DEST: self._destinations() if destinations is None else destinations,
+            self.MAP: self._load_map(self.P_TO_R) if load_map is None else load_map,
+            **(extra or {}),
+        }
+        for rel, text in files.items():
+            path = root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        self._git(root, "init", "-q")
+        self._git(root, "add", "-A")
+        return root
+
+    def _run(self, root: Path, *args: str) -> subprocess.CompletedProcess:
+        return run_linter(self.SCRIPT, "--root", root, *args)
+
+    def _assert_findings(self, result: subprocess.CompletedProcess, *needles: str) -> None:
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("FAIL:", result.stdout)
+        for needle in needles:
+            self.assertIn(needle, result.stdout)
+
+    def _assert_cannot_evaluate(self, result: subprocess.CompletedProcess, needle: str) -> None:
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn(needle, result.stderr)
+        self.assertIn("lint-cross-destination-loads: cannot evaluate", result.stderr)
+        self.assertIn("never a pass", result.stderr)
+
+    def test_classified_and_mapped_tree_passes(self) -> None:
+        result = self._run(self._root(), "--list-crossings")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("4 tracked path(s) under .claude/ classified: P 1, D 0, R 3,",
+                      result.stdout)
+        self.assertIn("1 crossing load(s) found; 1 load-map entr(ies)", result.stdout)
+        self.assertIn("P->R .claude/skills/demo/tool.py -> .claude/skills/demo/data.json",
+                      result.stdout)
+        self.assertIn("residual:", result.stdout)
+        self.assertIn("OK: every path is classified", result.stdout)
+
+    def test_unclassified_path_fails(self) -> None:
+        root = self._root(extra={".claude/other/notes.md": "plain\n"})
+        self._assert_findings(self._run(root), ".claude/other/notes.md: unclassified")
+
+    def test_unmapped_crossing_load_fails(self) -> None:
+        root = self._root(load_map=self._load_map())
+        self._assert_findings(
+            self._run(root),
+            ".claude/skills/demo/tool.py -> .claude/skills/demo/data.json: unmapped P->R load")
+
+    def test_directory_target_cannot_evaluate(self) -> None:
+        # A directory target would also cover loads that later files under it
+        # add (claude r2 L4), so it breaks the schema, as a directory source does.
+        root = self._root(load_map=self._load_map(
+            (".claude/skills/demo/tool.py", ".claude/skills/demo/", "P->R")))
+        self._assert_cannot_evaluate(
+            self._run(root), "target '.claude/skills/demo/' is a directory prefix")
+
+    def test_route_that_is_not_the_loads_fails(self) -> None:
+        source, target, _ = self.P_TO_R
+        root = self._root(load_map=self._load_map((source, target, "R->P")))
+        self._assert_findings(self._run(root), "says route R->P", "which is P->R")
+
+    def test_stale_destination_and_load_entries_fail(self) -> None:
+        root = self._root(
+            destinations=self._destinations(
+                self._entry(".claude/skills/gone.md", "R", ".claude/gone.md")),
+            load_map=self._load_map(self.P_TO_R, (
+                ".claude/skills/demo/data.json", ".claude/skills/demo/tool.py", "R->P")))
+        self._assert_findings(
+            self._run(root),
+            "entry 4 ('.claude/skills/gone.md') classifies no tracked path (stale)",
+            "entry 2 (.claude/skills/demo/data.json -> .claude/skills/demo/tool.py) "
+            "covers no crossing load found (stale)")
+
+    def test_duplicate_match_fails(self) -> None:
+        root = self._root(destinations=self._destinations(
+            self._entry(".claude/skills/demo/", "D", "skills/demo/")))
+        self._assert_findings(self._run(root), "entries 1 and 4 both match '.claude/skills/demo/'")
+
+    def test_never_table_cannot_evaluate(self) -> None:
+        # The gate does not define maintainer-only paths a second time; the
+        # placement rule file does. A [never] table breaks the schema.
+        root = self._root(destinations=self._destinations()
+                          + '[never]\n"secret-hook" = "maintainer-only fixture hook"\n')
+        self._assert_cannot_evaluate(self._run(root), "a [never] table is not allowed")
+
+    def test_declarations_without_a_never_table_pass(self) -> None:
+        result = self._run(self._root())
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn("[never]", result.stdout)
+
+    def test_stated_gap_a_new_file_under_a_p_prefix_passes(self) -> None:
+        # The gate does not decide which paths are maintainer-only and says so
+        # (claude r3 M1, M2): a new file a P prefix classifies passes whatever
+        # it is, and the residual states that, and that V entries are not
+        # checked against the placement rule file.
+        root = self._root(extra={".claude/skills/demo/new-private-tool.py": "x = 1\n"})
+        result = self._run(root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("a V entry records it for one path and is not checked against that "
+                      "file, and a maintainer-only file that a P, D or R entry classifies "
+                      "passes", result.stdout)
+
+    def test_a_new_file_no_entry_covers_fails_rule_1_as_the_docstring_says(self) -> None:
+        # claude r4 L1: of new files, not only an area-only one fails; a new
+        # file under .claude/ that no entry covers fails rule 1, and the
+        # docstring says so.
+        result = self._run(self._root(extra={".claude/output-styles/new-style.md": "x\n"}))
+        self._assert_findings(result, ".claude/output-styles/new-style.md: unclassified: no ")
+        text = _resolve_path(self.SCRIPT).read_text(encoding="utf-8")
+        self.assertIn("Of new files under an\nexisting prefix, only one that only an adopter "
+                      "area classifies fails\n(rule 2); a new file under ``.claude/`` that no "
+                      "entry covers fails rule 1.", text)
+        self.assertNotIn("Of new files, only one", text)
+
+    def test_rule_2_names_the_fork_declaration_as_the_forks_remedy(self) -> None:
+        # claude r4 L2: the message points a fork at its declaration, not at an
+        # edit of the shipped destination file.
+        root = self._root(destinations=self._destinations(self.ADOPTER_AREAS),
+                          extra={self.RULES + "new-rule.md": "text\n"})
+        self._assert_findings(
+            self._run(root), f"a fork lists its own files in {self.FORK} (own) instead, as "
+            "the adopter guide says")
+
+    def test_adopter_guide_documents_the_fork_declaration_and_upkeep(self) -> None:
+        # claude r4 L2 and codex r4 finding 3: the adopter guide tells a fork
+        # to add the declaration and when it still edits the shipped load map.
+        # It names the declaration without its full path: in a fork, a literal
+        # path in this plugin document would be a P->R load into it.
+        text = _resolve_path(".claude/skills/corpus-management/docs/adopter-guide.md"
+                             ).read_text(encoding="utf-8")
+        for needle in ("### Declaring your own Claude Code files to the plugin-split gate",
+                       "add a file named `adopter-paths.toml` to the "
+                       "`.claude/corpus-management/` folder of your fork",
+                       "an `own` list of the exact paths or directory prefixes",
+                       "a shipped file you edit so that it loads a file of another "
+                       "destination",
+                       "when the load map's `[[unshipped]]` list does not name that pair"):
+            self.assertIn(needle, text)
+        self.assertNotIn(self.FORK, text)
+
+    def test_split_collision_fails(self) -> None:
+        root = self._root(
+            destinations=self._destinations(self._entry(
+                ".claude/skills/demo/extra.json", "R", ".claude/corpus-management/data.json")),
+            extra={".claude/skills/demo/extra.json": "{}\n"})
+        self._assert_findings(self._run(root), "split collision",
+                              "'.claude/corpus-management/data.json' in this repository")
+
+    def test_open_entry_is_listed_and_does_not_fail(self) -> None:
+        entries = (self.BASE_ENTRIES[0], self.BASE_ENTRIES[2])
+        root = self._root(destinations=self._destinations(
+            self._entry(".claude/skills/demo/data.json", "R",
+                        ".claude/corpus-management/data.json",
+                        'open = "fixture owner question"\n'), entries=entries))
+        result = self._run(root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("1 classification(s) OPEN", result.stdout)
+        self.assertIn("OPEN .claude/skills/demo/data.json (R): fixture owner question",
+                      result.stdout)
+
+    def test_python_sibling_import_is_a_load(self) -> None:
+        root = self._root(
+            destinations=self._destinations(self._entry(
+                ".claude/skills/demo/runner.py", "R", ".claude/corpus-management/runner.py")),
+            extra={".claude/skills/demo/runner.py": "import tool\n"})
+        self._assert_findings(
+            self._run(root),
+            ".claude/skills/demo/runner.py -> .claude/skills/demo/tool.py: unmapped R->P load")
+
+    def test_markdown_relative_link_is_a_load(self) -> None:
+        root = self._root(extra={".claude/skills/demo/guide.md": "See [data](data.json).\n"})
+        self._assert_findings(
+            self._run(root),
+            ".claude/skills/demo/guide.md -> .claude/skills/demo/data.json: unmapped P->R load")
+
+    def test_declaration_files_are_not_load_sources(self) -> None:
+        # Both declaration files name the tool and the data file; neither is read for loads.
+        result = self._run(self._root())
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("2 load source(s) read", result.stdout)
+
+    def test_invalid_toml_cannot_evaluate(self) -> None:
+        root = self._root(destinations="schema = [\n")
+        self._assert_cannot_evaluate(self._run(root), "not valid UTF-8 TOML")
+
+    def test_unknown_destination_code_cannot_evaluate(self) -> None:
+        root = self._root(destinations=self._destinations(entries=(
+            (".claude/skills/demo/", "PLUGIN", "skills/demo/"),)))
+        self._assert_cannot_evaluate(self._run(root), "'PLUGIN' is not one of")
+
+    def test_missing_load_map_cannot_evaluate(self) -> None:
+        root = self._root()
+        (root / self.MAP).unlink()
+        self._assert_cannot_evaluate(self._run(root), f"cannot read {self.MAP}")
+
+    def test_missing_claude_directory_cannot_evaluate(self) -> None:
+        FIXTURE_DIR.mkdir(parents=True, exist_ok=True)
+        root = Path(tempfile.mkdtemp(prefix="cross-destination-loads-", dir=FIXTURE_DIR))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        result = self._run(root)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("is not a real directory (never a pass)", result.stderr)
+
+    # --- Imports the gate resolves statically (relative and namespace packages) ---
+
+    def _runner_root(self, path: str, text: str, **kwargs) -> Path:
+        """A tree with one more R file at ``path`` (an exact entry) holding ``text``."""
+        return self._root(
+            destinations=self._destinations(self._entry(path, "R", ".claude/corpus-management/"
+                                                        + path.rsplit("/", 1)[1])),
+            extra={path: text, **kwargs.get("extra", {})})
+
+    def test_relative_import_is_a_load(self) -> None:
+        root = self._runner_root(".claude/skills/demo/runner.py", "from . import tool\n")
+        self._assert_findings(
+            self._run(root),
+            ".claude/skills/demo/runner.py -> .claude/skills/demo/tool.py: unmapped R->P load")
+
+    def test_relative_import_of_a_package_module_is_a_load(self) -> None:
+        root = self._runner_root(
+            ".claude/skills/demo/runner.py", "from .pkg.mod import value\n",
+            extra={".claude/skills/demo/pkg/__init__.py": "",
+                   ".claude/skills/demo/pkg/mod.py": "value = 1\n"})
+        self._assert_findings(
+            self._run(root),
+            ".claude/skills/demo/runner.py -> .claude/skills/demo/pkg/__init__.py: unmapped R->P",
+            ".claude/skills/demo/runner.py -> .claude/skills/demo/pkg/mod.py: unmapped R->P")
+
+    def test_namespace_package_import_is_a_load(self) -> None:
+        # pkg/ has no __init__.py: Python imports pkg.mod as a namespace package.
+        root = self._runner_root(".claude/skills/demo/runner.py", "import pkg.mod\n",
+                                 extra={".claude/skills/demo/pkg/mod.py": "value = 1\n"})
+        self._assert_findings(
+            self._run(root),
+            ".claude/skills/demo/runner.py -> .claude/skills/demo/pkg/mod.py: unmapped R->P load")
+
+    def test_namespace_package_from_import_is_a_load(self) -> None:
+        root = self._runner_root(".claude/skills/demo/runner.py", "from pkg import mod\n",
+                                 extra={".claude/skills/demo/pkg/mod.py": "value = 1\n"})
+        self._assert_findings(
+            self._run(root),
+            ".claude/skills/demo/runner.py -> .claude/skills/demo/pkg/mod.py: unmapped R->P load")
+        # Once its file load is mapped the import passes: the namespace package
+        # pkg has no file of its own, and the import resolves through pkg/mod.py,
+        # so it is not also an import the gate cannot resolve (codex r7 M2).
+        runner, mod = ".claude/skills/demo/runner.py", ".claude/skills/demo/pkg/mod.py"
+        result = self._run(self._root(
+            destinations=self._destinations(self._entry(
+                runner, "R", ".claude/corpus-management/runner.py")),
+            extra={runner: "from pkg import mod\n", mod: "value = 1\n"},
+            load_map=self._load_map(self.P_TO_R, (runner, mod, "R->P"))))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn("imports pkg", result.stdout)
+
+    def test_a_namespace_package_import_resolves_only_through_local_names(self) -> None:
+        # codex r8 finding 3: a bare import of a namespace package (a directory
+        # with tracked files and no __init__.py) loads no file, and the gate
+        # reported it as an import it cannot resolve. claude r8 M1: a from-import
+        # of one passed when only one of the names it imports was local, so a
+        # name loaded from another portion of the package went unseen. Either
+        # form now resolves only when every name it imports is a local module or
+        # package, and fails otherwise.
+        runner = self.MACHINERY
+        mod = self.DEMO + "pkg/mod.py"
+        leaf = self.DEMO + "pkg/sub/leaf.py"
+        other = ".claude/" + "other/pkg/other.py"
+        dest = self._destinations(
+            self._entry(runner, "R", ".claude/corpus-management/runner.py"),
+            self._entry(".claude/" + "other/", "R", ".claude/" + "other/"))
+
+        def run(text: str, mapped: tuple = (), tables: str = "") -> subprocess.CompletedProcess:
+            return self._run(self._root(
+                destinations=dest,
+                extra={runner: text, mod: "x = 1\n", leaf: "y = 1\n", other: "z = 1\n"},
+                load_map=self._load_map(self.P_TO_R, *((runner, path, "R->P") for path in mapped))
+                + tables))
+
+        for statement, mapped in (("import pkg", ()), ("import pkg.sub", ()),
+                                  ("import pkg.mod", (mod,)), ("from pkg import sub", ()),
+                                  ("from pkg import mod, sub", (mod,)),
+                                  ("from pkg.sub import leaf", (leaf,))):
+            with self.subTest(statement):
+                result = run(statement + "\n", mapped)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertNotIn(f"{runner}:1: imports", result.stdout)
+        for statement, module in (("import pkg.other", "pkg.other"),
+                                  ("import pkg.sub.other", "pkg.sub.other"),
+                                  ("from pkg import other", "pkg.other"),
+                                  ("from pkg import mod, other", "pkg.other"),
+                                  ("from pkg.sub import leaf, other", "pkg.sub.other")):
+            with self.subTest(statement):
+                self._assert_findings(run(statement + "\n"),
+                                      f"{runner}:1: imports {module}, which is not a "
+                                      "standard-library module")
+        # An allowlisted file that puts another portion of the package on
+        # sys.path declares the name it loads from there on its own; until then
+        # the import fails.
+        text = "import sys\nsys.path.insert(0, 'portion')\nfrom pkg import mod, other\n"
+        self._assert_findings(
+            run(text, (mod,), self._dynamic(runner, ((mod, 3, "from pkg import mod, other"),))),
+            f"{runner}:3: imports pkg.other")
+        result = run(text, (mod,), self._dynamic(runner, (
+            (mod, 3, "from pkg import mod, other"), (other, 3, "from pkg import mod, other"))))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        # claude r9 M2 and codex r9 finding 2: a relative import inside the
+        # namespace package passed when a name it imports was only in another
+        # portion. A relative import, bare package or from a subpackage,
+        # resolves only within the package portion that holds the importing
+        # file; any other name is recorded as .package.name and must be
+        # declared.
+        user = self.DEMO + "pkg/user.py"
+        other_dest = self._destinations(self._entry(".claude/" + "other/", "R",
+                                                    ".claude/" + "other/"))
+
+        def run_relative(text: str, mapped: tuple = (), tables: str = ""):
+            return self._run(self._root(
+                destinations=other_dest,
+                extra={user: text, mod: "x = 1\n", leaf: "y = 1\n", other: "z = 1\n"},
+                load_map=self._load_map(self.P_TO_R, *((user, path, "P->R") for path in mapped))
+                + tables))
+
+        for statement in ("from . import mod", "from . import sub", "from . import mod, sub",
+                          "from .sub import leaf", "from .mod import x", "from .. import tool"):
+            with self.subTest(statement):
+                result = run_relative(statement + "\n")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertNotIn(f"{user}:1: imports", result.stdout)
+        for statement, module in (("from . import other", ".pkg.other"),
+                                  ("from . import mod, other", ".pkg.other"),
+                                  ("from .sub import leaf, other", ".pkg.sub.other"),
+                                  ("from .other import z", ".pkg.other"),
+                                  ("from .. import gone", ".demo.gone")):
+            with self.subTest(statement):
+                self._assert_findings(run_relative(statement + "\n"),
+                                      f"{user}:1: imports {module}, a relative import in a "
+                                      "namespace package")
+        text = "import sys\nsys.path.insert(0, 'portion')\nfrom . import mod, other\n"
+        self._assert_findings(
+            run_relative(text, (), self._dynamic(user, ((mod, 3, "from . import mod, other"),))),
+            f"{user}:3: imports .pkg.other")
+        result = run_relative(text, (other,), self._dynamic(user, (
+            (mod, 3, "from . import mod, other"), (other, 3, "from . import mod, other"))))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        # In a regular package (one with an __init__.py) a name may be an
+        # attribute of the package, and the package has one portion: not read.
+        regular = self.DEMO + "reg/"
+        result = self._run(self._root(extra={
+            regular + "__init__.py": "helper = 1\n",
+            regular + "user.py": "from . import helper, missing\n"}))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    # --- The import machinery: any reference fails unless the file is allowlisted ---
+
+    MACHINERY = ".claude/skills/demo/runner.py"
+
+    @staticmethod
+    def _dynamic(source: str, loads: tuple, note: str = "fixture") -> str:
+        """A [[dynamic]] entry. Each load is (path, line, text), (path, line,
+        text, via) or a load-map table with those keys."""
+        rows = []
+        for load in loads:
+            if not isinstance(load, dict):
+                load = dict(zip(("path", "line", "text", "via"), load))
+            rows.append("  { " + ", ".join(f"{key} = {json.dumps(value)}"
+                                           for key, value in load.items()) + " },\n")
+        return ("[[dynamic]]\n" f'source = "{source}"\n'
+                "loads = [\n" + "".join(rows) + "]\n"
+                f"note = {json.dumps(note)}\n\n")
+
+    def _machinery_root(self, text: str, tables: str = "",
+                        *loads: tuple[str, str, str]) -> Path:
+        """The base tree plus the R runner holding ``text``, with ``tables`` appended
+        to the load map and ``loads`` mapped."""
+        return self._root(
+            destinations=self._destinations(self._entry(
+                self.MACHINERY, "R", ".claude/corpus-management/runner.py")),
+            extra={self.MACHINERY: text},
+            load_map=self._load_map(self.P_TO_R, *loads) + tables)
+
+    def _assert_machinery_finding(self, result: subprocess.CompletedProcess,
+                                  line: int) -> None:
+        self._assert_findings(
+            result, f"{self.MACHINERY}:{line}: refers to the import machinery (",
+            "[[dynamic]] allowlist, with the files its run-time loads load declared by hand")
+
+    def test_any_reference_to_the_import_machinery_fails_unless_allowlisted(self) -> None:
+        # The owner ruling: the gate no longer reads what a use loads. Any reference to
+        # the machinery fails (rule 9), a literal module name and a static
+        # sys.path edit included, and no load is inferred from it.
+        for text, line in (
+                ("import sys\ns = sys\ns.path.insert(0, '.')\n", 2),
+                ("import sys\nprint(sys.__dict__)\n", 2),
+                ("import importlib\nimportlib.import_module('tool')\n", 1),
+                ("x = 1\n__import__('tool')\n", 2),
+                ("import runpy\nrunpy.run_module('tool')\n", 1),
+                ("from importlib import import_module as load\nload(name='tool')\n", 1),
+                ("import importlib.util, sys\n"
+                 "importlib.util.spec_from_file_location('t', sys.argv[1])\n", 1),
+                ("x = 1\nexec(open('x').read())\n", 2),
+                ("x = 1\ncode = compile('x = 1', 'x', 'exec')\n", 2),
+                ("x = 1\neval('1')\n", 2),
+                ("import sys\nfrom pathlib import Path\n"
+                 "sys.path.insert(0, str(Path(__file__).parent))\n", 3),
+                ("import sys\nsys.path.append('.')\n", 2),
+                ("import sys\nsys.modules['x'] = None\n", 2),
+                ("import sys as s\ns.meta_path.clear()\n", 2),
+                ("from sys import path\n", 1),
+                ("import os\nos.sys.path_hooks.clear()\n", 2),
+                ("import sys\nprint(getattr(sys, 'argv'))\n", 2),
+                ("import sys\nfrom unittest import mock\nmock.patch.object(sys, 'path', [])\n", 3),
+                ("x = 1\nNAME = 'importlib.util'\n", 2),
+                ("import imp\n", 1),
+                ("import pkgutil\n", 1),
+                ("import zipimport\n", 1),
+                ("x = 1\nprint(__loader__)\n", 2),
+                ("x = 1\nprint(__spec__.name)\n", 2)):
+            with self.subTest(text=text):
+                result = self._run(self._runner_root(self.MACHINERY, text))
+                self._assert_machinery_finding(result, line)
+                self.assertNotIn(f"{self.MACHINERY} -> .claude/skills/demo/tool.py",
+                                 result.stdout)
+
+    def test_plain_sys_reads_and_other_compile_attributes_are_not_references(self) -> None:
+        # Reading an ordinary attribute of sys, and an attribute that is only
+        # spelled like a built-in (re.compile), do not count.
+        text = ("import re\nimport sys\nPATTERN = re.compile('x')\n"
+                "print(sys.argv, sys.stderr)\nsys.exit(0)\n")
+        result = self._run(self._runner_root(self.MACHINERY, text))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("0 load source(s) refer to the import machinery", result.stdout)
+
+    def test_builtin_import_reached_another_way_fails(self) -> None:
+        # claude r5 M1: the previous gate followed the built-in __import__ only by its
+        # bare name and importlib only through import statements, so each of
+        # these passed unread. Each names the machinery, so each now fails.
+        for text, line in (
+                ("import builtins\nn = 'tool'\nbuiltins.__import__(n)\n", 1),
+                ("import builtins\nf = getattr(builtins, '__import__')\nf('tool')\n", 1),
+                ("n = 'tool'\n__import__('importlib').import_module(n)\n", 2),
+                ("il = __import__('importlib')\nil.import_module('tool')\n", 1),
+                ("import sys\nsys.modules['importlib'].import_module('tool')\n", 2)):
+            with self.subTest(text=text):
+                self._assert_machinery_finding(
+                    self._run(self._runner_root(self.MACHINERY, text)), line)
+
+    def test_aliased_builtin_import_fails(self) -> None:
+        # codex r5 finding 1: an alias of the built-in __import__ imported from
+        # builtins passed the previous gate with its R->P load missed.
+        self._assert_machinery_finding(self._run(self._runner_root(
+            self.MACHINERY, "from builtins import __import__ as load\nload('tool')\n")), 1)
+
+    def test_nested_alias_cannot_hide_a_reference(self) -> None:
+        # codex r5 finding 2: a nested binding of the same name overwrote the
+        # outer one, so the previous gate read the outer import_module call as inert and
+        # passed. Any reference counts now, wherever it is bound.
+        text = ("from importlib import import_module as load\n\n"
+                "def cache_name():\n"
+                "    from importlib.util import cache_from_source as load\n"
+                "    return load('unused.py')\n\n"
+                "load('tool')\n")
+        result = self._run(self._runner_root(self.MACHINERY, text))
+        self._assert_machinery_finding(result, 1)
+        self.assertIn("2 reference(s) in all", result.stdout)
+
+    def test_run_module_of_a_package_needs_its_declared_loads(self) -> None:
+        # codex r5 finding 3: run_module("pkg") runs pkg/__main__.py, which
+        # the previous gate did not count. The call is not read now: it fails until the
+        # file is allowlisted, and the declared __main__.py is then a load.
+        init = ".claude/skills/demo/pkg/__init__.py"
+        main = ".claude/skills/demo/pkg/__main__.py"
+        dest = self._destinations(
+            self._entry(self.MACHINERY, "R", ".claude/corpus-management/runner.py"),
+            self._entry(init, "R", ".claude/corpus-management/pkg/__init__.py"))
+        extra = {self.MACHINERY: "import runpy\nrunpy.run_module('pkg')\n",
+                 init: "", main: "x = 1\n"}
+        self._assert_machinery_finding(self._run(self._root(destinations=dest, extra=extra)), 1)
+        root = self._root(destinations=dest, extra=extra,
+                          load_map=self._load_map(self.P_TO_R)
+                          + self._dynamic(self.MACHINERY, (
+                              (init, 2, "runpy.run_module('pkg')"),
+                              (main, 2, "runpy.run_module('pkg')"))))
+        result = self._run(root)
+        self._assert_findings(result, f"{self.MACHINERY} -> {main}: unmapped R->P load")
+        self.assertNotIn(f"{self.MACHINERY}:1: refers to the import machinery", result.stdout)
+
+    def test_allowlist_entry_with_no_declared_loads_is_refused(self) -> None:
+        # codex r5 finding 4: an entry that declares no load cannot waive a
+        # reference; nor can one with no note, a load named twice, or the
+        # per-use keys the previous gate read.
+        text = "import importlib\nname = 'tool'\nimportlib.import_module(name)\n"
+        tool = self.P_TO_R[0]
+        for table, needle in (
+                (self._dynamic(self.MACHINERY, ()),
+                 "declares no loads; an allowlist entry with no declared loads is refused"),
+                (f'[[dynamic]]\nsource = "{self.MACHINERY}"\nloads = ["{tool}"]\n',
+                 "note must say what the run-time loads are"),
+                (self._dynamic(self.MACHINERY, ((tool, 2, "name = 'tool'"),
+                                                (tool, 2, "name = 'tool'"))),
+                 "loads names a file twice"),
+                (f'[[dynamic]]\nsource = "{self.MACHINERY}"\nloads = ["{tool}"]\nnote = "x"\n',
+                 "a declared load is a table of"),
+                (self._dynamic(self.MACHINERY, ((tool, 0, "name = 'tool'"),)),
+                 "line must be a line number of the source"),
+                (self._dynamic(self.MACHINERY, ((tool, 2, " name = 'tool'"),)),
+                 "text must be nonempty text of the cited line"),
+                (f'[[dynamic]]\nsource = "{self.MACHINERY}"\nuses = ["x"]\n'
+                 f'loads = ["{tool}"]\nnote = "x"\n', "the allowed keys are")):
+            with self.subTest(needle=needle):
+                self._assert_cannot_evaluate(
+                    self._run(self._machinery_root(text, table)), needle)
+
+    def test_allowlisted_file_passes_and_its_declared_loads_are_loads(self) -> None:
+        text = "import importlib\nname = 'tool'\nimportlib.import_module(name)\n"
+        tool = self.P_TO_R[0]
+        allow = self._dynamic(self.MACHINERY, ((tool, 2, "name = 'tool'"),))
+        # The declared load is a load: unmapped until the map lists it.
+        self._assert_findings(self._run(self._machinery_root(text, allow)),
+                              f"{self.MACHINERY} -> {tool}: unmapped R->P load")
+        result = self._run(self._machinery_root(text, allow, (self.MACHINERY, tool, "R->P")))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("1 load source(s) refer to the import machinery; 1 [[dynamic]] "
+                      "allowlist entr(ies)", result.stdout)
+        # An entry whose source refers to no machinery, and a declared load
+        # that is not tracked, are stale; so is a second entry for one source.
+        gone = ".claude/skills/demo/gone.py"
+        root = self._machinery_root("x = 1\n", self._dynamic(self.MACHINERY,
+                                                                ((gone, 1, "x = 1"),)))
+        self._assert_findings(
+            self._run(root), f"{self.MACHINERY} refers to no import machinery (stale)",
+            f"declares the load {gone}, which is not tracked (stale)")
+        root = self._machinery_root(text, allow + allow, (self.MACHINERY, tool, "R->P"))
+        self._assert_findings(self._run(root),
+                              f"[[dynamic]] entries 1 and 2 both name {self.MACHINERY}")
+
+    def test_import_machinery_in_a_fork_file_is_a_note(self) -> None:
+        own = self.RULES + "fork-tool.py"
+        root = self._root(destinations=self._destinations(self.ADOPTER_AREAS),
+                          extra={own: "import importlib\n", self.FORK: self._fork(own)})
+        result = self._run(root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"NOTE: {own}:1: refers to the import machinery (import importlib; "
+                      "1 reference(s) in all) (the fork's own file, not checked)",
+                      result.stdout)
+
+    # --- Declaration checks, on fixtures only (owner ruling, 2026-11-29) ---
+
+    # The rule: no test in this suite runs gate 113 on this repository, or
+    # reads this repository's load map or destination file. Each check on
+    # declarations below runs on a fixture tree or fixture text the test
+    # builds, and a broken fixture must fail it, so a fault in the check, and
+    # the gate's own logic, which the fixture tests above cover, still fail
+    # the suite, while a finding in this repository's declarations can fail
+    # no test, and through it no commit, audit run or push. The gate's result
+    # on this repository is printed only by the advisory audit runner and
+    # pre-commit hook. test_no_check_on_this_repositorys_declarations_fails_the_suite
+    # lists any test that breaks the rule, and fails.
+
+    @staticmethod
+    def _literal_linter_loads(module_text: str, resolve) -> set:
+        """The repository paths ``resolve`` gives for each literal first
+        argument of load_linter_module in ``module_text`` (None: no file)."""
+        import ast
+        named = set()
+        for node in ast.walk(ast.parse(module_text)):
+            if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                    and node.func.id == "load_linter_module" and node.args
+                    and isinstance(node.args[0], ast.Constant)
+                    and isinstance(node.args[0].value, str)):
+                path = resolve(node.args[0].value)
+                if path is not None:
+                    named.add(path)
+        return named
+
+    def _check_literal_loads_declared(self, doc: dict, source: str, named: set,
+                                      digest: str) -> None:
+        entry = next(e for e in doc.get("dynamic", []) if e["source"] == source)
+        declared = {load["path"] for load in entry["loads"]}
+        self.assertEqual(sorted(named - declared), [])
+        self.assertIn({"source": source, "target": digest, "route": "D->X"}, doc["load"])
+
+    @staticmethod
+    def _allowlist_digest(doc: dict) -> tuple:
+        import hashlib
+        allow = doc.get("dynamic", [])
+        canonical = json.dumps([[[e["source"], e["loads"]] for e in allow],
+                                doc.get("published", []), doc.get("external", [])],
+                               separators=(",", ":"), sort_keys=True)
+        return len(allow), hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+    def _check_allowlist_pinned(self, doc: dict, size: int, sha256: str) -> None:
+        count, digest = self._allowlist_digest(doc)
+        self.assertEqual(count, size)
+        self.assertEqual(digest, sha256,
+                         "the [[dynamic]] allowlist or a declaration changed; review the "
+                         "change and pin the new digest")
+
+    @staticmethod
+    def _python_importers(root: Path, module: str) -> set:
+        """Tracked .claude/ Python files under ``root`` that import ``module``."""
+        import ast
+        listing = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--", ".claude"],
+                                 capture_output=True, check=True).stdout.decode().split("\0")
+        importers = set()
+        for rel in listing:
+            if not rel.endswith(".py"):
+                continue
+            tree = ast.parse((root / rel).read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                names = ([a.name for a in node.names] if isinstance(node, ast.Import) else
+                         [node.module] if isinstance(node, ast.ImportFrom) and node.level == 0
+                         else [])
+                if module in names:
+                    importers.add(rel)
+        return importers
+
+    @staticmethod
+    def _crossings_into(stdout: str, target: str) -> set:
+        """Sources of the crossing loads into ``target`` a --list-crossings run lists."""
+        return {line.split()[1] for line in stdout.splitlines()
+                if line.startswith("  ") and line.endswith(" -> " + target)}
+
+    def _check_published_imports(self, doc: dict, module: str, target: str, publisher: str,
+                                 importers: set, minimum: int) -> None:
+        self.assertIn({"module": module, "path": target, "publisher": publisher,
+                       "note": next(e["note"] for e in doc["published"]
+                                    if e["module"] == module)}, doc["published"])
+        allowlisted = {e["source"]: {load["path"] for load in e["loads"]}
+                       for e in doc.get("dynamic", [])}
+        self.assertEqual(sorted(rel for rel in importers & set(allowlisted)
+                                if target not in allowlisted[rel]), [])
+        self.assertGreaterEqual(len(importers & set(allowlisted)), minimum)
+
+    def _check_entry_omits(self, doc: dict, source: str, path: str) -> None:
+        entry = next(e for e in doc["dynamic"] if e["source"] == source)
+        self.assertNotIn(path, {load["path"] for load in entry["loads"]})
+
+    def _check_cited_lines(self, doc: dict, source: str, lines: list, expected: dict) -> None:
+        entry = next(e for e in doc["dynamic"] if e["source"] == source)
+        for path, start in expected.items():
+            load = next(load for load in entry["loads"] if load["path"] == path)
+            raw = lines[load["line"] - 1]
+            self.assertIn(load["text"], raw, (path, load["line"]))
+            self.assertTrue(load["text"].strip().startswith(start), load)
+            self.assertIn(path, load["text"])
+
+    def _check_declaration_notes(self, text: str) -> None:
+        import tomllib
+        self.assertIn("# How the [[dynamic]] declarations were made.", text)
+        self.assertNotIn("declares by hand", text.lower())
+        doc = tomllib.loads(text)
+        notes = [e["note"] for e in doc["dynamic"]]
+        self.assertFalse([n for n in notes if "drafted, not checked call by call" in n])
+        self.assertEqual([n for n in notes if not n.startswith(
+            ("declared from reading the source", "read by hand"))], [])
+        self.assertTrue(all(isinstance(load["line"], int) and load["text"]
+                            for e in doc["dynamic"] for load in e["loads"]))
+
+    def _check_forwarders(self, doc: dict, matches: tuple) -> None:
+        by_match = {entry["match"]: entry for entry in doc["path"]}
+        for match in matches:
+            self.assertEqual(by_match[match]["destination"], "R-legacy", match)
+            self.assertEqual(by_match[match]["location"], match, match)
+
+    def test_every_literal_load_linter_module_path_here_is_declared(self) -> None:
+        # claude r5 M2: the previous drafted declaration for this module missed
+        # load_linter_module("tools/lint-aiqt-vendor-digest.py", ...), so a
+        # D->X load passed unmapped. Every literal path this module gives
+        # load_linter_module is declared on the allowlist, and that load is
+        # mapped. Paths are built from parts: a literal would be a load. The
+        # check runs on fixture load maps (the rule above _literal_linter_loads);
+        # gate 113 itself reports this repository's declarations.
+        import tomllib
+        source, one, two = self.DEMO + "suite.py", self.DEMO + "one.py", self.DEMO + "two.py"
+        text = ('load_linter_module("tools/one.py", "m1")\n'
+                'load_linter_module("tools/two.py", "m2")\n'
+                'load_linter_module("tools/gone.py", "m3")\n')
+        named = self._literal_linter_loads(text, {"tools/one.py": one, "tools/two.py": two}.get)
+        self.assertEqual(named, {one, two})
+        both = self._dynamic(source, ((one, 1, "one"), (two, 2, "two")))
+        self._check_literal_loads_declared(
+            tomllib.loads(self._load_map((source, two, "D->X")) + both), source, named, two)
+        for broken in (self._load_map((source, two, "D->X"))
+                       + self._dynamic(source, ((one, 1, "one"),)),
+                       self._load_map((source, two, "D->P")) + both):
+            with self.assertRaises(self.failureException):
+                self._check_literal_loads_declared(tomllib.loads(broken), source, named, two)
+        digest = ".claude/" + "skills/corpus-management/tools/lint-aiqt-vendor-digest.py"
+        here = REPO_ROOT.resolve()
+
+        def resolve(arg: str):
+            path = _resolve_path(arg).resolve()
+            return path.relative_to(here).as_posix() if path.is_file() else None
+
+        named = self._literal_linter_loads(Path(__file__).read_text(encoding="utf-8"), resolve)
+        self.assertGreater(len(named), 50, sorted(named))
+        self.assertIn(digest, named)
+
+    # The allowlist digest: adding a file to the allowlist, removing one, or
+    # changing what one declares (a file, its cited line or text) changes it.
+    # It is the sha256 of the compact JSON, keys sorted, of the list of
+    # [source, loads] pairs in load-map order, followed by the [[published]]
+    # and [[external]] entries. This repository's own allowlist is not
+    # pinned by a test (the rule above _literal_linter_loads): gate 113 holds
+    # the pin (ALLOWLIST_SIZE and ALLOWLIST_SHA256, rule 12), and the tests
+    # under "The allowlist pin" below check it on fixture trees.
+
+    def test_the_allowlist_and_its_declarations_are_pinned(self) -> None:
+        # The digest moves with any change to an entry, a declared load, its
+        # cited line, or the [[published]] and [[external]] entries; checked
+        # on fixtures.
+        import tomllib
+        tool = self.P_TO_R[0]
+        base = self._dynamic(self.MACHINERY, ((tool, 5, "name = 'tool'"),))
+        size, sha256 = self._allowlist_digest(tomllib.loads(base))
+        self.assertEqual(size, 1)
+        self._check_allowlist_pinned(tomllib.loads(base), size, sha256)
+        for changed in (self._dynamic(self.MACHINERY, ((tool, 6, "name = 'tool'"),)),
+                        self._dynamic(self.MACHINERY, ((tool, 5, "name = 'tool' "),)),
+                        base + self._dynamic(self.DEMO + "other.py", ((tool, 1, "tool"),)),
+                        base + '[[external]]\nmodule = "thirdparty"\nnote = "fixture"\n\n'):
+            with self.assertRaises(self.failureException):
+                self._check_allowlist_pinned(tomllib.loads(changed), size, sha256)
+
+    # Fixture paths below are built from DEMO: a literal path inside an adopter
+    # area that this repository does not track would need an [[unshipped]] pair.
+    DEMO = ".claude/" + "skills/demo/"
+    PUBLISHED_HOME = ".claude/" + "corpus-management/pubmod.py"
+
+    def test_an_import_the_gate_cannot_resolve_fails_unless_accounted_for(self) -> None:
+        # A module that another file publishes in sys.modules (as aiqt_bootstrap
+        # publishes aiqt_corpus) resolves to no tracked file from the importing
+        # file's directory, so such an import passed unread and its crossing load
+        # passed unmapped. Rule 11 fails it unless a [[published]] entry names the
+        # module (every import of it is then a load of its file), the source's
+        # declared loads provide it, or an [[external]] entry names it.
+        tool = self.P_TO_R[0]
+        home = self.PUBLISHED_HOME
+        tool_text = self.TOOL + "from pubmod import helper\n"
+        result = self._run(self._root(extra={tool: tool_text}))
+        self._assert_findings(result, f"{tool}:2: imports pubmod, which is not a "
+                              "standard-library module and resolves to no tracked file")
+        publisher = (f"import sys\nHOME = {json.dumps(home)}\nsys.modules['pubmod'] = None\n")
+        published = ('[[published]]\nmodule = "pubmod"\n'
+                     f'path = "{home}"\npublisher = "{self.MACHINERY}"\nnote = "fixture"\n\n')
+        allow = self._dynamic(self.MACHINERY, ((home, 2, f"HOME = {json.dumps(home)}"),))
+        dest = self._destinations(self._entry(
+            self.MACHINERY, "R", ".claude/corpus-management/runner.py"))
+        extra = {tool: tool_text, self.MACHINERY: publisher, home: "helper = 1\n"}
+        result = self._run(self._root(destinations=dest, extra=extra,
+                                      load_map=self._load_map(self.P_TO_R) + published + allow))
+        self._assert_findings(result, f"{tool} -> {home}: unmapped P->R load")
+        result = self._run(self._root(
+            destinations=dest, extra=extra,
+            load_map=self._load_map(self.P_TO_R, (tool, home, "P->R")) + published + allow))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("1 [[published]] and 0 [[external]] module entr(ies)", result.stdout)
+        # A publisher that does not declare the file, and a module no file imports.
+        unused = published.replace('module = "pubmod"', 'module = "other"')
+        for table, needle in (
+                (published + self._dynamic(self.MACHINERY, ((tool, 3, "sys.modules['pubmod'] = None"),)),
+                 f"its publisher {self.MACHINERY} is not on the [[dynamic]] allowlist with "
+                 f"{home} among its declared loads"),
+                (published + unused + allow, "(other): no load source imports the module (stale)")):
+            with self.subTest(needle=needle):
+                self._assert_findings(self._run(self._root(
+                    destinations=dest, extra=extra,
+                    load_map=self._load_map(self.P_TO_R, (tool, home, "P->R")) + table)), needle)
+        # A module this repository does not track.
+        external = '[[external]]\nmodule = "thirdparty"\nnote = "fixture"\n\n'
+        extra = {tool: self.TOOL + "try:\n    import thirdparty\nexcept ImportError:\n    pass\n"}
+        self._assert_findings(self._run(self._root(extra=extra)),
+                              f"{tool}:3: imports thirdparty, which is not a standard-library")
+        result = self._run(self._root(extra=extra,
+                                      load_map=self._load_map(self.P_TO_R) + external))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self._assert_findings(
+            self._run(self._root(load_map=self._load_map(self.P_TO_R) + external)),
+            "(thirdparty): no load source imports the module (stale)")
+        # An import the source's own declared loads provide is accounted for.
+        mod = self.DEMO + "lib/helper_mod.py"
+        runner = "import sys\nsys.path.insert(0, 'lib')\nimport helper_mod\n"
+        extra = {self.MACHINERY: runner, mod: "x = 1\n"}
+        self._assert_findings(self._run(self._root(extra=extra)),
+                              f"{self.MACHINERY}:3: imports helper_mod")
+        allow = self._dynamic(self.MACHINERY, ((mod, 3, "import helper_mod"),))
+        result = self._run(self._root(extra=extra,
+                                      load_map=self._load_map(self.P_TO_R) + allow))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_every_aiqt_corpus_import_here_is_a_mapped_load(self) -> None:
+        # Every tool that imports aiqt_corpus loads the vendored file aiqt_bootstrap
+        # publishes under that name: each import is a load the gate maps, and each
+        # allowlisted importer declares it. The checks run on a fixture that
+        # publishes a module (the rule above _literal_linter_loads).
+        import tomllib
+        tool, home = self.P_TO_R[0], self.PUBLISHED_HOME
+        publisher = f"import sys\nHOME = {json.dumps(home)}\nsys.modules['pubmod'] = None\n"
+        published = ('[[published]]\nmodule = "pubmod"\n'
+                     f'path = "{home}"\npublisher = "{self.MACHINERY}"\nnote = "fixture"\n\n')
+        allow = self._dynamic(self.MACHINERY, ((home, 2, f"HOME = {json.dumps(home)}"),))
+        root = self._root(
+            destinations=self._destinations(self._entry(
+                self.MACHINERY, "R", ".claude/corpus-management/runner.py")),
+            extra={tool: self.TOOL + "from pubmod import helper\n", self.MACHINERY: publisher,
+                   home: "helper = 1\n"},
+            load_map=self._load_map(self.P_TO_R, (tool, home, "P->R")) + published + allow)
+        importers = self._python_importers(root, "pubmod")
+        self.assertEqual(importers, {tool})
+        result = self._run(root, "--list-crossings")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self._crossings_into(result.stdout, home), {tool})
+        fixture = tomllib.loads((root / self.MAP).read_text(encoding="utf-8"))
+        self._check_published_imports(fixture, "pubmod", home, self.MACHINERY,
+                                      importers | {self.MACHINERY}, 1)
+        undeclared = tomllib.loads(self._load_map() + published + self._dynamic(
+            self.MACHINERY, ((tool, 2, f"HOME = {json.dumps(home)}"),)))
+        with self.assertRaises(self.failureException):
+            self._check_published_imports(undeclared, "pubmod", home, self.MACHINERY,
+                                          importers | {self.MACHINERY}, 1)
+
+    def test_each_declared_load_is_checked_against_its_cited_line(self) -> None:
+        # A declaration records the line that loads the file; the gate checks that
+        # line holds the text, that the text names the file in code, and that it
+        # is not a comment or a docstring. A declaration written without reading
+        # the file therefore fails.
+        text = ("import importlib\n"
+                "# tool.py is loaded below\n"
+                "def load():\n"
+                "    \'\'\'Load tool.py.\'\'\'\n"
+                "    name = 'tool'\n"
+                "    return importlib.import_module(name)\n")
+        tool = self.P_TO_R[0]
+        mapped = (self.MACHINERY, tool, "R->P")
+        good = self._dynamic(self.MACHINERY, ((tool, 5, "name = 'tool'"),))
+        result = self._run(self._machinery_root(text, good, mapped))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("1 declared load(s), each checked against its cited line", result.stdout)
+        for load, needle in (
+                ((tool, 9, "name = 'tool'"), "past the end of the source"),
+                ((tool, 6, "name = 'tool'"), "does not hold the cited text"),
+                ((tool, 1, "import importlib"), "does not name it"),
+                ((tool, 2, "# tool.py is loaded below"), "names it only in a comment"),
+                ((tool, 4, "\'\'\'Load tool.py.\'\'\'"), "in a docstring or other string statement")):
+            with self.subTest(needle=needle):
+                self._assert_findings(self._run(self._machinery_root(
+                    text, self._dynamic(self.MACHINERY, (load,)), mapped)),
+                    f"declares {tool} at line {load[1]}", needle)
+        # A line in another tracked Python file (via), such as a caller that
+        # passes the path, is checked the same way.
+        caller = self.DEMO + "caller.py"
+        root = self._root(
+            destinations=self._destinations(self._entry(
+                self.MACHINERY, "R", ".claude/corpus-management/runner.py")),
+            extra={self.MACHINERY: text, caller: "TARGET = 'tool.py'\n"},
+            load_map=self._load_map(self.P_TO_R, mapped) + self._dynamic(
+                self.MACHINERY, ((tool, 1, "TARGET = 'tool.py'", caller),)))
+        result = self._run(root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self._assert_findings(self._run(self._machinery_root(text, self._dynamic(
+            self.MACHINERY, ((tool, 1, "TARGET = 'tool.py'", caller),)), mapped)),
+            f"of {caller}, but {caller} is not a tracked Python load source")
+
+    def test_an_allowlisted_files_loads_are_exactly_its_declarations(self) -> None:
+        # Earlier reviews each found a new case because the gate read the cited
+        # code to decide whether it loads the declared file (a comparison, an
+        # existence test, an exemption list, sorted(), a dict lookup, an
+        # f-string, a format specification, a callback). It reads none of it
+        # now: an allowlisted file's run-time loads are exactly its hand
+        # declarations, so each declaration below, citing a line of code that
+        # names the file, is taken as written and passes. The gate that read
+        # the cited code refused most of them.
+        tool = self.P_TO_R[0]
+        mapped = (self.MACHINERY, tool, "R->P")
+        head = "import runpy\nfrom pathlib import Path\nROOT = Path('.')\nname = 'tool.py'\n"
+        for label, body, line, cited in (
+                ("deleted (claude r7 M1)", "(ROOT / 'tool.py').unlink()\n", 5,
+                 "(ROOT / 'tool.py').unlink()"),
+                ("tested and shown (claude r7 M1)",
+                 "def check(case):\n    extra = 'tool.py'\n"
+                 "    case.assertTrue(Path(extra).is_file())\n"
+                 "    return f'run: python3 {extra}'\n", 6, "extra = 'tool.py'"),
+                ("compared (codex r6 M1)", "OK = name == 'tool.py'\n", 5, "OK = name == 'tool.py'"),
+                ("exemption set (claude r7 L1)",
+                 "EXEMPT = {'tool.py', 'other.py'}\nOK = name in EXEMPT\n", 5,
+                 "EXEMPT = {'tool.py', 'other.py'}"),
+                ("sorted (claude r8 L1)", "EXEMPT = sorted({'tool.py'})\nOK = name in EXEMPT\n",
+                 5, "EXEMPT = sorted({'tool.py'})"),
+                ("dict lookup (claude r8 L1)",
+                 "EXEMPT = {'tool.py': 'reason'}\nOK = EXEMPT.get(name)\n", 5,
+                 "EXEMPT = {'tool.py': 'reason'}"),
+                ("f-string after is_file (codex r8 finding 2)",
+                 "if Path(name).is_file():\n    runpy.run_path(f'{name}')\n", 4, "name = 'tool.py'"),
+                ("f-string with a run-time part (an earlier gate)", "runpy.run_path(f'{ROOT}/{name}')\n", 4,
+                 "name = 'tool.py'"),
+                ("printed f-string (an earlier gate)",
+                 "if Path(name).is_file():\n    print(f'{name} found')\n", 4, "name = 'tool.py'"),
+                ("returned f-string (claude r9 L1)",
+                 "def target():\n    if Path(name).is_file():\n        return f'{name}'\n"
+                 "runpy.run_path(target())\n", 4, "name = 'tool.py'"),
+                ("format specification (codex r9 finding 1)",
+                 "spec = input()\nrunpy.run_path(f'{name:{spec}}')\n", 4, "name = 'tool.py'"),
+                ("sorted key callback (codex r9 finding 3)",
+                 "FILES = sorted(['tool.py'], key=runpy.run_path)\npresent = 'tool.py' in FILES\n",
+                 5, "FILES = sorted(['tool.py'], key=runpy.run_path)")):
+            with self.subTest(label):
+                result = self._run(self._machinery_root(
+                    head + body, self._dynamic(self.MACHINERY, ((tool, line, cited),)), mapped))
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("1 declared load(s), each checked against its cited line",
+                              result.stdout)
+        # The declaration is still a load: unmapped, it fails.
+        self._assert_findings(self._run(self._machinery_root(
+            head + "(ROOT / 'tool.py').unlink()\n",
+            self._dynamic(self.MACHINERY, ((tool, 5, "(ROOT / 'tool.py').unlink()"),)))),
+            f"{self.MACHINERY} -> {tool}: unmapped R->P load")
+        source = " ".join(_resolve_path(self.SCRIPT).read_text(encoding="utf-8").split())
+        self.assertIn("an allowlisted file's run-time loads are exactly its hand declarations",
+                      source)
+        # A parity tool's entry leaves out the runner it only names: checked
+        # on fixture entries (the rule above _literal_linter_loads).
+        import tomllib
+        parity = ".claude/" + "skills/corpus-management/tools/lint-audit-gate-parity.py"
+        runner = ".claude/" + "skills/corpus-management/tools/run-linter-regression.py"
+        named = tomllib.loads(self._dynamic(parity, ((tool, 1, "tool"),)))
+        self._check_entry_omits(named, parity, runner)
+        with self.assertRaises(self.failureException):
+            self._check_entry_omits(tomllib.loads(self._dynamic(
+                parity, ((tool, 1, "tool"), (runner, 2, "runner")))), parity, runner)
+
+    def test_this_repository_cites_the_lines_that_load_its_test_targets(self) -> None:
+        # claude r7 M1: three test_linters.py declarations cited a line that
+        # deletes a scratch copy, a name only tested and pasted into workflow
+        # text, and a command only pasted into workflow text. Each now cites the
+        # line that loads the file, and that line, read from the source, names it.
+        # An edit above those lines moves them, which gate 113 reports; the
+        # check runs on a fixture, where a moved line fails (the rule above
+        # _literal_linter_loads).
+        import tomllib
+        lines = Path(__file__).read_text(encoding="utf-8").split("\n")
+        # The class constants are loaded through their names.
+        self.assertIn("mod = load_linter_module(self.SCRIPT, \"_pr_attribution_shapes\")",
+                      "\n".join(lines))
+        self.assertIn("spec_from_file_location(\"_collection_candidates_port\", "
+                      "REPO_ROOT / self.TOOL)", "\n".join(lines))
+        source, tool = self.DEMO + "suite.py", self.P_TO_R[0]
+        cited = ["import sys", f"TOOL = {json.dumps(tool)}", ""]
+        declared = tomllib.loads(self._dynamic(source, ((tool, 2, cited[1]),)))
+        self._check_cited_lines(declared, source, cited, {tool: "TOOL = "})
+        for broken_lines, start in ((["# one line added above"] + cited, "TOOL = "),
+                                    (cited, "SCRIPT = ")):
+            with self.assertRaises(self.failureException):
+                self._check_cited_lines(declared, source, broken_lines, {tool: start})
+
+    def test_each_module_an_unresolved_import_loads_is_declared_on_its_own(self) -> None:
+        # codex r7 M1: declaring a package's __init__.py accounted for an import
+        # of any submodule of it, so an undeclared submodule load passed unmapped.
+        # Each module the import loads is now declared on its own: the module's
+        # file, each package __init__.py above it, and each submodule a from-import
+        # imports.
+        init = self.DEMO + "lib/pkg/__init__.py"
+        child = self.DEMO + "lib/pkg/child.py"
+        dest = self._destinations(self._entry(
+            self.MACHINERY, "R", ".claude/corpus-management/runner.py"))
+
+        def run(statement: str, declared: tuple, mapped: tuple):
+            text = f"import sys\nsys.path.insert(0, 'lib')\n{statement}\n"
+            allow = self._dynamic(self.MACHINERY, tuple((path, 3, statement)
+                                                        for path in declared))
+            maps = tuple((self.MACHINERY, path, "R->P") for path in mapped)
+            return self._run(self._root(
+                destinations=dest, extra={self.MACHINERY: text, init: "", child: "x = 1\n"},
+                load_map=self._load_map(self.P_TO_R, *maps) + allow))
+
+        self._assert_findings(run("import pkg.child", (init,), (init,)),
+                              f"{self.MACHINERY}:3: imports pkg.child, which is not a "
+                              "standard-library module")
+        self._assert_findings(run("import pkg.child", (child,), (child,)),
+                              f"{self.MACHINERY}:3: imports pkg.child",
+                              f"declared loads leave out {init}")
+        self._assert_findings(run("from pkg import child", (init,), (init,)),
+                              f"{self.MACHINERY}:3: imports pkg",
+                              f"declared loads leave out {child}")
+        for statement in ("import pkg.child", "from pkg import child"):
+            with self.subTest(statement):
+                result = run(statement, (init, child), (init, child))
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        # A from-import of a namespace package (no __init__.py) is accounted for
+        # by declaring the submodule it imports.
+        result = self._run(self._root(
+            destinations=dest,
+            extra={self.MACHINERY: "import sys\nsys.path.insert(0, 'lib')\n"
+                                   "from pkg import child\n", child: "x = 1\n"},
+            load_map=self._load_map(self.P_TO_R, (self.MACHINERY, child, "R->P"))
+            + self._dynamic(self.MACHINERY, ((child, 3, "from pkg import child"),))))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_the_load_map_says_how_the_declarations_were_made(self) -> None:
+        # The header states how the declarations were made, and no entry carries
+        # the earlier drafted-by-script note; each says it was declared from
+        # reading the source. Checked on fixture texts (the rule above
+        # _literal_linter_loads).
+        tool = self.P_TO_R[0]
+        header = "# How the [[dynamic]] declarations were made.\n"
+
+        def text(note: str, head: str = header) -> str:
+            return head + self._load_map() + self._dynamic(self.MACHINERY, ((tool, 1, "tool"),),
+                                                           note)
+
+        self._check_declaration_notes(text("declared from reading the source: fixture"))
+        for broken in (text("fixture"), text("read by hand", head=""),
+                       text("declared from reading the source; drafted, not checked call by call")):
+            with self.assertRaises(self.failureException):
+                self._check_declaration_notes(broken)
+
+    def test_site_path_changes_are_import_machinery(self) -> None:
+        # site.addsitedir adds to sys.path and runs .pth files, so site counts as
+        # import machinery like importlib, under any spelling.
+        for text, line in (("import site\nsite.addsitedir('lib')\n", 1),
+                           ("from site import addsitedir\naddsitedir('lib')\n", 1),
+                           ("import site as s\ns.main()\n", 1),
+                           ("x = 1\nNAME = 'site'\n", 2)):
+            with self.subTest(text=text):
+                self._assert_machinery_finding(
+                    self._run(self._runner_root(self.MACHINERY, text)), line)
+
+    def test_a_package_search_path_change_is_import_machinery(self) -> None:
+        # codex r8 finding 1: a package __init__.py that extends its own search
+        # path (__path__) makes an import of one of its submodules load a file
+        # from another directory, and it named no machinery the gate looked for.
+        # __path__ is import machinery now, under any spelling, as sys.path is.
+        for text, line in (("x = 1\n__path__.append('lib')\n", 2),
+                           ("x = 1\n__path__ = ['lib']\n", 2),
+                           ("x = 1\n__path__ += ['lib']\n", 2),
+                           ("import json\njson.__path__.insert(0, 'lib')\n", 2),
+                           ("x = 1\nNAME = '__path__'\n", 2),
+                           ("import sys\nsys.path.append('lib')\n", 2)):
+            with self.subTest(text=text):
+                self._assert_machinery_finding(
+                    self._run(self._runner_root(self.MACHINERY, text)), line)
+        # The package's __init__.py needs an allowlist entry that declares the
+        # file its extended path lets an import load (cited where the importing
+        # file names it), and that load is then mapped like any other.
+        init = self.DEMO + "pkg/__init__.py"
+        caller = self.DEMO + "caller.py"
+        child = ".claude/" + "other/pkg/child.py"
+        dest = self._destinations(self._entry(".claude/" + "other/", "R", ".claude/" + "other/"))
+        extra = {init: "x = 1\n__path__.append('portion')\n",
+                 caller: "import pkg.child\n", child: "y = 1\n"}
+        self._assert_findings(self._run(self._root(destinations=dest, extra=extra)),
+                              f"{init}:2: refers to the import machinery (__path__;")
+        allow = self._dynamic(init, ((child, 1, "import pkg.child", caller),))
+        self._assert_findings(
+            self._run(self._root(destinations=dest, extra=extra,
+                                 load_map=self._load_map(self.P_TO_R) + allow)),
+            f"{init} -> {child}: unmapped P->R load")
+        result = self._run(self._root(
+            destinations=dest, extra=extra,
+            load_map=self._load_map(self.P_TO_R, (init, child, "P->R")) + allow))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_the_import_machinery_is_named_by_token_wherever_it_is_written(self) -> None:
+        # claude r9 M1: __path__ set through a keyword argument, or bound by a
+        # match capture, was not seen, because the gate looked for the name in
+        # some syntactic forms only (a name, an attribute, an import or a
+        # string). It reads the file's tokens now: any token naming the
+        # machinery counts, however it is written.
+        for text, line in (
+                ("x = 1\nglobals().update(__path__=['../../other/pkg'])\n", 2),
+                ("x = 1\nmatch ['lib']:\n    case __path__:\n        pass\n", 3),
+                ("x = 1\nmatch ['lib']:\n    case [*__path__]:\n        pass\n", 3),
+                ("x = 1\nmatch {}:\n    case {**__path__}:\n        pass\n", 3),
+                ("x = 1\ntry:\n    pass\nexcept Exception as __path__:\n    pass\n", 4),
+                ("x = 1\ndef f():\n    global __path__\n    __path__ = ['lib']\n", 3),
+                ("x = 1\ndef __import__(name):\n    return name\n", 2),
+                ("x = 1\nclass importlib:\n    pass\n", 2),
+                ("x = 1\ndef f(importlib):\n    pass\n", 2),
+                ("x = 1\ndef run(*, exec=None):\n    return 1\n", 2),
+                ("x = 1\nf = dict(meta_path=[])\n", 2),
+                ("import sys\nprint(f'{sys.path}')\n", 2),
+                ("import sys\nprint(sys\n      .modules)\n", 2)):
+            with self.subTest(text=text):
+                self._assert_machinery_finding(
+                    self._run(self._runner_root(self.MACHINERY, text)), line)
+        # The package __init__.py that sets __path__ by keyword needs an
+        # allowlist entry, as one that extends it does.
+        init = self.DEMO + "pkg/__init__.py"
+        child = ".claude/" + "other/pkg/child.py"
+        dest = self._destinations(self._entry(".claude/" + "other/", "R", ".claude/" + "other/"))
+        extra = {init: "x = 1\nglobals().update(__path__=['portion'])\n",
+                 self.DEMO + "caller.py": "import pkg.child\n", child: "y = 1\n"}
+        self._assert_findings(self._run(self._root(destinations=dest, extra=extra)),
+                              f"{init}:2: refers to the import machinery (__path__;")
+        # A comment names nothing, and a docstring or other text that only
+        # mentions a name is not that name.
+        text = ('"""Uses importlib, sys.path and __path__."""\n'
+                "x = 1  # importlib, sys.path, __path__\n")
+        result = self._run(self._runner_root(self.MACHINERY, text))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("0 load source(s) refer to the import machinery", result.stdout)
+
+    def test_a_name_token_is_read_as_python_normalizes_it(self) -> None:
+        # claude r10 M1 and codex r10 finding 1: Python reads an identifier
+        # normalized with NFKC, but the gate compared each name token as
+        # written, so a spelling in look-alike letters (a mathematical bold i,
+        # a full-width letter) named the machinery to Python and nothing to
+        # the gate. Each name token is now normalized the same way. The
+        # look-alike letters are written as escapes, so this file stays ASCII.
+        bold_i = "\U0001d422"
+        wide = {letter: chr(0xFF41 + ord(letter) - ord("a")) for letter in "eips"}
+        for text, line in (
+                (f"import {bold_i}mportlib\n{bold_i}mportlib.import_module('tool')\n", 1),
+                (f"x = 1\n__{wide['i']}mport__('tool')\n", 2),
+                (f"x = 1\n{wide['e']}xec('1')\n", 2),
+                (f"import sys\n{wide['s']}ys.path.insert(0, '.')\n", 2),
+                (f"import sys as s\n{wide['s']}.path.append('.')\n", 2),
+                (f"import sys\nsys.{wide['p']}ath.append('.')\n", 2),
+                (f"x = 1\nfrom {wide['s']}ys import path\n", 2)):
+            with self.subTest(text=ascii(text)):
+                self._assert_machinery_finding(
+                    self._run(self._runner_root(self.MACHINERY, text)), line)
+
+    def test_a_package_assignment_is_import_machinery(self) -> None:
+        # claude r10 M2: a module that assigns __package__ makes its relative
+        # imports resolve against another package, so `from . import b` loaded
+        # another directory's b.py while the gate recorded only the local
+        # b.py and passed. Any token or string naming __package__ now counts.
+        for text, line in (
+                ("x = 1\n__package__ = 'other'\n", 2),
+                ("x = 1\nglobals()['__package__'] = 'other'\n", 2),
+                ("x = 1\nglobals().update(__package__='other')\n", 2)):
+            with self.subTest(text=text):
+                self._assert_machinery_finding(
+                    self._run(self._runner_root(self.MACHINERY, text)), line)
+        # The reviewer's probe: the package's own b.py is a local load, and
+        # the file now fails until it is allowlisted.
+        user = self.DEMO + "pkg/a.py"
+        root = self._root(extra={
+            self.DEMO + "pkg/__init__.py": "",
+            user: "__package__ = 'other'\nfrom . import b\n",
+            self.DEMO + "pkg/b.py": "y = 1\n"})
+        self._assert_findings(self._run(root),
+                              f"{user}:1: refers to the import machinery (__package__;")
+
+    def test_a_declaration_rule_11_asks_for_needs_no_import_machinery(self) -> None:
+        # claude r10 L1 and codex r10 finding 2: the gate asked for a declared
+        # load for a namespace-package name from another portion, then called
+        # the [[dynamic]] entry that declares it stale because the file names
+        # no import machinery, so the file could pass only by adding some. A
+        # declaration rule 11 asks for is now accepted either way.
+        mod = self.DEMO + "pkg/mod.py"
+        other = ".claude/" + "other/pkg/other.py"
+        user = self.DEMO + "pkg/user.py"
+        runner = self.MACHINERY
+        portion = self._entry(".claude/" + "other/", "R", ".claude/" + "other/")
+        dests = {user: self._destinations(portion),
+                 runner: self._destinations(
+                     self._entry(runner, "R", ".claude/corpus-management/runner.py"), portion)}
+
+        def tree(source: str, text: str, mapped: tuple, tables: str = "") -> Path:
+            return self._root(
+                destinations=dests[source],
+                extra={source: text, mod: "x = 1\n", other: "z = 1\n"},
+                load_map=self._load_map(self.P_TO_R, *mapped) + tables)
+
+        def run(source: str, text: str, loads: tuple, mapped: tuple):
+            return self._run(tree(source, text, mapped, self._dynamic(source, loads)))
+
+        cases = (
+            # A relative import in the namespace package, bare and from.
+            (user, "from . import other\n", ((other, 1, "from . import other"),),
+             ((user, other, "P->R"),)),
+            (user, "from . import mod, other\n",
+             ((mod, 1, "from . import mod, other"), (other, 1, "from . import mod, other")),
+             ((user, other, "P->R"),)),
+            # An absolute import of the namespace package, bare and from.
+            (runner, "import pkg.other\n", ((other, 1, "import pkg.other"),), ()),
+            (runner, "from pkg import mod, other\n",
+             ((mod, 1, "from pkg import mod, other"), (other, 1, "from pkg import mod, other")),
+             ((runner, mod, "R->P"),)))
+        for source, text, loads, mapped in cases:
+            with self.subTest(text=text):
+                result = run(source, text, loads, mapped)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("0 load source(s) refer to the import machinery", result.stdout)
+                self.assertNotIn("refers to no import machinery", result.stdout)
+                # Without the declaration the import still fails.
+                self._assert_findings(self._run(tree(source, text, mapped)),
+                                      f"{source}:1: imports ")
+        # An entry whose source names no machinery and has no import that
+        # rule 11 asks it to declare is still stale.
+        result = run(user, "from . import mod\n", ((mod, 1, "from . import mod"),), ())
+        self._assert_findings(result, f"{user} refers to no import machinery (stale)")
+
+    def test_a_module_attribute_binding_is_import_machinery(self) -> None:
+        # claude r11 M1: a script that assigns __name__ (with __package__ and
+        # __spec__ unset) resolves its relative imports against the package
+        # that name gives, so `from . import b` loaded another directory's
+        # b.py while the gate saw no machinery and passed. A binding of
+        # __name__ now counts, in every form, and a binding of __spec__ or
+        # __loader__, which steer imports the same way, counts as well. The
+        # look-alike letter is written as an escape, so this file stays ASCII.
+        wide_n = chr(0xFF4E)
+        for text, line in (
+                ("x = 1\n__name__ = 'sub.m'\n", 2),
+                ("x = 1\n__name__ += '.m'\n", 2),
+                ("x = 1\n__name__: str = 'sub.m'\n", 2),
+                ("x = 1\n(__name__ := 'sub.m')\n", 2),
+                ("x = 1\nfor __name__ in ['sub.m']:\n    pass\n", 2),
+                ("x = 1\nwith open('x') as __name__:\n    pass\n", 2),
+                ("x = 1\ndel __name__\n", 2),
+                ("def f():\n    global __name__\n", 2),
+                ("x = 1\nimport os as __name__\n", 2),
+                ("x = 1\nfrom os import sep as __name__\n", 2),
+                ("try:\n    pass\nexcept OSError as __name__:\n    pass\n", 3),
+                ("match 1:\n    case __name__:\n        pass\n", 2),
+                ("x = 1\ndef __name__():\n    pass\n", 2),
+                ("x = 1\nclass __name__:\n    pass\n", 2),
+                ("x = 1\ndef f(__name__):\n    pass\n", 2),
+                ("import os\nos.__name__ = 'sub.m'\n", 2),
+                ("x = 1\nglobals()['__name__'] = 'sub.m'\n", 2),
+                ("x = 1\nglobals().update(__name__='sub.m')\n", 2),
+                (f"x = 1\n__{wide_n}ame__ = 'sub.m'\n", 2),
+                ("x = 1\n__spec__ = None\n", 2),
+                ("x = 1\nglobals()['__spec__'] = None\n", 2),
+                ("x = 1\n__loader__ = None\n", 2),
+                ("x = 1\nglobals().update(__loader__=None)\n", 2)):
+            with self.subTest(text=ascii(text)):
+                self._assert_machinery_finding(
+                    self._run(self._runner_root(self.MACHINERY, text)), line)
+        # Reading __name__ is not a binding, so it still does not count.
+        for text in ("if __name__ == '__main__':\n    print(__name__)\n",
+                     "def f(g):\n    return g.__name__\n",
+                     "import logging\nlog = logging.getLogger(__name__)\n"):
+            with self.subTest(text=text):
+                result = self._run(self._runner_root(self.MACHINERY, text))
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("0 load source(s) refer to the import machinery", result.stdout)
+        # The reviewer's probe: the package's own b.py is a local load, and
+        # the file now fails until it is allowlisted.
+        user = self.DEMO + "pkg/a.py"
+        root = self._root(extra={
+            self.DEMO + "pkg/__init__.py": "",
+            user: "__name__ = 'sub.m'\nfrom . import b\n",
+            self.DEMO + "pkg/b.py": "y = 1\n"})
+        self._assert_findings(self._run(root),
+                              f"{user}:1: refers to the import machinery (__name__;")
+
+    def test_the_module_attributes_counted_as_machinery_are_listed_in_one_place(self) -> None:
+        # claude r11 M1: the module attributes the gate treats as the import
+        # machinery were one tuple among others, and __name__ was in none.
+        # They are now one table, MACHINERY_MODULE_ATTRIBUTES, which says how
+        # each counts; no other constant of the gate names one of them, and
+        # the module docstring names the table and each attribute in it.
+        import ast
+        tree = ast.parse(_resolve_path(self.SCRIPT).read_text(encoding="utf-8"))
+        constants = {node.targets[0].id: node.value for node in tree.body
+                     if isinstance(node, ast.Assign) and len(node.targets) == 1
+                     and isinstance(node.targets[0], ast.Name)}
+        self.assertIn("MACHINERY_MODULE_ATTRIBUTES", constants)
+        listed = dict(ast.literal_eval(constants.pop("MACHINERY_MODULE_ATTRIBUTES")))
+        self.assertEqual(listed, {"__builtins__": "named", "__loader__": "named",
+                                  "__spec__": "named", "__path__": "named",
+                                  "__package__": "named", "__name__": "bound"})
+        for name, value in constants.items():
+            with self.subTest(constant=name):
+                self.assertFalse({node.value for node in ast.walk(value)
+                                  if isinstance(node, ast.Constant)} & set(listed))
+        doc = ast.get_docstring(tree)
+        self.assertIn("``MACHINERY_MODULE_ATTRIBUTES`` lists every module attribute", doc)
+        for name in listed:
+            self.assertIn(f"``{name}``", doc)
+
+    def test_a_declared_module_name_is_read_as_python_normalizes_it(self) -> None:
+        # codex r11 L2: Python reads the name in `from . import <name>`
+        # normalized with NFKC, so the gate asked for a declaration of the
+        # module the normalized name names, then refused that declaration
+        # because its cited text spelled the name in other letters. A name
+        # token of the cited text is now compared with the module name after
+        # NFKC normalization of both. The letters are written as escapes, so
+        # this file stays ASCII.
+        wide_o = chr(0xFF4F)
+        composed, decomposed = "caf\u00e9", "cafe\u0301"
+        user = self.DEMO + "pkg/user.py"
+        portion = ".claude/" + "other/pkg/"
+        dests = self._destinations(self._entry(".claude/" + "other/", "R", ".claude/" + "other/"))
+
+        def tree(text: str, target: str, cited: tuple) -> Path:
+            return self._root(
+                destinations=dests, extra={user: text, target: "z = 1\n"},
+                load_map=self._load_map(self.P_TO_R, (user, target, "P->R"))
+                + self._dynamic(user, (cited,)))
+
+        for name, spelled in (("other", f"{wide_o}ther"), (composed, decomposed),
+                              (composed, composed)):
+            target = portion + name + ".py"
+            text = f"from . import {spelled}\n"
+            with self.subTest(text=ascii(text)):
+                result = self._run(tree(text, target, (target, 1, text.strip())))
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertNotIn("does not name it", result.stdout)
+        # A string literal keeps its spelling, as Python reads it, so a module
+        # name spelled in other letters inside one names no file.
+        target = portion + "other.py"
+        call = f"importlib.import_module('pkg.{wide_o}ther')"
+        result = self._run(tree(f"import importlib\n{call}\n", target, (target, 2, call)))
+        self._assert_findings(result, "does not name it")
+
+    def test_a_construct_that_steers_an_import_is_import_machinery(self) -> None:
+        # claude r12 M1 and L1: a star import loaded the submodules a package's
+        # __all__ names, and globals().update(vars(sub)) rebound the module's
+        # dunder names so that `from . import x` loaded another directory's
+        # x.py, while the gate saw no machinery and passed. Both were the same
+        # class as a bound __name__: something in a module that changes which
+        # module an import loads. Each construct NAMESPACE_MACHINERY lists now
+        # counts: a star import, a binding of a dunder name in a module's
+        # namespace, and a use of a namespace. codex r13a 1 and claude r13a
+        # L1: a list of the methods that change a namespace missed
+        # dict.__init__, so no list is kept: every use of a namespace but
+        # reading one key written as a string literal counts. codex r13a 2:
+        # a key written as a literal name is no exemption. codex r13a 3: a
+        # := in a comprehension binds in the module.
+        for text, line in (
+                # A star import, absolute or relative.
+                ("x = 1\nfrom os import *\n", 2),
+                ("x = 1\nfrom . import *\n", 2),
+                # A module-level binding of a dunder name, in any form.
+                ("x = 1\n__version__ = '1'\n", 2),
+                ("x = 1\n__getattr__ = print\n", 2),
+                ("x = 1\ndef __getattr__(name):\n    return name\n", 2),
+                ("x = 1\nclass __dir__:\n    pass\n", 2),
+                ("x = 1\ndel __doc__\n", 2),
+                ("x = 1\nimport os as __cached__\n", 2),
+                ("x = 1\nfor __file__ in ['a']:\n    pass\n", 2),
+                ("x = 1\n(__file__ := 'a')\n", 2),
+                ("def f():\n    global __getattr__\n", 2),
+                ("import os\nos.__getattr__ = print\n", 2),
+                ("import os\ndel os.__dir__\n", 2),
+                ("import os\nsetattr(os, '__getattr__', print)\n", 2),
+                ("import os\ndelattr(os, '__dir__')\n", 2),
+                ("import os\nos.__setattr__('__getattr__', print)\n", 2),
+                # A use of a namespace other than reading one named key.
+                ("import os\nglobals().update(vars(os))\n", 2),
+                ("import os\nvars(os).update(dict(a=1))\n", 2),
+                ("import os\nos.__dict__.update(**{'a': 1})\n", 2),
+                ("x = 1\nlocals().update({'__file__': 'a'})\n", 2),
+                ("x = 1\nglobals().update(__file__='a')\n", 2),
+                ("x = input()\nglobals()[x] = 1\n", 2),
+                ("x = 1\nglobals()['__file__'] = 'a'\n", 2),
+                ("x = input()\ndel globals()[x]\n", 2),
+                ("import os\nos.__dict__[input()] = 1\n", 2),
+                ("import os\nos.__dict__ |= {}\n", 2),
+                ("x = 1\nglobals().setdefault(input(), 1)\n", 2),
+                ("x = 1\nglobals().pop(input())\n", 2),
+                ("x = 1\nglobals().popitem()\n", 2),
+                ("x = 1\nglobals().clear()\n", 2),
+                ("x = 1\nglobals().__setitem__(input(), 1)\n", 2),
+                ("import os\nglobals().__init__(vars(os))\n", 2),
+                ("import os\ngetattr(globals(), 'update')(vars(os))\n", 2),
+                ("x = 1\ng = globals\n", 2),
+                ("x = 1\nns = globals()\n", 2),
+                ("x = 1\nns = dict(vars())\n", 2),
+                ("x = 1\nfound = 'W' in globals()\n", 2),
+                ("x = 1\nfor key in vars():\n    pass\n", 2),
+                ("x = 1\ny = globals().get('NAME')\n", 2),
+                ("import os\ny = os.__dict__\n", 2),
+                ("x = 1\nglobals()['NAME'] = 1\n", 2),
+                ("x = 1\nglobals().update(NAME=2)\n", 2),
+                ("x = 1\nglobals().update({'NAME': 1})\n", 2),
+                ("x = 1\ndel globals()['NAME']\n", 2),
+                ("x = 1\nglobals()['NAME'] += 1\n", 2),
+                ("x = 1\nv = [(__version__ := n) for n in (1, 2)]\n", 2)):
+            with self.subTest(text=text):
+                self._assert_machinery_finding(
+                    self._run(self._runner_root(self.MACHINERY, text)), line)
+        # What binds nothing the import system reads still does not count:
+        # the two exemptions the module docstring names, each with its reason
+        # (a binding of __all__, which Python reads only for a star import,
+        # which counts at the importer; reading one key written as a string
+        # literal), and a dunder name bound in a function, lambda or class
+        # body or as a comprehension's own variable (codex r13a 3).
+        for text in ("__all__ = ['a']\n",
+                     "x = globals()['NAME']\ny = vars()['NAME']\n",
+                     "import os\nsep = os.__dict__['sep']\n",
+                     "class C:\n    __slots__ = ()\n\n    def __init__(self):\n"
+                     "        self.x = 1\n",
+                     "def f():\n    __file__ = 'a'\n    return __file__\n",
+                     "f = lambda __file__: __file__\n",
+                     "v = [__version__ for __version__ in (1, 2)]\n",
+                     "w = {__k__: 1 for __k__ in 'ab'}\n",
+                     "u = list(__x__ for __x__ in ())\n",
+                     "t = [[__y__ for __y__ in r] for r in ((1,),)]\n"):
+            with self.subTest(text=text):
+                result = self._run(self._runner_root(self.MACHINERY, text))
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("0 load source(s) refer to the import machinery", result.stdout)
+        # The reviewer's two probes: each P file now fails until it is
+        # allowlisted, and the __init__.py that sets __all__ does not.
+        user, init = self.DEMO + "a.py", self.DEMO + "pkg/__init__.py"
+        rmod = self.DEMO + "pkg/rmod.py"
+        root = self._root(
+            destinations=self._destinations(self._entry(
+                rmod, "R", ".claude/corpus-management/rmod.py")),
+            extra={user: "from pkg import *\n", init: "__all__ = ['rmod']\n",
+                   rmod: "y = 1\n"})
+        with self.subTest(probe="star import"):
+            result = self._run(root)
+            self._assert_findings(
+                result, f"{user}:1: refers to the import machinery (from pkg import *;")
+            self.assertNotIn(f"{init}:1: refers", result.stdout)
+        user = self.DEMO + "b/a.py"
+        # The second probe copies the namespace with dict.__init__, which the
+        # earlier list of methods missed (codex r13a 1, claude r13a L1).
+        for method in ("update", "__init__"):
+            root = self._root(
+                destinations=self._destinations(self._entry(
+                    self.DEMO + "b/sub/x.py", "R", ".claude/corpus-management/x.py")),
+                extra={user: f"import sub\nglobals().{method}(vars(sub))\nfrom . import x\n",
+                       self.DEMO + "b/__init__.py": "", self.DEMO + "b/x.py": "y = 1\n",
+                       self.DEMO + "b/sub/__init__.py": "", self.DEMO + "b/sub/x.py": "z = 1\n"})
+            with self.subTest(probe="namespace copied from another module", method=method):
+                self._assert_findings(
+                    self._run(root),
+                    f"{user}:2: refers to the import machinery (globals().{method};")
+
+    def test_the_constructs_that_steer_an_import_are_listed_in_one_place(self) -> None:
+        # claude r12 M1 and L1: the gate added such constructs one at a time.
+        # NAMESPACE_MACHINERY now lists the whole set once, the module
+        # docstring names the table and each construct in it, and the stated
+        # residual says what a static reading of them still cannot see.
+        import ast
+        source = _resolve_path(self.SCRIPT).read_text(encoding="utf-8")
+        tree = ast.parse(source)
+        constants = {node.targets[0].id: node.value for node in tree.body
+                     if isinstance(node, ast.Assign) and len(node.targets) == 1
+                     and isinstance(node.targets[0], ast.Name)}
+        self.assertIn("NAMESPACE_MACHINERY", constants)
+        listed = ast.literal_eval(constants["NAMESPACE_MACHINERY"])
+        self.assertEqual([name for name, _what in listed],
+                         ["star import", "dunder binding", "namespace use"])
+        # codex r13a 1 and claude r13a L1: a list of the methods that change a
+        # namespace always misses one, so none is kept. codex r13a 2: the one
+        # exemption constant left is __all__, and the docstring names each
+        # exemption with its reason.
+        self.assertNotIn("NAMESPACE_MUTATORS", constants)
+        self.assertEqual(ast.literal_eval(constants["STAR_ONLY_DUNDERS"]), ("__all__",))
+        doc = " ".join(ast.get_docstring(tree).split())
+        for needle in ("``NAMESPACE_MACHINERY`` lists the whole set, in one place",
+                       "a star import (``from m import *``, absolute or relative)",
+                       "a binding of a dunder name in a module's namespace",
+                       "an assignment to or deletion of a dunder name in the module's own scope",
+                       "a use of a namespace: ``globals()``, ``vars(...)``, ``locals()`` or an "
+                       "object's ``__dict__`` used in any way other than reading one key "
+                       "written as a string literal",
+                       "every use but that one read counts",
+                       "Exemptions, each with its reason: a binding of ``__all__`` does not "
+                       "count as a dunder binding, because Python reads ``__all__`` only for a "
+                       "star import of the module, and every star import counts at the importer",
+                       "reading one key written as a string literal does not count as a "
+                       "namespace use, because it binds nothing",
+                       "a module namespace reached without naming globals, vars, locals or "
+                       "__dict__"):
+            self.assertIn(needle, doc)
+        residual = ast.literal_eval(constants["RESIDUAL"])
+        self.assertIn("a module namespace reached without naming globals, vars, locals or "
+                      "__dict__ (a frame's f_globals, a function's __globals__", residual)
+
+    def test_a_cited_name_is_read_in_its_source_as_python_reads_it(self) -> None:
+        # claude r12 L2 and codex r12 LOW: the cited text was tokenized on its
+        # own, so a fragment cut from inside a string literal read as names
+        # (NFKC-normalized), and the module name was normalized too. The names
+        # are now the NAME tokens Python's tokenize gives for the cited line
+        # in its whole source, normalized as Python normalizes an identifier,
+        # and compared with the module name as written. The letters are
+        # written as escapes, so this file stays ASCII.
+        wide_o = chr(0xFF4F)
+        composed, decomposed = "caf\u00e9", "cafe\u0301"
+        user = self.DEMO + "pkg/user.py"
+        portion = ".claude/" + "other/pkg/"
+        dests = self._destinations(self._entry(".claude/" + "other/", "R", ".claude/" + "other/"))
+
+        def tree(text: str, target: str, cited: tuple) -> Path:
+            return self._root(
+                destinations=dests, extra={user: text, target: "z = 1\n"},
+                load_map=self._load_map(self.P_TO_R, (user, target, "P->R"))
+                + self._dynamic(user, (cited,)))
+
+        other = portion + "other.py"
+        call = f"importlib.import_module('pkg.{wide_o}ther')"
+        source = f"import importlib\n{call}\n"
+        for cited in (f"pkg.{wide_o}ther", f"{wide_o}ther')"):
+            with self.subTest(cited=ascii(cited)):
+                self._assert_findings(self._run(tree(source, other, (other, 2, cited))),
+                                      "does not name it")
+        # claude r13a L2: only a NAME token lying wholly within the cited text
+        # counts. This line also holds the module name as a NAME token outside
+        # the cited text, which must not name the file.
+        bound = f"other = importlib.import_module('pkg.{wide_o}ther')"
+        with self.subTest(cited="a token outside the cited text"):
+            self._assert_findings(
+                self._run(tree(f"import importlib\n{bound}\n", other,
+                               (other, 2, f"{wide_o}ther')"))),
+                "does not name it")
+        # claude r13a L3: the raw whole-word check compares the module name as
+        # Python reads it too. A module name that NFKC changes is another name
+        # to Python, and so is one a combining mark continues.
+        for name, spelled in ((decomposed, decomposed), ("\ufb01le", "\ufb01le"),
+                              ("cafe", decomposed)):
+            target = portion + name + ".py"
+            text = f"from . import {spelled}\n"
+            with self.subTest(text=ascii(text), target=ascii(target)):
+                self._assert_findings(
+                    self._run(tree(text, target, (target, 1, text.strip()))),
+                    "does not name it")
+        # Python reads the name as its NFKC form and imports that file, not a
+        # file whose name is another form of it.
+        target = portion + decomposed + ".py"
+        text = f"from . import {composed}\n"
+        self._assert_findings(self._run(tree(text, target, (target, 1, text.strip()))),
+                              "does not name it")
+        # A cited part of a line, read in the line, still names the module.
+        text = f"from . import {wide_o}ther  # note\n"
+        result = self._run(tree(text, other, (other, 1, f"import {wide_o}ther")))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_the_frozen_import_system_is_import_machinery(self) -> None:
+        # claude r8 M2: _frozen_importlib and _frozen_importlib_external are the
+        # import system itself (importlib and zipimport hold them as _bootstrap
+        # and _bootstrap_external), as is _imp, and a source loader taken from
+        # them loaded a file at run time with no allowlist entry. Each counts now.
+        for text, line in (
+                ("import os\nimport _frozen_importlib_external as fx\n"
+                 "fx.SourceFileLoader('t', os.path.join('lib', 't.py')).load_module()\n", 2),
+                ("x = 1\nimport _frozen_importlib as boot\n", 2),
+                ("x = 1\nfrom _frozen_importlib import ModuleSpec\n", 2),
+                ("x = 1\nimport _imp\n", 2),
+                ("x = 1\nNAME = '_frozen_importlib_external'\n", 2),
+                ("import zipfile\nloader = zipfile._bootstrap_external\n", 2),
+                ("import json\nboot = json._bootstrap\n", 2)):
+            with self.subTest(text=text):
+                self._assert_machinery_finding(
+                    self._run(self._runner_root(self.MACHINERY, text)), line)
+
+    def test_a_classified_file_that_is_missing_or_unreadable_cannot_evaluate(self) -> None:
+        # A tracked file that no load names was classified without being read, so
+        # a missing or unreadable one passed. Every path the gate classifies is
+        # opened now.
+        notes = ".claude/skills/demo/notes.txt"
+        root = self._root(extra={notes: "plain\n"})
+        (root / notes).unlink()
+        self._assert_cannot_evaluate(self._run(root), f"classified path {notes}: ")
+        root = self._root(extra={notes: "plain\n"})
+        (root / notes).unlink()
+        (root / notes).mkdir()
+        self._assert_cannot_evaluate(self._run(root), f"classified path {notes}: not a regular file")
+        root = self._root(extra={notes: "plain\n"})
+        target = root / notes
+        target.chmod(0)
+        self.addCleanup(target.chmod, 0o644)
+        try:
+            with open(target, "rb"):
+                pass
+        except PermissionError:
+            pass
+        else:
+            self.skipTest("this user can open a mode-000 file (for example root)")
+        self._assert_cannot_evaluate(self._run(root), f"classified path {notes}: Permission denied")
+
+    def test_yaml_workflow_is_a_load_source(self) -> None:
+        # GitHub runs .yaml workflows as well as .yml ones (claude r2 L2).
+        root = self._root(extra={".github/workflows/extra.yaml":
+                                 "jobs:\n  a:\n    steps:\n      - run: python3 .claude/skills/demo/tool.py\n"})
+        self._assert_findings(
+            self._run(root),
+            ".github/workflows/extra.yaml: unclassified: no "
+            ".claude/corpus-management/destinations.toml entry matches it")
+
+    # --- Fail closed on what the gate cannot classify or read ---
+
+    def test_unclassified_load_target_outside_claude_fails(self) -> None:
+        root = self._root(extra={".claude/skills/demo/guide.md": "See [readme](../../../README.md).\n",
+                                 "README.md": "readme\n"})
+        self._assert_findings(
+            self._run(root),
+            "README.md: unclassified load target: no .claude/corpus-management/destinations.toml "
+            "entry matches it, and .claude/skills/demo/guide.md loads it")
+
+    def test_classified_load_target_outside_claude_is_a_crossing(self) -> None:
+        root = self._root(
+            destinations=self._destinations(self._entry("README.md", "R", "README.md")),
+            extra={".claude/skills/demo/guide.md": "See [readme](../../../README.md).\n",
+                   "README.md": "readme\n"})
+        self._assert_findings(
+            self._run(root),
+            ".claude/skills/demo/guide.md -> README.md: unmapped P->R load")
+
+    def test_missing_load_target_cannot_evaluate(self) -> None:
+        # The target is tracked but gone from the working tree, and it is not a
+        # load source itself (a .txt file), so only the target check reads it.
+        notes = ".claude/skills/demo/notes.txt"
+        root = self._root(
+            destinations=self._destinations(self._entry(notes, "R", ".claude/corpus-management/notes.txt")),
+            load_map=self._load_map(self.P_TO_R, (".claude/skills/demo/tool.py", notes, "P->R")),
+            extra={".claude/skills/demo/tool.py": self.TOOL + f'NOTES = "{notes}"\n', notes: "n\n"})
+        (root / notes).unlink()
+        self._assert_cannot_evaluate(self._run(root), f"load target {notes}")
+
+    def test_load_target_that_is_not_a_regular_file_cannot_evaluate(self) -> None:
+        notes = ".claude/skills/demo/notes.txt"
+        root = self._root(
+            destinations=self._destinations(self._entry(notes, "R", ".claude/corpus-management/notes.txt")),
+            load_map=self._load_map(self.P_TO_R, (".claude/skills/demo/tool.py", notes, "P->R")),
+            extra={".claude/skills/demo/tool.py": self.TOOL + f'NOTES = "{notes}"\n', notes: "n\n"})
+        (root / notes).unlink()
+        (root / notes).mkdir()
+        self._assert_cannot_evaluate(self._run(root), f"load target {notes}: not a regular file")
+
+    def test_load_target_that_cannot_be_opened_cannot_evaluate(self) -> None:
+        # lstat succeeds and the file is regular, but opening it is refused.
+        notes = ".claude/skills/demo/notes.txt"
+        root = self._root(
+            destinations=self._destinations(self._entry(notes, "R", ".claude/corpus-management/notes.txt")),
+            load_map=self._load_map(self.P_TO_R, (".claude/skills/demo/tool.py", notes, "P->R")),
+            extra={".claude/skills/demo/tool.py": self.TOOL + f'NOTES = "{notes}"\n', notes: "n\n"})
+        target = root / notes
+        target.chmod(0)
+        self.addCleanup(target.chmod, 0o644)
+        try:
+            with open(target, "rb"):
+                pass
+        except PermissionError:
+            pass
+        else:
+            self.skipTest("this user can open a mode-000 file (for example root)")
+        self._assert_cannot_evaluate(self._run(root), f"load target {notes}: Permission denied")
+
+    def test_directory_prefix_source_cannot_evaluate(self) -> None:
+        root = self._root(load_map=self._load_map(
+            (".claude/skills/demo/", ".claude/skills/demo/data.json", "P->R")))
+        self._assert_cannot_evaluate(
+            self._run(root), "source '.claude/skills/demo/' is a directory prefix")
+
+    def test_duplicate_load_map_entry_fails(self) -> None:
+        root = self._root(load_map=self._load_map(self.P_TO_R, self.P_TO_R))
+        self._assert_findings(
+            self._run(root),
+            "entries 1 and 2 both map .claude/skills/demo/tool.py -> .claude/skills/demo/data.json")
+
+    def test_non_utf8_source_cannot_evaluate(self) -> None:
+        root = self._root(extra={".claude/skills/demo/guide.md": "x\n"})
+        (root / ".claude/skills/demo/guide.md").write_bytes(b"caf\xe9\n")
+        self._assert_cannot_evaluate(self._run(root), ".claude/skills/demo/guide.md: not valid UTF-8")
+
+    def test_unparseable_python_source_cannot_evaluate(self) -> None:
+        root = self._root(extra={".claude/skills/demo/broken.py": "def (:\n"})
+        self._assert_cannot_evaluate(
+            self._run(root), ".claude/skills/demo/broken.py: cannot parse as Python")
+
+    def test_source_the_parser_rejects_with_memory_error_cannot_evaluate(self) -> None:
+        # Python's parser rejects an expression nested too deep with
+        # MemoryError ("Parser stack overflowed"), not SyntaxError: that source
+        # cannot be evaluated (exit 2, a WARN line under --advisory), never a
+        # traceback that exits 1 as if it were findings (claude r15 L3).
+        import ast
+        # Built from parts: a literal path here would be an unmapped load into
+        # an adopter area (see FORK).
+        deep = ".claude/" + "skills/demo/deep.py"
+        text = "x = " + "-" * 10000 + "1\n"
+        with self.assertRaises(MemoryError):
+            ast.parse(text)
+        root = self._root(extra={deep: text})
+        result = self._run(root)
+        self._assert_cannot_evaluate(result, f"{deep}: cannot parse as Python")
+        self.assertNotIn("Traceback", result.stderr)
+        result = self._run(root, "--advisory")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self._assert_line_starts(result.stdout, f"{self.REPORTED}cannot read {deep}: "
+                                 "cannot parse as Python: ")
+        lines = result.stdout.splitlines()
+        self.assertIn(self.REPORTED + "cannot evaluate (never a pass)", lines)
+        self.assertEqual(lines[-1], self.REPORTED + "ADVISORY: this gate is advisory, so this "
+                         "run exits 0; run without --advisory it exits 2 (cannot evaluate, "
+                         "never a pass)")
+
+    # --- Adopter forks ---
+
+    # Fork fixture paths are built from parts: the gate reads this file, and a
+    # literal path here would be a load into any fork file of that name.
+    RULES = ".claude/" + "rules/"
+    AGENTS = ".claude/" + "agents/"
+    FORK_RULE = RULES + "fork-own.md"
+
+    ADOPTER_AREAS = (
+        '[[path]]\nmatch = ".claude/rules/"\ndestination = "R"\nlocation = ".claude/rules/"\n'
+        'adopter = true\n\n'
+        '[[path]]\nmatch = ".claude/agents/"\ndestination = "R"\nlocation = ".claude/agents/"\n'
+        'adopter = true\n\n')
+
+    @staticmethod
+    def _fork(*own: str) -> str:
+        """The fork declaration a fork adds (never tracked in this repository)."""
+        return "schema = 1\nown = [" + ", ".join(f'"{item}"' for item in own) + "]\n"
+
+    def _assert_declarations_hold(self, result: subprocess.CompletedProcess) -> None:
+        """What a strict run (no ``--advisory``) of declarations that hold gives.
+
+        It must hold in this repository and in a fork alike, so it asserts
+        nothing about how many paths only an adopter area classifies: the
+        gate itself fails such a path here (no fork declaration tracked) and
+        lists it in a fork that declares it.
+        """
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("OK: every path is classified and every crossing load is mapped",
+                      result.stdout)
+
+    REPORTED = "WARN: lint-cross-destination-loads: "
+
+    def _assert_advisory_reported(self, result: subprocess.CompletedProcess) -> bool:
+        """What an advisory run of the gate (``--advisory``, as the audit
+        runner and the pre-commit hook run it) must give on a fixture tree.
+
+        A finding, or a run that cannot evaluate, does not fail it. The gate
+        must still exit 0 and end on its OK line or on its ADVISORY status
+        line, so a crash of the gate itself fails. Each WARN line is written
+        to this suite's stderr. Returns whether the gate evaluated the tree
+        (clean or with findings).
+        """
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        lines = result.stdout.splitlines()
+        warns = [line for line in lines if line.startswith(self.REPORTED)]
+        if not warns:
+            self.assertIn("OK: every path is classified and every crossing load is mapped",
+                          result.stdout)
+            return True
+        self.assertTrue(lines[-1].startswith(self.REPORTED + "ADVISORY: "),
+                        result.stdout + result.stderr)
+        sys.stderr.write(f"\nGATE 113 ADVISORY ({self.id()}): the advisory run reports this "
+                         "fixture tree:\n" + "".join(f"  {line}\n" for line in warns))
+        return not lines[-1].endswith("exits 2 (cannot evaluate, never a pass)")
+
+    def test_repository_tests_report_a_finding_without_failing(self) -> None:
+        # _assert_advisory_reported passes the advisory run of a tree with a
+        # finding and writes the finding to stderr, passes a run that cannot
+        # evaluate and writes its reason, passes a clean run silently, and
+        # fails a strict run's exit 1 and output cut off before the gate's
+        # status line (codex r15 MED).
+        import contextlib
+        root = self._root(load_map=self._load_map())
+        caught = io.StringIO()
+        with contextlib.redirect_stderr(caught):
+            self.assertTrue(self._assert_advisory_reported(self._run(root, "--advisory")))
+        self.assertIn("  " + self.REPORTED + self.UNMAPPED, caught.getvalue())
+        self.assertIn("  " + self.REPORTED + "FAIL: 1 finding(s)", caught.getvalue())
+        broken = self._root(load_map=self._load_map(self.P_TO_R) + self.EMPTY_DYNAMIC)
+        caught = io.StringIO()
+        with contextlib.redirect_stderr(caught):
+            self.assertFalse(self._assert_advisory_reported(self._run(broken, "--advisory")))
+        self.assertIn("  " + self.REPORTED + "cannot evaluate (never a pass)", caught.getvalue())
+        caught = io.StringIO()
+        with contextlib.redirect_stderr(caught):
+            self.assertTrue(self._assert_advisory_reported(self._run(self._root(), "--advisory")))
+        self.assertEqual(caught.getvalue(), "")
+        strict = self._run(root)
+        self.assertEqual(strict.returncode, 1, strict.stdout + strict.stderr)
+        with self.assertRaises(self.failureException):
+            self._assert_advisory_reported(strict)
+        cut = subprocess.CompletedProcess(strict.args, 0, self.REPORTED + self.UNMAPPED + "\n", "")
+        with self.assertRaises(self.failureException), \
+                contextlib.redirect_stderr(io.StringIO()):
+            self._assert_advisory_reported(cut)
+
+    def test_fork_file_in_an_adopter_area_is_listed_and_passes(self) -> None:
+        # A fork's own rule names a plugin tool (R->P) and needs no entry; the
+        # unused .claude/agents/ area is not stale.
+        root = self._root(
+            destinations=self._destinations(self.ADOPTER_AREAS),
+            extra={self.FORK_RULE: "Run .claude/skills/demo/tool.py first.\n",
+                   self.FORK: self._fork(self.FORK_RULE)})
+        result = self._run(root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"fork: {self.FORK} is tracked; 1 path(s) it lists as the fork's own",
+                      result.stdout)
+        self.assertIn(f"NOTE: adopter area {self.RULES}: {self.FORK_RULE}", result.stdout)
+        self.assertIn(f"NOTE: adopter load, not checked: R->P {self.FORK_RULE} -> "
+                      ".claude/skills/demo/tool.py", result.stdout)
+
+    def test_area_only_path_fails_in_this_repository(self) -> None:
+        # No fork declaration is tracked: a new shipped rule, agent or hook
+        # (for example a maintainer-only hook) cannot pass unclassified (claude
+        # r2 M1).
+        for path, area in ((self.RULES + "new-rule.md", self.RULES),
+                           (self.AGENTS + "new-agent.md", self.AGENTS)):
+            with self.subTest(path=path):
+                root = self._root(destinations=self._destinations(self.ADOPTER_AREAS),
+                                  extra={path: "text\n"})
+                result = self._run(root)
+                self._assert_findings(
+                    result, f"{path}: unclassified: only the adopter area {area} matches it, "
+                    f"and this repository (no {self.FORK} tracked)")
+                self.assertIn(f"this repository: {self.FORK} is not tracked", result.stdout)
+
+    def test_fork_path_its_declaration_does_not_list_fails(self) -> None:
+        root = self._root(
+            destinations=self._destinations(self.ADOPTER_AREAS),
+            extra={self.FORK_RULE: "fork text\n",
+                   self.AGENTS + "stray.md": "text\n",
+                   self.FORK: self._fork(self.RULES)})
+        self._assert_findings(
+            self._run(root),
+            f"{self.AGENTS}stray.md: unclassified: only the adopter area {self.AGENTS} "
+            f"matches it; list it in {self.FORK} own")
+
+    def test_fork_own_entry_that_covers_no_area_path_fails(self) -> None:
+        root = self._root(
+            destinations=self._destinations(self.ADOPTER_AREAS),
+            extra={self.FORK_RULE: "fork text\n",
+                   self.FORK: self._fork(self.FORK_RULE, self.AGENTS + "gone.md")})
+        self._assert_findings(
+            self._run(root),
+            f"{self.FORK}: own entry '{self.AGENTS}gone.md' covers no path that only an "
+            "adopter area classifies (stale)")
+
+    def test_fork_own_entry_outside_an_adopter_area_cannot_evaluate(self) -> None:
+        root = self._root(
+            destinations=self._destinations(self.ADOPTER_AREAS),
+            extra={self.FORK: self._fork(".claude/skills/demo/tool.py")})
+        self._assert_cannot_evaluate(
+            self._run(root), "own entry '.claude/skills/demo/tool.py' is not inside an adopter area")
+
+    def test_fork_pruned_entries_are_notes_and_fail_here(self) -> None:
+        # A fork that prunes a shipped file leaves a destination entry that
+        # classifies nothing and a load-map entry whose target is gone (claude
+        # r2 L5): NOTE lines in a fork, findings in this repository.
+        gone = ".claude/skills/demo/gone.json"
+        kwargs = dict(
+            destinations=self._destinations(self._entry(gone, "R", ".claude/corpus-management/gone.json")),
+            load_map=self._load_map(self.P_TO_R, (".claude/skills/demo/tool.py", gone, "P->R")))
+        fork = self._run(self._root(**kwargs, extra={self.FORK: self._fork()}))
+        self.assertEqual(fork.returncode, 0, fork.stdout + fork.stderr)
+        self.assertIn(f"NOTE: {self.DEST}: entry 4 ('{gone}') classifies no tracked path "
+                      "(this fork removed what it matched)", fork.stdout)
+        self.assertIn(f"NOTE: {self.MAP}: entry 2 (.claude/skills/demo/tool.py -> {gone}) covers "
+                      f"no crossing load found ({gone} no longer tracked: this fork removed it)",
+                      fork.stdout)
+        self._assert_findings(
+            self._run(self._root(**kwargs)),
+            f"entry 4 ('{gone}') classifies no tracked path (stale)",
+            f"entry 2 (.claude/skills/demo/tool.py -> {gone}) covers no crossing load found (stale)")
+
+    def test_fork_stale_load_entry_between_tracked_files_still_fails(self) -> None:
+        root = self._root(
+            load_map=self._load_map(self.P_TO_R, (
+                ".claude/skills/demo/data.json", ".claude/skills/demo/tool.py", "R->P")),
+            extra={self.FORK: self._fork()})
+        self._assert_findings(
+            self._run(root),
+            "entry 2 (.claude/skills/demo/data.json -> .claude/skills/demo/tool.py) "
+            "covers no crossing load found (stale)")
+
+    def test_regression_check_accepts_a_fork_addition(self) -> None:
+        # The strict check _assert_declarations_hold applies must not defeat
+        # the fork exception (codex r2 finding 3): a fork with its own rule and
+        # its declaration passes it.
+        root = self._root(
+            destinations=self._destinations(self.ADOPTER_AREAS),
+            extra={self.FORK_RULE: "Run .claude/skills/demo/tool.py before a release.\n",
+                   self.FORK: self._fork(self.FORK_RULE)})
+        self._assert_declarations_hold(self._run(root))
+
+    def test_reading_the_fork_declaration_is_a_load(self) -> None:
+        # The fork declaration is a load target like any file (codex r3
+        # finding 2): a shipped P tool that reads it in a fork is an unmapped
+        # P->R load, not exempt.
+        root = self._root(extra={
+            ".claude/skills/demo/tool.py": self.TOOL + f'FORK = open("{self.FORK}").read()\n',
+            self.FORK: self._fork()})
+        self._assert_findings(
+            self._run(root), f".claude/skills/demo/tool.py -> {self.FORK}: unmapped P->R load")
+
+    @staticmethod
+    def _unshipped(*pairs: tuple[str, str]) -> str:
+        return "".join(f'[[unshipped]]\nsource = "{s}"\ntarget = "{t}"\n\n' for s, t in pairs)
+
+    def test_shipped_load_into_a_fork_file_is_a_note(self) -> None:
+        # This repository cannot map a path it does not track, so in a fork an
+        # unmapped load from a shipped file into the fork's own file is listed,
+        # not failed, when the [[unshipped]] list names the pair (codex r3
+        # finding 3): a shipped fixture that names the same path must not fail
+        # the fork.
+        root = self._root(
+            destinations=self._destinations(self.ADOPTER_AREAS),
+            load_map=self._load_map(self.P_TO_R)
+            + self._unshipped((".claude/skills/demo/tool.py", self.FORK_RULE)),
+            extra={self.FORK_RULE: "fork text\n",
+                   ".claude/skills/demo/tool.py": self.TOOL + f'RULE = "{self.FORK_RULE}"\n',
+                   self.FORK: self._fork(self.FORK_RULE)})
+        result = self._run(root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("NOTE: shipped load into the fork's own file, not checked: P->R "
+                      f".claude/skills/demo/tool.py -> {self.FORK_RULE}", result.stdout)
+
+    def test_shipped_load_into_a_fork_file_not_listed_fails(self) -> None:
+        # The exemption covers only the listed pairs (codex r4 finding 1): a
+        # shipped tool that reads a fork's file, or names one the list does not
+        # pair with it, is an unmapped crossing like any other.
+        for body, listed in ((f'RULE = open("{self.FORK_RULE}").read()\n', ()),
+                             (f'RULE = "{self.FORK_RULE}"\n',
+                              ((".claude/skills/demo/data.json", self.FORK_RULE),))):
+            with self.subTest(body=body):
+                root = self._root(
+                    destinations=self._destinations(self.ADOPTER_AREAS),
+                    load_map=self._load_map(self.P_TO_R) + self._unshipped(*listed),
+                    extra={self.FORK_RULE: "fork text\n",
+                           ".claude/skills/demo/tool.py": self.TOOL + body,
+                           self.FORK: self._fork(self.FORK_RULE)})
+                result = self._run(root)
+                self._assert_findings(
+                    result, f".claude/skills/demo/tool.py -> {self.FORK_RULE}: unmapped P->R "
+                    "load from a shipped file into this fork's own file, and no "
+                    f"{self.MAP} [[unshipped]] entry names the pair")
+                self.assertNotIn("NOTE: shipped load into the fork's own file", result.stdout)
+
+    def test_unshipped_list_equals_what_shipped_files_name_here(self) -> None:
+        # In this repository the [[unshipped]] list is exactly the untracked
+        # adopter-area paths shipped files name (rule 10): a new fixture path
+        # fails until it is listed, and a pair no file names is stale.
+        named = self.RULES + "named.md"
+        tool = self.TOOL + f'EXAMPLE = "{named}"\n'
+        kwargs = dict(destinations=self._destinations(self.ADOPTER_AREAS),
+                      extra={".claude/skills/demo/tool.py": tool})
+        self._assert_findings(
+            self._run(self._root(**kwargs)),
+            f".claude/skills/demo/tool.py -> {named}: names a path that only an adopter "
+            "area classifies and this repository does not track")
+        listed = self._load_map(self.P_TO_R) + self._unshipped(
+            (".claude/skills/demo/tool.py", named))
+        result = self._run(self._root(load_map=listed, **kwargs))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("1 [[unshipped]] entr(ies)", result.stdout)
+        stale = self._load_map(self.P_TO_R) + self._unshipped(
+            (".claude/skills/demo/tool.py", named), (".claude/skills/demo/data.json", named))
+        self._assert_findings(
+            self._run(self._root(load_map=stale, **kwargs)),
+            f"[[unshipped]] entry 2 (.claude/skills/demo/data.json -> {named}): "
+            ".claude/skills/demo/data.json does not name that untracked adopter-area path (stale)")
+
+    def test_mapped_load_into_a_fork_file_is_still_checked(self) -> None:
+        # A load-map entry that covers such a load is checked as usual.
+        root = self._root(
+            destinations=self._destinations(self.ADOPTER_AREAS),
+            load_map=self._load_map(self.P_TO_R, (
+                ".claude/skills/demo/tool.py", self.FORK_RULE, "R->P")),
+            extra={self.FORK_RULE: "fork text\n",
+                   ".claude/skills/demo/tool.py": self.TOOL + f'RULE = "{self.FORK_RULE}"\n',
+                   self.FORK: self._fork(self.FORK_RULE)})
+        self._assert_findings(self._run(root), "says route R->P", "which is P->R")
+
+    def test_fork_edit_that_makes_a_shipped_file_load_across_fails(self) -> None:
+        # A fork that edits a shipped file so it loads a file of another
+        # destination needs a load-map entry for it (claude r3 L1): only loads
+        # from the fork's own files, and listed loads into them, are exempt.
+        root = self._root(extra={
+            ".claude/skills/demo/data.json": '{"run": ".claude/skills/demo/tool.py"}\n',
+            self.FORK: self._fork()})
+        self._assert_findings(
+            self._run(root),
+            ".claude/skills/demo/data.json -> .claude/skills/demo/tool.py: unmapped R->P load")
+
+    def test_fork_declaration_in_the_maintainer_clone_fails(self) -> None:
+        # The maintainer repository never tracks the fork declaration, which
+        # would switch its own checks to fork mode (claude r3 L2); the origin
+        # is matched as pre-push-guard.sh matches it, and a fork's origin passes.
+        for origin, maintainer in (
+                ("https://github.com/jposluns/grc_library.git", True),
+                ("git@github.com:jposluns/grc_library_new", True),
+                ("https://github.com/adopter/grc_library.git", False),
+                ("https://github.com/notjposluns/grc_library.git", False)):
+            with self.subTest(origin=origin):
+                root = self._root(
+                    destinations=self._destinations(self.ADOPTER_AREAS),
+                    extra={self.FORK_RULE: "fork text\n",
+                           self.FORK: self._fork(self.FORK_RULE)})
+                self._git(root, "remote", "add", "origin", origin)
+                result = self._run(root)
+                if maintainer:
+                    self._assert_findings(
+                        result, f"{self.FORK}: tracked in a clone whose origin ({origin}) is "
+                        "the maintainer repository")
+                else:
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    @staticmethod
+    def _names_in_adopter_areas(text: str) -> set:
+        """The literal adopter-area file paths ``text`` names, outside this skill."""
+        areas = ("rules/", "skills/", "commands/", "agents/", "hooks/")
+        named = set()
+        for match in re.finditer(r"\.claude/(?:%s)[A-Za-z0-9_@+/-]*[A-Za-z0-9_]\.[a-z]+\b"
+                                 % "|".join(areas), text):
+            path = match.group(0)
+            if (not path.startswith(".claude/" + "skills/corpus-management/")
+                    and "/." not in path and "//" not in path):
+                named.add(path)
+        return {p for p in named if not any(q.startswith(p + "/") for q in named)}
+
+    def _fork_of_module(self, rel: str, text: str, named: set, tables: str) -> Path:
+        """A fork holding ``text`` at ``rel`` (a D source), the fork declaration,
+        one fork file at each path of ``named``, and ``tables`` in its load map."""
+        entries = (
+            (".claude/" + "skills/corpus-management/tests/", "D", "tests/"),
+            (".claude/" + "corpus-management/", "R", ".claude/" + "corpus-management/"))
+        crossings = [(rel, self.DEST, "D->R"), (rel, self.MAP, "D->R")]
+        FIXTURE_DIR.mkdir(parents=True, exist_ok=True)
+        root = Path(tempfile.mkdtemp(prefix="cross-destination-loads-", dir=FIXTURE_DIR))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        files = {rel: text,
+                 self.DEST: self._destinations(
+                     self.ADOPTER_AREAS.replace(".claude/agents/", ".claude/hooks/")
+                     + "".join(self._entry(a, "R", a, "adopter = true\n")
+                               for a in (".claude/" + "skills/", ".claude/" + "commands/",
+                                         ".claude/" + "agents/")),
+                     entries=entries),
+                 self.MAP: self._load_map(*crossings) + tables,
+                 self.FORK: self._fork(*sorted(named)),
+                 **{path: "x = 1\n" if path.endswith(".py") else "fork file\n"
+                    for path in named}}
+        for path, body in files.items():
+            (root / path).parent.mkdir(parents=True, exist_ok=True)
+            (root / path).write_text(body, encoding="utf-8")
+        self._git(root, "init", "-q")
+        self._git(root, "add", "-A")
+        return root
+
+    def test_fork_addition_passes_the_shipped_test_module(self) -> None:
+        # A fork that adds its own file at a path a shipped test module names
+        # (a fixture) passes (codex r3 finding 3): the fixture tree holds a
+        # synthetic test module as a D source, the fork declaration, and one
+        # fork file at every adopter-area path the module names. No fork is
+        # built from this repository's declarations (the rule above
+        # _literal_linter_loads).
+        rel = ".claude/" + "skills/corpus-management/tests/test_linters.py"
+        one, two = self.RULES + "fixture-one.md", self.AGENTS + "fixture-two.py"
+        module = (f"DEST = {json.dumps(self.DEST)}\nMAP = {json.dumps(self.MAP)}\n"
+                  f"ONE = {json.dumps(one)}\nTWO = {json.dumps(two)}\n")
+        self.assertEqual(self._names_in_adopter_areas(module), {one, two})
+        held = self._fork_of_module(rel, module, {one, two},
+                                    self._unshipped((rel, one), (rel, two)))
+        result = self._run(held)
+        self._assert_declarations_hold(result)
+        self.assertIn(f"NOTE: shipped load into the fork's own file, not checked: D->R {rel} -> ",
+                      result.stdout)
+        self._assert_findings(
+            self._run(self._fork_of_module(rel, module, {one, two}, self._unshipped((rel, one)))),
+            f"{rel} -> {two}: unmapped D->R load from a shipped file into this fork's own file")
+
+    def test_adopter_area_must_be_a_kept_r_prefix(self) -> None:
+        root = self._root(destinations=self._destinations(
+            '[[path]]\nmatch = ".claude/rules/"\ndestination = "P"\nlocation = "rules/"\n'
+            'adopter = true\n\n'))
+        self._assert_cannot_evaluate(self._run(root), "an adopter area is a directory prefix")
+
+    def test_adopter_area_must_be_a_claude_code_configuration_folder(self) -> None:
+        # A mistyped area would match nothing and never go stale (claude r2 L1).
+        root = self._root(destinations=self._destinations(
+            '[[path]]\nmatch = ".claude/agnets/"\ndestination = "R"\nlocation = ".claude/agnets/"\n'
+            'adopter = true\n\n'))
+        self._assert_cannot_evaluate(
+            self._run(root), "adopter area '.claude/agnets/' is not one of .claude/rules/")
+
+    # --- Runner visibility ---
+
+    def test_runner_token_shows_the_note_lines(self) -> None:
+        entries = (self.BASE_ENTRIES[0], self.BASE_ENTRIES[2])
+        root = self._root(destinations=self._destinations(
+            self._entry(".claude/skills/demo/data.json", "R",
+                        ".claude/corpus-management/data.json",
+                        'open = "fixture owner question"\n'), entries=entries))
+        result = subprocess.run(
+            [sys.executable, str(_resolve_path(self.SCRIPT)), "--root", str(root)],
+            cwd=str(REPO_ROOT), capture_output=True, text=True,
+            env={**os.environ, "GRC_RUNNER_ECHO_TOKEN": "0f1e2d3c"})
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        lines = result.stdout.splitlines()
+        self.assertEqual(lines[0], "runner-echo: .claude/skills/corpus-management/tools/"
+                         "run_all_audits.sh shows this gate's advisory lines on a pass 0f1e2d3c")
+        self.assertIn("NOTE: OPEN .claude/skills/demo/data.json (R): fixture owner question", lines)
+
+    # --- Advisory (owner ruling, 2026-11-29) ---
+
+    UNMAPPED = (".claude/skills/demo/tool.py -> .claude/skills/demo/data.json: "
+                "unmapped P->R load")
+    # A [[dynamic]] entry that declares no loads: the gate cannot evaluate.
+    EMPTY_DYNAMIC = ('[[dynamic]]\nsource = ".claude/skills/demo/tool.py"\nloads = []\n'
+                     'note = "fixture"\n')
+
+    def _assert_line_starts(self, text: str, start: str) -> None:
+        self.assertTrue(any(line.startswith(start) for line in text.splitlines()),
+                        f"no line starts with {start!r}:\n{text}")
+
+    def test_advisory_reports_findings_and_exits_0(self) -> None:
+        # The gate lands advisory first. With --advisory a finding, and the
+        # reason a run cannot evaluate, is a WARN line and the exit is 0;
+        # without it the exit status stays 1 or 2, so a direct run is truthful.
+        root = self._root(load_map=self._load_map())
+        result = self._run(root)
+        self._assert_findings(result, self.UNMAPPED)
+        self.assertNotIn("WARN:", result.stdout)
+        result = self._run(root, "--advisory")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        lines = result.stdout.splitlines()
+        self._assert_line_starts(result.stdout, "WARN: lint-cross-destination-loads: " + self.UNMAPPED)
+        self.assertIn("WARN: lint-cross-destination-loads: FAIL: 1 finding(s)", lines)
+        self.assertEqual(lines[-1], "WARN: lint-cross-destination-loads: ADVISORY: this gate is "
+                         "advisory, so this run exits 0; run without --advisory it exits 1 "
+                         "(findings)")
+        empty = ('[[dynamic]]\nsource = ".claude/skills/demo/tool.py"\nloads = []\n'
+                 'note = "fixture"\n')
+        broken = self._root(load_map=self._load_map(self.P_TO_R) + empty)
+        self._assert_cannot_evaluate(self._run(broken), "declares no loads")
+        result = self._run(broken, "--advisory")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("declares no loads", result.stdout)
+        self.assertIn("WARN: lint-cross-destination-loads: cannot evaluate (never a pass)",
+                      result.stdout.splitlines())
+        self.assertEqual(result.stdout.splitlines()[-1],
+                         "WARN: lint-cross-destination-loads: ADVISORY: this gate is advisory, "
+                         "so this run exits 0; run without --advisory it exits 2 (cannot "
+                         "evaluate, never a pass)")
+        clean = self._run(self._root(), "--advisory")
+        self.assertEqual(clean.returncode, 0, clean.stdout + clean.stderr)
+        self.assertNotIn("WARN:", clean.stdout)
+        self.assertIn("lint-cross-destination-loads: OK:", clean.stdout)
+
+    def test_runner_and_precommit_do_not_fail_on_a_finding(self) -> None:
+        # The audit runner's own gate line under the shipped run_gate body, and
+        # the pre-commit hook's own entry, run in a synthetic repository whose
+        # load map misses a crossing load: each shows the finding and neither
+        # fails, while the same gate run without --advisory exits 1.
+        import shlex
+        runner = (REPO_ROOT / ".claude/skills/corpus-management/tools/run_all_audits.sh"
+                  ).read_text(encoding="utf-8")
+        start = runner.index("run_gate() {")
+        func = runner[start:runner.index("\n}\n", start) + 3]
+        gate_line = next(ln for ln in runner.splitlines()
+                         if ln.startswith('run_gate "Cross-destination load map audit" '))
+        config = (REPO_ROOT / ".pre-commit-config.yaml").read_text(encoding="utf-8")
+        hook = config.split("      - id: lint-cross-destination-loads\n", 1)[1]
+        hook = hook.split("      - id: ", 1)[0].splitlines()
+        entry = next(ln.split("entry: ", 1)[1] for ln in hook if ln.startswith("        entry: "))
+        self.assertIn("        verbose: true", hook)
+        self.assertIn("        always_run: true", hook)
+        for command in (gate_line, entry):
+            self.assertTrue(command.endswith(" " + self.SCRIPT + " --advisory"), command)
+        # The gate is copied with its pin set to the fixture's allowlist: the
+        # copy, whose own repository is the fixture, checks its pin and finds
+        # it matching, so the planted finding is the only one.
+        import tomllib
+        root = self._root(load_map=self._load_map())
+        pin = self._allowlist_digest(tomllib.loads(self._load_map()))
+        self._pinned_copy(root, pin)
+        env = {k: v for k, v in os.environ.items() if k != "GRC_RUNNER_ECHO_TOKEN"}
+        script = ("set -u\nTOTAL=0\nFAILED=0\nFAILED_LIST=()\nFAIL_FAST=0\n" + func
+                  + gate_line + '\necho "failed=${FAILED}"\n')
+        ran = subprocess.run(["bash", "-c", script], capture_output=True, text=True,
+                             cwd=str(root), env=env, timeout=300)
+        self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
+        self.assertIn("Cross-destination load map audit", ran.stdout)
+        self.assertIn("... OK", ran.stdout)
+        self.assertIn("      WARN: lint-cross-destination-loads: " + self.UNMAPPED, ran.stdout)
+        self.assertIn("      WARN: lint-cross-destination-loads: ADVISORY: ", ran.stdout)
+        self.assertEqual(ran.stdout.splitlines()[-1], "failed=0", ran.stdout)
+        hooked = subprocess.run(shlex.split(entry), capture_output=True, text=True,
+                                cwd=str(root), env=env, timeout=300)
+        self.assertEqual(hooked.returncode, 0, hooked.stdout + hooked.stderr)
+        self._assert_line_starts(hooked.stdout, "WARN: lint-cross-destination-loads: " + self.UNMAPPED)
+        self.assertEqual(self._printed_pin(hooked), (pin, pin, "checked"))
+        direct = subprocess.run(shlex.split(entry)[:-1], capture_output=True, text=True,
+                                cwd=str(root), env=env, timeout=300)
+        self.assertEqual(direct.returncode, 1, direct.stdout + direct.stderr)
+        self._assert_line_starts(direct.stdout, "lint-cross-destination-loads: " + self.UNMAPPED)
+        self.assertIn("FAIL: 1 finding(s)", direct.stdout)
+        self.assertEqual(self._printed_pin(direct), (pin, pin, "checked"))
+        for output in (ran.stdout, hooked.stdout, direct.stdout):
+            self.assertNotIn(self.PIN_FINDING, output)
+        # A run that cannot evaluate shows its WARN reason in the runner too,
+        # not a bare OK: the gate prints the runner-echo marker before it
+        # evaluates (claude r15 L1). This copy too is pinned to its fixture's
+        # allowlist, so a run of it that evaluated would carry no pin finding;
+        # this run stops before the pin check and prints no pin line.
+        broken_map = self._load_map(self.P_TO_R) + self.EMPTY_DYNAMIC
+        broken = self._root(load_map=broken_map)
+        broken_pin = self._allowlist_digest(tomllib.loads(broken_map))
+        copied = self._pinned_copy(broken, broken_pin).read_text(encoding="utf-8")
+        self.assertIn(f"\nALLOWLIST_SIZE = {broken_pin[0]}\n", copied)
+        self.assertIn(f'\nALLOWLIST_SHA256 = "{broken_pin[1]}"\n', copied)
+        ran = subprocess.run(["bash", "-c", script], capture_output=True, text=True,
+                             cwd=str(broken), env=env, timeout=300)
+        self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
+        self.assertIn("... OK", ran.stdout)
+        self.assertIn("      WARN: lint-cross-destination-loads: cannot read ", ran.stdout)
+        self.assertIn("      WARN: lint-cross-destination-loads: cannot evaluate (never a pass)",
+                      ran.stdout)
+        self.assertIn("      WARN: lint-cross-destination-loads: ADVISORY: ", ran.stdout)
+        self.assertEqual(ran.stdout.splitlines()[-1], "failed=0", ran.stdout)
+        self.assertNotIn(self.PIN_LINE, ran.stdout)
+        self.assertNotIn(self.PIN_FINDING, ran.stdout)
+
+    def test_repository_forwarder_paths_are_r_legacy(self) -> None:
+        # The old paths stay as forwarders and dispatchers when the move runs.
+        # Checked on fixture entries (the rule above _literal_linter_loads).
+        import tomllib
+        forwarder = self.DEMO + "old-tool.py"
+        self._check_forwarders(tomllib.loads(self._destinations(
+            entries=((forwarder, "R-legacy", forwarder),))), (forwarder,))
+        for entries in (((forwarder, "R", forwarder),),
+                        ((forwarder, "R-legacy", self.DEMO + "new-tool.py"),)):
+            with self.assertRaises(self.failureException):
+                self._check_forwarders(tomllib.loads(self._destinations(entries=entries)),
+                                       (forwarder,))
+
+    # --- The rule, kept ---
+
+    @classmethod
+    def _declaration_check_members(cls, tests_dir: Path) -> list:
+        """Every test in ``tests_dir``/test_*.py that runs gate 113 on, or
+        reads the load map or destination file of, this repository, which the
+        rule above _literal_linter_loads forbids.
+
+        Static, by ast. A live node is _resolve_path(X) with X the load map or
+        the destination file; a path rooted at this repository (REPO_ROOT, or
+        Path(__file__), through str(), /, joinpath, resolve(), absolute(),
+        .parent, .parents[i]) to which / or joinpath adds a part ending in the
+        file name of either; a run_linter call or argv list naming the gate
+        with no --root, or with --root rooted at this repository; a _run call
+        rooted at this repository; or a call of a helper that holds one. A
+        name built at run time is not seen.
+        """
+        import ast
+        maps = (cls.MAP.rsplit("/", 1)[1], cls.DEST.rsplit("/", 1)[1])
+        gate = cls.SCRIPT.rsplit("/", 1)[1]
+
+        def text_of(node, consts):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                return node.value
+            if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+                left, right = text_of(node.left, consts), text_of(node.right, consts)
+                return None if left is None or right is None else left + right
+            if isinstance(node, ast.Name):
+                return consts.get(node.id)
+            if (isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name)
+                    and node.value.id in ("self", "cls")):
+                return consts.get(node.attr)
+            return None
+
+        def rooted(node):
+            if isinstance(node, ast.Name):
+                return node.id == "REPO_ROOT"
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+                if node.func.id == "Path" and len(node.args) == 1:
+                    arg = node.args[0]
+                    return (isinstance(arg, ast.Name) and arg.id == "__file__") or rooted(arg)
+                return node.func.id == "str" and bool(node.args) and rooted(node.args[0])
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+                return (node.func.attr in ("joinpath", "resolve", "absolute")
+                        and rooted(node.func.value))
+            if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+                return rooted(node.left)
+            if isinstance(node, ast.Attribute):
+                return node.attr in ("parent", "parents") and rooted(node.value)
+            if isinstance(node, ast.Subscript):
+                return rooted(node.value)
+            return False
+
+        def names(node, consts, suffixes):
+            value = text_of(node, consts)
+            if value is not None:
+                return value.endswith(suffixes)
+            return isinstance(node, ast.Call) and bool(node.args) and names(
+                node.args[0], consts, suffixes)
+
+        def fixture_root(args):
+            for i, arg in enumerate(args):
+                if isinstance(arg, ast.Constant) and arg.value == "--root":
+                    return not (i + 1 < len(args) and rooted(args[i + 1]))
+            return False
+
+        def constants(body, start):
+            consts = dict(start)
+            for node in body:
+                if (isinstance(node, ast.Assign) and len(node.targets) == 1
+                        and isinstance(node.targets[0], ast.Name)):
+                    value = text_of(node.value, consts)
+                    if value is not None:
+                        consts[node.targets[0].id] = value
+            return consts
+
+        funcs = {}
+        for path in sorted(tests_dir.glob("test_*.py")):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            module_consts = constants(tree.body, {})
+            for node in tree.body:
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    funcs[(path.name, None, node.name)] = (node, module_consts)
+                if isinstance(node, ast.ClassDef):
+                    consts = constants(node.body, module_consts)
+                    for item in node.body:
+                        if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                            funcs[(path.name, node.name, item.name)] = (item, consts)
+        facts = {}
+        for key, (fnode, consts) in funcs.items():
+            live, calls = [], []
+            for sub in ast.walk(fnode):
+                if isinstance(sub, ast.Call):
+                    fn = sub.func
+                    if (isinstance(fn, ast.Name) and fn.id == "_resolve_path" and sub.args
+                            and names(sub.args[0], consts, maps)):
+                        live.append(sub)
+                    if (isinstance(fn, ast.Attribute) and fn.attr == "joinpath"
+                            and rooted(fn.value) and sub.args
+                            and names(sub.args[-1], consts, maps)):
+                        live.append(sub)
+                    if (isinstance(fn, ast.Name) and fn.id == "run_linter" and sub.args
+                            and names(sub.args[0], consts, (gate,))
+                            and not fixture_root(sub.args[1:])):
+                        live.append(sub)
+                    if (isinstance(fn, ast.Attribute) and fn.attr == "_run"
+                            and sub.args and rooted(sub.args[0])):
+                        live.append(sub)
+                    if isinstance(fn, ast.Attribute) and isinstance(fn.value, ast.Name) \
+                            and fn.value.id in ("self", "cls"):
+                        calls.append((key[0], key[1], fn.attr))
+                    elif isinstance(fn, ast.Name):
+                        calls.append((key[0], None, fn.id))
+                if (isinstance(sub, ast.BinOp) and isinstance(sub.op, ast.Div)
+                        and rooted(sub.left) and names(sub.right, consts, maps)):
+                    live.append(sub)
+                if (isinstance(sub, ast.List) and any(names(e, consts, (gate,)) for e in sub.elts)
+                        and not fixture_root(sub.elts)):
+                    live.append(sub)
+            facts[key] = {"live": live, "calls": calls}
+
+        def target(key):
+            return key if key in funcs else (
+                (key[0], None, key[2]) if (key[0], None, key[2]) in funcs else None)
+
+        holds_live = {key: bool(f["live"]) for key, f in facts.items()}
+        changed = True
+        while changed:
+            changed = False
+            for key, f in facts.items():
+                for callee in f["calls"]:
+                    t = target(callee)
+                    if t is not None and t != key and holds_live[t] and not holds_live[key]:
+                        holds_live[key] = changed = True
+        members = []
+        for key in facts:
+            module, owner, name = key
+            if owner is None or not name.startswith("test") or not holds_live[key]:
+                continue
+            members.append({"module": module, "class": owner, "test": name,
+                            "line": funcs[key][0].lineno})
+        return sorted(members, key=lambda m: (m["module"], m["line"]))
+
+    def test_no_check_on_this_repositorys_declarations_fails_the_suite(self) -> None:
+        # The rule: the lister finds a test that reads this repository's load
+        # map or destination file, however the path is spelled, directly or
+        # through a helper, or runs the gate on this repository, and passes
+        # one that only uses a fixture; on this suite it finds none.
+        FIXTURE_DIR.mkdir(parents=True, exist_ok=True)
+        tests = Path(tempfile.mkdtemp(prefix="declaration-check-members-", dir=FIXTURE_DIR))
+        self.addCleanup(shutil.rmtree, tests, ignore_errors=True)
+        live_read = "_resolve_path(self.MAP).read_text(encoding='utf-8')"
+        part = "'.claude', 'corpus-management', "
+        (tests / "test_fixture.py").write_text(
+            "class T:\n"
+            f"    MAP = {json.dumps(self.MAP)}\n"
+            f"    SCRIPT = {json.dumps(self.SCRIPT)}\n"
+            "    def _read(self):\n"
+            f"        return {live_read}\n"
+            "    def test_strict(self):\n"
+            f"        self.assertIn('x', {live_read})\n"
+            "    def test_via_helper(self):\n"
+            "        self.assertTrue(self._read())\n"
+            "    def test_by_parts(self):\n"
+            "        self.assertTrue((REPO_ROOT / '.claude' / 'corpus-management'\n"
+            "                         / 'destinations.toml').read_text())\n"
+            "    def test_joined(self):\n"
+            f"        self.assertTrue(REPO_ROOT.joinpath({part}'load-map.toml').read_text())\n"
+            "    def test_from_this_file(self):\n"
+            "        self.assertTrue((Path(__file__).resolve().parents[3] / 'corpus-management'\n"
+            "                         / 'load-map.toml').read_text())\n"
+            "    def test_gate_advisory(self):\n"
+            "        self.assertTrue(run_linter(self.SCRIPT, '--advisory'))\n"
+            "    def test_gate_rooted_here(self):\n"
+            "        self.assertTrue(run_linter(self.SCRIPT, '--root', str(REPO_ROOT)))\n"
+            "    def test_gate_on_a_fixture(self):\n"
+            "        self.assertTrue(run_linter(self.SCRIPT, '--root', 'tree'))\n"
+            "    def test_fixture_map(self, root='tree'):\n"
+            "        self.assertTrue((Path(root) / self.MAP).read_text())\n"
+            "    def test_fixture_only(self):\n"
+            "        self.assertTrue(1)\n", encoding="utf-8")
+        found = {m["test"] for m in self._declaration_check_members(tests)}
+        self.assertEqual(found, {"test_strict", "test_via_helper", "test_by_parts",
+                                 "test_joined", "test_from_this_file", "test_gate_advisory",
+                                 "test_gate_rooted_here"})
+        members = self._declaration_check_members(Path(__file__).resolve().parent)
+        self.assertEqual(members, [])
+
+    def _gate_commands(self, root: Path) -> tuple:
+        """The audit runner's run_gate body and gate 113 line, and the
+        pre-commit hook's entry and lines, as ``root`` ships them."""
+        runner = (root / ".claude/skills/corpus-management/tools/run_all_audits.sh"
+                  ).read_text(encoding="utf-8")
+        start = runner.index("run_gate() {")
+        func = runner[start:runner.index("\n}\n", start) + 3]
+        gate_line = next(ln for ln in runner.splitlines()
+                         if ln.startswith('run_gate "Cross-destination load map audit" '))
+        config = (root / ".pre-commit-config.yaml").read_text(encoding="utf-8")
+        hook = config.split("      - id: lint-cross-destination-loads\n", 1)[1]
+        hook = hook.split("      - id: ", 1)[0].splitlines()
+        entry = next(ln.split("entry: ", 1)[1] for ln in hook if ln.startswith("        entry: "))
+        return func, gate_line, entry, hook
+
+    def test_a_planted_finding_fails_neither_the_suite_the_runner_nor_the_hook(self) -> None:
+        # A fixture tree with one finding of each kind that two reviews found
+        # turned into a suite failure: a crossing load the load map does not
+        # list, a [[dynamic]] citation moved off its line (as an edit above it
+        # moves it), and a path no destination entry covers. Run strictly, the
+        # gate fails on each. The suite: no test reads a repository's
+        # declarations (the lister finds none here), so such a finding in this
+        # repository reaches no test; the whole suite is run by gate 36, not
+        # from here. The audit runner's gate line under its shipped run_gate
+        # body, the pre-commit hook's entry, and the pre-commit framework
+        # running that hook (when pre-commit is installed) each run in the
+        # fixture tree, exit 0 and show every planted finding.
+        import contextlib
+        import shlex
+        import tomllib
+        tool, notes = self.P_TO_R[0], self.DEMO.replace("skills/demo/", "other/") + "notes.md"
+        text = "import importlib\nname = 'tool'\nimportlib.import_module(name)\n"
+        load_map = (self._load_map((self.MACHINERY, tool, "R->P"))
+                    + self._dynamic(self.MACHINERY, ((tool, 3, "name = 'tool'"),)))
+        root = self._root(
+            destinations=self._destinations(self._entry(
+                self.MACHINERY, "R", ".claude/corpus-management/runner.py")),
+            extra={self.MACHINERY: text, notes: "plain\n"},
+            load_map=load_map)
+        planted = (self.UNMAPPED, f"declares {tool} at line 3", f"{notes}: unclassified")
+        self._assert_findings(self._run(root), *planted)
+        self.assertEqual(self._declaration_check_members(Path(__file__).resolve().parent), [])
+        func, gate_line, entry, hook = self._gate_commands(REPO_ROOT)
+        # The gate is copied with its pin set to the fixture's allowlist: the
+        # copy, whose own repository is the fixture, checks its pin and finds
+        # it matching, so the planted findings are the only ones.
+        pin = self._allowlist_digest(tomllib.loads(load_map))
+        copy = self._pinned_copy(root, pin)
+        strict = self._run_copy(copy)
+        self._assert_findings(strict, *planted, "FAIL: 3 finding(s)")
+        self.assertEqual(self._printed_pin(strict), (pin, pin, "checked"))
+        self.assertNotIn(self.PIN_FINDING, strict.stdout)
+        env = {k: v for k, v in os.environ.items() if k != "GRC_RUNNER_ECHO_TOKEN"}
+        script = ("set -u\nTOTAL=0\nFAILED=0\nFAILED_LIST=()\nFAIL_FAST=0\n" + func
+                  + gate_line + '\necho "failed=${FAILED}"\n')
+        runner = subprocess.run(["bash", "-c", script], capture_output=True, text=True,
+                                cwd=str(root), env=env, timeout=300)
+        self.assertEqual(runner.returncode, 0, runner.stdout + runner.stderr)
+        self.assertIn("... OK", runner.stdout)
+        for finding in planted:
+            self.assertIn(finding, runner.stdout)
+        self._assert_line_starts(runner.stdout, "      " + self.REPORTED)
+        self.assertIn("      " + self.REPORTED + "ADVISORY: ", runner.stdout)
+        self.assertEqual(runner.stdout.splitlines()[-1], "failed=0", runner.stdout)
+        hooked = subprocess.run(shlex.split(entry), capture_output=True, text=True,
+                                cwd=str(root), env=env, timeout=300)
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertTrue(self._assert_advisory_reported(hooked))
+        for finding in planted:
+            self.assertIn(finding, hooked.stdout)
+        self.assertEqual(self._printed_pin(hooked), (pin, pin, "checked"))
+        for output in (runner.stdout, hooked.stdout):
+            self.assertNotIn(self.PIN_FINDING, output)
+        if shutil.which("pre-commit") is None:
+            self.skipTest("pre-commit is not installed: its framework run is not checked; "
+                          "the hook's entry ran above")
+        # The framework reads the hook as the shipped configuration writes
+        # it; the configuration stays untracked, so the gate does not read it.
+        (root / ".pre-commit-config.yaml").write_text(
+            "repos:\n  - repo: local\n    hooks:\n      - id: lint-cross-destination-loads\n"
+            + "\n".join(hook) + "\n", encoding="utf-8")
+        home = Path(tempfile.mkdtemp(prefix="pre-commit-home-", dir=FIXTURE_DIR))
+        self.addCleanup(shutil.rmtree, home, ignore_errors=True)
+        framework = subprocess.run(
+            ["pre-commit", "run", "lint-cross-destination-loads", "--all-files"],
+            capture_output=True, text=True, cwd=str(root), timeout=300,
+            env={**env, "PRE_COMMIT_HOME": str(home)})
+        self.assertEqual(framework.returncode, 0, framework.stdout + framework.stderr)
+        self.assertIn("Passed", framework.stdout)
+        for finding in planted:
+            self.assertIn(finding, framework.stdout)
+        self.assertNotIn(self.PIN_FINDING, framework.stdout)
+
+    # --- The allowlist pin, held by the gate (owner ruling, 2026-11-30) ---
+
+    # The pin (ALLOWLIST_SIZE and ALLOWLIST_SHA256) lives in the gate, which
+    # checks it on its own repository outside a fork (rule 12). These tests
+    # keep the rule above _literal_linter_loads: each runs the gate on a
+    # fixture tree, either with --root or as a copy of the gate placed inside
+    # the fixture tree, whose own repository is then that tree, with the
+    # copy's pin set by the test. None runs the gate on this repository or
+    # reads its declarations.
+
+    PIN_LINE = "lint-cross-destination-loads: allowlist pin: "
+    PIN_FINDING = ("the [[dynamic]] allowlist and its declarations do not match the pin "
+                   "in this gate")
+    PIN_TEXT = ("import importlib\nname = 'tool'\nalso = 'tool'\n"
+                "importlib.import_module(name)\n")
+
+    def _pin_root(self, line: int) -> tuple:
+        """A fixture tree whose allowlisted runner cites its load of the tool at
+        ``line`` (2 or 3, both valid), and the load-map text the tree holds."""
+        tool = self.P_TO_R[0]
+        tables = self._dynamic(self.MACHINERY, ((tool, line, ("name = 'tool'",
+                                                               "also = 'tool'")[line - 2]),))
+        load = (self.MACHINERY, tool, "R->P")
+        return (self._machinery_root(self.PIN_TEXT, tables, load),
+                self._load_map(self.P_TO_R, load) + tables)
+
+    def _printed_pin(self, result: subprocess.CompletedProcess) -> tuple:
+        """The (size, digest) of the allowlist, the pinned (size, digest) and
+        the pin state that an evaluated run prints on its allowlist pin line."""
+        lines = [ln for ln in result.stdout.splitlines() if ln.startswith(self.PIN_LINE)]
+        self.assertEqual(len(lines), 1, result.stdout + result.stderr)
+        match = re.fullmatch(r"(\d+) \[\[dynamic\]\] entr\(ies\), sha256 ([0-9a-f]{64}); "
+                             r"pinned (\d+), sha256 ([0-9a-f]{64}); (.+)",
+                             lines[0][len(self.PIN_LINE):])
+        self.assertIsNotNone(match, lines[0])
+        return (int(match[1]), match[2]), (int(match[3]), match[4]), match[5]
+
+    def _pinned_copy(self, root: Path, pin: tuple) -> Path:
+        """The gate and lint_common copied, untracked, into ``root`` at their
+        repository paths, with the copy's ALLOWLIST_SIZE and ALLOWLIST_SHA256
+        set to ``pin``: the copy's own repository is ``root``."""
+        source = _resolve_path(self.SCRIPT)
+        tools = root / ".claude/skills/corpus-management/tools"
+        tools.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source.parent / "lint_common.py", tools / "lint_common.py")
+        text, sizes = re.subn(r"(?m)^ALLOWLIST_SIZE = [0-9]+$", f"ALLOWLIST_SIZE = {pin[0]}",
+                              source.read_text(encoding="utf-8"))
+        text, digests = re.subn(r'(?m)^ALLOWLIST_SHA256 = "[0-9a-f]{64}"$',
+                                f'ALLOWLIST_SHA256 = "{pin[1]}"', text)
+        self.assertEqual((sizes, digests), (1, 1))
+        copy = tools / source.name
+        copy.write_text(text, encoding="utf-8")
+        return copy
+
+    def _run_copy(self, copy: Path, *args: str) -> subprocess.CompletedProcess:
+        env = {k: v for k, v in os.environ.items() if k != "GRC_RUNNER_ECHO_TOKEN"}
+        return subprocess.run([sys.executable, "-I", str(copy), *args], capture_output=True,
+                              text=True, env=env, timeout=300)
+
+    def test_the_gate_prints_the_helpers_digest_and_checks_no_other_root(self) -> None:
+        # On fixture trees run with --root, the gate's allowlist pin line gives
+        # the size and digest that the digest helper above gives for the same
+        # load map (three load maps, three digests, an [[external]] entry in
+        # one), the pin the gate holds, and that the pin was not checked:
+        # --root names a tree other than the gate's own repository, so the
+        # gate's pin, which differs from each fixture's allowlist, fails none.
+        import tomllib
+        found = set()
+        trees = [self._pin_root(2), self._pin_root(3)]
+        external = (self._load_map(self.P_TO_R)
+                    + '[[external]]\nmodule = "thirdparty"\nnote = "fixture"\n\n')
+        trees.append((self._root(load_map=external,
+                                 extra={self.DEMO + "user.py": "import thirdparty\n"}),
+                      external))
+        for root, text in trees:
+            result = self._run(root)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            allowlist, pinned, state = self._printed_pin(result)
+            self.assertEqual(allowlist, self._allowlist_digest(tomllib.loads(text)))
+            self.assertNotEqual(allowlist, pinned)
+            self.assertEqual(state, "not checked: not this gate's own repository")
+            found.add(allowlist)
+        self.assertEqual(len(found), 3)
+
+    def test_the_gate_refuses_an_allowlist_that_differs_from_its_pin(self) -> None:
+        # Rule 12 on fixture trees, through a copy of the gate whose own
+        # repository is the fixture. With the copy's pin set to the fixture's
+        # allowlist, a strict run passes and says the pin was checked. A
+        # changed declaration (the same load cited at another valid line, a
+        # tree that passes every other check), a pinned size or digest that
+        # differs, and --root naming the copy's own repository each fail a
+        # strict run on the pin alone (exit 1). Under --advisory the finding
+        # is a WARN line and the run exits 0. Removing the pin check from the
+        # gate makes each of those strict runs pass, which fails this test.
+        import tomllib
+        root, text = self._pin_root(2)
+        pin = self._allowlist_digest(tomllib.loads(text))
+        result = self._run_copy(self._pinned_copy(root, pin))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("OK: every path is classified and every crossing load is mapped",
+                      result.stdout)
+        self.assertEqual(self._printed_pin(result), (pin, pin, "checked"))
+        moved, moved_text = self._pin_root(3)
+        moved_pin = self._allowlist_digest(tomllib.loads(moved_text))
+        self.assertNotEqual(moved_pin, pin)
+        self.assertEqual(moved_pin[0], pin[0])
+        result = self._run(moved)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for tree, pinned, args in ((moved, pin, ()),
+                                   (root, (pin[0] + 1, pin[1]), ()),
+                                   (root, (pin[0], moved_pin[1]), ()),
+                                   (root, (pin[0], moved_pin[1]), ("--root", str(root)))):
+            with self.subTest(pinned=pinned, args=args, moved=tree == moved):
+                result = self._run_copy(self._pinned_copy(tree, pinned), *args)
+                self._assert_findings(result, f"{self.MAP}: {self.PIN_FINDING}",
+                                      "FAIL: 1 finding(s)")
+                self.assertEqual(self._printed_pin(result)[1:], (pinned, "checked"))
+        result = self._run_copy(self._pinned_copy(root, (pin[0], moved_pin[1])), "--advisory")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self._assert_line_starts(result.stdout, f"{self.REPORTED}{self.MAP}: {self.PIN_FINDING}")
+        self.assertEqual(result.stdout.splitlines()[-1],
+                         self.REPORTED + "ADVISORY: this gate is advisory, so this run exits 0; "
+                         "run without --advisory it exits 1 (findings)")
+
+    def test_the_gate_does_not_check_its_pin_in_a_fork(self) -> None:
+        # A fork's allowlist differs from this repository's by design (it
+        # prunes shipped files and edits allowlisted ones), so with the fork
+        # declaration tracked a copy of the gate whose pin differs from the
+        # fork's allowlist passes a strict run and says the pin was not checked.
+        own = self.RULES + "fork-tool.py"
+        root = self._root(destinations=self._destinations(self.ADOPTER_AREAS),
+                          extra={own: "import importlib\n", self.FORK: self._fork(own)})
+        pinned = (1, "0" * 64)
+        result = self._run_copy(self._pinned_copy(root, pinned))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        allowlist, printed, state = self._printed_pin(result)
+        self.assertEqual((printed, state), (pinned, "not checked: a fork"))
+        self.assertNotEqual(allowlist, pinned)
+        self.assertNotIn(self.PIN_FINDING, result.stdout)
+
+    def test_a_fork_with_an_empty_declaration_gets_no_pin_finding(self) -> None:
+        # A fork that changes its allowlist never edits the pin in the gate:
+        # it adds the fork declaration, and an empty own list is enough. A
+        # copy of the gate pinned to the unchanged allowlist runs on a tree
+        # whose allowlist changed (the same load cited at another valid
+        # line). With no declaration tracked, the pin finding fails a strict
+        # run and tells a fork to add the declaration, not to edit the pin.
+        # With an empty declaration tracked, the same tree passes a strict
+        # run, and the pin line says the pin was not checked.
+        import tomllib
+        _, text = self._pin_root(2)
+        pin = self._allowlist_digest(tomllib.loads(text))
+        changed, changed_text = self._pin_root(3)
+        allowlist = self._allowlist_digest(tomllib.loads(changed_text))
+        self.assertNotEqual(allowlist, pin)
+        result = self._run_copy(self._pinned_copy(changed, pin))
+        self._assert_findings(result, f"{self.MAP}: {self.PIN_FINDING}", "FAIL: 1 finding(s)",
+                              "a fork never edits the pin but adds the fork declaration "
+                              f"{self.FORK} (an empty own list is enough)")
+        self.assertEqual(self._printed_pin(result), (allowlist, pin, "checked"))
+        (changed / self.FORK).write_text(self._fork(), encoding="utf-8")
+        self._git(changed, "add", "--", self.FORK)
+        result = self._run_copy(self._pinned_copy(changed, pin))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("OK: every path is classified and every crossing load is mapped",
+                      result.stdout)
+        self.assertEqual(self._printed_pin(result), (allowlist, pin, "not checked: a fork"))
+        self.assertNotIn(self.PIN_FINDING, result.stdout)
+
+    def test_the_residual_is_printed_once_on_every_exit_path(self) -> None:
+        # codex A1 landing review L2: the docstring and the audit spec say the
+        # gate prints its stated residual once on every run that gets past
+        # loading the module (a crash while the module loads prints nothing),
+        # but a root that is not a real directory and an input that cannot be
+        # read returned exit 2 before it was printed. Each exit path, strict
+        # and under --advisory, now prints it exactly once: a pass, findings,
+        # a root that is not a directory, an input that cannot be read and an
+        # argument error. Printing it only where the gate printed it before
+        # fails this test.
+        import ast
+        tree = ast.parse(_resolve_path(self.SCRIPT).read_text(encoding="utf-8"))
+        residual = next(ast.literal_eval(node.value) for node in tree.body
+                        if isinstance(node, ast.Assign) and len(node.targets) == 1
+                        and isinstance(node.targets[0], ast.Name)
+                        and node.targets[0].id == "RESIDUAL")
+        self.assertNotIn("\n", residual)
+        line = "lint-cross-destination-loads: " + residual
+        clean = self._root()
+        cases = (("pass", clean, 0),
+                 ("findings", self._root(load_map=self._load_map()), 1),
+                 ("root not a directory", clean / "absent", 2),
+                 ("input that cannot be read",
+                  self._root(load_map=self._load_map(self.P_TO_R) + self.EMPTY_DYNAMIC), 2))
+        for name, root, strict in cases:
+            for args in ((), ("--advisory",)):
+                with self.subTest(case=name, args=args):
+                    result = self._run(root, *args)
+                    self.assertEqual(result.returncode, strict if not args else 0,
+                                     result.stdout + result.stderr)
+                    self.assertEqual(result.stdout.splitlines().count(line), 1,
+                                     result.stdout + result.stderr)
+        for args in (("--no-such-option",), ("--no-such-option", "--advisory")):
+            with self.subTest(case="argument error", args=args):
+                result = self._run(clean, *args)
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertIn("unrecognized arguments: --no-such-option", result.stderr)
+                self.assertEqual(result.stdout.splitlines().count(line), 1,
+                                 result.stdout + result.stderr)
 
 
 if __name__ == "__main__":
