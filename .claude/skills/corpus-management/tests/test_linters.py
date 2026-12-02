@@ -49085,7 +49085,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-cobit-iso31000-citations.py CWD F bdb88516b2a7be63c386f9d302b931d8ab6c070b3837e9ea6e619babad61eeff
         lint-cobit-title-text.py CWD F effc72d7b5320bdfb6371840aa67de751c55f1f9d34f358909ac82092bedfba9
         lint-collection-enumeration-consistency.py NO_FS F be222202b9df1a9c628e982cbcbd1f104bca12c2948f6661119359494ee0d37f
-        lint-cross-destination-loads.py OWN F dd8010a78b38984ed2fc3516a87b735a2061c69fa8530e3fd65c8b9c2d0285b2
+        lint-cross-destination-loads.py OWN F 95b5d8aa89d7e32834b79441520ab3b97f2337ac165048a15cf6755fe2f01fef
         lint-cross-doc-numbers.py CWD F 1e52e0be3d4b626dbadcbb0dff30aaec11e63b6404ca5577ecf5f562ece2b94d
         lint-cross-file-section-names.py CWD F 6e20b7114ab82452d0d9711e80c85235882baae36e108bae7a8ab25eb5830283
         lint-cross-file-section-refs.py CWD F eeaf1d07db7c72f64660a0964614ccb4de1cbd648cfebf94ba96e940b0575c48
@@ -49100,9 +49100,9 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-fleet-byte-binding.py OWN F db1e1dede51b19adeecfc123d85399830db913c20b6c57fcc987e3427e5ec3f0
         lint-fleet-install-route.py OWN F 76001ebf2bb65d1a0962670a6bcccb3d45fa2771ecf4991427f2b8b2951ffdbe
         lint-fleet-inventory.py OWN F 12d1672006dfc636360034a2cb60ba7afa8df7fcfd64f3dedfbb8e49ff710e27
-        lint-fleet-n6-reading.py OWN F fc2f570797863cc302ac57f5b3fdff56f2c64aa073b274cadcda3bf54c6ef3ca
-        lint-fleet-near-miss.py OWN F cf296d1f7eec5a17b9a68023dd0db235ae74bf93d42ae76c3f181920efbce8a3
-        lint-fleet-owner-report.py OWN F 74f81b26d57b2e9f9692e969bfcca0ad698d008ed03d3bed217c045a5c7ee224
+        lint-fleet-n6-reading.py OWN F 9fb71a7184317be84aaaaeaa5c94ea8aa5c2e4cbdff7d51f6e8faf45c03dd109
+        lint-fleet-near-miss.py OWN F d0839b6de793a886c0966a696ab44b365e8dffe5d32cdf815dba5b59fc988eb4
+        lint-fleet-owner-report.py OWN F c801457453946100a3c673b9c5b5ce4639e1016a390f36f8e10090a6da891d4f
         lint-fleet-pin-schema.py OWN F 35bfcf6a89c4453170b34dfd6829a6335e16ec1739c6aa6036c3802ddca23f40
         lint-fleet-review.py OWN F 255d1409da0f32f20b7a1ed648cb23d5fcf16890f6562f7ee9d315689340e079
         lint-gate-citation-inventory.py NO_FS F c1a197f41ac4b94e66c0616c2bec871c1201dfaf6675e70406eef66cd47418c6

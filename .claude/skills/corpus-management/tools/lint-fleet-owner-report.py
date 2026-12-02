@@ -263,7 +263,7 @@ DELIVERY_STATE_FIELDS = ("state", "delivered-utc", "channel-ref")
 FETCH_FIELDS = ("fetch-utc", "fetch-sha256")
 EVENT_CAUSES = tuple(cause for cause in fleet_records.DISABLED_CAUSES
                      if cause not in ("", "several"))
-LIBRARY_MODULE = "fleet_owner_report_under_gate_120"
+LIBRARY_MODULE = "fleet_owner_report_under_gate_121"
 LIBRARY_NAMES = ("t14_findings", "malformed_line_events", "drain", "read_log",
                  "run", "Disable", "StubOwnerChannel", "Stub4gSink")
 RESIDUAL = (

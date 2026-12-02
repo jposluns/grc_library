@@ -88,7 +88,7 @@ EXPECT_TOP_FIELDS = ("schema-version", "case")
 CASE_FIELDS = ("name", "project", "summary", "near-miss-lines")
 NEAR_MISS_WORDS = ("withdrawn", "restored")
 MODES = (False, True)
-PARSER_MODULE = "fleet_withdrawal_under_gate_118"
+PARSER_MODULE = "fleet_withdrawal_under_gate_119"
 RESIDUAL = (
     "residual: the gate runs on every run, since running it only when the "
     "parser changes would need a path filter none of the runner, the "

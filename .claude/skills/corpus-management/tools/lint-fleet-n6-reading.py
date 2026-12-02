@@ -75,7 +75,7 @@ EXPECT_SCHEMA_VERSION = 1
 EXPECT_TOP_FIELDS = ("schema-version", "case")
 CASE_FIELDS = ("name", "project", "summary", "withdrawn-row-lines")
 HEADER_PREFIX = "## "
-PARSER_MODULE = "fleet_withdrawal_under_gate_119"
+PARSER_MODULE = "fleet_withdrawal_under_gate_120"
 RESIDUAL = (
     "residual: the gate runs on every run, since running it only when the "
     "parser changes would need a path filter none of the runner, the "

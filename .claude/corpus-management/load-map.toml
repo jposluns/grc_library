@@ -49,7 +49,7 @@
 schema = 1
 
 load = [
-  # P->R (307 load(s)): plugin code and text that read project paths; the resolver step converts each to the project configuration
+  # P->R (310 load(s)): plugin code and text that read project paths; the resolver step converts each to the project configuration
   { source = ".claude/commands/claim-fit.md", target = ".claude/skills/corpus-management/tools/run_all_audits.sh", route = "P->R" },
   { source = ".claude/commands/matrix-fit.md", target = ".claude/skills/corpus-management/tools/run_all_audits.sh", route = "P->R" },
   { source = ".claude/commands/reference-audit.md", target = ".claude/skills/corpus-management/tools/run_all_audits.sh", route = "P->R" },
@@ -301,6 +301,9 @@ load = [
   { source = ".claude/skills/corpus-management/tools/lint-document-date-staleness.py", target = ".claude/skills/corpus-management/registers/reference-acquisition-manifest.md", route = "P->R" },
   { source = ".claude/skills/corpus-management/tools/lint-fleet-byte-binding.py", target = ".claude/skills/corpus-management/registers/fleet-inventory.toml", route = "P->R" },
   { source = ".claude/skills/corpus-management/tools/lint-fleet-install-route.py", target = ".claude/settings.json", route = "P->R" },
+  { source = ".claude/skills/corpus-management/tools/lint-fleet-inventory.py", target = ".claude/skills/corpus-management/registers/fleet-inventory.toml", route = "P->R" },
+  { source = ".claude/skills/corpus-management/tools/lint-fleet-pin-schema.py", target = ".claude/skills/corpus-management/registers/fleet-register-mapping.toml", route = "P->R" },
+  { source = ".claude/skills/corpus-management/tools/lint-fleet-review.py", target = ".claude/skills/corpus-management/registers/fleet-register-mapping.toml", route = "P->R" },
   { source = ".claude/skills/corpus-management/tools/lint-gate-citation-inventory.py", target = ".claude/CLAUDE.md", route = "P->R" },
   { source = ".claude/skills/corpus-management/tools/lint-gate-citation-inventory.py", target = ".claude/skills/corpus-management/specs/specification-audit-programme.md", route = "P->R" },
   { source = ".claude/skills/corpus-management/tools/lint-gate-count-consistency.py", target = ".claude/aiqt/tools/aiqt_corpus.py", route = "P->R" },
@@ -2418,9 +2421,10 @@ note = "declared from reading the source: a search script listed the lines namin
 [[dynamic]]
 source = ".claude/skills/corpus-management/tools/lint-fleet-byte-binding.py"
 loads = [
+  { path = ".claude/skills/corpus-management/registers/fleet-inventory.toml", line = 81, text = "INVENTORY_REL = REGISTERS_REL + \"/fleet-inventory.toml\"", via = ".claude/skills/corpus-management/tools/fleet_records.py" },
   { path = ".claude/skills/corpus-management/tools/fleet_records.py", line = 100, text = "import fleet_records" },
 ]
-note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs)"
+note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs); it reads fleet-inventory.toml through fleet_records.load_inventory (line 318), and fleet_records.py names that file at the cited line"
 
 [[dynamic]]
 source = ".claude/skills/corpus-management/tools/lint-fleet-install-route.py"
@@ -2432,10 +2436,11 @@ note = "declared from reading the source: a search script listed the lines namin
 [[dynamic]]
 source = ".claude/skills/corpus-management/tools/lint-fleet-inventory.py"
 loads = [
+  { path = ".claude/skills/corpus-management/registers/fleet-inventory.toml", line = 81, text = "INVENTORY_REL = REGISTERS_REL + \"/fleet-inventory.toml\"", via = ".claude/skills/corpus-management/tools/fleet_records.py" },
   { path = ".claude/skills/corpus-management/tools/fleet_records.py", line = 66, text = "import fleet_records" },
   { path = ".claude/skills/corpus-management/tools/lint_common.py", line = 67, text = "import lint_common" },
 ]
-note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs)"
+note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs); it reads fleet-inventory.toml through fleet_records.load_inventory (line 186), and fleet_records.py names that file at the cited line"
 
 [[dynamic]]
 source = ".claude/skills/corpus-management/tools/lint-fleet-n6-reading.py"
@@ -2471,16 +2476,18 @@ note = "declared from reading the source: a search script listed the lines namin
 [[dynamic]]
 source = ".claude/skills/corpus-management/tools/lint-fleet-pin-schema.py"
 loads = [
+  { path = ".claude/skills/corpus-management/registers/fleet-register-mapping.toml", line = 82, text = "MAPPING_REL = REGISTERS_REL + \"/fleet-register-mapping.toml\"", via = ".claude/skills/corpus-management/tools/fleet_records.py" },
   { path = ".claude/skills/corpus-management/tools/fleet_records.py", line = 133, text = "import fleet_records" },
 ]
-note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs)"
+note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs); it reads fleet-register-mapping.toml through fleet_records.load_mapping (line 523), and fleet_records.py names that file at the cited line"
 
 [[dynamic]]
 source = ".claude/skills/corpus-management/tools/lint-fleet-review.py"
 loads = [
+  { path = ".claude/skills/corpus-management/registers/fleet-register-mapping.toml", line = 82, text = "MAPPING_REL = REGISTERS_REL + \"/fleet-register-mapping.toml\"", via = ".claude/skills/corpus-management/tools/fleet_records.py" },
   { path = ".claude/skills/corpus-management/tools/fleet_records.py", line = 87, text = "import fleet_records" },
 ]
-note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs)"
+note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs); it reads fleet-register-mapping.toml through fleet_records.load_mapping (line 192), and fleet_records.py names that file at the cited line"
 
 [[dynamic]]
 source = ".claude/skills/corpus-management/tools/lint-gate-citation-inventory.py"
