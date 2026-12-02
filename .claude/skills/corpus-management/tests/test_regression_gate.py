@@ -5408,7 +5408,8 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
         each shard's units_sha256 output, the digest of its record's unit
         keys equals its selected_sha256 output, all six units_total lists
         agree, and the six selections are disjoint with union units_total
-        (the poster's record checks, applied to the writer)."""
+        (the checks a consumer of the record applies, run against the
+        writer)."""
         runner = self._runner()
         files = {"test_m%d.py" % n: PASSING_MODULE for n in range(1, 7)}
         files["test_m7.py"] = RECORD_REORDERED_MODULE
@@ -5515,6 +5516,40 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
                 self.assertEqual(proc.returncode, 2, proc.stderr)
                 self.assertIn("REFUSED: a results record needs", proc.stderr)
                 self.assertFalse(os.path.lexists(path))
+
+    def test_relative_file_is_joined_to_the_working_directory_unresolved(self) -> None:
+        """Relative FILE: shard_main makes a relative FILE absolute with
+        os.path.join(os.getcwd(), results_record), so neither a symlink nor
+        a ``..`` component is resolved before the kernel opens it. With
+        link a symlink to out/sub, link/../results.json lands in out/, not
+        in the working directory where os.path.abspath would put it, and
+        the driver's argv carries the joined path unchanged."""
+        self.addCleanup(os.chdir, os.getcwd())
+        runner = self._runner()
+        root = self._tmp_repo({"test_aa_one.py": PASSING_MODULE})
+        (root / "cwd").mkdir()
+        (root / "out" / "sub").mkdir()
+        (root / "cwd" / "link").symlink_to(root / "out" / "sub")
+        argvs = []
+
+        def recording(args, **kwargs):
+            argvs.append(list(args))
+            return subprocess.Popen(args, **kwargs)
+
+        os.chdir(root / "cwd")
+        joined = os.path.join(os.getcwd(), "link/../results.json")
+        code, _out, err = self._record_run(runner, root, 1, 1,
+                                           "link/../results.json",
+                                           popen=recording)
+        self.assertEqual(code, 0, err)
+        self.assertTrue((root / "out" / "results.json").is_file(),
+                        "the record is not in out/: " + err)
+        self.assertFalse(os.path.lexists(root / "cwd" / "results.json"))
+        self.assertEqual(self._load(root / "out" / "results.json")["token"],
+                         RECORD_TOKEN)
+        self.assertEqual(len(argvs), 1)
+        position = argvs[0].index("--results-record")
+        self.assertEqual(argvs[0][position + 1], joined)
 
     def test_results_record_in_a_plain_run_refuses(self) -> None:
         """Refusal: --results-record without --shard (a plain run, or

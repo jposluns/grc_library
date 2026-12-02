@@ -8,9 +8,11 @@ from pathlib import Path
 import re
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -306,12 +308,36 @@ class CommitMetadataTests(unittest.TestCase):
                 git("add", "--", extra.name)
                 self.assertEqual(CHECK.main(["--pre-commit"]), 0)
 
-    def test_real_regeneration_with_staged_bump(self):
+    def _isolated_copy(self, source, dest, env):
+        """Copy the working tree at source to dest with a repository of its own: a
+        no-checkout clone of source, its index read from HEAD, then the working files
+        copied over it without the top-level .git entry. No fixture creates a commit.
+        A copied .git is a gitdir pointer file when source is a linked worktree, and
+        git in the copy would then stage into that worktree's own index."""
+        result = subprocess.run(["bash", "-c", shlex.join([
+            "git", "-C", str(source), "clone", "--quiet", "--no-hardlinks",
+            "--no-checkout", str(source), str(dest)])],
+            env=env, capture_output=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+        def git(*args):
+            return subprocess.run(["bash", "-c", shlex.join(["git", "-C", str(dest), *args])],
+                                  env=env, capture_output=True, check=True, timeout=30).stdout
+
+        git("read-tree", "HEAD")
+        top = os.fspath(source)
+        shutil.copytree(source, dest, symlinks=True, dirs_exist_ok=True,
+                        ignore=lambda directory, names: [".git"] if directory == top else [])
+        # Fail closed before any git add: git in the copy must use the copy's own .git.
+        gitdir = os.fsdecode(git("rev-parse", "--absolute-git-dir")).rstrip("\n")
+        self.assertEqual(Path(gitdir).resolve(), (dest / ".git").resolve())
+
+    def _regenerate_with_staged_bump(self, source):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "repository"
-            shutil.copytree(ROOT, root, symlinks=True)
             env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
             env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+            self._isolated_copy(source, root, env)
             def git(*args):
                 return subprocess.run(["bash", "-c", shlex.join(["git", "-C", str(root), *args])],
                                       env=env, capture_output=True, check=True, timeout=30).stdout
@@ -339,6 +365,35 @@ class CommitMetadataTests(unittest.TestCase):
                     contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(CHECK.main([]), 0)
 
+    def test_real_regeneration_with_staged_bump(self):
+        self._regenerate_with_staged_bump(ROOT)
+
+    def test_regeneration_leaves_a_linked_worktree_index_unchanged(self):
+        # A linked worktree's .git is a gitdir pointer file; a copy that kept it would
+        # stage the regenerated files into that worktree's index. The worktree belongs to
+        # a temporary clone, so every path the test creates stays in the temporary directory.
+        with tempfile.TemporaryDirectory() as tmp:
+            primary = Path(tmp) / "primary"
+            linked = Path(tmp) / "linked"
+            env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+            env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+
+            def git(where, *args):
+                return subprocess.run(["bash", "-c", shlex.join(["git", "-C", str(where), *args])],
+                                      env=env, capture_output=True, check=True, timeout=60).stdout
+
+            git(ROOT, "clone", "--quiet", "--no-hardlinks", "--no-checkout", str(ROOT), str(primary))
+            git(primary, "worktree", "add", "--quiet", "--detach", str(linked), "HEAD")
+            self.assertTrue((linked / ".git").is_file())
+            index = Path(os.fsdecode(git(linked, "rev-parse", "--git-path", "index")).rstrip("\n"))
+            if not index.is_absolute():
+                index = linked / index
+            before = index.read_bytes()
+            self._regenerate_with_staged_bump(linked)
+            staged = os.fsdecode(git(linked, "diff", "--cached", "--name-only", "-z"))
+            self.assertEqual([path for path in staged.split("\0") if path], [])
+            self.assertEqual(index.read_bytes(), before)
+
     def test_dispatcher_stops_on_pairing_failure_and_missing_checker(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -361,6 +416,111 @@ class CommitMetadataTests(unittest.TestCase):
                 self.assertNotIn("UNEXPECTED", result.stdout)
                 if check.exists():
                     check.unlink()
+
+
+class LinkedWorktreeSubprocessTests(unittest.TestCase):
+    GUARD = "COMMIT_METADATA_LINKED_WORKTREE_CHILD"
+
+    def test_module_run_from_a_linked_worktree_leaves_its_index_unchanged(self):
+        # Run CommitMetadataTests as a separate process from a linked checkout: the
+        # worktree belongs to a temporary clone, and the child's TMPDIR is inside the
+        # temporary directory, so every path the test creates stays there. The guard
+        # makes this method return at once in the child, so it never recurses.
+        # Before the child runs, the skill tests directory of the source root replaces
+        # the committed copy in the linked checkout, so the child runs the test file
+        # under test as it stands in the working tree. The tools and all other files
+        # still come from the committed clone. The child starts in a session of its own,
+        # and a timeout kills its whole process group, so the bound covers grandchildren
+        # that stay in that process group.
+        # The method observes the child's exit with os.waitid and WNOWAIT, which does
+        # not reap it, and the child writes its output to files in the temporary
+        # directory, so it cannot block on a full pipe. On every exit that runs the
+        # finally block (normal exit, timeout, or an exception or interrupt in the try
+        # body), the group signal to the child's process group precedes the reap: the
+        # finally checks that the child is still unreaped, signals the group, then reaps
+        # the child, and it fails the test without signaling if the child was already
+        # reaped. An unreaped child, even a zombie, keeps its process ID and so its
+        # process group ID reserved. Not covered: a SIGKILL or an unhandled signal to
+        # the parent runs no finally; an interrupt arriving inside the finally before
+        # the group signal can skip it; an interrupt arriving after the child starts but
+        # before the try block is entered leaves the child running with no group signal;
+        # a grandchild that leaves the child's process group (for example by setsid or
+        # setpgid) is not signaled;
+        # and the unreaped check and the signal are not atomic against an outside reaper
+        # (an ignored SIGCHLD or another thread that waits), which can reap the child
+        # between them and free its number.
+        if os.environ.get(self.GUARD):
+            return
+        with tempfile.TemporaryDirectory() as tmp:
+            primary = Path(tmp) / "primary"
+            linked = Path(tmp) / "linked"
+            child_tmp = Path(tmp) / "child-tmp"
+            child_tmp.mkdir()
+            env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+            env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+
+            def git(where, *args):
+                return subprocess.run(["bash", "-c", shlex.join(["git", "-C", str(where), *args])],
+                                      env=env, capture_output=True, check=True, timeout=60).stdout
+
+            git(ROOT, "clone", "--quiet", "--no-hardlinks", "--no-checkout", str(ROOT), str(primary))
+            git(primary, "worktree", "add", "--quiet", "--detach", str(linked), "HEAD")
+            self.assertTrue((linked / ".git").is_file())
+            index = Path(os.fsdecode(git(linked, "rev-parse", "--git-path", "index")).rstrip("\n"))
+            if not index.is_absolute():
+                index = linked / index
+            before = index.read_bytes()
+            skill = TOOLS.parent.relative_to(ROOT)
+            tests = linked / skill / "tests"
+            shutil.rmtree(tests)
+            shutil.copytree(ROOT / skill / "tests", tests, symlinks=True)
+            out_path = Path(tmp) / "child-stdout"
+            err_path = Path(tmp) / "child-stderr"
+            timed_out = False
+
+            def observe(pid):
+                # Observes the child's exit without reaping it: None while it runs, a
+                # result once it has exited, and ChildProcessError once it is reaped.
+                return os.waitid(os.P_PID, pid, os.WEXITED | os.WNOWAIT | os.WNOHANG)
+
+            with open(out_path, "wb") as out, open(err_path, "wb") as err, subprocess.Popen(
+                    [sys.executable, "-I", "-m", "unittest", "discover",
+                     "-s", str(skill / "tests"), "-t", str(skill),
+                     "-p", Path(__file__).name, "-k", "CommitMetadataTests"],
+                    env={**env, self.GUARD: "1", "TMPDIR": str(child_tmp)}, cwd=linked,
+                    stdout=out, stderr=err,
+                    start_new_session=True) as child:
+                try:
+                    deadline = time.monotonic() + 300
+                    while observe(child.pid) is None:
+                        if time.monotonic() >= deadline:
+                            timed_out = True
+                            break
+                        time.sleep(0.05)
+                finally:
+                    # The group signal precedes the reap. A reap before this check fails
+                    # here; an outside reap after this check is not caught.
+                    try:
+                        observe(child.pid)
+                    except ChildProcessError:
+                        self.fail("the child was reaped before its process group was signaled")
+                    with contextlib.suppress(ProcessLookupError):
+                        os.killpg(child.pid, signal.SIGKILL)
+                    child.wait()
+            if timed_out:
+                self.fail("the child run from the linked worktree timed out after 300 s;"
+                          " its process group was killed")
+            stdout = out_path.read_text(errors="replace")
+            stderr = err_path.read_text(errors="replace")
+            output = (stdout + stderr)[-4000:]
+            # The index checks come first, so a leak names the staged paths even when
+            # the child also fails.
+            staged = os.fsdecode(git(linked, "diff", "--cached", "--name-only", "-z"))
+            self.assertEqual([path for path in staged.split("\0") if path], [], output)
+            self.assertEqual(index.read_bytes(), before, "the linked worktree index changed")
+            # A child that ran no test fails here, whatever its exit status.
+            self.assertRegex(stderr, r"(?m)^Ran [1-9][0-9]* tests? in ", output)
+            self.assertEqual(child.returncode, 0, output)
 
 
 class FullRunnerFreshnessTests(unittest.TestCase):
