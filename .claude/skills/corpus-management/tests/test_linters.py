@@ -49055,10 +49055,10 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         check-version-bump-on-pr.py NO_FS F c0aaefac08a658834846417e1049dd17cdec4caae3224914fcb64c863a8b2ad1
         citation_publishers.py PASSIVE F 8f367f75830d8b235e1019615b4e876c0ee562c6c5819e4bf4118325f1bb5dff
         cobit_iso31000_reference.py PASSIVE F 396aa674262ec1a794c27adb7ce50f8b2adbfe863eec66e7845a45a07fbd2c61
-        fleet_owner_report.py PASSIVE F 868f912443b86f50b8b8219d80807179c24b80edeb76b1267deab54efb957378
+        fleet_owner_report.py PASSIVE F 15a9e130d6fb5a3062dd15be1f16dfbc3ed6c05e23fbd33581a1ec0d13ae4a5f
         fleet_records.py OWN F 2f12253aa3df0e68b8a106b9d39477bae94e8679f1e15a0f97a65a79a47de431
-        fleet_withdrawal.py PASSIVE F f08b837af93937d6ed117a0f2c6ee64eb83a2172a8b5b0914738ecb959dd2db8
-        gate-scope-manifest.json DATA F e5953f39f155617a9f9f004b5084487f29d88f82d929939c7ac2205f44d72712
+        fleet_withdrawal.py PASSIVE F d047b648af8d22d0885c04d94babd27262f81a16dfc6253dbab609d53056ec3e
+        gate-scope-manifest.json DATA F 5015eec71beb96fd6d594c147a7a31fed51cde42384938907259c95d773638d4
         git-hooks/commit-msg MESSAGE F 64510e0d473663d37e6416287e8edce7b4043619e64fea8c5cb2a82200a5ab97
         git-hooks/pre-commit FIXED F 2e0764cdda683815ee41c7cc762d6834137ff6fc21c7e03e6a18cef65960a1ce
         git-hooks/pre-push TRANSPORT F a7e4da49d2f18e10ab2f88f31bf5264485486bd206f77aed0ed68c63bbb59a33
@@ -49070,7 +49070,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-aiqt-vendor-digest.py NO_FS F 49f26e0c53d3c6c5b88c455204bec8a092ddca252890e189f4dc988baf0e7c8d
         lint-alignment-citation-existence.py CWD F e7792b9664730a6b542285fa654de20ec9d39af7aa6cb553813ff2efa865152c
         lint-allowlist-spec-parity.py NO_FS F e8f452096456f55cd880fdb79b01ac18cadbcbfc966b67e1ab9b9ef43e8ea1db
-        lint-audit-gate-parity.py OWN F 7dd556f1ee4935b0af2a408a743436f797d045c3502658914e3a91fa88bd159e
+        lint-audit-gate-parity.py OWN F e72739981534b911ee5e75f2ff35b6403647f8d3ea8f55c21af073761d2aa82c
         lint-audit-spec-detailed-prose.py OWN F 49ba119b94f997b1c35560dab6087ef16c936a09c02a84f3fa02a1925412e390
         lint-bare-normative-shall.py ROOT F 0de8d8f46a8d953aa02ca38c8b86d8f08a5c642e1b900483f3008c2c3983e203
         lint-baseline-pin.py OWN F 33cbe14512f04fb1da1c9c0a44e53ecaef7e618968e8314a48b812b30595035a
@@ -49085,7 +49085,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-cobit-iso31000-citations.py CWD F bdb88516b2a7be63c386f9d302b931d8ab6c070b3837e9ea6e619babad61eeff
         lint-cobit-title-text.py CWD F effc72d7b5320bdfb6371840aa67de751c55f1f9d34f358909ac82092bedfba9
         lint-collection-enumeration-consistency.py NO_FS F be222202b9df1a9c628e982cbcbd1f104bca12c2948f6661119359494ee0d37f
-        lint-cross-destination-loads.py OWN F 7657811f603604c76821d480579c7e3be526be5d09d78871f5ac3645a49f57fc
+        lint-cross-destination-loads.py OWN F dd8010a78b38984ed2fc3516a87b735a2061c69fa8530e3fd65c8b9c2d0285b2
         lint-cross-doc-numbers.py CWD F 1e52e0be3d4b626dbadcbb0dff30aaec11e63b6404ca5577ecf5f562ece2b94d
         lint-cross-file-section-names.py CWD F 6e20b7114ab82452d0d9711e80c85235882baae36e108bae7a8ab25eb5830283
         lint-cross-file-section-refs.py CWD F eeaf1d07db7c72f64660a0964614ccb4de1cbd648cfebf94ba96e940b0575c48
@@ -49097,14 +49097,14 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-document-iso-annex-a.py OWN F 2013f08f6a062b91ac609daf092fee9c3021538155ed3442e82dcfa4298cfdd9
         lint-external-link-domains.py CWD F bb427c0ef0cf4bfc5a63e8b69f917998275d55887b832ede1a8256296e04985b
         lint-filename-title-alignment.py ROOT F 425af063d16a333f1ae02a1b2f7afbd6cf867e4aaae3bd8ee659603f1851b58d
-        lint-fleet-byte-binding.py OWN F 616b06e5304900091f0a752836c614d91fca326015cda165f1ebe70f08a82ab3
-        lint-fleet-install-route.py OWN F 6fd8665036dbe29aa557e37134e028e4734ac919753d48cbc8a7bf96bfd92c65
-        lint-fleet-inventory.py OWN F 9ea0bcbe4164923586b5393657d2c9998c6d6b328b33ffee5a46529199dbb192
-        lint-fleet-n6-reading.py OWN F 7a78fee572f6d101c4b549442e9c99f8884c6faea8f6e804d7912d7bbcc9c864
-        lint-fleet-near-miss.py OWN F 782f1bf977bcbd58adc6069db18f7453886ffeb972aa76c7bd81d8c29d82ea33
-        lint-fleet-owner-report.py OWN F 887e07f08974d2d829e81ed58f6420db8772ec42d3e22f57f2cd4551d508ad38
-        lint-fleet-pin-schema.py OWN F 99633e19845feaaa5906f349d4b5ad27f48d3342571dc0cfa632d8316554c6fa
-        lint-fleet-review.py OWN F 2bb4c0271462a5233a545076bb0020e492e35c325724252104febae82f7a8b23
+        lint-fleet-byte-binding.py OWN F db1e1dede51b19adeecfc123d85399830db913c20b6c57fcc987e3427e5ec3f0
+        lint-fleet-install-route.py OWN F 76001ebf2bb65d1a0962670a6bcccb3d45fa2771ecf4991427f2b8b2951ffdbe
+        lint-fleet-inventory.py OWN F 12d1672006dfc636360034a2cb60ba7afa8df7fcfd64f3dedfbb8e49ff710e27
+        lint-fleet-n6-reading.py OWN F fc2f570797863cc302ac57f5b3fdff56f2c64aa073b274cadcda3bf54c6ef3ca
+        lint-fleet-near-miss.py OWN F cf296d1f7eec5a17b9a68023dd0db235ae74bf93d42ae76c3f181920efbce8a3
+        lint-fleet-owner-report.py OWN F 74f81b26d57b2e9f9692e969bfcca0ad698d008ed03d3bed217c045a5c7ee224
+        lint-fleet-pin-schema.py OWN F 35bfcf6a89c4453170b34dfd6829a6335e16ec1739c6aa6036c3802ddca23f40
+        lint-fleet-review.py OWN F 255d1409da0f32f20b7a1ed648cb23d5fcf16890f6562f7ee9d315689340e079
         lint-gate-citation-inventory.py NO_FS F c1a197f41ac4b94e66c0616c2bec871c1201dfaf6675e70406eef66cd47418c6
         lint-gate-count-consistency.py CWD F 44b4d1ff279fee77b244d00211c142bffa84ecf0457d7b9ed9a18b79112a8040
         lint-hooks-syntax.py OWN F 188cc8b3d6d73a94d5ff32fa02a37eb24539cb975933f7be8d8ddc4420a5a185
@@ -49172,13 +49172,13 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         preflight-version-date.py NO_FS F 31cfe7d03173f406ba0d5b2ff2dfd0fcdf59686c94150aba3a597b3a714e0879
         preflight_language_runner.py CHILD F 7040c5428e5838a4ceaae070e632c4a94fc8035b63a04203ade4adc2fcb33403
         provision_citations.py PASSIVE F a65bc1c1df6d285f6a081f121762853a6eb5ef9e894ef864b5a5a7a758d8e6e7
-        quick-guard.sh FIXED F 00102bb5cef1f035cadf2eda72c6f67b14c7e9bdbe158b9be691aaa2b790d094
+        quick-guard.sh FIXED F fa39b318206b44b249142e3ea7c59501c2a988ad91158855253da43d6c4b098a
         reconcile-regression-shards.py OWN F 397fea486ab474661a089a4743158522729150686312b113a9319a88e092c761
         residual-scan.py NO_FS F c4c8e1807e87e490bdf9958f631ee9ee333c747846317014b354f81d5c7c7948
         run-linter-regression.py WRITE F 066bca5f81e02b6de47b880bf12f175f69a4eb9bf29338a604d7a648334ad568
         run-pr-time-checks.sh FIXED F 1c07008870b9cf5b7fe0febe7bbd05c38678701d9ff9bf010350cc0fd440e372
         run-shell-stubbed.py NO_FS F cd213701c8efe3fe86f798a554f6d735bb9eea132a1a565c6742bd6fa582a74a
-        run_all_audits.sh FIXED F 2eb44489d2b975b4eaab5473cd4f81057700d950b633fb86d78ce2d0cf8b0e6c
+        run_all_audits.sh FIXED F 9b34410234b8c76bdd9d4ebe001ebc2a3dff81bd087f402e069ff1240c730f5e
         safe_fs.py PASSIVE F 13c29f1625ffc04ba289a42a2ba241e2d68a77c9420b114f2a96e58c4b5ad35a
         scan-publication-instruction-content.py OWN F 62fd62e2345b14ae59e33db7ef62cf131bdbdb9eb2f75cc3f5bab3391cbdd17f
         skill-verdict-fields.json DATA F 3a9c5b89ed3acc1a7bdbda02b5630379c1ef016fc58b34e4338a485ad3fd4cb8
