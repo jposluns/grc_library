@@ -1,0 +1,26 @@
+# Expected near-miss lines of the T9 fixture fleet-hashes-t9.txt, read by
+# gate 118, lint-fleet-near-miss.py. Each case is one group of the fixture;
+# near-miss-lines lists the one-based line numbers of the comment lines the
+# withdrawal parser must report exactly once each as F5b: near misses. No
+# near-miss line may change a decision of its group; the gate checks that by
+# reading the group again with these lines blanked. Line numbers count LF
+# line ends from the first line of fleet-hashes-t9.txt.
+schema-version = 1
+
+[[case]]
+name = "a"
+project = "t9-case-a"
+summary = "a comment line that starts with # Withdrawn, capital W, in the row's block"
+near-miss-lines = [4]
+
+[[case]]
+name = "b"
+project = "t9-case-b"
+summary = "a # withdrawn line in the row's exact form after the group's last row"
+near-miss-lines = [9]
+
+[[case]]
+name = "c"
+project = "t9-case-c"
+summary = "a RESTORED line that names no row, after a valid withdrawal line it must not cancel"
+near-miss-lines = [13]

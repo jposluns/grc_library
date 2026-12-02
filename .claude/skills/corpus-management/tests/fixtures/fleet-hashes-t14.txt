@@ -1,0 +1,9 @@
+# Synthetic posluns hashes.txt for the T14 owner-report check; not a register copy
+
+## t14-fixture
+# withdrawn t14-fixture 1.0.0 sha256:995ecd3dd89310ff97334eadef777270feaa31ce12de0cac7225b5cf1bc0e1f
+# restored t14-fixture 1.0.0 sha256:995ecd3dd89310ff97334eadef777270feaa31ce12de0cac7225b5cf1bc0e1f8
+t14-fixture 1.0.0 release sha256:995ecd3dd89310ff97334eadef777270feaa31ce12de0cac7225b5cf1bc0e1f8
+# withdrawn t14-fixture 1.1.0 sha256:38a6566c311e8d629041c6f5c57161fb0a422f775bee867ed7341b824daa918c
+# withdrawn t14-fixture 1.1.0 sha256:38a6566c311e8d629041c6f5c57161fb0a422f775bee867ed7341b824daa918c see notice
+t14-fixture 1.1.0 release sha256:38a6566c311e8d629041c6f5c57161fb0a422f775bee867ed7341b824daa918c

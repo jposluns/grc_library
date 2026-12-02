@@ -1,0 +1,8 @@
+# Synthetic posluns hashes.txt for gate 119: the T10 N6 cases, one group each; not a register copy
+
+## t10-case-a
+t10-case-a 1.0.0 withdrawn sha256:ea93ef8f2429b18b58a81f7a5adcce675b9e419d386a6ac4243b655710a092a3
+
+## t10-case-b
+# withdrawn t10-case-b 1.0.0 sha256:8d59c85fbe39640823b9e102618148a0c8807432315f7b50dea25943eaaaf698
+t10-case-b 1.0.0 release sha256:8d59c85fbe39640823b9e102618148a0c8807432315f7b50dea25943eaaaf698

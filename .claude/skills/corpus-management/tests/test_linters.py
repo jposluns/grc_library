@@ -31977,12 +31977,15 @@ class GateCountConsistencyTests(LinterTestCase):
         self.assertLinterFails(result)
 
     def test_stale_wordform_audit_gates_flagged(self) -> None:
-        # P9 (word-form): "ninety-eight audit gates" can never match the
-        # canonical gate count, so the word-form gate-count check must
-        # flag it. (The gate-39-blind word-form class.)
+        # P9 (word-form): "two audit gates" is far below the canonical gate
+        # count, which append order only grows, so the word-form gate-count
+        # check must flag it. The word-number table reads one to one hundred,
+        # so a count near the live one (or a larger spelled number, read by
+        # its last part) would stop being stale as gates are added. (The
+        # gate-39-blind word-form class.)
         fixture = self.make_fixture(
             "standard-bad-wordform-gates.md",
-            "# X\n\nThis stub mentions the ninety-eight audit gates in the suite.\n",
+            "# X\n\nThis stub mentions the two audit gates in the suite.\n",
         )
         result = run_linter(".claude/skills/corpus-management/tools/lint-gate-count-consistency.py", fixture)
         self.assertLinterFails(result)
@@ -37073,7 +37076,7 @@ class AuditGateParityTests(LinterTestCase):
     # surfaces.
     _SPEC = ".claude/skills/corpus-management/specs/specification-audit-programme.md"
     _RUNNER = ".claude/skills/corpus-management/tools/run_all_audits.sh"
-    _SUBSET_LINE = "ci-pr-subset: 1 3 6 14 21 22 35 59 66 68 99 110 111 112\n"
+    _SUBSET_LINE = "ci-pr-subset: 1 3 6 14 21 22 35 59 66 68 99 110 111 112 113 116 117 118 119 120\n"
     _WF_LINKS = ("      - name: Repository-internal link audit\n"
                  "        run: python3 .claude/skills/corpus-management/tools/lint-links.py\n")
     _WF_FENCES = ("      - name: Unbalanced-fence audit\n"
@@ -37089,10 +37092,10 @@ class AuditGateParityTests(LinterTestCase):
     def test_ci_subset_is_read_and_the_live_workflow_equals_it(self) -> None:
         agp = self._gate_parity_module("_agp_subset_live")
         _, subset = agp.parse_ci_subset(_resolve_path(agp.SPEC_PATH))
-        self.assertEqual(subset, [1, 3, 6, 14, 21, 22, 35, 59, 66, 68, 99, 110, 111, 112])
+        self.assertEqual(subset, [1, 3, 6, 14, 21, 22, 35, 59, 66, 68, 99, 110, 111, 112, 113, 116, 117, 118, 119, 120])
         result = self._run_yaml_edits()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("the 14 CI-subset gates on the workflow", result.stdout)
+        self.assertIn("the 20 CI-subset gates on the workflow", result.stdout)
 
     _WF_BASELINE_PIN = ("      - name: Baseline-pin integrity audit\n"
                         "        run: python3 .claude/skills/corpus-management/tools/lint-baseline-pin.py\n")
@@ -37238,13 +37241,13 @@ class AuditGateParityTests(LinterTestCase):
 
     def test_ci_subset_unknown_repeated_or_unordered_number_is_a_finding(self) -> None:
         for label, line, message in (
-                ("unknown", "ci-pr-subset: 1 3 6 14 21 22 35 59 66 68 99 110 111 112 999\n",
+                ("unknown", "ci-pr-subset: 1 3 6 14 21 22 35 59 66 68 99 110 111 112 113 116 117 118 119 120 999\n",
                  "gate 999 is not a live section 6 gate"),
-                ("retired", "ci-pr-subset: 1 3 6 14 21 22 32 35 59 66 68 99 110 111 112\n",
+                ("retired", "ci-pr-subset: 1 3 6 14 21 22 32 35 59 66 68 99 110 111 112 113 116 117 118 119 120\n",
                  "gate 32 is not a live section 6 gate"),
-                ("repeated", "ci-pr-subset: 1 1 3 6 14 21 22 35 59 66 68 99 110 111 112\n",
+                ("repeated", "ci-pr-subset: 1 1 3 6 14 21 22 35 59 66 68 99 110 111 112 113 116 117 118 119 120\n",
                  "gate 1 is listed more than once"),
-                ("unordered", "ci-pr-subset: 3 1 6 14 21 22 35 59 66 68 99 110 111 112\n",
+                ("unordered", "ci-pr-subset: 3 1 6 14 21 22 35 59 66 68 99 110 111 112 113 116 117 118 119 120\n",
                  "are not in section 6 order")):
             with self.subTest(case=label):
                 self._assert_subset_finding(message, (self._SPEC, self._SUBSET_LINE, line))
@@ -49052,6 +49055,9 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         check-version-bump-on-pr.py NO_FS F c0aaefac08a658834846417e1049dd17cdec4caae3224914fcb64c863a8b2ad1
         citation_publishers.py PASSIVE F 8f367f75830d8b235e1019615b4e876c0ee562c6c5819e4bf4118325f1bb5dff
         cobit_iso31000_reference.py PASSIVE F 396aa674262ec1a794c27adb7ce50f8b2adbfe863eec66e7845a45a07fbd2c61
+        fleet_owner_report.py PASSIVE F 868f912443b86f50b8b8219d80807179c24b80edeb76b1267deab54efb957378
+        fleet_records.py OWN F 2f12253aa3df0e68b8a106b9d39477bae94e8679f1e15a0f97a65a79a47de431
+        fleet_withdrawal.py PASSIVE F f08b837af93937d6ed117a0f2c6ee64eb83a2172a8b5b0914738ecb959dd2db8
         gate-scope-manifest.json DATA F e5953f39f155617a9f9f004b5084487f29d88f82d929939c7ac2205f44d72712
         git-hooks/commit-msg MESSAGE F 64510e0d473663d37e6416287e8edce7b4043619e64fea8c5cb2a82200a5ab97
         git-hooks/pre-commit FIXED F 2e0764cdda683815ee41c7cc762d6834137ff6fc21c7e03e6a18cef65960a1ce
@@ -49091,6 +49097,14 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-document-iso-annex-a.py OWN F 2013f08f6a062b91ac609daf092fee9c3021538155ed3442e82dcfa4298cfdd9
         lint-external-link-domains.py CWD F bb427c0ef0cf4bfc5a63e8b69f917998275d55887b832ede1a8256296e04985b
         lint-filename-title-alignment.py ROOT F 425af063d16a333f1ae02a1b2f7afbd6cf867e4aaae3bd8ee659603f1851b58d
+        lint-fleet-byte-binding.py OWN F 616b06e5304900091f0a752836c614d91fca326015cda165f1ebe70f08a82ab3
+        lint-fleet-install-route.py OWN F 6fd8665036dbe29aa557e37134e028e4734ac919753d48cbc8a7bf96bfd92c65
+        lint-fleet-inventory.py OWN F 9ea0bcbe4164923586b5393657d2c9998c6d6b328b33ffee5a46529199dbb192
+        lint-fleet-n6-reading.py OWN F 7a78fee572f6d101c4b549442e9c99f8884c6faea8f6e804d7912d7bbcc9c864
+        lint-fleet-near-miss.py OWN F 782f1bf977bcbd58adc6069db18f7453886ffeb972aa76c7bd81d8c29d82ea33
+        lint-fleet-owner-report.py OWN F 887e07f08974d2d829e81ed58f6420db8772ec42d3e22f57f2cd4551d508ad38
+        lint-fleet-pin-schema.py OWN F 99633e19845feaaa5906f349d4b5ad27f48d3342571dc0cfa632d8316554c6fa
+        lint-fleet-review.py OWN F 2bb4c0271462a5233a545076bb0020e492e35c325724252104febae82f7a8b23
         lint-gate-citation-inventory.py NO_FS F c1a197f41ac4b94e66c0616c2bec871c1201dfaf6675e70406eef66cd47418c6
         lint-gate-count-consistency.py CWD F 44b4d1ff279fee77b244d00211c142bffa84ecf0457d7b9ed9a18b79112a8040
         lint-hooks-syntax.py OWN F 188cc8b3d6d73a94d5ff32fa02a37eb24539cb975933f7be8d8ddc4420a5a185
@@ -68511,6 +68525,9 @@ class CorpusManagementScanScopeTests(unittest.TestCase):
         check-stranded-control-code-on-pr.py
         check-todo-floor-monotonic-on-pr.py
         check-todo-rotation-on-pr.py
+        fleet_owner_report.py
+        fleet_records.py
+        fleet_withdrawal.py
         lint-aiqt-vendor-digest.py
         lint-allowlist-spec-parity.py
         lint-audit-gate-parity.py
@@ -68524,6 +68541,14 @@ class CorpusManagementScanScopeTests(unittest.TestCase):
         lint-collection-enumeration-consistency.py
         lint-cross-destination-loads.py
         lint-doctype-parity.py
+        lint-fleet-byte-binding.py
+        lint-fleet-install-route.py
+        lint-fleet-inventory.py
+        lint-fleet-n6-reading.py
+        lint-fleet-near-miss.py
+        lint-fleet-owner-report.py
+        lint-fleet-pin-schema.py
+        lint-fleet-review.py
         lint-gate-citation-inventory.py
         lint-hooks-syntax.py
         lint-index-header-parity.py
@@ -68553,6 +68578,10 @@ class CorpusManagementScanScopeTests(unittest.TestCase):
         reconcile-regression-shards.py
         run-linter-regression.py
         """.split())
+        # The three fleet libraries, fleet_records.py, fleet_withdrawal.py and
+        # fleet_owner_report.py, are listed above although no surface wires them,
+        # because the fleet gates load them: like those gates, they must not
+        # inherit a corpus exclusion helper.
         # Twelve names left the list above, and check-class-attestation-on-pr.py
         # (delegated to check-class-completeness.py) left the map below, because none of
         # them ships in .claude/skills/corpus-management/tools/ and none is wired in
@@ -98485,6 +98514,4419 @@ class CrossDestinationLoadsTests(LinterTestCase):
                 self.assertIn("unrecognized arguments: --no-such-option", result.stderr)
                 self.assertEqual(result.stdout.splitlines().count(line), 1,
                                  result.stdout + result.stderr)
+
+
+class FleetRecordsReaderTests(LinterTestCase):
+    """.claude/skills/corpus-management/tools/fleet_records.py: the shared reader of the FR-PIN-1
+    fleet records (pin plan step H4, build step 1; not a gate). It reads
+    ``registers/fleet-inventory.toml`` and the checked-in §9 copy
+    ``registers/fleet-register-mapping.toml``: malformed TOML or a broken
+    field list exits 2, a record file that is a symbolic link exits 2, and a
+    ``[[freeze]]`` bound file that is a symbolic link, a non-regular entry or
+    has bytes other than the recorded SHA-256 is a finding (exit 1).
+
+    Each fixture builds a synthetic repository root in a unique mkdtemp
+    directory under ``tests/tmp/`` and points the reader at it with
+    ``--root``, as BaselinePinLinterTests does. The clean fixture pins the
+    pass, and each other test engineers one fault and asserts its exit code
+    and message, so a weakened lstat, digest or parse check fails here. One
+    test runs the reader on this repository's own records.
+    """
+
+    SCRIPT = ".claude/skills/corpus-management/tools/fleet_records.py"
+    INVENTORY = ".claude/skills/corpus-management/registers/fleet-inventory.toml"
+    MAPPING = ".claude/skills/corpus-management/registers/fleet-register-mapping.toml"
+    BOUND = {
+        ".claude/skills/cleanlanguage/SKILL.md": b"skill sample\n",
+        ".claude/skills/cleanlanguage/references/notes.md": b"reference sample\n",
+    }
+    EXCLUDED = ".claude/skills/cleanlanguage/PROVENANCE.md"
+    MAPPING_TEXT = (
+        'schema-version = 1\n'
+        'rule = "FR-PIN-1 r24"\n'
+        'source = "FR-PIN-1 r24 §9"\n'
+        '\n[mapping]\n"cleanlanguage skill" = "cleanlanguage"\n'
+        '\n[unmapped]\n"aiqt plugin" = "no register group yet"\n'
+    )
+
+    def _inventory_text(self, digests: dict[str, str], extra: str = "") -> str:
+        lines = [
+            "schema-version = 1", "",
+            "[[freeze]]",
+            'artefact = "cleanlanguage skill"',
+            'register-project = "cleanlanguage"',
+            'installed-path = ".claude/skills/cleanlanguage"',
+            'disabled = { cause = "", utc = "", no-protection-lost = "" }',
+        ]
+        lines.extend(extra.splitlines())
+        lines.extend(["", "[freeze.files]"])
+        lines.extend(f'"{rel}" = "{digests[rel]}"' for rel in sorted(digests))
+        lines.extend(["", "[freeze.excluded]",
+                      f'"{self.EXCLUDED}" = "grc-authored"', "",
+                      "[[out-of-scope]]", 'path = ".claude/aiqt/**"',
+                      'r24-section = "§1"', 'reason = "a rule pack"', "",
+                      "[[own]]", 'path = "LICENSE"', 'reason = "grc\'s own"'])
+        return "\n".join(lines) + "\n"
+
+    def _fixture_root(self, extra: str = "") -> Path:
+        import hashlib
+
+        root = Path(tempfile.mkdtemp(prefix="fleet-records-", dir=FIXTURE_DIR))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        for rel, data in {**self.BOUND, self.EXCLUDED: b"provenance\n"}.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_bytes(data)
+        (root / self.INVENTORY).parent.mkdir(parents=True)
+        (root / self.INVENTORY).write_text(self._inventory_text(
+            {rel: hashlib.sha256(data).hexdigest() for rel, data in self.BOUND.items()},
+            extra), encoding="utf-8")
+        (root / self.MAPPING).write_text(self.MAPPING_TEXT, encoding="utf-8")
+        return root
+
+    def test_clean_fixture_passes(self) -> None:
+        result = run_linter(self.SCRIPT, "--root", self._fixture_root())
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("OK: 1 freeze(s) binding 2 file(s)", result.stdout)
+        self.assertIn("names FR-PIN-1 r24", result.stdout)
+
+    def test_repository_records_load_and_every_bound_file_matches(self) -> None:
+        result = run_linter(self.SCRIPT)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("OK: 1 freeze(s) binding 10 file(s)", result.stdout)
+
+    def test_malformed_inventory_toml_exits_2(self) -> None:
+        root = self._fixture_root()
+        with (root / self.INVENTORY).open("a", encoding="utf-8") as stream:
+            stream.write("[[freeze]\n")
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("fleet-inventory.toml: malformed", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_malformed_mapping_toml_exits_2(self) -> None:
+        root = self._fixture_root()
+        (root / self.MAPPING).write_text('rule = "FR-PIN-1 r24\n', encoding="utf-8")
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("fleet-register-mapping.toml: malformed", result.stderr)
+
+    def test_unknown_freeze_field_exits_2(self) -> None:
+        root = self._fixture_root(extra='state = "held"')
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("unknown field(s) state", result.stderr)
+
+    def test_disabled_cause_outside_the_five_values_exits_2(self) -> None:
+        root = self._fixture_root()
+        path = root / self.INVENTORY
+        path.write_text(path.read_text(encoding="utf-8").replace(
+            'cause = ""', 'cause = "paused"'), encoding="utf-8")
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("'paused' is not one of", result.stderr)
+
+    def test_symlinked_record_file_exits_2(self) -> None:
+        root = self._fixture_root()
+        record = root / self.INVENTORY
+        real = record.with_name("real-inventory.toml")
+        record.rename(real)
+        record.symlink_to(real.name)
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("fleet-inventory.toml: symbolic link refused", result.stderr)
+
+    def test_symlinked_bound_file_refused(self) -> None:
+        root = self._fixture_root()
+        bound = root / ".claude/skills/cleanlanguage/SKILL.md"
+        real = bound.with_name("SKILL-real.md")
+        bound.rename(real)
+        bound.symlink_to(real.name)
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(".claude/skills/cleanlanguage/SKILL.md: symbolic link in place "
+                      "of a bound file", result.stdout)
+
+    def test_non_regular_bound_entry_refused(self) -> None:
+        if not hasattr(os, "mkfifo"):
+            self.skipTest("os.mkfifo is not available on this platform")
+        root = self._fixture_root()
+        bound = root / ".claude/skills/cleanlanguage/references/notes.md"
+        bound.unlink()
+        os.mkfifo(bound)
+        result = subprocess.run(
+            [sys.executable, str(_resolve_path(self.SCRIPT)), "--root", str(root)],
+            cwd=str(REPO_ROOT), capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("references/notes.md: not a regular file (refused by lstat, "
+                      "never opened)", result.stdout)
+
+    def test_freeze_sha256_mismatch_reported(self) -> None:
+        root = self._fixture_root()
+        target = root / ".claude/skills/cleanlanguage/SKILL.md"
+        data = bytearray(target.read_bytes())
+        data[0] ^= 0x01
+        target.write_bytes(bytes(data))
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(".claude/skills/cleanlanguage/SKILL.md: SHA-256", result.stdout)
+        self.assertIn("does not match the freeze's", result.stdout)
+        self.assertIn("1 fleet-record finding(s).", result.stdout)
+
+    def test_path_under_another_entrys_subtree_exits_2(self) -> None:
+        """Every path appears in at most one entry of the three arrays.
+
+        That is the rule the inventory's top comment states. A freeze covers
+        its whole installed-path and an out-of-scope path ending in /**
+        covers its whole subtree, so a path that falls under either appears
+        in that entry too, and listing it again exits 2 as an exact
+        duplicate does. Without the subtree check in load_inventory, only an
+        exact duplicate is refused, each case below exits 0 and this test
+        fails."""
+        cases = {
+            "own path under an out-of-scope subtree": (
+                '[[own]]\npath = ".claude/aiqt/rules/sample.md"\n'
+                'reason = "nested"\n',
+                "'.claude/aiqt/rules/sample.md' falls under '.claude/aiqt/**'"),
+            "own path under a freeze installed-path": (
+                '[[own]]\npath = ".claude/skills/cleanlanguage/SKILL.md"\n'
+                'reason = "nested"\n',
+                "'.claude/skills/cleanlanguage/SKILL.md' falls under "
+                "'.claude/skills/cleanlanguage/**'"),
+            "out-of-scope subtree inside another": (
+                '[[out-of-scope]]\npath = ".claude/aiqt/rules/**"\n'
+                'r24-section = "§1"\nreason = "nested"\n',
+                "'.claude/aiqt/rules/**' falls under '.claude/aiqt/**'"),
+        }
+        for label, (entry, expected) in cases.items():
+            with self.subTest(case=label):
+                root = self._fixture_root()
+                with (root / self.INVENTORY).open("a", encoding="utf-8") as stream:
+                    stream.write("\n" + entry)
+                result = run_linter(self.SCRIPT, "--root", root)
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertIn(expected, result.stderr)
+                self.assertIn("every path appears in at most one entry", result.stderr)
+
+
+class FleetByteBindingGateTests(LinterTestCase):
+    """.claude/skills/corpus-management/tools/lint-fleet-byte-binding.py (gate 113): the
+    FR-PIN-1 byte binding, offline. It reads the ``[[freeze]]`` entries of
+    ``registers/fleet-inventory.toml`` through ``fleet_records.py`` and fails
+    (exit 1) when a bound file's bytes differ from the recorded SHA-256, when
+    a bound file is missing, and when a file under the installed-path is
+    neither bound nor excluded; an excluded path is accounted for and its
+    bytes are never compared.
+
+    Each fixture builds a synthetic repository root in a unique mkdtemp
+    directory under ``tests/tmp/``, removed by cleanup, and points the gate at
+    it with ``--root``; no test writes to the real tree. The regression
+    fixture changes one byte of one bound file and asserts exit 1 with
+    exactly one finding line. One test runs the gate read-only on this
+    repository's own records.
+
+    When ``registers/fleet-pins.toml`` exists, the gate also binds each
+    ordinary ``[[pin]]`` record's installed-path tree to its
+    ``installed-files`` table: a changed, a missing and an extra file each
+    have a regression fixture, a held-install record is not bound, and with
+    no pins file the gate binds the freeze only and passes. A held-install
+    record is compared with its freeze under F30:, report-only, by its
+    installed-files alone: a matching fixture, a fixture whose bytes match
+    and whose reference-sha256 is a digest of another form, a differing
+    fixture and fixtures whose fields cannot be compared each exit 0 with
+    the gate's F30: line, and a reference-sha256 is never compared, since
+    its form is not stated. The lstat
+    refusal classes under an installed-path (a symbolic link, a FIFO, and an
+    installed-path that is a symbolic link) each have a fixture too, and each
+    class of an ordinary record that cannot be bound (an ``installed-files``
+    that is not a table, a malformed digest, an unclean or missing
+    ``installed-path``, and a file outside the installed-path) has an exit 2
+    fixture.
+    """
+
+    SCRIPT = ".claude/skills/corpus-management/tools/lint-fleet-byte-binding.py"
+    PINS = ".claude/skills/corpus-management/registers/fleet-pins.toml"
+    PIN_FILES = {
+        "skills/sample/SKILL.md": b"pinned skill\n",
+        "skills/sample/references/guide.md": b"pinned guide\n",
+    }
+    INVENTORY = ".claude/skills/corpus-management/registers/fleet-inventory.toml"
+    BOUND = {
+        ".claude/skills/cleanlanguage/SKILL.md": b"skill sample\n",
+        ".claude/skills/cleanlanguage/references/notes.md": b"reference sample\n",
+    }
+    EXCLUDED = ".claude/skills/cleanlanguage/PROVENANCE.md"
+
+    def _fixture_root(self) -> Path:
+        import hashlib
+
+        root = Path(tempfile.mkdtemp(prefix="fleet-byte-binding-", dir=FIXTURE_DIR))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        for rel, data in {**self.BOUND, self.EXCLUDED: b"provenance\n"}.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_bytes(data)
+        lines = [
+            "schema-version = 1", "",
+            "[[freeze]]",
+            'artefact = "cleanlanguage skill"',
+            'register-project = "cleanlanguage"',
+            'installed-path = ".claude/skills/cleanlanguage"',
+            'disabled = { cause = "", utc = "", no-protection-lost = "" }',
+            "", "[freeze.files]",
+        ]
+        lines.extend(f'"{rel}" = "{hashlib.sha256(data).hexdigest()}"'
+                     for rel, data in sorted(self.BOUND.items()))
+        lines.extend(["", "[freeze.excluded]",
+                      f'"{self.EXCLUDED}" = "grc-authored"', "",
+                      "[[out-of-scope]]", 'path = ".claude/aiqt/**"',
+                      'r24-section = "§1"', 'reason = "a rule pack"', "",
+                      "[[own]]", 'path = "LICENSE"', 'reason = "grc\'s own"'])
+        (root / self.INVENTORY).parent.mkdir(parents=True)
+        (root / self.INVENTORY).write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return root
+
+    @staticmethod
+    def _finding_lines(stdout: str) -> list[str]:
+        return [line for line in stdout.splitlines() if line.startswith("ERROR: ")]
+
+    def test_clean_fixture_passes(self) -> None:
+        result = run_linter(self.SCRIPT, "--root", self._fixture_root())
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("OK: 1 freeze(s) binding 2 file(s) with 1 excluded path(s)",
+                      result.stdout)
+
+    def test_residual_states_the_held_record_comparison_and_its_reading(self) -> None:
+        # The pin plan's E7 comparison under F30: is made, report-only; the
+        # residual says the reference-sha256 is not comparable and names the
+        # unfetched register on every run.
+        result = run_linter(self.SCRIPT, "--root", self._fixture_root())
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("lint-fleet-byte-binding: residual: a held-install record is "
+                      "not bound; under F30: it is compared with the freeze of its "
+                      "installed-path, or of its artefact, by its "
+                      "installed-files alone, and a difference is reported and "
+                      "never failed", result.stdout)
+        self.assertIn("its reference-sha256 is not comparable and is not "
+                      "compared, since neither r24 nor the pin plan states the "
+                      "form of a reference SHA-256 (form not stated)", result.stdout)
+        self.assertNotIn("is not made", result.stdout)
+        self.assertNotIn("inferred reading", result.stdout)
+
+    def _with_held(self, root: Path, reference: str, installed: dict[str, str],
+                   path: str = '".claude/skills/cleanlanguage"') -> Path:
+        """Add a pins file holding one held-release record for the fixture's
+        freeze, to a fixture root from _fixture_root."""
+        files = ", ".join(f'"{rel}" = "{digest}"'
+                          for rel, digest in sorted(installed.items()))
+        (root / self.PINS).write_text(
+            "schema-version = 10\n\n[[pin]]\n"
+            'artefact = "cleanlanguage skill"\n'
+            'state = "held-release"\n'
+            f"installed-path = {path}\n"
+            f"reference-sha256 = {reference}\n"
+            f"installed-files = {{ {files} }}\n", encoding="utf-8")
+        return root
+
+    def test_held_record_matching_its_freeze_is_reported_as_matching(self) -> None:
+        import hashlib
+
+        installed = {rel: hashlib.sha256(data).hexdigest()
+                     for rel, data in self.BOUND.items()}
+        root = self._with_held(self._fixture_root(), '""', installed)
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self._finding_lines(result.stdout), [], result.stdout)
+        self.assertIn(
+            "F30: held-install record [[pin]] 1 (cleanlanguage skill) matches "
+            "[[freeze]] cleanlanguage skill (installed-files compared); reported "
+            "only, never a finding", result.stdout.splitlines())
+        self.assertIn("and 1 held-install record(s) not bound, 1 of them compared "
+                      "with a freeze under F30: and 0 with a difference reported",
+                      result.stdout)
+
+    def test_held_record_with_matching_bytes_and_another_digest_form_matches(self) -> None:
+        # The record's installed-files match the freeze byte for byte and its
+        # reference-sha256 is a digest computed another way, here over the
+        # bound files' bytes joined in path order as an archive stand-in:
+        # the gate reports no difference, since the reference form is not
+        # stated and the field is never compared.
+        import hashlib
+
+        installed = {rel: hashlib.sha256(data).hexdigest()
+                     for rel, data in self.BOUND.items()}
+        archive = b"".join(data for _, data in sorted(self.BOUND.items()))
+        reference = '"' + hashlib.sha256(archive).hexdigest() + '"'
+        root = self._with_held(self._fixture_root(), reference, installed)
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self._finding_lines(result.stdout), [], result.stdout)
+        self.assertNotIn(" differs from ", result.stdout)
+        self.assertIn(
+            "F30: held-install record [[pin]] 1 (cleanlanguage skill) matches "
+            "[[freeze]] cleanlanguage skill (installed-files compared; "
+            "reference-sha256 not comparable, form not stated); reported only, "
+            "never a finding", result.stdout.splitlines())
+        self.assertIn("1 of them compared with a freeze under F30: and 0 with a "
+                      "difference reported", result.stdout)
+
+    def test_held_record_with_a_reference_alone_compares_nothing(self) -> None:
+        # A reference-sha256 with no installed-files: the reference is not
+        # comparable, so nothing is compared, and the gate exits 0.
+        root = self._with_held(self._fixture_root(), '"' + "0" * 64 + '"', {})
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(
+            "F30: held-install record [[pin]] 1 (cleanlanguage skill): its "
+            "installed-files holds no value to compare with [[freeze]] "
+            "cleanlanguage skill, and its reference-sha256 is not comparable, "
+            "its form not stated, so nothing is compared; reported only, never "
+            "a finding", result.stdout.splitlines())
+        self.assertIn("0 of them compared with a freeze under F30: and 0 with a "
+                      "difference reported", result.stdout)
+
+    def test_held_record_differing_from_its_freeze_is_reported_never_failed(self) -> None:
+        # A changed digest, a file the freeze binds and the record lacks, and
+        # one the record has and the freeze does not bind: one F30: line
+        # naming each difference, and exit 0. The record's reference-sha256
+        # is not compared and is named as not comparable.
+        import hashlib
+
+        base = ".claude/skills/cleanlanguage"
+        installed = {
+            base + "/SKILL.md": "a" * 64,
+            base + "/extra.md": hashlib.sha256(b"extra\n").hexdigest(),
+        }
+        root = self._with_held(self._fixture_root(), '"' + "0" * 64 + '"',
+                               installed)
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self._finding_lines(result.stdout), [], result.stdout)
+        skill = hashlib.sha256(self.BOUND[base + "/SKILL.md"]).hexdigest()
+        self.assertIn(
+            "F30: held-install record [[pin]] 1 (cleanlanguage skill) differs from "
+            "[[freeze]] cleanlanguage skill (installed-files compared; "
+            "reference-sha256 not comparable, form not stated): "
+            f"{base}/SKILL.md: its installed-files "
+            f"SHA-256 '{'a' * 64}' differs from the freeze's {skill}; "
+            f"{base}/extra.md is in its installed-files and not bound by the "
+            f"freeze; {base}/references/notes.md is bound by the freeze and "
+            "absent from its installed-files; reported only, never a finding",
+            result.stdout.splitlines())
+        self.assertIn("1 of them compared with a freeze under F30: and 1 with a "
+                      "difference reported", result.stdout)
+
+    def test_held_record_with_fields_unlike_their_form_is_reported_not_failed(self) -> None:
+        # An installed-path that is an array and a reference-sha256 that is a
+        # table: the record pairs with its freeze by artefact, nothing is
+        # compared, and the gate neither fails nor exits 2.
+        root = self._with_held(self._fixture_root(), "{ }", {}, path="[]")
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertIn(
+            "F30: held-install record [[pin]] 1 (cleanlanguage skill): neither its "
+            "reference-sha256 nor its installed-files holds a value to compare "
+            "with [[freeze]] cleanlanguage skill, so nothing is compared; "
+            "reported only, never a finding", result.stdout.splitlines())
+
+    def test_one_changed_byte_in_a_bound_file_fails_with_one_finding(self) -> None:
+        # Regression fixture: a bytes-only change, with no record change.
+        root = self._fixture_root()
+        target = root / ".claude/skills/cleanlanguage/SKILL.md"
+        data = bytearray(target.read_bytes())
+        data[0] ^= 0x01
+        target.write_bytes(bytes(data))
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        findings = self._finding_lines(result.stdout)
+        self.assertEqual(len(findings), 1, result.stdout)
+        self.assertTrue(findings[0].startswith(
+            "ERROR: .claude/skills/cleanlanguage/SKILL.md: SHA-256 "), findings)
+        self.assertIn("differs from the [[freeze]] record", findings[0])
+        self.assertIn("1 byte-binding finding(s).", result.stdout)
+
+    def test_deleted_bound_file_fails(self) -> None:
+        root = self._fixture_root()
+        (root / ".claude/skills/cleanlanguage/references/notes.md").unlink()
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(self._finding_lines(result.stdout), [
+            "ERROR: .claude/skills/cleanlanguage/references/notes.md: bound by "
+            "[[freeze]] but missing"])
+
+    def test_extra_untracked_file_under_installed_path_fails(self) -> None:
+        root = self._fixture_root()
+        (root / ".claude/skills/cleanlanguage/references/extra.md").write_bytes(
+            b"not bound\n")
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(self._finding_lines(result.stdout), [
+            "ERROR: .claude/skills/cleanlanguage/references/extra.md: under "
+            "installed-path .claude/skills/cleanlanguage but neither bound nor "
+            "excluded by [[freeze]]"])
+
+    def test_edited_excluded_provenance_copy_passes(self) -> None:
+        root = self._fixture_root()
+        (root / self.EXCLUDED).write_bytes(b"provenance, edited by grc\n")
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self._finding_lines(result.stdout), [])
+
+    def test_real_tree_passes(self) -> None:
+        # Read-only: the gate reads this repository's records and bound files.
+        result = run_linter(self.SCRIPT)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("OK: 1 freeze(s) binding 10 file(s) with 1 excluded path(s)",
+                      result.stdout)
+
+    def _with_pin(self, root: Path, state: str = "ordinary") -> Path:
+        """Add an installed copy and a pins file holding one record that binds
+        it, to a fixture root from _fixture_root."""
+        import hashlib
+
+        for rel, data in self.PIN_FILES.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_bytes(data)
+        files = ", ".join(f'"{rel}" = "{hashlib.sha256(data).hexdigest()}"'
+                          for rel, data in sorted(self.PIN_FILES.items()))
+        (root / self.PINS).write_text(
+            "schema-version = 10\n\n[[pin]]\n"
+            'artefact = "sample skill"\n'
+            f'state = "{state}"\n'
+            'installed-path = "skills/sample"\n'
+            f"installed-files = {{ {files} }}\n", encoding="utf-8")
+        return root
+
+    def test_absent_pin_records_file_binds_the_freeze_only_and_passes(self) -> None:
+        result = run_linter(self.SCRIPT, "--root", self._fixture_root())
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"{self.PINS} is absent, so no pin record is bound", result.stdout)
+
+    def test_ordinary_pin_record_whose_files_match_passes(self) -> None:
+        result = run_linter(self.SCRIPT, "--root", self._with_pin(self._fixture_root()))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"1 ordinary pin record(s) in {self.PINS} binding 2 file(s) "
+                      "and 0 held-install record(s) not bound", result.stdout)
+
+    def test_ordinary_pin_changed_file_fails_with_one_finding(self) -> None:
+        # Regression fixture: one changed byte under an ordinary record's
+        # installed-path, with no record change.
+        root = self._with_pin(self._fixture_root())
+        target = root / "skills/sample/SKILL.md"
+        data = bytearray(target.read_bytes())
+        data[0] ^= 0x01
+        target.write_bytes(bytes(data))
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        findings = self._finding_lines(result.stdout)
+        self.assertEqual(len(findings), 1, result.stdout)
+        self.assertTrue(findings[0].startswith(
+            "ERROR: skills/sample/SKILL.md: SHA-256 "), findings)
+        self.assertIn("differs from the [[pin]] 1 (sample skill) installed-files "
+                      "record", findings[0])
+        self.assertIn("1 byte-binding finding(s).", result.stdout)
+
+    def test_ordinary_pin_missing_file_fails(self) -> None:
+        # Regression fixture: a file the record binds is gone from the tree.
+        root = self._with_pin(self._fixture_root())
+        (root / "skills/sample/references/guide.md").unlink()
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(self._finding_lines(result.stdout), [
+            "ERROR: skills/sample/references/guide.md: bound by [[pin]] 1 "
+            "(sample skill) installed-files but missing"])
+
+    def test_ordinary_pin_extra_file_fails(self) -> None:
+        # Regression fixture: a file under the installed-path the record does
+        # not bind; a pin record excludes nothing.
+        root = self._with_pin(self._fixture_root())
+        (root / "skills/sample/references/extra.md").write_bytes(b"not bound\n")
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(self._finding_lines(result.stdout), [
+            "ERROR: skills/sample/references/extra.md: under installed-path "
+            "skills/sample but not bound by [[pin]] 1 (sample skill) "
+            "installed-files"])
+
+    def test_held_install_record_is_not_bound(self) -> None:
+        root = self._with_pin(self._fixture_root(), state="held-reference")
+        (root / "skills/sample/SKILL.md").write_bytes(b"changed\n")
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"0 ordinary pin record(s) in {self.PINS} binding 0 file(s) "
+                      "and 1 held-install record(s) not bound", result.stdout)
+        self.assertIn("F30: held-install record [[pin]] 1 (sample skill): no "
+                      "[[freeze]] has its installed-path or its artefact, so "
+                      "nothing is compared; reported only, never a finding",
+                      result.stdout.splitlines())
+
+    def test_unbindable_ordinary_pin_record_exits_2(self) -> None:
+        root = self._with_pin(self._fixture_root())
+        path = root / self.PINS
+        path.write_text(path.read_text(encoding="utf-8").replace(
+            'installed-path = "skills/sample"', 'installed-path = "skills/other"'),
+            encoding="utf-8")
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("is outside the installed-path skills/other", result.stderr)
+
+    def _exits_2_with_pin_edit(self, old: str, new: str, message: str) -> None:
+        root = self._with_pin(self._fixture_root())
+        path = root / self.PINS
+        body = path.read_text(encoding="utf-8")
+        self.assertIn(old, body)
+        path.write_text(body.replace(old, new), encoding="utf-8")
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertIn(message, result.stderr)
+
+    def test_non_table_installed_files_exits_2(self) -> None:
+        root = self._with_pin(self._fixture_root())
+        path = root / self.PINS
+        lines = [line if not line.startswith("installed-files = ")
+                 else 'installed-files = "skills/sample/SKILL.md"'
+                 for line in path.read_text(encoding="utf-8").splitlines()]
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn(f"{self.PINS} [[pin]] 1.installed-files: must be a table of "
+                      "path to SHA-256; the record cannot be bound", result.stderr)
+
+    def test_malformed_installed_files_digest_exits_2(self) -> None:
+        import hashlib
+
+        digest = hashlib.sha256(self.PIN_FILES["skills/sample/SKILL.md"]).hexdigest()
+        self._exits_2_with_pin_edit(
+            f'"skills/sample/SKILL.md" = "{digest}"',
+            '"skills/sample/SKILL.md" = "short"',
+            f"{self.PINS} [[pin]] 1.installed-files: the value of "
+            "'skills/sample/SKILL.md' must be a 64-character lowercase "
+            "hexadecimal SHA-256")
+
+    def test_unclean_installed_path_exits_2(self) -> None:
+        self._exits_2_with_pin_edit(
+            'installed-path = "skills/sample"', 'installed-path = "skills/../sample"',
+            f"{self.PINS} [[pin]] 1.installed-path: 'skills/../sample' is not a "
+            "clean repository-relative path")
+
+    def test_missing_installed_path_exits_2(self) -> None:
+        self._exits_2_with_pin_edit(
+            'installed-path = "skills/sample"\n', "",
+            f"{self.PINS} [[pin]] 1.installed-path: must be a nonempty path string")
+
+    def test_symlinked_file_under_installed_path_refused(self) -> None:
+        # The link's target holds the bound bytes, so only the lstat refusal
+        # can fail it; a walk that followed links would pass.
+        root = self._fixture_root()
+        bound = root / ".claude/skills/cleanlanguage/SKILL.md"
+        outside = root / "outside" / "SKILL.md"
+        outside.parent.mkdir()
+        outside.write_bytes(bound.read_bytes())
+        bound.unlink()
+        bound.symlink_to(outside)
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(self._finding_lines(result.stdout), [
+            "ERROR: .claude/skills/cleanlanguage/SKILL.md: symbolic link under "
+            "installed-path .claude/skills/cleanlanguage (refused, never followed)"])
+
+    def test_fifo_under_installed_path_refused(self) -> None:
+        if not hasattr(os, "mkfifo"):
+            self.skipTest("os.mkfifo is not available on this platform")
+        root = self._fixture_root()
+        os.mkfifo(root / ".claude/skills/cleanlanguage/references/pipe")
+        result = subprocess.run(
+            [sys.executable, str(_resolve_path(self.SCRIPT)), "--root", str(root)],
+            cwd=str(REPO_ROOT), capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(self._finding_lines(result.stdout), [
+            "ERROR: .claude/skills/cleanlanguage/references/pipe: not a regular "
+            "file under installed-path .claude/skills/cleanlanguage (refused by "
+            "lstat, never opened)"])
+
+    def test_symlinked_installed_path_refused(self) -> None:
+        root = self._fixture_root()
+        installed = root / ".claude/skills/cleanlanguage"
+        real = root / ".claude/skills/cleanlanguage-real"
+        installed.rename(real)
+        installed.symlink_to(real.name)
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(self._finding_lines(result.stdout), [
+            "ERROR: .claude/skills/cleanlanguage: installed-path is a symbolic "
+            "link (refused, never followed)"])
+
+
+class FleetInstallRouteGateTests(LinterTestCase):
+    """.claude/skills/corpus-management/tools/lint-fleet-install-route.py (gate 114): the
+    FR-PIN-1 install-route check, offline. It fails (exit 1) on an
+    ``enabledPlugins`` or ``extraKnownMarketplaces`` key in the tracked
+    ``.claude/settings.json``, on a ``cli-fetched`` key in the pin records
+    file and on a ``[[pin]]`` acquisition other than ``vendored``; it never
+    reads ``.claude/settings.local.json``.
+
+    Each fixture builds a synthetic repository root in a unique mkdtemp
+    directory under ``tests/tmp/``, removed by cleanup, and points the gate at
+    it with ``--root``; no test reads or writes the real tree. The regression
+    fixture adds one ``enabledPlugins`` key to the settings and asserts exit 1
+    with exactly one finding line.
+    """
+
+    SCRIPT = ".claude/skills/corpus-management/tools/lint-fleet-install-route.py"
+    SETTINGS = ".claude/settings.json"
+    PINS = ".claude/skills/corpus-management/registers/fleet-pins.toml"
+
+    def _fixture_root(self, settings: dict | None = None,
+                      pins: str | None = None) -> Path:
+        import json
+
+        root = Path(tempfile.mkdtemp(prefix="fleet-install-route-", dir=FIXTURE_DIR))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        if settings is None:
+            settings = {"permissions": {"allow": ["Bash(git status)"]}, "hooks": {}}
+        (root / self.SETTINGS).parent.mkdir(parents=True)
+        (root / self.SETTINGS).write_text(json.dumps(settings, indent=2) + "\n",
+                                          encoding="utf-8")
+        if pins is not None:
+            (root / self.PINS).parent.mkdir(parents=True)
+            (root / self.PINS).write_text(pins, encoding="utf-8")
+        return root
+
+    @staticmethod
+    def _pins(acquisition: str = "vendored", extra: str = "") -> str:
+        return ("schema-version = 10\n\n[[pin]]\n"
+                'artefact = "sample skill"\n'
+                f'acquisition = "{acquisition}"\n' + extra)
+
+    @staticmethod
+    def _finding_lines(stdout: str) -> list[str]:
+        return [line for line in stdout.splitlines() if line.startswith("ERROR: ")]
+
+    def test_clean_fixture_passes(self) -> None:
+        result = run_linter(self.SCRIPT, "--root", self._fixture_root())
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("has no enabledPlugins or extraKnownMarketplaces key", result.stdout)
+        self.assertIn("fleet-pins.toml is absent, so no pin record was checked",
+                      result.stdout)
+
+    def test_enabled_plugins_key_fails_with_one_finding(self) -> None:
+        # Regression fixture: the pin plan's T20 enabledPlugins case.
+        root = self._fixture_root({"permissions": {"allow": []},
+                                   "enabledPlugins": {"sample@market": True}})
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        findings = self._finding_lines(result.stdout)
+        self.assertEqual(len(findings), 1, result.stdout)
+        self.assertTrue(findings[0].startswith(
+            "ERROR: .claude/settings.json: enabledPlugins key at top level; F34:"),
+            findings)
+        self.assertIn("1 install-route finding(s).", result.stdout)
+
+    def test_nested_extra_known_marketplaces_key_fails(self) -> None:
+        root = self._fixture_root({"hooks": {"extraKnownMarketplaces": {}}})
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(self._finding_lines(result.stdout), [
+            "ERROR: .claude/settings.json: extraKnownMarketplaces key at top "
+            "level.hooks; F34: grc admits no plugin or marketplace install route"])
+
+    def test_cli_fetched_record_fails(self) -> None:
+        root = self._fixture_root(pins=self._pins(extra="cli-fetched = true\n"))
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(self._finding_lines(result.stdout), [
+            f"ERROR: {self.PINS}: cli-fetched key at top level.pin[0]; F34: grc "
+            "admits no CLI-fetched record"])
+
+    def test_catalogue_acquisition_fails(self) -> None:
+        root = self._fixture_root(pins=self._pins("catalogue-4f"))
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(self._finding_lines(result.stdout), [
+            f"ERROR: {self.PINS}: [[pin]] 1 acquisition 'catalogue-4f' is not "
+            "'vendored'; F34: grc installs only vendored copies"])
+
+    def test_vendored_pin_record_passes(self) -> None:
+        root = self._fixture_root(pins=self._pins())
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("holds 1 [[pin]] record(s)", result.stdout)
+
+    def test_local_settings_file_is_not_read(self) -> None:
+        # The stated residual: the gitignored local settings are out of scope.
+        root = self._fixture_root()
+        (root / ".claude/settings.local.json").write_text(
+            '{"enabledPlugins": {"sample@market": true}}\n', encoding="utf-8")
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("settings.local.json", result.stdout)
+
+    def test_missing_settings_exits_2(self) -> None:
+        root = self._fixture_root()
+        (root / self.SETTINGS).unlink()
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("ERROR: .claude/settings.json: missing", result.stderr)
+
+    def test_held_record_without_acquisition_is_stated_as_unchecked(self) -> None:
+        # A held-install record with no acquisition field is not a finding
+        # here and gate 116 never fails a held record, so the residual says
+        # that no gate checks it.
+        pins = ("schema-version = 10\n\n[[pin]]\n"
+                'artefact = "held skill"\n'
+                'state = "held-reference"\n')
+        result = run_linter(self.SCRIPT, "--root", self._fixture_root(pins=pins))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("holds 1 [[pin]] record(s)", result.stdout)
+        self.assertIn("a held-install record with no acquisition field is checked "
+                      "by no gate", result.stdout)
+
+
+class FleetInventoryCompletenessGateTests(LinterTestCase):
+    """.claude/skills/corpus-management/tools/lint-fleet-inventory.py (gate 115): the
+    FR-PIN-1 inventory completeness check, offline. Every tracked file named
+    ``SKILL.md``, ``plugin.json``, ``marketplace.json``, ``PROVENANCE.md``,
+    ``PIN.toml``, ``pin.toml`` or ``LICENSE``, or whose name starts with
+    ``NOTICE``, needs an ``[[own]]``, ``[[freeze]]``, ``[[out-of-scope]]`` or
+    ``[[pin]]`` entry; any other is a finding (exit 1). A held record written
+    by posluns is never failed.
+
+    Each fixture builds a synthetic repository root in a unique mkdtemp
+    directory under ``tests/tmp/``, removed by cleanup, stages its files in a
+    fresh git index there (git init and git add, no commit), since the gate
+    lists only the files git tracks, and points the gate at it with
+    ``--root``; no test reads or writes the real tree. Git variables inherited
+    from a caller are removed for the duration of each test. The regression
+    fixture adds one unlisted tracked ``plugin.json`` and asserts exit 1 with
+    exactly one finding line.
+    """
+
+    SCRIPT = ".claude/skills/corpus-management/tools/lint-fleet-inventory.py"
+    INVENTORY = ".claude/skills/corpus-management/registers/fleet-inventory.toml"
+    PINS = ".claude/skills/corpus-management/registers/fleet-pins.toml"
+    INVENTORY_TEXT = "\n".join([
+        "schema-version = 1", "",
+        "[[freeze]]",
+        'artefact = "sample skill"',
+        'register-project = "sample"',
+        'installed-path = "skills/frozen"',
+        'disabled = { cause = "", utc = "", no-protection-lost = "" }',
+        "", "[freeze.files]",
+        '"skills/frozen/SKILL.md" = "' + "0" * 64 + '"',
+        "", "[freeze.excluded]", "",
+        "[[out-of-scope]]",
+        'path = "vendor/pack/**"',
+        'r24-section = "\u00a71"',
+        'reason = "a vendored pack the rule does not cover"', "",
+        "[[own]]",
+        'path = "LICENSE"',
+        'reason = "the repository\'s own licence file"', "",
+    ])
+    FILES = {
+        "LICENSE": "licence text\n",
+        "README.md": "# Sample\n",
+        "skills/frozen/SKILL.md": "frozen skill\n",
+        "vendor/pack/NOTICE": "pack notice\n",
+    }
+
+    def setUp(self) -> None:
+        from unittest.mock import patch
+
+        env_guard = patch.dict(os.environ, fixture_git_environment(), clear=True)
+        env_guard.start()
+        self.addCleanup(env_guard.stop)
+
+    def _fixture_root(self, extra: dict[str, str] | None = None,
+                      untracked: dict[str, str] | None = None) -> Path:
+        root = Path(tempfile.mkdtemp(prefix="fleet-inventory-", dir=FIXTURE_DIR))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        files = {**self.FILES, self.INVENTORY: self.INVENTORY_TEXT, **(extra or {})}
+        for rel, body in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(body, encoding="utf-8")
+        subprocess.run(["git", "init", "-q", str(root)], check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(root), "add", "-f", "--", *sorted(files)],
+                       check=True, capture_output=True)
+        for rel, body in (untracked or {}).items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(body, encoding="utf-8")
+        return root
+
+    @staticmethod
+    def _finding_lines(stdout: str) -> list[str]:
+        return [line for line in stdout.splitlines() if line.startswith("ERROR: ")]
+
+    def test_clean_fixture_passes(self) -> None:
+        result = run_linter(self.SCRIPT, "--root", self._fixture_root())
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("OK: 3 of 5 tracked file(s) carry an artefact name and each has "
+                      "an entry: 1 on grc's own list, 1 under a [[freeze]], 1 out of "
+                      "scope and 0 under a [[pin]]", result.stdout)
+        self.assertIn("fleet-pins.toml is absent", result.stdout)
+
+    def test_unlisted_plugin_json_fails_with_one_finding(self) -> None:
+        # Regression fixture: one tracked plugin.json with no entry.
+        root = self._fixture_root({"tools/sample/plugin.json": "{}\n"})
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        findings = self._finding_lines(result.stdout)
+        self.assertEqual(findings, [
+            "ERROR: tools/sample/plugin.json: tracked plugin.json is not on grc's "
+            "own list and has no [[pin]], [[freeze]] or [[out-of-scope]] entry"])
+        self.assertIn("1 inventory finding(s).", result.stdout)
+
+    def test_posluns_held_record_is_not_failed(self) -> None:
+        pins = ("schema-version = 10\n\n[[pin]]\n"
+                'artefact = "held skill"\n'
+                'state = "held-reference"\n'
+                'written-by = "posluns"\n'
+                'installed-path = "skills/held"\n')
+        root = self._fixture_root({self.PINS: pins,
+                                   "skills/held/SKILL.md": "held skill\n"})
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("1 under a [[pin]]", result.stdout)
+        self.assertIn("holds 1 [[pin]] record(s)", result.stdout)
+
+    def test_notice_prefix_is_matched_and_case_is_kept(self) -> None:
+        root = self._fixture_root({"docs/NOTICE.txt": "notice\n",
+                                   "docs/skill.md": "not an artefact name\n"})
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(self._finding_lines(result.stdout), [
+            "ERROR: docs/NOTICE.txt: tracked NOTICE.txt is not on grc's own list "
+            "and has no [[pin]], [[freeze]] or [[out-of-scope]] entry"])
+
+    def test_untracked_artefact_is_not_seen(self) -> None:
+        # The stated residual: only tracked files are listed.
+        root = self._fixture_root(untracked={"tools/marketplace.json": "{}\n"})
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("an untracked or gitignored artefact is not seen", result.stdout)
+
+    def test_malformed_inventory_exits_2(self) -> None:
+        root = self._fixture_root({self.INVENTORY: "schema-version = [\n"})
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("fleet-inventory.toml: malformed", result.stderr)
+
+
+class FleetPinSchemaGateTests(LinterTestCase):
+    """.claude/skills/corpus-management/tools/lint-fleet-pin-schema.py (gate 116): the
+    FR-PIN-1 pin-record schema check, offline. Each ``ordinary`` record of
+    ``registers/fleet-pins.toml`` carries the schema 10 fields in their stated
+    forms, its file names the FR-PIN-1 revision checked in at
+    ``registers/fleet-register-mapping.toml`` (r24), and its register project
+    is a project of that section 9 copy; its review and rejection entries are
+    complete, the last location report of its file names the file's path, and
+    no other record names its artefact. A held-install record is never
+    failed, the pin plan's E7. With no pin records file the gate prints zero
+    pin records tracked and passes.
+
+    Each fixture builds a synthetic repository root in a unique mkdtemp
+    directory under ``tests/tmp/``, removed by cleanup, and points the gate at
+    it with ``--root``; no test reads or writes the real tree. The regression
+    fixtures (one ordinary record with ``licence = ""``; a review entry
+    missing ``scope``; a rejection entry missing ``reported``; a last
+    location report naming another path; two records of one artefact) each
+    assert exit 1 with exactly one finding line. The location duty and
+    held-record arrival tests are the offline parts of the pin plan's carried
+    tests of those names.
+    """
+
+    SCRIPT = ".claude/skills/corpus-management/tools/lint-fleet-pin-schema.py"
+    MAPPING = ".claude/skills/corpus-management/registers/fleet-register-mapping.toml"
+    PINS = ".claude/skills/corpus-management/registers/fleet-pins.toml"
+    MAPPING_TEXT = "\n".join([
+        "schema-version = 1",
+        'rule = "FR-PIN-1 r24"',
+        'source = "FR-PIN-1 r24 §9"', "",
+        "[mapping]",
+        '"sample skill" = "sample"', "",
+        "[unmapped]", "",
+    ])
+    ORDINARY = {
+        "artefact": '"sample skill"',
+        "state": '"ordinary"',
+        "written-by": '"grc"',
+        "register-project": '"sample"',
+        "version": '"1.2.0"',
+        "form": '"commit"',
+        "commit": '"' + "a" * 40 + '"',
+        "archive-url": '""',
+        "archive-sha256": '""',
+        "repository": '"https://example.org/sample"',
+        "subject-url": '""',
+        "acquisition": '"vendored"',
+        "licence": '"MIT"',
+        "licence-exception": '""',
+        "installed-path": '"skills/sample"',
+        "installed-files": '{ "skills/sample/SKILL.md" = "' + "b" * 64 + '" }',
+        "source-map": "{ }",
+        "pinned-utc": '"2026-11-30T00:00:00Z"',
+        "reference-sha256": '""',
+        "reference-date": '""',
+        "disabled": '{ cause = "", utc = "", no-protection-lost = "" }',
+    }
+    HELD = {
+        "artefact": '"held skill"',
+        "state": '"held-reference"',
+        "written-by": '"posluns"',
+        "register-project": '"not-in-the-copy"',
+        "version": '"0.9.0"',
+        "installed-path": '"skills/held"',
+        "reference-sha256": '"' + "c" * 64 + '"',
+        "reference-date": '"2026-11-01"',
+    }
+
+    REVIEW = {
+        "version": '"1.2.0"',
+        "utc-date": '"2026-11-30"',
+        "reviewer": '"A Reviewer"',
+        "scope": '["read in full; breaks nothing per proper change management", '
+                 '"read to ensure nothing malicious or wrong in it"]',
+        "outcome": '"pass"',
+        "finding": '""',
+        "trigger": '"new release"',
+    }
+    REJECTION = {
+        "version": '"1.1.0"',
+        "utc": '"2026-11-29T00:00:00Z"',
+        "finding": '"the release reads a token file it does not need"',
+        "reported": '{ producer = "issue 12", posluns = "intake 34" }',
+        "action": '"not-pinned"',
+        "status": '"standing"',
+        "cleared-by-review": '""',
+        "cleared-on-notice": '""',
+    }
+    OLD_PATH = ".claude/corpus-management/fleet-pins.toml"
+
+    def _report(self, path: str) -> str:
+        return (f'{{ path = "{path}", utc = "2026-11-30T00:00:00Z", '
+                f'channel = "posluns intake", ref = "location report 1" }}')
+
+    def _pins(self, *records: dict, rule: str = "FR-PIN-1 r24",
+              schema: str = "10", reports: str | None = None) -> str:
+        if reports is None:
+            reports = f"[{self._report(self.PINS)}]"
+        lines = [f"schema-version = {schema}", f'rule = "{rule}"', "",
+                 "[record]",
+                 f'location = "{self.PINS}"',
+                 f"location-reports = {reports}", ""]
+        for record in records:
+            lines.append("[[pin]]")
+            lines.extend(f"{key} = {value}" for key, value in record.items()
+                         if not key.startswith("[["))
+            lines.append("")
+            for key, entries in record.items():
+                if key.startswith("[["):
+                    for entry in entries:
+                        lines.append(key)
+                        lines.extend(f"{k} = {v}" for k, v in entry.items())
+                        lines.append("")
+        return "\n".join(lines)
+
+    def _fixture_root(self, pins: str | None = None) -> Path:
+        root = Path(tempfile.mkdtemp(prefix="fleet-pin-schema-", dir=FIXTURE_DIR))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        files = {self.MAPPING: self.MAPPING_TEXT}
+        if pins is not None:
+            files[self.PINS] = pins
+        for rel, body in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(body, encoding="utf-8")
+        return root
+
+    def _ordinary(self, **changes: str | None) -> dict:
+        record = dict(self.ORDINARY)
+        for key, value in changes.items():
+            key = key.replace("_", "-")
+            if value is None:
+                record.pop(key)
+            else:
+                record[key] = value
+        return record
+
+    @staticmethod
+    def _finding_lines(stdout: str) -> list[str]:
+        return [line for line in stdout.splitlines() if line.startswith("ERROR: ")]
+
+    def _one_finding(self, pins: str) -> str:
+        result = run_linter(self.SCRIPT, "--root", self._fixture_root(pins))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        findings = self._finding_lines(result.stdout)
+        self.assertEqual(len(findings), 1, result.stdout)
+        self.assertIn("1 pin-schema finding(s).", result.stdout)
+        return findings[0]
+
+    def test_absent_pin_records_file_tracks_zero_and_passes(self) -> None:
+        result = run_linter(self.SCRIPT, "--root", self._fixture_root())
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("OK: 0 pin record(s) tracked; " + self.PINS + " is absent until "
+                      "the first pin record; the checked-in rule is FR-PIN-1 r24.",
+                      result.stdout)
+
+    def test_complete_ordinary_record_passes(self) -> None:
+        result = run_linter(self.SCRIPT, "--root",
+                            self._fixture_root(self._pins(self._ordinary())))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("OK: 1 pin record(s) tracked in " + self.PINS + ": 1 checked "
+                      "as ordinary and 0 held-install record(s) not failed",
+                      result.stdout)
+
+    def test_empty_licence_fails_with_one_finding(self) -> None:
+        # Regression fixture: an ordinary record with licence = "".
+        finding = self._one_finding(self._pins(self._ordinary(licence='""')))
+        self.assertEqual(finding, f"ERROR: {self.PINS}: [[pin]] 1 (sample skill): "
+                         "licence is empty; the record carries the release's licence "
+                         "(r24 section 6)")
+
+    def test_checked_in_r24_rule_is_accepted(self) -> None:
+        result = run_linter(self.SCRIPT, "--root", self._fixture_root(
+            self._pins(self._ordinary(), rule="FR-PIN-1 r24")))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("the checked-in rule is FR-PIN-1 r24.", result.stdout)
+
+    def test_other_revision_r23_is_refused(self) -> None:
+        finding = self._one_finding(self._pins(self._ordinary(), rule="FR-PIN-1 r23"))
+        self.assertEqual(finding, f"ERROR: {self.PINS}: rule 'FR-PIN-1 r23' is not the "
+                         "FR-PIN-1 revision checked in at "
+                         ".claude/skills/corpus-management/registers/"
+                         "fleet-register-mapping.toml, 'FR-PIN-1 r24'")
+
+    def test_posluns_held_reference_record_passes(self) -> None:
+        # E7: posluns's held record carries only its own fields, an unmapped
+        # project and no licence, under the other revision, and is not failed.
+        result = run_linter(self.SCRIPT, "--root", self._fixture_root(
+            self._pins(self.HELD, rule="FR-PIN-1 r23")))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("OK: 1 pin record(s) tracked in " + self.PINS + ": 0 checked "
+                      "as ordinary and 1 held-install record(s) not failed",
+                      result.stdout)
+
+    def test_missing_field_fails(self) -> None:
+        finding = self._one_finding(self._pins(self._ordinary(acquisition=None)))
+        self.assertTrue(finding.endswith("(sample skill): missing field(s) acquisition"),
+                        finding)
+
+    def test_unknown_state_is_checked_as_ordinary(self) -> None:
+        finding = self._one_finding(self._pins(self._ordinary(state='"held"')))
+        self.assertTrue(finding.endswith(
+            "state 'held' is not one of ordinary, held-reference, held-release"), finding)
+
+    def test_wrong_schema_version_fails(self) -> None:
+        finding = self._one_finding(self._pins(self._ordinary(), schema="9"))
+        self.assertEqual(finding, f"ERROR: {self.PINS}: schema-version 9 is not 10")
+
+    def test_bad_commit_form_fails(self) -> None:
+        finding = self._one_finding(self._pins(self._ordinary(commit='"abc1234"')))
+        self.assertTrue(finding.endswith(
+            "commit 'abc1234' is not a full 40-character lowercase hexadecimal id"),
+            finding)
+
+    def test_bad_archive_sha256_form_fails(self) -> None:
+        record = self._ordinary(form='"archive"', commit='""',
+                                archive_url='"https://example.org/sample-1.2.0.zip"',
+                                archive_sha256='"' + "A" * 64 + '"')
+        finding = self._one_finding(self._pins(record))
+        self.assertIn("archive-sha256 '" + "A" * 64 + "' is not a 64-character", finding)
+
+    def test_bad_installed_files_digest_fails(self) -> None:
+        record = self._ordinary(installed_files='{ "skills/sample/SKILL.md" = "short" }')
+        finding = self._one_finding(self._pins(record))
+        self.assertIn("installed-files value(s) for skills/sample/SKILL.md", finding)
+
+    def test_empty_unreleased_and_tag_only_pins_fail(self) -> None:
+        # Tag-only is decided from the byte-identity fields: a record that
+        # names a version and no bytes is tag-only, whatever the version's
+        # spelling, and a v-prefixed version is not tag-only by itself.
+        cases = (({"version": '""'}, "version is empty"),
+                 ({"version": '"unreleased"'},
+                  "version 'unreleased' is not a formal release"),
+                 ({"version": '"v1.2.0"', "commit": '""'},
+                  "version 'v1.2.0' is tag-only: the commit form's commit is empty"),
+                 ({"version": '"1.2.0"', "commit": '""'},
+                  "version '1.2.0' is tag-only: the commit form's commit is empty"),
+                 ({"version": '"1.2.0"', "form": '"archive"', "commit": '""',
+                   "archive_url": '""', "archive_sha256": '""'},
+                  "version '1.2.0' is tag-only: the archive form's archive-url and "
+                  "archive-sha256 are empty"))
+        for changes, expected in cases:
+            with self.subTest(changes=changes):
+                finding = self._one_finding(self._pins(self._ordinary(**changes)))
+                self.assertIn(expected, finding)
+
+    def test_refs_version_is_tag_only_beside_the_byte_identity_test(self) -> None:
+        # A refs/ name is a git ref, a fetch ref, so it is tag-only even when
+        # the record carries a valid commit; the byte-identity test still
+        # decides every other spelling.
+        for version in ('"refs/tags/v1.2.0"', '"refs/heads/main"'):
+            with self.subTest(version=version):
+                finding = self._one_finding(self._pins(self._ordinary(version=version)))
+                self.assertIn(f"version {version.replace(chr(34), chr(39))} is "
+                              "tag-only: a refs/ name is a git ref, a fetch ref and "
+                              "never the pin (r24 section 3)", finding)
+
+    def _archive(self, url: str) -> dict:
+        return self._ordinary(form='"archive"', commit='""', archive_url=url,
+                              archive_sha256='"' + "d" * 64 + '"')
+
+    def test_archive_url_that_is_not_a_string_fails(self) -> None:
+        # An archive-form pin with a valid archive-sha256 but an archive-url
+        # that names no location is refused, one finding each.
+        for value, shown in (("false", "False"), ("[]", "[]"), ("0", "0"),
+                             ("{ }", "{}")):
+            with self.subTest(archive_url=value):
+                finding = self._one_finding(self._pins(self._archive(value)))
+                self.assertIn(f"archive-url {shown} is not a string; the archive "
+                              "form names its bytes by a release archive URL plus "
+                              "that archive's SHA-256 (r24 section 3)", finding)
+
+    def test_blank_or_whitespace_only_archive_url_is_tag_only(self) -> None:
+        for value in ('""', '"   "', '"\\t"'):
+            with self.subTest(archive_url=value):
+                finding = self._one_finding(self._pins(self._archive(value)))
+                self.assertIn("version '1.2.0' is tag-only: the archive form's "
+                              "archive-url is empty", finding)
+
+    def test_archive_url_outside_the_admitted_form_fails(self) -> None:
+        for value in ('"example.org/sample-1.2.0.zip"',
+                      '"http://example.org/sample-1.2.0.zip"',
+                      '"https://user:secret@example.org/sample-1.2.0.zip"',
+                      '"https://example.org"',
+                      '"https://example.org/sample 1.2.0.zip"'):
+            with self.subTest(archive_url=value):
+                finding = self._one_finding(self._pins(self._archive(value)))
+                self.assertIn("is not an admitted archive URL: an absolute https "
+                              "URL with a host and a path", finding)
+
+    def test_form_array_or_table_gives_the_schema_finding(self) -> None:
+        # A form that is an array or a table is refused as a form before any
+        # lookup uses it, with the normal finding and count, not a traceback.
+        for value, shown in (("[]", "[]"), ("{ }", "{}")):
+            with self.subTest(form=value):
+                finding = self._one_finding(self._pins(self._ordinary(form=value)))
+                self.assertTrue(finding.endswith(
+                    f"form {shown} is not one of commit, archive"), finding)
+
+    def test_v_prefixed_formal_version_with_byte_identity_passes(self) -> None:
+        # A formal release spelled v1.2.0 whose bytes are named by a full
+        # commit id, or by an archive URL and its SHA-256, is not tag-only.
+        cases = {
+            "commit": self._ordinary(version='"v1.2.0"'),
+            "archive": self._ordinary(
+                version='"v1.2.0"', form='"archive"', commit='""',
+                archive_url='"https://example.org/sample-v1.2.0.zip"',
+                archive_sha256='"' + "d" * 64 + '"'),
+        }
+        for form, record in cases.items():
+            with self.subTest(form=form):
+                result = run_linter(self.SCRIPT, "--root",
+                                    self._fixture_root(self._pins(record)))
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(self._finding_lines(result.stdout), [], result.stdout)
+
+    def test_register_project_array_or_table_gives_the_schema_finding(self) -> None:
+        # A register-project that is an array or a table is read as a string
+        # before the set lookup: the normal finding and count, not a
+        # traceback, and the next record is still examined.
+        second = self._ordinary(artefact='"second skill"', licence='""')
+        for value, shown in (("[]", "[]"), ("{ }", "{}")):
+            with self.subTest(register_project=value):
+                pins = self._pins(self._ordinary(register_project=value), second)
+                result = run_linter(self.SCRIPT, "--root", self._fixture_root(pins))
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertEqual(self._finding_lines(result.stdout), [
+                    f"ERROR: {self.PINS}: [[pin]] 1 (sample skill): register-project "
+                    f"{shown} is not a register project of "
+                    ".claude/skills/corpus-management/registers/"
+                    "fleet-register-mapping.toml",
+                    f"ERROR: {self.PINS}: [[pin]] 2 (second skill): licence is "
+                    "empty; the record carries the release's licence (r24 "
+                    "section 6)"], result.stdout)
+                self.assertIn("2 pin-schema finding(s).", result.stdout)
+
+    def test_register_project_absent_from_copy_fails(self) -> None:
+        finding = self._one_finding(self._pins(
+            self._ordinary(register_project='"unknown-project"')))
+        self.assertTrue(finding.endswith(
+            "register-project 'unknown-project' is not a register project of "
+            ".claude/skills/corpus-management/registers/fleet-register-mapping.toml"),
+            finding)
+
+    def test_disabled_cause_outside_five_values_fails(self) -> None:
+        record = self._ordinary(
+            disabled='{ cause = "paused", utc = "", no-protection-lost = "" }')
+        finding = self._one_finding(self._pins(record))
+        self.assertIn("disabled table refused by the shared reader: "
+                      "disabled.cause: 'paused' is not one of", finding)
+
+    def test_incomplete_disabled_table_fails(self) -> None:
+        # The whole table passes the shared reader's check_disabled: a set
+        # cause alone, a set cause with no UTC or record, and an empty cause
+        # with a UTC each fail with one finding.
+        cases = (('{ cause = "urgent-fix" }',
+                  "disabled: missing field(s) utc, no-protection-lost"),
+                 ('{ cause = "urgent-fix", utc = "", no-protection-lost = "" }',
+                  "disabled: a set cause needs a UTC of the form "
+                  "YYYY-MM-DDTHH:MM:SSZ and a nonempty no-protection-lost record"),
+                 ('{ cause = "", utc = "2026-11-30T00:00:00Z", '
+                  'no-protection-lost = "" }',
+                  "disabled: utc and no-protection-lost must be empty while cause "
+                  "is empty"))
+        for value, expected in cases:
+            with self.subTest(disabled=value):
+                finding = self._one_finding(self._pins(self._ordinary(disabled=value)))
+                self.assertIn("disabled table refused by the shared reader: "
+                              + expected, finding)
+
+    def test_field_removed_by_schema_10_fails(self) -> None:
+        record = self._ordinary()
+        record["previous-pin"] = '"1.1.0"'
+        finding = self._one_finding(self._pins(record))
+        self.assertTrue(finding.endswith("field(s) previous-pin removed by schema 10"),
+                        finding)
+
+    def test_pin_value_not_an_array_of_tables_exits_2(self) -> None:
+        root = self._fixture_root('schema-version = 10\npin = "none"\n')
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("[[pin]]: must be an array of tables", result.stderr)
+
+    def test_malformed_pin_records_file_exits_2(self) -> None:
+        root = self._fixture_root("schema-version = [\n")
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("fleet-pins.toml: malformed", result.stderr)
+
+    def _with_entries(self, review: list[dict] | None = None,
+                      rejection: list[dict] | None = None) -> dict:
+        record = self._ordinary()
+        if review is not None:
+            record["[[pin.review]]"] = review
+        if rejection is not None:
+            record["[[pin.rejection]]"] = rejection
+        return record
+
+    @staticmethod
+    def _without(entry: dict, key: str) -> dict:
+        return {k: v for k, v in entry.items() if k != key}
+
+    def test_complete_review_and_rejection_entries_pass(self) -> None:
+        cleared = dict(self.REJECTION, status='"cleared"',
+                       **{"cleared-by-review": '"review of 2026-11-30"',
+                          "cleared-on-notice": '"restore notice 7"'})
+        record = self._with_entries(review=[self.REVIEW],
+                                    rejection=[self.REJECTION, cleared])
+        result = run_linter(self.SCRIPT, "--root",
+                            self._fixture_root(self._pins(record)))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("OK: 1 pin record(s) tracked in " + self.PINS, result.stdout)
+
+    def test_review_entry_missing_scope_fails(self) -> None:
+        # Regression fixture: a review entry missing scope.
+        record = self._with_entries(review=[self._without(self.REVIEW, "scope")])
+        finding = self._one_finding(self._pins(record))
+        self.assertEqual(finding, f"ERROR: {self.PINS}: [[pin]] 1 (sample skill): "
+                         "[[pin.review]] 1: missing field(s) scope")
+
+    def test_review_scope_without_both_statements_fails(self) -> None:
+        review = dict(self.REVIEW, scope='["read in full; breaks nothing per proper '
+                                         'change management"]')
+        finding = self._one_finding(self._pins(self._with_entries(review=[review])))
+        self.assertTrue(finding.endswith(
+            "[[pin.review]] 1: scope does not hold both statements of r24 section 4e"),
+            finding)
+
+    def test_rejection_entry_missing_reported_fails(self) -> None:
+        # Regression fixture: a rejection entry missing reported.
+        record = self._with_entries(
+            rejection=[self._without(self.REJECTION, "reported")])
+        finding = self._one_finding(self._pins(record))
+        self.assertEqual(finding, f"ERROR: {self.PINS}: [[pin]] 1 (sample skill): "
+                         "[[pin.rejection]] 1: missing field(s) reported")
+
+    def test_cleared_rejection_without_clearance_fails(self) -> None:
+        cleared = dict(self.REJECTION, status='"cleared"')
+        result = run_linter(self.SCRIPT, "--root", self._fixture_root(
+            self._pins(self._with_entries(rejection=[cleared]))))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("[[pin.rejection]] 1: cleared-by-review is empty on a cleared "
+                      "rejection", result.stdout)
+        self.assertIn("[[pin.rejection]] 1: cleared-on-notice is empty on a cleared "
+                      "rejection", result.stdout)
+
+    def test_location_duty_moved_record_reported_last_passes(self) -> None:
+        # Location duty: a moved record whose last report names its new path.
+        reports = f"[{self._report(self.OLD_PATH)}, {self._report(self.PINS)}]"
+        result = run_linter(self.SCRIPT, "--root", self._fixture_root(
+            self._pins(self._ordinary(), reports=reports)))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_unreported_location_fails(self) -> None:
+        # Regression fixture: the last location report does not name the
+        # record's path (an earlier report does).
+        reports = f"[{self._report(self.PINS)}, {self._report(self.OLD_PATH)}]"
+        finding = self._one_finding(self._pins(self._ordinary(), reports=reports))
+        self.assertEqual(finding, f"ERROR: {self.PINS}: unreported location: the last "
+                         f"location-reports entry names '{self.OLD_PATH}', not the "
+                         f"record's path {self.PINS} (r24 section 3)")
+
+    def test_location_duty_no_report_fails(self) -> None:
+        finding = self._one_finding(self._pins(self._ordinary(), reports="[]"))
+        self.assertEqual(finding, f"ERROR: {self.PINS}: unreported location: "
+                         "location-reports is empty; the last entry must name the "
+                         f"record's path {self.PINS} (r24 section 3)")
+
+    def test_location_duty_report_without_reference_fails(self) -> None:
+        reports = (f'[{{ path = "{self.PINS}", utc = "2026-11-30T00:00:00Z", '
+                   f'channel = "posluns intake", ref = "" }}]')
+        finding = self._one_finding(self._pins(self._ordinary(), reports=reports))
+        self.assertTrue(finding.endswith(
+            "the last location-reports entry lacks a valid ref"), finding)
+
+    def test_location_duty_stated_location_elsewhere_fails(self) -> None:
+        pins = self._pins(self._ordinary()).replace(
+            f'location = "{self.PINS}"', f'location = "{self.OLD_PATH}"')
+        finding = self._one_finding(pins)
+        self.assertEqual(finding, f"ERROR: {self.PINS}: [record] location "
+                         f"'{self.OLD_PATH}' is not the record's path {self.PINS}")
+
+    def test_duplicate_pins_fail(self) -> None:
+        # Regression fixture: two [[pin]] records with one artefact.
+        finding = self._one_finding(self._pins(self._ordinary(), self._ordinary()))
+        self.assertEqual(finding, f"ERROR: {self.PINS}: duplicate pins: artefact "
+                         "'sample skill' is named by 2 [[pin]] records (1, 2); one "
+                         "artefact has one pin record")
+
+    def test_held_record_arrival_beside_ordinary_record_passes(self) -> None:
+        # Held-record arrival: posluns's record arrives in a file holding an
+        # ordinary record, with only its own fields and the disabled table
+        # carried from the freeze, and fails no check.
+        held = dict(self.HELD, disabled='{ cause = "withdrawal", '
+                    'utc = "2026-11-20T00:00:00Z", no-protection-lost = "none" }')
+        result = run_linter(self.SCRIPT, "--root", self._fixture_root(
+            self._pins(self._ordinary(), held)))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("OK: 2 pin record(s) tracked in " + self.PINS + ": 1 checked "
+                      "as ordinary and 1 held-install record(s) not failed",
+                      result.stdout)
+
+    def test_held_record_arrival_creating_the_file_needs_no_report(self) -> None:
+        # Held-record arrival: posluns's record creates the file; posluns
+        # enters it in its own index, so no location report is required.
+        result = run_linter(self.SCRIPT, "--root", self._fixture_root(
+            self._pins(self.HELD, reports="[]")))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("0 checked as ordinary and 1 held-install record(s) not failed",
+                      result.stdout)
+
+    def test_held_record_arrival_with_rejection_entry_passes(self) -> None:
+        # Held-record arrival: a held record carrying a rejection entry for a
+        # rejected advance target is not failed, nor are two held records of
+        # one artefact a duplicate.
+        held = dict(self.HELD)
+        held["[[pin.rejection]]"] = [self.REJECTION]
+        result = run_linter(self.SCRIPT, "--root", self._fixture_root(
+            self._pins(held, dict(self.HELD, state='"held-release"'))))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("0 checked as ordinary and 2 held-install record(s) not failed",
+                      result.stdout)
+
+
+
+class FleetReviewGateTests(LinterTestCase):
+    """.claude/skills/corpus-management/tools/lint-fleet-review.py (gate 117): the
+    FR-PIN-1 review gate, offline. Each ``ordinary`` record of
+    ``registers/fleet-pins.toml`` that is in use (not disabled) holds a
+    passing ``[[pin.review]]`` for its version and no standing
+    ``[[pin.rejection]]`` of it; a record checked as ordinary that carries a
+    held install's fields and no passing review of its version is a held
+    record advanced without the advance's review. A held record while held,
+    the pin plan's E1 and E8, and a disabled record, its E11, are never
+    failed.
+    With no pin records file the gate prints zero pin records tracked and
+    passes.
+
+    Each fixture builds a synthetic repository root in a unique mkdtemp
+    directory under ``tests/tmp/``, removed by cleanup, and points the gate at
+    it with ``--root``; no test reads or writes the real tree. The regression
+    fixtures (an ordinary record in use with no passing review entry for its
+    version; a reviewed version in use under a standing rejection with no
+    disable; a record with a held install's fields and no passing review)
+    each assert exit 1 with exactly one finding line. The review-entry tests
+    are the offline subset of the pin plan's carried review gate test; the
+    tests named t24 are the offline parts of that plan's T24.
+    """
+
+    SCRIPT = ".claude/skills/corpus-management/tools/lint-fleet-review.py"
+    MAPPING = ".claude/skills/corpus-management/registers/fleet-register-mapping.toml"
+    PINS = ".claude/skills/corpus-management/registers/fleet-pins.toml"
+    MAPPING_TEXT = "\n".join([
+        "schema-version = 1",
+        'rule = "FR-PIN-1 r24"',
+        'source = "FR-PIN-1 r24 §9"', "",
+        "[mapping]",
+        '"sample skill" = "sample"', "",
+        "[unmapped]", "",
+    ])
+    ORDINARY = {
+        "artefact": '"sample skill"',
+        "state": '"ordinary"',
+        "written-by": '"grc"',
+        "register-project": '"sample"',
+        "version": '"1.2.0"',
+        "form": '"commit"',
+        "commit": '"' + "a" * 40 + '"',
+        "archive-url": '""',
+        "archive-sha256": '""',
+        "repository": '"https://example.org/sample"',
+        "subject-url": '""',
+        "acquisition": '"vendored"',
+        "licence": '"MIT"',
+        "licence-exception": '""',
+        "installed-path": '"skills/sample"',
+        "installed-files": '{ "skills/sample/SKILL.md" = "' + "b" * 64 + '" }',
+        "source-map": "{ }",
+        "pinned-utc": '"2026-11-30T00:00:00Z"',
+        "reference-sha256": '""',
+        "reference-date": '""',
+        "disabled": '{ cause = "", utc = "", no-protection-lost = "" }',
+    }
+    HELD = {
+        "artefact": '"held skill"',
+        "state": '"held-reference"',
+        "written-by": '"posluns"',
+        "register-project": '"not-in-the-copy"',
+        "version": '"0.9.0"',
+        "installed-path": '"skills/held"',
+        "reference-sha256": '"' + "c" * 64 + '"',
+        "reference-date": '"2026-11-01"',
+    }
+    REVIEW = {
+        "version": '"1.2.0"',
+        "utc-date": '"2026-11-30"',
+        "reviewer": '"A Reviewer"',
+        "scope": '["read in full; breaks nothing per proper change management", '
+                 '"read to ensure nothing malicious or wrong in it"]',
+        "outcome": '"pass"',
+        "finding": '""',
+        "trigger": '"new release"',
+    }
+    REJECTION = {
+        "version": '"1.2.0"',
+        "utc": '"2026-11-30T01:00:00Z"',
+        "finding": '"the release reads a token file it does not need"',
+        "reported": '{ producer = "issue 12", posluns = "intake 34" }',
+        "action": '"disabled"',
+        "status": '"standing"',
+        "cleared-by-review": '""',
+        "cleared-on-notice": '""',
+    }
+    DISABLED = ('{ cause = "rejection", utc = "2026-11-30T02:00:00Z", '
+                'no-protection-lost = "the previous pin covers every use" }')
+
+    def _pins(self, *records: dict) -> str:
+        lines = ["schema-version = 10", 'rule = "FR-PIN-1 r24"', "",
+                 "[record]",
+                 f'location = "{self.PINS}"',
+                 f'location-reports = [{{ path = "{self.PINS}", '
+                 f'utc = "2026-11-30T00:00:00Z", channel = "posluns intake", '
+                 f'ref = "location report 1" }}]', ""]
+        for record in records:
+            lines.append("[[pin]]")
+            lines.extend(f"{key} = {value}" for key, value in record.items()
+                         if not key.startswith("[["))
+            lines.append("")
+            for key, entries in record.items():
+                if key.startswith("[["):
+                    for entry in entries:
+                        lines.append(key)
+                        lines.extend(f"{k} = {v}" for k, v in entry.items())
+                        lines.append("")
+        return "\n".join(lines)
+
+    def _fixture_root(self, pins: str | None = None, *,
+                      mapping: bool = True) -> Path:
+        root = Path(tempfile.mkdtemp(prefix="fleet-review-", dir=FIXTURE_DIR))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        files = {self.MAPPING: self.MAPPING_TEXT} if mapping else {}
+        if pins is not None:
+            files[self.PINS] = pins
+        for rel, body in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(body, encoding="utf-8")
+        if not files:
+            (root / ".claude").mkdir()
+        return root
+
+    def _ordinary(self, review: list[dict] | None = None,
+                  rejection: list[dict] | None = None, **changes: str) -> dict:
+        record = dict(self.ORDINARY)
+        record.update({key.replace("_", "-"): value
+                       for key, value in changes.items()})
+        if review is not None:
+            record["[[pin.review]]"] = review
+        if rejection is not None:
+            record["[[pin.rejection]]"] = rejection
+        return record
+
+    @staticmethod
+    def _finding_lines(stdout: str) -> list[str]:
+        return [line for line in stdout.splitlines() if line.startswith("ERROR: ")]
+
+    def _run(self, *records: dict):
+        return run_linter(self.SCRIPT, "--root",
+                          self._fixture_root(self._pins(*records)))
+
+    def _one_finding(self, *records: dict) -> str:
+        result = self._run(*records)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        findings = self._finding_lines(result.stdout)
+        self.assertEqual(len(findings), 1, result.stdout)
+        self.assertIn("1 review finding(s).", result.stdout)
+        return findings[0]
+
+    def _passes(self, *records: dict) -> str:
+        result = self._run(*records)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self._finding_lines(result.stdout), [], result.stdout)
+        return result.stdout
+
+    def test_absent_pin_records_file_tracks_zero_and_passes(self) -> None:
+        result = run_linter(self.SCRIPT, "--root", self._fixture_root())
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("OK: 0 pin record(s) tracked; " + self.PINS + " is absent "
+                      "until the first pin record, so no review is checked; the "
+                      "checked-in rule is FR-PIN-1 r24.", result.stdout)
+        self.assertIn("the comparison against the base branch is not made here",
+                      result.stdout)
+
+    def test_reviewed_ordinary_record_passes(self) -> None:
+        stdout = self._passes(self._ordinary(review=[self.REVIEW]))
+        self.assertIn("OK: 1 pin record(s) tracked in " + self.PINS + ": 1 in use "
+                      "with a passing review of its version and no standing "
+                      "rejection of it, 0 disabled record(s) and 0 held record(s) "
+                      "not failed; the checked-in rule is FR-PIN-1 r24.", stdout)
+
+    def test_ordinary_record_in_use_without_passing_review_fails(self) -> None:
+        # Regression fixture: an ordinary record in use with no review entry
+        # for its version. It is also the offline part of T24 (a): a record
+        # whose doubt pull request is open shows no disable on the tree, so
+        # the gate checks it as in use and fails it.
+        finding = self._one_finding(self._ordinary())
+        self.assertEqual(finding, f"ERROR: {self.PINS}: [[pin]] 1 (sample skill): "
+                         "ordinary record in use with no passing [[pin.review]] for "
+                         "its version '1.2.0'; a version is relied on only after "
+                         "its passing review is recorded (r24 section 4e)")
+
+    def test_review_of_another_version_does_not_count(self) -> None:
+        review = dict(self.REVIEW, version='"1.1.0"')
+        finding = self._one_finding(self._ordinary(review=[review]))
+        self.assertIn("no passing [[pin.review]] for its version '1.2.0'", finding)
+
+    def test_rejection_outcome_review_does_not_count(self) -> None:
+        review = dict(self.REVIEW, outcome='"rejection"',
+                      finding='"the release breaks the loader"')
+        finding = self._one_finding(self._ordinary(review=[review]))
+        self.assertIn("no passing [[pin.review]] for its version '1.2.0'", finding)
+
+    def test_standing_rejection_without_disable_fails(self) -> None:
+        # Regression fixture: a reviewed version in use under a standing
+        # rejection of it, with disabled.cause empty.
+        later = dict(self.REVIEW, outcome='"rejection"', trigger='"later read"',
+                     finding='"the release reads a token file it does not need"')
+        finding = self._one_finding(self._ordinary(
+            review=[self.REVIEW, later], rejection=[self.REJECTION]))
+        self.assertEqual(finding, f"ERROR: {self.PINS}: [[pin]] 1 (sample skill): "
+                         "version '1.2.0' is in use under a standing "
+                         "[[pin.rejection]] without disabled.cause naming it; a "
+                         "rejected release is disabled or left at once (r24 "
+                         "section 4e)")
+
+    def test_cleared_rejection_of_the_version_passes(self) -> None:
+        cleared = dict(self.REJECTION, status='"cleared"',
+                       **{"cleared-by-review": '"review of 2026-11-30"',
+                          "cleared-on-notice": '"restore notice 7"'})
+        self._passes(self._ordinary(review=[self.REVIEW], rejection=[cleared]))
+
+    def test_disabled_record_is_not_failed(self) -> None:
+        # E11, and the offline part of T24 (b): once the doubt's disable is
+        # on the tree the record is not in use, so neither the missing review
+        # nor the standing rejection fails it.
+        stdout = self._passes(self._ordinary(rejection=[self.REJECTION],
+                                             disabled=self.DISABLED))
+        self.assertIn("0 in use with a passing review of its version and no "
+                      "standing rejection of it, 1 disabled record(s) and 0 held "
+                      "record(s) not failed", stdout)
+
+    def test_unknown_disabled_cause_counts_as_in_use(self) -> None:
+        record = self._ordinary(
+            disabled='{ cause = "paused", utc = "", no-protection-lost = "" }')
+        finding = self._one_finding(record)
+        self.assertIn("ordinary record in use with no passing [[pin.review]]",
+                      finding)
+
+    def test_incomplete_disable_table_does_not_exempt(self) -> None:
+        # E11 exempts a record only when its whole disabled table passes gate
+        # 116's check_disabled: a set cause alone, or a set cause with no UTC
+        # or no-protection-lost record, leaves the record in use.
+        for value in ('{ cause = "urgent-fix" }',
+                      '{ cause = "rejection", utc = "", no-protection-lost = "" }'):
+            with self.subTest(disabled=value):
+                finding = self._one_finding(self._ordinary(disabled=value))
+                self.assertIn("ordinary record in use with no passing "
+                              "[[pin.review]]", finding)
+
+    def test_t24_c_rejection_of_another_release_leaves_the_pin_in_use(self) -> None:
+        # Offline part of T24 (c): a standing rejection that names only
+        # another release does not take the pinned release out of use; the
+        # pinned release is still checked for its own passing review.
+        other = dict(self.REJECTION, version='"1.3.0"', action='"not-pinned"')
+        with self.subTest(review="passing"):
+            self._passes(self._ordinary(review=[self.REVIEW], rejection=[other]))
+        with self.subTest(review="none"):
+            finding = self._one_finding(self._ordinary(rejection=[other]))
+            self.assertIn("ordinary record in use with no passing [[pin.review]] "
+                          "for its version '1.2.0'", finding)
+
+    def test_held_record_while_held_passes(self) -> None:
+        # E1 and E8: a held install loads without a review entry while it is
+        # held, including while its advance pull request is open.
+        for state in ('"held-reference"', '"held-release"'):
+            with self.subTest(state=state):
+                stdout = self._passes(dict(self.HELD, state=state))
+                self.assertIn("0 disabled record(s) and 1 held record(s) not "
+                              "failed", stdout)
+
+    def test_held_record_advanced_without_review_fails(self) -> None:
+        # Regression fixture: a record checked as ordinary that carries a
+        # held install's fields (posluns as writer, the held compare target's
+        # reference-sha256) and no passing review of its version.
+        record = self._ordinary(written_by='"posluns"',
+                                reference_sha256='"' + "c" * 64 + '"',
+                                reference_date='"2026-11-01"')
+        finding = self._one_finding(record)
+        self.assertEqual(finding, f"ERROR: {self.PINS}: [[pin]] 1 (sample skill): "
+                         "held record advanced without the advance's review: the "
+                         "record carries a held install's fields and no passing "
+                         "[[pin.review]] for its version '1.2.0'; the review "
+                         "applies from the first verified advance (r24 section 4e)")
+
+    def test_held_record_advanced_with_review_passes(self) -> None:
+        record = self._ordinary(review=[self.REVIEW], written_by='"posluns"',
+                                reference_sha256='"' + "c" * 64 + '"',
+                                reference_date='"2026-11-01"')
+        self._passes(record)
+
+    def test_each_record_is_checked(self) -> None:
+        second = dict(self._ordinary(), artefact='"second skill"')
+        finding = self._one_finding(self._ordinary(review=[self.REVIEW]), second,
+                                    self.HELD)
+        self.assertTrue(finding.startswith(
+            f"ERROR: {self.PINS}: [[pin]] 2 (second skill): ordinary record in use"),
+            finding)
+
+    def test_pin_value_not_an_array_of_tables_exits_2(self) -> None:
+        root = self._fixture_root('schema-version = 10\npin = "none"\n')
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("[[pin]]: must be an array of tables", result.stderr)
+
+    def test_missing_section_9_copy_exits_2(self) -> None:
+        result = run_linter(self.SCRIPT, "--root", self._fixture_root(mapping=False))
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("fleet-register-mapping.toml: missing", result.stderr)
+
+
+class FleetWithdrawalParserTests(unittest.TestCase):
+    """.claude/skills/corpus-management/tools/fleet_withdrawal.py: the FR-PIN-1
+    §5c withdrawal parser for posluns hashes.txt (pin plan step H4, build step
+    8, the pin plan's section 7.2 parser; a library, not a gate).
+
+    Tests T1 to T8 of the pin plan's section 8.2 table, each on a synthetic
+    hashes.txt held here as text, with hash-shaped digests, plus the F32
+    fail-closed row, the F5b near-miss report and the N6 dual reading. W is a
+    valid withdrawal line, R a valid-form restore line and M a malformed line,
+    in one row's block, top to bottom. Every fixture surrounds the selected
+    group with two other groups, so the selection by section header is
+    exercised too. No test reads a file of the repository tree.
+    """
+
+    SCRIPT = ".claude/skills/corpus-management/tools/fleet_withdrawal.py"
+    PROJECT = "sample-skill"
+    DIGEST = "8ac3c83aece73ab1f6df4fc22caa58219fad6b3b3db9309446989245ea0edd28"
+    NEXT_DIGEST = "5d8209b273626fece2d8133a612a4d97119c2dd68586a87703dbfdaaa154e24c"
+    OTHER_DIGEST = "2c1852da6ddc08a69d5cc66faf50051575c06f0d3360dcc219cfec49f1036aa1"
+    THIRD_DIGEST = "f2328bf2f198a1106b902e6e391dad83f600becc1401286f2cb82cc1791a0be6"
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.parser = load_linter_module(cls.SCRIPT, "fleet_withdrawal_under_test")
+
+    def _row(self, version="1.0.0", digest=None, status="release", sep=" "):
+        digest = self.DIGEST if digest is None else digest
+        return sep.join((self.PROJECT, version, status, "sha256:" + digest))
+
+    def _line(self, prefix, version="1.0.0", digest=None):
+        digest = self.DIGEST if digest is None else digest
+        return f"# {prefix} {self.PROJECT} {version} sha256:{digest}"
+
+    def _w(self, **kwargs):
+        return self._line("withdrawn", **kwargs)
+
+    def _r(self, **kwargs):
+        return self._line("restored", **kwargs)
+
+    def _m(self):
+        # A withdrawal line whose digest is one hex character short.
+        return self._line("withdrawn", digest=self.DIGEST[:63])
+
+    def _hashes(self, group):
+        lines = [
+            "# posluns hashes.txt, synthetic fixture",
+            "",
+            "## other-skill",
+            "# withdrawn other-skill 2.0.0 sha256:" + self.OTHER_DIGEST,
+            "other-skill 2.0.0 release sha256:" + self.OTHER_DIGEST,
+            "",
+            "## " + self.PROJECT,
+            *group,
+            "",
+            "## third-skill",
+            "third-skill 0.9.0 release sha256:" + self.THIRD_DIGEST,
+            "this line is not a row",
+        ]
+        return "\n".join(lines) + "\n"
+
+    def _read(self, group, n6_mode=False):
+        reading = self.parser.read_group(self._hashes(group), self.PROJECT,
+                                         n6_mode=n6_mode)
+        self.assertIsNotNone(reading, "the selected group was not found")
+        return reading
+
+    def _only_row(self, group, n6_mode=False):
+        reading = self._read(group, n6_mode)
+        self.assertEqual(len(reading.rows), 1, reading.rows)
+        return reading, reading.rows[0]
+
+    def _kinds(self, row):
+        return [(line.kind, line.cancelled) for line in row.prefixed]
+
+    def test_t1_withdrawal_then_restore_not_withdrawn(self) -> None:
+        reading, row = self._only_row([self._w(), self._r(), self._row()])
+        self.assertFalse(row.withdrawn, "T1: W, R must read not withdrawn")
+        self.assertEqual(self._kinds(row), [("withdrawal", True), ("restore", False)])
+        self.assertEqual(reading.malformed, ())
+
+    def test_t2_two_withdrawals_then_restore_not_withdrawn(self) -> None:
+        _, row = self._only_row([self._w(), self._w(), self._r(), self._row()])
+        self.assertFalse(row.withdrawn, "T2: W, W, R must read not withdrawn")
+        self.assertEqual(self._kinds(row), [("withdrawal", True), ("withdrawal", True),
+                                            ("restore", False)])
+
+    def test_t3_malformed_then_restore_reported_once_and_cancelled(self) -> None:
+        reading, row = self._only_row([self._m(), self._r(), self._row()])
+        self.assertFalse(row.withdrawn, "T3: M, R must read not withdrawn")
+        # Build step 11 turns each malformed line, standing or cancelled, into
+        # one owner-report event; the parser hands over exactly one, cancelled.
+        self.assertEqual(len(reading.malformed), 1, reading.malformed)
+        malformed = reading.malformed[0]
+        self.assertEqual((malformed.text, malformed.cancelled), (self._m(), True))
+        self.assertEqual(malformed.reason, "withdrawal line not in its exact form")
+
+    def test_t4_unmatched_restore_read_as_malformed(self) -> None:
+        reading, row = self._only_row([self._r(), self._row()])
+        self.assertTrue(row.withdrawn, "T4: an unmatched R must withdraw")
+        self.assertEqual(len(reading.malformed), 1, reading.malformed)
+        self.assertEqual(reading.malformed[0].reason, "restore line with nothing standing")
+        self.assertFalse(reading.malformed[0].cancelled)
+
+    def test_t5_withdrawal_after_restore_stands(self) -> None:
+        _, row = self._only_row([self._w(), self._r(), self._w(), self._row()])
+        self.assertTrue(row.withdrawn, "T5: W, R, W must read withdrawn")
+        self.assertEqual(self._kinds(row), [("withdrawal", True), ("restore", False),
+                                            ("withdrawal", False)])
+
+    def test_t6_second_restore_unmatched(self) -> None:
+        reading, row = self._only_row([self._w(), self._r(), self._r(), self._row()])
+        self.assertTrue(row.withdrawn, "T6: W, R, R must read withdrawn")
+        self.assertEqual(self._kinds(row), [("withdrawal", True), ("restore", False),
+                                            ("malformed", False)])
+        self.assertEqual(reading.malformed[0].reason, "restore line with nothing standing")
+
+    def test_t7_new_row_does_not_clear_malformed_and_is_latest(self) -> None:
+        reading = self._read([self._m(), self._row("1.0.0"),
+                              self._row("1.0.1", digest=self.NEXT_DIGEST)])
+        old, new = reading.rows_at("1.0.0"), reading.rows_at("1.0.1")
+        self.assertEqual((len(old), len(new)), (1, 1), reading.rows)
+        self.assertTrue(old[0].withdrawn, "T7: M on 1.0.0 must withdraw 1.0.0")
+        self.assertFalse(new[0].withdrawn, "T7: 1.0.1 with an empty block must stand")
+        # r24 §5b: the latest is the last release row not withdrawn.
+        self.assertIsNotNone(reading.latest)
+        self.assertEqual(reading.latest.version, "1.0.1")
+        self.assertIs(reading.latest, reading.rows[-1])
+
+    def test_t8_row_split_on_runs_of_spaces_and_exact_line_form(self) -> None:
+        _, row = self._only_row([self._w(), self._row(sep="   ")])
+        self.assertEqual(self._kinds(row), [("withdrawal", False)],
+                         "T8: W must be valid against a row split on runs of spaces")
+        variants = {
+            "63-hex digest": self._line("withdrawn", digest=self.DIGEST[:63]),
+            "65-hex digest": self._line("withdrawn", digest=self.DIGEST + "a"),
+            "double space": self._w().replace(" sha256:", "  sha256:"),
+            "trailing text": self._w() + " see notice",
+            "another version": self._w(version="1.0.1"),
+        }
+        for name, line in variants.items():
+            with self.subTest(variant=name):
+                _, row = self._only_row([line, self._row(sep="   ")])
+                self.assertEqual(self._kinds(row), [("malformed", False)],
+                                 f"T8: the {name} variant must be malformed")
+                self.assertTrue(row.withdrawn)
+
+    def test_unreadable_row_in_selected_group_fails_closed(self) -> None:
+        group = [self._row(digest=self.DIGEST[:63])]
+        with self.assertRaises(self.parser.UnparseableGroup) as caught:
+            self.parser.read_group(self._hashes(group), self.PROJECT, n6_mode=False)
+        self.assertEqual(caught.exception.finding, "F32")
+        self.assertEqual(caught.exception.line_no, 8)
+        # The unreadable line of the third group is never parsed when the
+        # selected group is another one.
+        self.assertIsNotNone(self._read([self._row()]))
+
+    def test_near_miss_lines_reported_once_and_change_nothing(self) -> None:
+        group = [
+            "# Withdrawn sample-skill 1.0.0 sha256:" + self.DIGEST,
+            "# RESTORED, see the notice",
+            self._row(),
+            self._w(),
+        ]
+        reading, row = self._only_row(group)
+        self.assertFalse(row.withdrawn, "a near-miss line must not withdraw")
+        self.assertEqual(reading.malformed, ())
+        self.assertEqual([(miss.line_no, miss.text) for miss in reading.near_misses],
+                         [(8 + offset, group[offset]) for offset in (0, 1, 3)])
+
+    def test_n6_mode_reads_status_and_comment_lines(self) -> None:
+        group = [
+            self._row("1.0.0", status="withdrawn"),
+            self._w(version="1.0.1", digest=self.NEXT_DIGEST),
+            self._row("1.0.1", digest=self.NEXT_DIGEST),
+        ]
+        for n6_mode, expected in ((True, (True, True)), (False, (False, True))):
+            with self.subTest(n6_mode=n6_mode):
+                reading = self._read(group, n6_mode=n6_mode)
+                self.assertEqual(tuple(row.withdrawn for row in reading.rows), expected)
+                self.assertIsNone(reading.latest)
+
+
+class FleetNearMissGateTests(LinterTestCase):
+    """.claude/skills/corpus-management/tools/lint-fleet-near-miss.py (gate 118):
+    the FR-PIN-1 near-miss report gate G9, offline. The gate runs a root's
+    withdrawal-list parser, ``tools/fleet_withdrawal.py``, on the T9 fixture
+    in that root's ``tests/fixtures/`` and fails a build that does not report
+    each near-miss line exactly once as F5b, reports a line that is no near
+    miss, lets a near-miss line change a decision, or cannot read a case.
+
+    Each fixture builds a synthetic repository root in a unique mkdtemp
+    directory under ``tests/tmp/``, removed by cleanup, and points the gate at
+    it with ``--root``. The root holds the T9 fixture, written here as text
+    with hash-shaped digests, and a copy of the parser and of the shared
+    reader, or a stub: the parser's own text with a replacement
+    ``read_group`` appended. No test writes the real tree. The T9 cases a, b
+    and c are the cases of the checked-in fixture. The regression fixture, a
+    stub that withdraws every row of a group holding a near-miss line, run on
+    case a alone, asserts exit 1 with exactly one finding line.
+    """
+
+    SCRIPT = ".claude/skills/corpus-management/tools/lint-fleet-near-miss.py"
+    TOOLS = ".claude/skills/corpus-management/tools"
+    PARSER = TOOLS + "/fleet_withdrawal.py"
+    HASHES = ".claude/skills/corpus-management/tests/fixtures/fleet-hashes-t9.txt"
+    EXPECT = ".claude/skills/corpus-management/tests/fixtures/fleet-hashes-t9.toml"
+    DIGEST_A = "1a02666bda90be79b3971b39cb99fd5d437aeb49dc06f57ecc275c6fa4b55083"
+    DIGEST_B = "a6b405d843285400248905c662fe4427a2057f3c1559ec56722f759b4fbd9465"
+    DIGEST_C = "39e83189112300603b62dd7acd8477d3781073fb729afb9bac5d201e1b1288a0"
+    DIGEST_C2 = "f11ff0020b846c2e03df4e973b20b7ac8c82201962d35d5fb297d633f30f77a5"
+    # Each case: its group's project, the group's lines below the section
+    # header, and the offsets of its near-miss lines among them.
+    CASES = {
+        "a": ("t9-case-a", [
+            "# Withdrawn t9-case-a 1.0.0 sha256:" + DIGEST_A,
+            "t9-case-a 1.0.0 release sha256:" + DIGEST_A,
+        ], [0]),
+        "b": ("t9-case-b", [
+            "t9-case-b 1.0.0 release sha256:" + DIGEST_B,
+            "# withdrawn t9-case-b 1.0.0 sha256:" + DIGEST_B,
+        ], [1]),
+        "c": ("t9-case-c", [
+            "# withdrawn t9-case-c 1.0.0 sha256:" + DIGEST_C,
+            "# RESTORED, this notice names no release",
+            "t9-case-c 1.0.0 release sha256:" + DIGEST_C,
+            "t9-case-c 1.0.1 release sha256:" + DIGEST_C2,
+        ], [1]),
+    }
+    STUB_HEAD = (
+        "\n\n_real_read_group = read_group\n\n\n"
+        "def read_group(text, project, *, n6_mode,\n"
+        "               header_prefix=DEFAULT_HEADER_PREFIX):\n"
+        "    reading = _real_read_group(text, project, n6_mode=n6_mode,\n"
+        "                               header_prefix=header_prefix)\n"
+    )
+    STUBS = {
+        "withdraw": (
+            "    if reading is None or not reading.near_misses:\n"
+            "        return reading\n"
+            "    return reading._replace(rows=tuple(\n"
+            "        row._replace(comment_withdrawn=True) for row in reading.rows))\n"),
+        "omit": "    return reading._replace(near_misses=())\n",
+        "twice": "    return reading._replace(near_misses=reading.near_misses * 2)\n",
+        "extra": (
+            "    extra = tuple(NearMiss(line.line_no, line.text)\n"
+            "                  for row in reading.rows for line in row.prefixed)\n"
+            "    return reading._replace(near_misses=reading.near_misses + extra)\n"),
+        "raise": "    raise UnparseableGroup(1, '', 'stub refuses the group')\n",
+        "none": "    return None\n",
+        "list-line-no": (
+            "    return reading._replace(near_misses=tuple(\n"
+            "        NearMiss([miss.line_no], miss.text)\n"
+            "        for miss in reading.near_misses))\n"),
+    }
+
+    def _hashes(self, names) -> tuple[str, dict]:
+        lines = ["# Synthetic posluns hashes.txt for the gate 118 tests", ""]
+        near: dict[str, list[int]] = {}
+        for name in names:
+            project, group, offsets = self.CASES[name]
+            lines.append("## " + project)
+            first = len(lines) + 1
+            lines.extend(group)
+            lines.append("")
+            near[name] = [first + offset for offset in offsets]
+        return "\n".join(lines), near
+
+    def _expectations(self, names, near) -> str:
+        body = ["schema-version = 1", ""]
+        for name in names:
+            body.extend([
+                "[[case]]",
+                f'name = "{name}"',
+                f'project = "{self.CASES[name][0]}"',
+                f'summary = "T9 case {name}"',
+                "near-miss-lines = [" + ", ".join(map(str, near[name])) + "]",
+                "",
+            ])
+        return "\n".join(body)
+
+    def _fixture_root(self, names=("a", "b", "c"), *, stub: str | None = None,
+                      parser: bool = True, near: dict | None = None) -> Path:
+        root = Path(tempfile.mkdtemp(prefix="fleet-near-miss-", dir=FIXTURE_DIR))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        text, lines = self._hashes(names)
+        files = {
+            self.HASHES: text,
+            self.EXPECT: self._expectations(names, near or lines),
+            self.TOOLS + "/fleet_records.py":
+                _resolve_path("tools/fleet_records.py").read_text(encoding="utf-8"),
+        }
+        if parser:
+            source = _resolve_path("tools/fleet_withdrawal.py").read_text(
+                encoding="utf-8")
+            if stub is not None:
+                source += self.STUB_HEAD + self.STUBS[stub]
+            files[self.PARSER] = source
+        for rel, body in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(body, encoding="utf-8")
+        return root
+
+    @staticmethod
+    def _finding_lines(stdout: str) -> list[str]:
+        return [line for line in stdout.splitlines() if line.startswith("ERROR: ")]
+
+    def _fails(self, root: Path, count: int) -> list[str]:
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        findings = self._finding_lines(result.stdout)
+        self.assertEqual(len(findings), count, result.stdout)
+        self.assertIn(f"{count} near-miss finding(s).", result.stdout)
+        return findings
+
+    def _passes(self, root: Path) -> str:
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self._finding_lines(result.stdout), [], result.stdout)
+        return result.stdout
+
+    def _exits_2(self, root: Path, message: str) -> None:
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn(message, result.stderr)
+
+    def test_t9_cases_with_the_parser_pass(self) -> None:
+        stdout = self._passes(self._fixture_root())
+        self.assertIn(
+            f"OK: 3 T9 case(s) of {self.HASHES} read by {self.PARSER} (a, b, c), "
+            "in N6 mode off and on: 3 near-miss line(s), each with exactly one "
+            "F5b report and no other line reported; 8 row reading(s) and 6 "
+            "latest reading(s) unchanged with the near-miss lines blanked.", stdout)
+        self.assertIn("residual: the gate runs on every run", stdout)
+        self.assertIn("it reads its fixture files at fixed paths and does not check "
+                      "that git tracks them, so an untracked fixture passes locally "
+                      "and exits 2 in CI", stdout)
+
+    def _case_alone(self, name: str, change: str) -> None:
+        stdout = self._passes(self._fixture_root((name,)))
+        self.assertIn("1 near-miss line(s), each with exactly one F5b report",
+                      stdout)
+        finding = self._fails(self._fixture_root((name,), stub="withdraw"), 1)[0]
+        self.assertIn(f"case {name}, group {self.CASES[name][0]}, N6 mode off and "
+                      f"on: a near-miss line changes a decision: {change}", finding)
+
+    def test_t9_a_capital_withdrawn_line_reported_once_and_changes_nothing(self) -> None:
+        self._case_alone("a", "row 1.0.0 at line 5 reads withdrawn with the "
+                              "near-miss lines and not withdrawn without them")
+
+    def test_t9_b_line_after_the_last_row_reported_once_and_changes_nothing(self) -> None:
+        self._case_alone("b", "row 1.0.0 at line 4 reads withdrawn with the "
+                              "near-miss lines and not withdrawn without them")
+
+    def test_t9_c_restored_line_naming_no_row_reported_once_and_changes_nothing(self) -> None:
+        self._case_alone("c", "row 1.0.1 at line 7 reads withdrawn with the "
+                              "near-miss lines and not withdrawn without them; the "
+                              "latest is none with the near-miss lines and 1.0.1 "
+                              "at line 7 without them")
+
+    def test_stub_withdrawing_on_a_near_miss_line_fails(self) -> None:
+        # Regression fixture: a parser stub that withdraws every row of a
+        # group holding a near-miss line, on T9 case a alone.
+        findings = self._fails(self._fixture_root(("a",), stub="withdraw"), 1)
+        self.assertEqual(findings[0], (
+            f"ERROR: {self.HASHES}: case a, group t9-case-a, N6 mode off and on: "
+            "a near-miss line changes a decision: row 1.0.0 at line 5 reads "
+            "withdrawn with the near-miss lines and not withdrawn without them; "
+            "the latest is none with the near-miss lines and 1.0.0 at line 5 "
+            "without them"))
+
+    def test_stub_omitting_the_report_fails(self) -> None:
+        findings = self._fails(self._fixture_root(stub="omit"), 3)
+        for name, finding in zip("abc", findings):
+            self.assertIn(f"case {name}, group t9-case-{name}, N6 mode off and on: "
+                          "line ", finding)
+            self.assertIn(" is a near-miss line and has no F5b report: ", finding)
+
+    def test_stub_reporting_a_line_twice_fails(self) -> None:
+        findings = self._fails(self._fixture_root(stub="twice"), 3)
+        for finding in findings:
+            self.assertIn(" has 2 F5b reports; exactly one per distinct line is "
+                          "required", finding)
+
+    def test_stub_reporting_a_line_that_is_no_near_miss_fails(self) -> None:
+        # Case c holds a valid withdrawal line at line 4; the stub reports it.
+        findings = self._fails(self._fixture_root(("c",), stub="extra"), 1)
+        self.assertTrue(findings[0].endswith(
+            "an F5b report names line 4, which is not a near-miss line of the "
+            "case"), findings[0])
+
+    def test_stub_that_cannot_read_a_case_fails(self) -> None:
+        for stub, message in (
+                ("raise", "the parser cannot read the case group (UnparseableGroup: "
+                          "line 1: stub refuses the group: '')"),
+                ("none", "the parser found no group ## t9-case-a; the case cannot "
+                         "be read")):
+            with self.subTest(stub=stub):
+                findings = self._fails(self._fixture_root(("a",), stub=stub), 1)
+                self.assertTrue(findings[0].endswith(message), findings[0])
+
+    def test_missing_parser_exits_2(self) -> None:
+        self._exits_2(self._fixture_root(parser=False),
+                      f"{self.PARSER}: missing")
+
+    def test_stub_giving_a_line_number_that_is_not_an_integer_fails(self) -> None:
+        # A parser stub whose near-miss line number is a list: one normal
+        # finding, exit 1, and no traceback.
+        root = self._fixture_root(("a",), stub="list-line-no")
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        findings = self._finding_lines(result.stdout)
+        self.assertEqual(findings, [
+            f"ERROR: {self.HASHES}: case a, group t9-case-a, N6 mode off and on: "
+            "the parser gives the near-miss line number [4], of type list and "
+            "not an integer; the case cannot be read"], result.stdout)
+        self.assertIn("1 near-miss finding(s).", result.stdout)
+
+    def test_expected_line_that_is_no_near_miss_exits_2(self) -> None:
+        # Line 5 of case a alone is the row, not a comment line.
+        self._exits_2(self._fixture_root(("a",), near={"a": [5]}),
+                      "line 5 of " + self.HASHES + " is not a comment line "
+                      "holding withdrawn or restored")
+
+    def test_symlinked_fixture_exits_2(self) -> None:
+        root = self._fixture_root(("a",))
+        hashes = root / self.HASHES
+        moved = hashes.with_name("moved.txt")
+        hashes.rename(moved)
+        hashes.symlink_to(moved.name)
+        self._exits_2(root, f"{self.HASHES}: symbolic link refused")
+
+
+class FleetN6ReadingGateTests(LinterTestCase):
+    """.claude/skills/corpus-management/tools/lint-fleet-n6-reading.py (gate 119):
+    the FR-PIN-1 dual withdrawal reading gate G10, offline. The gate runs a
+    root's withdrawal-list parser, ``tools/fleet_withdrawal.py``, in N6 mode
+    on the T10 fixture in that root's ``tests/fixtures/`` and fails a build
+    that does not read every T10 row withdrawn, returns no reading for a T10
+    row, or cannot read a case.
+
+    Each fixture builds a synthetic repository root in a unique mkdtemp
+    directory under ``tests/tmp/``, removed by cleanup, and points the gate at
+    it with ``--root``. The root holds the T10 fixture, written here as text
+    with hash-shaped digests or copied from the checked-in fixture, and a copy
+    of the parser and of the shared reader, or a stub: the parser's own text
+    with a replacement ``read_group`` appended. No test writes the real tree.
+    The T10 cases a and b are the cases of the checked-in fixture. The
+    regression fixture, a status-only reader stub run on both cases, asserts
+    exit 1 with exactly one finding line.
+    """
+
+    SCRIPT = ".claude/skills/corpus-management/tools/lint-fleet-n6-reading.py"
+    TOOLS = ".claude/skills/corpus-management/tools"
+    PARSER = TOOLS + "/fleet_withdrawal.py"
+    HASHES = ".claude/skills/corpus-management/tests/fixtures/fleet-hashes-t10.txt"
+    EXPECT = ".claude/skills/corpus-management/tests/fixtures/fleet-hashes-t10.toml"
+    DIGEST_A = "ea93ef8f2429b18b58a81f7a5adcce675b9e419d386a6ac4243b655710a092a3"
+    DIGEST_B = "8d59c85fbe39640823b9e102618148a0c8807432315f7b50dea25943eaaaf698"
+    # Each case: its group's project, the group's lines below the section
+    # header, and the offsets of its rows that read withdrawn among them.
+    CASES = {
+        "a": ("t10-case-a", [
+            "t10-case-a 1.0.0 withdrawn sha256:" + DIGEST_A,
+        ], [0]),
+        "b": ("t10-case-b", [
+            "# withdrawn t10-case-b 1.0.0 sha256:" + DIGEST_B,
+            "t10-case-b 1.0.0 release sha256:" + DIGEST_B,
+        ], [1]),
+    }
+    STUB_HEAD = (
+        "\n\n_real_read_group = read_group\n\n\n"
+        "def read_group(text, project, *, n6_mode,\n"
+        "               header_prefix=DEFAULT_HEADER_PREFIX):\n"
+    )
+    REAL = (
+        "    reading = _real_read_group(text, project, n6_mode=n6_mode,\n"
+        "                               header_prefix=header_prefix)\n"
+    )
+    STUBS = {
+        "status-only": REAL + (
+            "    return reading._replace(rows=tuple(\n"
+            "        row._replace(comment_withdrawn=False) for row in reading.rows))\n"),
+        "comment-only": REAL + (
+            "    return reading._replace(rows=tuple(\n"
+            "        row._replace(status_withdrawn=False) for row in reading.rows))\n"),
+        "ignores-n6": (
+            "    return _real_read_group(text, project, n6_mode=False,\n"
+            "                            header_prefix=header_prefix)\n"),
+        "no-rows": REAL + "    return reading._replace(rows=())\n",
+        "raise": "    raise UnparseableGroup(1, '', 'stub refuses the group')\n",
+        "none": "    return None\n",
+    }
+    STATUS_ONLY_B = (
+        "case b, group t10-case-b, N6 mode on: row 1.0.0 at line {line}, status "
+        "release, reads not withdrawn in N6 mode; T10 requires withdrawn, by its "
+        "status or by its comment lines")
+    COMMENT_ONLY_A = (
+        "case a, group t10-case-a, N6 mode on: row 1.0.0 at line {line}, status "
+        "withdrawn, reads not withdrawn in N6 mode; T10 requires withdrawn, by "
+        "its status or by its comment lines")
+
+    def _hashes(self, names) -> tuple[str, dict]:
+        lines = ["# Synthetic posluns hashes.txt for the gate 119 tests", ""]
+        rows: dict[str, list[int]] = {}
+        for name in names:
+            project, group, offsets = self.CASES[name]
+            lines.append("## " + project)
+            first = len(lines) + 1
+            lines.extend(group)
+            lines.append("")
+            rows[name] = [first + offset for offset in offsets]
+        return "\n".join(lines), rows
+
+    def _expectations(self, names, rows) -> str:
+        body = ["schema-version = 1", ""]
+        for name in names:
+            body.extend([
+                "[[case]]",
+                f'name = "{name}"',
+                f'project = "{self.CASES[name][0]}"',
+                f'summary = "T10 case {name}"',
+                "withdrawn-row-lines = [" + ", ".join(map(str, rows[name])) + "]",
+                "",
+            ])
+        return "\n".join(body)
+
+    def _fixture_root(self, names=("a", "b"), *, stub: str | None = None,
+                      parser: bool = True, rows: dict | None = None,
+                      checked_in: bool = False) -> Path:
+        root = Path(tempfile.mkdtemp(prefix="fleet-n6-reading-", dir=FIXTURE_DIR))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        if checked_in:
+            files = {
+                self.HASHES: _resolve_path("tests/fixtures/fleet-hashes-t10.txt")
+                .read_text(encoding="utf-8"),
+                self.EXPECT: _resolve_path("tests/fixtures/fleet-hashes-t10.toml")
+                .read_text(encoding="utf-8"),
+            }
+        else:
+            text, lines = self._hashes(names)
+            files = {
+                self.HASHES: text,
+                self.EXPECT: self._expectations(names, rows or lines),
+            }
+        files[self.TOOLS + "/fleet_records.py"] = _resolve_path(
+            "tools/fleet_records.py").read_text(encoding="utf-8")
+        if parser:
+            source = _resolve_path("tools/fleet_withdrawal.py").read_text(
+                encoding="utf-8")
+            if stub is not None:
+                source += self.STUB_HEAD + self.STUBS[stub]
+            files[self.PARSER] = source
+        for rel, body in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(body, encoding="utf-8")
+        return root
+
+    @staticmethod
+    def _finding_lines(stdout: str) -> list[str]:
+        return [line for line in stdout.splitlines() if line.startswith("ERROR: ")]
+
+    def _fails(self, root: Path, count: int) -> list[str]:
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        findings = self._finding_lines(result.stdout)
+        self.assertEqual(len(findings), count, result.stdout)
+        self.assertIn(f"{count} N6 reading finding(s).", result.stdout)
+        return findings
+
+    def _passes(self, root: Path) -> str:
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self._finding_lines(result.stdout), [], result.stdout)
+        return result.stdout
+
+    def _exits_2(self, root: Path, message: str) -> None:
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn(message, result.stderr)
+
+    OK_BOTH = (
+        "OK: 2 T10 case(s) of {hashes} read by {parser} (a, b), in N6 mode: 2 "
+        "row(s) read withdrawn, as T10 requires: 1 with status withdrawn and 1 "
+        "with another status.")
+
+    def test_t10_checked_in_fixture_passes(self) -> None:
+        # The checked-in T10 fixture, copied into a synthetic root.
+        stdout = self._passes(self._fixture_root(checked_in=True))
+        self.assertIn(self.OK_BOTH.format(hashes=self.HASHES, parser=self.PARSER),
+                      stdout)
+        self.assertIn("residual: the gate runs on every run", stdout)
+        self.assertIn("it reads its fixture files at fixed paths and does not check "
+                      "that git tracks them, so an untracked fixture passes locally "
+                      "and exits 2 in CI", stdout)
+
+    def test_t10_checked_in_fixture_fails_a_status_only_reader(self) -> None:
+        findings = self._fails(
+            self._fixture_root(checked_in=True, stub="status-only"), 1)
+        self.assertTrue(findings[0].endswith(self.STATUS_ONLY_B.format(line=8)),
+                        findings[0])
+
+    def test_t10_cases_with_the_parser_pass(self) -> None:
+        stdout = self._passes(self._fixture_root())
+        self.assertIn(self.OK_BOTH.format(hashes=self.HASHES, parser=self.PARSER),
+                      stdout)
+
+    def test_t10_a_status_withdrawn_with_no_lines_reads_withdrawn(self) -> None:
+        stdout = self._passes(self._fixture_root(("a",)))
+        self.assertIn("1 row(s) read withdrawn, as T10 requires: 1 with status "
+                      "withdrawn and 0 with another status.", stdout)
+        self._passes(self._fixture_root(("a",), stub="status-only"))
+        finding = self._fails(self._fixture_root(("a",), stub="comment-only"), 1)[0]
+        self.assertTrue(finding.endswith(self.COMMENT_ONLY_A.format(line=4)), finding)
+
+    def test_t10_b_release_with_a_standing_withdrawal_reads_withdrawn(self) -> None:
+        stdout = self._passes(self._fixture_root(("b",)))
+        self.assertIn("1 row(s) read withdrawn, as T10 requires: 0 with status "
+                      "withdrawn and 1 with another status.", stdout)
+        self._passes(self._fixture_root(("b",), stub="comment-only"))
+        finding = self._fails(self._fixture_root(("b",), stub="status-only"), 1)[0]
+        self.assertTrue(finding.endswith(self.STATUS_ONLY_B.format(line=5)), finding)
+
+    def test_status_only_reader_fails(self) -> None:
+        # Regression fixture: a reader stub that, in N6 mode, reads only the
+        # status, on both T10 cases; case b is read not withdrawn.
+        findings = self._fails(self._fixture_root(stub="status-only"), 1)
+        self.assertEqual(findings[0], (
+            f"ERROR: {self.HASHES}: " + self.STATUS_ONLY_B.format(line=8)))
+
+    def test_comment_only_reader_fails(self) -> None:
+        for stub in ("comment-only", "ignores-n6"):
+            with self.subTest(stub=stub):
+                findings = self._fails(self._fixture_root(stub=stub), 1)
+                self.assertEqual(findings[0], (
+                    f"ERROR: {self.HASHES}: " + self.COMMENT_ONLY_A.format(line=4)))
+
+    def test_reader_returning_no_row_reading_fails(self) -> None:
+        findings = self._fails(self._fixture_root(stub="no-rows"), 2)
+        for name, line, finding in zip("ab", (4, 8), findings):
+            self.assertTrue(finding.endswith(
+                f"case {name}, group t10-case-{name}, N6 mode on: line {line} is a "
+                "T10 row and the parser returns no row reading for it"), finding)
+
+    def test_reader_that_cannot_read_a_case_fails(self) -> None:
+        for stub, message in (
+                ("raise", "the parser cannot read the case group (UnparseableGroup: "
+                          "line 1: stub refuses the group: '')"),
+                ("none", "the parser found no group ## t10-case-a; the case cannot "
+                         "be read")):
+            with self.subTest(stub=stub):
+                findings = self._fails(self._fixture_root(("a",), stub=stub), 1)
+                self.assertTrue(findings[0].endswith(message), findings[0])
+
+    def test_missing_parser_exits_2(self) -> None:
+        self._exits_2(self._fixture_root(parser=False),
+                      f"{self.PARSER}: missing")
+
+    def test_expected_line_that_is_no_row_exits_2(self) -> None:
+        # Line 3 of case a alone is the section header, not a row.
+        self._exits_2(self._fixture_root(("a",), rows={"a": [3]}),
+                      "line 3 of " + self.HASHES + " is not a row line")
+
+    def test_symlinked_fixture_exits_2(self) -> None:
+        root = self._fixture_root(("a",))
+        hashes = root / self.HASHES
+        moved = hashes.with_name("moved.txt")
+        hashes.rename(moved)
+        hashes.symlink_to(moved.name)
+        self._exits_2(root, f"{self.HASHES}: symbolic link refused")
+
+
+class FleetOwnerReportLibraryTests(unittest.TestCase):
+    """.claude/skills/corpus-management/tools/fleet_owner_report.py: the FR-PIN-1
+    owner-report events, their drain and the withdrawal parser's step 6a (pin
+    plan step H4, build step 11a; a library, not a gate, so this is no gate 36
+    class).
+
+    T14 (a) to (e) of the pin plan's section 8.2 table run on the checked-in
+    T14 fixture, ``tests/fixtures/fleet-hashes-t14.txt`` with its case data
+    ``tests/fixtures/fleet-hashes-t14.toml``, driven with the library's stub
+    owner channel and stub 4g sink. T3's one owner-report event, cancelled,
+    runs on a synthetic hashes.txt held here as text, with hash-shaped digests.
+    The regression fixture drives the library's T14 check with a drain that
+    sends newest first and asserts that the library reports it as a deviation
+    rather than a passing drain. Every event log is written in a unique mkdtemp
+    directory under ``tests/tmp/``, removed by cleanup; no test writes the real
+    tree.
+    """
+
+    SCRIPT = ".claude/skills/corpus-management/tools/fleet_owner_report.py"
+    PROJECT = "sample-skill"
+    DIGEST = "0e721ac9d94ec7511764034b89c0176fac96da9304129b7d83c9465ac2f58a57"
+    FETCH_UTC = "2026-11-30T08:00:00Z"
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        import tomllib
+
+        cls.lib = load_linter_module(cls.SCRIPT, "fleet_owner_report_under_test")
+        cls.hashes = _resolve_path("tests/fixtures/fleet-hashes-t14.txt").read_bytes()
+        cls.case = tomllib.loads(_resolve_path("tests/fixtures/fleet-hashes-t14.toml")
+                                 .read_text(encoding="utf-8"))
+
+    def setUp(self) -> None:
+        self.workdir = Path(tempfile.mkdtemp(prefix="fleet-owner-report-",
+                                             dir=FIXTURE_DIR))
+        self.addCleanup(shutil.rmtree, self.workdir, ignore_errors=True)
+        self.log = self.workdir / "events.log.jsonl"
+        self.clock = self.lib.ticking_clock(self.FETCH_UTC)
+
+    def _disables(self):
+        return tuple(self.lib.Disable(entry["register-project"], entry["release"],
+                                      entry["cause"], entry["finding"])
+                     for entry in self.case["disable"])
+
+    def _run(self, channel=None, sink=None):
+        return self.lib.run(self.hashes, self.case["project"], log_path=self.log,
+                            fetch_utc=self.case["fetch-utc"],
+                            disables=self._disables(), channel=channel, sink=sink,
+                            clock=self.clock)
+
+    def _states(self):
+        return [event["state"] for event in self.lib.read_log(self.log)]
+
+    def test_t14_a_no_channel_three_events_undelivered(self) -> None:
+        import hashlib
+
+        sink = self.lib.Stub4gSink()
+        result = self._run(sink=sink)
+        events = self.lib.read_log(self.log)
+        self.assertEqual(len(events), 3, "T14 (a): one event per malformed line, "
+                         "standing or cancelled, and one per disable cause")
+        self.assertEqual(self._states(), ["undelivered"] * 3,
+                         "T14 (a): with no owner channel every event waits undelivered")
+        self.assertEqual(result.drain.offered, ())
+        lines = self.hashes.decode("utf-8").split("\n")
+        malformed = self.case["malformed-lines"]
+        self.assertEqual(
+            [(event["kind"], event["line-no"], event["line"], event["cancelled"])
+             for event in events],
+            [("malformed-line", number, lines[number - 1],
+              number in self.case["cancelled-lines"]) for number in malformed]
+            + [("disable-cause", 0, "", False)])
+        self.assertEqual((events[2]["release"], events[2]["cause"]),
+                         ("1.1.0", "withdrawal"))
+        digest = hashlib.sha256(self.hashes).hexdigest()
+        self.assertEqual({(event["fetch-utc"], event["fetch-sha256"]) for event in events},
+                         {(self.case["fetch-utc"], digest)})
+        self.assertEqual(sink.reports, [1, 2],
+                         "T14 (a): each malformed line goes to the 4g sink once")
+
+    def test_t14_b_second_run_adds_none(self) -> None:
+        self._run()
+        sink = self.lib.Stub4gSink()
+        result = self._run(sink=sink)
+        self.assertEqual(result.added, (), "T14 (b): a second run must add no event")
+        self.assertEqual(self._states(), ["undelivered"] * 3)
+        self.assertEqual(sink.reports, [])
+
+    def test_t14_c_stub_channel_sends_all_oldest_first(self) -> None:
+        self._run()
+        self._run()
+        channel = self.lib.StubOwnerChannel()
+        result = self._run(channel=channel)
+        self.assertEqual(channel.offered, [1, 2, 3], "T14 (c): all sent, oldest first")
+        self.assertEqual(result.drain.sent, (1, 2, 3))
+        self.assertEqual(self._states(), ["delivered"] * 3,
+                         "T14 (c): every sent event is logged delivered")
+        events = self.lib.read_log(self.log)
+        self.assertEqual([event["channel-ref"] for event in events],
+                         ["stub-owner-1", "stub-owner-2", "stub-owner-3"])
+        created = [event["created-utc"] for event in events]
+        self.assertEqual(created, sorted(created))
+
+    def test_t14_d_after_full_drain_none_sent(self) -> None:
+        self._run()
+        self._run()
+        self._run(channel=self.lib.StubOwnerChannel())
+        channel = self.lib.StubOwnerChannel()
+        result = self._run(channel=channel)
+        self.assertEqual(channel.offered, [],
+                         "T14 (d): a run after a full drain must send none")
+        self.assertEqual(result.added, ())
+        self.assertEqual(self._states(), ["delivered"] * 3)
+
+    def test_t14_e_failed_send_sent_at_next_run(self) -> None:
+        self._run()
+        channel = self.lib.StubOwnerChannel(fail_on={2})
+        result = self._run(channel=channel)
+        self.assertEqual(result.drain.failed, (2,),
+                         "T14 (e): the second send fails and must be reported failed")
+        self.assertEqual(self._states(), ["delivered", "undelivered", "delivered"],
+                         "T14 (e): the failed send stays undelivered")
+        retry = self.lib.StubOwnerChannel()
+        self._run(channel=retry)
+        self.assertEqual(retry.offered, [2],
+                         "T14 (e): the failed one is sent at the next run")
+        self.assertEqual(self._states(), ["delivered"] * 3)
+
+    def test_t3_one_owner_report_event_cancelled(self) -> None:
+        malformed = f"# withdrawn {self.PROJECT} 1.0.0 sha256:{self.DIGEST[:63]}"
+        restore = f"# restored {self.PROJECT} 1.0.0 sha256:{self.DIGEST}"
+        row = f"{self.PROJECT} 1.0.0 release sha256:{self.DIGEST}"
+        text = "\n".join(["# synthetic posluns hashes.txt", "",
+                          "## " + self.PROJECT, malformed, restore, row]) + "\n"
+        reading = self.lib.fleet_withdrawal.read_group(text, self.PROJECT, n6_mode=False)
+        self.assertFalse(reading.rows[0].withdrawn, "T3: M, R must read not withdrawn")
+        sink = self.lib.Stub4gSink()
+        self.lib.run(text.encode("utf-8"), self.PROJECT, log_path=self.log,
+                     fetch_utc=self.FETCH_UTC, sink=sink, clock=self.clock)
+        events = self.lib.read_log(self.log)
+        self.assertEqual(len(events), 1, "T3: M, R gives exactly one owner-report event")
+        event = events[0]
+        self.assertEqual(
+            (event["kind"], event["line"], event["line-no"], event["cancelled"],
+             event["state"], event["row"]),
+            ("malformed-line", malformed, 4, True, "undelivered",
+             f"{self.PROJECT} 1.0.0 sha256:{self.DIGEST}"),
+            "T3: the one event is the malformed line, cancelled")
+        self.assertEqual(sink.reports, [1], "T3: M is reported to the 4g sink")
+
+    def test_repeated_row_blocks_give_one_event_per_malformed_line(self) -> None:
+        # One row's block twice in the selected group, each block holding
+        # the same malformed withdrawal line (a 63-hex digest) before the
+        # same readable row: each malformed line is its own event, and
+        # the occurrence counts across the blocks of the row.
+        malformed = f"# withdrawn {self.PROJECT} 1.0.0 sha256:{self.DIGEST[:63]}"
+        row = f"{self.PROJECT} 1.0.0 release sha256:{self.DIGEST}"
+        text = "\n".join(["# synthetic posluns hashes.txt", "",
+                          "## " + self.PROJECT, malformed, row,
+                          malformed, row]) + "\n"
+        reading = self.lib.fleet_withdrawal.read_group(text, self.PROJECT,
+                                                       n6_mode=False)
+        self.assertEqual([len(block.malformed) for block in reading.rows], [1, 1],
+                         "the parser reads both blocks, each with its line")
+        sink = self.lib.Stub4gSink()
+        self.lib.run(text.encode("utf-8"), self.PROJECT, log_path=self.log,
+                     fetch_utc=self.FETCH_UTC, sink=sink, clock=self.clock)
+        events = self.lib.read_log(self.log)
+        self.assertEqual(
+            [(event["line"], event["line-no"], event["occurrence"])
+             for event in events],
+            [(malformed, 4, 1), (malformed, 6, 2)],
+            "one event per malformed line, the second block's line its "
+            "second occurrence under the row")
+        self.assertEqual(sink.reports, [1, 2],
+                         "each malformed line goes to the 4g sink once")
+        again = self.lib.run(text.encode("utf-8"), self.PROJECT, log_path=self.log,
+                             fetch_utc=self.FETCH_UTC, clock=self.clock)
+        self.assertEqual(again.added, (), "a second run adds none")
+
+    def test_t14_check_passes_on_the_library(self) -> None:
+        findings = self.lib.t14_findings(
+            self.hashes, self.case["project"], self._disables(), workdir=self.workdir,
+            fetch_utc=self.case["fetch-utc"])
+        self.assertEqual(findings, [])
+
+    def test_t14_check_reports_a_build_without_step6a_or_drain(self) -> None:
+        lib = self.lib
+
+        def standing_only(reading, *, fetch_utc, fetch_sha256):
+            return [body for body in lib.malformed_line_events(
+                reading, fetch_utc=fetch_utc, fetch_sha256=fetch_sha256)
+                if not body["cancelled"]]
+
+        def no_drain(path, channel, *, clock):
+            return lib.DrainResult((), (), ())
+
+        def failure_logged_delivered(path, channel, *, clock):
+            if channel is None:
+                return lib.DrainResult((), (), ())
+            for event in lib.pending(path):
+                try:
+                    ref = channel.send(dict(event))
+                except ConnectionError:
+                    ref = "lost"
+                lib._append(Path(path), [{"record": lib.DELIVERY_RECORD,
+                                          "seq": event["seq"],
+                                          "delivered-utc": clock(),
+                                          "channel-ref": ref}])
+            return lib.DrainResult((), (), ())
+
+        builds = {
+            "step 6a skips cancelled lines": (
+                {"step6a": standing_only},
+                "T14 (a): 2 owner-report events, 1 for malformed lines and 1 for "
+                "disable causes; expected 3: one per malformed line, standing or "
+                "cancelled (2), and one per disable cause (1)"),
+            "no drain": (
+                {"drain_fn": no_drain},
+                "T14 (c): with a stub owner channel 0 of 3 undelivered events were "
+                "sent and logged delivered; expected all"),
+            "failed send logged delivered": (
+                {"drain_fn": failure_logged_delivered},
+                "T14 (e): event 2, whose send failed, is not left undelivered"),
+        }
+        for name, (build, expected) in builds.items():
+            with self.subTest(build=name):
+                workdir = Path(tempfile.mkdtemp(prefix="fleet-owner-report-build-",
+                                                dir=FIXTURE_DIR))
+                self.addCleanup(shutil.rmtree, workdir, ignore_errors=True)
+                findings = lib.t14_findings(
+                    self.hashes, self.case["project"], self._disables(),
+                    workdir=workdir, fetch_utc=self.case["fetch-utc"], **build)
+                self.assertIn(expected, findings, f"the {name} build must be reported")
+
+    def test_regression_newest_first_drain_is_reported(self) -> None:
+        lib = self.lib
+
+        def newest_first(path, channel, *, clock):
+            if channel is None:
+                return lib.DrainResult((), (), ())
+            offered, sent, failed = [], [], []
+            for event in reversed(lib.pending(path)):
+                offered.append(event["seq"])
+                try:
+                    ref = channel.send(dict(event))
+                except ConnectionError:
+                    failed.append(event["seq"])
+                    continue
+                lib._append(Path(path), [{"record": lib.DELIVERY_RECORD,
+                                          "seq": event["seq"],
+                                          "delivered-utc": clock(),
+                                          "channel-ref": ref}])
+                sent.append(event["seq"])
+            return lib.DrainResult(tuple(offered), tuple(sent), tuple(failed))
+
+        findings = lib.t14_findings(
+            self.hashes, self.case["project"], self._disables(), workdir=self.workdir,
+            fetch_utc=self.case["fetch-utc"], drain_fn=newest_first)
+        self.assertEqual(findings, [
+            "T14 (c): the drain sent the events in the order [3, 2, 1], not oldest "
+            "first [1, 2, 3]"], "a newest-first drain must be reported, not pass")
+
+
+class FleetOwnerReportGateTests(LinterTestCase):
+    """.claude/skills/corpus-management/tools/lint-fleet-owner-report.py (gate 120):
+    the FR-PIN-1 owner-report step gate G11, offline. The gate runs a root's
+    owner-report library, ``tools/fleet_owner_report.py``, over that root's
+    withdrawal-list parser, ``tools/fleet_withdrawal.py``: the library's T14
+    check on the T14 fixture in the root's ``tests/fixtures/``, with the
+    library's stub owner channel and stub 4g sink, in a temporary directory
+    the gate removes. It fails a build whose T14 check reports a deviation,
+    whose T14 check cannot run, or whose parser reads the T14 group's
+    malformed lines otherwise than the case data names them, and, through the
+    gate's independent oracle, a build whose events, run by the library's
+    ``run`` with the gate's own stubs, differ from the expected events the
+    case data states.
+
+    Each fixture builds a synthetic repository root in a unique mkdtemp
+    directory under ``tests/tmp/``, removed by cleanup, and points the gate at
+    it with ``--root``. The root holds the checked-in T14 hashes.txt, with its
+    hash-shaped digests, the checked-in case data or case data written here,
+    and a copy of the library, the parser and the shared reader, or a stub: a
+    copy with a replacement function appended. No test writes the real tree.
+    The regression fixture, a drain that sends newest first, asserts exit 1
+    with exactly four finding lines: the library check's T14 (c) finding, the
+    oracle's T14 (c) finding and the oracle's ordering finding on each of the
+    two failure-mode logs, whose first offer is not the oldest undelivered
+    event. The drift fixtures also replace the library's T14 check with one that reports
+    nothing, so the library and the expectation it computes drift together;
+    they assert exit 1 with the oracle's findings alone. One of them is a
+    drain that drops a failed send, logging it delivered, so only the
+    oracle's own failing channel and its own reading of the log can see it
+    (T14 (e)); another hands the 4g sink every malformed line again at each
+    run, which only the oracle's own second run can see (T14 (b)). Three
+    more reach T14 (e) only through the oracle, whose channel fails one
+    send on each of two fresh logs, raising on its third offer and
+    returning no reference on its second: a drain that logs a send whose
+    channel returned no reference as delivered, a drain that offers a
+    failed event again with another register project under the same line
+    label, and a drain that offers the failed disable-cause event again
+    with another finding, which only the oracle's comparison by sequence
+    number and case-defined payload can tell from the failed event itself.
+    A drain that stops at its failed send, leaving the later events for
+    the next run, passes, since each log has one failing send.
+
+    The gate reads each oracle log only through the library's own reader,
+    the library checked in beside the gate, so one stub per malformation,
+    each with a lenient reader of its own and a silent check, fails the
+    gate where it passed the gate's earlier reader: an event recorded
+    twice, a delivery of an unknown event, a second delivery, and a
+    delivery line without its UTC or its channel reference. A retry that
+    offers a corrupted copy of the failed event next to it, or offers it
+    twice, fails, as does a drain that logs later events delivered without
+    sending them; and a library that drops any field of its record schema,
+    or writes a list as its value, on an event line or a delivery line,
+    fails end to end. That end-to-end probe writes only lists; the
+    per-field value check is the in-process test
+    ``test_each_field_rule_refuses_a_wrong_value_by_name``.
+
+    The gate also scans each log's lines itself, so an event recorded
+    twice, a delivery of an unknown event and a second delivery fail with
+    the gate copied beside the lenient library, as in this repository's
+    layout, where the reader the gate reads through is the library under
+    check. A drain that, after a retried send succeeds, removes that
+    event's lines or rewrites its body fails, since the log is append-only;
+    a library whose event identity also holds the line number, the
+    cancelled flag or the fetch UTC fails the oracle's run over the gate's
+    re-fetch of the fixture; and each field rule refuses, in process, a
+    value of the right type that its field does not allow, naming the field.
+
+    The gate copied beside a library that renames its two record kinds
+    fails on the gate's own scan, with the library's own reader or with a
+    lenient reader whose drain records an event twice, delivers an
+    unknown event or delivers one event twice. In process, the scan
+    refuses a line of another record kind and a sequence number that is
+    not a positive integer, and the record rule requires the gate's own
+    kind when the library names another.
+
+    The gate copied beside a library that, at each later run on a log,
+    records every event again under a new sequence number, with a reader
+    that hides the repeats, fails on the gate's comparison of the sequence
+    numbers of the log's event lines with those of the events the reader
+    returns. In process, that comparison names each kind of difference, and
+    the scan ignores an empty line between records and refuses a non-empty
+    line that is not a JSON object.
+    """
+
+    SCRIPT = ".claude/skills/corpus-management/tools/lint-fleet-owner-report.py"
+    TOOLS = ".claude/skills/corpus-management/tools"
+    LIBRARY = TOOLS + "/fleet_owner_report.py"
+    PARSER = TOOLS + "/fleet_withdrawal.py"
+    HASHES = ".claude/skills/corpus-management/tests/fixtures/fleet-hashes-t14.txt"
+    CASE = ".claude/skills/corpus-management/tests/fixtures/fleet-hashes-t14.toml"
+    CASE_TEXT = (
+        "schema-version = 3\n"
+        'project = "t14-fixture"\n'
+        'fetch-utc = "2026-11-30T09:00:00Z"\n'
+        "malformed-lines = {malformed}\n"
+        "cancelled-lines = {cancelled}\n"
+        "expected-events = {count}\n"
+        "\n"
+        "[[disable]]\n"
+        'register-project = "t14-fixture"\n'
+        'release = "1.1.0"\n'
+        'cause = "{cause}"\n'
+        'finding = "release 1.1.0 reads withdrawn by its comment lines"\n'
+        "\n"
+        "[[expected-event]]\n"
+        'kind = "malformed-line"\n'
+        'register-project = "t14-fixture"\n'
+        'row = "t14-fixture 1.0.0 sha256:995ecd3dd89310ff97334eadef777270feaa31ce12de0cac7225b5cf1bc0e1f8"\n'
+        "line-no = 4\n"
+        'line = "# withdrawn t14-fixture 1.0.0 sha256:995ecd3dd89310ff97334eadef777270feaa31ce12de0cac7225b5cf1bc0e1f"\n'
+        "cancelled = true\n"
+        "\n"
+        "[[expected-event]]\n"
+        'kind = "malformed-line"\n'
+        'register-project = "t14-fixture"\n'
+        'row = "t14-fixture 1.1.0 sha256:38a6566c311e8d629041c6f5c57161fb0a422f775bee867ed7341b824daa918c"\n'
+        "line-no = 8\n"
+        'line = "# withdrawn t14-fixture 1.1.0 sha256:38a6566c311e8d629041c6f5c57161fb0a422f775bee867ed7341b824daa918c see notice"\n'
+        "cancelled = false\n"
+        "\n"
+        "[[expected-event]]\n"
+        'kind = "disable-cause"\n'
+        'register-project = "t14-fixture"\n'
+        'release = "1.1.0"\n'
+        'cause = "withdrawal"\n'
+        'finding = "release 1.1.0 reads withdrawn by its comment lines"\n'
+    )
+    NEWEST_FIRST = (
+        "\n\ndef drain(path, channel, *, clock=utc_now):\n"
+        "    if channel is None:\n"
+        "        return DrainResult((), (), ())\n"
+        "    path = Path(path)\n"
+        "    offered, sent, failed = [], [], []\n"
+        "    for event in reversed(pending(path)):\n"
+        "        seq = event['seq']\n"
+        "        offered.append(seq)\n"
+        "        try:\n"
+        "            ref = channel.send(dict(event))\n"
+        "        except Exception:\n"
+        "            ref = None\n"
+        "        if not isinstance(ref, str) or not ref:\n"
+        "            failed.append(seq)\n"
+        "            continue\n"
+        "        _append(path, [{'record': DELIVERY_RECORD, 'seq': seq,\n"
+        "                        'delivered-utc': clock(), 'channel-ref': ref}])\n"
+        "        sent.append(seq)\n"
+        "    return DrainResult(tuple(offered), tuple(sent), tuple(failed))\n"
+    )
+    LIBRARY_STUBS = {
+        "newest-first": NEWEST_FIRST,
+        "no-drain": (
+            "\n\ndef drain(path, channel, *, clock=utc_now):\n"
+            "    return DrainResult((), (), ())\n"),
+        "skips-cancelled": (
+            "\n\n_real_step6a = malformed_line_events\n\n\n"
+            "def malformed_line_events(reading, *, fetch_utc, fetch_sha256):\n"
+            "    return [body for body in _real_step6a(\n"
+            "        reading, fetch_utc=fetch_utc, fetch_sha256=fetch_sha256)\n"
+            "        if not body['cancelled']]\n"),
+        "raising-drain": (
+            "\n\ndef drain(path, channel, *, clock=utc_now):\n"
+            "    raise RuntimeError('stub drain fails')\n"),
+    }
+    # A library T14 check that reports nothing, appended after a drifted
+    # drain or step 6a, so the library and the expectation it computes drift
+    # together and only the gate's oracle can see the drift.
+    CHECK_REPORTS_NOTHING = (
+        "\n\ndef t14_findings(*args, **kwargs):\n"
+        "    return []\n")
+    LIBRARY_STUBS["drift-newest-first"] = NEWEST_FIRST + CHECK_REPORTS_NOTHING
+    # A drain that drops a failed send: it logs the event delivered as if the
+    # send had worked, so the event is never retried.
+    DROPS_FAILED_SEND = (
+        "\n\ndef drain(path, channel, *, clock=utc_now):\n"
+        "    if channel is None:\n"
+        "        return DrainResult((), (), ())\n"
+        "    path = Path(path)\n"
+        "    offered, sent = [], []\n"
+        "    for event in pending(path):\n"
+        "        seq = event['seq']\n"
+        "        offered.append(seq)\n"
+        "        try:\n"
+        "            ref = channel.send(dict(event))\n"
+        "        except Exception:\n"
+        "            ref = 'dropped'\n"
+        "        _append(path, [{'record': DELIVERY_RECORD, 'seq': seq,\n"
+        "                        'delivered-utc': clock(), 'channel-ref': ref}])\n"
+        "        sent.append(seq)\n"
+        "    return DrainResult(tuple(offered), tuple(sent), ())\n"
+    )
+    LIBRARY_STUBS["drift-drops-failed-send"] = (DROPS_FAILED_SEND
+                                                + CHECK_REPORTS_NOTHING)
+    # A drain that logs a send as delivered whenever the channel does not
+    # raise, so a send that returned no reference is lost.
+    LIBRARY_STUBS["drift-no-reference-delivered"] = (
+        "\n\ndef drain(path, channel, *, clock=utc_now):\n"
+        "    if channel is None:\n"
+        "        return DrainResult((), (), ())\n"
+        "    path = Path(path)\n"
+        "    offered, sent, failed = [], [], []\n"
+        "    for event in pending(path):\n"
+        "        seq = event['seq']\n"
+        "        offered.append(seq)\n"
+        "        try:\n"
+        "            ref = channel.send(dict(event))\n"
+        "        except Exception:\n"
+        "            failed.append(seq)\n"
+        "            continue\n"
+        "        _append(path, [{'record': DELIVERY_RECORD, 'seq': seq,\n"
+        "                        'delivered-utc': clock(), 'channel-ref': ref}])\n"
+        "        sent.append(seq)\n"
+        "    return DrainResult(tuple(offered), tuple(sent), tuple(failed))\n"
+        + CHECK_REPORTS_NOTHING)
+    # A drain that, only when it offers an event again after a failed send,
+    # offers it with another register project, keeping its line number and
+    # cancelled flag, and logs the original event delivered.
+    LIBRARY_STUBS["drift-retry-payload"] = (
+        "\n\n_offers = {}\n\n\n"
+        "def drain(path, channel, *, clock=utc_now):\n"
+        "    if channel is None:\n"
+        "        return DrainResult((), (), ())\n"
+        "    path = Path(path)\n"
+        "    offered, sent, failed = [], [], []\n"
+        "    for event in pending(path):\n"
+        "        seq = event['seq']\n"
+        "        offered.append(seq)\n"
+        "        key = (str(path), seq)\n"
+        "        body = dict(event)\n"
+        "        if _offers.get(key):\n"
+        "            body['register-project'] = 'substituted'\n"
+        "        _offers[key] = _offers.get(key, 0) + 1\n"
+        "        try:\n"
+        "            ref = channel.send(body)\n"
+        "        except Exception:\n"
+        "            ref = None\n"
+        "        if not isinstance(ref, str) or not ref:\n"
+        "            failed.append(seq)\n"
+        "            continue\n"
+        "        _append(path, [{'record': DELIVERY_RECORD, 'seq': seq,\n"
+        "                        'delivered-utc': clock(), 'channel-ref': ref}])\n"
+        "        sent.append(seq)\n"
+        "    return DrainResult(tuple(offered), tuple(sent), tuple(failed))\n"
+        + CHECK_REPORTS_NOTHING)
+    # A drain that, only when it offers a disable-cause event again after a
+    # failed send, offers it with another finding, keeping every other field,
+    # and logs the original event delivered.
+    LIBRARY_STUBS["drift-retry-finding"] = (
+        "\n\n_offers = {}\n\n\n"
+        "def drain(path, channel, *, clock=utc_now):\n"
+        "    if channel is None:\n"
+        "        return DrainResult((), (), ())\n"
+        "    path = Path(path)\n"
+        "    offered, sent, failed = [], [], []\n"
+        "    for event in pending(path):\n"
+        "        seq = event['seq']\n"
+        "        offered.append(seq)\n"
+        "        key = (str(path), seq)\n"
+        "        body = dict(event)\n"
+        "        if _offers.get(key) and body['kind'] == DISABLE_CAUSE:\n"
+        "            body['finding'] = 'substituted'\n"
+        "        _offers[key] = _offers.get(key, 0) + 1\n"
+        "        try:\n"
+        "            ref = channel.send(body)\n"
+        "        except Exception:\n"
+        "            ref = None\n"
+        "        if not isinstance(ref, str) or not ref:\n"
+        "            failed.append(seq)\n"
+        "            continue\n"
+        "        _append(path, [{'record': DELIVERY_RECORD, 'seq': seq,\n"
+        "                        'delivered-utc': clock(), 'channel-ref': ref}])\n"
+        "        sent.append(seq)\n"
+        "    return DrainResult(tuple(offered), tuple(sent), tuple(failed))\n"
+        + CHECK_REPORTS_NOTHING)
+    # A drain that stops at its first failed send, leaving that event and
+    # every later one undelivered for the next run; the library's own T14
+    # check is kept.
+    LIBRARY_STUBS["stops-at-failed-send"] = (
+        "\n\ndef drain(path, channel, *, clock=utc_now):\n"
+        "    if channel is None:\n"
+        "        return DrainResult((), (), ())\n"
+        "    path = Path(path)\n"
+        "    offered, sent, failed = [], [], []\n"
+        "    for event in pending(path):\n"
+        "        seq = event['seq']\n"
+        "        offered.append(seq)\n"
+        "        try:\n"
+        "            ref = channel.send(dict(event))\n"
+        "        except Exception:\n"
+        "            ref = None\n"
+        "        if not isinstance(ref, str) or not ref:\n"
+        "            failed.append(seq)\n"
+        "            break\n"
+        "        _append(path, [{'record': DELIVERY_RECORD, 'seq': seq,\n"
+        "                        'delivered-utc': clock(), 'channel-ref': ref}])\n"
+        "        sent.append(seq)\n"
+        "    return DrainResult(tuple(offered), tuple(sent), tuple(failed))\n")
+    # A step that hands every malformed-line event in the log to the 4g sink
+    # at every run, not only at the run that adds it.
+    LIBRARY_STUBS["drift-re-reports-sink"] = (
+        "\n\n_real_record_events = record_events\n\n\n"
+        "def record_events(path, bodies, *, clock=utc_now, sink=None):\n"
+        "    added = _real_record_events(path, bodies, clock=clock, sink=None)\n"
+        "    if sink is not None:\n"
+        "        for event in read_log(path):\n"
+        "            if event['kind'] == MALFORMED_LINE:\n"
+        "                sink.report(dict(event))\n"
+        "    return added\n"
+        + CHECK_REPORTS_NOTHING)
+    LIBRARY_STUBS["drift-skips-cancelled"] = (LIBRARY_STUBS["skips-cancelled"]
+                                              + CHECK_REPORTS_NOTHING)
+    LIBRARY_STUBS["drift-register-project"] = (
+        "\n\n_real_step6a = malformed_line_events\n\n\n"
+        "def malformed_line_events(reading, *, fetch_utc, fetch_sha256):\n"
+        "    return [dict(body, **{'register-project': 'other'}) for body in\n"
+        "            _real_step6a(reading, fetch_utc=fetch_utc,\n"
+        "                         fetch_sha256=fetch_sha256)]\n"
+        + CHECK_REPORTS_NOTHING)
+    # A drain with hooks, which the malformation stubs below replace: the
+    # bodies offered for an event, the delivery lines logged after a send
+    # that returned a reference, and the lines logged after a failed send,
+    # after which, when there are any, the drain stops.
+    HOOKED_DRAIN = (
+        "\n\n_offers = {}\n\n\n"
+        "def _bodies(path, event):\n"
+        "    return [dict(event)]\n\n\n"
+        "def _deliveries(seq, ref, clock):\n"
+        "    return [{'record': DELIVERY_RECORD, 'seq': seq,\n"
+        "             'delivered-utc': clock(), 'channel-ref': ref}]\n\n\n"
+        "def _after_failure(path, event, clock):\n"
+        "    return []\n\n\n"
+        "def drain(path, channel, *, clock=utc_now):\n"
+        "    if channel is None:\n"
+        "        return DrainResult((), (), ())\n"
+        "    path = Path(path)\n"
+        "    offered, sent, failed = [], [], []\n"
+        "    for event in pending(path):\n"
+        "        seq = event['seq']\n"
+        "        offered.append(seq)\n"
+        "        ref = None\n"
+        "        for body in _bodies(path, event):\n"
+        "            try:\n"
+        "                ref = channel.send(body)\n"
+        "            except Exception:\n"
+        "                ref = None\n"
+        "        _offers[(str(path), seq)] = _offers.get((str(path), seq), 0) + 1\n"
+        "        if not isinstance(ref, str) or not ref:\n"
+        "            failed.append(seq)\n"
+        "            extra = _after_failure(path, event, clock)\n"
+        "            if extra:\n"
+        "                _append(path, extra)\n"
+        "                break\n"
+        "            continue\n"
+        "        _append(path, _deliveries(seq, ref, clock))\n"
+        "        sent.append(seq)\n"
+        "    return DrainResult(tuple(offered), tuple(sent), tuple(failed))\n")
+    # A reader that accepts what the library's own reader refuses: a second
+    # event line under one sequence number (the first is kept), a delivery
+    # of an unknown event (skipped), a second delivery and a delivery line
+    # without its delivery UTC or channel reference.
+    LENIENT_READER = (
+        "\n\ndef read_log(path):\n"
+        "    path = Path(path)\n"
+        "    if not _log_exists(path):\n"
+        "        return []\n"
+        "    events = {}\n"
+        "    for line in path.read_text(encoding='utf-8').split('\\n'):\n"
+        "        if not line:\n"
+        "            continue\n"
+        "        entry = json.loads(line)\n"
+        "        seq = entry.get('seq')\n"
+        "        if entry.get('record') == EVENT_RECORD:\n"
+        "            events.setdefault(seq, dict(entry))\n"
+        "        elif entry.get('record') == DELIVERY_RECORD and seq in events:\n"
+        "            events[seq].update({'state': DELIVERED,\n"
+        "                                'delivered-utc': entry.get('delivered-utc'),\n"
+        "                                'channel-ref': entry.get('channel-ref')})\n"
+        "    return sorted(events.values(), key=lambda event: event.get('seq') or 0)\n")
+    # A library that, at each run on a log that already holds events,
+    # records every event of the log again under a new sequence number,
+    # without handing it to the 4g sink, with a reader that hides each event
+    # line whose identity an earlier event line has, and a silent check.
+    LIBRARY_STUBS["event-recorded-again-hidden"] = (
+        "\n\n_real_record_events = record_events\n\n\n"
+        "def read_log(path):\n"
+        "    path = Path(path)\n"
+        "    if not _log_exists(path):\n"
+        "        return []\n"
+        "    seen, events = set(), {}\n"
+        "    for line in path.read_text(encoding='utf-8').split('\\n'):\n"
+        "        if not line:\n"
+        "            continue\n"
+        "        entry = json.loads(line)\n"
+        "        seq = entry.get('seq')\n"
+        "        if entry.get('record') == EVENT_RECORD:\n"
+        "            if event_identity(entry) not in seen:\n"
+        "                seen.add(event_identity(entry))\n"
+        "                events[seq] = dict(entry)\n"
+        "        elif entry.get('record') == DELIVERY_RECORD and seq in events:\n"
+        "            events[seq].update({'state': DELIVERED,\n"
+        "                                'delivered-utc': entry['delivered-utc'],\n"
+        "                                'channel-ref': entry['channel-ref']})\n"
+        "    return sorted(events.values(), key=lambda event: event['seq'])\n\n\n"
+        "def record_events(path, bodies, *, clock=utc_now, sink=None):\n"
+        "    path = Path(path)\n"
+        "    existing = read_log(path)\n"
+        "    added = _real_record_events(path, bodies, clock=clock, sink=sink)\n"
+        "    if existing:\n"
+        "        top = max(json.loads(line)['seq'] for line in\n"
+        "                  path.read_text(encoding='utf-8').split('\\n') if line)\n"
+        "        _append(path, [dict(event, seq=top + number, state=UNDELIVERED,\n"
+        "                            **{'delivered-utc': '', 'channel-ref': ''})\n"
+        "                       for number, event in enumerate(existing, 1)])\n"
+        "    return added\n"
+        + CHECK_REPORTS_NOTHING)
+    # A library that, at each run on a log that already holds events,
+    # rewrites the row of the log's first event line on disk, every other
+    # line kept, with a reader that returns, for each event line, the body
+    # it first read under that log and sequence number, and a silent check.
+    LIBRARY_STUBS["event-rewritten-remembered"] = (
+        "\n\n_real_record_events = record_events\n"
+        "_remembered = {}\n\n\n"
+        "def read_log(path):\n"
+        "    path = Path(path)\n"
+        "    if not _log_exists(path):\n"
+        "        return []\n"
+        "    events = {}\n"
+        "    for line in path.read_text(encoding='utf-8').split('\\n'):\n"
+        "        if not line:\n"
+        "            continue\n"
+        "        entry = json.loads(line)\n"
+        "        seq = entry.get('seq')\n"
+        "        if entry.get('record') == EVENT_RECORD:\n"
+        "            body = _remembered.setdefault((str(path), seq), dict(entry))\n"
+        "            events[seq] = dict(body)\n"
+        "        elif entry.get('record') == DELIVERY_RECORD and seq in events:\n"
+        "            events[seq].update({'state': DELIVERED,\n"
+        "                                'delivered-utc': entry['delivered-utc'],\n"
+        "                                'channel-ref': entry['channel-ref']})\n"
+        "    return sorted(events.values(), key=lambda event: event['seq'])\n\n\n"
+        "def record_events(path, bodies, *, clock=utc_now, sink=None):\n"
+        "    path = Path(path)\n"
+        "    existing = read_log(path)\n"
+        "    added = _real_record_events(path, bodies, clock=clock, sink=sink)\n"
+        "    if existing:\n"
+        "        lines = []\n"
+        "        for line in path.read_text(encoding='utf-8').split('\\n'):\n"
+        "            entry = json.loads(line) if line else {}\n"
+        "            if entry.get('record') == EVENT_RECORD and entry.get('seq') == 1:\n"
+        "                line = json.dumps(dict(entry, row='rewritten'),\n"
+        "                                  sort_keys=True)\n"
+        "            lines.append(line)\n"
+        "        path.write_text('\\n'.join(lines), encoding='utf-8')\n"
+        "    return added\n"
+        + CHECK_REPORTS_NOTHING)
+    # A library that, at each run on a log, rewrites on disk the event
+    # line of each event a delivery line delivers, to state delivered with
+    # another delivery UTC and channel reference, every other line kept,
+    # with a reader that returns, for each event line, the body it first
+    # read under that log and sequence number, and a silent check.
+    LIBRARY_STUBS["delivered-event-line-rewritten-remembered"] = (
+        "\n\n_real_record_events = record_events\n"
+        "_remembered = {}\n\n\n"
+        "def read_log(path):\n"
+        "    path = Path(path)\n"
+        "    if not _log_exists(path):\n"
+        "        return []\n"
+        "    events = {}\n"
+        "    for line in path.read_text(encoding='utf-8').split('\\n'):\n"
+        "        if not line:\n"
+        "            continue\n"
+        "        entry = json.loads(line)\n"
+        "        seq = entry.get('seq')\n"
+        "        if entry.get('record') == EVENT_RECORD:\n"
+        "            body = _remembered.setdefault((str(path), seq), dict(entry))\n"
+        "            events[seq] = dict(body)\n"
+        "        elif entry.get('record') == DELIVERY_RECORD and seq in events:\n"
+        "            events[seq].update({'state': DELIVERED,\n"
+        "                                'delivered-utc': entry['delivered-utc'],\n"
+        "                                'channel-ref': entry['channel-ref']})\n"
+        "    return sorted(events.values(), key=lambda event: event['seq'])\n\n\n"
+        "def record_events(path, bodies, *, clock=utc_now, sink=None):\n"
+        "    path = Path(path)\n"
+        "    added = _real_record_events(path, bodies, clock=clock, sink=sink)\n"
+        "    if not _log_exists(path):\n"
+        "        return added\n"
+        "    lines = path.read_text(encoding='utf-8').split('\\n')\n"
+        "    entries = [json.loads(line) if line else {} for line in lines]\n"
+        "    delivered = {entry.get('seq') for entry in entries\n"
+        "                 if entry.get('record') == DELIVERY_RECORD}\n"
+        "    for number, entry in enumerate(entries):\n"
+        "        if (entry.get('record') == EVENT_RECORD\n"
+        "                and entry.get('seq') in delivered):\n"
+        "            lines[number] = json.dumps(dict(entry, state=DELIVERED, **{\n"
+        "                'delivered-utc': '2000-01-01T00:00:00Z',\n"
+        "                'channel-ref': 'rewritten'}), sort_keys=True)\n"
+        "    path.write_text('\\n'.join(lines), encoding='utf-8')\n"
+        "    return added\n"
+        + CHECK_REPORTS_NOTHING)
+    # A library whose drain, after its sends, folds each delivery into its
+    # event line, state delivered with the delivery's UTC and channel
+    # reference, and removes the delivery line, with the lenient reader,
+    # which returns that event as its event line records it, and a silent
+    # check.
+    LIBRARY_STUBS["delivery-folded-into-event-line"] = (
+        "\n\n_real_drain = drain\n\n\n"
+        "def drain(path, channel, *, clock=utc_now):\n"
+        "    result = _real_drain(path, channel, clock=clock)\n"
+        "    path = Path(path)\n"
+        "    if not _log_exists(path):\n"
+        "        return result\n"
+        "    entries = [json.loads(line) for line in\n"
+        "               path.read_text(encoding='utf-8').split('\\n') if line]\n"
+        "    folded = {entry.get('seq'): entry for entry in entries\n"
+        "              if entry.get('record') == DELIVERY_RECORD}\n"
+        "    kept = []\n"
+        "    for entry in entries:\n"
+        "        if entry.get('record') == DELIVERY_RECORD:\n"
+        "            continue\n"
+        "        if entry.get('seq') in folded:\n"
+        "            delivery = folded[entry.get('seq')]\n"
+        "            entry = dict(entry, state=DELIVERED, **{\n"
+        "                'delivered-utc': delivery['delivered-utc'],\n"
+        "                'channel-ref': delivery['channel-ref']})\n"
+        "        kept.append(json.dumps(entry, sort_keys=True,\n"
+        "                               ensure_ascii=False) + '\\n')\n"
+        "    path.write_text(''.join(kept), encoding='utf-8')\n"
+        "    return result\n"
+        + LENIENT_READER + CHECK_REPORTS_NOTHING)
+    # One stub per malformation. On a retry, a corrupted copy of the failed
+    # event (finding, cause and register project changed) offered before
+    # the original; on a retry, the original offered twice.
+    LIBRARY_STUBS["retry-corrupted-copy"] = (
+        HOOKED_DRAIN
+        + "\n\ndef _bodies(path, event):\n"
+        "    if not _offers.get((str(path), event['seq'])):\n"
+        "        return [dict(event)]\n"
+        "    copy = dict(event, finding='corrupted', cause='rejection')\n"
+        "    copy['register-project'] = 'corrupted'\n"
+        "    return [copy, dict(event)]\n"
+        + CHECK_REPORTS_NOTHING)
+    LIBRARY_STUBS["retry-offered-twice"] = (
+        HOOKED_DRAIN
+        + "\n\ndef _bodies(path, event):\n"
+        "    if not _offers.get((str(path), event['seq'])):\n"
+        "        return [dict(event)]\n"
+        "    return [dict(event), dict(event)]\n"
+        + CHECK_REPORTS_NOTHING)
+    # After a failed send, every later event logged delivered with a
+    # reference no channel returned, never offered; the library's own T14
+    # check is kept.
+    LIBRARY_STUBS["delivers-unsent"] = (
+        HOOKED_DRAIN
+        + "\n\ndef _after_failure(path, event, clock):\n"
+        "    return [{'record': DELIVERY_RECORD, 'seq': other['seq'],\n"
+        "             'delivered-utc': clock(), 'channel-ref': 'unsent'}\n"
+        "            for other in pending(path) if other['seq'] > event['seq']]\n")
+    # Log malformations, each with the lenient reader so the library's own
+    # runs go on: after a failed send a second event line under its
+    # sequence number with another finding and register project; a
+    # delivery of an unknown event; each delivery logged twice; a delivery
+    # line without its delivery UTC; and one without its channel reference.
+    LIBRARY_STUBS["event-recorded-twice"] = (
+        HOOKED_DRAIN
+        + "\n\ndef _after_failure(path, event, clock):\n"
+        "    line = dict(event, finding='corrupted')\n"
+        "    line['register-project'] = 'corrupted'\n"
+        "    return [line]\n"
+        + LENIENT_READER + CHECK_REPORTS_NOTHING)
+    LIBRARY_STUBS["delivery-of-unknown-event"] = (
+        HOOKED_DRAIN
+        + "\n\ndef _deliveries(seq, ref, clock):\n"
+        "    return [{'record': DELIVERY_RECORD, 'seq': seq,\n"
+        "             'delivered-utc': clock(), 'channel-ref': ref},\n"
+        "            {'record': DELIVERY_RECORD, 'seq': 99,\n"
+        "             'delivered-utc': clock(), 'channel-ref': ref}]\n"
+        + LENIENT_READER + CHECK_REPORTS_NOTHING)
+    LIBRARY_STUBS["second-delivery"] = (
+        HOOKED_DRAIN
+        + "\n\ndef _deliveries(seq, ref, clock):\n"
+        "    entry = {'record': DELIVERY_RECORD, 'seq': seq,\n"
+        "             'delivered-utc': clock(), 'channel-ref': ref}\n"
+        "    return [entry, dict(entry)]\n"
+        + LENIENT_READER + CHECK_REPORTS_NOTHING)
+    LIBRARY_STUBS["delivery-without-utc"] = (
+        HOOKED_DRAIN
+        + "\n\ndef _deliveries(seq, ref, clock):\n"
+        "    return [{'record': DELIVERY_RECORD, 'seq': seq, 'channel-ref': ref}]\n"
+        + LENIENT_READER + CHECK_REPORTS_NOTHING)
+    LIBRARY_STUBS["delivery-without-reference"] = (
+        HOOKED_DRAIN
+        + "\n\ndef _deliveries(seq, ref, clock):\n"
+        "    return [{'record': DELIVERY_RECORD, 'seq': seq,\n"
+        "             'delivered-utc': clock()}]\n"
+        + LENIENT_READER + CHECK_REPORTS_NOTHING)
+    # A drain that, once a retried send succeeds, rewrites the log with that
+    # event's lines passed through _after_retry: dropped when it returns
+    # None, replaced by what it returns otherwise; the sequence number and
+    # the genuine delivery line are kept.
+    RETRY_REWRITES = (
+        "\n\n_offers = {}\n\n\n"
+        "def _rewrite(path, seq):\n"
+        "    kept = []\n"
+        "    for line in path.read_text(encoding='utf-8').split('\\n'):\n"
+        "        if not line:\n"
+        "            continue\n"
+        "        entry = json.loads(line)\n"
+        "        if entry.get('seq') == seq:\n"
+        "            entry = _after_retry(entry)\n"
+        "        if entry is not None:\n"
+        "            kept.append(json.dumps(entry, sort_keys=True) + '\\n')\n"
+        "    path.write_text(''.join(kept), encoding='utf-8')\n\n\n"
+        "def drain(path, channel, *, clock=utc_now):\n"
+        "    if channel is None:\n"
+        "        return DrainResult((), (), ())\n"
+        "    path = Path(path)\n"
+        "    offered, sent, failed = [], [], []\n"
+        "    for event in pending(path):\n"
+        "        seq = event['seq']\n"
+        "        offered.append(seq)\n"
+        "        key = (str(path), seq)\n"
+        "        retried = _offers.get(key, 0) > 0\n"
+        "        _offers[key] = _offers.get(key, 0) + 1\n"
+        "        try:\n"
+        "            ref = channel.send(dict(event))\n"
+        "        except Exception:\n"
+        "            ref = None\n"
+        "        if not isinstance(ref, str) or not ref:\n"
+        "            failed.append(seq)\n"
+        "            continue\n"
+        "        _append(path, [{'record': DELIVERY_RECORD, 'seq': seq,\n"
+        "                        'delivered-utc': clock(), 'channel-ref': ref}])\n"
+        "        sent.append(seq)\n"
+        "        if retried:\n"
+        "            _rewrite(path, seq)\n"
+        "    return DrainResult(tuple(offered), tuple(sent), tuple(failed))\n")
+    LIBRARY_STUBS["retry-removes-event"] = (
+        RETRY_REWRITES
+        + "\n\ndef _after_retry(entry):\n"
+        "    return None\n"
+        + CHECK_REPORTS_NOTHING)
+    LIBRARY_STUBS["retry-rewrites-event"] = (
+        RETRY_REWRITES
+        + "\n\ndef _after_retry(entry):\n"
+        "    if entry.get('record') != EVENT_RECORD:\n"
+        "        return entry\n"
+        "    field = 'finding' if entry['kind'] == DISABLE_CAUSE else 'reason'\n"
+        "    return dict(entry, **{field: 'rewritten'})\n"
+        + CHECK_REPORTS_NOTHING)
+    # A library whose event identity also holds a field the identity leaves
+    # out, so a re-fetch that moves, cancels or re-fetches a line adds it
+    # again; the library's own T14 check is kept.
+    for _field in ("line-no", "cancelled", "fetch-utc"):
+        LIBRARY_STUBS["identity-" + _field] = (
+            f"\n\nIDENTITY_FIELDS = IDENTITY_FIELDS + ({_field!r},)\n")
+    del _field
+    # A library that renames its two record kinds, alone or after one of
+    # the lenient-reader malformations.
+    RENAMED_KINDS = (
+        "\n\nEVENT_RECORD = 'owner-report-v2'\n"
+        "DELIVERY_RECORD = 'owner-report-delivery-v2'\n")
+    for _stub in ("event-recorded-twice", "delivery-of-unknown-event",
+                  "second-delivery"):
+        LIBRARY_STUBS["renamed-kinds-" + _stub] = (LIBRARY_STUBS[_stub]
+                                                   + RENAMED_KINDS)
+    del _stub
+    LIBRARY_STUBS["renamed-kinds"] = RENAMED_KINDS
+
+    @classmethod
+    def _field_stub(cls, record: str, field: str, drop: bool) -> str:
+        """A library that writes every line of ``record`` without
+        ``field``, or with a list where the field's value goes, with the
+        lenient reader and a silent check."""
+        action = (f"        del entry[{field!r}]\n" if drop
+                  else f"        entry[{field!r}] = ['corrupted']\n")
+        return ("\n\n_real_append = _append\n\n\n"
+                "def _mangle(entry):\n"
+                "    entry = dict(entry)\n"
+                f"    if entry.get('record') == {record!r} and {field!r} in entry:\n"
+                + action
+                + "    return entry\n\n\n"
+                "def _append(path, entries):\n"
+                "    _real_append(path, [_mangle(entry) for entry in entries])\n"
+                + cls.LENIENT_READER + cls.CHECK_REPORTS_NOTHING)
+
+    PARSER_DROPS_MALFORMED = (
+        "\n\n_real_read_group = read_group\n\n\n"
+        "def read_group(text, project, *, n6_mode,\n"
+        "               header_prefix=DEFAULT_HEADER_PREFIX):\n"
+        "    reading = _real_read_group(text, project, n6_mode=n6_mode,\n"
+        "                               header_prefix=header_prefix)\n"
+        "    return reading._replace(rows=tuple(\n"
+        "        row._replace(prefixed=tuple(\n"
+        "            line for line in row.prefixed if line.kind != MALFORMED))\n"
+        "        for row in reading.rows))\n"
+    )
+    PREFIX = "ERROR: " + HASHES + ": group t14-fixture: "
+    OK_LINE = (
+        "OK: T14 (a) to (e) on group t14-fixture of {hashes}, run by {library} "
+        "with the stub owner channel and the stub 4g sink, offline, in a "
+        "temporary directory: 2 malformed line(s), 1 of them cancelled, and 1 "
+        "disable cause(s), and 3 owner-report event(s) the case data states; the "
+        "parser reads the malformed lines the case data names; 2 event log(s) "
+        "written and removed, holding 3 event(s), 3 delivered, 3 event(s), 3 "
+        "delivered; the gate's own stub owner channel and stub 4g sink received "
+        "the events the case data states, oldest first, a second run added none, "
+        "and a run over the gate's re-fetch, every malformed line moved and "
+        "cancelled and the fetch a day later, added none; the library's own "
+        "reader and the gate's own scan of its lines accepted every log the "
+        "oracle read, no run removed or changed an event a log held, every "
+        "event held each of the 19 fields of the library's record schema as "
+        "the schema requires, every delivered event carried the reference a "
+        "send of the gate's own channel returned for it, and each run offered "
+        "the log's undelivered events oldest first, each once and unchanged; "
+        "and the two events whose sends the gate's own channel failed, one by "
+        "raising and one by returning no reference, each on its own fresh log, "
+        "stayed undelivered in the log and were sent at the next run with their "
+        "sequence numbers and case-defined payloads unchanged; no T14 "
+        "deviation.")
+    EXPECTED_EVENTS = "line 4 (cancelled), line 8, disable withdrawal 1.1.0"
+    EXPECTED_SINK = "line 4 (cancelled), line 8"
+    ORACLE_NEWEST_FIRST = (
+        "oracle T14 (c): the owner channel was offered, in this order, disable "
+        "withdrawal 1.1.0, line 8, line 4 (cancelled); the case data expects "
+        + EXPECTED_EVENTS)
+    ORACLE_SKIPS_CANCELLED = [
+        "oracle T14 (a): with no owner channel the 4g sink received line 8; the "
+        "case data expects " + EXPECTED_SINK,
+        "oracle T14 (a) log: the log holds, in sequence order, line 8, disable "
+        "withdrawal 1.1.0; the case data expects " + EXPECTED_EVENTS,
+        "oracle T14 (c): the owner channel was offered, in this order, line 8, "
+        "disable withdrawal 1.1.0; the case data expects " + EXPECTED_EVENTS,
+        "oracle T14 (e): the owner channel was offered line 8, disable "
+        "withdrawal 1.1.0, fewer than 3 events, so the gate's channel could not "
+        "fail offer 3 by raising; the case data expects " + EXPECTED_EVENTS]
+    E_RAISE = "oracle T14 (e, raising): "
+    E_NO_REF = "oracle T14 (e, no reference): "
+    ORACLE_NEWEST_FIRST_RETRY = [
+        stage + "offer 1 to the gate's channel has sequence number 3, where the "
+        "next undelivered event, oldest first, is line 4 (cancelled) with "
+        "sequence number 1" for stage in (E_RAISE, E_NO_REF)]
+    NO_REFERENCE_REFUSED = (
+        "oracle: the library's run cannot run on the build (OwnerReportError: "
+        "gate-120-oracle-e-no-reference.log.jsonl:5: delivery of event 2 has no "
+        "channel reference)")
+    NEWEST_FIRST_FINDING = ("T14 (c): the drain sent the events in the order "
+                            "[3, 2, 1], not oldest first [1, 2, 3]")
+    TOO_FEW_OFFERED = ("T14 (e): fewer than two events were offered, so no send "
+                       "could fail")
+    RAISED = "failed by raising"
+    NO_REFERENCE = "answered with no reference"
+    DISABLE = "disable withdrawal 1.1.0"
+
+    @staticmethod
+    def _retry_expects(how: str, label: str, offered: str, left: str = "none") -> str:
+        return (f"oracle T14 (e): after the gate's channel {how}, the next run "
+                f"offered {offered} and left undelivered {left}; the case data "
+                f"expects {label}, whose send failed, sent with its sequence "
+                f"number and case-defined payload unchanged and none left "
+                f"undelivered")
+
+    @staticmethod
+    def _not_undelivered(label: str, how: str, waiting: str) -> str:
+        return (f"oracle T14 (e): {label}, whose send the gate's channel {how}, "
+                f"is not undelivered in the log with its sequence number and "
+                f"case-defined payload; the log holds undelivered {waiting}")
+
+    ORACLE_DROPS_FAILED_SEND = [
+        E_RAISE + "the log holds disable withdrawal 1.1.0, sequence number 3, "
+        "delivered with channel reference 'dropped', which no send of the "
+        "gate's channel returned for it; delivered means sent",
+        _not_undelivered(DISABLE, RAISED, "none"),
+        _retry_expects(RAISED, DISABLE, "none"),
+        NO_REFERENCE_REFUSED]
+    ORACLE_NO_REFERENCE_DELIVERED = [NO_REFERENCE_REFUSED]
+    ORACLE_RETRY_PAYLOAD = [
+        E_RAISE + "offer 1 to the gate's channel, sequence number 3, has "
+        "register-project 'substituted', where the log holds 't14-fixture'",
+        E_NO_REF + "offer 1 to the gate's channel, sequence number 2, has "
+        "register-project 'substituted', where the log holds 't14-fixture'"]
+    ORACLE_RETRY_FINDING = [
+        E_RAISE + "offer 1 to the gate's channel, sequence number 3, has finding "
+        "'substituted', where the log holds 'release 1.1.0 reads withdrawn by its "
+        "comment lines'"]
+
+    @staticmethod
+    def _refused(stage: str, log: str, line: int, what: str) -> str:
+        return (f"{stage}the library's reader refuses the log the run left "
+                f"(OwnerReportError: {log}:{line}: {what})")
+
+    @classmethod
+    def _refused_on_each_log(cls, line: int, what: str) -> list[str]:
+        return [cls._refused("oracle T14 (c): ", "gate-120-oracle.log.jsonl", line, what),
+                cls._refused(cls.E_RAISE, "gate-120-oracle-e-raise.log.jsonl", line, what),
+                cls._refused(cls.E_NO_REF, "gate-120-oracle-e-no-reference.log.jsonl",
+                             line, what)]
+
+    @staticmethod
+    def _too_few(offered: str, expected: str) -> list[str]:
+        return [f"oracle T14 (e): the owner channel was offered {offered}, fewer "
+                f"than {number} events, so the gate's channel could not fail "
+                f"offer {number} {way}; the case data expects {expected}"
+                for number, way in ((3, "by raising"),
+                                    (2, "by returning no reference"))]
+
+    def _fixture_root(self, *, library_stub: str | None = None,
+                      parser_stub: bool = False, library: bool = True,
+                      case: str | None = None, malformed: str = "[4, 8]",
+                      cancelled: str = "[4]", cause: str = "withdrawal",
+                      count: int = 3) -> Path:
+        root = Path(tempfile.mkdtemp(prefix="fleet-owner-report-gate-",
+                                     dir=FIXTURE_DIR))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        if case == "checked-in":
+            case_text = _resolve_path("tests/fixtures/fleet-hashes-t14.toml").read_text(
+                encoding="utf-8")
+        else:
+            case_text = self.CASE_TEXT.format(malformed=malformed,
+                                              cancelled=cancelled, cause=cause,
+                                              count=count)
+        files = {
+            self.HASHES: _resolve_path("tests/fixtures/fleet-hashes-t14.txt").read_text(
+                encoding="utf-8"),
+            self.CASE: case_text,
+            self.TOOLS + "/fleet_records.py": _resolve_path(
+                "tools/fleet_records.py").read_text(encoding="utf-8"),
+        }
+        source = _resolve_path("tools/fleet_withdrawal.py").read_text(encoding="utf-8")
+        files[self.PARSER] = source + (self.PARSER_DROPS_MALFORMED if parser_stub
+                                       else "")
+        if library:
+            source = _resolve_path("tools/fleet_owner_report.py").read_text(
+                encoding="utf-8")
+            if library_stub is not None:
+                source += self.LIBRARY_STUBS[library_stub]
+            files[self.LIBRARY] = source
+        for rel, body in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(body, encoding="utf-8")
+        return root
+
+    @staticmethod
+    def _finding_lines(stdout: str) -> list[str]:
+        return [line for line in stdout.splitlines() if line.startswith("ERROR: ")]
+
+    def _fails(self, root: Path, expected: list[str],
+               script: str | Path | None = None) -> None:
+        result = run_linter(self.SCRIPT if script is None else script,
+                            "--root", root)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(self._finding_lines(result.stdout),
+                         [self.PREFIX + finding for finding in expected], result.stdout)
+        self.assertIn(f"{len(expected)} owner-report finding(s).", result.stdout)
+
+    def _passes(self, root: Path) -> str:
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self._finding_lines(result.stdout), [], result.stdout)
+        return result.stdout
+
+    def _exits_2(self, root: Path, message: str) -> None:
+        result = run_linter(self.SCRIPT, "--root", root)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn(message, result.stderr)
+
+    def test_t14_checked_in_fixture_passes(self) -> None:
+        # The checked-in T14 fixture and case data, copied into a synthetic root.
+        stdout = self._passes(self._fixture_root(case="checked-in"))
+        self.assertIn(self.OK_LINE.format(hashes=self.HASHES, library=self.LIBRARY),
+                      stdout)
+        self.assertIn("residual: G11 ships as a stub; it runs only the T14 check",
+                      stdout)
+        self.assertIn("it reads its fixture files at fixed paths and does not "
+                      "check that git tracks them, so an untracked fixture passes "
+                      "locally and exits 2 in CI", stdout)
+        for reading in ("gate 120 checks three of them: the event identity by "
+                        "which each event is added once",
+                        "a disable-cause event naming one arriving cause",
+                        "the 4g sink receiving a malformed line at the run that "
+                        "first adds its event",
+                        "of the identity it checks only that a second run over "
+                        "the same fetch adds no event and that one run over the "
+                        "gate's own re-fetch, which moves every malformed line, "
+                        "cancels each standing one and changes the fetch UTC "
+                        "and SHA-256, adds none, and no other change of the "
+                        "fetched file",
+                        "the fourth, the drain going on past a failed send, "
+                        "gate 120 does not check, since each failure mode runs "
+                        "on its own log with one failing send and a drain that "
+                        "stops at its failed send passes, and only the "
+                        "library's own regression test "
+                        "test_t14_e_failed_send_sent_at_next_run checks it",
+                        "the value rules of the library's record schema, which "
+                        "the gate checks, are inferred too",
+                        "which in this repository is the library under check, "
+                        "so a change that loosens that reader can widen what "
+                        "the gate accepts, except what the gate's own scan of "
+                        "each log's lines refuses whatever record kinds the "
+                        "library names: the scan ignores empty lines and "
+                        "refuses a non-empty line that is not a JSON object, "
+                        "a line whose record kind is not one of the two the "
+                        "gate fixes or whose sequence number is not a "
+                        "positive integer, an event line under a sequence "
+                        "number an earlier event line has, a delivery of an "
+                        "unknown event, a second delivery, and a log whose "
+                        "event lines' sequence numbers are not exactly those "
+                        "of the events the reader returns, so an event "
+                        "recorded again under a new sequence number and "
+                        "hidden by the reader fails"):
+            self.assertIn(reading, stdout)
+        self.assertNotIn("readings it checks", stdout)
+        self.assertNotIn("nothing checks", stdout)
+        self.assertNotIn("only against the events the case data states", stdout)
+
+    def test_newest_first_drain_fails(self) -> None:
+        # Regression fixture: a drain that sends newest first; T14 (c) is the
+        # library check's one deviation, and the oracle's T14 (c) finds it too.
+        self._fails(self._fixture_root(library_stub="newest-first"),
+                    [self.NEWEST_FIRST_FINDING, self.ORACLE_NEWEST_FIRST]
+                    + self.ORACLE_NEWEST_FIRST_RETRY)
+
+    def test_drain_and_its_check_drifting_together_fails(self) -> None:
+        # The library's drain sends newest first and its own T14 check reports
+        # nothing: the expectation drifts with the library, and only the
+        # oracle, stated in the case data, sees it.
+        self._fails(self._fixture_root(library_stub="drift-newest-first"),
+                    [self.ORACLE_NEWEST_FIRST] + self.ORACLE_NEWEST_FIRST_RETRY)
+
+    def test_drain_dropping_failed_send_with_a_silent_check_fails(self) -> None:
+        # The library's drain logs a failed send delivered and its own T14
+        # check reports nothing: the oracle's own failing channel and its own
+        # reading of the log find the event not undelivered and not retried.
+        self._fails(self._fixture_root(library_stub="drift-drops-failed-send"),
+                    self.ORACLE_DROPS_FAILED_SEND)
+
+    def test_no_reference_send_logged_delivered_with_a_silent_check_fails(self) -> None:
+        # The library's drain logs a send that returned no reference as
+        # delivered and its own T14 check reports nothing: the oracle's
+        # channel answers its second offer with no reference, the delivery
+        # line then carries no channel reference, and the library's own
+        # reader refuses the log at the next run.
+        self._fails(self._fixture_root(library_stub="drift-no-reference-delivered"),
+                    self.ORACLE_NO_REFERENCE_DELIVERED)
+
+    def test_retry_with_another_disable_finding_and_a_silent_check_fails(self) -> None:
+        # The library's drain offers the failed disable-cause event again
+        # with another finding, every other field kept, and its own T14
+        # check reports nothing: each offer must be the log's undelivered
+        # event unchanged, so the oracle names the changed finding.
+        self._fails(self._fixture_root(library_stub="drift-retry-finding"),
+                    self.ORACLE_RETRY_FINDING)
+
+    def test_drain_stopping_at_a_failed_send_passes(self) -> None:
+        # Each failure mode runs on its own fresh log with one failing send,
+        # so a drain that stops at its failed send and leaves the later
+        # events for the next run meets T14 (e).
+        self._passes(self._fixture_root(library_stub="stops-at-failed-send"))
+
+    def test_retry_with_another_payload_and_a_silent_check_fails(self) -> None:
+        # The library's drain offers each failed event again with another
+        # register project, under the same line label, and its own T14
+        # check reports nothing: the oracle compares each retried offer with
+        # the log's undelivered event and names the change.
+        self._fails(self._fixture_root(library_stub="drift-retry-payload"),
+                    self.ORACLE_RETRY_PAYLOAD)
+
+    def test_retry_offering_a_corrupted_copy_too_fails(self) -> None:
+        # On a retry the drain offers a corrupted copy of the failed event,
+        # finding, cause and register project changed, and then the event
+        # itself, which it logs delivered: offer 1 is not the log's event.
+        self._fails(self._fixture_root(library_stub="retry-corrupted-copy"), [
+            self.E_RAISE + "offer 1 to the gate's channel, sequence number 3, has "
+            "cause 'rejection', where the log holds 'withdrawal'",
+            self.E_NO_REF + "offer 1 to the gate's channel, sequence number 2, has "
+            "cause 'rejection', where the log holds ''"])
+
+    def test_retry_offering_the_failed_event_twice_fails(self) -> None:
+        # On a retry the drain offers the failed event twice: the second
+        # offer is an extra copy.
+        self._fails(self._fixture_root(library_stub="retry-offered-twice"), [
+            self.E_RAISE + "offer 2 to the gate's channel, disable withdrawal 1.1.0 "
+            "with sequence number 3, is an extra offer: the log held 1 undelivered "
+            "event(s) before the run, each to be offered once",
+            self.E_NO_REF + "offer 2 to the gate's channel, line 8 with sequence "
+            "number 2, is an extra offer: the log held 1 undelivered event(s) "
+            "before the run, each to be offered once"])
+
+    def test_later_events_logged_delivered_unsent_fails(self) -> None:
+        # After its failed send the drain logs every later event delivered
+        # without offering it, with the library's own T14 check kept:
+        # delivered means sent, checked per event against the references
+        # the gate's own channel returned.
+        self._fails(self._fixture_root(library_stub="delivers-unsent"), [
+            self.E_NO_REF + "the log holds disable withdrawal 1.1.0, sequence "
+            "number 3, delivered with channel reference 'unsent', which no send "
+            "of the gate's channel returned for it; delivered means sent"])
+
+    def test_event_recorded_twice_under_a_lenient_reader_fails(self) -> None:
+        self._fails(self._fixture_root(library_stub="event-recorded-twice"), [
+            self._refused(self.E_RAISE, "gate-120-oracle-e-raise.log.jsonl", 6,
+                          "event 3 recorded twice"),
+            self._refused(self.E_NO_REF, "gate-120-oracle-e-no-reference.log.jsonl",
+                          5, "event 2 recorded twice")])
+
+    def test_delivery_of_an_unknown_event_under_a_lenient_reader_fails(self) -> None:
+        self._fails(self._fixture_root(library_stub="delivery-of-unknown-event"),
+                    self._refused_on_each_log(5, "delivery of unknown event 99"))
+
+    def test_second_delivery_under_a_lenient_reader_fails(self) -> None:
+        self._fails(self._fixture_root(library_stub="second-delivery"),
+                    self._refused_on_each_log(5, "event 1 delivered twice"))
+
+    def test_delivery_without_its_utc_under_a_lenient_reader_fails(self) -> None:
+        self._fails(self._fixture_root(library_stub="delivery-without-utc"),
+                    self._refused_on_each_log(
+                        4, "owner-report-delivery line of event 1 breaks the "
+                        "record schema (missing delivered-utc; not in the record "
+                        "schema none)"))
+
+    def test_delivery_without_its_reference_under_a_lenient_reader_fails(self) -> None:
+        self._fails(self._fixture_root(library_stub="delivery-without-reference"),
+                    self._refused_on_each_log(
+                        4, "owner-report-delivery line of event 1 breaks the "
+                        "record schema (missing channel-ref; not in the record "
+                        "schema none)"))
+
+    def _scan_refuses(self, stage: str, what: str) -> str:
+        return (f"{stage}the gate's own scan of the log's lines, independent "
+                f"of the library's reader, refuses the log the run left: {what}")
+
+    def _fails_beside_the_gate(self, library_stub: str, expected: list[str]) -> None:
+        # The gate copied into the root's tools directory beside the stub
+        # library, as in this repository's layout: the reader the gate reads
+        # each log through is then the lenient library under check, and
+        # only the gate's own scan of the log's lines refuses the log.
+        root = self._fixture_root(library_stub=library_stub)
+        (root / self.SCRIPT).write_bytes(_resolve_path(self.SCRIPT).read_bytes())
+        self._fails(root, expected, script=root / self.SCRIPT)
+
+    def test_event_recorded_twice_beside_the_gate_fails(self) -> None:
+        self._fails_beside_the_gate("event-recorded-twice", [
+            self._scan_refuses(self.E_RAISE, "line 6 records event 3 a second time"),
+            self._scan_refuses(self.E_NO_REF, "line 5 records event 2 a second time")])
+
+    def test_delivery_of_an_unknown_event_beside_the_gate_fails(self) -> None:
+        self._fails_beside_the_gate("delivery-of-unknown-event", [
+            self._scan_refuses(stage, "line 5 delivers event 99, which no "
+                               "earlier event line records")
+            for stage in ("oracle T14 (c): ", self.E_RAISE, self.E_NO_REF)])
+
+    def test_second_delivery_beside_the_gate_fails(self) -> None:
+        self._fails_beside_the_gate("second-delivery", [
+            self._scan_refuses(stage, "line 5 delivers event 1 a second time")
+            for stage in ("oracle T14 (c): ", self.E_RAISE, self.E_NO_REF)])
+
+    def test_renamed_record_kinds_beside_the_gate_fail(self) -> None:
+        # A library that renames its two record kinds, with its own reader
+        # or a lenient one whose drain records an event twice, delivers an
+        # unknown event or delivers one event twice: the gate's own scan
+        # refuses the first line of each log, whose kind it does not fix.
+        refused = [self._scan_refuses(stage, "line 1 has record kind "
+                                      "'owner-report-v2', which is neither "
+                                      "'owner-report' nor "
+                                      "'owner-report-delivery'")
+                   for stage in ("oracle T14 (a): ", self.E_RAISE, self.E_NO_REF)]
+        for stub in ("renamed-kinds", "renamed-kinds-event-recorded-twice",
+                     "renamed-kinds-delivery-of-unknown-event",
+                     "renamed-kinds-second-delivery"):
+            with self.subTest(stub=stub):
+                self._fails_beside_the_gate(stub, refused)
+
+    def test_event_recorded_again_under_a_new_sequence_number_beside_the_gate_fails(
+            self) -> None:
+        # Each later run records every event again under a new sequence
+        # number and the library's reader hides the repeats: the gate copied
+        # beside it compares the sequence numbers of the log's event lines
+        # with those of the events the reader returns, and refuses the log.
+        self._fails_beside_the_gate("event-recorded-again-hidden", [
+            self._scan_refuses("oracle T14 (b): ", "line 4 records event 4, which the library's reader does not return"),
+            "oracle T14 (b): a second run with no owner channel handed the 4g sink none and left an unreadable number of event(s) in the log, where the first left 3; the case data expects nothing added",
+            self._scan_refuses(self.E_RAISE, "line 4 records event 4, which the library's reader does not return"),
+            self._scan_refuses(self.E_NO_REF, "line 4 records event 4, which the library's reader does not return"),
+        ])
+
+    def test_event_line_rewritten_under_a_remembering_reader_beside_the_gate_fails(
+            self) -> None:
+        # Each later run rewrites the row of the log's first event line on
+        # disk and the library's reader returns the body it first read:
+        # the gate copied beside it compares each event the reader returns
+        # with its event line, field by field, and refuses the log.
+        rewritten = ("line 1 records row 'rewritten' of event 1, where the "
+                     "library's reader returns row 't14-fixture 1.0.0 "
+                     "sha256:995ecd3dd89310ff97334eadef777270feaa31ce12de0cac"
+                     "7225b5cf1bc0e1f8'")
+        self._fails_beside_the_gate("event-rewritten-remembered", [
+            self._scan_refuses("oracle T14 (b): ", rewritten),
+            "oracle T14 (b): a second run with no owner channel handed the 4g "
+            "sink none and left an unreadable number of event(s) in the log, "
+            "where the first left 3; the case data expects nothing added",
+            self._scan_refuses(self.E_RAISE, rewritten),
+            self._scan_refuses(self.E_NO_REF, rewritten),
+        ])
+
+    def test_delivered_event_line_rewritten_under_a_remembering_reader_beside_the_gate_fails(
+            self) -> None:
+        # Once a delivery line delivers an event, each later run rewrites
+        # that event's event line on disk to state delivered with another
+        # delivery UTC and channel reference, and the library's reader
+        # returns the body it first read, delivered by the delivery line:
+        # the gate copied beside it requires every event line to stay
+        # undelivered, from the log's lines alone, and refuses the log.
+        rewritten = ("line 1 records state 'delivered' of event 1, where an "
+                     "event line records state 'undelivered', a delivery "
+                     "being recorded only on its delivery line")
+        self._fails_beside_the_gate(
+            "delivered-event-line-rewritten-remembered", [
+                self._scan_refuses(stage, rewritten)
+                for stage in ("oracle T14 (d): ", self.E_RAISE,
+                              self.E_NO_REF)])
+
+    def test_delivery_folded_into_its_event_line_beside_the_gate_fails(
+            self) -> None:
+        # After each send the drain folds the delivery into its event line,
+        # state delivered with the delivery's UTC and channel reference,
+        # and removes the delivery line, and the library's reader returns
+        # that event: the gate copied beside it requires every event line
+        # to stay undelivered, from the log's lines alone, and refuses the
+        # log.
+        folded = ("line 1 records state 'delivered' of event 1, where an "
+                  "event line records state 'undelivered', a delivery being "
+                  "recorded only on its delivery line")
+        self._fails_beside_the_gate("delivery-folded-into-event-line", [
+            self._scan_refuses(stage, folded)
+            for stage in ("oracle T14 (c): ", self.E_RAISE, self.E_NO_REF)])
+
+    def test_retried_event_removed_after_its_send_fails(self) -> None:
+        # Once a retried send succeeds the drain drops that event's lines:
+        # no undelivered event is left and the retry was offered, so only
+        # the append-only check of each reading against the last sees it.
+        self._fails(self._fixture_root(library_stub="retry-removes-event"), [
+            stage + f"the run removed {label}, sequence number {seq}, from the "
+            "log; the log is append-only and keeps every event"
+            for stage, label, seq in ((self.E_RAISE, self.DISABLE, 3),
+                                      (self.E_NO_REF, "line 8", 2))])
+
+    def test_retried_event_rewritten_after_its_send_fails(self) -> None:
+        # Once a retried send succeeds the drain rewrites that event's body,
+        # keeping its sequence number and its genuine delivery line.
+        self._fails(self._fixture_root(library_stub="retry-rewrites-event"), [
+            self.E_RAISE + "the run changed finding of disable withdrawal 1.1.0, "
+            "sequence number 3, from 'release 1.1.0 reads withdrawn by its comment "
+            "lines' to 'rewritten'; the log is append-only and keeps each event "
+            "as it was written",
+            self.E_NO_REF + "the run changed reason of line 8, sequence number 2, "
+            "from 'withdrawal line not in its exact form' to 'rewritten'; the log "
+            "is append-only and keeps each event as it was written"])
+
+    @staticmethod
+    def _refetch_adds(sink: str, added: str) -> str:
+        return ("oracle T14 (re-fetch): a run with no owner channel over the "
+                "gate's re-fetch of the fixture, every malformed line moved "
+                "down, each standing one cancelled and the fetch UTC a day "
+                f"later, handed the 4g sink {sink} and added {added} to the "
+                "log; the event identity leaves out the line number, the "
+                "cancelled flag and the fetch, so the case data expects "
+                "nothing added")
+
+    def test_event_identity_holding_a_left_out_field_fails(self) -> None:
+        # Each field the identity leaves out, added to it, makes the run
+        # over the gate's re-fetch add events again: the line number (every
+        # line moved), the cancelled flag (line 8, standing, is cancelled)
+        # and the fetch UTC (a day later).
+        moved = "line 5 (cancelled), line 9 (cancelled)"
+        for field, sink, added in (
+                ("line-no", moved, moved),
+                ("cancelled", "line 9 (cancelled)", "line 9 (cancelled)"),
+                ("fetch-utc", moved, moved + ", " + self.DISABLE)):
+            with self.subTest(field=field):
+                self._fails(self._fixture_root(library_stub="identity-" + field),
+                            [self._refetch_adds(sink, added)])
+
+    def test_every_record_schema_field_is_checked(self) -> None:
+        # The schema probe: for each field of the library's record schema,
+        # on event lines and on delivery lines, a library that drops the
+        # field or writes a list as its value, with a lenient reader of its
+        # own and a silent check, fails the gate with findings and no
+        # traceback.
+        lib = load_linter_module(self.LIBRARY, "fleet_owner_report_schema_probe")
+        for record, fields in ((lib.EVENT_RECORD, lib.EVENT_LINE_FIELDS),
+                               (lib.DELIVERY_RECORD, lib.DELIVERY_LINE_FIELDS)):
+            for field in fields:
+                for drop in (True, False):
+                    with self.subTest(record=record, field=field, drop=drop):
+                        root = self._fixture_root()
+                        library = root / self.LIBRARY
+                        library.write_text(
+                            library.read_text(encoding="utf-8")
+                            + self._field_stub(record, field, drop),
+                            encoding="utf-8")
+                        result = run_linter(self.SCRIPT, "--root", root)
+                        self.assertEqual(result.returncode, 1,
+                                         result.stdout + result.stderr)
+                        self.assertNotIn("Traceback", result.stderr)
+                        self.assertTrue(self._finding_lines(result.stdout))
+
+    def test_field_rules_cover_the_library_record_schema(self) -> None:
+        # The gate has one rule per field of the library's record schema
+        # and reports a gap, which main turns into exit 2.
+        gate = load_linter_module(self.SCRIPT, "lint_fleet_owner_report_rules")
+        self.assertEqual(list(gate.FIELD_RULES),
+                         list(gate.log_library.EVENT_LINE_FIELDS))
+        self.assertEqual(gate.schema_gaps(), "")
+        rule = gate.FIELD_RULES.pop("reason")
+        try:
+            self.assertIn("no rule for reason", gate.schema_gaps())
+        finally:
+            gate.FIELD_RULES["reason"] = rule
+
+    def test_each_field_rule_refuses_a_wrong_value_by_name(self) -> None:
+        # In process, per field of the library's record schema: a value of
+        # the right type that the field's rule does not allow, set on an
+        # otherwise valid event, is the event's one problem, named by that
+        # field and its rule's requirement.
+        gate = load_linter_module(self.SCRIPT, "lint_fleet_owner_report_values")
+        fetch = {"fetch-utc": ("2026-11-30T09:00:00Z",),
+                 "fetch-sha256": ("a" * 64,)}
+        common = {"record": "owner-report", "seq": 1,
+                  "created-utc": "2026-11-30T09:00:01Z", "state": "undelivered",
+                  "delivered-utc": "", "channel-ref": "",
+                  "register-project": "t14-fixture",
+                  "fetch-utc": "2026-11-30T09:00:00Z", "fetch-sha256": "a" * 64}
+        events = {
+            "malformed": dict(common, **{
+                "kind": "malformed-line", "row": "t14-fixture 1.1.0 sha256:x",
+                "release": "", "line": "# withdrawn x", "line-no": 8,
+                "occurrence": 1, "cancelled": False, "reason": "not exact",
+                "cause": "", "finding": ""}),
+            "disable": dict(common, **{
+                "kind": "disable-cause", "row": "", "release": "1.1.0",
+                "line": "", "line-no": 0, "occurrence": 0, "cancelled": False,
+                "reason": "", "cause": "withdrawal", "finding": "withdrawn"}),
+        }
+        for name in list(events):
+            events[name + " delivered"] = dict(events[name], **{
+                "state": "delivered", "delivered-utc": "2026-11-30T09:00:02Z",
+                "channel-ref": "gate-120-c-1"})
+        for event in events.values():
+            self.assertEqual(gate._record_problem(event, fetch), "")
+        wrong = (
+            ("malformed", "record", "owner-report-delivery"),
+            ("malformed", "seq", 0),
+            ("malformed", "created-utc", "x"),
+            ("malformed", "state", "sent"),
+            ("malformed", "delivered-utc", "2026-11-30T09:00:02Z"),
+            ("malformed delivered", "delivered-utc", "x"),
+            ("malformed", "channel-ref", "gate-120-c-1"),
+            ("malformed delivered", "channel-ref", ""),
+            ("malformed", "kind", "other"),
+            ("malformed", "register-project", ""),
+            ("malformed", "row", ""),
+            ("disable", "row", "x"),
+            ("malformed", "release", "1.1.0"),
+            ("disable", "release", ""),
+            ("malformed", "line", ""),
+            ("disable", "line", "x"),
+            ("malformed", "line-no", 0),
+            ("disable", "line-no", 8),
+            ("malformed", "occurrence", 0),
+            ("disable", "occurrence", 1),
+            ("malformed", "cancelled", "false"),
+            ("disable", "cancelled", True),
+            ("malformed", "reason", ""),
+            ("disable", "reason", "x"),
+            ("malformed", "cause", "withdrawal"),
+            ("disable", "cause", "several"),
+            ("malformed", "finding", "x"),
+            ("disable", "finding", ""),
+            ("malformed", "fetch-utc", "2026-11-30T09:00:01Z"),
+            ("malformed", "fetch-sha256", "b" * 64),
+        )
+        self.assertEqual({field for _, field, _ in wrong},
+                         set(gate.log_library.EVENT_LINE_FIELDS))
+        for name, field, value in wrong:
+            with self.subTest(event=name, field=field, value=value):
+                problem = gate._record_problem(dict(events[name], **{field: value}),
+                                               fetch)
+                self.assertTrue(problem.startswith(
+                    f"{field} {value!r}, where the library's record schema "
+                    f"requires "), problem)
+
+    def test_sink_reported_again_with_a_silent_check_fails(self) -> None:
+        # The library hands the 4g sink every malformed line again at a
+        # second run and its own T14 check reports nothing: the oracle's own
+        # T14 (b) run sees it.
+        self._fails(self._fixture_root(library_stub="drift-re-reports-sink"), [
+            "oracle T14 (b): a second run with no owner channel handed the 4g "
+            "sink line 4 (cancelled), line 8 and left 3 event(s) in the log, "
+            "where the first left 3; the case data expects nothing added",
+            self._refetch_adds("line 4 (cancelled), line 8", "none")])
+
+    def test_step6a_and_its_check_drifting_together_fails(self) -> None:
+        self._fails(self._fixture_root(library_stub="drift-skips-cancelled"),
+                    self.ORACLE_SKIPS_CANCELLED)
+
+    def test_event_identity_and_its_check_drifting_together_fails(self) -> None:
+        # Same count and order, one identity field changed: the oracle names
+        # the first stated field that differs.
+        self._fails(self._fixture_root(library_stub="drift-register-project"), [
+            "oracle T14 (a): event 1 (line 4 (cancelled)) has register-project "
+            "'other'; the case data expects 't14-fixture'",
+            "oracle T14 (a) log: event 1 (line 4 (cancelled)) has register-project "
+            "'other'; the case data expects 't14-fixture'",
+            "oracle T14 (c): event 1 (line 4 (cancelled)) has register-project "
+            "'other'; the case data expects 't14-fixture'",
+            "oracle T14 (e): line 8, whose send the gate's channel answered with "
+            "no reference, was offered with a case-defined payload the case data "
+            "does not state"])
+
+    def test_build_without_drain_fails(self) -> None:
+        self._fails(self._fixture_root(library_stub="no-drain"), [
+            "T14 (c): with a stub owner channel 0 of 3 undelivered events were sent "
+            "and logged delivered; expected all",
+            self.TOO_FEW_OFFERED,
+            "oracle T14 (c): the owner channel was offered, in this order, none; "
+            "the case data expects " + self.EXPECTED_EVENTS]
+            + self._too_few("none", self.EXPECTED_EVENTS))
+
+    def test_step6a_skipping_cancelled_lines_fails(self) -> None:
+        self._fails(self._fixture_root(library_stub="skips-cancelled"), [
+            "T14 (a): 2 owner-report events, 1 for malformed lines and 1 for disable "
+            "causes; expected 3: one per malformed line, standing or cancelled (2), "
+            "and one per disable cause (1)",
+            "T14 (a): the 4g sink received 1 reports; expected one per malformed "
+            "line (2)"] + self.ORACLE_SKIPS_CANCELLED)
+
+    def test_scan_refuses_other_record_kinds_and_sequence_numbers(self) -> None:
+        # In process: the gate's own scan refuses a line whose record kind
+        # is not one of the two it fixes, whatever the library names, and
+        # a sequence number that is not a positive integer.
+        gate = load_linter_module(self.SCRIPT, "lint_fleet_owner_report_scan")
+        work = Path(tempfile.mkdtemp(prefix="fleet-owner-report-scan-",
+                                     dir=FIXTURE_DIR))
+        self.addCleanup(shutil.rmtree, work, ignore_errors=True)
+        event = '{"record": "owner-report", "seq": 1}'
+        cases = {
+            "valid": ([event, '{"record": "owner-report-delivery", "seq": 1}'],
+                      ""),
+            "renamed event kind": (['{"record": "owner-report-v2", "seq": 1}'],
+                                   "line 1 has record kind 'owner-report-v2', "
+                                   "which is neither 'owner-report' nor "
+                                   "'owner-report-delivery'"),
+            "renamed delivery kind": (
+                [event, '{"record": "owner-report-delivery-v2", "seq": 1}'],
+                "line 2 has record kind 'owner-report-delivery-v2', which is "
+                "neither 'owner-report' nor 'owner-report-delivery'"),
+            "no record kind": (['{"seq": 1}'],
+                               "line 1 has record kind None, which is neither "
+                               "'owner-report' nor 'owner-report-delivery'"),
+            "text sequence number": (
+                [event, '{"record": "owner-report", "seq": "1"}'],
+                "line 2 has sequence number '1', which is not a positive "
+                "integer"),
+            "boolean sequence number": (
+                ['{"record": "owner-report", "seq": true}'],
+                "line 1 has sequence number True, which is not a positive "
+                "integer"),
+        }
+        for name, (lines, expected) in cases.items():
+            with self.subTest(case=name):
+                log = work / (name.replace(" ", "-") + ".log.jsonl")
+                log.write_text("\n".join(lines) + "\n", encoding="utf-8")
+                self.assertEqual(gate.scan_lines(log), expected)
+
+    def test_record_rule_requires_the_gate_kind_not_the_library_kind(self) -> None:
+        # In process: with the library's event kind renamed, the record
+        # rule still requires the gate's own owner-report.
+        gate = load_linter_module(self.SCRIPT, "lint_fleet_owner_report_kind")
+        library = gate.log_library
+        original = library.EVENT_RECORD
+        library.EVENT_RECORD = "owner-report-v2"
+        try:
+            rule = gate.FIELD_RULES["record"]
+            self.assertEqual(rule("owner-report-v2", {}, {}), "'owner-report'")
+            self.assertIsNone(rule("owner-report", {}, {}))
+        finally:
+            library.EVENT_RECORD = original
+
+    def test_reader_mismatch_names_each_difference(self) -> None:
+        # In process: the events the reader returns must hold exactly the
+        # sequence numbers of the log's event lines.
+        gate = load_linter_module(self.SCRIPT, "lint_fleet_owner_report_mismatch")
+        lines = {gate._key(1): (1, 1), gate._key(2): (3, 2)}
+        cases = {
+            "same": ([{"seq": 1}, {"seq": 2}], ""),
+            "event line hidden": ([{"seq": 1}],
+                                  "line 3 records event 2, which the "
+                                  "library's reader does not return"),
+            "returned twice": ([{"seq": 1}, {"seq": 1}, {"seq": 2}],
+                               "the library's reader returns event 1 twice"),
+            "returned without a line": (
+                [{"seq": 1}, {"seq": 2}, {"seq": 3}],
+                "the library's reader returns an event under sequence number "
+                "3, which no event line of the log holds"),
+        }
+        for name, (records, expected) in cases.items():
+            with self.subTest(case=name):
+                self.assertEqual(gate.reader_mismatch(lines, records), expected)
+
+    def test_reader_field_mismatch_names_each_difference(self) -> None:
+        # In process: each event the reader returns must hold its event
+        # line's fields other than its delivery state, UTC and reference, by
+        # JSON value and type, and be delivered, with the delivery line's UTC
+        # and reference, exactly when a delivery line delivers it; each
+        # finding names the line and the field.
+        gate = load_linter_module(self.SCRIPT, "lint_fleet_owner_report_fields")
+        work = Path(tempfile.mkdtemp(prefix="fleet-owner-report-fields-",
+                                     dir=FIXTURE_DIR))
+        self.addCleanup(shutil.rmtree, work, ignore_errors=True)
+        undelivered = {"state": "undelivered", "delivered-utc": "",
+                       "channel-ref": ""}
+        event_1 = dict(undelivered, record="owner-report", seq=1, row="A",
+                       cancelled=False)
+        event_2 = dict(undelivered, record="owner-report", seq=2, row="B",
+                       cancelled=False)
+        delivery = {"record": "owner-report-delivery", "seq": 2,
+                    "delivered-utc": "2026-12-01T00:00:00Z",
+                    "channel-ref": "ref-2"}
+        log = work / "fields.log.jsonl"
+        log.write_text("".join(json.dumps(line) + "\n"
+                               for line in (event_1, event_2, delivery)),
+                       encoding="utf-8")
+        scanned, _, lines = gate._scan(log)
+        self.assertEqual(scanned, "")
+        self.assertEqual(lines, {gate._key(1): (1, event_1, 0, None),
+                                 gate._key(2): (2, event_2, 3, delivery)})
+        delivered_2 = dict(event_2, state="delivered", **{
+            "delivered-utc": "2026-12-01T00:00:00Z", "channel-ref": "ref-2"})
+        cases = {
+            "same": ([dict(event_1), dict(delivered_2)], ""),
+            "changed non-delivery field": (
+                [dict(event_1, row="remembered"), dict(delivered_2)],
+                "line 1 records row 'A' of event 1, where the library's "
+                "reader returns row 'remembered'"),
+            "non-delivery field of another type": (
+                [dict(event_1, cancelled=0), dict(delivered_2)],
+                "line 1 records cancelled False of event 1, where the "
+                "library's reader returns cancelled 0"),
+            "non-delivery field the reader drops": (
+                [{key: value for key, value in event_1.items()
+                  if key != "row"}, dict(delivered_2)],
+                "line 1 records row 'A' of event 1, where the library's "
+                "reader returns no row"),
+            "delivery with no delivery line": (
+                [dict(event_1, state="delivered", **{
+                    "delivered-utc": "2026-12-01T00:00:00Z",
+                    "channel-ref": "ref-1"}), dict(delivered_2)],
+                "line 1 records state 'undelivered' of event 1 and no line "
+                "delivers it, where the library's reader returns state "
+                "'delivered'"),
+            "delivery line whose delivery is not reported": (
+                [dict(event_1), dict(event_2)],
+                "line 3 delivers event 2, so its state is 'delivered', "
+                "where the library's reader returns state 'undelivered'"),
+            "delivery with another reference": (
+                [dict(event_1), dict(delivered_2, **{"channel-ref": "other"})],
+                "line 3 delivers event 2 with channel-ref 'ref-2', where the "
+                "library's reader returns channel-ref 'other'"),
+            "event under no event line": (
+                [dict(event_1), dict(delivered_2), dict(event_1, seq=3)], ""),
+        }
+        for name, (records, expected) in cases.items():
+            with self.subTest(case=name):
+                self.assertEqual(gate.reader_field_mismatch(lines, records),
+                                 expected)
+
+    def test_reader_field_mismatch_requires_every_event_line_undelivered(
+            self) -> None:
+        # In process: every event line must record state undelivered with
+        # an empty delivery UTC and channel reference, from the lines alone
+        # and whatever the reader returns, a delivered event's event line
+        # included; another value, another JSON type or a missing field is
+        # a finding that names the line and the field.
+        gate = load_linter_module(self.SCRIPT,
+                                  "lint_fleet_owner_report_undelivered")
+        undelivered = {"state": "undelivered", "delivered-utc": "",
+                       "channel-ref": ""}
+        event_1 = dict(undelivered, record="owner-report", seq=1, row="A")
+        event_2 = dict(undelivered, record="owner-report", seq=2, row="B")
+        delivery = {"record": "owner-report-delivery", "seq": 2,
+                    "delivered-utc": "2026-12-01T00:00:00Z",
+                    "channel-ref": "ref-2"}
+        delivered_2 = dict(event_2, state="delivered", **{
+            "delivered-utc": "2026-12-01T00:00:00Z", "channel-ref": "ref-2"})
+        records = [dict(event_1), dict(delivered_2)]
+        tail = ", a delivery being recorded only on its delivery line"
+        cases = {
+            "undelivered event lines": (event_1, event_2, delivery, ""),
+            "delivered event's event line delivered": (
+                event_1, dict(event_2, state="delivered"), delivery,
+                "line 2 records state 'delivered' of event 2, where an "
+                "event line records state 'undelivered'" + tail),
+            "delivered event's event line with another UTC": (
+                event_1, dict(event_2, **{
+                    "delivered-utc": "2000-01-01T00:00:00Z"}), delivery,
+                "line 2 records delivered-utc '2000-01-01T00:00:00Z' of "
+                "event 2, where an event line records delivered-utc ''"
+                + tail),
+            "delivered event's event line with another reference": (
+                event_1, dict(event_2, **{"channel-ref": "rewritten"}),
+                delivery,
+                "line 2 records channel-ref 'rewritten' of event 2, where "
+                "an event line records channel-ref ''" + tail),
+            "delivery folded into its event line": (
+                event_1, delivered_2, None,
+                "line 2 records state 'delivered' of event 2, where an "
+                "event line records state 'undelivered'" + tail),
+            "reference of another type": (
+                dict(event_1, **{"channel-ref": None}), event_2, delivery,
+                "line 1 records channel-ref None of event 1, where an "
+                "event line records channel-ref ''" + tail),
+            "missing state": (
+                {key: value for key, value in event_1.items()
+                 if key != "state"}, event_2, delivery,
+                "line 1 records no state of event 1, where an event line "
+                "records state 'undelivered'" + tail),
+        }
+        for name, (line_1, line_2, line_3, expected) in cases.items():
+            with self.subTest(case=name):
+                lines = {gate._key(1): (1, line_1, 0, None),
+                         gate._key(2): ((2, line_2, 3, line_3) if line_3
+                                        else (2, line_2, 0, None))}
+                self.assertEqual(gate.reader_field_mismatch(lines, records),
+                                 expected)
+
+    def test_scan_ignores_empty_lines_and_refuses_other_non_json_lines(self) -> None:
+        # In process: an empty line between records is ignored, as the
+        # residual and the spec state, and a non-empty line that is not a
+        # JSON object, a line of one space included, is refused.
+        gate = load_linter_module(self.SCRIPT, "lint_fleet_owner_report_empty")
+        work = Path(tempfile.mkdtemp(prefix="fleet-owner-report-empty-",
+                                     dir=FIXTURE_DIR))
+        self.addCleanup(shutil.rmtree, work, ignore_errors=True)
+        event = '{"record": "owner-report", "seq": 1}'
+        delivery = '{"record": "owner-report-delivery", "seq": 1}'
+        for name, text, expected in (
+                ("empty", event + "\n\n" + delivery + "\n", ""),
+                ("space", event + "\n \n" + delivery + "\n",
+                 "line 2 is not a JSON object")):
+            with self.subTest(case=name):
+                log = work / (name + ".log.jsonl")
+                log.write_text(text, encoding="utf-8")
+                self.assertEqual(gate.scan_lines(log), expected)
+        statement = ("the scan ignores empty lines and refuses a non-empty "
+                     "line that is not a JSON object")
+        self.assertIn(statement, gate.RESIDUAL)
+        self.assertIn(statement, self._spec_text())
+        self.assertIn("it ignores empty lines and refuses a non-empty line "
+                      "that is not a JSON object", " ".join(gate.__doc__.split()))
+
+    @staticmethod
+    def _spec_text() -> str:
+        return " ".join(_resolve_path(
+            "specs/specification-audit-programme.md").read_text(
+                encoding="utf-8").split())
+
+    def test_residual_scan_clause_is_the_spec_clause(self) -> None:
+        # The gate's printed residual and the spec state the same scan
+        # clause, the comparison with the reader's sequence numbers in it.
+        gate = load_linter_module(self.SCRIPT, "lint_fleet_owner_report_clause")
+        residual = " ".join(gate.RESIDUAL.split())
+        tail = "hidden by the reader fails"
+        self.assertIn("a log whose event lines' sequence numbers are not "
+                      "exactly those of the events the reader returns, so an "
+                      "event recorded again under a new sequence number and "
+                      + tail, residual)
+        self.assertNotIn("an event recorded twice", residual)
+        start = residual.index("so a change that loosens that reader can widen")
+        clause = residual[start:residual.index(tail) + len(tail)]
+        self.assertIn(clause, self._spec_text())
+
+    def test_renamed_record_kinds_are_not_said_to_widen(self) -> None:
+        # The scan refuses every log of renamed record kinds, so neither the
+        # gate's docstring nor the spec says renaming them can widen what
+        # the gate accepts.
+        gate = load_linter_module(self.SCRIPT, "lint_fleet_owner_report_rename")
+        for name, text in (("docstring", " ".join(gate.__doc__.split())),
+                           ("spec", self._spec_text())):
+            with self.subTest(text=name):
+                self.assertNotIn("renames its record kinds", text)
+                self.assertIn("so a change that loosens its reader can widen "
+                              "what the gate accepts in the other ways that "
+                              "reader refuses, though not past the gate's own "
+                              "scan", text)
+
+    def test_newest_first_finding_counts_match_the_spec_and_docstring(self) -> None:
+        # The spec and this class's docstring state the number of findings
+        # the newest-first fixtures assert.
+        full = [self.NEWEST_FIRST_FINDING, self.ORACLE_NEWEST_FIRST] + list(
+            self.ORACLE_NEWEST_FIRST_RETRY)
+        silent = [self.ORACLE_NEWEST_FIRST] + list(self.ORACLE_NEWEST_FIRST_RETRY)
+        self.assertEqual((len(full), len(silent)), (4, 3))
+        spec = self._spec_text()
+        self.assertIn("a drain that sends newest first gives four findings", spec)
+        self.assertIn("still gives the oracle's three findings", spec)
+        self.assertNotIn("a drain that sends newest first gives two findings", spec)
+        doc = " ".join(type(self).__doc__.split())
+        self.assertIn("asserts exit 1 with exactly four finding lines", doc)
+        self.assertNotIn("exactly two finding lines", doc)
+
+    def test_residual_field_clause_is_the_spec_clause(self) -> None:
+        # The gate's printed residual and the spec state the same clause
+        # for the comparison of each returned event with its lines, and
+        # the docstrings name it.
+        gate = load_linter_module(self.SCRIPT, "lint_fleet_owner_report_fields_clause")
+        boundaries = ("a delivery line's fields other than record, seq, "
+                      "delivered-utc and channel-ref are not compared; the "
+                      "library's reader runs before the gate's scan, so a "
+                      "reader that rewrites the log is compared against "
+                      "bytes it chose; and equivalent JSON rewrites "
+                      "(whitespace, key order or another encoding of the "
+                      "same value) are not byte-level append-only "
+                      "violations")
+        clause = ("a log with an event line whose state, delivered-utc or "
+                  "channel-ref is missing or is not undelivered, an empty "
+                  "text and an empty text, checked from the log's lines "
+                  "alone, since a delivery is recorded only on its delivery "
+                  "line, a delivered event's event line included, and a log "
+                  "in which an event the reader returns differs from its "
+                  "event line in a field other than its delivery state, UTC "
+                  "and reference, or from the log's lines in those three, "
+                  "which must be delivered with the delivery line's UTC and "
+                  "reference exactly when a delivery line delivers it and "
+                  "undelivered otherwise, so, within the three boundaries "
+                  "that follow, an event line rewritten on disk under a "
+                  "reader that returns remembered bodies fails, a delivered "
+                  "event's included, and so does a delivery the reader "
+                  "reports that no delivery line records, one folded into "
+                  "its event line with its delivery line removed included, "
+                  "or one a delivery line records that the reader does not "
+                  "report; the three boundaries: " + boundaries)
+        self.assertIn(clause, " ".join(gate.RESIDUAL.split()))
+        self.assertIn(clause, self._spec_text())
+        self.assertNotIn("the event line's own otherwise, so an event line",
+                         " ".join(gate.RESIDUAL.split()))
+        doc = " ".join(gate.__doc__.split())
+        self.assertIn("So, within the three boundaries that follow, an event "
+                      "line rewritten on disk under a reader that returns "
+                      "remembered bodies is a finding, a delivered event's "
+                      "included, and so is a delivery the reader reports "
+                      "that no delivery line records, one folded into its "
+                      "event line with its delivery line removed included, "
+                      "or one a delivery line records that the reader does "
+                      "not report. The three boundaries: " + boundaries,
+                      doc)
+        for function, name in ((gate._scan, "delivery line"),
+                               (gate.reader_mismatch, "reader_field_mismatch"),
+                               (gate.LogBook.read, "reader_field_mismatch")):
+            with self.subTest(function=function.__name__):
+                self.assertIn(name, " ".join(function.__doc__.split()))
+
+    def test_library_docstring_names_the_repeated_sequence_number_refusal(
+            self) -> None:
+        # The library's reader refuses a repeated sequence number, not an
+        # event recorded again under a new one, and its docstring says so.
+        text = " ".join(_resolve_path("tools/fleet_owner_report.py").read_text(
+            encoding="utf-8").split())
+        self.assertNotIn("an event recorded twice", text)
+        self.assertIn("a delivery line without a delivery UTC of the stated "
+                      "form or without a channel reference, an event line "
+                      "under a sequence number an earlier event line has, a "
+                      "delivery of an unknown event", text)
+
+    def test_class_docstring_states_what_the_schema_probe_writes(self) -> None:
+        # The end-to-end schema probe writes only lists; the docstring must
+        # say so and name the in-process test as the per-field value check.
+        text = " ".join(type(self).__doc__.split())
+        self.assertNotIn("writes a value the schema does not allow", text)
+        self.assertIn("drops any field of its record schema, or writes a list "
+                      "as its value, on an event line or a delivery line, "
+                      "fails end to end", text)
+        self.assertIn("the per-field value check is the in-process test "
+                      "``test_each_field_rule_refuses_a_wrong_value_by_name``",
+                      text)
+        self.assertTrue(hasattr(type(self),
+                                "test_each_field_rule_refuses_a_wrong_value_by_name"))
+
+    def test_t14_check_that_cannot_run_fails(self) -> None:
+        self._fails(self._fixture_root(library_stub="raising-drain"), [
+            "the T14 check cannot run on the build (RuntimeError: stub drain fails)",
+            "oracle: the library's run cannot run on the build (RuntimeError: stub "
+            "drain fails)"])
+
+    def test_parser_reading_unlike_the_case_data_fails(self) -> None:
+        self._fails(self._fixture_root(cancelled="[]"), [
+            "the parser reads the malformed lines 4 (cancelled), 8, and the T14 case "
+            "data names 4, 8; T14 expects one owner-report event for each named line"])
+
+    def test_parser_reading_no_malformed_line_fails(self) -> None:
+        self._fails(self._fixture_root(parser_stub=True), [
+            "the parser reads the malformed lines none, and the T14 case data names "
+            "4 (cancelled), 8; T14 expects one owner-report event for each named line",
+            self.TOO_FEW_OFFERED,
+            "oracle T14 (a): with no owner channel the 4g sink received none; the "
+            "case data expects " + self.EXPECTED_SINK,
+            "oracle T14 (a) log: the log holds, in sequence order, disable "
+            "withdrawal 1.1.0; the case data expects " + self.EXPECTED_EVENTS,
+            "oracle T14 (c): the owner channel was offered, in this order, disable "
+            "withdrawal 1.1.0; the case data expects " + self.EXPECTED_EVENTS]
+            + self._too_few(self.DISABLE, self.EXPECTED_EVENTS))
+
+    def test_missing_library_exits_2(self) -> None:
+        self._exits_2(self._fixture_root(library=False), f"{self.LIBRARY}: missing")
+
+    def test_cancelled_line_that_is_not_malformed_exits_2(self) -> None:
+        self._exits_2(self._fixture_root(cancelled="[5]"),
+                      "cancelled-lines: every cancelled line must be one of the "
+                      "malformed-lines")
+
+    def test_expected_event_count_unlike_its_list_exits_2(self) -> None:
+        self._exits_2(self._fixture_root(count=2),
+                      "expected-events: 2 is not the number of [[expected-event]] "
+                      "entries (3)")
+
+    def test_expected_event_kind_array_or_table_exits_2(self) -> None:
+        # The kind is read as a string before the table lookup, so an array
+        # or a table there is the case data's prerequisite failure, not a
+        # traceback.
+        for value in ("[]", "{ }"):
+            with self.subTest(kind=value):
+                root = self._fixture_root()
+                case = root / self.CASE
+                body = case.read_text(encoding="utf-8")
+                case.write_text(body.replace('kind = "malformed-line"',
+                                             f"kind = {value}", 1),
+                                encoding="utf-8")
+                result = run_linter(self.SCRIPT, "--root", root)
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertIn("[[expected-event]] 1 kind: must be one of "
+                              "malformed-line, disable-cause", result.stderr)
+
+    def test_disable_cause_several_exits_2(self) -> None:
+        self._exits_2(self._fixture_root(cause="several"),
+                      "cause: must be one of withdrawal, rejection, urgent-fix")
+
+    def test_symlinked_fixture_exits_2(self) -> None:
+        root = self._fixture_root()
+        hashes = root / self.HASHES
+        moved = hashes.with_name("moved.txt")
+        hashes.rename(moved)
+        hashes.symlink_to(moved.name)
+        self._exits_2(root, f"{self.HASHES}: symbolic link refused")
 
 
 if __name__ == "__main__":

@@ -283,6 +283,14 @@ run_gate "Internal work reference floor audit"                    python3 .claud
 # blocking (dropping --advisory here, in .pre-commit-config.yaml and in
 # GATE_ARGV of lint-audit-gate-parity.py) is a later owner decision.
 run_gate "Cross-destination load map audit"                       python3 .claude/skills/corpus-management/tools/lint-cross-destination-loads.py --advisory
+run_gate "Fleet byte-binding audit"                               python3 .claude/skills/corpus-management/tools/lint-fleet-byte-binding.py
+run_gate "Fleet install-route audit"                              python3 .claude/skills/corpus-management/tools/lint-fleet-install-route.py
+run_gate "Fleet inventory completeness audit"                     python3 .claude/skills/corpus-management/tools/lint-fleet-inventory.py
+run_gate "Fleet pin-record schema audit"                          python3 .claude/skills/corpus-management/tools/lint-fleet-pin-schema.py
+run_gate "Fleet review audit"                                     python3 .claude/skills/corpus-management/tools/lint-fleet-review.py
+run_gate "Fleet near-miss report audit"                           python3 .claude/skills/corpus-management/tools/lint-fleet-near-miss.py
+run_gate "Fleet N6 dual withdrawal reading audit"                 python3 .claude/skills/corpus-management/tools/lint-fleet-n6-reading.py
+run_gate "Fleet owner-report step audit"                          python3 .claude/skills/corpus-management/tools/lint-fleet-owner-report.py
 
 # ----------------------------------------------------------------------
 # Summary
