@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The FR-PIN-1 owner-report events, their drain and the withdrawal parser's
-step 6a (pin plan step H4, build step 11a; the pin plan's section 5
-owner-report event and drain, and its section 7.2 step 6a).
+step 6a (pin plan step H4, build step 11a; the FR-PIN-1 pin plan's section 5
+event and drain, and its section 7.2 step 6a; todo-ref-ok: pin plan section).
 
 This module is a library, not a gate: no audit runner, pre-commit hook or
 workflow runs it directly, no section 6 row names it, and it has no command
@@ -48,10 +48,10 @@ What it holds:
 - The stubs. ``StubOwnerChannel`` and ``Stub4gSink`` stand in for the owner
   channel and posluns's 4g intake. They send nothing anywhere: they record
   what they are given.
-- The T14 check, ``t14_findings``: the pin plan's section 8.2 test T14, run
-  against a build's step 6a and drain with the stubs, in a work directory the
-  caller gives. It returns the deviations it finds; an empty list is a pass. A
-  drain that does not send oldest first is a deviation.
+- The T14 check, ``t14_findings``, runs test T14 of the FR-PIN-1 pin plan's
+  section 8.2 (todo-ref-ok: pin plan section) against a build's step 6a and
+  drain with the stubs, in a work directory the caller gives, and returns its
+  deviations (a drain not sending oldest first is one); an empty list passes.
 
 What is left to pin plan step H5 [plan assignment]: the real owner channel,
 which waits for the owner's answer to OQ-O part (b), and live event writing
@@ -455,8 +455,8 @@ def ticking_clock(start: str) -> Callable[[], str]:
 
 def t14_findings(hashes: bytes, project: str, disables: Iterable[Disable], *,
                  workdir, fetch_utc: str, step6a=malformed_line_events,
-                 drain_fn=drain) -> list[str]:
-    """Run T14 (pin plan section 8.2) against ``step6a`` and ``drain_fn``
+                 drain_fn=drain) -> list[str]:  # todo-ref-ok: pin plan section
+    """Run T14 (FR-PIN-1 pin plan section 8.2) on ``step6a`` and ``drain_fn``
     with the stub owner channel and the stub 4g sink, writing only two event
     logs in ``workdir``, an existing directory, and return its deviations.
 

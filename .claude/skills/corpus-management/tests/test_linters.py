@@ -49055,7 +49055,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         check-version-bump-on-pr.py NO_FS F c0aaefac08a658834846417e1049dd17cdec4caae3224914fcb64c863a8b2ad1
         citation_publishers.py PASSIVE F 8f367f75830d8b235e1019615b4e876c0ee562c6c5819e4bf4118325f1bb5dff
         cobit_iso31000_reference.py PASSIVE F 396aa674262ec1a794c27adb7ce50f8b2adbfe863eec66e7845a45a07fbd2c61
-        fleet_owner_report.py PASSIVE F 15a9e130d6fb5a3062dd15be1f16dfbc3ed6c05e23fbd33581a1ec0d13ae4a5f
+        fleet_owner_report.py PASSIVE F 6cb66051f8337eb0c0798f7f47a308da17d2aff2c212bb7fb04162dd03a5701b
         fleet_records.py OWN F 2f12253aa3df0e68b8a106b9d39477bae94e8679f1e15a0f97a65a79a47de431
         fleet_withdrawal.py PASSIVE F d047b648af8d22d0885c04d94babd27262f81a16dfc6253dbab609d53056ec3e
         gate-scope-manifest.json DATA F 5015eec71beb96fd6d594c147a7a31fed51cde42384938907259c95d773638d4
@@ -49100,8 +49100,8 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-fleet-byte-binding.py OWN F 0fff028bac5299d27c9dfbfb5632ad8896d6bb95fc553cb1550a995b9ec9f127
         lint-fleet-install-route.py OWN F 76001ebf2bb65d1a0962670a6bcccb3d45fa2771ecf4991427f2b8b2951ffdbe
         lint-fleet-inventory.py OWN F 12d1672006dfc636360034a2cb60ba7afa8df7fcfd64f3dedfbb8e49ff710e27
-        lint-fleet-n6-reading.py OWN F 9fb71a7184317be84aaaaeaa5c94ea8aa5c2e4cbdff7d51f6e8faf45c03dd109
-        lint-fleet-near-miss.py OWN F d0839b6de793a886c0966a696ab44b365e8dffe5d32cdf815dba5b59fc988eb4
+        lint-fleet-n6-reading.py OWN F 2dbac41b3b1e076c06ceea4bcb4c53b71df5739fec8eccda7c7311141e3e9b95
+        lint-fleet-near-miss.py OWN F 581ca2cea6ece330c8b02d3f03f0ea43fc43a7d90875efbab48fc83faab396fa
         lint-fleet-owner-report.py OWN F c801457453946100a3c673b9c5b5ce4639e1016a390f36f8e10090a6da891d4f
         lint-fleet-pin-schema.py OWN F 35bfcf6a89c4453170b34dfd6829a6335e16ec1739c6aa6036c3802ddca23f40
         lint-fleet-review.py OWN F 255d1409da0f32f20b7a1ed648cb23d5fcf16890f6562f7ee9d315689340e079

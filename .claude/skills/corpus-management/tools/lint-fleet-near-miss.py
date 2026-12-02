@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Fleet near-miss report gate (gate 119; FR-PIN-1 gate G9, offline).
 
-The build under check is grc's section 7.2 withdrawal parser,
-``fleet_withdrawal.py`` in this directory (pin plan step H4, build step 8).
-Its step 11 reports, as F5b, every comment line of a group that holds
-"withdrawn" or "restored" in any letter case and that it read neither as a
-valid nor as a malformed line; the report changes no decision (pin plan
-F5b row, a reading the plan marks inferred). This gate runs that parser on
-the checked-in T9 fixture and fails the build on any deviation:
+The build under check, ``fleet_withdrawal.py`` in this directory (pin plan step
+H4, build step 8), is grc's withdrawal parser of the FR-PIN-1 pin plan's
+section 7.2 (todo-ref-ok: pin plan section). Its step 11 reports, as F5b, every
+comment line of a group that holds "withdrawn" or "restored" in any letter case
+and that it read as neither a valid nor a malformed line; the report changes no
+decision (pin plan F5b row, a reading the plan marks inferred). This gate runs
+that parser on the checked-in T9 fixture and fails the build on any deviation:
 
 - a near-miss line of a case with no F5b report;
 - a near-miss line with more than one F5b report (one report per distinct

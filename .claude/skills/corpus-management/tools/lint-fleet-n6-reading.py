@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Fleet N6 dual withdrawal reading gate (gate 120; FR-PIN-1 gate G10, offline).
 
-The build under check is grc's section 7.2 withdrawal parser,
-``fleet_withdrawal.py`` in this directory (pin plan step H4, build step 8).
-Its step 10 is the N6 reading: once need N6 lands, a row is withdrawn when
-its status is ``withdrawn`` or the step 9 reading of its comment lines reads
-it so, never by the status alone (r24 section 5c). This gate runs that parser
-in N6 mode on the checked-in T10 fixture and fails the build on any
-deviation:
+The build under check, ``fleet_withdrawal.py`` in this directory (pin plan step
+H4, build step 8), is grc's withdrawal parser of the FR-PIN-1 pin plan's
+section 7.2 (todo-ref-ok: pin plan section). Its step 10 is the N6 reading:
+once need N6 lands, a row is withdrawn when its status is ``withdrawn`` or the
+step 9 reading of its comment lines reads it so, never by the status alone (r24
+section 5c). This gate runs that parser in N6 mode on the checked-in T10
+fixture and fails the build on any deviation:
 
 - a T10 row that the parser, in N6 mode, does not read withdrawn: a build
   that reads only the status fails on the row whose status is ``release``
