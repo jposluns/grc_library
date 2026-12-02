@@ -815,7 +815,7 @@ without the private reference sibling).
 | EU MiCA Commission Implementing Regulation (EU) 2025/304 (ITS: standard forms, templates and procedures for notification by certain financial entities intending to provide crypto-asset services) | Commission Implementing Regulation (EU) 2025/304 of 31 October 2024 | EU |  | FREE |
 | EU MiCA Commission Implementing Regulation (EU) 2025/306 (ITS: standard forms, templates and procedures for authorisation as a crypto-asset service provider) | Commission Implementing Regulation (EU) 2025/306 of 31 October 2024 | EU |  | FREE |
 | EU NIS2 Commission Implementing Regulation (EU) 2024/2690 (cybersecurity risk-management measures and significant-incident specification) | Commission Implementing Regulation (EU) 2024/2690 of 17 October 2024 | EU |  | FREE |
-| EU Whistleblower Directive, Directive (EU) 2019/1937 (consolidated text to 2 May 2023) |  | EU |  | FREE |
+| EU Whistleblower Directive, Directive (EU) 2019/1937 (consolidated text to 30 December 2024) | EUR-Lex consolidated text of 30 December 2024 (CELEX 02019L1937-20241230) | EU | https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02019L1937-20241230 | FREE |
 | European Electronic Communications Code (EECC), Directive (EU) 2018/1972 |  | EU |  | FREE |
 | Fair Credit Reporting Act (FCRA), 15 U.S.C. Ch. 41 Subch. III (§ 1681 et seq.) |  | US |  | FREE |
 | Federal Information Security Modernization Act (FISMA), 44 U.S.C. Ch. 35 Subch. II (§ 3551 et seq.) |  | US |  | FREE |
