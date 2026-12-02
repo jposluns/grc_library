@@ -1482,7 +1482,7 @@ class PositiveAllowTests(unittest.TestCase):
         """Wait until the supervisor shows the hook's signal mask (blocking its signals is
         its first act) or has exited, whichever comes first. An exit first fails with its
         exit status and output; the whole wait is bounded once, by MASK_WAIT_SECONDS, and a
-        mask first seen after that bound fails as no mask.
+        mask first seen at that bound or after it fails as no mask.
 
         SigBlk must equal the hook's mask exactly: every valid signal (SIGKILL and SIGSTOP
         never show). The full mask, every signal blocked with 32 and 33 included, has also
@@ -1578,10 +1578,11 @@ class PositiveAllowTests(unittest.TestCase):
                         self.assertEqual(str(caught.exception), failure)
                 proc.poll.assert_not_called()
 
-    def test_a_mask_first_matching_after_the_deadline_fails(self):
-        # The first read misses and the second matches, and the deadline passes between
-        # the two reads, so the wait fails as no mask. The remaining budget must be read
-        # again on every pass: a wait that computes it once before the loop returns here.
+    def test_a_mask_first_matching_at_the_deadline_fails(self):
+        # The first read misses and the second matches, and the second read is exactly at
+        # the deadline, where the remaining budget is 0, so the wait fails as no mask. The
+        # remaining budget must be read again on every pass: a wait that computes it once
+        # before the loop returns here.
         expected = 0
         for signum in signal.valid_signals():
             if signum not in (signal.SIGKILL, signal.SIGSTOP):
