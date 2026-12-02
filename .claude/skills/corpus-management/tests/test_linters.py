@@ -49085,7 +49085,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-cobit-iso31000-citations.py CWD F bdb88516b2a7be63c386f9d302b931d8ab6c070b3837e9ea6e619babad61eeff
         lint-cobit-title-text.py CWD F effc72d7b5320bdfb6371840aa67de751c55f1f9d34f358909ac82092bedfba9
         lint-collection-enumeration-consistency.py NO_FS F be222202b9df1a9c628e982cbcbd1f104bca12c2948f6661119359494ee0d37f
-        lint-cross-destination-loads.py OWN F 88c82495b35e33c7038859b2cd50128792abea260c0ecb54fef6cd5a1733f57f
+        lint-cross-destination-loads.py OWN F 99b4c92ee834468b06961eced02944eee9338f8c210ba596edd1afddb1847520
         lint-cross-doc-numbers.py CWD F 1e52e0be3d4b626dbadcbb0dff30aaec11e63b6404ca5577ecf5f562ece2b94d
         lint-cross-file-section-names.py CWD F 6e20b7114ab82452d0d9711e80c85235882baae36e108bae7a8ab25eb5830283
         lint-cross-file-section-refs.py CWD F eeaf1d07db7c72f64660a0964614ccb4de1cbd648cfebf94ba96e940b0575c48
@@ -49097,7 +49097,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-document-iso-annex-a.py OWN F 2013f08f6a062b91ac609daf092fee9c3021538155ed3442e82dcfa4298cfdd9
         lint-external-link-domains.py CWD F bb427c0ef0cf4bfc5a63e8b69f917998275d55887b832ede1a8256296e04985b
         lint-filename-title-alignment.py ROOT F 425af063d16a333f1ae02a1b2f7afbd6cf867e4aaae3bd8ee659603f1851b58d
-        lint-fleet-byte-binding.py OWN F db1e1dede51b19adeecfc123d85399830db913c20b6c57fcc987e3427e5ec3f0
+        lint-fleet-byte-binding.py OWN F 0fff028bac5299d27c9dfbfb5632ad8896d6bb95fc553cb1550a995b9ec9f127
         lint-fleet-install-route.py OWN F 76001ebf2bb65d1a0962670a6bcccb3d45fa2771ecf4991427f2b8b2951ffdbe
         lint-fleet-inventory.py OWN F 12d1672006dfc636360034a2cb60ba7afa8df7fcfd64f3dedfbb8e49ff710e27
         lint-fleet-n6-reading.py OWN F 9fb71a7184317be84aaaaeaa5c94ea8aa5c2e4cbdff7d51f6e8faf45c03dd109

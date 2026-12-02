@@ -360,7 +360,8 @@ RESIDUAL, stated (the same text the gate prints once on every run that gets past
     that copy or run repository tools are not fully declared in the load
     map, and a separate backlog item covers a probe for them; the ten reads
     of the [freeze.files] paths of fleet-inventory.toml that
-    lint-fleet-byte-binding.py makes (its line 180) are undeclarable
+    lint-fleet-byte-binding.py makes (its line 186), and the same ten reads
+    that fleet_records.py makes (its line 421), are undeclarable
     register-data reads, since their names come from the register's data
     and a via cites only a tracked Python file, and they are covered by
     this residual (paths built at run time are not seen); a module a
@@ -546,7 +547,7 @@ DECLARATIONS = frozenset({DESTINATIONS_PATH, LOAD_MAP_PATH, FORK_PATH})
 # repository's load map and the digest allowlist_digest gives for it. The
 # docstring's "The allowlist pin" says when it is checked and how to update it.
 ALLOWLIST_SIZE = 129
-ALLOWLIST_SHA256 = "1f052508de976d4bedced46fa4fde64566440097c34437c57168b651b719fb34"
+ALLOWLIST_SHA256 = "f1a7987c1400fcc3920da4b2daa8c3e8adf20b260e4f5720197671bd2cae5af4"
 # The Claude Code configuration folders an adopter area may name.
 ADOPTER_AREAS = (".claude/rules/", ".claude/skills/", ".claude/commands/",
                  ".claude/agents/", ".claude/hooks/")
@@ -702,7 +703,9 @@ RESIDUAL = ("residual: the gate does not read what Python loads at run time: a "
             "repository tools are not fully declared in the load map, and a "
             "separate backlog item covers a probe for them; the ten reads of "
             "the [freeze.files] paths of fleet-inventory.toml that "
-            "lint-fleet-byte-binding.py makes (its line 180) are undeclarable "
+            "lint-fleet-byte-binding.py makes (its line 186), and the same "
+            "ten reads that fleet_records.py makes (its line 421), are "
+            "undeclarable "
             "register-data reads, since their names come from the register's "
             "data and a via cites only a tracked Python file, and they are "
             "covered by this residual (paths built at run time are not seen); "

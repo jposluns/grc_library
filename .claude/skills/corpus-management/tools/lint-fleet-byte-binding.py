@@ -70,6 +70,12 @@ library and ``fleet_records.py`` alone. It prints its stated residual on
 every run. ``--root`` overrides the repository root it reads from; it exists for the gate-36 regression tests, which point it
 at a synthetic tree.
 
+Its reads of the files a freeze binds take their names from the register's
+``[freeze.files]`` data, so no load-map declaration can cite them; its
+``[[dynamic]]`` note in the cross-destination load map and the residual of
+``lint-cross-destination-loads.py`` record them as undeclarable
+register-data reads.
+
 Exit codes:
 
     0   every bound file matches and no other file sits under an

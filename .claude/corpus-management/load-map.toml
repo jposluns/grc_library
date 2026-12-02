@@ -2311,7 +2311,7 @@ note = "declared from reading the source: a search script listed the lines namin
 [[dynamic]]
 source = ".claude/skills/corpus-management/tools/lint-cross-destination-loads.py"
 loads = [
-  { path = ".claude/skills/corpus-management/tools/lint_common.py", line = 534, text = "import lint_common" },
+  { path = ".claude/skills/corpus-management/tools/lint_common.py", line = 535, text = "import lint_common" },
 ]
 note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs)"
 
@@ -2422,9 +2422,9 @@ note = "declared from reading the source: a search script listed the lines namin
 source = ".claude/skills/corpus-management/tools/lint-fleet-byte-binding.py"
 loads = [
   { path = ".claude/skills/corpus-management/registers/fleet-inventory.toml", line = 81, text = "INVENTORY_REL = REGISTERS_REL + \"/fleet-inventory.toml\"", via = ".claude/skills/corpus-management/tools/fleet_records.py" },
-  { path = ".claude/skills/corpus-management/tools/fleet_records.py", line = 100, text = "import fleet_records" },
+  { path = ".claude/skills/corpus-management/tools/fleet_records.py", line = 106, text = "import fleet_records" },
 ]
-note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs); it reads fleet-inventory.toml through fleet_records.load_inventory (line 318), and fleet_records.py names that file at the cited line; its ten reads of the [freeze.files] paths of fleet-inventory.toml (line 180) are undeclarable register-data reads, since their names come from the register's data and a via cites only a tracked Python file, and they are covered by the gate's run-time residual (paths built at run time are not seen); its read of fleet-pins.toml through fleet_records.PINS_REL (line 263) is pending, since that file is not yet tracked, and is to be declared via fleet_records.py line 84 when the file is first tracked"
+note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs); it reads fleet-inventory.toml through fleet_records.load_inventory (line 324), and fleet_records.py names that file at the cited line; its ten reads of the [freeze.files] paths of fleet-inventory.toml (line 186) are undeclarable register-data reads, since their names come from the register's data and a via cites only a tracked Python file, and they are covered by the gate's run-time residual (paths built at run time are not seen); its read of fleet-pins.toml through fleet_records.PINS_REL (line 269) is pending, since that file is not yet tracked, and is to be declared via fleet_records.py line 84 when the file is first tracked"
 
 [[dynamic]]
 source = ".claude/skills/corpus-management/tools/lint-fleet-install-route.py"
