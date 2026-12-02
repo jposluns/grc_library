@@ -5,8 +5,8 @@ H4, build step 8; the pin plan's section 7.2 parser).
 This module is a library, not a gate: no audit runner, pre-commit hook or
 workflow runs it, no section 6 row names it, and it has no command line. The
 later gates that wire it are the near-miss report G9, the dual withdrawal
-reading G10 and the owner-report step G11, which are gates 118, 119 and
-120.
+reading G10 and the owner-report step G11, which are gates 119, 120 and
+121.
 
 It reads text and writes nothing. The caller passes the text of a hashes.txt
 and the register project whose group it wants; the parser reads no file, makes

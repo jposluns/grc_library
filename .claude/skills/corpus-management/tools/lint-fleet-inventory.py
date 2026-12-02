@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fleet inventory completeness audit (gate 115; FR-PIN-1 gate G5, offline).
+"""Fleet inventory completeness audit (gate 116; FR-PIN-1 gate G5, offline).
 
 Every tracked file that looks like an installed artefact has an entry in
 grc's fleet records. The gate lists the files git tracks (``git ls-files``)
@@ -16,7 +16,7 @@ Such a file passes when one entry covers it:
   path;
 - a ``[[freeze]]`` entry of the fleet inventory whose ``installed-path``
   holds the path (whether the freeze binds or excludes the file is the
-  byte-binding check, gate 113);
+  byte-binding check, gate 114);
 - an ``[[out-of-scope]]`` entry naming the path, or a directory entry ending
   in ``/**`` that holds it;
 - a ``[[pin]]`` record of the pin records file, when that file exists, whose
@@ -76,7 +76,7 @@ RESIDUAL = (
     "gitignored artefact is not seen; names are matched exactly and with "
     "case, so a LICENSE.md, LICENCE, COPYING or lower-case spelling is not "
     "seen; a file covered by a [[freeze]] installed-path is not checked here "
-    "for being bound or excluded (gate 113 checks that); a [[pin]] record's "
+    "for being bound or excluded (gate 114 checks that); a [[pin]] record's "
     "own fields are not checked here"
 )
 
@@ -164,7 +164,7 @@ def classify_coverage(rel: str, inventory: dict, pin_paths: list[str],
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        description="Fleet inventory completeness audit (gate 115): every "
+        description="Fleet inventory completeness audit (gate 116): every "
                     "tracked SKILL.md, plugin.json, marketplace.json, "
                     "PROVENANCE.md, PIN.toml, pin.toml, LICENSE or NOTICE "
                     "file is on grc's own list or has a [[pin]], [[freeze]] "

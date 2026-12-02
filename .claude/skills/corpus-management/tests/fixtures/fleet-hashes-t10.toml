@@ -1,5 +1,5 @@
 # Expected readings of the T10 fixture fleet-hashes-t10.txt, read by gate
-# 119, lint-fleet-n6-reading.py. Each case is one group of the fixture;
+# 120, lint-fleet-n6-reading.py. Each case is one group of the fixture;
 # withdrawn-row-lines lists the one-based line numbers of the rows the
 # withdrawal parser must read withdrawn in N6 mode. Case a is a row whose
 # status is withdrawn with no withdrawal line; case b is a row whose status is

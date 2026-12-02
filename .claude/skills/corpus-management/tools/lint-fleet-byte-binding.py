@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fleet byte-binding audit (gate 113; FR-PIN-1 gate G2, offline).
+"""Fleet byte-binding audit (gate 114; FR-PIN-1 gate G2, offline).
 
 Binds the bytes of every ``[[freeze]]`` entry of
 ``.claude/skills/corpus-management/registers/fleet-inventory.toml`` and, when
@@ -28,7 +28,7 @@ compared (the grc-authored ``PROVENANCE.md`` of the vendored cleanlanguage
 copy is excluded this way). A pin record has no excluded table, so every file
 under its installed-path must be named in its ``installed-files``.
 
-A pin record is bound when it is checked as ordinary, as gate 116 reads it:
+A pin record is bound when it is checked as ordinary, as gate 117 reads it:
 its ``state`` is not ``held-reference`` or ``held-release``, so a record with
 no state, or with any other state, is bound and a typo cannot hide a record.
 A held-install record written by posluns under r24 section 8c is not bound
@@ -54,7 +54,7 @@ record matches its freeze, each difference, or why nothing was compared (no
 freeze pairs with it, or its ``installed-files`` holds no value to compare). A
 difference never fails the record, never changes the exit code and is
 never a prerequisite failure, since no gate fails on posluns's record.
-The gate never fails on any other pin-record field, which gate 116 checks;
+The gate never fails on any other pin-record field, which gate 117 checks;
 but an ordinary record whose ``installed-path`` is not a clean
 repository-relative path, or whose ``installed-files`` is not a table of
 paths under that installed-path to 64-character lowercase hexadecimal
@@ -298,7 +298,7 @@ def ordinary_pin_bindings(
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        description="Fleet byte-binding audit (gate 113): every [[freeze]] "
+        description="Fleet byte-binding audit (gate 114): every [[freeze]] "
                     "and ordinary [[pin]] bound file matches its recorded "
                     "SHA-256 and no other file sits under an installed-path."
     )

@@ -7,7 +7,7 @@
 # malformed line, standing or cancelled, and one for the disable cause.
 # malformed-lines lists the one-based line numbers of the malformed lines in
 # fleet-hashes-t14.txt, counting LF line ends from its first line.
-# expected-events and the [[expected-event]] list below are gate 120's
+# expected-events and the [[expected-event]] list below are gate 121's
 # independent oracle: the events T14 expects, in creation order, stated here
 # and never taken from the library under check. A malformed-line event names
 # its register project, its row, its line number, the line's exact text and

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fleet near-miss report gate (gate 118; FR-PIN-1 gate G9, offline).
+"""Fleet near-miss report gate (gate 119; FR-PIN-1 gate G9, offline).
 
 The build under check is grc's section 7.2 withdrawal parser,
 ``fleet_withdrawal.py`` in this directory (pin plan step H4, build step 8).
@@ -287,7 +287,7 @@ def check_case(parser, text: str, lines: list[str], case: Case,
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        description="Fleet near-miss report gate (gate 118): the withdrawal "
+        description="Fleet near-miss report gate (gate 119): the withdrawal "
                     "parser, on the checked-in T9 fixture, reports each "
                     "near-miss line exactly once as F5b and lets none of them "
                     "change a decision."

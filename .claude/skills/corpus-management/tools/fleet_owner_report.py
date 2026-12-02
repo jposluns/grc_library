@@ -5,7 +5,7 @@ owner-report event and drain, and its section 7.2 step 6a).
 
 This module is a library, not a gate: no audit runner, pre-commit hook or
 workflow runs it directly, no section 6 row names it, and it has no command
-line. Gate 120, the owner-report step G11, runs it: it loads this module,
+line. Gate 121, the owner-report step G11, runs it: it loads this module,
 runs the T14 check below with the stub owner channel and the stub 4g sink,
 and checks the events of ``run`` against the case data of the T14 fixture.
 
@@ -32,7 +32,7 @@ What it holds:
   and channel reference, a delivery line without a delivery UTC of the stated
   form or without a channel reference, an event line under a sequence number
   an earlier event line has, a delivery of an unknown event or a second
-  delivery of one event. Gate 120 reads every log through this reader and
+  delivery of one event. Gate 121 reads every log through this reader and
   checks every field it names.
 - The drain. Every undelivered event is offered to the owner channel, oldest
   first (by sequence number, which is creation order), at each run once a

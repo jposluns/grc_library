@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fleet N6 dual withdrawal reading gate (gate 119; FR-PIN-1 gate G10, offline).
+"""Fleet N6 dual withdrawal reading gate (gate 120; FR-PIN-1 gate G10, offline).
 
 The build under check is grc's section 7.2 withdrawal parser,
 ``fleet_withdrawal.py`` in this directory (pin plan step H4, build step 8).
@@ -230,7 +230,7 @@ def check_case(parser, text: str, case: Case) -> tuple[list[str], list[str]]:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        description="Fleet N6 dual withdrawal reading gate (gate 119): the "
+        description="Fleet N6 dual withdrawal reading gate (gate 120): the "
                     "withdrawal parser, in N6 mode on the checked-in T10 "
                     "fixture, reads every T10 row withdrawn, by its status "
                     "or by its comment lines."

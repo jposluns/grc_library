@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fleet install-route audit (gate 114; FR-PIN-1 gate G6, offline).
+"""Fleet install-route audit (gate 115; FR-PIN-1 gate G6, offline).
 
 grc installs only vendored copies. This gate fails the install routes the pin
 plan does not admit, the F34: cases:
@@ -17,9 +17,9 @@ pin record; while it is absent, no pin record is checked and the run says so.
 The gitignored ``.claude/settings.local.json`` and every other settings file
 are out of scope and never read, so a plugin key there is not seen. A
 ``[[pin]]`` record with no ``acquisition`` field is not a finding here. For a
-record checked as ordinary, gate 116 (the pin-record schema check) fails the
+record checked as ordinary, gate 117 (the pin-record schema check) fails the
 missing field; a held-install record (``held-reference`` or
-``held-release``) is never failed by gate 116, so a held record with no
+``held-release``) is never failed by gate 117, so a held record with no
 ``acquisition`` field is checked by no gate, and the stated residual says so.
 
 Every file is reached through real directories and classified by ``lstat``
@@ -65,7 +65,7 @@ RESIDUAL = (
     "file are read; the gitignored .claude/settings.local.json, user and "
     "managed settings, and a plugin installed outside the repository are not "
     "seen; a [[pin]] record with no acquisition field is not a finding here: "
-    "gate 116 fails it as a missing field only on a record checked as "
+    "gate 117 fails it as a missing field only on a record checked as "
     "ordinary, so a held-install record with no acquisition field is checked "
     "by no gate"
 )
@@ -161,7 +161,7 @@ def pin_findings(data: dict) -> list[str]:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        description="Fleet install-route audit (gate 114): no plugin or "
+        description="Fleet install-route audit (gate 115): no plugin or "
                     "marketplace key in the tracked settings, no CLI-fetched "
                     "record and no acquisition other than vendored."
     )

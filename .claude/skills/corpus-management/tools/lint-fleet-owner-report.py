@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fleet owner-report step gate (gate 120; FR-PIN-1 gate G11, offline).
+"""Fleet owner-report step gate (gate 121; FR-PIN-1 gate G11, offline).
 
 The build under check is grc's owner-report step: the owner-report events,
 their drain and the withdrawal parser's step 6a in the library
@@ -40,7 +40,7 @@ directory that it creates and removes, and fails the build on any deviation:
   reference on the second event offered; the library counts both as
   failed sends. A drain that stops at its failed send, leaving the later
   events undelivered for the next run, meets T14 (e) as well as one that
-  goes on past it, since each log has one failing send, so gate 120 does
+  goes on past it, since each log has one failing send, so gate 121 does
   not check the library's reading that the drain goes on past a failed
   send; the library's own regression test
   ``test_t14_e_failed_send_sent_at_next_run`` checks it.
@@ -235,9 +235,9 @@ EXPECTED_FIELDS = {
                       "finding"),
 }
 UTC_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
-ORACLE_LOG = "gate-120-oracle.log.jsonl"
-ORACLE_LOG_RAISE = "gate-120-oracle-e-raise.log.jsonl"
-ORACLE_LOG_NO_REF = "gate-120-oracle-e-no-reference.log.jsonl"
+ORACLE_LOG = "gate-121-oracle.log.jsonl"
+ORACLE_LOG_RAISE = "gate-121-oracle-e-raise.log.jsonl"
+ORACLE_LOG_NO_REF = "gate-121-oracle-e-no-reference.log.jsonl"
 # The one-based offer the gate's failing channel fails in each T14 (e) run,
 # each on its own fresh log with one failing send: it raises on the third
 # offer, the disable-cause event, and returns no reference on the second.
@@ -247,7 +247,7 @@ ORACLE_NO_REF_ON = 2
 # The gate's own re-fetch of the fixture: this comment line goes first, and
 # a restore line, this prefix and the row, goes after each standing
 # malformed line; the re-fetch is fetched a day after the case data's fetch.
-REFETCH_COMMENT = "# gate 120 re-fetch: every later line moves down one"
+REFETCH_COMMENT = "# gate 121 re-fetch: every later line moves down one"
 RESTORE_PREFIX = "# restored "
 REFETCH_DELAY = timedelta(days=1)
 # The record kinds of the event log, fixed here and not taken from any
@@ -276,7 +276,7 @@ RESIDUAL = (
     "real run; the gate runs on every run, since running it only when the "
     "library changes would need a path filter none of the runner, the "
     "pre-commit hook and the workflow has; four of the library's readings "
-    "are inferred, given by neither r24 nor the pin plan; gate 120 checks "
+    "are inferred, given by neither r24 nor the pin plan; gate 121 checks "
     "three of them: the event identity by which each event is added once, "
     "a disable-cause event naming one arriving cause, and the 4g sink "
     "receiving a malformed line at the run that first adds its event; of "
@@ -284,7 +284,7 @@ RESIDUAL = (
     "adds no event and that one run over the gate's own re-fetch, which "
     "moves every malformed line, cancels each standing one and changes the "
     "fetch UTC and SHA-256, adds none, and no other change of the fetched "
-    "file; the fourth, the drain going on past a failed send, gate 120 "
+    "file; the fourth, the drain going on past a failed send, gate 121 "
     "does not check, since each failure mode runs on its own log with one "
     "failing send and a drain that stops at its failed send passes, and "
     "only the library's own regression test "
@@ -589,7 +589,7 @@ class OracleChannel:
         self.sends: list[tuple[dict, str]] = []
 
     def _reference(self) -> str:
-        ref = f"gate-120-{self.tag}-{len(self.offered)}"
+        ref = f"gate-121-{self.tag}-{len(self.offered)}"
         self.sends.append((self.offered[-1], ref))
         return ref
 
@@ -613,7 +613,7 @@ class OracleFailingChannel(OracleChannel):
         self.offered.append(dict(event))
         if len(self.offered) == self.fail_on:
             if self.raises:
-                raise ConnectionError("gate 120 oracle channel: send refused")
+                raise ConnectionError("gate 121 oracle channel: send refused")
             return None
         return self._reference()
 
@@ -1430,7 +1430,7 @@ def _oracle_retry(library, hashes: bytes, case: Case, common: dict,
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        description="Fleet owner-report step gate (gate 120): the owner-report "
+        description="Fleet owner-report step gate (gate 121): the owner-report "
                     "library's T14 check, run on the checked-in T14 fixture "
                     "with the stub owner channel and the stub 4g sink, "
                     "offline, in a temporary directory, reports no deviation."

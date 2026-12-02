@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fleet review gate (gate 117; FR-PIN-1 gate G8, offline).
+"""Fleet review gate (gate 118; FR-PIN-1 gate G8, offline).
 
 A version is relied on only after its passing review is recorded (r24
 section 4e). For each record of grc's pin records file,
@@ -13,7 +13,7 @@ A record is in use when it is checked as ordinary (its ``state`` is not
 ``held-reference`` or ``held-release``; a record with no state, or with any
 other state, is checked as ordinary, so a typo cannot hide a record) and it
 is not disabled. A record is disabled only when its whole ``disabled`` table
-passes the shared reader's ``check_disabled``, the check gate 116 applies
+passes the shared reader's ``check_disabled``, the check gate 117 applies
 (exactly ``cause``, ``utc`` and ``no-protection-lost``; a set cause with a
 UTC and a nonempty no-protection-lost record), and its ``disabled.cause`` is
 one of the four set causes (``withdrawal``, ``rejection``, ``urgent-fix``,
@@ -50,7 +50,7 @@ the tree shows it; whether a doubt pull request is open, so a record whose
 doubt pull request is open counts as in use until its disable reaches the
 tree; whether a disabled record's cause names every standing rejection; and
 the completeness of a review or rejection entry and the rule revision, which
-are gate 116's.
+are gate 117's.
 
 The records are read only through the shared reader ``fleet_records.py`` in
 this directory, which classifies each file by ``lstat`` before opening it and
@@ -102,13 +102,13 @@ RESIDUAL = (
     "as in use until its disable reaches the tree; a disabled record is never "
     "failed, and whether its disabled.cause names every standing rejection is "
     "not checked; the completeness of review and rejection entries and the "
-    "rule revision are checked by gate 116, not here"
+    "rule revision are checked by gate 117, not here"
 )
 
 
 def _entries(pin: dict, key: str) -> list[dict]:
     """The ``[[pin.<key>]]`` entries of one record; a value that is not an
-    array of tables holds no usable entry (gate 116 reports its shape)."""
+    array of tables holds no usable entry (gate 117 reports its shape)."""
     value = pin.get(key, [])
     if not isinstance(value, list):
         return []
@@ -117,7 +117,7 @@ def _entries(pin: dict, key: str) -> list[dict]:
 
 def is_disabled(pin: dict) -> bool:
     """A record is disabled only when its whole ``disabled`` table passes the
-    shared reader's ``check_disabled`` (gate 116's check) and its cause is a
+    shared reader's ``check_disabled`` (gate 117's check) and its cause is a
     set cause; a table that fails the check never exempts the record."""
     if "disabled" not in pin:
         return False
@@ -170,7 +170,7 @@ def review_findings(pin: dict) -> list[str]:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        description="Fleet review gate (gate 117): every ordinary [[pin]] "
+        description="Fleet review gate (gate 118): every ordinary [[pin]] "
                     "record in use has a passing review for its version and "
                     "no standing rejection of it without a disable naming it; "
                     "held records while held and disabled records are never "

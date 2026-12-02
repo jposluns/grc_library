@@ -37076,7 +37076,7 @@ class AuditGateParityTests(LinterTestCase):
     # surfaces.
     _SPEC = ".claude/skills/corpus-management/specs/specification-audit-programme.md"
     _RUNNER = ".claude/skills/corpus-management/tools/run_all_audits.sh"
-    _SUBSET_LINE = "ci-pr-subset: 1 3 6 14 21 22 35 59 66 68 99 110 111 112 113 116 117 118 119 120\n"
+    _SUBSET_LINE = "ci-pr-subset: 1 3 6 14 21 22 35 59 66 68 99 110 111 112 114 117 118 119 120 121\n"
     _WF_LINKS = ("      - name: Repository-internal link audit\n"
                  "        run: python3 .claude/skills/corpus-management/tools/lint-links.py\n")
     _WF_FENCES = ("      - name: Unbalanced-fence audit\n"
@@ -37092,7 +37092,7 @@ class AuditGateParityTests(LinterTestCase):
     def test_ci_subset_is_read_and_the_live_workflow_equals_it(self) -> None:
         agp = self._gate_parity_module("_agp_subset_live")
         _, subset = agp.parse_ci_subset(_resolve_path(agp.SPEC_PATH))
-        self.assertEqual(subset, [1, 3, 6, 14, 21, 22, 35, 59, 66, 68, 99, 110, 111, 112, 113, 116, 117, 118, 119, 120])
+        self.assertEqual(subset, [1, 3, 6, 14, 21, 22, 35, 59, 66, 68, 99, 110, 111, 112, 114, 117, 118, 119, 120, 121])
         result = self._run_yaml_edits()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("the 20 CI-subset gates on the workflow", result.stdout)
@@ -37241,13 +37241,13 @@ class AuditGateParityTests(LinterTestCase):
 
     def test_ci_subset_unknown_repeated_or_unordered_number_is_a_finding(self) -> None:
         for label, line, message in (
-                ("unknown", "ci-pr-subset: 1 3 6 14 21 22 35 59 66 68 99 110 111 112 113 116 117 118 119 120 999\n",
+                ("unknown", "ci-pr-subset: 1 3 6 14 21 22 35 59 66 68 99 110 111 112 114 117 118 119 120 121 999\n",
                  "gate 999 is not a live section 6 gate"),
-                ("retired", "ci-pr-subset: 1 3 6 14 21 22 32 35 59 66 68 99 110 111 112 113 116 117 118 119 120\n",
+                ("retired", "ci-pr-subset: 1 3 6 14 21 22 32 35 59 66 68 99 110 111 112 114 117 118 119 120 121\n",
                  "gate 32 is not a live section 6 gate"),
-                ("repeated", "ci-pr-subset: 1 1 3 6 14 21 22 35 59 66 68 99 110 111 112 113 116 117 118 119 120\n",
+                ("repeated", "ci-pr-subset: 1 1 3 6 14 21 22 35 59 66 68 99 110 111 112 114 117 118 119 120 121\n",
                  "gate 1 is listed more than once"),
-                ("unordered", "ci-pr-subset: 3 1 6 14 21 22 35 59 66 68 99 110 111 112 113 116 117 118 119 120\n",
+                ("unordered", "ci-pr-subset: 3 1 6 14 21 22 35 59 66 68 99 110 111 112 114 117 118 119 120 121\n",
                  "are not in section 6 order")):
             with self.subTest(case=label):
                 self._assert_subset_finding(message, (self._SPEC, self._SUBSET_LINE, line))
@@ -98709,7 +98709,7 @@ class FleetRecordsReaderTests(LinterTestCase):
 
 
 class FleetByteBindingGateTests(LinterTestCase):
-    """.claude/skills/corpus-management/tools/lint-fleet-byte-binding.py (gate 113): the
+    """.claude/skills/corpus-management/tools/lint-fleet-byte-binding.py (gate 114): the
     FR-PIN-1 byte binding, offline. It reads the ``[[freeze]]`` entries of
     ``registers/fleet-inventory.toml`` through ``fleet_records.py`` and fails
     (exit 1) when a bound file's bytes differ from the recorded SHA-256, when
@@ -99158,7 +99158,7 @@ class FleetByteBindingGateTests(LinterTestCase):
 
 
 class FleetInstallRouteGateTests(LinterTestCase):
-    """.claude/skills/corpus-management/tools/lint-fleet-install-route.py (gate 114): the
+    """.claude/skills/corpus-management/tools/lint-fleet-install-route.py (gate 115): the
     FR-PIN-1 install-route check, offline. It fails (exit 1) on an
     ``enabledPlugins`` or ``extraKnownMarketplaces`` key in the tracked
     ``.claude/settings.json``, on a ``cli-fetched`` key in the pin records
@@ -99270,7 +99270,7 @@ class FleetInstallRouteGateTests(LinterTestCase):
 
     def test_held_record_without_acquisition_is_stated_as_unchecked(self) -> None:
         # A held-install record with no acquisition field is not a finding
-        # here and gate 116 never fails a held record, so the residual says
+        # here and gate 117 never fails a held record, so the residual says
         # that no gate checks it.
         pins = ("schema-version = 10\n\n[[pin]]\n"
                 'artefact = "held skill"\n'
@@ -99283,7 +99283,7 @@ class FleetInstallRouteGateTests(LinterTestCase):
 
 
 class FleetInventoryCompletenessGateTests(LinterTestCase):
-    """.claude/skills/corpus-management/tools/lint-fleet-inventory.py (gate 115): the
+    """.claude/skills/corpus-management/tools/lint-fleet-inventory.py (gate 116): the
     FR-PIN-1 inventory completeness check, offline. Every tracked file named
     ``SKILL.md``, ``plugin.json``, ``marketplace.json``, ``PROVENANCE.md``,
     ``PIN.toml``, ``pin.toml`` or ``LICENSE``, or whose name starts with
@@ -99412,7 +99412,7 @@ class FleetInventoryCompletenessGateTests(LinterTestCase):
 
 
 class FleetPinSchemaGateTests(LinterTestCase):
-    """.claude/skills/corpus-management/tools/lint-fleet-pin-schema.py (gate 116): the
+    """.claude/skills/corpus-management/tools/lint-fleet-pin-schema.py (gate 117): the
     FR-PIN-1 pin-record schema check, offline. Each ``ordinary`` record of
     ``registers/fleet-pins.toml`` carries the schema 10 fields in their stated
     forms, its file names the FR-PIN-1 revision checked in at
@@ -99937,7 +99937,7 @@ class FleetPinSchemaGateTests(LinterTestCase):
 
 
 class FleetReviewGateTests(LinterTestCase):
-    """.claude/skills/corpus-management/tools/lint-fleet-review.py (gate 117): the
+    """.claude/skills/corpus-management/tools/lint-fleet-review.py (gate 118): the
     FR-PIN-1 review gate, offline. Each ``ordinary`` record of
     ``registers/fleet-pins.toml`` that is in use (not disabled) holds a
     passing ``[[pin.review]]`` for its version and no standing
@@ -100170,7 +100170,7 @@ class FleetReviewGateTests(LinterTestCase):
 
     def test_incomplete_disable_table_does_not_exempt(self) -> None:
         # E11 exempts a record only when its whole disabled table passes gate
-        # 116's check_disabled: a set cause alone, or a set cause with no UTC
+        # 117's check_disabled: a set cause alone, or a set cause with no UTC
         # or no-protection-lost record, leaves the record in use.
         for value in ('{ cause = "urgent-fix" }',
                       '{ cause = "rejection", utc = "", no-protection-lost = "" }'):
@@ -100423,7 +100423,7 @@ class FleetWithdrawalParserTests(unittest.TestCase):
 
 
 class FleetNearMissGateTests(LinterTestCase):
-    """.claude/skills/corpus-management/tools/lint-fleet-near-miss.py (gate 118):
+    """.claude/skills/corpus-management/tools/lint-fleet-near-miss.py (gate 119):
     the FR-PIN-1 near-miss report gate G9, offline. The gate runs a root's
     withdrawal-list parser, ``tools/fleet_withdrawal.py``, on the T9 fixture
     in that root's ``tests/fixtures/`` and fails a build that does not report
@@ -100496,7 +100496,7 @@ class FleetNearMissGateTests(LinterTestCase):
     }
 
     def _hashes(self, names) -> tuple[str, dict]:
-        lines = ["# Synthetic posluns hashes.txt for the gate 118 tests", ""]
+        lines = ["# Synthetic posluns hashes.txt for the gate 119 tests", ""]
         near: dict[str, list[int]] = {}
         for name in names:
             project, group, offsets = self.CASES[name]
@@ -100674,7 +100674,7 @@ class FleetNearMissGateTests(LinterTestCase):
 
 
 class FleetN6ReadingGateTests(LinterTestCase):
-    """.claude/skills/corpus-management/tools/lint-fleet-n6-reading.py (gate 119):
+    """.claude/skills/corpus-management/tools/lint-fleet-n6-reading.py (gate 120):
     the FR-PIN-1 dual withdrawal reading gate G10, offline. The gate runs a
     root's withdrawal-list parser, ``tools/fleet_withdrawal.py``, in N6 mode
     on the T10 fixture in that root's ``tests/fixtures/`` and fails a build
@@ -100743,7 +100743,7 @@ class FleetN6ReadingGateTests(LinterTestCase):
         "its status or by its comment lines")
 
     def _hashes(self, names) -> tuple[str, dict]:
-        lines = ["# Synthetic posluns hashes.txt for the gate 119 tests", ""]
+        lines = ["# Synthetic posluns hashes.txt for the gate 120 tests", ""]
         rows: dict[str, list[int]] = {}
         for name in names:
             project, group, offsets = self.CASES[name]
@@ -101177,7 +101177,7 @@ class FleetOwnerReportLibraryTests(unittest.TestCase):
 
 
 class FleetOwnerReportGateTests(LinterTestCase):
-    """.claude/skills/corpus-management/tools/lint-fleet-owner-report.py (gate 120):
+    """.claude/skills/corpus-management/tools/lint-fleet-owner-report.py (gate 121):
     the FR-PIN-1 owner-report step gate G11, offline. The gate runs a root's
     owner-report library, ``tools/fleet_owner_report.py``, over that root's
     withdrawal-list parser, ``tools/fleet_withdrawal.py``: the library's T14
@@ -101918,7 +101918,7 @@ class FleetOwnerReportGateTests(LinterTestCase):
         "sequence number 1" for stage in (E_RAISE, E_NO_REF)]
     NO_REFERENCE_REFUSED = (
         "oracle: the library's run cannot run on the build (OwnerReportError: "
-        "gate-120-oracle-e-no-reference.log.jsonl:5: delivery of event 2 has no "
+        "gate-121-oracle-e-no-reference.log.jsonl:5: delivery of event 2 has no "
         "channel reference)")
     NEWEST_FIRST_FINDING = ("T14 (c): the drain sent the events in the order "
                             "[3, 2, 1], not oldest first [1, 2, 3]")
@@ -101967,9 +101967,9 @@ class FleetOwnerReportGateTests(LinterTestCase):
 
     @classmethod
     def _refused_on_each_log(cls, line: int, what: str) -> list[str]:
-        return [cls._refused("oracle T14 (c): ", "gate-120-oracle.log.jsonl", line, what),
-                cls._refused(cls.E_RAISE, "gate-120-oracle-e-raise.log.jsonl", line, what),
-                cls._refused(cls.E_NO_REF, "gate-120-oracle-e-no-reference.log.jsonl",
+        return [cls._refused("oracle T14 (c): ", "gate-121-oracle.log.jsonl", line, what),
+                cls._refused(cls.E_RAISE, "gate-121-oracle-e-raise.log.jsonl", line, what),
+                cls._refused(cls.E_NO_REF, "gate-121-oracle-e-no-reference.log.jsonl",
                              line, what)]
 
     @staticmethod
@@ -102050,7 +102050,7 @@ class FleetOwnerReportGateTests(LinterTestCase):
         self.assertIn("it reads its fixture files at fixed paths and does not "
                       "check that git tracks them, so an untracked fixture passes "
                       "locally and exits 2 in CI", stdout)
-        for reading in ("gate 120 checks three of them: the event identity by "
+        for reading in ("gate 121 checks three of them: the event identity by "
                         "which each event is added once",
                         "a disable-cause event naming one arriving cause",
                         "the 4g sink receiving a malformed line at the run that "
@@ -102062,7 +102062,7 @@ class FleetOwnerReportGateTests(LinterTestCase):
                         "and SHA-256, adds none, and no other change of the "
                         "fetched file",
                         "the fourth, the drain going on past a failed send, "
-                        "gate 120 does not check, since each failure mode runs "
+                        "gate 121 does not check, since each failure mode runs "
                         "on its own log with one failing send and a drain that "
                         "stops at its failed send passes, and only the "
                         "library's own regression test "
@@ -102174,9 +102174,9 @@ class FleetOwnerReportGateTests(LinterTestCase):
 
     def test_event_recorded_twice_under_a_lenient_reader_fails(self) -> None:
         self._fails(self._fixture_root(library_stub="event-recorded-twice"), [
-            self._refused(self.E_RAISE, "gate-120-oracle-e-raise.log.jsonl", 6,
+            self._refused(self.E_RAISE, "gate-121-oracle-e-raise.log.jsonl", 6,
                           "event 3 recorded twice"),
-            self._refused(self.E_NO_REF, "gate-120-oracle-e-no-reference.log.jsonl",
+            self._refused(self.E_NO_REF, "gate-121-oracle-e-no-reference.log.jsonl",
                           5, "event 2 recorded twice")])
 
     def test_delivery_of_an_unknown_event_under_a_lenient_reader_fails(self) -> None:
@@ -102420,7 +102420,7 @@ class FleetOwnerReportGateTests(LinterTestCase):
         for name in list(events):
             events[name + " delivered"] = dict(events[name], **{
                 "state": "delivered", "delivered-utc": "2026-11-30T09:00:02Z",
-                "channel-ref": "gate-120-c-1"})
+                "channel-ref": "gate-121-c-1"})
         for event in events.values():
             self.assertEqual(gate._record_problem(event, fetch), "")
         wrong = (
@@ -102430,7 +102430,7 @@ class FleetOwnerReportGateTests(LinterTestCase):
             ("malformed", "state", "sent"),
             ("malformed", "delivered-utc", "2026-11-30T09:00:02Z"),
             ("malformed delivered", "delivered-utc", "x"),
-            ("malformed", "channel-ref", "gate-120-c-1"),
+            ("malformed", "channel-ref", "gate-121-c-1"),
             ("malformed delivered", "channel-ref", ""),
             ("malformed", "kind", "other"),
             ("malformed", "register-project", ""),

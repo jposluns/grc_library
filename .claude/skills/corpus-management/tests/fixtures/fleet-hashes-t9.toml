@@ -1,5 +1,5 @@
 # Expected near-miss lines of the T9 fixture fleet-hashes-t9.txt, read by
-# gate 118, lint-fleet-near-miss.py. Each case is one group of the fixture;
+# gate 119, lint-fleet-near-miss.py. Each case is one group of the fixture;
 # near-miss-lines lists the one-based line numbers of the comment lines the
 # withdrawal parser must report exactly once each as F5b: near misses. No
 # near-miss line may change a decision of its group; the gate checks that by

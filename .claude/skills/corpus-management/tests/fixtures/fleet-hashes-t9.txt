@@ -1,4 +1,4 @@
-# Synthetic posluns hashes.txt for gate 118: the T9 near-miss cases, one group each; not a register copy
+# Synthetic posluns hashes.txt for gate 119: the T9 near-miss cases, one group each; not a register copy
 
 ## t9-case-a
 # Withdrawn t9-case-a 1.0.0 sha256:1a02666bda90be79b3971b39cb99fd5d437aeb49dc06f57ecc275c6fa4b55083

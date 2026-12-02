@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fleet pin-record schema audit (gate 116; FR-PIN-1 gate G1, offline).
+"""Fleet pin-record schema audit (gate 117; FR-PIN-1 gate G1, offline).
 
 Every ``ordinary`` record of grc's pin records file carries the schema 10
 fields in the stated forms. The pin records file,
@@ -501,7 +501,7 @@ def duplicate_findings(pins: list[dict]) -> list[str]:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        description="Fleet pin-record schema audit (gate 116): every "
+        description="Fleet pin-record schema audit (gate 117): every "
                     "ordinary [[pin]] record carries the schema 10 fields in "
                     "their stated forms and complete review and rejection "
                     "entries, its location is reported and each artefact has "
