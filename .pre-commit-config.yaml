@@ -660,3 +660,14 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+      # Gate 113 is advisory (owner ruling, 2026-11-29): with --advisory it
+      # prints each finding as a WARN line and exits 0, so it never fails a
+      # commit, and verbose shows its output on a pass. Making it blocking is
+      # a later owner decision.
+      - id: lint-cross-destination-loads
+        name: Cross-destination load map audit
+        entry: python3 .claude/skills/corpus-management/tools/lint-cross-destination-loads.py --advisory
+        language: system
+        pass_filenames: false
+        always_run: true
+        verbose: true
