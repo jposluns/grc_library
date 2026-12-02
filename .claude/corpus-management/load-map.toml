@@ -1668,7 +1668,7 @@ source = ".claude/skills/corpus-management/tests/test_commit_metadata.py"
 loads = [
   { path = ".claude/skills/corpus-management/tools/check-version-date-commit.py", line = 21, text = "SPEC = importlib.util.spec_from_file_location(\"commit_metadata\", TOOLS / \"check-version-date-commit.py\")" },
 ]
-note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs)"
+note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs); not declared (a partial list: the build-taxonomy.py and build-portal.py runs at lines 352 to 353, which run copies of those two repository tools, are further run-time loads left undeclared under the residual this note states): tests/__init__.py, which LinkedWorktreeSubprocessTests loads at run time: shutil.copytree at line 476 copies the skill tests directory into a linked worktree, a line that names tests/__init__.py (its package directory name, tests), and the child process whose arguments stand at lines 487 to 489 runs this module through unittest discovery, which imports tests/__init__.py; these run-time loads are left undeclared under the gate's stated residual: the run-time loads of test modules that copy or run repository tools are not fully declared in the load map"
 
 [[dynamic]]
 source = ".claude/skills/corpus-management/tests/test_linters.py"
