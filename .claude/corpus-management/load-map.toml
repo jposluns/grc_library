@@ -1675,7 +1675,7 @@ source = ".claude/skills/corpus-management/tests/test_linters.py"
 loads = [
   { path = ".claude/aiqt/tools/aiqt_corpus.py", line = 50646, text = "import aiqt_corpus" },
   { path = ".claude/hooks/_hook_state.py", line = 71216, text = "d, env = self._arena(td, 'block-repeated-tool-failure.py', '_hook_state.py')" },
-  { path = ".claude/hooks/_hookutil.py", line = 94297, text = "HOOKUTIL_REL = '.claude/hooks/_hookutil.py'" },
+  { path = ".claude/hooks/_hookutil.py", line = 94360, text = "HOOKUTIL_REL = '.claude/hooks/_hookutil.py'" },
   { path = ".claude/hooks/block-branch-to-main-edit.py", line = 83998, text = "mod = load_linter_module(\".claude/hooks/block-branch-to-main-edit.py\", \"_esc2_branch\")" },
   { path = ".claude/hooks/block-bulk-git-add.py", line = 71239, text = "d, env = self._arena(td, 'block-bulk-git-add.py', '_hookutil.py')" },
   { path = ".claude/hooks/block-repeated-tool-failure.py", line = 84096, text = "mod = load_linter_module(\".claude/hooks/block-repeated-tool-failure.py\", \"_esc3_repeated\")" },
@@ -1722,7 +1722,7 @@ loads = [
   { path = ".claude/skills/corpus-management/tools/check-date-cobump-on-pr.py", line = 90382, text = "d4 = load_linter_module(\".claude/skills/corpus-management/tools/check-date-cobump-on-pr.py\", \"d4_odd_absent\")" },
   { path = ".claude/skills/corpus-management/tools/check-dirty-tree-push.py", line = 16805, text = "[sys.executable, str(SKILL_ROOT / \"tools\" / \"check-dirty-tree-push.py\")," },
   { path = ".claude/skills/corpus-management/tools/check-generated-commit.py", line = 16876, text = "[sys.executable, str(SKILL_ROOT / \"tools\" / \"check-generated-commit.py\"), \"--self-test\"]" },
-  { path = ".claude/skills/corpus-management/tools/check-pr-attribution.py", line = 93526, text = "SCRIPT = \".claude/skills/corpus-management/tools/check-pr-attribution.py\"" },
+  { path = ".claude/skills/corpus-management/tools/check-pr-attribution.py", line = 93589, text = "SCRIPT = \".claude/skills/corpus-management/tools/check-pr-attribution.py\"" },
   { path = ".claude/skills/corpus-management/tools/check-retired-section-orphan-on-pr.py", line = 12837, text = "(\"check-retired-section-orphan-on-pr.py\", 1," },
   { path = ".claude/skills/corpus-management/tools/check-review-cadence.py", line = 38308, text = "mod = load_linter_module(\".claude/skills/corpus-management/tools/check-review-cadence.py\"," },
   { path = ".claude/skills/corpus-management/tools/check-staged-paths.py", line = 26426, text = "\".claude/skills/corpus-management/tools/check-staged-paths.py\"," },
@@ -1751,7 +1751,7 @@ loads = [
   { path = ".claude/skills/corpus-management/tools/lint-cobit-iso31000-citations.py", line = 48196, text = "\"_cobit_disp\", REPO_ROOT / \".claude/skills/corpus-management/tools/lint-cobit-iso31000-citations.py\")" },
   { path = ".claude/skills/corpus-management/tools/lint-cobit-title-text.py", line = 44149, text = "\".claude/skills/corpus-management/tools/lint-cobit-title-text.py\"," },
   { path = ".claude/skills/corpus-management/tools/lint-collection-enumeration-consistency.py", line = 31918, text = "result = run_linter(\".claude/skills/corpus-management/tools/lint-collection-enumeration-consistency.py\")" },
-  { path = ".claude/skills/corpus-management/tools/lint-cross-destination-loads.py", line = 95633, text = "SCRIPT = \".claude/skills/corpus-management/tools/lint-cross-destination-loads.py\"" },
+  { path = ".claude/skills/corpus-management/tools/lint-cross-destination-loads.py", line = 95696, text = "SCRIPT = \".claude/skills/corpus-management/tools/lint-cross-destination-loads.py\"" },
   { path = ".claude/skills/corpus-management/tools/lint-cross-doc-numbers.py", line = 81677, text = "self.wrapper = load_linter_module(\".claude/skills/corpus-management/tools/lint-cross-doc-numbers.py\", \"_crossdoc_engine\")" },
   { path = ".claude/skills/corpus-management/tools/lint-cross-file-section-names.py", line = 38348, text = "self._cross_file_exempt_case(\".claude/skills/corpus-management/tools/lint-cross-file-section-names.py\"," },
   { path = ".claude/skills/corpus-management/tools/lint-cross-file-section-refs.py", line = 6562, text = "result = run_linter(\".claude/skills/corpus-management/tools/lint-cross-file-section-refs.py\", fixture)" },
@@ -1768,7 +1768,7 @@ loads = [
   { path = ".claude/skills/corpus-management/tools/lint-hooks-syntax.py", line = 71578, text = "I', str(REPO_ROOT / '.claude/skills/corpus-management/tools/lint-hooks-syntax.py'), '--launcher-isolation', '--settings', str(settings)], ca" },
   { path = ".claude/skills/corpus-management/tools/lint-index-header-parity.py", line = 70056, text = "SCRIPT = \".claude/skills/corpus-management/tools/lint-index-header-parity.py\"" },
   { path = ".claude/skills/corpus-management/tools/lint-internal-references.py", line = 81536, text = "self.wrapper = load_linter_module(\".claude/skills/corpus-management/tools/lint-internal-references.py\", \"_intref_engine\")" },
-  { path = ".claude/skills/corpus-management/tools/lint-internal-work-refs.py", line = 93743, text = "SCRIPT = \".claude/skills/corpus-management/tools/lint-internal-work-refs.py\"" },
+  { path = ".claude/skills/corpus-management/tools/lint-internal-work-refs.py", line = 93806, text = "SCRIPT = \".claude/skills/corpus-management/tools/lint-internal-work-refs.py\"" },
   { path = ".claude/skills/corpus-management/tools/lint-intra-doc-refs.py", line = 81175, text = "self.wrapper = load_linter_module(\".claude/skills/corpus-management/tools/lint-intra-doc-refs.py\", \"_intradoc_engine\")" },
   { path = ".claude/skills/corpus-management/tools/lint-isolated-launch.py", line = 92072, text = "GATE = \".claude/skills/corpus-management/tools/lint-isolated-launch.py\"" },
   { path = ".claude/skills/corpus-management/tools/lint-language.py", line = 68647, text = "wrapper = load_linter_module(\".claude/skills/corpus-management/tools/lint-language.py\", \"_pack_language_heading\")" },
@@ -1880,12 +1880,12 @@ note = "declared from reading the source: a search script listed the lines namin
 [[dynamic]]
 source = ".claude/skills/corpus-management/tests/test_web_draft.py"
 loads = [
-  { path = ".claude/skills/corpus-management/src/tools/gate_lint_metadata.py", line = 19102, text = "\".claude/skills/corpus-management/src/tools/gate_lint_metadata.py\"," },
-  { path = ".claude/skills/corpus-management/tools/build-portal.py", line = 4933, text = "portal = _load_module(\".claude/skills/corpus-management/tools/build-portal.py\"," },
-  { path = ".claude/skills/corpus-management/tools/build-reference-manifest.py", line = 24906, text = "build = _load_module(\".claude/skills/corpus-management/tools/build-reference-manifest.py\"," },
-  { path = ".claude/skills/corpus-management/tools/lint-baseline-pin.py", line = 18589, text = "REPO_ROOT / \".claude/skills/corpus-management/tools/lint-baseline-pin.py\"" },
-  { path = ".web/build.py", line = 939, text = "\"web_build_draft_mod\", REPO_ROOT / \".web\" / \"build.py\"" },
-  { path = ".web/site-card/check_palette.py", line = 18701, text = "gate = self._root() / \"check_palette.py\"" },
+  { path = ".claude/skills/corpus-management/src/tools/gate_lint_metadata.py", line = 19264, text = "\".claude/skills/corpus-management/src/tools/gate_lint_metadata.py\"," },
+  { path = ".claude/skills/corpus-management/tools/build-portal.py", line = 5086, text = "portal = _load_module(\".claude/skills/corpus-management/tools/build-portal.py\"," },
+  { path = ".claude/skills/corpus-management/tools/build-reference-manifest.py", line = 25207, text = "build = _load_module(\".claude/skills/corpus-management/tools/build-reference-manifest.py\"," },
+  { path = ".claude/skills/corpus-management/tools/lint-baseline-pin.py", line = 18751, text = "REPO_ROOT / \".claude/skills/corpus-management/tools/lint-baseline-pin.py\"" },
+  { path = ".web/build.py", line = 978, text = "\"web_build_draft_mod\", REPO_ROOT / \".web\" / \"build.py\"" },
+  { path = ".web/site-card/check_palette.py", line = 18863, text = "gate = self._root() / \"check_palette.py\"" },
 ]
 note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs)"
 
