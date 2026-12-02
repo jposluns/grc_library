@@ -14,9 +14,8 @@ The active-vs-archived classification is derived from each entry's
 ``unmaintained``, or ``deprecated`` (case-insensitive) routes the entry
 to the 12-month cadence; otherwise the 6-month cadence applies.
 
-Currently all entries are AI-captured-pending-human-verification with
-Date assessed 2026-05-30; the linter passes while entries are within
-the cadence window.
+The linter passes while every entry's Date assessed is within its
+cadence window.
 
 Usage:
     python3 .claude/skills/corpus-management/tools/lint-tooling-provenance-freshness.py

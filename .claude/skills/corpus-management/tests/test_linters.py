@@ -49137,7 +49137,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-todo-number-permanence.py OWN F 66f3f6271cc0d360515f081795ccec7e0ebd0c26a0f0170bb7e7d13958c0e362
         lint-todo-staleness.py NO_FS F 6a89123607678239f036cab7bf02e0a0885216f55ba0b23fb53799e30c40cffb
         lint-tooling-backlog-refs.py OWN F be54fcdef171bc30e7d0393ca2c097904f464cad7bde9a233f7ee663edd741a5
-        lint-tooling-provenance-freshness.py OWN F ab5b885be8a4a7af28e6c441ea4439cc32ce553a6167946ec40d49f50f0f6b02
+        lint-tooling-provenance-freshness.py OWN F 4c53c0103875c75fcdd7159a58cd0b5f4288d7e42ce28d0b1880b7a56390781b
         lint-unbalanced-fences.py ROOT F be18adf8de595de46e7d2149a9e6c0053288f41fdecc3b8748c3a609f94ff294
         lint-ungated-dashes.py NO_FS F 81bd8a51ed9d04864b908024f4cd4bf9d45b123075b626e2b3540accfcaedbec
         lint-unused-imports.py CWD F ca0774461f0ea6a973bc510a7b68f51790eb3c21e2e580470af4fc64c9060b2e

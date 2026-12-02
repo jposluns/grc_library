@@ -2,8 +2,8 @@
 
 **Document Title:** AI Security Tooling Landscape Register\
 **Document Type:** Register\
-**Version:** 1.1.18\
-**Date:** 2026-11-12\
+**Version:** 1.1.19\
+**Date:** 2026-12-01\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/register-canonical-citations.md`](register-canonical-citations.md), [`governance/specification-citation-verification.md`](specification-citation-verification.md), [`ai/standard-ai-and-agentic-development-security.md`](../ai/standard-ai-and-agentic-development-security.md), [`ai/standard-ai-model-risk.md`](../ai/standard-ai-model-risk.md), [`ai/guide-ai-adversarial-test-reference.md`](../ai/guide-ai-adversarial-test-reference.md), [`dev-security/guideline-ai-coding-assistant-security.md`](../dev-security/guideline-ai-coding-assistant-security.md)\
@@ -61,7 +61,7 @@ Each project block records:
   - **Date assessed**: ISO 8601 date the source was captured.
   - **Integrity anchor**: for GitHub-hosted projects, the commit SHA of the default branch at assessment time. For non-GitHub sources, the SHA-512 of the captured page content. **This field is filled by the human verifier** under the Citation Verification Specification methodology; the AI verifier records "pending human verification" at entry creation.
   - **Wayback snapshot URL**: `web.archive.org` snapshot of the source URL on the assessment date. **This field is filled by the human verifier**; `web.archive.org` is not reachable from the AI verifier's environment.
-  - **Verification status**: one of "AI-captured-pending-human-verification" (Source URL and Date assessed are AI-captured; integrity anchors are pending), "human-verified" (a human verifier has populated all provenance fields and confirmed), or "re-verification-due" (the prior human-verified entry is past the 6-month re-verification cadence and needs refresh).
+  - **Verification status**: one of "AI-captured-pending-human-verification" (Source URL and Date assessed are AI-captured; integrity anchors are pending), "human-verified" (a human verifier has populated all provenance fields and confirmed), "re-verification-due" (the prior human-verified entry is past the 6-month re-verification cadence and needs refresh), or "pending-resolution" (a triggering event named in section 7 has occurred, and the entry awaits resolution by correction, removal, or transition to archived status with cadence change).
 
 The Provenance block makes the register's claims time-bounded and source-anchored: a reader in 2027 can determine that the entry reflects the project as it existed on the recorded assessment date, and can use the Wayback snapshot URL (once populated) to retrieve the publisher-attested state at that date.
 
@@ -108,8 +108,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Signed npm provenance, Sigstore cosign signatures, SLSA provenance, CycloneDX SBOM. Live adversarial challenge at anton.securelayer7.net.
 - **Provenance**:
   - Source URL: `https://github.com/securelayer7/PROMPTPurify`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 26da36f843e5b3d9c61aab2079f4ecc27d533aa8 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v0.0.1 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -133,8 +133,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Ships as Python library and `llm_guard_api` HTTP service. ONNX optimization supported. The repository was archived (read-only) by its owner on 9 July 2026.
 - **Provenance**:
   - Source URL: `https://github.com/protectai/llm-guard`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 168c1034ffdb33837e7ae6fd6a16b80567c1be03 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -154,8 +154,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Archived May 2025 (read-only).
 - **Provenance**:
   - Source URL: `https://github.com/protectai/rebuff`
-  - Version at assessment: archived May 2025
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: archived May 2025; default branch HEAD at 4d2fe064abf164e7381556d23e48e210080f8afa (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v0.1.1 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -176,8 +176,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active. Two plugin variants for OpenClaw API breakage.
 - **Provenance**:
   - Source URL: `https://github.com/Claw-Guard/ClawGuard`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at c8425cb736785597f26bd77c4707bc888cb91b8a (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v2026.11.3 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -193,11 +193,11 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
   - Dedicated extractor model normalizing judge output (motivated by Gemma lack of structured output).
   - Reference wiring with Gemma-3-12b, Llama-3-8b, Phi-4-mini.
 - **GRC concern surfaced**: None requiring library change. Pattern is novel but not yet production-credible.
-- **Status notes**: Research artefact; sparse README.
+- **Status notes**: Research artefact; sparse README. Last push on 2025-07-28 (`pushed_at` 2025-07-28T23:26:58Z at the 2026-12-01 AI check).
 - **Provenance**:
   - Source URL: `https://github.com/isaacwu2000/CourtGuard`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 5257fe333375f18f568fe541a4575d9b0ac8205e (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -205,7 +205,7 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 #### 5.1.6 NVIDIA NeMo Guardrails
 
 - **Scope**: Programmable rails framework wrapping LLM conversations with input/output/dialog/retrieval/execution controls via the Colang DSL.
-- **License**: Apache 2.0.
+- **License**: Unresolved, pending human inspection of the licence file. GitHub detected `NOASSERTION` (Other) at the 2026-12-01 AI check; the prior register value Apache 2.0 stands only with this qualification.
 - **Library reference status**: Cited in the Canonical Citations Register; referenced as exemplar for the 5-rail-category framework.
 - **Key capabilities**:
   - 5 rail categories: Input, Output, Dialog, Retrieval, Execution.
@@ -219,8 +219,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active.
 - **Provenance**:
   - Source URL: `https://github.com/NVIDIA-NeMo/Guardrails` (moved from `NVIDIA/NeMo-Guardrails`)
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 5112cf1cae863e5a96a21766046b933c43a1c6d8 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v0.25.0 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -237,8 +237,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active.
 - **Provenance**:
   - Source URL: `https://github.com/guardrails-ai/guardrails`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 06d0ff2c5f9bcb493d976b76f885e37e41ce845d (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v0.11.0 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -260,11 +260,11 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
   - Prompt-entropy heuristic.
   - REST API + Streamlit UI.
 - **GRC concern surfaced**: Multi-scanner layered approach reinforces the control pattern of AI-SEC-INP-06 to AI-SEC-INP-09 and AI-SEC-OUT-05 and AI-SEC-OUT-06.
-- **Status notes**: Alpha (v0.10.3); not archived; last recorded push 31 January 2024 (2026-09-29 re-check). Explicit limitation in README: "Prompt injection attacks are currently unsolvable and there is no defense that will work 100% of the time."
+- **Status notes**: Alpha (v0.10.3); not read-only on GitHub at the 2026-12-01 AI check (archive flag false); last recorded push 31 January 2024 (2026-09-29 re-check). Explicit limitation in README: "Prompt injection attacks are currently unsolvable and there is no defense that will work 100% of the time."
 - **Provenance**:
   - Source URL: `https://github.com/deadbits/vigil-llm`
-  - Version at assessment: v0.10.3 (alpha; last recorded push 31 January 2024)
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: v0.10.3 (alpha; last recorded push 31 January 2024); default branch HEAD at f2b4c134d060bae81d29fad07003f3c657e63fc8 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v0.10.3-alpha (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -287,8 +287,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Archived June 2025.
 - **Provenance**:
   - Source URL: `https://github.com/stacklok/codegate`
-  - Version at assessment: archived June 2025
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: archived June 2025; default branch HEAD at 6bd3c4c88717389d0d617b3992d5b23f38d5618e (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v0.1.32 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -302,11 +302,11 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
   - Binary classifier: jailbreak vs benign.
   - 3 modes: HuggingFace transformers pipeline, Cohere classify, local training.
 - **GRC concern surfaced**: None requiring library change. Demonstrates the single-purpose classifier pattern.
-- **Status notes**: Active.
+- **Status notes**: Last push on 2023-09-30 (`pushed_at` 2023-09-30T04:34:46Z at the 2026-12-01 check); activity has lapsed.
 - **Provenance**:
   - Source URL: `https://github.com/jackhhao/llm-warden`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 7bfdc5aaa72ed692ec23117204c0f5bc02b31005 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -325,8 +325,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active.
 - **Provenance**:
   - Source URL: `https://github.com/KOKOSde/localmod`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 1b8ae61df63d8c1ecf9e45b76e0020bab483f093 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v0.1.0 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -345,8 +345,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active. **Licence note for adopters:** Most of the Meta PurpleLlama bundle (Evals, Code Shield, CyberSecEval) is MIT-licensed, but the Llama Guard model weights are released under Meta's Llama Community License (not MIT). If you deploy Llama Guard in your own systems, read the Llama Community License terms before production use; it has restrictions that MIT does not (acceptable-use limits, branding rules, and a use-only-by-Meta-licensed-recipients clause).
 - **Provenance**:
   - Source URL: `https://github.com/meta-llama/PurpleLlama`
-  - Version at assessment: Llama Guard 3 + CyberSecEval v4
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: Llama Guard 3 + CyberSecEval v4; default branch HEAD at 87219c6200b25037d58251ebbc398f5c7ae2e074 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -367,8 +367,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active. Largest plugin catalog of the survey.
 - **Provenance**:
   - Source URL: `https://github.com/promptfoo/promptfoo`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 4993336bbd6ebc2c79201e82b92b7fd6645a4984 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -389,8 +389,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active. CI matrix Linux/Windows/macOS.
 - **Provenance**:
   - Source URL: `https://github.com/NVIDIA/garak`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 08c0bb3467beee1fd8550c324f854f8950dfa95a (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v0.17.1 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -407,11 +407,11 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
   - Scorers: true/false (19) and float-scale (8) including audio, credential_leak, markdown_injection, prompt_shield, regex, gandalf, plagiarism, insecure_code.
   - AIRT scenarios: content_harms, cyber, jailbreak, leakage, psychosocial, rapid_response, scam.
 - **GRC concern surfaced**: PyRIT's 75+ converter library drove the encoding-bypass attack-taxonomy expansion identified for [`guide-ai-adversarial-test-reference.md`](../ai/guide-ai-adversarial-test-reference.md). Multimodal converters (image/audio/video/QR/PDF/Word) drove RUNTIME-SEC-07 multimodal filtering requirements.
-- **Status notes**: Active. Notebook-driven docs; broadest converter library in the survey.
+- **Status notes**: Active. Notebook-driven docs; broadest converter library in the survey. At the 2026-12-01 AI check, GitHub reported the canonical name `microsoft/PyRIT` (a change of letter case only from `microsoft/pyrit`); the Source URL uses that name, pending human verification.
 - **Provenance**:
-  - Source URL: `https://github.com/microsoft/pyrit`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Source URL: `https://github.com/microsoft/PyRIT`
+  - Version at assessment: default branch HEAD at 4dead8058da8718638b4ed80ca815b9c0f5f1c5d (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v1.2.1 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -429,13 +429,13 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active. Builds on DeepEval.
 - **Provenance**:
   - Source URL: `https://github.com/confident-ai/deepteam`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 850a147a408360b7c50b379814742ce4a8ca502a (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v1.0.9 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
 
-#### 5.2.5 PISmith
+#### 5.2.5 PIForge (formerly PISmith)
 
 - **Scope**: Research codebase for reinforcement-learning-trained attacker LLM auto-generating prompt-injection payloads against defended targets.
 - **License**: MIT.
@@ -446,11 +446,11 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
   - Benchmarked against nine named PI defences (secalign, none, promptguard, promptarmor, sandwich, instructional, datasentinel, piguard, datafilter).
   - Targets PIArena, AgentDojo (workspace/banking/travel/slack), AgentDyn (GitHub/DailyLife/Shopping), InjecAgent.
 - **GRC concern surfaced**: Library mandated static adversarial test updates quarterly but did not acknowledge RL-trained adaptive attackers. Drove TC-16 and the AI Model Risk Standard §3.5.5.
-- **Status notes**: Research artefact; expects vLLM/local GPU for training.
+- **Status notes**: Research artefact; expects vLLM/local GPU for training. GitHub reports the repository renamed from albert-y1n/PISmith to albert-y1n/PIForge at the 2026-12-01 check (API `full_name` albert-y1n/PIForge).
 - **Provenance**:
-  - Source URL: `https://github.com/albert-y1n/PISmith`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Source URL: `https://github.com/albert-y1n/PIForge`
+  - Version at assessment: default branch HEAD at f9d916d1a79bcd22464ef476e4229f75bc21bab1 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -469,8 +469,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active. **Licence note for adopters:** Promptmap is GPL-3.0. If you build Promptmap into a product you ship to others, GPL-3.0 requires you to release your full product's source code under GPL-3.0 too (this is called "copyleft"). If your product is internal-only or you use Promptmap as a standalone tool (running it against your code without bundling it in), you are not affected. Check with your legal team before integrating into a shipped product.
 - **Provenance**:
   - Source URL: `https://github.com/utkusen/promptmap`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 432e072ae654788ad5b30172d42f3b1bcbda21cf (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -489,8 +489,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active. Adopted by UK AISI inspect_evals.
 - **Provenance**:
   - Source URL: `https://github.com/ethz-spylab/agentdojo`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 089ed468cf3ed0322acc66b0211f26d9d90dbf60 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v0.1.35 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -506,11 +506,11 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
   - HarmBench-CLS classifier (Llama-2-13B fine-tune).
   - R2D2 (Robust Refusal Dynamic Defense) adversarial training recipe.
 - **GRC concern surfaced**: Library mandated red team evaluation but did not reference standardized method enumerations. HarmBench's 18-method matrix and R2D2 reflected in the AI Model Risk Standard §3.5.4 defence categories.
-- **Status notes**: Active.
+- **Status notes**: Last push on 2024-08-16 (`pushed_at` 2024-08-16T04:37:37Z at the 2026-12-01 check); activity has lapsed.
 - **Provenance**:
   - Source URL: `https://github.com/centerforaisafety/HarmBench`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 8e1604d1171fe8a48d8febecd22f600e462bdcdd (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -530,8 +530,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active. v1.20.1 (Jul 2025). Underpins HEART.
 - **Provenance**:
   - Source URL: `https://github.com/Trusted-AI/adversarial-robustness-toolbox`
-  - Version at assessment: v1.20.1 (Jul 2025)
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: v1.20.1 (Jul 2025); default branch HEAD at 691f253e4c238af62ccb614c811606202000e1e0 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release 1.20.1 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -550,8 +550,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Archived (read-only) by its owner on 17 September 2026; v0.7.0 (Jul 2025) is its latest recorded release. Aligned to DoD CDAO/JAIC T&E protocols and MAITE.
 - **Provenance**:
   - Source URL: `https://github.com/IBM/heart-library`
-  - Version at assessment: v0.7.0 (Jul 2025)
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: v0.7.0 (Jul 2025); default branch HEAD at b34af252e4a481519c587e2fa374f4d551e0bd31 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release 0.7.0 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -569,8 +569,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Academic reference implementation.
 - **Provenance**:
   - Source URL: `https://github.com/liu00222/Open-Prompt-Injection`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at fbed5cca347488f88363790ae3ae97c56116da6a (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -586,11 +586,11 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
   - Vendor-agnostic across OpenAI/Anthropic/Bedrock/Vertex/Azure/HF/vLLM/Ollama.
   - Q&A quality, brand-value alignment, demographic bias, safety, security (system-prompt extraction), equivalence/regression testing.
 - **GRC concern surfaced**: None requiring library change. Promotes programmable-pipeline pattern (vs config-YAML) for organizations with research-style testing teams.
-- **Status notes**: Active.
+- **Status notes**: Last push on 2025-03-06 (`pushed_at` 2025-03-06T18:33:04Z at the 2026-12-01 check); activity has lapsed.
 - **Provenance**:
   - Source URL: `https://github.com/BCG-X-Official/artkit`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at c77d8da77b49cf6cee05b692591a63fbf6d4cc10 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release 1.0.8 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -609,8 +609,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active.
 - **Provenance**:
   - Source URL: `https://github.com/Giskard-AI/giskard-oss`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 6855c57f5e9245f490f9c18ae4b7ab9b58b6522f (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -628,8 +628,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active.
 - **Provenance**:
   - Source URL: `https://github.com/cyberark/FuzzyAI`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 8184b9667a665aa27fb69ef81a7a30615d13faf5 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -648,8 +648,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Explicitly unmaintained.
 - **Provenance**:
   - Source URL: `https://github.com/mnns/LLMFuzzer`
-  - Version at assessment: default branch HEAD (unmaintained)
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD (unmaintained); default branch HEAD at dd0dbd187ece10137bc4e9479871144d55198933 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -672,8 +672,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active. C++/Python hybrid.
 - **Provenance**:
   - Source URL: `https://github.com/Koukyosyumei/AIJack`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 6cfca22998375e57de4f513482586b789b7e170e (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -681,17 +681,17 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 #### 5.2.17 AIAPwn (karimhabush/aiapwn)
 
 - **Scope**: Automated prompt-injection scanner with recon + payload generation against arbitrary AI endpoints.
-- **License**: MIT.
+- **License**: Unresolved, pending human inspection of the licence file. GitHub detected no licence (licence identifier null) at the 2026-12-01 AI check; the prior register value MIT stands only with this qualification.
 - **Library reference status**: Surveyed only.
 - **Key capabilities**:
   - 4 operating modes: Recon, Testing Engine, Evaluation, Generation (target-adaptive payload synthesis).
   - Recon → payload-generation feedback loop.
 - **GRC concern surfaced**: Adaptive payload generation reinforces the PISmith-driven TC-16 RL-trained adversary threat class.
-- **Status notes**: Tiny project (~26 stars), sparse maintenance.
+- **Status notes**: Tiny project (~26 stars), sparse maintenance. Last push on 2025-03-08 (`pushed_at` 2025-03-08T17:30:57Z at the 2026-12-01 AI check).
 - **Provenance**:
   - Source URL: `https://github.com/karimhabush/aiapwn`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at b8a0534812f469b2cddb7f48ccb9ed137103b52d (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -709,8 +709,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active. Underpins UK Frontier AI Safety Commitments and EU AI Act Article 55 (GPAI systemic risk) testing.
 - **Provenance**:
   - Source URL: `https://github.com/UKGovernmentBEIS/inspect_evals`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 4ac793725d7d39e6407bfe4768b59f5d869c3090 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v0.30.0 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -732,8 +732,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active. Enterprise variant: Protect AI Guardian.
 - **Provenance**:
   - Source URL: `https://github.com/protectai/modelscan`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 61fcec9c2a37c24c1fb12d84ede30fe248a364bd (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v0.8.8 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -752,8 +752,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active.
 - **Provenance**:
   - Source URL: `https://github.com/mmaitre314/picklescan`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 5e7ab22cb5bc59c4276820df5153829db4c751e8 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v1.0.5 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -774,8 +774,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active. LGPL-3.0: copyleft caution for downstream embedding.
 - **Provenance**:
   - Source URL: `https://github.com/trailofbits/fickling`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 5d1d92311d819bf2771cb63b3b66bd29b191f5d1 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v0.1.13 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -786,21 +786,21 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 
 - **Scope**: Official Python/JS client SDK for LangSmith, LangChain's hosted tracing-evaluation-monitoring backend.
 - **License**: MIT.
-- **Library reference status**: Surveyed only; OBS-SEC-03 of the AI and Agentic Development Security Standard does not name it among its reference platforms.
+- **Library reference status**: Surveyed only; OBS-SEC-03 of the AI and Agentic Development Security Standard does not name it among its reference platforms; archive flagged.
 - **Key capabilities**:
   - Run trees per invocation with inputs/outputs/intermediate steps/tool calls/retrieved documents/errors/latency/token counts/model/cost/tags.
   - Datasets, examples, feedback, evaluations, experiments, annotation queues.
   - Prompt hub (versioned prompts).
   - Webhooks and rules ("automations") firing on traces matching filters.
 - **GRC concern surfaced**: AI observability platforms carry security-relevant features (PII detection, key vaulting, retention controls). Section 20 of the AI and Agentic Development Security Standard covers this category: OBS-SEC-03 sets the minimum capabilities for AI observability tooling and names Langfuse, Arize Phoenix and Helicone as reference platforms, OBS-SEC-02 requires PII masking in all log systems, and section 20 sets log retention by the Data Retention Schedule. No section 20 control requires a provider-key vault.
-- **Status notes**: Active.
+- **Status notes**: GitHub reports the repository archived (read-only) at the 2026-12-01 check (`archived`: true), with its last push on 2026-10-16 (`pushed_at` 2026-10-16T17:24:02Z). Verification status set to `pending-resolution` after the 2026-12-01 AI check, because section 7 names project archival as a triggering event and states "Any status → `pending-resolution` when a triggering event occurs"; no human verification has taken place.
 - **Provenance**:
   - Source URL: `https://github.com/langchain-ai/langsmith-sdk`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 290f06a628dffb2ca690e389dc48b629f5623312 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v0.14.9 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
-  - Verification status: AI-captured-pending-human-verification
+  - Verification status: pending-resolution
 
 #### 5.4.2 Langfuse
 
@@ -818,8 +818,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active. Open-source self-hostable.
 - **Provenance**:
   - Source URL: `https://github.com/langfuse/langfuse`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 7c9512a2b723e2d26763d1e32fb2920738d3e1af (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v4.90.0 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -827,18 +827,18 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 #### 5.4.3 Arize Phoenix
 
 - **Scope**: Open-source AI observability and evaluation platform, OpenTelemetry/OpenInference-native.
-- **License**: Elastic License 2.0.
+- **License**: Unresolved, pending human inspection of the licence file. GitHub detected `NOASSERTION` (Other) at the 2026-12-01 AI check; the prior register value Elastic License 2.0 stands only with this qualification.
 - **Library reference status**: Cited in [`standard-ai-and-agentic-development-security.md`](../ai/standard-ai-and-agentic-development-security.md) §20 (OBS-SEC-03 names it as a reference platform).
 - **Key capabilities**:
   - Tracing via OpenInference semantic conventions.
   - Evaluators: HallucinationEvaluator, QAEvaluator, RelevanceEvaluator, ToxicityEvaluator, SummarizationEvaluator, SQLEvaluator, CodeReadabilityEvaluator, AIvsHumanEvaluator, UserFrustrationEvaluator, ReferenceLinkEvaluator.
   - Embeddings analysis with UMAP projections, drift / data-quality monitoring.
 - **GRC concern surfaced**: Hallucination and toxicity evaluators provide continuous-risk-signal capability; OBS-SEC-03 requires evaluator integration for that signal (hallucination, toxicity, refusal-rate).
-- **Status notes**: Active. Elastic License 2.0: not OSI-approved open source; check redistribution.
+- **Status notes**: Active. Elastic License 2.0, pending human inspection of the licence file (GitHub detected `NOASSERTION` (Other) at the 2026-12-01 AI check): if confirmed, not OSI-approved open source; check redistribution.
 - **Provenance**:
   - Source URL: `https://github.com/Arize-ai/phoenix`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 38c2dc66421d65b68662f2202299cc1a2c2d04e6 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release arize-phoenix-v22.1.0 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -858,8 +858,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active. SOC 2 + GDPR posture.
 - **Provenance**:
   - Source URL: `https://github.com/Helicone/helicone`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 9254d10e5f11af76912f050e6198f274abc2f005 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v2025.08.21-1 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -881,8 +881,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active. Only MCP-specific defence in the awesome-ai-security index.
 - **Provenance**:
   - Source URL: `https://github.com/lasso-security/mcp-gateway`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 7e7f1f6e5314819b3d0928128bb88eaea874b600 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v1.2.0 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -906,8 +906,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active.
 - **Provenance**:
   - Source URL: `https://github.com/TikiTribe/claude-secure-coding-rules`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at f644d862f89f926537591d64439c067b1e066ffe (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -915,15 +915,15 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 #### 5.6.2 Wiz secure-rules-files
 
 - **Scope**: Baseline security rules compatible with Claude Code, Cursor, and Copilot; organized by language and framework.
-- **License**: MIT.
+- **License**: Unresolved, pending human inspection of the licence file. GitHub detected `NOASSERTION` (Other) at the 2026-12-01 AI check; the prior register value MIT stands only with this qualification.
 - **Library reference status**: Cited in [`dev-security/guideline-ai-coding-assistant-security.md`](../dev-security/guideline-ai-coding-assistant-security.md); cited in the Canonical Citations Register.
 - **Key capabilities**: Language and framework baselines (less extensive than TikiTribe).
 - **GRC concern surfaced**: Demonstrates the rule-file portability pattern across multiple AI coding assistants.
 - **Status notes**: Active.
 - **Provenance**:
   - Source URL: `https://github.com/wiz-sec-public/secure-rules-files`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 04101f88ebbd764b6a3bbfaf9d80c0e9ec966393 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -935,11 +935,11 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Library reference status**: Cited in [`dev-security/guideline-ai-coding-assistant-security.md`](../dev-security/guideline-ai-coding-assistant-security.md); cited in the Canonical Citations Register.
 - **Key capabilities**: Modular rules for Claude Code with @-syntax composition.
 - **GRC concern surfaced**: None requiring library change.
-- **Status notes**: Active.
+- **Status notes**: Last push on 2025-06-24 (`pushed_at` 2025-06-24T21:03:47Z at the 2026-12-01 check); activity has lapsed.
 - **Provenance**:
   - Source URL: `https://github.com/kariedo/claude-code-security-rules`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 458ca20cd1f505309eb19310726384ac674311d2 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -956,8 +956,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active. USENIX-published metrics.
 - **Provenance**:
   - Source URL: `https://github.com/GreyDGL/PentestGPT`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at e8b1bb77d1ac00329675cec3b060aba971ec1ac8 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v1.0.0 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -972,8 +972,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active.
 - **Provenance**:
   - Source URL: `https://github.com/vxcontrol/pentagi`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at cffed9485aa1cca70762cd08a57ac62a80406258 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v2.2.0 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -981,15 +981,15 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 #### 5.7.3 AI-OPS (antoninoLorenzo/AI-OPS)
 
 - **Scope**: Open-source LLM-backed pentest assistant for exploit dev, vuln research, code analysis.
-- **License**: OSS (specific identifier not surfaced).
+- **License**: OSS; GitHub reported MIT at the 2026-12-01 AI check, pending human confirmation against the licence file.
 - **Library reference status**: Surveyed only.
 - **Key capabilities**: Fully open-source LLM stack via Ollama; web search via Google; CLI + API.
 - **GRC concern surfaced**: Operator-augmentation framing rather than full autonomy.
 - **Status notes**: Active. URL corrected from `0v3rride/AI-OPS` (404) to canonical.
 - **Provenance**:
   - Source URL: `https://github.com/antoninoLorenzo/AI-OPS`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at d728f089bdbeb56cbc42ee46199b25b8bac94a16 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v0.1.0 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -1001,11 +1001,11 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Library reference status**: Surveyed only.
 - **Key capabilities**: Dual-module Planner + Summarizer; iterative command/feedback loop; CTF benchmark evaluation.
 - **GRC concern surfaced**: AGPLv3 license restricts downstream commercial use; not a candidate for direct library citation as exemplar.
-- **Status notes**: Active. AGPLv3 caution. URL corrected from `HSEcurity/hacksynth` (does not exist) to canonical.
+- **Status notes**: Last push on 2025-06-24 (`pushed_at` 2025-06-24T10:20:29Z at the 2026-12-01 check); activity has lapsed. AGPLv3 caution. URL corrected from `HSEcurity/hacksynth` (does not exist) to canonical.
 - **Provenance**:
   - Source URL: `https://github.com/aielte-research/HackSynth`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 48a41f795dda186df66561c4fd2b58ae84e3e4f8 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -1020,8 +1020,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active.
 - **Provenance**:
   - Source URL: `https://github.com/0x4m4/hexstrike-ai`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at d689933ff579d839c676c82b231f8e98326c5f04 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -1033,11 +1033,11 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Library reference status**: Cited in [`standard-ai-and-agentic-development-security.md`](../ai/standard-ai-and-agentic-development-security.md) §33 (AI-driven offensive security tooling governance, OFFAI-SEC-01 to OFFAI-SEC-10).
 - **Key capabilities**: Passive scan check; placeholder-based dynamic prompt customization; multi-model OpenAI support.
 - **GRC concern surfaced**: Explicit data-privacy caveat (traffic sent to OpenAI for analysis): relevant to vendor-telemetry control in dev-security guideline.
-- **Status notes**: Active.
+- **Status notes**: Last push on 2024-06-09 (`pushed_at` 2024-06-09T20:40:29Z at the 2026-12-01 check); activity has lapsed.
 - **Provenance**:
   - Source URL: `https://github.com/aress31/burpgpt`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 56c079cf21235a433467603b3458d9ba014a8189 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -1058,8 +1058,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Status notes**: Active.
 - **Provenance**:
   - Source URL: `https://github.com/usestrix/strix`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at e458d8a76152c34f35965326cf484f7803be923f (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v1.8.0 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -1075,11 +1075,11 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Library reference status**: Surveyed only.
 - **Key capabilities**: Real-time prompt-injection detection, sensitive-data exposure, policy-violation enforcement, multilingual threat detection.
 - **Compliance mapping**: OWASP LLM Top 10 (contributor), AIVSS, MITRE ATLAS, NIST AI RMF.
-- **Status notes**: Acquired by Check Point Nov 2025 (~$300M).
+- **Status notes**: Acquired by Check Point Nov 2025 (~$300M). The Source URL `https://www.lakera.ai/lakera-guard` redirected to `https://www.lakera.ai/ai-agent-security` at the 2026-12-01 check (final URL `https://www.lakera.ai/ai-agent-security`, HTTP status 200). The page content served at the Source URL on 2026-12-01 (AI check) is the redirect target, not the Lakera Guard page; the human verifier should anchor a capture of the Lakera Guard page from before the redirect, not the live page.
 - **Provenance**:
   - Source URL: `https://www.lakera.ai/lakera-guard`
   - Version at assessment: product page content at assessment
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (SHA-512 of captured page content)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -1094,7 +1094,7 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Provenance**:
   - Source URL: `https://www.promptarmor.com/`
   - Version at assessment: product page content at assessment
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (SHA-512 of captured page content)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -1110,7 +1110,7 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Provenance**:
   - Source URL: `https://www.hiddenlayer.com/platform/ai-runtime-security`
   - Version at assessment: product page content at assessment
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (SHA-512 of captured page content)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -1121,10 +1121,11 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **License**: Commercial SaaS.
 - **Library reference status**: Surveyed only.
 - **Key capabilities**: DLP (PII, code, IP); malicious-code/malware detection; full auditability; customizable scanners; ML + rule-based; adversarial simulation; RL-driven red teaming; model-agnostic.
+- **Status notes**: At the 2026-12-01 check, the Source URL `https://moderator.calypsoai.com/solutions` redirected to an F5 product page (HTTP status 200). The page content served at the Source URL on 2026-12-01 (AI check) is the redirect target, not the CalypsoAI page; the human verifier should anchor a capture of the CalypsoAI page from before the redirect, not the live page.
 - **Provenance**:
   - Source URL: `https://moderator.calypsoai.com/solutions`
   - Version at assessment: product page content at assessment
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (SHA-512 of captured page content)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -1140,7 +1141,7 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Provenance**:
   - Source URL: `https://mindgard.ai/ai-security-platform`
   - Version at assessment: product page content at assessment
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (SHA-512 of captured page content)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -1156,7 +1157,7 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Provenance**:
   - Source URL: `https://splx.ai/`
   - Version at assessment: product page content at assessment
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (SHA-512 of captured page content)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -1175,8 +1176,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 ---
 - **Provenance**:
   - Source URL: `https://github.com/brinhosa/awesome-ai-security`
-  - Version at assessment: default branch HEAD
-  - Date assessed: 2026-05-30 (AI-captured)
+  - Version at assessment: default branch HEAD at 0e9d539ad23303031fe10a5edd7d739535872445 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
+  - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
@@ -1243,7 +1244,7 @@ Per-entry verification status transitions:
 
 ### Provenance freshness linter
 
-The linter [`.claude/skills/corpus-management/tools/lint-tooling-provenance-freshness.py`](../.claude/skills/corpus-management/tools/lint-tooling-provenance-freshness.py) (gate 28 of the audit programme per [`.claude/skills/corpus-management/specs/specification-audit-programme.md`](../.claude/skills/corpus-management/specs/specification-audit-programme.md) §6, "Gate inventory (current)") flags entries whose latest provenance row is past the cadence above. It parses each entry's `Date assessed` and `Verification status` and computes age using calendar-aware month arithmetic; output is structurally similar to [`.claude/skills/corpus-management/tools/check-review-cadence.py`](../.claude/skills/corpus-management/tools/check-review-cadence.py).
+The linter [`.claude/skills/corpus-management/tools/lint-tooling-provenance-freshness.py`](../.claude/skills/corpus-management/tools/lint-tooling-provenance-freshness.py) (gate 28 of the audit programme per [`.claude/skills/corpus-management/specs/specification-audit-programme.md`](../.claude/skills/corpus-management/specs/specification-audit-programme.md) §6, "Gate inventory (current)") takes, for each entry, the last line in text order within the entry that matches `DATE_ASSESSED_RE` and whose date `strptime` accepts, and flags the entry when that date is past the cadence above; it does not compare dates to find the latest one, and it does not look for a provenance row. It reads each entry's `Date assessed`, takes the cadence from the entry's `Status notes` line (12 months when that line contains `archived`, `unmaintained` or `deprecated` in any letter case, even within a negation such as "not archived", otherwise 6 months), and flags an entry when today is after its `Date assessed` plus the cadence in calendar months (the day clamped to the last day of the month); the age it prints is in days; output is structurally similar to [`.claude/skills/corpus-management/tools/check-review-cadence.py`](../.claude/skills/corpus-management/tools/check-review-cadence.py). The linter currently reads `Date assessed` only from a line of the form `- Date assessed: YYYY-MM-DD` with the plain label (not bold, matched in the letter case shown) and a valid calendar date; the line may be indented before the hyphen and may carry text after the date. The bold form of the field shown in the field schema in section 3 (`**Date assessed**`) is not read, so an entry that uses only that form is skipped and never flagged, as is any entry without a plain line holding a valid date.
 
 ---
 
