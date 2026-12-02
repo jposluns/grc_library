@@ -7,7 +7,15 @@ The skill is Jeff Posluns's, vendored into this repo (see the skill's PROVENANCE
 advances without a heads-up, so a monthly time-bounded follow-up in the maintainer's private
 backlog runs this check in the maintainer's own workflow. It compares each vendored file's git
 blob SHA (``git hash-object``) against the upstream blob SHA (``gh api ... contents ... --jq
-.sha``); a mismatch is DRIFT, meaning re-fetch and re-vendor.
+.sha``); a mismatch is DRIFT, which this check REPORTS ONLY.
+
+REPORT-ONLY. Re-vendoring is suspended. The copy is a pre-rule install held under fleet rule
+FR-PIN-1 (r24 §8c). That status is inferred from the vendoring date; posluns's §8c record for the
+copy has not yet been received. The copy changes only by an owner-reviewed, verified advance to a
+formal release, with its change-management review recorded before the advance merges (the skill's
+PROVENANCE.md, under Staying current). DRIFT is never a direction to re-fetch or re-vendor, and the
+report says so; ``drift_report`` builds it and the self-test checks that it gives no re-vendoring
+command.
 
 The tracked set is EVERY vendored file, keyed by its LOCAL path with its correct UPSTREAM path.
 They differ: from release v1.0.15 upstream ships the skill in a plugin, with ``SKILL.md`` and
@@ -17,12 +25,12 @@ files.
 The two binary icon assets and the legal files (LICENSE / NOTICE) are tracked too, so an upstream
 attribution or licence change does not go silent (defence in depth).
 
-ADVISORY (not a gate): it REPORTS drift for the maintainer to action, and exits 0 on both in-sync
+ADVISORY (not a gate): it REPORTS drift for the maintainer to record, and exits 0 on both in-sync
 and drift so it never blocks; exit 2 only if the local skill dir or ``gh`` is unavailable (so a
 network / auth problem is loud, not silently read as in-sync). GitHub has no egress issue here.
 
 Usage:
-    python3 .claude/skills/corpus-management/tools/check-clean-language-upstream.py            # check drift, report
+    python3 .claude/skills/corpus-management/tools/check-clean-language-upstream.py            # check drift, report only
     python3 .claude/skills/corpus-management/tools/check-clean-language-upstream.py --self-test
 
 Exit codes: 0 checked (in-sync OR drift, both reported); 2 the local skill dir is missing or ``gh``
@@ -54,6 +62,13 @@ FILES = {
     "LICENSE": "LICENSE",
     "NOTICE.md": "NOTICE.md",
 }
+# Printed with every DRIFT report: the report never directs re-vendoring (FR-PIN-1 r24 §8c).
+SUSPENDED_NOTE = ("REPORT ONLY: re-vendoring is suspended. The vendored copy changes only by an "
+                  "owner-reviewed, verified advance with its change-management review recorded "
+                  "before merge; see .claude/skills/cleanlanguage/PROVENANCE.md (Staying current). "
+                  "Record this report; do not re-fetch or re-vendor.")
+# Phrases of the former re-vendoring direction; drift_report must print none of them.
+REVENDOR_DIRECTIONS = ("re-fetch and re-vendor them", "Re-vendor each", "base64 -d")
 
 
 def classify(local_shas: dict[str, str | None], upstream_shas: dict[str, str | None]) -> list[str]:
@@ -68,6 +83,20 @@ def classify(local_shas: dict[str, str | None], upstream_shas: dict[str, str | N
         if loc is None or up is None or loc != up:
             drift.append(f)
     return sorted(drift)
+
+
+def drift_report(drift: list[str], local_shas: dict[str, str | None],
+                 upstream_shas: dict[str, str | None]) -> list[str]:
+    """PURE: the lines printed for a non-empty DRIFT list. Report only: they name each drifted
+    file and its two short SHAs and end with SUSPENDED_NOTE; they give no re-vendoring command."""
+    lines = [f"DRIFT: {len(drift)} vendored clean-language file(s) differ from upstream "
+             f"jposluns/cleanlanguage (report only; nothing is re-fetched or re-vendored):"]
+    for f in drift:
+        lines.append(f"  {f} (upstream {FILES.get(f, '?')}): "
+                     f"local={(local_shas.get(f) or 'MISSING')[:8]} "
+                     f"upstream={(upstream_shas.get(f) or 'MISSING')[:8]}")
+    lines.append(SUSPENDED_NOTE)
+    return lines
 
 
 def _local_sha(rel: str) -> str | None:
@@ -107,6 +136,13 @@ def _self_test() -> int:
     checks.append(("mixed", classify({"a": "x", "b": "y"}, {"a": "x", "b": "z"}) == ["b"]))
     # union with disjoint keys -> both drift, sorted
     checks.append(("disjoint-union", classify({"a": "x"}, {"b": "y"}) == ["a", "b"]))
+    # report only: a drift report ends with the suspension note and gives no re-vendoring command
+    report = drift_report(["SKILL.md"], {"SKILL.md": "1" * 40}, {"SKILL.md": "2" * 40})
+    checks.append(("report-ends-with-suspension-note", report[-1] == SUSPENDED_NOTE))
+    checks.append(("report-gives-no-revendor-command",
+                   not any(p in line for p in REVENDOR_DIRECTIONS for line in report)))
+    checks.append(("report-names-the-drifted-file",
+                   any(line.startswith("  SKILL.md (upstream ") for line in report)))
     bad = [n for n, ok in checks if not ok]
     if bad:
         print(f"check-clean-language-upstream self-test: FAIL {bad}")
@@ -135,13 +171,8 @@ def main(argv: list[str]) -> int:
         print(f"OK: all {len(FILES)} vendored clean-language file(s) are IN SYNC with upstream "
               f"jposluns/cleanlanguage.")
         return 0
-    print(f"DRIFT: {len(drift)} vendored clean-language file(s) differ from upstream "
-          f"jposluns/cleanlanguage; re-fetch and re-vendor them:")
-    for f in drift:
-        print(f"  {f} (upstream {FILES[f]}): "
-              f"local={ (local.get(f) or 'MISSING')[:8] } upstream={ (upstream.get(f) or 'MISSING')[:8] }")
-    print("Re-vendor each: `gh api repos/jposluns/cleanlanguage/contents/<upstream-path> --jq .content "
-          "| base64 -d > .claude/skills/cleanlanguage/<local-path>`, then commit + update PROVENANCE.md.")
+    for line in drift_report(drift, local, upstream):
+        print(line)
     return 0
 
 
