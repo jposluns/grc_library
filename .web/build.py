@@ -388,7 +388,7 @@ GITHUB_BLOB_BASE = "https://github.com/jposluns/grc_library/blob/main/"
 SITE_BASE = "https://grclibrary.ai"
 
 # The shared-baseline CSP, copied byte for byte from the shared policy in
-# baseline 1.12.4 SPECIFICATION.md section 9 (unchanged since 1.3.1; section 9
+# baseline 1.16.0 SPECIFICATION.md section 9 (unchanged since 1.3.1; section 9
 # states that the light and dark switch of 1.6.0 needs no CSP change): the
 # same policy on every family site, and on every page here since the
 # promotion executed the recorded owner decision that ``/*`` takes this
@@ -2731,9 +2731,8 @@ def _retract_repo_emission(emitted, kind, target=None):
 def _ledger_copied_output(ledger, out_rel, data):
     """Ledger a pin- or hash-verified byte-for-byte copied output (the
     baseline assets and the link-preview card): its owner-token occurrences
-    (baseline.css names jposluns/posluns_site in its heading comment) are the
-    verified source's own, so the copy is ledgered from the bytes the pin
-    check already verified. Nothing is generated into these files. The
+    are the verified source's own, so the copy is ledgered from the bytes
+    the pin check already verified. Nothing is generated into these files. The
     copies include Markdown files (assets/baseline/NOTICE.md and
     assets/baseline/marks/NOTICE.md) as well as scripts, fonts and images;
     no link grammar reads any of them (only an HTML or
@@ -3981,7 +3980,7 @@ def _doc_page_url(base, path):
 
 # ---------------------------------------------------------------------------
 # The /draft tree (PR 2b): the grclibrary.ai rebuild on the shared family site
-# template (baseline 1.12.4, pinned under .web/baseline/ by PR 2a). The tree is
+# template (baseline 1.16.0, pinned under .web/baseline/ by PR 2a). The tree is
 # VARIANT-SCOPED by Variant.draft_rules, renders from its own templates under
 # .web/templates-draft/, and is self-contained: every internal link and asset
 # is {{BASE}}-prefixed and the pinned baseline runtime files are copied to
@@ -5225,7 +5224,7 @@ _DRAFT_NARR_TABLE_RE = re.compile(r"<table>(.*?)</table>", re.S)
 
 # ---------------------------------------------------------------------------
 # The /draft/crosswalk/ pages (design C section 3.7 Version A, upgraded to
-# 3.8; on baseline 1.12.4, whose matrix.js arrived in 1.5.0, spec 7.30 to 7.32
+# 3.8; on baseline 1.16.0, whose matrix.js arrived in 1.5.0, spec 7.30 to 7.32
 # keep their 1.5.1 contract for a page without the opt-in column toggles
 # and column highlight that 1.7.0 adds, neither of which these pages use
 # since no page loads matrix.js, and every view's table takes the spec 7.34
@@ -5272,8 +5271,8 @@ CROSSWALK_COMPLIANCE_COLUMNS = (
 
 # The compliance matrix's own statement that its AICPA TSC 2017 column is
 # still being populated, with the condition on that column's N/A. The
-# AICPA TSC instrument page says the column is being
-# populated only while the matrix carries this sentence, so it is pinned here.
+# AICPA TSC instrument page and the view pages with that column carry the
+# N/A caveat only while the matrix carries this sentence, so it is pinned here.
 # It may stand only in the reading-guide paragraph: anywhere else in the
 # matrix it fails the build. A reworded
 # status outside the "How to use this matrix" section is not read and does
@@ -6112,11 +6111,11 @@ SITE_CARD_PIN = WEB_DIR / "site-card" / "pin.toml"
 
 def read_baseline_pin(pin_path=None):
     """Read ``.web/site-card/pin.toml`` (stdlib ``tomllib``) and return
-    ``(version, files)``. BuildError on a missing or malformed pin, so the
-    asset copy and the licence page's template version (spec section 11:
-    grclibrary.ai templates carry no hard-coded versions) both come from the
-    one checked pin. The parameter exists for the test fixtures; the default
-    is the shipping pin, SITE_CARD_PIN."""
+    its ``[files]`` table. BuildError on a missing or malformed pin,
+    including one without a version string, so the asset copy and the
+    palette gate check both come from the one checked pin. The parameter
+    exists for the test fixtures; the default is the shipping pin,
+    SITE_CARD_PIN."""
     import tomllib
     pin_path = (
         Path(pin_path) if pin_path is not None else SITE_CARD_PIN
@@ -6135,7 +6134,7 @@ def read_baseline_pin(pin_path=None):
             f"baseline pin: {pin_path} needs a version string and a "
             "non-empty [files] table"
         )
-    return version, files
+    return files
 
 
 def load_baseline_assets(baseline_dir=None, pin_path=None):
@@ -6154,7 +6153,7 @@ def load_baseline_assets(baseline_dir=None, pin_path=None):
     pin_path = (
         Path(pin_path) if pin_path is not None else SITE_CARD_PIN
     )
-    _, files = read_baseline_pin(pin_path)
+    files = read_baseline_pin(pin_path)
     prefix = ".web/baseline/"
     assets = []
     pinned = set()
@@ -6197,7 +6196,7 @@ def load_baseline_assets(baseline_dir=None, pin_path=None):
     return assets
 
 
-# The palette gate (baseline 1.12.4 SPECIFICATION.md section 4 items 2 and 3):
+# The palette gate (baseline 1.16.0 SPECIFICATION.md section 4 items 2 and 3):
 # the package's tools/check_palette.py, copied to .web/site-card/check_palette.py
 # and pinned in .web/site-card/pin.toml beside the served copies, never served.
 # Every draft build runs it on the served palettes.css (the pin-verified
@@ -6255,7 +6254,7 @@ def run_palette_gate(palettes=None, gate=None, pin_path=None, baseline=None):
     baseline = (Path(baseline) if baseline is not None
                 else PALETTE_BASELINE_CSS)
     gate = Path(gate) if gate is not None else REPO_ROOT / PALETTE_GATE_KEY
-    _, files = read_baseline_pin(pin_path)
+    files = read_baseline_pin(pin_path)
     digest = files.get(PALETTE_GATE_KEY)
     if not isinstance(digest, str):
         raise BuildError(
@@ -6812,7 +6811,7 @@ def draft_domain_values(dp, docs_by_path, next_url, next_label,
             )
         else:
             listing = (
-                "<p>No leadership page tags this area yet: a declared "
+                "<p>No leadership page tags this area: a declared "
                 "coverage gap, not a hidden one.</p>"
             )
         sections.append(
@@ -6878,13 +6877,13 @@ def draft_disclosure_values(scripts):
     }
 
 
-def draft_license_values(pin_path=None):
-    """The licence page names the shared template's version from the pin,
-    never typed in the template (spec section 11)."""
-    version, _ = read_baseline_pin(pin_path)
+def draft_license_values():
+    """The licence page's values: the navigation values alone, since the
+    page carries the CC BY-SA 4.0 licence of GRC Library and no other
+    licence, the credits for the vendored material with a pointer to
+    NOTICE.md for its terms, and the owner's callout."""
     return {
         **_draft_nav(),
-        "BASELINE_VERSION": _esc(version),
     }
 
 
@@ -7331,7 +7330,7 @@ def draft_subtype_values(figures, narrative_type):
         )
     if not rows:
         rows.append(
-            "<li>No page of this kind is published yet: a declared coverage "
+            "<li>No page of this kind is published: a declared coverage "
             "gap, not a hidden one.</li>"
         )
     siblings = "\n".join(
@@ -7526,10 +7525,10 @@ def draft_concern_values(concern):
                 "these are the corpus documents chosen for this concern, each "
                 "checked against the taxonomy at build time."
             )
-        note = "No leadership page is linked here yet. " + shelf_note
+        note = "No leadership page is linked here. " + shelf_note
         leadership = (
             '<div class="callout"><p>Declared coverage gap: no leadership '
-            "page is published for this concern yet. A gap is declared, never "
+            "page is published for this concern. A gap is declared, never "
             "hidden, and never padded; coverage is measured by concerns with "
             f"published pages, not by page count. {shelf_material} the corpus "
             "material that supports the concern today.</p></div>"
@@ -7561,7 +7560,7 @@ def draft_concern_values(concern):
     else:
         frameworks = (
             "<p>No governing document on this shelf carries an external "
-            "framework mapping yet: a declared gap, not a hidden one.</p>"
+            "framework mapping: a declared gap, not a hidden one.</p>"
         )
     domain_chips = "".join(
         f'<li><a href="{{{{BASE}}}}/{_esc(d)}/">'
@@ -7685,10 +7684,11 @@ def draft_comply_values(figures, docs_by_path, xw):
         note = ""
         if inst.main_table and not paths:
             note = (
-                ". No document counts toward it yet; its crosswalk column "
-                "is being populated domain by domain."
+                ". No document counts toward it; an N/A in its crosswalk "
+                "column records that no mapping has been made and does not "
+                "assert that no criterion applies."
                 if data["column_populating"] else
-                ". No document counts toward it yet."
+                ". No document counts toward it."
             )
         rows.append(
             f'<li><a href="{{{{BASE}}}}/crosswalk/{inst.key}/">'
@@ -7828,7 +7828,7 @@ def draft_solutions_values(figures, concerns):
         )
     if not scenario_rows:
         scenario_rows.append(
-            "<li>No scenario is published yet: a declared coverage gap, not "
+            "<li>No scenario is published: a declared coverage gap, not "
             "a hidden one.</li>"
         )
     builders = []
@@ -9012,13 +9012,14 @@ def render_crosswalk_caveats(xw, keys=(), inst=None):
     domain's documents, so the sentence names those rows. The AICPA TSC
     instrument page (``inst``) carries its own
     caveat, its N/A rows counted from the matrix, so it stays true as the
-    column is filled. It says the column is being
-    populated, and keeps the matrix's condition on each N/A, only while the
-    matrix itself says so (``column_populating``); once the matrix drops that
-    sentence, an N/A there means no direct mapping, as in every other column,
-    and no caveat of its own renders. A view page
-    says the column is being populated on the same parsed status, so view
-    and instrument pages agree in every state."""
+    column is filled. It carries the N/A caveat, that a row's N/A there
+    records that no Trust Services Criteria mapping has been made and does
+    not assert that no criterion applies, only while the matrix carries
+    CROSSWALK_TSC_POPULATING (``column_populating``); once the matrix drops
+    that sentence, an N/A there means no direct mapping, as in every other
+    column, and no caveat of its own renders. A view page with the column
+    carries its N/A caveat on the same parsed status, so view and
+    instrument pages agree in every state."""
     tsc = ""
     col = next((k for k in keys
                 if CROSSWALK_BY_KEY[k].compliance_column == "AICPA TSC 2017"),
@@ -9026,11 +9027,9 @@ def render_crosswalk_caveats(xw, keys=(), inst=None):
     if col is not None:
         if xw["instruments"][col]["column_populating"]:
             tsc = (
-                " Its AICPA TSC 2017 column is being populated domain by "
-                "domain: until a document's Trust Services Criteria mapping "
-                "has been assessed, its N/A in that column records that no "
-                "mapping has been made yet and does not assert that no "
-                "criterion applies."
+                " In its AICPA TSC 2017 column, a document's N/A records that "
+                "no Trust Services Criteria mapping has been made for that "
+                "document and does not assert that no criterion applies."
             )
         tsc += (
             f' An AICPA TSC cell in the table here reads "{CROSSWALK_NA_WORD}" '
@@ -9054,11 +9053,10 @@ def render_crosswalk_caveats(xw, keys=(), inst=None):
             )
         if data["column_populating"]:
             tsc = (
-                " Its AICPA TSC 2017 column is being populated domain by "
-                f"domain: {held} N/A in that column today; until a row's "
-                "Trust Services Criteria mapping has been assessed, its N/A "
-                "in that column records that no mapping has been made yet "
-                "and does not assert that no criterion applies."
+                f" In its AICPA TSC 2017 column, {held} N/A; a row's N/A "
+                "there records that no Trust Services Criteria mapping has "
+                "been made for that row and does not assert that no "
+                "criterion applies."
             )
     return "\n".join((
         "<p>From the " + _xw_matrix_link(xw, CROSSWALK_COMPLIANCE_MATRIX_PATH)
@@ -9191,13 +9189,11 @@ def _xw_views_intro(xw, preset):
     )
     if len(also) == 1:
         text += (
-            f"; the 1 under {_XW_G_ALSO} has a page and no column until a "
-            "matrix carries it."
+            f"; the 1 under {_XW_G_ALSO} has a page and no column."
         )
     elif also:
         text += (
-            f"; the {len(also)} under {_XW_G_ALSO} have a page and no column "
-            "until a matrix carries them."
+            f"; the {len(also)} under {_XW_G_ALSO} have a page and no column."
         )
     else:
         text += "."

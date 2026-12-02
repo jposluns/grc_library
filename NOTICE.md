@@ -2,8 +2,8 @@
 
 **Document Title:** Notice: External Reference Materials and Licence Boundaries\
 **Document Type:** Policy\
-**Version:** 1.6.23\
-**Date:** 2026-11-19\
+**Version:** 1.6.24\
+**Date:** 2026-12-02\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](README.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`governance/specification-citation-verification.md`](governance/specification-citation-verification.md), [`governance/register-canonical-citations.md`](governance/register-canonical-citations.md)\
@@ -76,7 +76,7 @@ The library is released under **CC BY-SA 4.0**, which requires attribution of th
 
 Original GRC Library material is licensed CC BY-SA 4.0. The AIQT rules snapshot in `.claude/aiqt/rules/`, taken from the AIQT project (https://aiqt.ai), and the local copies rendered from it in `.claude/rules/aiqt/` and `.claude/rules/security/` are licensed Apache-2.0; the upstream LICENSE and NOTICE files are kept in `.claude/aiqt/`. The other upstream AIQT files vendored in `.claude/aiqt/` (the generic corpus-tool module `.claude/aiqt/tools/aiqt_corpus.py`, and the release manifest `.aiqt/manifest.toml` with its release root record `.aiqt/release/root.txt`, which inventory the rule snapshot above) belong to the same upstream release and are licensed Apache-2.0 under the same LICENSE and NOTICE files. The pin record `.claude/aiqt/PIN.toml` is GRC Library material. The Clean Language skill vendored in `.claude/skills/cleanlanguage/` keeps its upstream CC BY-SA 4.0 licence under its own upstream copyright and attribution, which are not folded into the library's, held in the LICENSE and NOTICE.md files in that directory beside its PROVENANCE.md.
 
-Site template: the shared site template (baseline 1.12.4, https://posluns.ca/baseline/) is dedicated to the public domain under CC0 1.0 Universal, with 2 exceptions. The fonts grc ships, Newsreader, Public Sans, JetBrains Mono and Dancing Script, are licensed by their authors under the SIL Open Font License 1.1; their licence files are in .web/baseline/fonts/. The template's Inter card fonts, under the same licence, are kept with their licence file in .web/site-card/card-fonts/ to build the link-preview card and are never served. The GitHub Invertocat, the LinkedIn [in] bug and the ORCID iD icon in .web/baseline/marks/ are trademarks of their owners, used under their owners' published terms as recorded in .web/baseline/marks/NOTICE.md, and are not covered by the CC0 grant.
+Site template: the shared site template (baseline 1.16.0, https://posluns.ca/baseline/) is Copyright 2026 Jeff Posluns and is licensed under the Apache License, Version 2.0, with 3 exceptions; its licence text and its NOTICE.md travel with the copied files. The fonts Newsreader, Public Sans, JetBrains Mono and Dancing Script and, where present, the card builder's Inter fonts are licensed by their authors under the SIL Open Font License 1.1; each font's licence file travels with its font files. The GitHub Invertocat, the LinkedIn [in] bug and the ORCID iD icon are trademarks of their owners, used under their owners' published terms as recorded in the NOTICE.md that travels with the marks, and are not covered by the Apache License 2.0 grant. The project names that the logos carry (SecureConfig, OPFiles, AuditThis, CleanLanguage, AIQT, GRC Library, VendorReplies and NodeKeeper) and the projects' domain names are the projects' own names and marks, for which the Apache License 2.0 grants no permission beyond what its section 6 allows.
 
 See [`CITATION.cff`](CITATION.cff) for machine-readable citation metadata and [`AUTHORS.md`](AUTHORS.md) for the author's attribution preference.
 

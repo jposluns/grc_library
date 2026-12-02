@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The promoted site tree (the rebuild on the shared family site template,
-baseline 1.12.4, flipped to the site root at the draft-site promotion).
+baseline 1.16.0, flipped to the site root at the draft-site promotion).
 
 What is locked here, each test failing without its feature:
 
@@ -38,7 +38,7 @@ What is locked here, each test failing without its feature:
    release's whole script set (spec section 8), ``matrix.js`` loads exactly
    on a page with a matrix, today no page (proved on fixtures too), every ``.sticky`` table
    sits in a bounded scroll box (spec section 7.31), and the licence page
-   names the pin's version, which no template types (spec section 11). The
+   names no template version and its template has no placeholder for one. The
    served stylesheet carries the 1.5.1 rule that content with the hidden
    attribute is never displayed (spec section 10), and the served template
    notice names no template version or script count the pin contradicts. The
@@ -302,10 +302,11 @@ What is locked here, each test failing without its feature:
    scheme.js; and the pin, NOTICE.md and the version comments name the pinned
    baseline version (then 1.6.1, whose pinned files were the 1.6.0 files byte
    for byte; item 38 moves them on).
-36. View pages say the AICPA TSC column is being populated on the same parsed
-   status as the AICPA TSC instrument page, so they agree with the matrix
-   sentence present and removed; and a one-row column with no N/A gets its
-   single-row form.
+36. View pages carry the AICPA TSC column's N/A caveat, that an N/A there
+   records that no Trust Services Criteria mapping has been made, on the
+   same parsed status as the AICPA TSC instrument page, so they agree with
+   the matrix sentence present and removed; and a one-row column with no
+   N/A gets its single-row form.
 37. The AICPA TSC status is read from the compliance matrix's reading-guide
    paragraph alone, the first paragraph after its framework column key table,
    which must be exactly one of two pinned forms, with the status sentence or
@@ -331,8 +332,11 @@ What is locked here, each test failing without its feature:
    1.7.0 changed, matrix.js and the overflow check, which 1.8.0 changes or
    adds, and the 1.10.0 card fonts), carry their releases' digests in the pin,
    in the repository and, for the served ones, in the draft copy; the file
-   RELEASE_1_11_0_DIGESTS pins (item 49) carries 1.11.0's and the files
-   RELEASE_1_12_4_DIGESTS pins (item 51) carry 1.12.4's; the card builder and
+   RELEASE_1_11_0_DIGESTS pins (item 49) carries 1.11.0's, the files
+   RELEASE_1_12_4_DIGESTS pins (item 51) carry their 1.16.0 SHA256SUMS
+   digests, which that table holds, and RELEASE_1_16_0_DIGESTS (item 51)
+   holds the 1.16.0 SHA256SUMS digests of the 6 copied files the 1.16.0
+   move changes; the card builder and
    its fonts are never served, and the live card is unchanged (a card change
    waits for the owner's approval); the overflow check is pinned
    beside the palette gate and, like it, never served; the served palettes.css
@@ -451,15 +455,22 @@ What is locked here, each test failing without its feature:
 50. Baseline 1.11.1, as item 51 updates it (CHANGELOG 1.11.1: every site
    moves, by replacing baseline.css, with no markup change; spec section
    7.19): 1.11.1 changed 2 files grc copies (baseline.css and the card
-   builder) and added no file; 1.12.4 changes both again, so they carry
-   RELEASE_1_12_4_DIGESTS (item 51).
+   builder) and added no file; 1.12.4 changes both again, and the 1.16.0
+   move changes both once more, so they carry the 1.16.0 SHA256SUMS
+   digests RELEASE_1_12_4_DIGESTS holds (item 51), which
+   RELEASE_1_16_0_DIGESTS also holds.
 51. Baseline 1.12.4 (maintainer decisions
-   2026-11-14 16:06Z and 2026-11-15 13:14Z): the pin names 1.12.4, and the
+   2026-11-14 16:06Z and 2026-11-15 13:14Z): the pin named 1.12.4 and,
+   since the 1.16.0 move, names 1.16.0, and the
    7 files grc copies whose 1.12.4 SHA256SUMS digest differs from 1.11.1's
    (NOTICE.md, baseline.css, fonts.css, palettes.css, the palette gate, the
    card builder and the new fonts/dancing-script-wght-normal.ttf,
-   RELEASE_1_12_4_DIGESTS) carry 1.12.4's digests in the pin, in the
-   repository and, for the served ones, in the served copy; the removed
+   RELEASE_1_12_4_DIGESTS, which holds their 1.16.0 SHA256SUMS digests)
+   carry those digests in the pin, in the repository and, for the served
+   ones, in the served copy, and RELEASE_1_16_0_DIGESTS holds the 1.16.0
+   SHA256SUMS digests of the 6 copied files the 1.16.0 move changes
+   (LICENSE, NOTICE.md, marks/NOTICE.md, baseline.css, rail.js and the
+   card builder); the removed
    fonts/dancing-script-latin-wght-normal.woff2 is neither pinned nor
    served, and every font the served fonts.css names is a pinned file. The
    files 1.12.4 adds that grc does not copy (tools/build_icons.py and the
@@ -488,7 +499,7 @@ from unittest import mock
 # (<root>/.claude/skills/corpus-management/tests/).
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
-# The draft CSP, copied from baseline 1.12.4 SPECIFICATION.md section 9
+# The draft CSP, copied from baseline 1.16.0 SPECIFICATION.md section 9
 # (unchanged since 1.3.1), the shared policy for draft pages; build.py must
 # carry it byte for byte.
 SPEC_SECTION_9_CSP = (
@@ -542,8 +553,9 @@ RELEASE_1_10_0_CARD_DIGESTS = {
 # .claude/skills/corpus-management/tools/check_overflow.js, which the site pins beside the palette gate, spec
 # section 4 item 3), of search.js, which 1.7.0 changed, and of scheme.js,
 # which 1.6.0 added; every other pinned file not named in this table, the
-# card-font table above, RELEASE_1_11_0_DIGESTS or RELEASE_1_12_4_DIGESTS
-# below is unchanged from 1.6.1. 1.9.2 itself changes only
+# card-font table above, RELEASE_1_11_0_DIGESTS, RELEASE_1_12_4_DIGESTS or
+# RELEASE_1_16_0_DIGESTS below is unchanged from 1.6.1. 1.9.2 itself
+# changes only
 # .claude/skills/corpus-management/tools/build_card.js and the documents, none of which grc copied then.
 RELEASE_1_9_2_DIGESTS = {
     ".web/baseline/scheme.js":
@@ -565,23 +577,29 @@ RELEASE_1_11_0_DIGESTS = {
     ".web/baseline/logos/vendorreplies.png":
         "24c965ca0568376ea505b80aee61faf03428acb968cbca8f364236feb9cf990e",
 }
-# The baseline 1.12.4 SHA256SUMS digests of the 7 files grc copies whose
-# digest differs between the 1.11.1 and the 1.12.4 SHA256SUMS (compared by
-# digest, so this table does not say which of 1.11.2 to 1.12.4 last changed
-# each): NOTICE.md, baseline.css, fonts.css (from 1.11.5 Dancing Script is
-# the unmodified upstream TrueType file), palettes.css, the palette gate,
-# the card builder, and fonts/dancing-script-wght-normal.ttf, which
-# replaces the removed fonts/dancing-script-latin-wght-normal.woff2. Every
-# pinned file is in this table, RELEASE_1_11_0_DIGESTS,
-# RELEASE_1_10_0_CARD_DIGESTS, RELEASE_1_9_2_DIGESTS or the set the 1.9.2
-# comment above names as unchanged from 1.6.1, and every digest in the pin
-# equals its file's entry in the 1.12.4 SHA256SUMS, so the pin's version is
-# 1.12.4.
+# The 7 files grc copies whose digest differs between the 1.11.1 and the
+# 1.12.4 SHA256SUMS (compared by digest, so this table does not say which
+# of 1.11.2 to 1.12.4 last changed each): NOTICE.md, baseline.css,
+# fonts.css (from 1.11.5 Dancing Script is the unmodified upstream
+# TrueType file), palettes.css, the palette gate, the card builder, and
+# fonts/dancing-script-wght-normal.ttf, which replaces the removed
+# fonts/dancing-script-latin-wght-normal.woff2. The table keeps the name
+# it took at the 1.12.4 move, but since the 1.16.0 move each digest in it
+# is its file's entry in the 1.16.0 SHA256SUMS: NOTICE.md, baseline.css
+# and the card builder carry the digests 1.16.0 gives them (they differ
+# from the ones the 1.12.4 pin held, and RELEASE_1_16_0_DIGESTS below
+# checks them again with the other copied files the 1.16.0 move
+# changes), and the other 4 digests are unchanged from the 1.12.4 pin.
+# Every pinned file is in this table, RELEASE_1_16_0_DIGESTS,
+# RELEASE_1_11_0_DIGESTS, RELEASE_1_10_0_CARD_DIGESTS,
+# RELEASE_1_9_2_DIGESTS or the set the 1.9.2 comment above names as
+# unchanged from 1.6.1, and every digest in the pin equals its file's
+# entry in the 1.16.0 SHA256SUMS, so the pin's version is 1.16.0.
 RELEASE_1_12_4_DIGESTS = {
     ".web/baseline/NOTICE.md":
-        "e96ece3d82f1e1e09fcf55877bde2590ceb06fa29ef9ddedad42c1922e0cad17",
+        "161ad1da47a6083558c90e407b0ddd37765827c7ec304b2584497faa2992b5eb",
     ".web/baseline/baseline.css":
-        "8512af10fedc1a0875f724929d54bd7a7067025804b9d929d23b1db2bd66c3d1",
+        "392597bf9c18a0a03d6f7fb91d173dfdc2041f28070ccea8739cef98d5bbc523",
     ".web/baseline/fonts.css":
         "b9573d444f52dc81cae6e2620aedfe819976858bd7224bfa721ec00b8880dfad",
     ".web/baseline/fonts/dancing-script-wght-normal.ttf":
@@ -589,9 +607,30 @@ RELEASE_1_12_4_DIGESTS = {
     ".web/baseline/palettes.css":
         "d3e4326a5c694df7479241ce1a22dc70a2624c5d4457f30cf9ee67d233b5ac55",
     ".web/site-card/build_card.js":
-        "c32145c1569e2e85f21b70ad902949b39f2152730b4f725ab00bb02059929c4f",
+        "ba911dd4c51752f015916c1214abd378c167cfb837bee3b4b66721e5fbc98d00",
     ".web/site-card/check_palette.py":
         "00ed3de3eed31bdc2e0cebfaca3f8c9a7a407c32bf0f39ee212cd2d22acbdea0",
+}
+# The baseline 1.16.0 SHA256SUMS digests of the 6 copied files whose
+# digest the move from the 1.12.4 pin to 1.16.0 changes, each the entry
+# of that file in the 1.16.0 SHA256SUMS: LICENSE (line 3), NOTICE.md
+# (line 4), marks/NOTICE.md (line 70), baseline.css (line 7), rail.js
+# (line 78) and the card builder (tools/build_card.js, line 108). The pin
+# linter checks only that the pin and the copies agree with each other;
+# this table ties each copy to the release itself.
+RELEASE_1_16_0_DIGESTS = {
+    ".web/baseline/LICENSE":
+        "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    ".web/baseline/NOTICE.md":
+        "161ad1da47a6083558c90e407b0ddd37765827c7ec304b2584497faa2992b5eb",
+    ".web/baseline/marks/NOTICE.md":
+        "50ad83e823faacee589bc3bbb88b7f3fc77efbdd270a89d7584d1bbd421cd04e",
+    ".web/baseline/baseline.css":
+        "392597bf9c18a0a03d6f7fb91d173dfdc2041f28070ccea8739cef98d5bbc523",
+    ".web/baseline/rail.js":
+        "83a27465fe49c60282e31306a64d3c19c98bd13dc8125fa75fb2a3c9c74d3bc2",
+    ".web/site-card/build_card.js":
+        "ba911dd4c51752f015916c1214abd378c167cfb837bee3b4b66721e5fbc98d00",
 }
 # The self-hosted fonts grc copies from 1.12.4 (the 1.12.4
 # SHA256SUMS fonts/ entries): Dancing Script is now the upstream .ttf, and
@@ -4125,6 +4164,120 @@ class DraftSiteRenderTests(unittest.TestCase):
             "the carve-out list names the vendored AIQT corpus-tool subset "
             "NOTICE.md records under .claude/aiqt/")
 
+    # The licence identifiers the licence page must not name: the licences
+    # the repository and NOTICE.md name other than CC BY-SA 4.0, and the
+    # common ones. Each pattern matches an identifier, never a general
+    # phrase, so the callout's "open source licences" and "Creative Commons
+    # licences" match none; each sample is a form its pattern must catch.
+    _OTHER_LICENCES = (
+        ("Apache", r"(?i)\bApache\b", "Apache License, Version 2.0"),
+        ("MIT", r"\bMIT\b", "MIT License"),
+        ("GPL", r"\bGPL", "GPL-3.0"),
+        ("LGPL", r"\bLGPL", "LGPL-3.0"),
+        ("AGPL", r"\bAGPL", "AGPLv3"),
+        ("GNU", r"\bGNU\b", "GNU General Public License"),
+        ("BSD", r"\bBSD\b", "BSD-3-Clause"),
+        ("MPL", r"\bMPL\b|(?i:\bMozilla Public Licen[cs]e)", "MPL-2.0"),
+        ("ISC", r"\bISC\b", "ISC License"),
+        ("EUPL", r"\bEUPL\b|(?i:\bEuropean Union Public Licen[cs]e)",
+         "EUPL-1.2"),
+        ("CC0", r"(?i)\bCC0\b|\bCC[- ]?Zero\b|\bCreative Commons Zero\b",
+         "CC0 1.0"),
+        ("Unlicense", r"(?i)\bUnlicense\b", "The Unlicense"),
+        ("SIL Open Font License", r"\bOFL\b|(?i:\bOpen Font Licen[cs]e)",
+         "SIL Open Font License 1.1"),
+        ("Open Government Licence",
+         r"\bOGL\b|(?i:\bOpen Government Licen[cs]e)",
+         "Open Government Licence v3.0"),
+        ("another CC licence by short name",
+         r"(?i)\bCC[- ]BY(?![- ]SA[- ]4\.0\b)", "CC BY 4.0"),
+        ("another CC licence by full name",
+         r"(?i)\bCreative Commons (?:Attribution(?!-ShareAlike 4\.0 "
+         r"International\b)|Zero\b|Public Domain)",
+         "Creative Commons Attribution 4.0 International"),
+        ("an NC or ND form",
+         r"(?i)\bBY-N[CD]\b|\bNon-?Commercial\b|\bNo-?Derivatives\b",
+         "BY-NC-SA"),
+        ("another CC licence by URL",
+         r"(?i)creativecommons\.org/(?:licenses|publicdomain)/"
+         r"(?!by-sa/4\.0/)",
+         "https://creativecommons.org/licenses/by/4.0/"),
+    )
+    _LICENCE_CALLOUT = (
+        "Jeff Posluns prefers to publish openly and releases each project "
+        "under the licence that best fits it: open source licences for "
+        "software, and Creative Commons licences for documentation and "
+        "content.")
+
+    def test_licence_page_names_no_other_licence_and_keeps_callout(self):
+        """The rendered licence page names no licence other than CC BY-SA
+        4.0 by any identifier: the vendored material is credited by name
+        with a pointer to NOTICE.md for its terms, and the owner's callout
+        stays word for word."""
+        page = self.draft_html["license/index.html"]
+        self.assertIn(
+            '<div class="callout"><p>' + self._LICENCE_CALLOUT
+            + "</p></div>", page, "the callout stays exactly")
+        for name, pattern, sample in self._OTHER_LICENCES:
+            with self.subTest(licence=name):
+                self.assertRegex(sample, pattern,
+                                 "the pattern catches its own sample")
+                self.assertNotRegex(
+                    self._LICENCE_CALLOUT, pattern,
+                    "the callout's general words name no licence")
+                match = re.search(pattern, page)
+                context = "" if match is None else page[
+                    max(0, match.start() - 60):match.end() + 60]
+                self.assertIsNone(
+                    match, f"the licence page names {name}: ...{context}...")
+
+    # A heading that says a listed part is under a different licence: one
+    # of the words different, another, other or separate, then up to two
+    # more words, then licence or license, singular or plural. Each sample
+    # is a heading text the pattern must catch; the first is the heading
+    # the page carried while the vendored Clean Language skill, which
+    # keeps CC BY-SA 4.0, was listed under it.
+    _DIFFERENT_LICENCE_HEADING = (
+        r"(?i)\b(?:different|another|other|separate)\b(?:\W+\w+){0,2}?"
+        r"\W+licen[cs]es?\b")
+    _DIFFERENT_LICENCE_HEADING_SAMPLES = (
+        "Parts under a different licence",
+        "Material under another license",
+        "Parts under other licences",
+        "Separate licenses",
+        "Parts under a separate open licence",
+    )
+
+    def test_licence_page_heading_says_no_part_is_under_another_licence(
+            self):
+        """No heading on the rendered licence page says that a listed part
+        is under a different licence: the vendored Clean Language skill
+        keeps CC BY-SA 4.0, so the heading over the third-party list names
+        no licence."""
+        page = self.draft_html["license/index.html"]
+        with self.subTest(check="old heading text"):
+            self.assertNotIn(
+                "Parts under a different licence", page,
+                "the licence page no longer carries the old heading")
+        for sample in self._DIFFERENT_LICENCE_HEADING_SAMPLES:
+            with self.subTest(sample=sample):
+                self.assertRegex(sample, self._DIFFERENT_LICENCE_HEADING,
+                                 "the pattern catches its own sample")
+        self.assertNotRegex(
+            self._LICENCE_CALLOUT, self._DIFFERENT_LICENCE_HEADING,
+            "the callout's general words do not match the pattern")
+        headings = re.findall(
+            r"<h([1-6])\b[^>]*>(.*?)</h\1\s*>", page, re.S | re.I)
+        self.assertTrue(headings, "the licence page carries headings")
+        for level, inner in headings:
+            heading = " ".join(
+                unescape(re.sub(r"<[^>]+>", " ", inner)).split())
+            with self.subTest(heading=heading):
+                self.assertNotRegex(
+                    heading, self._DIFFERENT_LICENCE_HEADING,
+                    f"an h{level} on the licence page says a part is under "
+                    "a different licence")
+
     # Entry 6's claim, sentence by sentence, as the one paragraph held it
     # before it was split; the split moves sentence boundaries into
     # separate paragraphs and changes no wording. One sentence was later
@@ -4388,8 +4541,9 @@ class DraftSiteRenderTests(unittest.TestCase):
         pinned template version agrees with ``.web/site-card/pin.toml``, so
         build.py comments kept saying "baseline 1.3.1" after the bump to
         1.4.1. Every "baseline <version>" that names the current template
-        (NOTICE.md's baseline entry, the rendered licence page and the
-        build.py comments) must carry the pin.toml version; a historical
+        (NOTICE.md's baseline entry and the build.py comments) must carry
+        the pin.toml version, while the rendered licence page and the draft
+        templates name no "baseline <version>" at all; a historical
         mention such as "unchanged since 1.3.1" stays allowed because it does
         not use the "baseline <version>" form."""
         pin_text = (REPO_ROOT / ".web" / "site-card" / "pin.toml").read_text(
@@ -4410,16 +4564,15 @@ class DraftSiteRenderTests(unittest.TestCase):
 
         page = self.draft_html["license/index.html"]
         self.assertEqual(
-            set(named.findall(page)), {version},
-            "the rendered licence page names exactly the pinned version")
-        # Spec section 11: the version on the page is rendered from the pin,
-        # so no draft template may type one.
+            named.findall(page), [],
+            "the rendered licence page names no baseline version")
+        # No draft template may type a "baseline <version>" phrase either.
         for path in sorted((REPO_ROOT / ".web" / "templates-draft").rglob(
                 "*.html")):
             self.assertEqual(
                 named.findall(path.read_text(encoding="utf-8")), [],
-                f"{path.relative_to(REPO_ROOT)}: a template names the baseline "
-                "version as {{BASELINE_VERSION}}, never typed")
+                f"{path.relative_to(REPO_ROOT)}: a draft template names no "
+                "baseline version")
 
         source = (REPO_ROOT / ".web" / "build.py").read_text(encoding="utf-8")
         # Rejoin wrapped comment lines so "baseline\n# 1.4.1" is one phrase.
@@ -6266,7 +6419,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         """The index is All Documents, in its title, label and heading, and
         in the Next label of every document page."""
         index = self.draft_html[self._INDEX_REL]
-        self.assertIn("<title>All Documents | GRCLibrary.ai</title>", index)
+        self.assertIn("<title>All Documents | grclibrary.ai</title>", index)
         self.assertIn('<p class="lbl first">All Documents</p>', index)
         self.assertIn("<h1>All Documents</h1>", index)
         for rel in self._doc_pages():
@@ -6683,12 +6836,12 @@ class DraftSiteRenderTests(unittest.TestCase):
     # in both forms, keyed by whether the shelf holds exactly one document.
     GAP_QUALIFIER = {
         True: (
-            '<div class="callout"><p>No leadership page is linked here yet. '
+            '<div class="callout"><p>No leadership page is linked here. '
             "The document below is a governing reference document in the "
             "corpus, and it is that document that governs.</p></div>"
         ),
         False: (
-            '<div class="callout"><p>No leadership page is linked here yet. '
+            '<div class="callout"><p>No leadership page is linked here. '
             "The documents below are governing reference documents in the "
             "corpus, and it is those documents that govern.</p></div>"
         ),
@@ -7036,7 +7189,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                     "a word too long for the h1 at 320 px has no soft hyphen")
                 if rel.startswith("documents/") and rel != (
                         "documents/index.html"):
-                    title = re.search(r"<title>(.*?) \| GRCLibrary\.ai</title>",
+                    title = re.search(r"<title>(.*?) \| grclibrary\.ai</title>",
                                       html).group(1)
                     self.assertEqual(heading.replace("&shy;", ""), title,
                                      "the heading reads as the title")
@@ -7335,7 +7488,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 gap_block = html.split('<h2 id="leadership">', 1)[1] \
                                 .split('<h2 id="documents">', 1)[0]
                 self.assertIn("Declared coverage gap: no leadership page is "
-                              "published for this concern yet", gap_block)
+                              "published for this concern.", gap_block)
                 self.assertNotIn("<ul", gap_block,
                                  "the gap is stated, never padded with rows")
                 self.assertTrue(concern["corpus"],
@@ -8359,8 +8512,8 @@ class DraftSiteRenderTests(unittest.TestCase):
         tail = re.search(
             r"Below the Views list, the group lists name every instrument "
             r"under its group, each linking its instrument page; the (\d+) "
-            r"under Also in the corpus (?:has|have) a page and no column "
-            r"until a matrix carries (?:it|them)\.$", text)
+            r"under Also in the corpus (?:has|have) a page and no column\.$",
+            text)
         self.assertIsNotNone(tail, text)
         self.assertEqual(int(tail.group(1)), len(also))
         for key in also:
@@ -9355,10 +9508,9 @@ class DraftSiteRenderTests(unittest.TestCase):
         r'<h2 id="caveats">What this mapping is</h2>\s*<div class="callout">'
         r"(.*?)</div>", re.S)
     _XW_TSC_CAVEAT = (
-        "Its AICPA TSC 2017 column is being populated domain by domain: "
-        "until a document's Trust Services Criteria mapping has been "
-        "assessed, its N/A in that column records that no mapping has been "
-        "made yet and does not assert that no criterion applies. An AICPA TSC "
+        "In its AICPA TSC 2017 column, a document's N/A records that no "
+        "Trust Services Criteria mapping has been made for that document "
+        "and does not assert that no criterion applies. An AICPA TSC "
         'cell in the table here reads "no mapping" where every document the '
         "matrix lists for the domain has N/A in that column."
     )
@@ -9519,19 +9671,20 @@ class DraftSiteRenderTests(unittest.TestCase):
     def test_crosswalk_tsc_instrument_page_carries_its_own_caveat(self):
         """In the earlier repository, moving the AICPA TSC caveat to the tables
         with that column left the AICPA TSC instrument page without its only
-        word that the column is being populated. That page's compliance
-        alignment matrix caveat says so and how many of the column's rows are
-        N/A today, recounted here from the matrix; no other crosswalk page,
-        view or instrument page, carries that sentence; and the generator words
-        it from the counts, so a partly filled column and a filled one each get
-        a sentence true for them.
+        caveat on that column's N/A. That page's compliance alignment matrix
+        caveat says how many of the column's rows are N/A today, recounted
+        here from the matrix, and that a row's N/A there records that no
+        Trust Services Criteria mapping has been made for that row; no other
+        crosswalk page, view or instrument page, carries that sentence; and
+        the generator words it from the counts, so a partly filled column and
+        a filled one each get a sentence true for them.
 
-        The sentence keeps the matrix's condition, that an N/A records no
-        mapping yet only until the row's mapping has been assessed, and says
-        the column is being populated only while the matrix's own text says so,
-        never because some N/A remains. Once the matrix drops that sentence
-        (every row assessed), an N/A there means no direct mapping, as in every
-        other column, and the page says nothing of its own about it."""
+        The sentence keeps the matrix's condition, that an N/A does not
+        assert that no criterion applies, and renders only while the matrix
+        carries CROSSWALK_TSC_POPULATING, never because some N/A remains.
+        Once the matrix drops that sentence (every row assessed), an N/A there
+        means no direct mapping, as in every other column, and the page says
+        nothing of its own about it."""
         full = self.mod.parse_taxonomy_full(
             self.mod.TAXONOMY.read_text(encoding="utf-8"))
         source = self.mod.CROSSWALK_COMPLIANCE_MATRIX.read_text(
@@ -9542,12 +9695,11 @@ class DraftSiteRenderTests(unittest.TestCase):
         na = sum(cell == "N/A" for cell in column)
         self.assertEqual(na, len(column), "every row is N/A today")
         populated = (
-            "Its AICPA TSC 2017 column is being populated domain by domain: ")
+            "In its AICPA TSC 2017 column, ")
         condition = (
-            " N/A in that column today; until a row's Trust Services Criteria "
-            "mapping has been assessed, its N/A in that column records that "
-            "no mapping has been made yet and does not assert that no "
-            "criterion applies."
+            " N/A; a row's N/A there records that no Trust Services "
+            "Criteria mapping has been made for that row and does not "
+            "assert that no criterion applies."
         )
         sentence = (
             f"{populated}every one of its {len(column)} rows is{condition}")
@@ -9557,7 +9709,8 @@ class DraftSiteRenderTests(unittest.TestCase):
         for rel in self._xw_all_pages():
             text = self._xw_caveat_text(self.draft_html[rel])
             self.assertEqual(sentence in text, rel == own, rel)
-            self.assertEqual("in that column today" in text, rel == own, rel)
+            self.assertEqual("a row's N/A there records" in text, rel == own,
+                             rel)
         # The sentence sits in the paragraph attributed to the compliance
         # alignment matrix, whose "Its" it continues.
         title = next(d["title"] for d in full
@@ -9615,8 +9768,9 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertEqual(text.count("AICPA"), 1, case)
             else:
                 self.assertNotIn("AICPA", text, case)
-                self.assertNotIn("being populated", text, case)
-                self.assertNotIn("no mapping has been made yet", text, case)
+                self.assertNotIn("In its AICPA TSC 2017 column", text, case)
+                self.assertNotIn("no Trust Services Criteria mapping has "
+                                 "been made", text, case)
 
     _YOUR_BROWSER = (
         '<p class="lbl blk">Your browser</p>\n'
@@ -9699,9 +9853,10 @@ class DraftSiteRenderTests(unittest.TestCase):
         view sentence renders on the same parsed status: on the rendered pages
         today (the matrix carries its sentence) and on a crosswalk built from
         the matrix with that sentence removed, a view page and the AICPA TSC
-        instrument page each say "being populated" and "no mapping has been
-        made yet" exactly when the matrix does, and the view page keeps the
-        sentence on its "no mapping" cells."""
+        instrument page each carry "In its AICPA TSC 2017 column" and "no
+        Trust Services Criteria mapping has been made" exactly when the
+        matrix carries its sentence, and the view page keeps the sentence on
+        its "no mapping" cells."""
         full = self.mod.parse_taxonomy_full(
             self.mod.TAXONOMY.read_text(encoding="utf-8"))
         source = self.mod.CROSSWALK_COMPLIANCE_MATRIX.read_text(
@@ -9749,14 +9904,15 @@ class DraftSiteRenderTests(unittest.TestCase):
                 model, keys))
             own = self._xw_text(self.mod.render_crosswalk_caveats(
                 model, inst=tsc))
-            for phrase in ("being populated", "no mapping has been made yet"):
+            for phrase in ("In its AICPA TSC 2017 column",
+                           "no Trust Services Criteria mapping has been made"):
                 case = f"populating {populating}: {phrase}"
                 self.assertEqual(phrase in view, populating, case)
                 self.assertEqual(phrase in own, populating, case)
             self.assertIn(table, view, f"populating {populating}")
         for rel in self._xw_table_pages():
             text = self._xw_caveat_text(self.draft_html[rel])
-            self.assertEqual("being populated" in text,
+            self.assertEqual("In its AICPA TSC 2017 column" in text,
                              self._XW_TSC_CAVEAT in text, rel)
 
     def test_crosswalk_tsc_instrument_caveat_one_row_forms(self):
@@ -9772,10 +9928,10 @@ class DraftSiteRenderTests(unittest.TestCase):
         data = xw["instruments"][tsc.key]
         data["column_populating"] = True
         cases = (
-            (1, 0, "its one row is not N/A in that column today;"),
-            (1, 1, "its one row is N/A in that column today;"),
-            (2, 0, "none of its 2 rows is N/A in that column today;"),
-            (2, 2, "every one of its 2 rows is N/A in that column today;"),
+            (1, 0, "its one row is not N/A;"),
+            (1, 1, "its one row is N/A;"),
+            (2, 0, "none of its 2 rows is N/A;"),
+            (2, 2, "every one of its 2 rows is N/A;"),
         )
         for rows, na, expected in cases:
             data["column_rows"], data["column_na"] = rows, na
@@ -10341,9 +10497,11 @@ class DraftSiteRenderTests(unittest.TestCase):
         to 1.9.2 instead, with the same steps), the move to 1.10.0, which
         changed no copied file but the card builder, the move to 1.11.0, then
         the move to 1.11.1 (CHANGELOG 1.11.1: every site moves, by replacing
-        baseline.css), then the move to 1.12.4: the pin names
-        1.12.4; the 7 files grc copies whose digest 1.12.4 changes or adds
-        (RELEASE_1_12_4_DIGESTS) carry 1.12.4's SHA256SUMS digests, the file
+        baseline.css), then the move to 1.12.4 and the move to 1.16.0: the
+        pin names 1.16.0; the 7 files grc copies whose digest 1.12.4 changes
+        or adds (RELEASE_1_12_4_DIGESTS, named for the 1.12.4 move) carry
+        their 1.16.0 SHA256SUMS digests, 3 of which (NOTICE.md, baseline.css
+        and the card builder) the 1.16.0 move changed, the file
         1.11.0 adds that 1.11.1 to 1.12.4 leave byte-identical
         (logos/vendorreplies.png, RELEASE_1_11_0_DIGESTS) carries 1.11.0's,
         and the files RELEASE_1_9_2_DIGESTS and
@@ -10358,7 +10516,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         pin = tomllib.loads(
             (REPO_ROOT / ".web" / "site-card" / "pin.toml").read_text(encoding="utf-8")
         )
-        self.assertEqual(pin["version"], "1.12.4")
+        self.assertEqual(pin["version"], "1.16.0")
         for key, digest in {**RELEASE_1_12_4_DIGESTS,
                             **RELEASE_1_11_0_DIGESTS}.items():
             self.assertEqual(pin["files"].get(key), digest, f"{key} pin")
@@ -11139,10 +11297,12 @@ class DraftSiteRenderTests(unittest.TestCase):
             expected_group = self.mod._esc(inst.group)
             if inst.main_table and not paths:
                 zero_noted += 1
-                expected_group += ". No document counts toward it yet"
+                expected_group += ". No document counts toward it"
                 if data["column_populating"]:
-                    expected_group += ("; its crosswalk column is being "
-                                       "populated domain by domain")
+                    expected_group += ("; an N/A in its crosswalk column "
+                                       "records that no mapping has been "
+                                       "made and does not assert that no "
+                                       "criterion applies")
                 expected_group += "."
             with self.subTest(instrument=inst.key):
                 self.assertEqual(name, self.mod._esc(data["display"]))
@@ -17859,18 +18019,16 @@ class BaselineAssetCopyFixtureTests(unittest.TestCase):
         self.assertEqual(sorted(assets),
                          ["baseline.css", "fonts/sample-LICENSE.txt"])
 
-    def test_licence_page_version_comes_from_the_pin(self):
-        """Spec section 11 (no hard-coded versions): the licence page names
-        the version the pin carries, so a bump needs no template edit."""
-        _, pin = self._fixture()
-        pin.write_text(
-            pin.read_text(encoding="utf-8").replace(
-                'version = "1.5.0"', 'version = "9.8.7"'
-            ),
-            encoding="utf-8",
-        )
-        self.assertEqual(
-            self.mod.draft_license_values(pin)["BASELINE_VERSION"], "9.8.7")
+    def test_licence_page_values_carry_no_template_version(self):
+        """The licence page carries the CC BY-SA 4.0 licence of GRC Library
+        and no other licence, the credits for the vendored material with a
+        pointer to NOTICE.md for its terms, and the owner's callout, so its
+        values carry no template version and its template holds no
+        placeholder for one."""
+        self.assertNotIn("BASELINE_VERSION", self.mod.draft_license_values())
+        licence = (REPO_ROOT / ".web" / "templates-draft"
+                   / "license.html").read_text(encoding="utf-8")
+        self.assertNotIn("{{BASELINE_VERSION}}", licence)
 
     def test_tampered_byte_fails(self):
         baseline, pin = self._fixture()
@@ -17911,9 +18069,11 @@ class BaselineAssetCopyFixtureTests(unittest.TestCase):
             self.mod.load_baseline_assets(baseline, pin)
 
     def test_pin_errors_name_the_pin_for_both_readers(self):
-        """read_baseline_pin serves the asset copy and the licence page, so
-        its errors carry a neutral "baseline pin:" prefix, not "draft asset
-        copy:", whichever reader hit them."""
+        """read_baseline_pin serves the asset copy and the palette gate
+        check, so its errors carry a neutral "baseline pin:" prefix, not
+        "draft asset copy:". Both callers are checked here, the asset copy
+        (load_baseline_assets) and the palette gate (run_palette_gate),
+        each with a missing, a malformed and a versionless pin."""
         cases = {
             "missing": lambda pin: pin.unlink(),
             "malformed": lambda pin: pin.write_text(
@@ -17924,16 +18084,18 @@ class BaselineAssetCopyFixtureTests(unittest.TestCase):
                 encoding="utf-8"),
         }
         for what, spoil in cases.items():
-            for reader in ("assets", "licence"):
-                with self.subTest(what=what, reader=reader):
-                    baseline, pin = self._fixture()
-                    spoil(pin)
-                    with self.assertRaisesRegex(
-                            self.mod.BuildError, r"^baseline pin: "):
-                        if reader == "assets":
-                            self.mod.load_baseline_assets(baseline, pin)
-                        else:
-                            self.mod.draft_license_values(pin)
+            with self.subTest(what=what, reader="assets"):
+                baseline, pin = self._fixture()
+                spoil(pin)
+                with self.assertRaisesRegex(
+                        self.mod.BuildError, r"^baseline pin: "):
+                    self.mod.load_baseline_assets(baseline, pin)
+            with self.subTest(what=what, reader="palette gate"):
+                _, pin = self._fixture()
+                spoil(pin)
+                with self.assertRaisesRegex(
+                        self.mod.BuildError, r"^baseline pin: "):
+                    self.mod.run_palette_gate(pin_path=pin)
 
 
 class DraftLoadedScriptsTests(unittest.TestCase):
@@ -19346,7 +19508,7 @@ class DraftCardFixtureTests(unittest.TestCase):
         cls.mod = _load_build()
 
     @staticmethod
-    def _page(title="<title>Fixture | GRCLibrary.ai</title>",
+    def _page(title="<title>Fixture | grclibrary.ai</title>",
               description=('<meta name="description" '
                            'content="A fixture page.">'),
               head=""):
@@ -19361,7 +19523,7 @@ class DraftCardFixtureTests(unittest.TestCase):
         self.assertIn(f'<link rel="canonical" href="{url}">', block)
         self.assertIn(f'<meta property="og:url" content="{url}">', block)
         self.assertIn('<meta property="og:title" '
-                      'content="Fixture | GRCLibrary.ai">', block)
+                      'content="Fixture | grclibrary.ai">', block)
         self.assertIn('<meta property="og:description" '
                       'content="A fixture page.">', block)
         self.assertIn('<meta name="twitter:card" '
@@ -19507,8 +19669,7 @@ class DraftTemplateTypedCountTests(unittest.TestCase):
         r"</?h[1-6]\b",
         # The charset and viewport meta attribute values.
         r'(?:charset|content)="[^"]*"',
-        # A licence version string: CC BY-SA 4.0, CC0 1.0, OFL 1.1 (the
-        # template version is {{BASELINE_VERSION}}, from the pin).
+        # A licence version string: CC BY-SA 4.0, CC0 1.0, OFL 1.1.
         r"\d+(?:\.\d+)+",
         r"\bCC0\b",
         # A licence clause reference: 2(a)(1), 3(a)(1)(A), section 5.
@@ -19532,8 +19693,16 @@ class DraftTemplateTypedCountTests(unittest.TestCase):
         r"\b0xbja\b",
     )
 
-    def _typed_number(self, text):
-        """The first digit run left once every exception is blanked."""
+    # Exceptions scoped to one template, keyed on its path under
+    # .web/templates-draft/; each is blanked from that template alone.
+    PATH_EXCEPTIONS = {}
+
+    def _typed_number(self, text, rel=None):
+        """The first digit run left once every exception is blanked; ``rel``
+        (the template's path under .web/templates-draft/) adds that
+        template's PATH_EXCEPTIONS."""
+        for pattern in self.PATH_EXCEPTIONS.get(rel, ()):
+            text = re.sub(pattern, " ", text)
         for pattern in self.EXCEPTIONS:
             text = re.sub(pattern, " ", text)
         return re.search(r"\d+", text), text
@@ -19567,7 +19736,8 @@ class DraftTemplateTypedCountTests(unittest.TestCase):
                 # count.
                 continue
             match, text = self._typed_number(
-                path.read_text(encoding="utf-8"))
+                path.read_text(encoding="utf-8"),
+                path.relative_to(template_root).as_posix())
             if match:
                 start = max(0, match.start() - 60)
                 context = text[start:match.end() + 60].replace("\n", " ")
@@ -19577,6 +19747,137 @@ class DraftTemplateTypedCountTests(unittest.TestCase):
                     f"(counts are computed at build time, never typed): "
                     f"...{context}..."
                 )
+
+    def test_licence_page_exempts_no_copyright_year(self):
+        """The licence page restates none of the site template's terms, so
+        it exempts no copyright year: no number remains in the page
+        template outside the permitted exceptions, and the site template's
+        copyright year appended to the page is rejected."""
+        template_root = REPO_ROOT / ".web" / "templates-draft"
+        notice = "<p>(Apache License 2.0, Copyright 2026 Jeff Posluns)</p>"
+        licence = (template_root / "license.html").read_text(encoding="utf-8")
+        match, _ = self._typed_number(licence, "license.html")
+        self.assertIsNone(match, "the licence page types a number")
+        match, _ = self._typed_number(licence + notice, "license.html")
+        self.assertIsNotNone(
+            match, "the licence page exempts the template's copyright year")
+        self.assertEqual(match.group(0), "2026")
+
+    def test_disclosure_page_exempts_no_copyright_year(self):
+        """The disclosure page restates none of the site template's terms,
+        so it exempts no copyright year: no number remains in the page
+        template outside the permitted exceptions, and the site template's
+        copyright year appended to the page is rejected."""
+        template_root = REPO_ROOT / ".web" / "templates-draft"
+        notice = "<p>the Apache License 2.0 (Copyright 2026 Jeff Posluns)</p>"
+        disclosure = (template_root / "disclosure.html").read_text(
+            encoding="utf-8")
+        match, _ = self._typed_number(disclosure, "disclosure.html")
+        self.assertIsNone(match, "the disclosure page types a number")
+        match, _ = self._typed_number(disclosure + notice, "disclosure.html")
+        self.assertIsNotNone(
+            match,
+            "the disclosure page exempts the template's copyright year")
+        self.assertEqual(match.group(0), "2026")
+
+
+class SiteBaseline1160Tests(unittest.TestCase):
+    """The move to baseline 1.16.0, each test failing without its fix:
+    no draft template says the site template is under CC0, the copied
+    files the move changes carry the 1.16.0 release digests, the footer
+    signature keeps the plain-address form, and neither the licence page
+    nor the disclosure page restates the site template's terms, which
+    live only in the template's own served LICENSE and NOTICE.md."""
+
+    # Baseline 1.16.0 SPECIFICATION.md line 148: the footer signature
+    # renders the plain-address form, and the spans and the signature
+    # link's aria-label are unchanged.
+    SIGNATURE_SPANS = (
+        '<span class="pre">A </span>jeff<span class="gold">@</span>'
+        'posluns<span class="gold">.ca</span><span class="post"> '
+        'Project</span>')
+    SIGNATURE_ARIA_LABEL = (
+        "A Jeff at Posluns dot ca project: posluns.ca (opens in a new tab)")
+
+    @staticmethod
+    def _cc0_template_sentences(source):
+        """The sentences of a template's text, tags dropped, that name
+        both the site template and CC0."""
+        text = " ".join(unescape(re.sub(r"<[^>]+>", " ", source)).split())
+        return [sentence
+                for sentence in re.split(r"(?<=[.!?])\s+(?=[A-Z])", text)
+                if re.search(r"\bsite template\b", sentence, re.I)
+                and re.search(r"\bCC0\b", sentence, re.I)]
+
+    def test_no_draft_template_says_the_site_template_is_cc0(self):
+        """From baseline 1.16.0 the site template is under the Apache
+        License 2.0, as NOTICE.md says, so no draft
+        template may say it is under CC0 (the disclosure page's licence
+        claim still did after the move)."""
+        earlier = ("<p><strong>Claim:</strong> The library's original "
+                   "content is under CC BY-SA 4.0, and the site template "
+                   "is under CC0 1.0 with the font and mark exceptions.</p>")
+        self.assertTrue(self._cc0_template_sentences(earlier),
+                        "the guard does not read the earlier claim")
+        template_root = REPO_ROOT / ".web" / "templates-draft"
+        sources = sorted(template_root.rglob("*.html"))
+        self.assertTrue(sources, "no draft template sources found")
+        faults = {}
+        for path in sources:
+            found = self._cc0_template_sentences(
+                path.read_text(encoding="utf-8"))
+            if found:
+                faults[path.relative_to(REPO_ROOT).as_posix()] = found
+        self.assertEqual(faults, {},
+                         "a draft template says the site template is CC0")
+
+    def test_copied_files_carry_the_1_16_0_release_digests(self):
+        """Each copied file the move to 1.16.0 changes is byte for byte
+        its file in the 1.16.0 release (RELEASE_1_16_0_DIGESTS, from the
+        1.16.0 SHA256SUMS); the pin linter checks only that the pin and
+        the copies agree with each other."""
+        self.assertEqual(len(RELEASE_1_16_0_DIGESTS), 6)
+        for key, digest in RELEASE_1_16_0_DIGESTS.items():
+            with self.subTest(key=key):
+                self.assertEqual(
+                    hashlib.sha256((REPO_ROOT / key).read_bytes()).hexdigest(),
+                    digest, f"{key} is not the 1.16.0 release's file")
+
+    def test_footer_signature_is_the_plain_address_form(self):
+        """The footer's signature link carries the 1.16.0 plain-address
+        span sequence, from the pre span to the post span, and the
+        aria-label it carried before the move."""
+        footer = (REPO_ROOT / ".web" / "templates-draft" / "partials"
+                  / "footer.html").read_text(encoding="utf-8")
+        links = re.findall(r'<a class="sig" ([^>]*)>(.*?)</a>', footer,
+                           re.S)
+        self.assertEqual(len(links), 1, "one signature link in the footer")
+        attributes, text = links[0]
+        self.assertEqual(re.findall(r'aria-label="([^"]*)"', attributes),
+                         [self.SIGNATURE_ARIA_LABEL])
+        self.assertEqual(text, self.SIGNATURE_SPANS)
+
+    def test_licence_and_disclosure_pages_restate_no_template_terms(self):
+        """The site template's terms live only in its own served LICENSE
+        and NOTICE.md, so neither the licence page nor the disclosure page
+        restates them: neither template holds the template's licence,
+        font, mark or name terms, or a template version placeholder."""
+        phrases = (
+            "The shared site template",
+            "Apache License 2.0",
+            "SIL Open Font License",
+            "section 6 allows",
+            "project names that the logos carry",
+            "marks/NOTICE.md",
+            "{{BASELINE_VERSION}}")
+        template_root = REPO_ROOT / ".web" / "templates-draft"
+        for name in ("license.html", "disclosure.html"):
+            source = (template_root / name).read_text(encoding="utf-8")
+            for phrase in phrases:
+                with self.subTest(page=name, phrase=phrase):
+                    self.assertNotIn(
+                        phrase, source,
+                        f"{name} restates the site template's terms")
 
 
 class SiteB5FixTests(unittest.TestCase):
@@ -19699,7 +20000,7 @@ class SiteB5FixTests(unittest.TestCase):
         landing = self.draft_html["index.html"]
         self.assertIn(
             "The library's governance rule pack, the automated contribution "
-            "rules an AI assistant follows, is now the", landing)
+            "rules an AI assistant follows, is the", landing)
 
     def test_f27_browse_reconciles_the_specification_count(self):
         """In the earlier repository, the Browse meta's library specifications
