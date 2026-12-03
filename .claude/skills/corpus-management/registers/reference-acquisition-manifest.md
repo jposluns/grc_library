@@ -8,7 +8,7 @@ Do not edit by hand. Regenerate with `python3 .claude/skills/corpus-management/t
 **Document Title:** Reference-Acquisition Manifest\
 **Document Type:** Guide\
 **Version:** 1.0.1\
-**Date:** 2026-11-07\
+**Date:** 2026-12-03\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](../../../../README.md), [`governance/portal.md`](../../../../governance/portal.md)\
@@ -45,7 +45,7 @@ from `grc_library_ref/catalogue.yml`; regenerate on any reference-base change (t
 generator is maintainer-side, never a CI gate, so the public repo stays clonable
 without the private reference sibling).
 
-## Standards (274: 192 free, 82 licensed)
+## Standards (275: 193 free, 82 licensed)
 
 | Title | Version / edition | Issuer | Upstream URL | Acquisition |
 | --- | --- | --- | --- | --- |
@@ -221,6 +221,7 @@ without the private reference sibling).
 | NIST IR 8286D-upd1, Using Business Impact Analysis to Inform Risk Prioritization and Response | IR 8286D-upd1 (2022, updated February 2025) | NIST |  | FREE |
 | NIST IR 8312, Four Principles of Explainable Artificial Intelligence | IR 8312 (Final, September 2021) | NIST |  | FREE |
 | NIST IR 8374 Rev. 1, Ransomware Risk Management: A Cybersecurity Framework 2.0 Community Profile | IR 8374 Rev. 1 (June 2026) | NIST |  | FREE |
+| NIST IR 8547, Transition to Post-Quantum Cryptography Standards | IR 8547 (October 2026) | NIST |  | FREE |
 | NIST IR 8596 (Initial Preliminary Draft), Cybersecurity Framework Profile for Artificial Intelligence (Cyber AI Profile) -- draft as published | draft (Initial Preliminary Draft / iprd), pending finalization; released 2025-12-16, comment period through 2026-01-30; draft status confirmed at CSRC (https://csrc.nist.gov/pubs/ir/8596/iprd) 2026-07-07 | NIST |  | FREE |
 | NIST Privacy Framework 1.0, A Tool for Improving Privacy through Enterprise Risk Management (CSWP 01162020) | Privacy Framework Version 1.0 (January 2020); v1.1 is draft-only (CSWP 40 IPD) | NIST |  | FREE |
 | NIST Privacy Framework 1.1 (CSWP 40, Initial Public Draft) -- draft as published | draft (CSWP 40 Initial Public Draft), pending finalization; released 2025-04-14, comment period closed 2025-06-13; draft status confirmed at CSRC (https://csrc.nist.gov/pubs/cswp/40/nist-privacy-framework-11/ipd) 2026-07-07 | NIST |  | FREE |
@@ -985,5 +986,5 @@ without the private reference sibling).
 | WCO Compendium of Authorized Economic Operator Programmes (2020 edition) |  | World Customs Organization |  | FREE |
 | WCO SAFE Framework of Standards (2025 edition) | 2025 edition (dated June 2025, published September 2025); current upstream, confirmed 2026-07-11; 2021 edition retired to .superseded/ | World Customs Organization | https://www.wcoomd.org/-/media/wco/public/global/pdf/topics/facilitation/instruments-and-tools/tools/safe-package/safe-framework-2025_en.pdf | FREE |
 
-**Total: 920 sources (799 free, 121 licensed).**
+**Total: 921 sources (800 free, 121 licensed).**
 
