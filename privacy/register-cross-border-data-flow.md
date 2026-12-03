@@ -2,14 +2,14 @@
 
 **Document Title:** Cross-Border Data Flow Register\
 **Document Type:** Register\
-**Version:** 1.0.12\
-**Date:** 2026-09-30\
+**Version:** 2.0.0\
+**Date:** 2026-12-03\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/README.md`](README.md), [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](procedure-privacy-impact-and-cross-border-transfer.md), [`privacy/annex-privacy-jurisdiction-index.md`](annex-privacy-jurisdiction-index.md), [`supply-chain/register-subprocessor-template.md`](../supply-chain/register-subprocessor-template.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../compliance/policy-legal-and-regulatory-compliance.md), [`compliance/register-global-regulatory-applicability.md`](../compliance/register-global-regulatory-applicability.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md)\
 **Classification:** Public\
 **Category:** Privacy: Cross-Border Transfer\
-**Review Frequency:** Updated upon each new or changed transfer; full register review annually and upon material regulatory change\
+**Review Frequency:** Event-driven updates upon each new or changed transfer; full register review quarterly, plus an out-of-cycle review of all entries upon material regulatory change, including a withdrawn adequacy decision, and of the affected entries upon a new processor or sub-processor added mid-quarter\
 **Repository Path:** [`privacy/register-cross-border-data-flow.md`](register-cross-border-data-flow.md)\
 **Confidentiality:** Public\
 **License:** CC BY-SA 4.0
@@ -158,11 +158,26 @@ Cross-border data transfer restrictions apply when personal data is transmitted,
 |---|---|---|
 | Add new transfer upon DPA execution or new processing activity | Within 10 business days | DPO |
 | Review all entries for adequacy status currency | Annually | DPO |
-| Review all entries following material regulatory change | On change | DPO |
+| Review all entries following material regulatory change, including a withdrawn adequacy decision | On change | DPO |
+| Out-of-cycle review of the entries a new processor or sub-processor added mid-quarter affects | Within 10 business days of change | DPO |
 | Update on change in processing scope or recipient | Within 10 business days of change | DPO |
+| Update upon engagement of a new processor or sub-processor that receives transferred data | Within 10 business days of change | DPO |
+| Update upon a new destination country for any transfer | Within 10 business days of change | DPO |
+| Update upon a change in transfer mechanism | Within 10 business days of change | DPO |
 | Verify TIA / TRA currency | Annually for High-risk transfers | DPO |
-| Annual full register review | Annual | DPO / Data Protection Officer |
+| Quarterly full register review | Quarterly | DPO / Data Protection Officer |
+| Enter each quarterly full register review and each out-of-cycle review in the review log | At each review | DPO |
 | Share with supervisory authority on request | On demand | DPO / Legal |
+
+---
+
+## Review log
+
+*Record each quarterly full register review and each out-of-cycle review here with its date, for example a review after a withdrawn adequacy decision or after a new processor or sub-processor is added mid-quarter.*
+
+| Review Date | Review Type (quarterly or out-of-cycle) | Trigger (out-of-cycle reviews) | Reviewer Role | Outcome |
+|---|---|---|---|---|
+| | | | | |
 
 ---
 
