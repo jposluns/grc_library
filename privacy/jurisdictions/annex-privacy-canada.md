@@ -2,8 +2,8 @@
 
 **Document Title:** Canada Privacy Regulatory Requirements\
 **Document Type:** Annex\
-**Version:** 1.1.33\
-**Date:** 2026-11-07\
+**Version:** 1.1.34\
+**Date:** 2026-12-03\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/annex-privacy-jurisdiction-index.md`](../annex-privacy-jurisdiction-index.md), [`privacy/policy-privacy-and-data-governance.md`](../policy-privacy-and-data-governance.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](../procedure-privacy-impact-and-cross-border-transfer.md), [`compliance/register-global-regulatory-applicability.md`](../../compliance/register-global-regulatory-applicability.md)\
@@ -76,6 +76,16 @@ The following summarizes the PPCDA as introduced (Bill C-36, first reading 2026-
 - **Privacy Impact Assessments (PIAs):** Required (Quebec Law 25 s. 3.3) for any project to acquire, develop, or overhaul an information system or electronic service delivery system involving the collection, use, communication, keeping, or destruction of personal information, before implementation. A separate PIA is required before communicating personal information outside Quebec (s. 17).
 - **Automated decisions (s. 12.1):** For a decision based exclusively on automated processing of personal information, organizations must inform the individual of that basis no later than the time the individual is informed of the decision, and, at the individual's request, of the personal information used, the reasons and the principal factors and parameters, and the right to correction; the individual must be given the opportunity to submit observations to a member of the enterprise's personnel who is in a position to review the decision.
 - **Biometric data:** Organizations creating a biometric database must notify the CAI at least 60 days in advance.
+
+### Under the Treasury Board Directive on Automated Decision-Making (federal public sector; in force)
+
+The Directive is a Treasury Board directive, not legislation. It is paraphrased here, with section pinpoints, from the library's reference copy of the Directive's web page, modified 2025-06-24; an adopter confirms the current version with the Treasury Board of Canada Secretariat before relying on it. The federal public-sector applicability model and the Directive's baseline are in domain cluster 1 of the [Canada Public Sector GRC Requirements Annex](../../compliance/public-sector/annex-canada-public-sector-requirements.md), and the AI regime view is in the [Canada AI annex](../../ai/jurisdictions/annex-ai-canada.md).
+
+- **Application:** Applies to every institution that is subject to the Policy on Service and Digital (8.1); other departments or separate agencies outside that Policy are encouraged to meet its requirements as good practice (8.2).
+- **Dates:** Takes effect 1 April 2019, with compliance due by 1 April 2020 (1.1), and covers every automated decision system developed or procured after 1 April 2020 (1.2). An automated decision system developed or procured before 24 June 2025 had a transition period ending 24 June 2026 to meet the new or updated requirements (1.2.1), and agents of Parliament had the same end date, 24 June 2026, for meeting the requirements (1.2.2).
+- **Scope:** Any automated decision system in production that is used for an administrative decision about a client or for a related assessment of that client (5.1); a system used only for research and experimentation, or one running in a test environment, is not covered (5.2).
+- **Algorithmic Impact Assessment:** Before any automated decision system goes into production, the assistant deputy minister responsible for the program that uses it, or another senior official the deputy head names (section 6), is responsible for an algorithmic impact assessment's final results being completed, approved and published on the Open Government Portal in an accessible format (6.1.1); agents of Parliament need not publish the assessment on the Portal (8.3.4).
+- **Data quality:** The system's training data and its input data are validated as relevant, accurate and current, and as compliant with the Privacy Act and the Policy on Service and Digital (6.3.5).
 
 ---
 
