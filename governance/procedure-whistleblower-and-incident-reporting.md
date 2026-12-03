@@ -2,8 +2,8 @@
 
 **Document Title:** Whistleblower and Incident Reporting Procedure\
 **Document Type:** Procedure\
-**Version:** 1.0.22\
-**Date:** 2026-11-01\
+**Version:** 1.0.24\
+**Date:** 2026-12-03\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`governance/framework-human-capital-and-ethical-conduct.md`](framework-human-capital-and-ethical-conduct.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../compliance/policy-legal-and-regulatory-compliance.md), [`security/procedure-security-disciplinary-process.md`](../security/procedure-security-disciplinary-process.md)\
@@ -94,7 +94,7 @@ Reports are made to the relevant team lead, IT/security helpdesk, or the CISO as
 
 ## 4. Investigation process
 
-4.1 The Chief Compliance Officer acknowledges receipt of a disclosure within 5 business days.
+4.1 The Chief Compliance Officer acknowledges receipt of a disclosure to the reporter within seven days of that receipt, counting weekends and public holidays. The seven-day limit follows the EU Whistleblowing Directive (Directive (EU) 2019/1937) Article 9(1)(b) for internal reporting; the Directive's text does not state how the seven days are counted, and where an applicable law sets another limit, the acknowledgment is sent by whichever deadline ends earlier.
 
 4.2 A preliminary assessment determines:
 - Whether the disclosure is within scope.
@@ -144,7 +144,7 @@ The Chief Compliance Officer reviews the whistleblower programme annually and re
 | --- | --- | --- |
 | ISO 37001:2025 | §8.9: Reporting, Monitoring, and Investigation (Edition 2 changes are not extensive; section numbering retained from 2016 edition) | Anti-bribery whistleblower requirements |
 | ISO 37301:2021 | §8.3: Raising concerns | Compliance reporting channels |
-| EU Whistleblowing Directive (2019/1937) | Protection for whistleblowers; Article 9(1)(f): Procedures for internal reporting and follow-up; Article 11: Obligation to establish external reporting channels and to follow up on reports | EU member state transposition requirements; internal and external reporting feedback timeframes |
+| EU Whistleblowing Directive (2019/1937) | Protection for whistleblowers; Article 9(1)(b) and (f): Procedures for internal reporting and follow-up; Article 11: Obligation to establish external reporting channels and to follow up on reports | EU member state transposition requirements; internal-channel acknowledgment of receipt timeframe; internal and external reporting feedback timeframes |
 | GDPR (2018) | Article 33: Notification of Breach | Personal data breach notification |
 | ISO/IEC 27001:2022 | Annex A.6.8 and A.6.4 | Incident reporting and disciplinary process |
 | ISO/IEC 27002:2022 | §5.4 g); §6.8 | Confidential whistleblowing channel, where practicable, which can allow for anonymous reporting or restrict knowledge of the reporter's identity to those who need to deal with such reports; personnel event reporting |
