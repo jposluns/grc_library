@@ -2,8 +2,8 @@
 
 **Document Title:** Adopter Decision Tree\
 **Document Type:** Guide\
-**Version:** 1.0.39\
-**Date:** 2026-10-27\
+**Version:** 1.0.40\
+**Date:** 2026-12-03\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`.claude/skills/corpus-management/docs/adopter-guide.md`](../.claude/skills/corpus-management/docs/adopter-guide.md), [`governance/register-document-index-and-classification.md`](../governance/register-document-index-and-classification.md), [`README.md`](../README.md), [`governance/worked-example.md`](worked-example.md)\
@@ -294,7 +294,7 @@ If your AI system or service reaches the Korean market or Korean users:
 
 If you develop or deploy AI in Canada:
 
-20. [`ai/jurisdictions/annex-ai-canada.md`](../ai/jurisdictions/annex-ai-canada.md): Canada's AI governance patchwork: no in-force comprehensive AI statute (the proposed Artificial Intelligence and Data Act lapsed), but the Treasury Board Directive on Automated Decision-Making binds federal institutions, Ontario's EDSTA AI provisions apply to the Ontario public sector (in force since 29 January 2025), and OSFI Guideline E-23 applies to federally regulated financial institutions (effective 1 May 2027).
+20. [`ai/jurisdictions/annex-ai-canada.md`](../ai/jurisdictions/annex-ai-canada.md): Canada's AI governance patchwork: no in-force comprehensive AI statute (the proposed Artificial Intelligence and Data Act lapsed), but the Treasury Board Directive on Automated Decision-Making binds federal institutions subject to the Policy on Service and Digital (Directive section 8.1), Ontario's EDSTA AI provisions apply to the Ontario public sector (in force since 29 January 2025), and OSFI Guideline E-23 applies to federally regulated financial institutions (effective 1 May 2027).
 
 If you develop or deploy AI in Australia:
 
