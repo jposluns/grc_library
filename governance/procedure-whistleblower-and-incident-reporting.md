@@ -2,7 +2,7 @@
 
 **Document Title:** Whistleblower and Incident Reporting Procedure\
 **Document Type:** Procedure\
-**Version:** 1.0.23\
+**Version:** 1.0.24\
 **Date:** 2026-12-03\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Chief Information Officer\
@@ -94,7 +94,7 @@ Reports are made to the relevant team lead, IT/security helpdesk, or the CISO as
 
 ## 4. Investigation process
 
-4.1 The Chief Compliance Officer acknowledges receipt of a disclosure to the reporter within seven days of that receipt, counting weekends and public holidays. The seven-day limit follows the EU Whistleblowing Directive (Directive (EU) 2019/1937) Article 9(1)(b) for internal reporting; the Directive's text does not state how the seven days are counted, and where an applicable law sets a shorter limit, the shorter limit applies.
+4.1 The Chief Compliance Officer acknowledges receipt of a disclosure to the reporter within seven days of that receipt, counting weekends and public holidays. The seven-day limit follows the EU Whistleblowing Directive (Directive (EU) 2019/1937) Article 9(1)(b) for internal reporting; the Directive's text does not state how the seven days are counted, and where an applicable law sets another limit, the acknowledgment is sent by whichever deadline ends earlier.
 
 4.2 A preliminary assessment determines:
 - Whether the disclosure is within scope.
