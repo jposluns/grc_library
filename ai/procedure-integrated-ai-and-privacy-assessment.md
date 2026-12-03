@@ -2,8 +2,8 @@
 
 **Document Title:** Integrated AI and Privacy Assessment Procedure\
 **Document Type:** Procedure\
-**Version:** 0.1.6\
-**Date:** 2026-09-05\
+**Version:** 0.1.7\
+**Date:** 2026-12-03\
 **Owner:** AI Risk Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`ai/procedure-ai-system-impact-assessment.md`](procedure-ai-system-impact-assessment.md), [`ai/checklist-ai-algorithmic-compliance.md`](checklist-ai-algorithmic-compliance.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`privacy/register-automated-decision-making.md`](../privacy/register-automated-decision-making.md), [`privacy/template-dpia.md`](../privacy/template-dpia.md), [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md)\
@@ -34,7 +34,7 @@ Run this procedure when a system, product, or processing operation may be in sco
 - **A solely-automated decision** producing legal or similarly significant effects on an individual (GDPR Article 22).
 - **A high-risk AI system** within the EU AI Act (Article 6 and Annex III).
 - **An AI system whose deployer is in scope of the FRIA** (EU AI Act Article 27(1)): a deployer that is a body governed by public law, a private entity providing a public service, or a deployer of a high-risk AI system referred to in points 5(b) and (c) of Annex III. The obligation attaches to high-risk AI systems within Article 6(2) and excludes systems intended to be used in the Annex III point 2 (critical-infrastructure) area; this router screens broadly, and the FRIA instrument confirms the precise scope.
-- **An automated decision system in scope of the Canada Treasury Board Directive on Automated Decision-Making** (the Canadian limb): an automated decision system in production used to make, or to assist in making, an administrative decision or a related assessment about a client (Directive section 5.1), where an automated decision system is any technology that assists or replaces the judgment of human decision-makers (Directive Appendix A). The Directive is binding on federal institutions subject to the Policy on Service and Digital and is a leading-practice benchmark for other organizations (Directive section 8).
+- **An automated decision system in scope of the Canada Treasury Board Directive on Automated Decision-Making** (the Canadian limb): an automated decision system in production used to make an administrative decision or a related assessment about a client (Directive section 5.1), where an automated decision system is any technology that assists or replaces the judgment of human decision-makers (Directive Appendix A). The Directive is binding on federal institutions subject to the Policy on Service and Digital (Directive section 8.1); other departments or separate agencies not subject to that Policy are encouraged to meet its requirements as good practice (Directive section 8.2), and other organizations may use it as a leading-practice benchmark.
 - **A data-processing activity managed under the United States NIST Privacy Framework** (the United States limb): a context in which the organization manages privacy risk to individuals using the NIST Privacy Framework's enterprise-risk approach, privacy risk being the likelihood and impact of a problematic data action. The NIST Privacy Framework is voluntary and is not itself a legal trigger; this router screens broadly and the Framework's own privacy risk assessment confirms scope.
 
 Where only one trigger is present, run that single instrument directly; this router is for the multi-regime case.
