@@ -2,8 +2,8 @@
 
 **Document Title:** Privacy Impact and Cross-Border Transfer Procedure\
 **Document Type:** Procedure\
-**Version:** 1.6.13\
-**Date:** 2026-10-26\
+**Version:** 2.0.0\
+**Date:** 2026-12-03\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/template-dpia.md`](template-dpia.md), [`privacy/template-transfer-impact-assessment.md`](template-transfer-impact-assessment.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md), [`security/policy-information-security.md`](../security/policy-information-security.md), [`governance/standard-records-retention-and-destruction.md`](../governance/standard-records-retention-and-destruction.md)\
@@ -256,11 +256,13 @@ All records retained for a minimum of **7 years, or 5 years after the associated
 
 ### Step 7: Review and update
 
-PIAs and cross-border transfer records are reviewed:
+PIAs are reviewed:
 
 - Annually.
 - Upon significant change to processing or system configuration.
 - Upon introduction of new jurisdictions or AI models.
+
+Cross-border transfer records follow the cadence of the [Cross-Border Data Flow Register](register-cross-border-data-flow.md#register-governance): event-driven updates on each change trigger it names and a full review quarterly, with each quarterly and out-of-cycle review entered in its review log (see its Register governance section).
 
 ---
 

@@ -544,7 +544,7 @@ The Data Protection Officer needs the privacy programme charter, policy, procedu
 
 - [Automated Decision-Making and Profiling Register](../privacy/register-automated-decision-making.md) (maturity: Baseline)
 - [Cookie and Tracker Register](../privacy/register-cookie-and-tracker.md) (maturity: Baseline)
-- [Cross-Border Data Flow Register](../privacy/register-cross-border-data-flow.md) (maturity: Baseline)
+- [Cross-Border Data Flow Register](../privacy/register-cross-border-data-flow.md) (maturity: Mature)
 
 ### Standard
 
