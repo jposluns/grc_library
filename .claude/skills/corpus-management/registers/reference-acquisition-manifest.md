@@ -45,7 +45,7 @@ from `grc_library_ref/catalogue.yml`; regenerate on any reference-base change (t
 generator is maintainer-side, never a CI gate, so the public repo stays clonable
 without the private reference sibling).
 
-## Standards (275: 193 free, 82 licensed)
+## Standards (294: 193 free, 101 licensed)
 
 | Title | Version / edition | Issuer | Upstream URL | Acquisition |
 | --- | --- | --- | --- | --- |
@@ -62,7 +62,21 @@ without the private reference sibling).
 | ISO 31000:2018, Risk management, Guidelines |  | ISO |  | LICENSED |
 | ISO 37301:2021, Compliance management systems, Requirements with guidance for use | First edition, 2021-04 | ISO |  | LICENSED |
 | ISO 37301:2021/Amd.1:2024, Compliance management systems, Amendment 1: Climate action | Amendment 1, 2024-02 | ISO |  | LICENSED |
+| ISO/IEC 10118-3:2018, IT Security techniques, Hash-functions, Part 3: Dedicated hash-functions | Fourth edition, 2018-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 11770-1:2010, Information technology, Security techniques, Key management, Part 1: Framework | Second edition, 2010-12-01 (reviewed and confirmed in 2016) | ISO/IEC |  | LICENSED |
+| ISO/IEC 11770-2:2018, IT Security techniques, Key management, Part 2: Mechanisms using symmetric techniques | Third edition, 2018-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 11770-3:2021, Information security, Key management, Part 3: Mechanisms using asymmetric techniques | Fourth edition, 2021-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 11770-5:2020, Information security, Key management, Part 5: Group key management | Second edition, 2020-11 | ISO/IEC |  | LICENSED |
+| ISO/IEC 11770-6:2016, Information technology, Security techniques, Key management, Part 6: Key derivation | First edition, 2016-10-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC 11770-7:2021, Information security, Key management, Part 7: Cross-domain password-based authenticated key exchange | First edition, 2021-07 | ISO/IEC |  | LICENSED |
 | ISO/IEC 12792:2025, Information technology, Artificial intelligence (AI), Transparency taxonomy of AI systems |  | ISO/IEC |  | LICENSED |
+| ISO/IEC 14888-2:2008, Information technology, Security techniques, Digital signatures with appendix, Part 2: Integer factorization based mechanisms | Second edition, 2008-04-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 14888-2:2008/Cor 1:2015, Information technology, Security techniques, Digital signatures with appendix, Part 2: Integer factorization based mechanisms, Technical Corrigendum 1 | Technical Corrigendum 1, published 2015-10-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC 14888-3:2018, IT Security techniques, Digital signatures with appendix, Part 3: Discrete logarithm based mechanisms | Fourth edition, 2018-11 | ISO/IEC |  | LICENSED |
+| ISO/IEC 14888-4:2024, Information security, Digital signatures with appendix, Part 4: Stateful hash-based mechanisms | First edition, 2024-06 | ISO/IEC |  | LICENSED |
+| ISO/IEC 18031:2025, Information technology, Security techniques, Random bit generation | Third edition, 2025-02 | ISO/IEC |  | LICENSED |
+| ISO/IEC 18033-2:2006/Amd 2:2026, Information technology, Security techniques, Encryption algorithms, Part 2: Asymmetric ciphers, Amendment 2 | Amendment 2, 2026-06 (to ISO/IEC 18033-2:2006, First edition, 2006-05-01) | ISO/IEC |  | LICENSED |
+| ISO/IEC 19772:2020, Information security, Authenticated encryption | Second edition, 2020-11 | ISO/IEC |  | LICENSED |
 | ISO/IEC 20000, Information technology, Service management, A practical guide (Advice from ISO/IEC JTC 1/SC 40) | First edition, 2019 | ISO/IEC |  | LICENSED |
 | ISO/IEC 20000-10:2018, Information technology, Service management, Part 10: Concepts and vocabulary |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 20000-1:2018, Information technology, Service management, Part 1: Service management system requirements | Third edition, 2018-09 | ISO/IEC |  | LICENSED |
@@ -73,6 +87,7 @@ without the private reference sibling).
 | ISO/IEC 23053:2022, Framework for Artificial Intelligence (AI) Systems Using Machine Learning (ML) |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 23894:2023, Information technology, Artificial intelligence, Guidance on risk management | ISO/IEC 23894:2023 (Ed.1, 2023-02), current | ISO/IEC | https://www.iso.org/standard/77304.html | LICENSED |
 | ISO/IEC 24029-2:2023, Artificial intelligence (AI), Assessment of the robustness of neural networks, Part 2: Methodology for the use of formal methods |  | ISO/IEC |  | LICENSED |
+| ISO/IEC 24759:2025, Information security, cybersecurity and privacy protection, Test requirements for cryptographic modules | Fourth edition, 2025-02 | ISO/IEC |  | LICENSED |
 | ISO/IEC 24760-1:2025, Information security, cybersecurity and privacy protection, A framework for identity management, Part 1: Core concepts and terminology |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 24760-2:2025, Information security, cybersecurity and privacy protection, A framework for identity management, Part 2: Reference architecture and requirements |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 24760-3:2025, Information security, cybersecurity and privacy protection, A framework for identity management, Part 3: Practice |  | ISO/IEC |  | LICENSED |
@@ -118,6 +133,9 @@ without the private reference sibling).
 | ISO/IEC 5338:2023, Information technology, Artificial intelligence, AI system life cycle processes |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 5339:2024, Information technology, Artificial intelligence, Guidance for AI applications |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 8183:2023, Information technology, Artificial intelligence, Data life cycle framework |  | ISO/IEC |  | LICENSED |
+| ISO/IEC 9594-11:2025, Information technology, Open systems interconnection directory, Part 11: Protocol specifications for secure operations | Second edition, 2025-08 | ISO/IEC |  | LICENSED |
+| ISO/IEC 9594-12:2025, Information technology, Open systems interconnection, Part 12: The Directory: Key management and public-key infrastructure establishment and maintenance | First edition, 2025-05 | ISO/IEC |  | LICENSED |
+| ISO/IEC DIS 11770-4, Information security, Key management, Part 4: Mechanisms based on weak secrets (DRAFT INTERNATIONAL STANDARD, ballot 2025-12-04 to 2026-02-26) -- draft as published | Draft International Standard (DIS), ballot 2025-12-04 to 2026-02-26 | ISO/IEC |  | LICENSED |
 | ISO/IEC TR 20000-17:2024, Information technology, Service management, Part 17: Scenarios for the practical application of service management systems based on ISO/IEC 20000-1:2018 | First edition, 2024-10 | ISO/IEC |  | LICENSED |
 | ISO/IEC TR 24027:2021, Information technology, Artificial intelligence (AI), Bias in AI systems and AI aided decision making |  | ISO/IEC |  | LICENSED |
 | ISO/IEC TR 24028:2020, Information technology, Artificial intelligence, Overview of trustworthiness in artificial intelligence |  | ISO/IEC |  | LICENSED |
@@ -136,6 +154,7 @@ without the private reference sibling).
 | ISO/IEC/IEEE 15026-2:2022, Systems and software engineering, Systems and software assurance, Part 2: Assurance case |  | ISO/IEC/IEEE |  | LICENSED |
 | ISO/IEC/IEEE 15026-3:2023, Systems and software engineering, Systems and software assurance, Part 3: System integrity levels |  | ISO/IEC/IEEE |  | LICENSED |
 | ISO/IEC/IEEE 15026-4:2021, Systems and software engineering, Systems and software assurance, Part 4: Assurance in the life cycle |  | ISO/IEC/IEEE |  | LICENSED |
+| ISO/TS 14742:2025, Financial services, Recommendations and requirements on cryptographic algorithms and their use | First edition, 2025-11 | ISO |  | LICENSED |
 | NERC CIP Implementation Guidance (cip-004-7-r6-and-cip-011-3-r1---cloud-solutions-for-bcsi-rstc) |  | NERC |  | FREE |
 | NERC CIP Implementation Guidance (cip-013-using-independent-assessments-of-vendors-natf-1) |  | NERC |  | FREE |
 | NERC CIP Implementation Plan (2016-02-virtualization-implementation-plan_clean_04032024) |  | NERC |  | FREE |
@@ -986,5 +1005,5 @@ without the private reference sibling).
 | WCO Compendium of Authorized Economic Operator Programmes (2020 edition) |  | World Customs Organization |  | FREE |
 | WCO SAFE Framework of Standards (2025 edition) | 2025 edition (dated June 2025, published September 2025); current upstream, confirmed 2026-07-11; 2021 edition retired to .superseded/ | World Customs Organization | https://www.wcoomd.org/-/media/wco/public/global/pdf/topics/facilitation/instruments-and-tools/tools/safe-package/safe-framework-2025_en.pdf | FREE |
 
-**Total: 921 sources (800 free, 121 licensed).**
+**Total: 940 sources (800 free, 140 licensed).**
 
