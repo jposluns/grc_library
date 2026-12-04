@@ -4311,12 +4311,12 @@ class DraftSiteRenderTests(unittest.TestCase):
     def _disclosure_claim_parts(self, page):
         """Entry 6's claim paragraphs in order, whitespace collapsed: the
         "Claim:" paragraph (lead dropped) and the unlabelled paragraphs that
-        follow it, up to the Limitation paragraph."""
+        follow it, up to the Privacy paragraph (the Cloudflare hosting line)."""
         block = re.search(
             r'<h2 id="d-6">[^<]*</h2>\s*<p><strong>Claim:</strong>(.*?)'
-            r'<p><strong>Limitation:</strong>', page, re.S)
+            r'<p><strong>Privacy:</strong>', page, re.S)
         self.assertIsNotNone(block, "Entry 6 carries a claim, then a "
-                             "limitation")
+                             "privacy disclosure")
         body = "<p>" + block.group(1)
         self.assertRegex(body, r"(?s)\A(?:<p>(?:(?!<p\b|</p>).)*</p>\s*)+\Z",
                          "only plain paragraphs sit between the claim's lead "
@@ -4392,11 +4392,11 @@ class DraftSiteRenderTests(unittest.TestCase):
                          "the address holds the query, so the claim may not "
                          "say the scripts store nothing")
         limitation = re.search(
-            r'<h2 id="d-6">.*?<p><strong>Limitation:</strong>(.*?)</p>',
+            r'<h2 id="d-6">.*?<p><strong>Privacy:</strong>(.*?)</p>',
             page, re.S)
-        self.assertIsNotNone(limitation, "Entry 6 carries a limitation")
+        self.assertIsNotNone(limitation, "Entry 6 carries a privacy disclosure")
         self.assertIn("the Web Analytics beacon", limitation.group(1),
-                      "the beacon the claim names is the one the limitation "
+                      "the beacon the claim names is the one the privacy disclosure "
                       "says the host keeps")
 
         loaded = set()
