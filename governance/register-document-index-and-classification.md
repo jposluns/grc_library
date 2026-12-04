@@ -2,7 +2,7 @@
 
 **Document Title:** Document Index and Classification Register\
 **Document Type:** Register\
-**Version:** 1.27.248\
+**Version:** 1.27.249\
 **Date:** 2026-12-04\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -310,7 +310,7 @@ Documents are classified by their **primary** disposition. The small number that
 | Security | Procedure | Security Disciplinary Process Procedure | [`security/procedure-security-disciplinary-process.md`](../security/procedure-security-disciplinary-process.md) | Chief Information Security Officer | Annual | ISO/IEC 27001:2022 Annex A.6.4, ISO/IEC 27002:2022 §6.4, NIST SP 800-53 Rev. 5 PS-8 | template |
 | Security | SOP | Incident Escalation Matrix | [`security/sop-incident-escalation-matrix.md`](../security/sop-incident-escalation-matrix.md) | Chief Information Security Officer | Annual | ISO/IEC 27035-1:2023, NIST SP 800-61r3, COBIT 2019 DSS02, CSA CCM SEF-07 | template |
 | Security | SOP | Security Ticket Reporting Scheme | [`security/sop-security-ticket-reporting-scheme.md`](../security/sop-security-ticket-reporting-scheme.md) | Chief Information Security Officer | Annual | ISO/IEC 27035-2:2023, NIST SP 800-61r3, COBIT 2019 DSS02 | template |
-| Security | Roadmap | Post-Quantum Cryptography Readiness Roadmap | [`security/roadmap-post-quantum-cryptography.md`](../security/roadmap-post-quantum-cryptography.md) | Chief Information Security Officer | Annual | NIST SP 800-208 (2020) (stateful hash-based signatures only), NIST FIPS 203 (2024), NIST FIPS 204 (2024), NIST FIPS 205 (2024), NSA CNSA 2.0 (not held in the reference base; adopter confirms its requirements against the instrument directly) <!-- ref-absence: NSA CNSA 2.0 -->, ISO/IEC 27001:2022 Annex A.8.24 | template |
+| Security | Roadmap | Post-Quantum Cryptography Readiness Roadmap | [`security/roadmap-post-quantum-cryptography.md`](../security/roadmap-post-quantum-cryptography.md) | Chief Information Security Officer | Annual | NIST SP 800-208 (2020) (stateful hash-based signatures only), NIST FIPS 203 (2024), NIST FIPS 204 (2024), NIST FIPS 205 (2024), NSA CNSA 2.0 (the primary text of the CNSA 2.0 requirements is not held in the reference base, and the requirements are not restated) <!-- ref-absence: NSA CNSA 2.0 --> <!-- ref-absence: Announcing the Commercial National Security Algorithm Suite 2.0 -->, ISO/IEC 27001:2022 Annex A.8.24. Where CNSSP 15 or NSA CNSA 2.0 requirements apply, the CNSA 2.0 applicability paragraph of the roadmap governs. | template |
 | Security | Framework | Zero Trust Architecture Framework | [`security/framework-zero-trust-architecture.md`](../security/framework-zero-trust-architecture.md) | Chief Information Security Officer | Annual | NIST SP 800-207, NIST SP 800-207A, CISA ZTMM 2.0, OMB M-22-09, DoD ZT RA, ISO/IEC 27001:2022, CSA SDP | template |
 | Security | Standard | Email Security Standard | [`security/standard-email-security.md`](../security/standard-email-security.md) | Chief Information Security Officer | Annual | RFC 7208/6376/9989, BIMI, RFC 8460/8461, NIST SP 800-177r1, ISO/IEC 27001:2022 Annex A.5.14/A.8.21/A.8.23 | template |
 | Security | Standard | Security Operations Centre Operating Model Standard | [`security/standard-soc-operating-model.md`](../security/standard-soc-operating-model.md) | Chief Information Security Officer | Annual | NIST CSF 2.0, NIST SP 800-61r3/800-150/800-92, ISO/IEC 27001:2022 Annex A.5.7/A.5.24-28/A.8.15-16, ISO/IEC 27035, MITRE ATT&CK/D3FEND, SOC-CMM, FIRST | template |
