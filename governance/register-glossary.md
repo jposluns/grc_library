@@ -2,8 +2,8 @@
 
 **Document Title:** Glossary and Acronym Index\
 **Document Type:** Register\
-**Version:** 1.4.27\
-**Date:** 2026-11-14\
+**Version:** 1.5.7\
+**Date:** 2026-12-04\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/register-document-index-and-classification.md`](register-document-index-and-classification.md), [`governance/charter-governance-library.md`](charter-governance-library.md), [`governance/register-key-terms-and-definitions.md`](register-key-terms-and-definitions.md), [`README.md`](../README.md)\
@@ -85,6 +85,7 @@ When in doubt: external term or acronym → this register. Internal governance c
 | Term | Expansion / definition |
 | --- | --- |
 | **CAPA** | Corrective and Preventive Action. See [`compliance/procedure-capa.md`](../compliance/procedure-capa.md). |
+| **CBOM** | Cryptographic Bill of Materials. An inventory of cryptographic assets and their dependencies in a standardized, machine-readable format. The PQC roadmap selects the CycloneDX 1.7 format, standardized as ECMA-424, as its CBOM format. See [`security/roadmap-post-quantum-cryptography.md`](../security/roadmap-post-quantum-cryptography.md). |
 | **CBP** | U.S. Customs and Border Protection. Administers CTPAT. |
 | **CBSA** | Canada Border Services Agency. Administers PIP. |
 | **CCM** | Cloud Controls Matrix. Cloud Security Alliance (CSA) framework. |
@@ -104,6 +105,8 @@ When in doubt: external term or acronym → this register. Internal governance c
 | **CPPA** | Consumer Privacy Protection Act (Canada); proposed in Bill C-27, which lapsed in 2025 (not in force). Distinct from CCPA and from the California Privacy Protection Agency. |
 | **CPRA** | California Privacy Rights Act. Amends and expands the CCPA; operative since 2023. |
 | **CRO** | Chief Risk Officer. |
+| **CRQC** | Cryptographically Relevant Quantum Computer. The NIST transition report (NIST IR 8547 (2026)) defines a cryptanalytically relevant quantum computer, which it also calls a cryptographically relevant quantum computer, as a quantum computer capable of actually attacking real-world cryptographic systems that would be infeasible to attack with classical (non-quantum) computers. |
+| **Crypto-agility** | The ability to change or upgrade a cryptographic primitive, parameter set, or key size with controlled disruption: by configuration where the system supports it, otherwise by component replacement, isolation or decommissioning. See [`security/roadmap-post-quantum-cryptography.md`](../security/roadmap-post-quantum-cryptography.md). |
 | **CSA** | Cloud Security Alliance. |
 | **CSP** | Cloud Service Provider. (In financial-services contexts, CSP also denotes SWIFT Customer Security Programme; that sector annex uses the SWIFT meaning explicitly.) |
 | **CSV** | Comma-Separated Values (file format). |
@@ -166,12 +169,14 @@ When in doubt: external term or acronym → this register. Internal governance c
 
 | Term | Expansion / definition |
 | --- | --- |
+| **Harvest now, decrypt later** | An attack pattern in which an adversary records encrypted communications today for decryption once a cryptographically relevant quantum computer becomes available. The NIST transition report (NIST IR 8547 (2026)) names mitigating the risk of such attacks on network communications as a reason that application-specific guidance may require or recommend migration to quantum-resistant key-establishment schemes before the classical schemes are generally disallowed. |
 | **HIPAA** | Health Insurance Portability and Accountability Act (U.S.). |
 | **HITECH** | Health Information Technology for Economic and Clinical Health Act (U.S.). |
 | **HKDF** | HMAC-based Key Derivation Function. Extract-and-expand key derivation function per RFC 5869. The canonical mechanism for deriving sub-keys from existing high-entropy material (e.g., from an HSM-held master key); not appropriate for deriving keys from passwords (use Argon2id or scrypt for password-based KDFs). |
 | **HMI** | Human-Machine Interface. The graphical operator interface to ICS/OT systems, typically running on a workstation that displays process state and accepts operator commands. |
 | **HMRC** | His Majesty's Revenue and Customs (UK). Administers UK AEO and AEO-S. |
 | **HSM** | Hardware Security Module. |
+| **Hybrid key exchange** | A key-establishment scheme that composes two or more component schemes, classical and post-quantum, with the goal that derived keys remain secure if at least one component remains secure; the goal is a property of a well-constructed, approved composition, not an unconditional guarantee. For the organization, the key combiner rule and the hybrid position are those of the Target PQC algorithms section of the [Post-Quantum Cryptography Readiness Roadmap](../security/roadmap-post-quantum-cryptography.md). NIST SP 800-56C Rev. 2 permits hybrid shared secrets formed from a standard shared secret of an SP 800-56A or SP 800-56B scheme followed by an auxiliary shared secret generated by another method, and requires that the content, format, length and generation method of that auxiliary shared secret be known and agreed by all parties that rely on the derived keying material and by any agents trusted to act on their behalf; NIST SP 800-227 (2025) (not held in the reference base <!-- ref-absence: NIST SP 800-227 -->) describes two classes of key combiner: it approves a key combiner built from an SP 800-56C key-derivation method (its expression (14)) when at least one shared secret comes from SP 800-56A, SP 800-56B or an approved KEM, with extraction performed over all the shared secrets where that method is a two-step method, while the SP 800-133 key-combination methods, as NIST SP 800-227 (2025) describes them (NIST SP 800-133 itself is not held in the reference base <!-- ref-absence: NIST SP 800-133 -->), require every component key to be generated using approved methods and can be used directly as key combiners in cases where all of the component schemes are approved and each one produces a key, and any protocol using multi-algorithm KEMs with a concatenation key combiner should pass the final shared secret key through a key-derivation function before use; the NIST transition report (NIST IR 8547 (2026)) discusses hybrid solutions in its section 3.2. |
 
 ## I
 
@@ -200,6 +205,7 @@ When in doubt: external term or acronym → this register. Internal governance c
 
 | Term | Expansion / definition |
 | --- | --- |
+| **KEM** | Key Encapsulation Mechanism. A type of key-establishment scheme that can be used to establish a shared secret key between two parties communicating over a public channel. ML-KEM (NIST FIPS 203 (2024)) is the NIST-standardized example. |
 | **KMS** | Key Management Service. |
 | **KPI** | Key Performance Indicator. |
 | **KRI** | Key Risk Indicator. |
@@ -210,6 +216,7 @@ When in doubt: external term or acronym → this register. Internal governance c
 | --- | --- |
 | **LGPD** | Lei Geral de Proteção de Dados Pessoais, Lei nº 13.709/2018 (Brazilian general data protection law), as the ANPD's cookies guide names it (Guia orientativo: Cookies e proteção de dados pessoais, version 1.0, 2022). See [`privacy/jurisdictions/annex-privacy-brazil.md`](../privacy/jurisdictions/annex-privacy-brazil.md). |
 | **LLM** | Large Language Model. |
+| **LMS** | Leighton-Micali Signature system. A stateful hash-based signature scheme specified in NIST SP 800-208 (2020), with the Hierarchical Signature System (HSS) as its multi-tree variant. |
 | **LOG** | (CSA CCM domain) Logging and Monitoring. |
 
 ## M
@@ -225,6 +232,8 @@ When in doubt: external term or acronym → this register. Internal governance c
 | **MITRE ATLAS** | Adversarial Threat Landscape for AI Systems. MITRE-maintained AI adversary framework. |
 | **MITRE ATT&CK** | Adversarial Tactics, Techniques, and Common Knowledge. MITRE-maintained adversary behaviour framework. |
 | **ML** | Machine Learning (in AI/ML contexts). Also Most Likely, the central value in three-point (PERT) estimation used in quantitative risk analysis. |
+| **ML-DSA** | Module-Lattice-Based Digital Signature Algorithm (NIST FIPS 204 (2024), published August 2024), derived from CRYSTALS-Dilithium; parameter sets ML-DSA-44, ML-DSA-65, and ML-DSA-87. |
+| **ML-KEM** | Module-Lattice-Based Key-Encapsulation Mechanism (NIST FIPS 203 (2024), published August 2024), derived from CRYSTALS-Kyber; parameter sets ML-KEM-512, ML-KEM-768, and ML-KEM-1024. |
 | **MRA** | Mutual Recognition Arrangement (or Agreement) between Customs administrations. The WCO SAFE Framework (2025 edition) describes mutual recognition as "a broad concept whereby an action or decision taken or an authorization that has been properly granted by one Customs administration is recognized and accepted by another Customs administration". Example: the EU-US MRA, a concluded MRA in the WCO AEO Compendium (2020). |
 | **MSC** | Minimum Security Criteria (CTPAT). |
 | **MTSA** | Maritime Transportation Security Act (U.S.). |
@@ -307,6 +316,7 @@ When in doubt: external term or acronym → this register. Internal governance c
 | **SL-C** | Security Level Capability (IEC 62443). The security level a component is capable of supporting when correctly configured. |
 | **SL-T** | Security Level Target (IEC 62443). The security level a zone or conduit is required to achieve given its risk profile. SL-T values range from SL 1 (protection against casual or coincidental violation) through SL 4 (protection against intentional violation by skilled, well-resourced adversaries). |
 | **SLA** | Service Level Agreement. |
+| **SLH-DSA** | Stateless Hash-Based Digital Signature Algorithm (NIST FIPS 205 (2024), published August 2024), derived from SPHINCS+. |
 | **SOC** | Security Operations Centre (operational context). Also System and Organization Controls, the AICPA's name for its suite of control examination services, of which SOC 2 is one. The library disambiguates by context. |
 | **SOC 2** | System and Organization Controls 2 (AICPA SOC for Service Organizations: Trust Services Criteria): an examination of controls at a service organization relevant to security, availability, processing integrity, confidentiality or privacy. SOC 2 names the examination, not one type of it: a Type 1 examination covers the description of the system and the suitability of the design of controls, and a Type 2 examination also covers the operating effectiveness of those controls (AICPA DC 200, footnote 5). |
 | **SOX** | Sarbanes-Oxley Act (U.S.). See [`compliance/financial-services/annex-sox-itgc.md`](../compliance/financial-services/annex-sox-itgc.md). |
@@ -349,6 +359,12 @@ When in doubt: external term or acronym → this register. Internal governance c
 | --- | --- |
 | **WCO** | World Customs Organization. Publishes the WCO SAFE Framework and the AEO Compendium. |
 | **WCO SAFE Framework** | World Customs Organization SAFE Framework of Standards to Secure and Facilitate Global Trade. Provides baseline technical guidance for the implementation of AEO programmes at the global level and is designed to serve as a starting point for national AEO programme implementation. |
+
+## X
+
+| Term | Expansion / definition |
+| --- | --- |
+| **XMSS** | eXtended Merkle Signature Scheme. A stateful hash-based signature scheme specified in NIST SP 800-208 (2020), with multi-tree XMSS (XMSS^MT) as its variant. |
 
 ## Z
 

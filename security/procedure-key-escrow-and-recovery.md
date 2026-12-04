@@ -2,8 +2,8 @@
 
 **Document Title:** Key Escrow and Recovery Procedure\
 **Document Type:** Procedure\
-**Version:** 1.4.0\
-**Date:** 2026-10-23\
+**Version:** 2.0.2\
+**Date:** 2026-12-04\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-encryption-and-key-management.md`](policy-encryption-and-key-management.md), [`security/framework-cryptographic-key-lifecycle.md`](framework-cryptographic-key-lifecycle.md), [`security/procedure-cryptographic-key-operations.md`](procedure-cryptographic-key-operations.md), [`security/standard-privileged-access-management.md`](standard-privileged-access-management.md), [`security/standard-endpoint-hardening.md`](standard-endpoint-hardening.md), [`security/procedure-access-control.md`](procedure-access-control.md), [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md), [`security/procedure-onboarding-and-offboarding.md`](procedure-onboarding-and-offboarding.md), [`resilience/procedure-backup-and-recovery.md`](../resilience/procedure-backup-and-recovery.md), [`security/roadmap-post-quantum-cryptography.md`](roadmap-post-quantum-cryptography.md)\
@@ -24,9 +24,9 @@ This procedure governs key escrow and key recovery operations within the organiz
 
 ## Scope
 
-This procedure applies to keys held in the organization's secrets management service, hardware security modules, full-disk-encryption escrow, certificate authority key material, code-signing keys, secret-management keys, customer-managed cloud encryption keys, payment-related keys subject to PCI DSS scope, and equivalent. It distinguishes three categories with different recovery characteristics.
+This procedure applies to keys held in the organization's secrets management service, hardware security modules, full-disk-encryption escrow, certificate authority key material, code-signing keys, secret-management keys, customer-managed cloud encryption keys, payment-related keys subject to PCI DSS scope, and equivalent, except that the private key of a signing key pair and its seed must never be escrowed (Section 9, item 4), and a stateful hash-based signature private key must never be escrowed, exported or backed up (Section 9, item 5). It distinguishes three categories with different recovery characteristics.
 
-It does not cover ephemeral session keys, derived encryption keys without business-recoverability requirements, or backup data integrity keys whose recovery is implicit in the resilience programme.
+It does not cover ephemeral key-agreement keys (including the classical and ML-KEM ephemeral components of a hybrid key agreement, as the [Cryptographic Key Operations Procedure](procedure-cryptographic-key-operations.md), section 1.1, defines them), ephemeral session keys and other session keys derived from them, derived encryption keys without business-recoverability requirements, or backup data integrity keys whose recovery is implicit in the resilience programme.
 
 ---
 
@@ -36,9 +36,9 @@ It does not cover ephemeral session keys, derived encryption keys without busine
 | --- | --- | --- |
 | Category 1: Productivity-data keys | Full-disk encryption recovery keys; user-mailbox encryption keys; collaboration-platform content keys | Recoverable by a controlled internal process to support business continuity |
 | Category 2: Operational service keys | Service-account secrets; API keys; database encryption keys; backup encryption keys | Rotated rather than recovered where possible; recovery only in narrow incident scenarios |
-| Category 3: Root and signing keys | CA root keys; code-signing root keys; HSM master keys; production payment-related keys | Recovery only under formal ceremony; rotation preferred; loss of these keys is a P1 incident |
+| Category 3: Root and signing keys | CA root keys; code-signing root keys; HSM master keys; production payment-related keys | Recovery only under formal ceremony; rotation preferred; loss of these keys is a P1 incident. A signing root key (a CA root key or a code-signing root key) must never be escrowed and may be backed up only under Section 9, item 4; its recovery is a backup recovery, not an escrow retrieval; the private post-quantum certificate authority hierarchy that the Standards and architecture phase of the Post-Quantum Cryptography Readiness Roadmap requires has such a root key; a post-quantum signing root key must use a category 5 parameter set chosen from the list in the Implementation safeguards section of the [Post-Quantum Cryptography Readiness Roadmap](roadmap-post-quantum-cryptography.md), and the roadmap's ISM applicability limits (its Target PQC algorithms section) and its NIST SP 800-208 (2020) conditions (the Choosing a signature algorithm paragraph of its Parameter sets and NIST security categories section) govern every choice in that list; a stateful hash-based signature root key is never escrowed, exported or backed up (Section 9, item 5) |
 
-The category determines the escrow design, the recovery authority, and the audit posture.
+The category determines the escrow design (for the keys in the category that may be escrowed; a signing private key and its seed are never escrowed, Section 9, item 4), the recovery authority, and the audit posture.
 
 ---
 
@@ -70,7 +70,7 @@ The category determines the escrow design, the recovery authority, and the audit
 | Storage | HSM-backed; offline or air-gapped storage for high-sensitivity keys |
 | Key ceremony | Documented ceremony with multiple custodians and observers |
 | Custody | M-of-N split custody (e.g. Shamir secret sharing) where the key material is sensitive enough to warrant it |
-| Backup | Independent backup ceremony; backups stored in separate physical location with equivalent control posture |
+| Backup | Independent backup ceremony; backups stored in separate physical location with equivalent control posture; not applicable to a stateful hash-based signature private key, which must never be backed up (Section 9, item 5); a backup of any other signing private key must meet the conditions in Section 9, item 4 |
 | Compromise handling | Compromised root key is a P1 incident; rotation triggers cascading re-issuance for everything signed by the prior key |
 
 ---
@@ -109,7 +109,7 @@ No single role can complete a Category 2 or Category 3 recovery without separati
 
 ## Section 5: recovery ceremony (Category 3)
 
-A Category 3 ceremony follows these steps. The ceremony is video-recorded where the policy permits, otherwise documented in a contemporaneous written record signed by all participants.
+A Category 3 ceremony follows these steps, whether the key material comes from escrow (for an escrowable Category 3 key, such as an HSM master key or a production payment-related key) or from the Section 9, item 4 backup of a signing root key; recovering a signing root key from backup is a backup recovery, not an escrow retrieval, and creates no escrow record. The ceremony is video-recorded where the policy permits, otherwise documented in a contemporaneous written record signed by all participants.
 
 | Step | Action | Roles |
 | --- | --- | --- |
@@ -178,11 +178,14 @@ For every recovery the procedure produces a request record with:
 
 ## Section 9: post-quantum considerations
 
-Where the affected key is in scope of the post-quantum cryptography roadmap:
+Where the affected key is in scope of the post-quantum cryptography roadmap, which this procedure takes to cover hybrid (classical plus post-quantum) keys, pure ML-KEM keys (including ML-KEM backup and escrow keys), pure ML-DSA and SLH-DSA signing keys, PQC private-key seeds, and the classical keys being migrated, across the key categories in Section 1:
 
 1. Cryptographic-agility tooling supports a phased migration without losing escrow continuity.
-2. Hybrid schemes (classical plus post-quantum) carry a documented escrow path during the transition window.
+2. Hybrid schemes (classical plus post-quantum) used for key establishment or encryption must carry a documented escrow path during the transition window for their eligible persistent keys only: a static key-establishment or encryption private key and its seed, where business recoverability requires them. The ephemeral components of a hybrid key agreement (an ML-KEM key pair generated for a single execution of a protocol, and the classical ephemeral key) and the session keys derived from them are never escrowed and need no escrow path; a hybrid signing key and a stateful hash-based signature private key have none (items 4 and 5).
 3. Recovery ceremonies during the transition explicitly note the cryptographic suite in use.
+4. Only key-establishment and encryption private keys and their seeds may be escrowed, for example an ML-KEM backup or escrow key and its seed, under the Section 2 architecture for their key category, and the M-of-N split custody in Section 2 applies to those PQC keys as it applies to classical keys. The private key of a signing key pair (classical, hybrid, ML-DSA or SLH-DSA) and its seed must never be escrowed. NIST SP 800-57 Part 1 Rev. 5, section B.3.1.1, states that private signature keys in general are not archived and that backing them up is not usually desirable, because it puts the non-repudiation of their signatures in question, although recovery from backup may be justified, for example for the private signature key of a CA. Where a signing private key in Category 3 is backed up under the Section 2 backup row, the backup must follow an assessment of the key's importance and of the time to recover it against the time to generate a new key pair and certify and distribute its public key; the key must be recovered by a highly secure method, used only for the immediate need, and replaced as soon as possible after recovery. A seed from which an ML-KEM decapsulation key can be computed must have the same safeguards as that decapsulation key (NIST FIPS 203 (2024)), and a seed from which an ML-DSA private key can be computed the same safeguards as that private key (NIST FIPS 204 (2024)). Nothing in this item permits a copy of a stateful hash-based signature private key or its seed (item 5).
+5. A stateful hash-based signature private key (LMS, HSS, XMSS, XMSS^MT) must not be exported, escrowed or backed up. NIST SP 800-208 (2020) requires key and signature generation in hardware cryptographic modules that do not allow secret keying material to be exported, even in encrypted form, and prohibits exporting private keying material; the ban on escrow and backup is an organizational rule. The escrow and backup rows in Section 2 do not apply to it; for resilience against module failure, the organization uses the options NIST SP 800-208 (2020) describes instead of copies, such as several stateful keys on different modules, or HSS or XMSS^MT with trees instantiated on different modules.
+6. The escrow record for a key in scope must name the algorithm suite and the parameter set (for example, static ML-KEM-768, or a static hybrid (static ECDH plus ML-KEM-768) key-establishment key; only key-establishment and encryption private keys and their seeds are escrowable, item 4).
 
 ---
 

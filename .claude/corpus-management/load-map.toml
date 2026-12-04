@@ -1968,12 +1968,12 @@ note = "declared from reading the source: a search script listed the lines namin
 [[dynamic]]
 source = ".claude/skills/corpus-management/tests/test_web_draft.py"
 loads = [
-  { path = ".claude/skills/corpus-management/src/tools/gate_lint_metadata.py", line = 19264, text = "\".claude/skills/corpus-management/src/tools/gate_lint_metadata.py\"," },
+  { path = ".claude/skills/corpus-management/src/tools/gate_lint_metadata.py", line = 19268, text = "\".claude/skills/corpus-management/src/tools/gate_lint_metadata.py\"," },
   { path = ".claude/skills/corpus-management/tools/build-portal.py", line = 5086, text = "portal = _load_module(\".claude/skills/corpus-management/tools/build-portal.py\"," },
-  { path = ".claude/skills/corpus-management/tools/build-reference-manifest.py", line = 25207, text = "build = _load_module(\".claude/skills/corpus-management/tools/build-reference-manifest.py\"," },
-  { path = ".claude/skills/corpus-management/tools/lint-baseline-pin.py", line = 18751, text = "REPO_ROOT / \".claude/skills/corpus-management/tools/lint-baseline-pin.py\"" },
+  { path = ".claude/skills/corpus-management/tools/build-reference-manifest.py", line = 25211, text = "build = _load_module(\".claude/skills/corpus-management/tools/build-reference-manifest.py\"," },
+  { path = ".claude/skills/corpus-management/tools/lint-baseline-pin.py", line = 18755, text = "REPO_ROOT / \".claude/skills/corpus-management/tools/lint-baseline-pin.py\"" },
   { path = ".web/build.py", line = 978, text = "\"web_build_draft_mod\", REPO_ROOT / \".web\" / \"build.py\"" },
-  { path = ".web/site-card/check_palette.py", line = 18863, text = "gate = self._root() / \"check_palette.py\"" },
+  { path = ".web/site-card/check_palette.py", line = 18867, text = "gate = self._root() / \"check_palette.py\"" },
 ]
 note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs)"
 
