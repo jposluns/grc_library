@@ -2,7 +2,7 @@
 
 **Document Title:** Glossary and Acronym Index\
 **Document Type:** Register\
-**Version:** 1.5.7\
+**Version:** 1.5.8\
 **Date:** 2026-12-04\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -101,6 +101,7 @@ When in doubt: external term or acronym → this register. Internal governance c
 | **CISO** | Chief Information Security Officer. |
 | **CM** | Crisis Management (in the BC/CM business-continuity-and-crisis-management pairing). |
 | **CMS** | Compliance Management System (ISO 37301:2021-aligned). |
+| **CNSSP** | Committee on National Security Systems Policy. A policy of the Committee on National Security Systems (United States). |
 | **COBIT** | Control Objectives for Information and Related Technologies. ISACA framework. |
 | **CPPA** | Consumer Privacy Protection Act (Canada); proposed in Bill C-27, which lapsed in 2025 (not in force). Distinct from CCPA and from the California Privacy Protection Agency. |
 | **CPRA** | California Privacy Rights Act. Amends and expands the CCPA; operative since 2023. |
