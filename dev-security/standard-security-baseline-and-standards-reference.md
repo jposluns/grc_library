@@ -2,11 +2,11 @@
 
 **Document Title:** Security Baseline and Standards Reference\
 **Document Type:** Standard\
-**Version:** 1.1.39\
-**Date:** 2026-10-27\
+**Version:** 1.2.2\
+**Date:** 2026-12-04\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
-**Related Documents:** [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`dev-security/standard-security-quick-reference.md`](standard-security-quick-reference.md), [`security/policy-information-security.md`](../security/policy-information-security.md), [`governance/charter-governance-library.md`](../governance/charter-governance-library.md)\
+**Related Documents:** [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`dev-security/standard-security-quick-reference.md`](standard-security-quick-reference.md), [`security/policy-information-security.md`](../security/policy-information-security.md), [`governance/charter-governance-library.md`](../governance/charter-governance-library.md), [`security/roadmap-post-quantum-cryptography.md`](../security/roadmap-post-quantum-cryptography.md), [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md)\
 **Classification:** Public\
 **Category:** Developer Security\
 **Review Frequency:** Annual or upon material threat, regulatory, or framework change\
@@ -37,9 +37,11 @@ In the event of conflict, higher layers take precedence.
 | Criminal Code of Canada (cybercrime provisions) | Canada | Unauthorized access, data destruction |
 | State and provincial breach notification laws | Multiple | Customer and partner data exposure |
 | GDPR (Article 3 territorial scope) | EU | Processing in the context of an EU establishment of the controller or processor, wherever the processing takes place (Art. 3(1)); processing of personal data of data subjects who are in the Union by a controller or processor not established there, where it relates to offering them goods or services or monitoring their behaviour within the Union (Art. 3(2)); processing by a controller not established in the Union, in a place where Member State law applies by virtue of public international law (Art. 3(3)) |
-| BASC International Standard | Latin America / Global | Customs and trade security for Latin American operations |
-| WCO SAFE Framework | Global | Customs data integrity and trade security |
-| CTPAT | USA | Cross-border trade security |
+| Sector programme obligations (for example, the BASC International Standard) | Latin America / Global | Customs and trade security where the organization participates in a sector programme (for example, Latin American operations under BASC) |
+| Trade-facilitation programme obligations (for example, a programme under the WCO SAFE Framework) | Global | Customs data integrity and trade security where the organization participates in a programme under the WCO SAFE Framework (for example, an Authorized Economic Operator programme) |
+| Trusted-trader programme obligations (for example, CTPAT) | USA | Cross-border trade security where the organization participates in CTPAT |
+
+The sector-programme and trusted-trader rows above are participation-based programme obligations, not statutes or regulations; they bind the organization only where it participates in the named programme.
 
 ### 2.2 Layer 2: primary security frameworks
 
@@ -52,6 +54,7 @@ In the event of conflict, higher layers take precedence.
 | ISO/IEC 27002:2022 | 2022 | Security controls implementation guidance. |
 | NIST SSDF | SP 800-218 Version 1.1 and SP 800-218A (Generative AI Profile) | Secure-by-design development. Mandatory for all net-new development. SP 800-218A applies to all AI and ML workloads. |
 | OWASP ASVS | v5.0.0 | Application security testing baseline. |
+| NIST FIPS 203 (2024), NIST FIPS 204 (2024) and NIST FIPS 205 (2024) | August 2024 | Post-quantum cryptography standards: ML-KEM key encapsulation, ML-DSA digital signatures, and SLH-DSA stateless hash-based digital signatures, respectively. |
 
 ### 2.3 Layer 3: internal governance documents
 
@@ -76,9 +79,10 @@ Deviations require a formal exception through the §4.2.2 risk-tier pathway of t
 | **Separation of Environments** | Production, Test, and Dev are distinct environments with dedicated identity domains, network segments, and access controls. No shared credentials or paths between them. |
 | **Immutable and Auditable** | All significant actions generate audit records that cannot be deleted by the actor. Logs are forwarded to the SIEM immediately. Backup repositories use immutable (WORM) storage. |
 | **Data Residency First** | All data is hosted in primary cloud regions by default. Non-default hosting requires a risk assessment, an exception through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) with Legal sign-off, and privacy impact assessment where personal data is involved. |
-| **Encryption Everywhere** | Data at rest, in transit, and in use is encrypted. TLS 1.3 (or stronger). RC4, 3DES, SSL, TLS 1.0/1.1/1.2 prohibited. AES-256 for symmetric encryption. NTLMv1 prohibited. |
+| **Encryption Everywhere** | Data at rest, in transit, and in use must be encrypted. TLS 1.3 (or stronger); its post-quantum key exchange follows the hybrid position, the key combiner rule and the ISM applicability limits of the Target PQC algorithms section, and the new-build requirement of the Phase 3: Pilot and new systems section, of the [Post-Quantum Cryptography Readiness Roadmap](../security/roadmap-post-quantum-cryptography.md). RC4, 3DES, SSL and TLS 1.0/1.1/1.2 must not be used. AES-256 must be used for symmetric encryption. NTLMv1 must not be used. |
 | **Supply Chain Integrity** | All third-party code, libraries, models, and services are evaluated before use. Software Bill of Materials (SBOM) maintained for all applications. |
 | **Privacy by Design** | Personal data processing is minimized and purposeful. Privacy Impact Assessments (PIAs) completed before any new system processing personal data is deployed. |
+| **Crypto-Agility** | Cryptographic implementations must be crypto-agile as section 5.1 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) and the Crypto-agility section of the [Post-Quantum Cryptography Readiness Roadmap](../security/roadmap-post-quantum-cryptography.md) set, including the remediation route for a system that cannot rotate an algorithm by configuration; this baseline does not restate those rules. |
 
 ---
 
@@ -102,13 +106,13 @@ Always classified as Confidential or Restricted regardless of context: personal 
 
 Quebec Law 25 requires: a privacy impact assessment before any project to acquire, develop, or overhaul an information system or electronic service delivery system involving the collection, use, communication, keeping, or destruction of personal information (s. 3.3) and before communicating personal information outside Quebec (s. 17); prompt breach notification to the provincial privacy regulator for a breach presenting a risk of serious injury (the Act's standard is promptness; it sets no fixed hour-count); a person in charge of the protection of personal information (s. 3.1, held by the person exercising the highest authority, who may delegate the function in writing). See the privacy management programme charter for the full privacy governance model.
 
-### 5.2 Trade security compliance (BASC)
+### 5.2 Trade security compliance (sector programmes such as BASC)
 
-BASC International Standard requires: documented access controls to logistics and trade systems; protection of customs and shipment data; supply chain integrity controls; incident response and reporting for trade operations. IT responsibilities should be mapped in a dedicated compliance register.
+Where the organization participates in a sector programme for trade security (for example, BASC), the IT obligations of that programme apply; for BASC, the BASC International Security Standard provisions the organization reviewed (6.0.2/6.0.3 (2022)) cover, within the certified scope, documented access controls to logistics and trade systems, protection of customs and shipment data, supply chain integrity controls, and incident response and reporting for trade operations. Confirm them against the programme's current standard and the organization's certified scope; IT responsibilities should be mapped in a dedicated compliance register.
 
-### 5.3 Trusted-trader programmes (CTPAT and equivalents)
+### 5.3 Trusted-trader programmes (for example, CTPAT)
 
-Requirements include: documented cybersecurity programme; password and access control standards; periodic security assessments; and business partner vetting. Refer to the authentication and password management standard and the penetration testing programme standard.
+Where the organization participates in a trusted-trader programme (for example, CTPAT), that programme's requirements apply; for CTPAT, examples reported from its criteria include a documented cybersecurity programme, password and access control standards, periodic security assessments, and business partner vetting, and the criteria vary by entity type. The CTPAT Minimum Security Criteria are not held in the reference base; confirm the current criteria for the organization's entity type against the programme directly before treating this reference as verified. <!-- ref-absence: CTPAT Minimum Security Criteria --> Refer to the authentication and password management standard and the penetration testing programme standard.
 
 ### 5.4 AI regulation
 
@@ -223,13 +227,13 @@ A runtime EOL tracking register is maintained by the DevOps lead and reviewed qu
 | --- | --- | --- | --- | --- | --- |
 | Security governance and principles | A.5 | GRC-01 to 06 | PO.1.1, PO.1.2 | N/A | ISO 37301:2021, COBIT 2019 |
 | Data classification | A.5.10 to 5.13 | DSP-01 to 07 | N/A | V14 | PIPEDA, Law 25, GDPR |
-| Identity and access | A.5.15 to 5.18 | IAM-01 to 10, IAM-12 to 15 | N/A | V6, V8 | PIPEDA, BASC |
-| Network security | A.8.20 to 8.23 | I&S-03, I&S-09 | N/A | V12 | CTPAT |
+| Identity and access | A.5.15 to 5.18 | IAM-01 to 10, IAM-12 to 15 | N/A | V6, V8 | PIPEDA; BASC where the organization participates (example sector programme) |
+| Network security | A.8.20 to 8.23 | I&S-03, I&S-09 | N/A | V12 | CTPAT where the organization participates (example trusted-trader programme) |
 | Logging and monitoring | A.8.15 to 8.16 | LOG-01 to LOG-07, LOG-09 to LOG-13 | N/A | V16 | Quebec Law 25 |
 | Cryptography | A.8.24 | CEK-01 to CEK-07, CEK-09 to CEK-21 | N/A | V11 | FIPS 140-3 guidance |
 | Incident response | A.5.26 | SEF-01 to 06 | N/A | N/A | PIPEDA, Law 25 |
-| Supplier and third-party | A.5.19 to 5.22 | STA-01 to STA-03, STA-05 to STA-09 | N/A | N/A | CTPAT, BASC, WCO SAFE |
-| EOL and vulnerability management | A.8.8 | TVM-01 to 10 | PW.4.4, RV.2.1, RV.2.2 | N/A | BASC |
+| Supplier and third-party | A.5.19 to 5.22 | STA-01 to STA-03, STA-05 to STA-09 | N/A | N/A | Sector and trusted-trader programmes where the organization participates (for example, CTPAT, BASC or WCO SAFE) |
+| EOL and vulnerability management | A.8.8 | TVM-01 to 10 | PW.4.4, RV.2.1, RV.2.2 | N/A | BASC where the organization participates (example sector programme) |
 
 ---
 

@@ -2,11 +2,11 @@
 
 **Document Title:** Certificate Authority Management Standard\
 **Document Type:** Standard\
-**Version:** 1.3.12\
-**Date:** 2026-09-16\
+**Version:** 2.0.2\
+**Date:** 2026-12-04\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md), [`security/standard-privileged-access-management.md`](../security/standard-privileged-access-management.md), [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`operations/standard-cloud-security-configuration-baseline.md`](standard-cloud-security-configuration-baseline.md), [`operations/procedure-change-management-and-configuration-control.md`](procedure-change-management-and-configuration-control.md)\
+**Related Documents:** [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md), [`security/standard-privileged-access-management.md`](../security/standard-privileged-access-management.md), [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`operations/standard-cloud-security-configuration-baseline.md`](standard-cloud-security-configuration-baseline.md), [`operations/procedure-change-management-and-configuration-control.md`](procedure-change-management-and-configuration-control.md), [`security/roadmap-post-quantum-cryptography.md`](../security/roadmap-post-quantum-cryptography.md)\
 **Classification:** Public\
 **Category:** Operations\
 **Review Frequency:** Annual and upon material platform or regulatory change\
@@ -27,7 +27,7 @@ Defines requirements for establishing, operating, and maintaining the internal C
 1. Applies to all certificate issuance by the internal CA infrastructure.
 2. Covers four primary use cases: inter-server TLS (machine authentication); S/MIME email signing and encryption; code signing for internal use; client authentication (user and device certificates).
 3. Applies to all IT Operations personnel and any third party operating CA components on behalf of the organization.
-4. Applies to all environments: DEV, TEST, and PROD. Separate issuing CAs are used per environment tier for production workloads; the root CA is shared.
+4. Applies to all environments: DEV, TEST, and PROD. Separate issuing CAs are used per environment tier for production workloads; the root CA of each hierarchy (the classical hierarchy and the post-quantum hierarchy in section 5.1) is shared.
 
 ---
 
@@ -56,7 +56,7 @@ The cloud-based PKI service integrates natively with the enterprise identity pro
 
 ### 5.1 Root CA
 
-A single internal Root CA is created. The Root CA acts as the trust anchor for all internal certificates. It does not directly issue end-entity certificates; it issues only to Issuing CAs. The Root CA certificate must be distributed to all managed devices and domain-joined systems via trusted certificate profiles and Group Policy respectively.
+A single internal classical Root CA is created. For the post-quantum transition, a separate internal post-quantum Root CA and Issuing CA hierarchy must be established alongside it in the Standards and architecture phase of the [Post-Quantum Cryptography Readiness Roadmap](../security/roadmap-post-quantum-cryptography.md) (the private PQC hierarchy in section 6 of the [Cryptographic Key Lifecycle Management Framework](../security/framework-cryptographic-key-lifecycle.md)), with the signing algorithms that the roadmap's Phase 2: Standards and architecture section names, within its ISM applicability limits, and with the category 5 root key that its Implementation safeguards section requires for certificate authority roots. Each Root CA acts as the trust anchor for the internal certificates of its hierarchy. It does not directly issue end-entity certificates; it issues only to Issuing CAs. Each Root CA certificate must be distributed to all managed devices and domain-joined systems via trusted certificate profiles and Group Policy respectively.
 
 ### 5.2 Issuing cas
 
@@ -79,7 +79,7 @@ The internal TLS Issuing CA issues certificates for server-to-server communicati
 
 ### 6.2 S/MIME
 
-The S/MIME Issuing CA issues email protection certificates to end users via SCEP profiles. Certificates are trusted only by recipients who have the internal Root CA in their trust store. External recipients will not automatically trust internally issued S/MIME certificates: commercially issued S/MIME certificates are required for cross-organizational S/MIME trust. Certificate profiles must comply with current S/MIME Baseline Requirements.
+The S/MIME Issuing CA issues email protection certificates to end users via SCEP profiles. Certificates are trusted only by recipients who have the internal Root CA in their trust store. External recipients will not automatically trust internally issued S/MIME certificates: cross-organizational S/MIME trust uses publicly trusted, commercially issued S/MIME certificates or an external party's explicitly configured trust of the internal Root CA. Certificate profiles must comply with the S/MIME Baseline Requirements (v1.0.15 is the version held; confirm the version in force at issuance), except that a hybrid S/MIME profile, which those Requirements do not permit, may be used on the private PKI for recipients that trust the internal Root CA (section 7).
 
 **Constraint:** Cloud-based PKI S/MIME deployment is limited to managed devices only.
 
@@ -102,8 +102,9 @@ All SCEP certificate profiles deployed via the endpoint management platform must
 - Applicable Issuing CA
 - Subject Name Format appropriate to use case (e.g., `CN={{DeviceName}}` for device certificates; `CN={{UserName}}, E={{EmailAddress}}` for S/MIME)
 - Key Usage and EKU matching the Issuing CA's configured EKU
-- Key Size minimum 4096-bit RSA or P-384 ECDSA, per the canonical cryptographic-algorithms mandate in [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md) section 6 (Asymmetric encryption: RSA-4096, ECC P-384 or stronger)
-- Hash Algorithm SHA-256 or stronger
+- Key Size, for a classical certificate profile and for the classical component of a hybrid profile: minimum 4096-bit RSA or P-384 ECDSA, per the canonical cryptographic-algorithms mandate in [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md) section 6 (Asymmetric encryption: RSA-4096, ECC P-384 or stronger); this floor applies only to classical keys and not to a pure ML-DSA profile
+- Hash Algorithm, for a classical certificate profile and for the classical signature of a hybrid profile: SHA-256 or stronger; an ML-DSA signature, in a hybrid or a pure ML-DSA profile, must be pure ML-DSA, not HashML-DSA, so no separate hash algorithm is selected for it
+- Algorithm by profile type. A classical profile must use RSA-4096 or P-384 ECDSA or stronger, as above. A hybrid (classical plus ML-DSA) profile, which this standard permits on the private PKI only, must use the classical component above and an ML-DSA component; pure ML-DSA profiles, pure SLH-DSA profiles on the private PKI where a hash-only assumption is warranted, and ML-KEM key-encipherment profiles are also permitted, each within the hybrid position and the ISM applicability limits of the Target PQC algorithms section of the [Post-Quantum Cryptography Readiness Roadmap](../security/roadmap-post-quantum-cryptography.md). Every post-quantum signing profile (ML-DSA or SLH-DSA, hybrid or pure) and every ML-KEM key-encipherment profile must use the parameter tier, baseline or higher, that the roadmap's Parameter sets and NIST security categories section sets, the ISM transition included; the post-quantum Root CA key uses the category 5 set that section 5.1 points to. That tier choice is the organization's own, and it is separate from the profile limits of the CA/Browser Forum S/MIME Baseline Requirements v1.0.15, which for a publicly trusted S/MIME certificate list no hybrid algorithm and permit no other algorithms or key sizes than those they list: a classical key (RSA, ECDSA or EdDSA as the Requirements list them), an ML-DSA key in the pure form only (HashML-DSA is not permitted) with parameter set ML-DSA-44, ML-DSA-65 or ML-DSA-87, or an ML-KEM key with parameter set ML-KEM-512, ML-KEM-768 or ML-KEM-1024 whose only key usage is key encipherment, with the Requirements' exact key-size, signature and hash rules governing publicly trusted issuance (for example, a P-384 signing key signs with ECDSA with SHA-384). A parameter set that the Requirements permit but the roadmap's tier rule does not select (for example, ML-DSA-44 or ML-KEM-512) must not be used. Hybrid S/MIME profiles are therefore for private PKI only. An S/MIME signing certificate (ML-DSA) and an S/MIME encryption certificate (ML-KEM) are separate profiles
 - Renewal Threshold at 20% of certificate validity or 30 days, whichever is greater
 
 Certificate profiles must be reviewed and approved by the CISO or delegate before deployment. Changes follow the Change Management and Configuration Control Procedure.
@@ -177,6 +178,15 @@ Access to cloud-based PKI configuration is restricted to designated administrato
 | Code signing for publicly distributed software | Commercial CA (publicly trusted) | CA/Browser Forum requirement; internal CA is not publicly trusted. |
 | Client authentication (device/user certificates) | Internal CA | Authentication endpoints are internal and configured to trust the internal Root CA. |
 
+Post-quantum certificate availability differs by profile:
+
+- Private PKI: post-quantum and hybrid certificates are issued only from the post-quantum hierarchy in section 5.1, once the issuance gate of the roadmap's Phase 3: Pilot and new systems section is met for the issuer and profile, and only under the profile requirements in section 7; hybrid S/MIME profiles are for private PKI only (the held S/MIME Baseline Requirements v1.0.15 list no hybrid algorithm); for other publicly trusted profile types, post-quantum and hybrid availability is governed by the rules and issuer support that apply to them (the TLS and code signing bullets below).
+- Publicly trusted S/MIME certificates: the CA/Browser Forum S/MIME Baseline Requirements v1.0.15 allow pure ML-DSA keys (ML-DSA-44, ML-DSA-65 and ML-DSA-87; HashML-DSA is not permitted), introduced by version 1.0.11 of 22 August 2025.
+- Publicly trusted TLS certificates: the CA/Browser Forum TLS Baseline Requirements are not held in the reference base; confirm current post-quantum certificate support with the issuing authority before issuance. <!-- ref-absence: CA/Browser Forum TLS Baseline Requirements --> This standard makes no claim either way about that support.
+- Publicly trusted code signing certificates: this standard makes no claim about post-quantum support; confirm it with the issuing authority before issuance.
+
+From the roadmap's Pilot and new systems phase onward, where a publicly trusted certificate profile above cannot yet move to PQC, classical certificates under that profile may be issued, renewed or replaced only under the public-profile exception that the Phase 3: Pilot and new systems section of the [Post-Quantum Cryptography Readiness Roadmap](../security/roadmap-post-quantum-cryptography.md) governs (its eligibility against the three readiness conditions, approval before use, evidence, endpoint, review and reporting), and under the issuance rules that apply to the profile (for publicly trusted S/MIME certificates, the S/MIME Baseline Requirements v1.0.15, which also set classical key-size rules); before that phase, classical issuance under a publicly trusted profile follows the issuance rules that apply to the profile and needs no exception, as that section states. External deadlines, the NIST IR 8547 (2026) dates included, bear on classical issuance and signing only as the roadmap's rule for binding and adopted external deadlines in its Phased migration roadmap and External timelines sections provides; verification of existing signatures is a legacy read-only operation under its Phase 6: Pure PQC transition section. For S/MIME, signing certificates (ML-DSA) and encryption certificates (ML-KEM, key encipherment only) are assessed separately, each against the three conditions.
+
 ---
 
 ## 13. Framework alignment
@@ -187,7 +197,7 @@ Access to cloud-based PKI configuration is restricted to designated administrato
 | NIST SP 800-57 | Recommendation for Key Management |
 | RFC 5280 | Internet X.509 PKI Certificate and CRL Profile |
 | CA/Browser Forum Baseline Requirements | Code Signing Certificate Validity (460-day maximum for certificates issued on or after 1 March 2026, per Code Signing Baseline Requirements section 6.3.2; the library's 1-year renewal is a stricter internal choice) |
-| S/MIME Baseline Requirements | Updated June 2025 |
+| S/MIME Baseline Requirements | v1.0.15 (30 July 2026); pure ML-DSA introduced in v1.0.11 (22 August 2025) |
 | CSA CCM v4.1 | CEK-01: Encryption and Key Management Policy and Procedures; CEK-04: Encryption Algorithm; IAM-10: Management of Privileged Access Roles |
 | COBIT 2019 | DSS05: Managed Security Services |
 

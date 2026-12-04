@@ -2,8 +2,8 @@
 
 **Document Title:** Coverage Gap Analysis Register\
 **Document Type:** Register\
-**Version:** 1.1.57\
-**Date:** 2026-11-14\
+**Version:** 1.1.63\
+**Date:** 2026-12-04\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/register-document-index-and-classification.md`](register-document-index-and-classification.md), [`governance/register-canonical-citations.md`](register-canonical-citations.md), [`governance/register-glossary.md`](register-glossary.md), [`README.md`](../README.md), [`.working/TODO.md`](../.working/TODO.md)\
@@ -208,8 +208,8 @@ The library is cloud-provider-agnostic. Provider-specific guidance is recorded a
 | Customer Identity (CIAM) | Referenced | Deferred | TODO backlog: identity-specific content depth | Adopter UX and consumer-data dimensions |
 | Federated identity (SAML, OIDC) | Partial | In library | n/a | Referenced in IAM standards; dedicated patterns deferred |
 | Quantum cryptography readiness | Substantive | In library | n/a | PQC roadmap exists; deepening is queued in the TODO backlog (quantum cryptography readiness deepening) |
-| Post-quantum crypto migration playbook | Partial | Deferred | TODO backlog: quantum cryptography readiness deepening | The PQC roadmap in the library carries a migration-scope table (per-function PQC targets and priorities) and a six-phase migration roadmap (per-phase deliverables through phase 5) (the Manufacturing adjacent-dedicated pattern; the sibling readiness row grades the same roadmap Substantive); the dedicated runbook-level migration playbook remains the gap |
-| Crypto-agility patterns | None | Deferred | TODO backlog: quantum cryptography readiness deepening |  |
+| Post-quantum crypto migration playbook | Partial | Deferred | TODO backlog: quantum cryptography readiness deepening | The PQC roadmap in the library carries a migration-scope table (per-function PQC targets and priorities) and a six-phase migration roadmap (per-phase deliverables for all six phases) (the Manufacturing adjacent-dedicated pattern; the sibling readiness row grades the same roadmap Substantive); the dedicated runbook-level migration playbook remains the gap |
+| Crypto-agility patterns | Partial | Deferred | TODO backlog: quantum cryptography readiness deepening | The PQC roadmap's Crypto-agility section ([`security/roadmap-post-quantum-cryptography.md`](../security/roadmap-post-quantum-cryptography.md)) requires externalized algorithm configuration, algorithm negotiation and rotation without redeployment in the systems that support them, a recorded and followed replacement, isolation or decommissioning route, with evidence of the route chosen, for the systems that do not, a pinning-point inventory, classical-only fallback only as that section sets, and an exercised rotation test or a review of the recorded replacement, isolation or decommissioning route; the dedicated crypto-agility patterns document remains the gap |
 | AI/ML governance | Substantive | In library | n/a | Throughout AI domain |
 | AI model routing and selection governance | Partial | Out of scope | n/a | Model-selection and tiered-routing are addressed by standards in the library ([`standard-ai-inference-cost-governance.md`](../ai/standard-ai-inference-cost-governance.md) records model-selection rationale and cheaper-model/tiered-routing fallback; [`standard-ai-access-and-agent-permissions.md`](../ai/standard-ai-access-and-agent-permissions.md) records routing decisions with the chosen model and rationale; model selection is an ADR); dedicated routing/selection governance (consolidated selection criteria, fallback-quality governance, routing auditability) remains the gap. No dedicated document is planned; the maintainer may revisit this |
 | AI batch inference governance | Partial | Out of scope | n/a | Provider batch-API usage is addressed operationally in [`standard-ai-inference-cost-governance.md`](../ai/standard-ai-inference-cost-governance.md) (batch APIs for non-interactive workloads); dedicated batch-inference governance (scheduling, cost/latency SLOs, failure handling) remains the gap. No dedicated document is planned; the maintainer may revisit this |

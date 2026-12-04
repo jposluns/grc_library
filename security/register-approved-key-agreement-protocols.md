@@ -2,11 +2,11 @@
 
 **Document Title:** Approved Key-Agreement Protocols Register\
 **Document Type:** Register\
-**Version:** 0.0.1\
-**Date:** 2026-10-15\
+**Version:** 0.1.2\
+**Date:** 2026-12-04\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Security Officer\
-**Related Documents:** [`security/procedure-cryptographic-key-operations.md`](procedure-cryptographic-key-operations.md), [`security/framework-cryptographic-key-lifecycle.md`](framework-cryptographic-key-lifecycle.md), [`security/policy-encryption-and-key-management.md`](policy-encryption-and-key-management.md), [`operations/register-asset-inventory.md`](../operations/register-asset-inventory.md)\
+**Related Documents:** [`security/procedure-cryptographic-key-operations.md`](procedure-cryptographic-key-operations.md), [`security/framework-cryptographic-key-lifecycle.md`](framework-cryptographic-key-lifecycle.md), [`security/policy-encryption-and-key-management.md`](policy-encryption-and-key-management.md), [`operations/register-asset-inventory.md`](../operations/register-asset-inventory.md), [`security/roadmap-post-quantum-cryptography.md`](roadmap-post-quantum-cryptography.md)\
 **Classification:** Public\
 **Category:** Information Security\
 **Review Frequency:** Annual and upon approval, withdrawal, or material change of a listed protocol\
@@ -45,6 +45,7 @@ The register covers protocols in which peers agree keys through an ephemeral key
 | Protocol | Ephemeral key agreement | Security Architecture approval | CISO approval for high-sensitivity systems | Last reviewed |
 | --- | --- | --- | --- | --- |
 | TLS 1.3 | ECDHE or DHE key exchange in the handshake | Seed entry; no approval recorded yet | Not approved | To be recorded |
+| TLS 1.3 with hybrid ML-KEM key agreement (recommended for the post-quantum transition) | Hybrid key exchange in the handshake combining an ECDHE or X25519 ephemeral key agreement (The X25519 specification is not held in the reference base; confirm X25519 against its specification before treating this reference as verified.) <!-- ref-absence: X25519 --> with an ML-KEM encapsulation under the key combiner rule of the Target PQC algorithms section of the [Post-Quantum Cryptography Readiness Roadmap](roadmap-post-quantum-cryptography.md), for example the X25519MLKEM768 hybrid group (named without any claim about its standards status; its specification is not held in the reference base, so confirm it before treating the name as verified) <!-- ref-absence: X25519MLKEM768 -->. The ML-KEM parameter set follows the tier rule of the roadmap's Parameter sets and NIST security categories section, and the roadmap's ISM applicability limits govern a system bound by the Australian ISM (June 2025); this register names no hybrid group for the higher tier, so an adopter records the group it approves with its own source. | Seed entry; no approval recorded yet | Not approved | To be recorded |
 | SSH 2.0 | ECDH or DH key exchange in the transport layer | Seed entry; no approval recorded yet | Not approved | To be recorded |
 | IPsec (IKEv2 or greater) | ECDH or DH key exchange in Internet Key Exchange (IKE) | Seed entry; no approval recorded yet | Not approved | To be recorded |
 

@@ -2,8 +2,8 @@
 
 **Document Title:** Cryptographic Key Lifecycle Management Framework\
 **Document Type:** Framework\
-**Version:** 1.10.0\
-**Date:** 2026-10-15\
+**Version:** 2.0.2\
+**Date:** 2026-12-04\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`security/procedure-cryptographic-key-operations.md`](procedure-cryptographic-key-operations.md), [`security/roadmap-post-quantum-cryptography.md`](roadmap-post-quantum-cryptography.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`supply-chain/procedure-supplier-audit.md`](../supply-chain/procedure-supplier-audit.md), [`security/register-approved-key-agreement-protocols.md`](register-approved-key-agreement-protocols.md)\
@@ -18,13 +18,13 @@
 
 ## Purpose
 
-This framework establishes the strategic governance, lifecycle controls, and operational standards for managing cryptographic keys across the organization's IT, OT, cloud, and BASC-certified trade environments. It defines a unified structure for key generation, distribution, storage, rotation, revocation, and destruction, aligned with NIST SP 800-57 and ISO/IEC 27002:2022 §8.24, and applicable to BASC-certified and WCO SAFE trade environments (which prescribe no cryptographic standard of their own).
+This framework establishes the strategic governance, lifecycle controls, and operational standards for managing cryptographic keys across the organization's IT, OT and cloud environments and, where the organization participates in a sector programme, its trade environments (for example, BASC-certified ones). It defines a unified structure for key generation, distribution, storage, rotation, revocation, and destruction, aligned with NIST SP 800-57 and ISO/IEC 27002:2022 §8.24, and applicable to sector-programme trade environments where the organization participates in such a programme (for example, BASC or WCO SAFE; WCO SAFE prescribes no cryptographic algorithm or migration deadline, and any BASC-specific requirement is stated in the relevant sector annex).
 
 ---
 
 ## Scope
 
-Applies to all enterprise systems, databases, applications, network devices, and BASC-certified logistics systems utilizing cryptography. Covers symmetric keys (AES-256), asymmetric key pairs (RSA, ECC, PQC hybrid), API tokens, SSH keys, digital certificates, and HSM-managed keys.
+Applies to all enterprise systems, databases, applications, network devices, and, where the organization participates in a sector programme, its sector-programme logistics systems (for example, BASC-certified systems) utilizing cryptography. Covers symmetric keys (AES-256), asymmetric key pairs (RSA, ECC, PQC, and hybrid classical plus PQC), API tokens, SSH keys, digital certificates, and HSM-managed keys.
 
 ---
 
@@ -32,7 +32,7 @@ Applies to all enterprise systems, databases, applications, network devices, and
 
 | Phase | Objective | Core Activities |
 | --- | --- | --- |
-| **Generation** | Securely create cryptographic keys using approved algorithms and entropy sources. | HSM-based key creation; PQC hybrid generation (ML-KEM + ECC). An approved protocol is a protocol approved by Security Architecture, which also approves key generation requests (Cryptographic Key Operations Procedure, section 1.2), and listed in the [Approved Key-Agreement Protocols Register](register-approved-key-agreement-protocols.md). A private or public ephemeral key-agreement key generated within an approved protocol is outside the ITSM request, Security Architecture approval, dual control at generation and generation logging (that procedure's steps 1.1, 1.2, 1.4 and 1.6; exemption stated in 1.1); the requirement in that procedure's section 1.3 to use a FIPS 140-3 validated hardware security module or an approved software cryptographic library still applies to it. A symmetric session key derived within an approved protocol from an ephemeral key agreement is treated in this framework as a private ephemeral key-agreement key (Cryptographic Key Operations Procedure, section 1.1). |
+| **Generation** | Securely create cryptographic keys using approved algorithms and entropy sources. | HSM-based key creation; PQC key generation (ML-KEM and ML-DSA), standalone or in hybrid combination with ECC, under the hybrid position of the Target PQC algorithms section of the [Post-Quantum Cryptography Readiness Roadmap](roadmap-post-quantum-cryptography.md). An approved protocol is a protocol approved by Security Architecture, which also approves key generation requests (Cryptographic Key Operations Procedure, section 1.2), and listed in the [Approved Key-Agreement Protocols Register](register-approved-key-agreement-protocols.md). A private or public ephemeral key-agreement key generated within an approved protocol is outside the ITSM request, Security Architecture approval, dual control at generation and generation logging (that procedure's steps 1.1, 1.2, 1.4 and 1.6; exemption stated in 1.1); the module requirement in that procedure's section 1.3 still applies to it. A symmetric session key derived within an approved protocol from an ephemeral key agreement is treated in this framework as a private ephemeral key-agreement key (Cryptographic Key Operations Procedure, section 1.1). An ephemeral key-agreement key includes an ML-KEM key pair generated for a single execution of an approved protocol and destroyed within it, and the ephemeral keys of a hybrid (classical plus ML-KEM) key agreement within an approved protocol; a static ML-KEM key pair and its seed are not ephemeral and keep every lifecycle control (that procedure, section 1.1). |
 | **Registration** | Record metadata in the Key Lifecycle Register (KLR) for audit. | Assign unique ID, owner, usage scope, and validity period. |
 | **Distribution** | Deliver keys securely to authorized endpoints or systems. | Use PKI or encrypted APIs (TLS 1.3+); enforce MFA and RBAC. The export of a public ephemeral key-agreement key to the peer within an approved protocol is outside this row (Cryptographic Key Operations Procedure, section 3.1). |
 | **Activation** | Enable keys for cryptographic operations. | Integration with encryption libraries and system credentials. |
@@ -46,16 +46,20 @@ Applies to all enterprise systems, databases, applications, network devices, and
 
 **Approved algorithms:**
 
-- Symmetric: AES-256 and ChaCha20-Poly1305
-- Asymmetric: RSA-4096, ECC P-384, ML-KEM/ML-DSA hybrids (PQC), and SLH-DSA (FIPS 205) where a conservative hash-only signature assumption is required
-- Hashing: SHA-512 or BLAKE2b-512
+- Symmetric: AES-256 and ChaCha20-Poly1305; for a system bound by the Australian ISM (June 2025), only the selection that The quantum threat section of the roadmap sets for an ISM-bound adopter (AES-256)
+- Asymmetric: RSA-4096, ECC P-384, ML-KEM and ML-DSA (PQC), standalone or in hybrid combination with a classical algorithm (the hybrid position and the parameter tiers are those of the Target PQC algorithms and Parameter sets and NIST security categories sections of the roadmap; see section 6), and SLH-DSA (NIST FIPS 205 (2024)) where a conservative hash-only signature assumption is required; X25519 only as the classical component of hybrid key exchange, as an organizational approval (Encryption and Key Management Policy, section 6). The X25519 specification is not held in the reference base; confirm X25519 against its specification before treating this reference as verified. <!-- ref-absence: X25519 --> For a system bound by the Australian ISM (June 2025), the roadmap's ISM applicability limits govern (section 6).
+- Hashing: SHA-512 or BLAKE2b-512; for a system bound by the Australian ISM (June 2025), only the selection that The quantum threat section of the roadmap sets for an ISM-bound adopter (SHA-512)
 
 **Control requirements:**
 
 - Key separation is mandatory: encryption, signing, and authentication keys must be segregated.
 - Dual control is required for any key activation or export operation, except the activation of a private or public ephemeral key-agreement key by its use within an approved protocol and the export of the public ephemeral key-agreement key to the peer within that protocol.
-- All root and master keys are stored in FIPS 140-3 compliant Hardware Security Modules (HSMs).
-- PQC hybrid key issuance in PKI environments follows the Post-Quantum Cryptography Roadmap.
+- All root and master keys are stored in Hardware Security Modules (HSMs) that meet the module validation rule of the Encryption and Key Management Policy, section 5.1, and key generation must follow the same rule, which this framework does not restate; a stateful hash-based signature key also follows the hardware-only rule below.
+- PQC and hybrid key issuance in PKI environments must follow the hybrid position and the Public and private PKI rules of the [Post-Quantum Cryptography Readiness Roadmap](roadmap-post-quantum-cryptography.md) (its Target PQC algorithms and Migration scope sections); the certificate profiles, including hybrid S/MIME profiles on the private PKI only, are those of the [Certificate Authority Management Standard](../operations/standard-certificate-authority-management.md), section 7.
+- Hybrid key establishment must follow the key combiner rule of the roadmap's Target PQC algorithms section.
+- Stateful hash-based signatures (LMS, HSS, XMSS, XMSS^MT) are allowed for firmware and code signing only, under the NIST SP 800-208 (2020) conditions that the Choosing a signature algorithm paragraph of the roadmap's Parameter sets and NIST security categories section adopts in full, within the roadmap's ISM applicability limits, and under the module validation rule of the Encryption and Key Management Policy, section 5.1; these keys must not be generated or used for signing in software alone.
+- A stateful hash-based signature private key is excluded from the dual-control export rule above and from every key-copy, backup and escrow rule in this framework and in the Key Escrow and Recovery Procedure. NIST SP 800-208 (2020) prohibits exporting its private keying material, and as an organizational rule it must not be escrowed or backed up either. For resilience against module failure, the organization uses the options NIST SP 800-208 (2020) describes instead of copies: several stateful keys on different modules whose signatures relying parties accept, or HSS or XMSS^MT with trees instantiated on different modules.
+- The private key of a signing key pair (classical, hybrid, ML-DSA or SLH-DSA) and its seed must never be escrowed; only key-establishment and encryption private keys and their seeds may be escrowed, under the Key Escrow and Recovery Procedure, Section 9, item 4, which also sets the conditions for any backup of a signing private key.
 
 ---
 
@@ -68,6 +72,7 @@ All cryptographic keys must be registered in the Key Lifecycle Register with the
 | Key ID | Unique identifier assigned at generation |
 | Key Type | Symmetric, asymmetric, certificate, token |
 | Algorithm | AES-256, RSA-4096, ECC P-384, ML-KEM, etc. |
+| Parameter Set | For a PQC key, the parameter set (for example, ML-KEM-768 or ML-DSA-65) |
 | Owner | Role title of responsible party |
 | Usage Scope | System, application, or service authorized to use the key |
 | Validity Period | Issue date and expiry date |
@@ -76,13 +81,15 @@ All cryptographic keys must be registered in the Key Lifecycle Register with the
 | Key Copies | For a secret or private key, list each copy, its location and its holder; not applicable to public keys. Keep this list current as copies are made, distributed, escrowed or destroyed, using distribution events logged under the Cryptographic Key Operations Procedure, section 3.4, and escrow and backup records; these are also sources used in that procedure's section 7.2, step 1 |
 | Destruction Record | Destruction method, date and operator for every destroyed key; for a public key or public-key certificate retained or archived instead of destroyed, record the retention or archive location and reason; for a secret or private key, record the method, date and operator for each copy, including the provider's or holder's documented destruction method where applicable; for a destroyed key, include a reference to the certificate of destruction |
 
+The cryptographic asset inventory for the post-quantum migration, covering each system, protocol and library that uses cryptography, is the cryptographic bill of materials (CBOM) that the Phase 1: Discovery and inventory section of the [Post-Quantum Cryptography Readiness Roadmap](roadmap-post-quantum-cryptography.md) requires in the adopter's asset inventory; it is not kept in this register. Each persistent key that the CBOM covers must be registered in the Key Lifecycle Register and linked to its CBOM entry, as that section requires.
+
 ---
 
 ## 4. Governance and accountability
 
 | Role | Responsibility |
 | --- | --- |
-| **CISO** | Approves cryptographic standards and key management policy; approves once, in addition to Security Architecture, each approved protocol used for ephemeral key-agreement keys on high-sensitivity systems, in place of per-key approval of their activation (Cryptographic Key Operations Procedure, section 4.3); approves each use of a compromised key for processing under controlled conditions, and those conditions (NIST SP 800-57 Part 1 Rev. 5, section 7.5), with the approval, the conditions, the users told of the consequences and the period of use recorded in the KLR; reviews KLR quarterly. |
+| **CISO** | Owns key management policy; approves the post-quantum standards that the Standards and architecture phase of the [Post-Quantum Cryptography Readiness Roadmap](roadmap-post-quantum-cryptography.md) adopts, while the CIO approves the other encryption standards (Encryption and Key Management Policy, section 3); approves once, in addition to Security Architecture, each approved protocol used for ephemeral key-agreement keys on high-sensitivity systems, in place of per-key approval of their activation (Cryptographic Key Operations Procedure, section 4.3); approves each use of a compromised key that the Revocation row in section 1 permits (a compromised symmetric key or the public key that corresponds to a compromised private key) for processing under controlled conditions, and those conditions (NIST SP 800-57 Part 1 Rev. 5, section 7.5), with the approval, the conditions, the users told of the consequences and the period of use recorded in the KLR; approves roadmap matters as the roadmap's Governance and accountability section sets, with the Chief Information Officer consulted (a deviation follows the roadmap's risk-tier exception process); reviews KLR quarterly. |
 | **Security Architecture** | Designs key management architecture; selects approved algorithms and HSM platforms; approves the protocols within which the ephemeral key-agreement key exemptions in this framework apply, and maintains the Approved Key-Agreement Protocols Register. |
 | **IT Operations** | Executes key rotation, distribution, and revocation procedures. |
 | **Internal Audit** | Verifies KLR completeness and control adherence annually. |
@@ -93,7 +100,7 @@ Sector-conditional roles (for example, a BASC Regional Compliance Officer who ma
 
 ## 5. Sector-programme cryptographic integration
 
-Where the organization participates in a sector programme for trade and customs systems (for example, BASC or WCO SAFE AEO participation), the organization applies its own cryptographic baseline to those systems (AES-256, with a post-quantum hybrid-encryption migration on the roadmap; WCO SAFE prescribes no cryptographic algorithm or migration deadline, and any BASC-specific requirement is stated in the relevant sector annex), and the keys used for sector-programme communications must:
+Where the organization participates in a sector programme for trade and customs systems (for example, BASC or WCO SAFE AEO participation), the organization must apply its own cryptographic baseline to those systems (AES-256, with the post-quantum migration that the [Post-Quantum Cryptography Readiness Roadmap](roadmap-post-quantum-cryptography.md) sets; WCO SAFE prescribes no cryptographic algorithm or migration deadline, and any BASC-specific requirement is stated in the relevant sector annex), and the keys used for sector-programme communications must:
 
 - Be uniquely identifiable in the Key Lifecycle Register.
 - Have documented ownership by the sector-conditional role defined by the relevant sector annex (for example, a BASC Regional Compliance Officer for the BASC programme).
@@ -107,14 +114,18 @@ See [`compliance/`](../compliance/) for the sector annex applicable to the organ
 
 ## 6. Post-quantum cryptography transition
 
-In alignment with the Post-Quantum Cryptography Roadmap, the organization must:
+The organization's post-quantum migration follows the [Post-Quantum Cryptography Readiness Roadmap](roadmap-post-quantum-cryptography.md). Its Phased migration roadmap section governs the act-now programme, the six phases with their deliverables, test gates and service tiers, and the rule for binding and adopted external deadlines; this framework does not restate them. Each item below names a phase, points to the roadmap section that governs it, and adds only what this framework carries:
 
-1. Inventory all cryptographic dependencies by 2025 (complete).
-2. Deploy PQC hybrid algorithms in new systems from 2026.
-3. Migrate production PKI to post-quantum algorithms by 2027.
-4. Complete full PQC transition across all critical systems by 2028.
+1. Discovery and inventory: as the roadmap's Phase 1: Discovery and inventory section sets, with the cryptographic asset inventory kept as that section's CBOM in the adopter's asset inventory; this framework carries the Key Lifecycle Register entry of each persistent key the CBOM covers, linked to its CBOM entry (section 3).
+2. Standards and architecture: as the roadmap's Phase 2: Standards and architecture section sets, including the private PQC certificate authority hierarchy and its category 5 root under the roadmap's Implementation safeguards; this framework carries the PQC requirements that phase requires of it.
+3. Pilot and new systems: as the roadmap's Phase 3: Pilot and new systems section sets, which requires PQC for each applicable public-key function of a pilot or new system and governs the public-profile exception.
+4. Production migration: high priority systems: as the roadmap's Phase 4: Production migration: high priority systems section sets, with encrypted backups under the rewrapping and rekeying rule of its Compensating controls subsection.
+5. Full production migration: as the roadmap's Phase 5: Full production migration section sets, which covers all Tier 2, Tier 3 and Tier 4 systems and the remaining public-key functions of Tier 1 systems, with that section's exceptions; symmetric encryption, hashing and message authentication follow section 2 and the Encryption and Key Management Policy.
+6. Pure PQC transition: as the roadmap's Phase 6: Pure PQC transition section sets, with that section's time-limited exception and the public-profile exception that the roadmap's Phase 3: Pilot and new systems section governs.
 
-ML-KEM (key encapsulation; formerly CRYSTALS-Kyber) and ML-DSA (digital signatures; formerly CRYSTALS-Dilithium) are the designated primary PQC algorithms per NIST FIPS 203 (August 2024) and FIPS 204 (August 2024). The "ML-KEM" / "ML-DSA" names are the official NIST designations; the older "Kyber" / "Dilithium" names from the NIST PQC competition remain in common informal use.
+External deadlines, the NIST IR 8547 (2026) dates included, bind the organization only as the roadmap's rule for binding and adopted external deadlines in its Phased migration roadmap and External timelines sections provides.
+
+ML-KEM (key encapsulation; derived from CRYSTALS-Kyber, NIST FIPS 203 (2024)) and ML-DSA (digital signatures; derived from CRYSTALS-Dilithium, NIST FIPS 204 (2024)) are the primary PQC algorithms the organization designates; both standards were published in August 2024. The "ML-KEM" / "ML-DSA" names are the official NIST designations; the older "Kyber" / "Dilithium" names come from the CRYSTALS submissions from which the standards derive. Their parameter tiers, the hybrid position and the ISM applicability limits are those of the roadmap's Target PQC algorithms and Parameter sets and NIST security categories sections.
 
 ---
 
@@ -126,8 +137,8 @@ ML-KEM (key encapsulation; formerly CRYSTALS-Kyber) and ML-DSA (digital signatur
 | NIST SP 800-57 Part 1 Rev. 5 | Recommendation for Key Management, Part 1: General | Key generation, rotation, and destruction |
 | NIST SP 800-57 Part 2 Rev. 1 | Recommendation for Key Management, Part 2: Best Practices for Key Management Organizations | Key management organization practices |
 | NIST SP 800-57 Part 3 Rev. 1 | Recommendation for Key Management, Part 3: Application-Specific Key Management Guidance | Application-specific key management |
-| NIST SP 800-208 | Recommendation for Stateful Hash-Based Signature Schemes | Stateful hash-based signature key management (LMS, HSS, XMSS, XMSS^MT) |
-| NIST FIPS 203 / 204 | ML-KEM and ML-DSA Standards | PQC algorithm selection |
+| NIST SP 800-208 (2020) | Recommendation for Stateful Hash-Based Signature Schemes | Stateful hash-based signature key management (LMS, HSS, XMSS, XMSS^MT) |
+| NIST FIPS 203 (2024), NIST FIPS 204 (2024) and NIST FIPS 205 (2024) | ML-KEM, ML-DSA and SLH-DSA Standards | PQC algorithm selection |
 | NIST FIPS 197-upd1 | Advanced Encryption Standard (AES) (November 2001, updated May 2023) | AES-256 in the approved symmetric algorithms |
 | NIST FIPS 186-5 | Digital Signature Standard (DSS) (February 2023) | RSA and ECDSA digital signatures in the approved asymmetric algorithms |
 | NIST FIPS 180-4 | Secure Hash Standard (SHS) (August 2015) | SHA-512 in the approved hashing algorithms |
@@ -140,7 +151,7 @@ ML-KEM (key encapsulation; formerly CRYSTALS-Kyber) and ML-DSA (digital signatur
 | CSA CCM v4.1 | CEK-10: Key Generation | Key generation controls (HSM, approved algorithms, entropy) |
 | CSA CCM v4.1 | CEK-12: Key Rotation | Cryptoperiod-based key rotation |
 | CSA CCM v4.1 | CEK-14: Key Destruction | Secure key destruction (zeroization) |
-| WCO SAFE Framework (2025 edition) | Annex IV F: Information Exchange, Access and Confidentiality | Documented information-security policy and protection of entrusted information against unauthorized alteration (general information security, not a key-lifecycle mandate) |
+| WCO SAFE Framework (2025 edition) | Annex IV F: Information Exchange, Access and Confidentiality | Example sector programme, applicable where the organization participates in a programme under it: documented information-security policy and protection of entrusted information against unauthorized alteration (general information security, not a key-lifecycle mandate) |
 
 ---
 

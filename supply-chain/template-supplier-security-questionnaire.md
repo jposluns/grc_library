@@ -2,8 +2,8 @@
 
 **Document Title:** Supplier Security Questionnaire\
 **Document Type:** Template\
-**Version:** 1.0.8\
-**Date:** 2026-09-25\
+**Version:** 1.1.0\
+**Date:** 2026-12-04\
 **Owner:** Supplier Risk Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`supply-chain/README.md`](README.md), [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](standard-supplier-security-and-privacy-assurance.md), [`supply-chain/procedure-supplier-onboarding-security-review.md`](procedure-supplier-onboarding-security-review.md), [`supply-chain/procedure-supplier-ongoing-monitoring.md`](procedure-supplier-ongoing-monitoring.md), [`supply-chain/register-supplier-risk-template.md`](register-supplier-risk-template.md), [`compliance/logistics/register-ctpat-united-states-it-controls.md`](../compliance/logistics/register-ctpat-united-states-it-controls.md), [`compliance/logistics/annex-aeo-united-kingdom-cybersecurity.md`](../compliance/logistics/annex-aeo-united-kingdom-cybersecurity.md)\
@@ -89,6 +89,9 @@ The cadences in questions 3.3 and 3.4 are suggested baselines (recommended, not 
 | 5.4 Is data encrypted in transit using TLS 1.3 or higher? | | |
 | 5.5 Is sensitive data encrypted at rest? | | |
 | 5.6 Are network access logs retained and reviewed? | | |
+| 5.7 Does your organization maintain an inventory of the cryptographic algorithms, key lengths, and certificates used in the services you provide? | | |
+| 5.8 Does your organization have a post-quantum cryptography readiness plan (for example, support for hybrid or ML-KEM key exchange in TLS 1.3)? | | |
+| 5.9 Can the cryptographic algorithms in your products or services be replaced through configuration, without code changes (crypto-agility)? | | |
 
 ---
 

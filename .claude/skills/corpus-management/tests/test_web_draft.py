@@ -14151,13 +14151,17 @@ class DraftSiteRenderTests(unittest.TestCase):
         ("security/framework-cryptographic-key-lifecycle.md",
          "This framework establishes the strategic governance, lifecycle "
          "controls, and operational standards for managing cryptographic "
-         "keys across the organization's IT, OT, cloud, and BASC-certified "
-         "trade environments. It defines a unified structure for key "
-         "generation, distribution, storage, rotation, revocation, and "
-         "destruction, aligned with NIST SP 800-57 and ISO/IEC 27002:2022 "
-         "§8.24, and applicable to BASC-certified and WCO SAFE trade "
-         "environments (which prescribe no cryptographic standard of their "
-         "own)."),
+         "keys across the organization's IT, OT and cloud environments and, "
+         "where the organization participates in a sector programme, its "
+         "trade environments (for example, BASC-certified ones). It defines "
+         "a unified structure for key generation, distribution, storage, "
+         "rotation, revocation, and destruction, aligned with NIST SP "
+         "800-57 and ISO/IEC 27002:2022 §8.24, and applicable to "
+         "sector-programme trade environments where the organization "
+         "participates in such a programme (for example, BASC or WCO SAFE; "
+         "WCO SAFE prescribes no cryptographic algorithm or migration "
+         "deadline, and any BASC-specific requirement is stated in the "
+         "relevant sector annex)."),
         ("supply-chain/matrix-supply-chain-security-programme-alignment.md",
          "| **ISO 28001** | International Organization for Standardization "
          "| Global | Implementation standard | EU AEO Guidelines (TAXUD, "
