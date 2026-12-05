@@ -4176,8 +4176,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     # The licence identifiers the licence page must not name: the licences
     # the repository and NOTICE.md name other than CC BY-SA 4.0, and the
     # common ones. Each pattern matches an identifier, never a general
-    # phrase, so the callout's "open source licences" and "Creative Commons
-    # licences" match none; each sample is a form its pattern must catch.
+    # phrase; each sample is a form its pattern must catch.
     _OTHER_LICENCES = (
         ("Apache", r"(?i)\bApache\b", "Apache License, Version 2.0"),
         ("MIT", r"\bMIT\b", "MIT License"),
@@ -4212,28 +4211,40 @@ class DraftSiteRenderTests(unittest.TestCase):
          r"(?!by-sa/4\.0/)",
          "https://creativecommons.org/licenses/by/4.0/"),
     )
+    # The former closing callout, kept only as text that must be absent.
     _LICENCE_CALLOUT = (
         "Jeff Posluns prefers to publish openly and releases each project "
         "under the licence that best fits it: open source licences for "
         "software, and Creative Commons licences for documentation and "
         "content.")
 
-    def test_licence_page_names_no_other_licence_and_keeps_callout(self):
+    def test_licence_page_names_no_other_licence_and_has_no_callout(self):
         """The rendered licence page names no licence other than CC BY-SA
         4.0 by any identifier: the vendored material is credited by name
-        with a pointer to NOTICE.md for its terms, and the owner's callout
-        stays word for word."""
+        with a pointer to NOTICE.md for its terms. The former closing
+        callout, which said documentation and content go out under
+        Creative Commons licences, is omitted: the shared template's own
+        documentation the site serves is not under one. The whole rendered
+        page must equal the fixture license-page.html byte for byte, so an
+        element, callout or label added anywhere on the page fails."""
         page = self.draft_html["license/index.html"]
-        self.assertIn(
-            '<div class="callout"><p>' + self._LICENCE_CALLOUT
-            + "</p></div>", page, "the callout stays exactly")
+        self.assertNotIn(self._LICENCE_CALLOUT, page,
+                         "the former callout is omitted")
+        self.assertNotIn("prefers to publish openly", page)
+        # Pin the whole rendered page, including shared header and footer.
+        fixture = ".claude/skills/corpus-management/tests/fixtures/license-page.html"
+        self.assertEqual(
+            page.encode("utf-8"),
+            (REPO_ROOT / fixture).read_bytes(),
+            "After reviewing an intended Licence page change, regenerate the "
+            "fixture from the repository root:\n"
+            "python3 .web/build.py\n"
+            f"cp .web/dist/license/index.html {fixture}",
+        )
         for name, pattern, sample in self._OTHER_LICENCES:
             with self.subTest(licence=name):
                 self.assertRegex(sample, pattern,
                                  "the pattern catches its own sample")
-                self.assertNotRegex(
-                    self._LICENCE_CALLOUT, pattern,
-                    "the callout's general words name no licence")
                 match = re.search(pattern, page)
                 context = "" if match is None else page[
                     max(0, match.start() - 60):match.end() + 60]
@@ -4272,9 +4283,6 @@ class DraftSiteRenderTests(unittest.TestCase):
             with self.subTest(sample=sample):
                 self.assertRegex(sample, self._DIFFERENT_LICENCE_HEADING,
                                  "the pattern catches its own sample")
-        self.assertNotRegex(
-            self._LICENCE_CALLOUT, self._DIFFERENT_LICENCE_HEADING,
-            "the callout's general words do not match the pattern")
         headings = re.findall(
             r"<h([1-6])\b[^>]*>(.*?)</h\1\s*>", page, re.S | re.I)
         self.assertTrue(headings, "the licence page carries headings")
@@ -18034,10 +18042,9 @@ class BaselineAssetCopyFixtureTests(unittest.TestCase):
 
     def test_licence_page_values_carry_no_template_version(self):
         """The licence page carries the CC BY-SA 4.0 licence of GRC Library
-        and no other licence, the credits for the vendored material with a
-        pointer to NOTICE.md for its terms, and the owner's callout, so its
-        values carry no template version and its template holds no
-        placeholder for one."""
+        and no other licence, and the credits for the vendored material
+        with a pointer to NOTICE.md for its terms, so its values carry no
+        template version and its template holds no placeholder for one."""
         self.assertNotIn("BASELINE_VERSION", self.mod.draft_license_values())
         licence = (REPO_ROOT / ".web" / "templates-draft"
                    / "license.html").read_text(encoding="utf-8")
