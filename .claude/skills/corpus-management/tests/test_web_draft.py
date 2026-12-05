@@ -4229,30 +4229,15 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertNotIn(self._LICENCE_CALLOUT, page,
                          "the former callout is omitted")
         self.assertNotIn("prefers to publish openly", page)
-        # Pin the generated main element as UTF-8, including whitespace.
-        page_bytes = page.encode("utf-8")
-        opening_tag = rb"<main(?=[ \t\n\f\r/>])"
-        closing_tag = rb"</main[ \t\n\f\r]*>"
-        openings = list(re.finditer(opening_tag, page_bytes, re.IGNORECASE))
-        closings = list(re.finditer(closing_tag, page_bytes, re.IGNORECASE))
-        self.assertEqual(len(openings), 1, "the licence page has one <main> tag")
-        self.assertEqual(len(closings), 1, "the licence page has one </main> tag")
-        self.assertLess(openings[0].start(), closings[0].start())
-        fixture = ".claude/skills/corpus-management/tests/fixtures/license-main.html"
+        # Pin the whole rendered page, including shared header and footer.
+        fixture = ".claude/skills/corpus-management/tests/fixtures/license-page.html"
         self.assertEqual(
-            page_bytes[openings[0].start():closings[0].end()],
+            page.encode("utf-8"),
             (REPO_ROOT / fixture).read_bytes(),
             "After reviewing an intended Licence page change, regenerate the "
             "fixture from the repository root:\n"
             "python3 .web/build.py\n"
-            "python3 - <<'PY'\n"
-            "import re\n"
-            "from pathlib import Path\n"
-            "data = Path('.web/dist/license/index.html').read_bytes()\n"
-            f"main = re.search({opening_tag!r} + b'.*?' + {closing_tag!r}, "
-            "data, re.IGNORECASE | re.DOTALL).group()\n"
-            f"Path({fixture!r}).write_bytes(main)\n"
-            "PY",
+            f"cp .web/dist/license/index.html {fixture}",
         )
         for name, pattern, sample in self._OTHER_LICENCES:
             with self.subTest(licence=name):
