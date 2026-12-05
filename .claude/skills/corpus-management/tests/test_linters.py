@@ -54511,7 +54511,7 @@ class WebGeneratorBaseTokenTests(unittest.TestCase):
         for href in [
             'href="/"',
             'href="/browse/"',
-            'href="/governance/"',
+            'href="/comply/"',
             'href="/crosswalk/"',
         ]:
             self.assertIn(href, landing)
@@ -54533,12 +54533,13 @@ class WebGeneratorBaseTokenTests(unittest.TestCase):
         for href in [
             'href="/v2/"',
             'href="/v2/browse/"',
-            'href="/v2/governance/"',
+            'href="/v2/comply/"',
             'href="/v2/search/"',
         ]:
             self.assertIn(href, landing)
         self.assertNotIn('href="/browse/"', landing)
         self.assertNotIn('href="/governance/"', landing)
+        self.assertNotIn('href="/comply/"', landing)
         self.assertNotIn("{{BASE}}", landing)
 
     def test_root_href_guard_is_clean_and_discriminating(self):

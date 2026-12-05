@@ -5007,12 +5007,10 @@ def draft_concern_join(figures, docs_by_path):
     return joined
 
 
-# The owner-approved example document (the mockup's "Open a document" tile and
-# the last domain page's Next). Validated against the taxonomy on every draft
-# render, so a rename fails the build instead of publishing a dead link.
+# The example document linked by the last domain page's Next. Validated
+# against the taxonomy on every draft render, so a rename fails the build
+# instead of publishing a dead link.
 DRAFT_EXAMPLE_DOC = "governance/policy-exception-and-risk-acceptance-management.md"
-# The landing tile's example domain (the mockup's "Open a domain: Governance").
-DRAFT_EXAMPLE_DOMAIN = "governance"
 
 # The browse page's "By need" entries (approved mockup copy, with the Find a
 # solution and Write a policy lines changed by maintainer directive
@@ -6391,28 +6389,13 @@ def _draft_series(items):
     return ", ".join(items[:-1]) + ", and " + items[-1]
 
 
-def draft_landing_values(figures, docs_by_path):
-    gov = _draft_domain_page(figures, DRAFT_EXAMPLE_DOMAIN)
-    # The Open a document card names its target: the description opens
-    # with the example document's taxonomy
-    # title, so a renamed document renames the card on the next build.
-    example = docs_by_path[DRAFT_EXAMPLE_DOC]
+def draft_landing_values():
     return {
         **_draft_nav(),
-        "GOV_COUNT": str(gov["count"]),
         "NEED_COUNT": str(len(DRAFT_NEEDS)),
         "XW_INSTRUMENT_COUNT": str(
             len([i for i in CROSSWALK_INSTRUMENTS if i.main_table])
         ),
-        # The Standards Start here entry's count (maintainer decisions
-        # 2026-11-04 16:09 EST), recounted from the register at build time so
-        # the landing claim that every count is computed stays true.
-        "STANDARDS_ROW_COUNT": str(sum(
-            len(rows) for _, rows in parse_citations_register_sections(
-                CITATIONS_REGISTER.read_text(encoding="utf-8"))
-        )),
-        "EXAMPLE_DOC_URL": _doc_page_url("{{BASE}}", DRAFT_EXAMPLE_DOC),
-        "EXAMPLE_DOC_TITLE": _esc(example.get("title", DRAFT_EXAMPLE_DOC)),
     }
 
 
@@ -9777,7 +9760,7 @@ def render_draft_variant(figures, variant, ledger=None):
                                entries)
 
     fixed_extras = {
-        "landing.html": lambda: draft_landing_values(figures, docs_by_path),
+        "landing.html": draft_landing_values,
         "browse.html": lambda: draft_browse_values(
             figures, adopter_docs, crosswalk),
         "search.html": lambda: draft_search_values(full_docs, adopter_docs),
@@ -9952,6 +9935,14 @@ def render_draft_variant(figures, variant, ledger=None):
         pages.append((asset_rel, data))
         _ledger_copied_output(ledger, output_rel_for(variant, asset_rel),
                               data)
+    if ("landing.html", "index.html") in (variant.pages or ()):
+        asset_rel = "assets/home-cards.css"
+        source = WEB_DIR / "static" / "home-cards.css"
+        if not source.is_file():
+            raise BuildError(f"home card stylesheet missing: {source}")
+        data = source.read_bytes()
+        pages.append((asset_rel, data))
+        _ledger_copied_output(ledger, output_rel_for(variant, asset_rel), data)
     # The link-preview card: its hash-verified raw bytes, never re-encoded,
     # published beside the baseline assets. A non-.html output never lands in
     # the sitemap (render_site lists rendered pages alone).

@@ -1,0 +1,22 @@
+/* Keep the description aligned with the card's title and figure. */
+.entries .entry-with-link > a { padding-bottom: 0; }
+.entries .entry-with-link > .d { display: block; padding-bottom: 0.3rem; }
+
+/* Use the baseline inline link style inside the description. */
+.entries .d > a {
+  display: inline;
+  padding: 0;
+  color: var(--link);
+  text-decoration: underline var(--rule-strong) 1px;
+  text-underline-offset: 0.18em;
+}
+.entries .d > a::before { content: none; }
+.entries .d > a:hover {
+  color: var(--link-hover);
+  text-decoration-color: currentColor;
+}
+
+@media (max-width: 1000px) {
+  .entries .entry-with-link > a { grid-template-areas: "n t" "n m"; }
+  .entries .entry-with-link > .d { margin-left: 3rem; }
+}

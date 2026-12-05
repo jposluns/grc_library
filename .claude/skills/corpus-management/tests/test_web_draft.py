@@ -372,7 +372,7 @@ What is locked here, each test failing without its feature:
    rail anchors equal the register's sections; the page sits under the
    Crosswalk bar section, carries the aligned-to-not-certified caveat, and is
    linked from the crosswalk caveats block, the comply Not listed section, and
-   a landing Start here entry whose count is computed at build time. The
+   the crosswalk card description on the landing page. The
    heading joins the ID and version only in the safe publisher forms (ISO/IEC
    colon and IEEE hyphen for a version that is exactly a four-digit year, the
    ID alone where the version repeats the ID or its last token); every other
@@ -380,9 +380,9 @@ What is locked here, each test failing without its feature:
    version line ("continuous" spelled out, "-" nothing), pinned by literal
    headings and lines, synthetic rule-edge rows, and a whole-register
    preservation test over all 257 rows; the scope sentence claims only what
-   the register records and counts the main-table instruments; the landing,
-   comply, and crosswalk wording names the register and the one "Standards &
-   frameworks" label; no raw backtick reaches an entry; and the flat register
+   the register records and counts the main-table instruments; comply and
+   crosswalk wording names the register, and their links and the landing link
+   use the "Standards & frameworks" label; no raw backtick reaches an entry; and the flat register
    view keeps its heading-free input contract while the section reader
    requires headings.
 42. Cross-site wording and counts: the index and the search page each define
@@ -393,10 +393,11 @@ What is locked here, each test failing without its feature:
    filter mechanics in a collapsed details element under a short usage
    paragraph; the search page says the library specifications have no row and
    that the no-JS list runs newest first; the landing page scopes its
-   crosswalk tile's count to the full table, names the example document on its
-   card, glosses the governance rule pack, and carries a Meet an obligation
-   card naming the other need paths (after the Standards and frameworks entry,
-   so the Start here list holds seven entries); the govern type clauses read
+   crosswalk card's count to the full table, glosses the governance rule pack,
+   and holds four Start here cards in order: Browse the library, Meet an
+   obligation, Open the crosswalk, and Search the library, with inline links
+   to the domain list and standards register and only computed labels; the
+   govern type clauses read
    generic singular; and the policies page names the domains with no policy or
    template of their own.
 43. Crosswalk as a large matrix (baseline 1.7.0 spec 7.34: a wide matrix that
@@ -951,7 +952,7 @@ APPROVED_VALUE_PARAGRAPH = (
     "auditor will ask about. They are free to adopt and adapt under "
     "CC BY-SA 4.0. They are organization-neutral templates: you adapt them "
     "with your own names and details and approve them; adopting them confers "
-    "no certification, and legal advice is outside the library."
+    "no certification. The library's documents do not constitute legal advice."
 )
 
 # The executive layer's authority qualifier as each of its three draft page
@@ -4850,9 +4851,11 @@ class DraftSiteRenderTests(unittest.TestCase):
             self.assertIn(f'<p class="meta">{count} {noun}. ', page)
             self.assertIn(f'<span class="n">{count}</span>', browse)
         landing = self.draft_html["index.html"]
-        self.assertIn(f">{domains['governance']} documents</span>", landing)
+        self.assertIn('<span class="t">Browse the library</span>'
+                      f'<span class="n">{total} documents</span>', landing)
         self.assertIn(
-            f"{len(domain_docs)} documents across {len(domains)} domains "
+            f'{len(domain_docs)} documents across <a href="/browse/#domains">'
+            f"{len(domains)} domains</a> "
             f"plus {root_count} library specifications", landing,
             "the Browse tile separates in-domain documents from the root "
             "library specifications")
@@ -16692,10 +16695,8 @@ class DraftSiteRenderTests(unittest.TestCase):
     def test_standards_page_caveat_nav_and_crosslinks(self):
         """The standards page carries the aligned-to-not-certified caveat
         and marks the Crosswalk bar section; the crosswalk caveats block,
-        the comply Not listed section and a landing Start here entry link
-        /standards/, the landing count computed from the register. The Meet
-        an obligation card follows that entry, so the list holds seven
-        entries."""
+        the comply Not listed section and the landing crosswalk description
+        link /standards/."""
         html = self.draft_html["standards/index.html"]
         self.assertIn("aligned to these instruments, not certified against "
                       "them", html)
@@ -16713,14 +16714,13 @@ class DraftSiteRenderTests(unittest.TestCase):
         landing = self.draft_html["index.html"]
         entries = re.search(r'<ol class="entries">(.*?)</ol>', landing, re.S)
         self.assertIsNotNone(entries)
-        rows = re.findall(r'<li><a href="([^"]*)">', entries.group(1))
-        self.assertEqual(len(rows), 7, "seven Start here entries")
-        self.assertIn("/standards/", rows)
-        count = sum(len(rows_) for _, rows_ in self._register_sections())
-        self.assertIn(f'<span class="n">{count} citations</span>',
-                      entries.group(1),
-                      "the landing count is computed from the register and "
-                      "uses the standards page's own unit")
+        self.assertRegex(
+            entries.group(1),
+            r'<li\b[^>]*><a href="/crosswalk/">[^\n]*?</a>'
+            r'<span class="d">[^<]*'
+            r'<a href="/standards/">Standards &amp; frameworks</a></span></li>',
+        )
+        self.assertEqual(entries.group(1).count('href="/standards/"'), 1)
 
     def test_standards_representative_citations(self):
         """Each representative heading equals its literal (ISO/IEC and IEC
@@ -16881,15 +16881,10 @@ class DraftSiteRenderTests(unittest.TestCase):
                          html)
 
     def test_standards_scope_wording_names_the_register(self):
-        """The landing tile, the comply Not listed paragraph, and the
-        crosswalk caveat scope the standards page's coverage to the
-        canonical citations register, not to everything the corpus cites,
-        and every link to the page uses the one label (Standards &amp;
-        frameworks)."""
+        """Comply's Not listed paragraph and the crosswalk caveat scope the
+        standards page's coverage to the canonical citations register. Every
+        link to the page uses the label Standards &amp; frameworks."""
         landing = self.draft_html["index.html"]
-        self.assertIn(
-            "Every standard, law, framework, and programme in the canonical "
-            "citations register, grouped by register section", landing)
         comply = self.draft_html["comply/index.html"]
         self.assertIn(
             "Every standard, law, framework, and programme in the canonical "
@@ -20199,31 +20194,47 @@ class SiteB5FixTests(unittest.TestCase):
         self.assertEqual(dates, sorted(dates, reverse=True),
                          "the no-JS list runs newest first")
 
-    def test_f12_landing_crosswalk_tile_scopes_its_count(self):
-        """The home tile's instrument count is the full table's, true only
-        with the qualifier; the tile says so."""
+    def test_landing_start_list_pins_the_four_cards(self):
         landing = self.draft_html["index.html"]
-        count = len([i for i in self.mod.CROSSWALK_INSTRUMENTS
-                     if i.main_table])
-        self.assertIn(
-            f"The corpus domains set against {count} standards, laws, "
-            "frameworks, and programmes in the full table", landing)
+        entries = re.search(r'<ol class="entries">(.*?)</ol>', landing, re.S)
+        self.assertIsNotNone(entries)
+        cards = entries.group(1)
+        figures = self.figures
+        instruments = sum(i.main_table for i in self.mod.CROSSWALK_INSTRUMENTS)
+        self.assertEqual(
+            re.findall(r'<li\b[^>]*>.*?</li>', cards, re.S),
+            [
+                '<li class="entry-with-link"><a href="/browse/">'
+                '<span class="t">Browse the library</span>'
+                f'<span class="n">{figures["total"]} documents</span></a>'
+                f'<span class="d">{len(self.mod.DRAFT_NEEDS)} paths by need, '
+                f'{figures["domain_docs"]} documents across '
+                f'<a href="/browse/#domains">{figures["domain_count"]} '
+                'domains</a>'
+                f' plus {figures["root_count"]} library specifications, '
+                f'and {len(figures["types"])} document types.</span></li>',
 
-    def test_f24_landing_example_card_names_its_document(self):
-        """In the earlier repository, the Open a document card never named its
-        target. The card description opens with the example document's taxonomy
-        title."""
-        landing = self.draft_html["index.html"]
-        title = self._taxonomy_by_path()[
-            self.mod.DRAFT_EXAMPLE_DOC]["title"]
-        card = re.search(
-            r'<span class="t">Open a document</span>'
-            r'<span class="n">example</span><span class="d">([^<]*)</span>',
-            landing)
-        self.assertIsNotNone(card, "the example card is on the landing page")
-        self.assertTrue(
-            unescape(card.group(1)).startswith(f"{title}: "),
-            "the card description opens with the example document's title")
+                '<li><a href="/comply/">'
+                '<span class="t">Meet an obligation</span>'
+                '<span class="d">Work from a framework, law, or programme to '
+                'the mappings, the documents, and the evidence an audit will '
+                'ask for.</span></a></li>',
+
+                '<li class="entry-with-link"><a href="/crosswalk/">'
+                '<span class="t">Open the crosswalk</span>'
+                f'<span class="n">{instruments} instruments</span></a>'
+                f'<span class="d">The corpus domains set against {instruments} '
+                'standards, laws, frameworks, and programmes in the full table. '
+                '<a href="/standards/">Standards &amp; frameworks</a></span></li>',
+
+                '<li><a href="/search/"><span class="t">Search the library</span>'
+                '<span class="d">Filter by title, type, area, purpose, and the '
+                'frameworks a document maps to.</span></a></li>',
+            ],
+        )
+        self.assertNotRegex(cards, r'(?i)\b(?:every|all)\b')
+        self.assertIn('<h2 id="domains">By domain</h2>',
+                      self.draft_html["browse/index.html"])
 
     def test_f25_landing_glosses_the_rule_pack(self):
         """In the earlier repository, the phrase "governance rule pack"
@@ -20311,23 +20322,6 @@ class SiteB5FixTests(unittest.TestCase):
                 "among their related documents, and each domain page "
                 "lists what the domain carries.") + "</p>", html)
         self.assertNotIn("rely on the overarching", html)
-
-    def test_f45_landing_start_list_carries_an_obligation_card(self):
-        """In the earlier repository, Home reached no need path. The Start here
-        list carries a Meet an obligation card opening /comply/ and naming the
-        other need paths by their card titles."""
-        landing = self.draft_html["index.html"]
-        main = landing.split('<main id="main-content">', 1)[1]
-        card = re.search(
-            r'<li><a href="/comply/"><span class="t">Meet an obligation'
-            r'</span><span class="n">([^<]*)</span>'
-            r'<span class="d">([^<]*)</span></a></li>', main)
-        self.assertIsNotNone(card, "the obligation card is on the landing "
-                             "page")
-        for title, _, _, _ in self.mod.DRAFT_NEEDS:
-            if title != "Meet an obligation":
-                self.assertIn(title, card.group(2),
-                              "the card names the other need paths")
 
 
 class SiteB8FixTests(unittest.TestCase):
