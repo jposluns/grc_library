@@ -492,7 +492,9 @@ import tempfile
 import unittest
 import urllib.parse
 from collections import Counter, namedtuple
+from contextlib import redirect_stdout
 from html import unescape
+from io import StringIO
 from pathlib import Path
 from unittest import mock
 
@@ -1030,6 +1032,17 @@ def _link_reaches_dot_claude(page_rel, value, origin):
     backslash, which a browser reads as "/"."""
     path = _on_site_link_path(page_rel, value, origin)
     return path is not None and ".claude" in re.split(r"[/\\]", path)
+
+
+_INSTALL_MENTION_RE = re.compile(rb"/install(?![\w-])", re.IGNORECASE)
+
+
+def _files_mentioning_install(output):
+    return {
+        path.relative_to(output).as_posix()
+        for path in output.rglob("*")
+        if path.is_file() and _INSTALL_MENTION_RE.search(path.read_bytes())
+    }
 
 
 def _link_reaches_install(page_url, href):
@@ -3012,20 +3025,45 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertIn(repository, _HREF_RE.findall(self.draft_html["index.html"]))
 
     def test_other_pages_do_not_link_to_install(self):
-        self.assertTrue("install/index.html" in self.draft_html,
-                        "the build must emit the install page")
-        for rel, content in self.site_pages:
-            if rel in {"install/index.html", "sitemap.xml"}:
-                continue
-            if rel.endswith(".html"):
-                page_url = self.mod._site_url_for(self.draft_variant, rel)
-                for _, name, href, _ in self.mod._html_attribute_values(content):
-                    if name == "href":
-                        self.assertFalse(_link_reaches_install(page_url, href),
-                                         f"{rel}: {href}")
-            else:
-                needle = "/install/" if isinstance(content, str) else b"/install/"
-                self.assertFalse(needle in content, f"{rel} must not mention /install/")
+        # main() writes the link manifest separately from the site files and
+        # reports it relative to REPO_ROOT. Put both in the temporary tree.
+        with tempfile.TemporaryDirectory(dir=REPO_ROOT) as tmp:
+            output = Path(tmp)
+            manifest = output / ".web" / "corpus-link-manifest.md"
+            manifest.parent.mkdir()
+            stdout = StringIO()
+            with mock.patch.object(self.mod, "CORPUS_LINK_MANIFEST", manifest), \
+                    redirect_stdout(stdout):
+                self.assertEqual(self.mod.main(["--out", str(output)]), 0,
+                                 stdout.getvalue())
+            self.assertEqual(_files_mentioning_install(output),
+                             {"install/index.html", "sitemap.xml"})
+
+    def test_install_byte_scan_catches_route_mentions(self):
+        cases = {
+            "llms.txt": b"- [Install](https://grclibrary.ai/install)\n",
+            "slashless.html": b'<a href="/install">Install</a>',
+            "http.html": b'<a href="http://grclibrary.ai/install/">Install</a>',
+            "refresh.html": b'<meta http-equiv="refresh" content="0;url=/install/">',
+            "encoded-dot.html": b'<a href="/browse/%2e/../install/">Install</a>',
+            "dot.html": b'<a href="https://grclibrary.ai/browse/../install/">Install</a>',
+            "port.html": b'<a href="https://grclibrary.ai:443/install/">Install</a>',
+            "src.html": b'<iframe src="/install/"></iframe>',
+            "action.html": b'<form action="/install/"></form>',
+            "formaction.html": b'<button formaction="/install/">Install</button>',
+            "data.html": b'<div data-href="/install/"></div>',
+            "assets/raw.bin": b"\xffread /InStAlL?source=browse\x00",
+            "plain.txt": b"See /install#main-content",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp)
+            for rel, content in cases.items():
+                path = output / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(content)
+            (output / "other.txt").write_bytes(
+                b"/installation /install-guide /install_guide /install2")
+            self.assertEqual(_files_mentioning_install(output), set(cases))
 
     def test_install_link_detection_normalizes_origin_and_path(self):
         page_url = self.mod.SITE_BASE + "/browse/"
@@ -3036,7 +3074,7 @@ class DraftSiteRenderTests(unittest.TestCase):
             ("../install/index.html", True),
             ("install/", False),
             ("https://grclibrary.ai:444/install/", False),
-            ("https://grclibrary.ai.example/install/", False),
+            ("//grclibrary.ai.example/install/", False),
         )
         for href, reaches_install in cases:
             with self.subTest(href=href):
