@@ -6880,8 +6880,8 @@ def draft_disclosure_values(scripts):
 def draft_license_values():
     """The licence page's values: the navigation values alone, since the
     page carries the CC BY-SA 4.0 licence of GRC Library and no other
-    licence, the credits for the vendored material with a pointer to
-    NOTICE.md for its terms, and the owner's callout."""
+    licence, and the credits for the vendored material with a pointer to
+    NOTICE.md for its terms."""
     return {
         **_draft_nav(),
     }
