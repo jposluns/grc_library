@@ -492,7 +492,6 @@ import unittest
 import urllib.parse
 from collections import Counter, namedtuple
 from html import unescape
-from html.parser import HTMLParser
 from pathlib import Path
 from unittest import mock
 
@@ -2799,109 +2798,6 @@ class RepoLinkAllowListTests(unittest.TestCase):
         self.assertEqual(self.mod._PENDING_REPO_EMISSIONS, [])
 
 
-_VOID_ELEMENTS = frozenset((
-    "area", "base", "br", "col", "embed", "hr", "img", "input", "link",
-    "meta", "param", "source", "track", "wbr"))
-_HTML_WHITESPACE = " \t\n\f\r"
-
-
-def _callouts_and_note_labels(page):
-    """Return the tags with the callout class and the count of lbl elements
-    whose text is Note after stripping ASCII whitespace.
-
-    The scan reads only pages with explicitly nested tags, no template or
-    noscript, unique literal class attributes, and text-only labels. HTML
-    void elements and self-closing SVG and MathML elements need no end tag.
-    This is not an HTML5 parser.
-    """
-
-    class _Scan(HTMLParser):
-        def __init__(self):
-            super().__init__(convert_charrefs=True)
-            self.callouts = []
-            self.note_labels = 0
-            self.stack = []
-
-        def handle_starttag(self, tag, attrs):
-            self._start(tag, attrs, self_closing=False)
-
-        def handle_startendtag(self, tag, attrs):
-            self._start(tag, attrs, self_closing=True)
-
-        def _start(self, tag, attrs, *, self_closing):
-            if tag in {"template", "noscript"}:
-                raise AssertionError(f"Unsupported <{tag}> element")
-            if self.stack and self.stack[-1][2] is not None:
-                parent, _, _ = self.stack[-1]
-                raise AssertionError(
-                    f"lbl element <{parent}> contains child element <{tag}>")
-
-            foreign = tag in {"svg", "math"} or (
-                bool(self.stack) and self.stack[-1][1])
-            void = not foreign and tag in _VOID_ELEMENTS
-            if self_closing and not (void or foreign):
-                raise AssertionError(
-                    f"Self-closing solidus on non-void HTML element <{tag}>")
-
-            class_values = [value for name, value in attrs if name == "class"]
-            if len(class_values) > 1:
-                raise AssertionError(f"Duplicate class attribute on <{tag}>")
-            raw_tag = self.get_starttag_text()
-            if class_values and "&" in raw_tag:
-                # Attribute values are decoded before the callback. Protect
-                # ampersands from that one decode to inspect the class source.
-                raw_attrs = []
-                parser = HTMLParser()
-                parser.handle_starttag = lambda _, pairs: raw_attrs.extend(pairs)
-                parser.feed(raw_tag.replace("&", "&amp;"))
-                parser.close()
-                if any(name == "class" and "&" in (value or "")
-                       for name, value in raw_attrs):
-                    raise AssertionError(
-                        f"Character reference (&) in class attribute on <{tag}>")
-
-            value = (class_values[0] or "") if class_values else ""
-            tokens = re.split(r"[ \t\n\f\r]+", value)
-            if "callout" in tokens:
-                self.callouts.append(tag)
-            if not (self_closing or void):
-                self.stack.append((tag, foreign, [] if "lbl" in tokens else None))
-
-        def set_cdata_mode(self, tag, *args, **kwargs):
-            # HTML text modes would hide markup inside foreign title or style.
-            if not self.stack[-1][1]:
-                super().set_cdata_mode(tag, *args, **kwargs)
-
-        def unknown_decl(self, data):
-            if data.startswith("CDATA["):
-                if not self.stack or not self.stack[-1][1]:
-                    raise AssertionError("CDATA outside SVG or MathML")
-                self.handle_data(data[len("CDATA["):])
-
-        def handle_endtag(self, tag):
-            if tag in _VOID_ELEMENTS:
-                raise AssertionError(f"End tag for void element </{tag}>")
-            open_tag = self.stack[-1][0] if self.stack else None
-            if tag != open_tag:
-                expected = f"</{open_tag}>" if open_tag else "no end tag"
-                raise AssertionError(f"Mismatched end tag </{tag}>; expected {expected}")
-            _, _, text = self.stack.pop()
-            if text is not None and "".join(text).strip(_HTML_WHITESPACE) == "Note":
-                self.note_labels += 1
-
-        def handle_data(self, data):
-            if self.stack and (text := self.stack[-1][2]) is not None:
-                text.append(data)
-
-    scan = _Scan()
-    scan.feed(page)
-    scan.close()
-    if scan.stack:
-        tag, _, _ = scan.stack[-1]
-        raise AssertionError(f"Unclosed element <{tag}> at end of input")
-    return scan.callouts, scan.note_labels
-
-
 class DraftSiteRenderTests(unittest.TestCase):
     """Tests over one shared full-site render (the heavy fixture)."""
 
@@ -4322,55 +4218,6 @@ class DraftSiteRenderTests(unittest.TestCase):
         "software, and Creative Commons licences for documentation and "
         "content.")
 
-    def test_callout_scan_reads_any_spelling(self):
-        """The Licence-page scan reads literal class tokens and text-only
-        Note labels, and refuses markup outside its supported shape."""
-        cases = (
-            ('<div class="callout"><p>x</p></div>', (["div"], 0)),
-            ("<div class='extra callout'><p>x</p></div>", (["div"], 0)),
-            ('<div class = "extra callout"></div>', (["div"], 0)),
-            ('<div CLASS=callout></div>', (["div"], 0)),
-            ('<div class="a \tb\nc\fd\rcallout"></div>', (["div"], 0)),
-            ('<div title="class=&amp;" class=callout></div>', (["div"], 0)),
-            ('<div class="callout-extra"></div>', ([], 0)),
-            ('<div class=callout\u00a0extra></div>', ([], 0)),
-            ('<div data-class="callout"></div>', ([], 0)),
-            ('<p class="lbl accent blk">Note</p>', ([], 1)),
-            ('<p class="accent lbl blk">Note</p>', ([], 1)),
-            ('<p class="lbl">\t\r\n Note\f</p>', ([], 1)),
-            ('<p class="lbl">\u00a0Note</p>', ([], 0)),
-            ('<p class="lbl">Notes</p>', ([], 0)),
-            ('<p><param class=lbl>Note</p>', ([], 0)),
-            ('<svg><g><path class="callout"/><circle/></g></svg>', (["path"], 0)),
-            ('<svg><title><span class=callout></span></title></svg>', (["span"], 0)),
-            ('<math><mspace class="callout"/></math>', (["mspace"], 0)),
-            ('<svg><text class=lbl><![CDATA[Note]]></text></svg>', ([], 1)),
-        )
-        for html_text, expected in cases:
-            with self.subTest(html=html_text):
-                self.assertEqual(_callouts_and_note_labels(html_text),
-                                 expected)
-
-        refused = (
-            ('<div><p></div></p>', "Mismatched end tag"),
-            ('<svg><style>x</svg><div class=callout></div>', "Mismatched end tag"),
-            ('<p class="lbl"/>Note</p>', "Self-closing solidus"),
-            ('<p class=lbl>Note', "Unclosed element"),
-            ('<template></template>', "Unsupported <template>"),
-            ('<noscript></noscript>', "Unsupported <noscript>"),
-            ('<div class=other CLASS=callout></div>', "Duplicate class attribute"),
-            ('<div class="extra call&#111;ut"></div>', "Character reference"),
-            ('<div class="extra&nbsp;callout"></div>', "Character reference"),
-            ('<div class="call&#1;out"></div>', "Character reference"),
-            ('<p class=lbl>No<span hidden>extra</span>te</p>', "contains child"),
-            ('<p class=lbl>No<br>te</p>', "contains child"),
-            ('<p class=lbl></img>Note</p>', "End tag for void element"),
-        )
-        for html_text, reason in refused:
-            with self.subTest(html=html_text):
-                with self.assertRaisesRegex(AssertionError, reason):
-                    _callouts_and_note_labels(html_text)
-
     def test_licence_page_names_no_other_licence_and_has_no_callout(self):
         """The rendered licence page names no licence other than CC BY-SA
         4.0 by any identifier: the vendored material is credited by name
@@ -4382,10 +4229,31 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertNotIn(self._LICENCE_CALLOUT, page,
                          "the former callout is omitted")
         self.assertNotIn("prefers to publish openly", page)
-        callouts, note_labels = _callouts_and_note_labels(page)
-        self.assertEqual(callouts, [],
-                         "no element carries the callout class")
-        self.assertEqual(note_labels, 0, "no orphaned Note label")
+        # Pin the generated main element as UTF-8, including whitespace.
+        page_bytes = page.encode("utf-8")
+        opening_tag = rb"<main(?=[ \t\n\f\r/>])"
+        closing_tag = rb"</main[ \t\n\f\r]*>"
+        openings = list(re.finditer(opening_tag, page_bytes, re.IGNORECASE))
+        closings = list(re.finditer(closing_tag, page_bytes, re.IGNORECASE))
+        self.assertEqual(len(openings), 1, "the licence page has one <main> tag")
+        self.assertEqual(len(closings), 1, "the licence page has one </main> tag")
+        self.assertLess(openings[0].start(), closings[0].start())
+        fixture = ".claude/skills/corpus-management/tests/fixtures/license-main.html"
+        self.assertEqual(
+            page_bytes[openings[0].start():closings[0].end()],
+            (REPO_ROOT / fixture).read_bytes(),
+            "After reviewing an intended Licence page change, regenerate the "
+            "fixture from the repository root:\n"
+            "python3 .web/build.py\n"
+            "python3 - <<'PY'\n"
+            "import re\n"
+            "from pathlib import Path\n"
+            "data = Path('.web/dist/license/index.html').read_bytes()\n"
+            f"main = re.search({opening_tag!r} + b'.*?' + {closing_tag!r}, "
+            "data, re.IGNORECASE | re.DOTALL).group()\n"
+            f"Path({fixture!r}).write_bytes(main)\n"
+            "PY",
+        )
         for name, pattern, sample in self._OTHER_LICENCES:
             with self.subTest(licence=name):
                 self.assertRegex(sample, pattern,
