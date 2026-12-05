@@ -223,6 +223,7 @@ DRAFT_PAGES = (
     ("policies.html", "policies/index.html"),
     ("contributors.html", "contributors/index.html"),
     ("for-ai.html", "for-ai/index.html"),
+    ("install.html", "install/index.html"),
     ("disclosure.html", "disclosure/index.html"),
     ("license.html", "license/index.html"),
     ("404.html", "404.html"),
@@ -1011,10 +1012,8 @@ NARRATIVE_ROUTE_PREFIX = "decisions/"
 # future second shell carries its own reservation; ``narr-intro`` is the
 # renderer's own intro-section id and is always present.
 NARRATIVE_SHELL_IDS = {
-    # The shell's ids are every id its narrative.html carries (the
-    # skip-link target and two heading anchors; the copy-status live region
-    # left with opt-in copy.js: no draft page loads
-    # copy.js, so no template carries the region it would write to).
+    # The shell's ids are every id its narrative.html carries. The
+    # copy-status live region belongs to the install page only.
     "templates-draft": {
         "narr-intro", "main-content", "source", "domains",
     },
@@ -2943,6 +2942,10 @@ class _SourceEmissionParser(HTMLParser):
 # partial fails the build naming the template and the value, so a template
 # edit can never mint free allowance.
 TEMPLATE_EMISSION_ALLOWLIST = {
+    ("install.html", "code", None, f"git clone {GITHUB_REPO_ROOT}"):
+        "the install step gives readers a copyable clone command",
+    ("install.html", "a", "href", f"{GITHUB_REPO_ROOT}/archive/refs/heads/main.zip"):
+        "the install step links directly to the main branch archive",
     ("partials/footer.html", "a", "href", "https://github.com/jposluns"):
         "the footer's GitHub tile links the owner's profile",
     ("partials/footer.html", "a", "href",
@@ -9787,11 +9790,11 @@ def render_draft_variant(figures, variant, ledger=None):
             figures, docs_by_path, crosswalk),
         "solutions.html": lambda: draft_solutions_values(figures, concerns),
         "policies.html": lambda: draft_policies_values(figures, docs_by_path),
-        # Static template prose carried over from the old root at promotion
-        # (maintainer decisions 2026-11-04): the Contributors page and the
-        # For-AI page. Neither belongs to a top-bar section.
+        # Static pages outside the top-bar sections. Contributors and For AI
+        # were carried over from the old root at promotion (2026-11-04).
         "contributors.html": _draft_nav,
         "for-ai.html": _draft_nav,
+        "install.html": _draft_nav,
         # Rendered after every other page (below), so its evidence lists
         # the scripts the draft actually loads.
         "disclosure.html": None,

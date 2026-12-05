@@ -488,10 +488,14 @@ import os
 import re
 import shutil
 import tempfile
+import unicodedata
 import unittest
 import urllib.parse
 from collections import Counter, namedtuple
+from contextlib import redirect_stdout
 from html import unescape
+from html.parser import HTMLParser
+from io import StringIO
 from pathlib import Path
 from unittest import mock
 
@@ -1029,6 +1033,44 @@ def _link_reaches_dot_claude(page_rel, value, origin):
     backslash, which a browser reads as "/"."""
     path = _on_site_link_path(page_rel, value, origin)
     return path is not None and ".claude" in re.split(r"[/\\]", path)
+
+
+# Unicode 16.0 DerivedCoreProperties.txt, Default_Ignorable_Code_Point.
+# The standard library does not expose this property.
+_DEFAULT_IGNORABLE_RANGES = (
+    (0x00AD, 0x00AD), (0x034F, 0x034F), (0x061C, 0x061C),
+    (0x115F, 0x1160), (0x17B4, 0x17B5), (0x180B, 0x180F),
+    (0x200B, 0x200F), (0x202A, 0x202E), (0x2060, 0x206F),
+    (0x3164, 0x3164), (0xFE00, 0xFE0F), (0xFEFF, 0xFEFF),
+    (0xFFA0, 0xFFA0), (0xFFF0, 0xFFF8), (0x1BCA0, 0x1BCA3),
+    (0x1D173, 0x1D17A), (0xE0000, 0xE0FFF),
+)
+_INSTALL_DECODE_TRANSLATION = {
+    codepoint: None
+    for start, end in _DEFAULT_IGNORABLE_RANGES
+    for codepoint in range(start, end + 1)
+}
+# NFKC folds both fullwidth and halfwidth dots to "." or "\u3002".
+# URL parsing also discards ASCII tabs and newlines, including inside a word.
+_INSTALL_DECODE_TRANSLATION.update(str.maketrans("\\\u3002", "/.", "\t\n\r"))
+_INSTALL_MENTION_PATTERN = re.compile("install", re.IGNORECASE)
+_INSTALL_MENTIONS_FIXTURE = Path(__file__).with_name("fixtures") / "install-mentions.json"
+
+
+def _decode_install_mentions(data):
+    """Decode built file bytes for the Install mentions allowlist."""
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        text = data.decode("latin-1")
+    while True:
+        decoded = urllib.parse.unquote(unescape(text))
+        decoded = unicodedata.normalize("NFKC", decoded).translate(
+            _INSTALL_DECODE_TRANSLATION
+        )
+        if decoded == text:
+            return decoded
+        text = decoded
 
 
 def _address_params(href):
@@ -2936,6 +2978,174 @@ class DraftSiteRenderTests(unittest.TestCase):
             self.assertNotIn("/draft", content,
                              f"page {rel} must not link the old /draft prefix")
 
+    def test_install_page_has_three_numbered_steps_with_working_destinations(self):
+        html = self.draft_html["install/index.html"]
+        head = html.partition("</head>")[0]
+        self.assertIn('<script src="/assets/baseline/copy.js" defer></script>', head)
+        self.assertIn(
+            '<p class="vh" id="copy-status" role="status" aria-live="polite"></p>',
+            html)
+        main = html.split('<main id="main-content">', 1)[1].split("</main>", 1)[0]
+        body = re.fullmatch(
+            r'\s*<div class="wrap"><div class="doc measure-full">\n'
+            r'<h1 class="full">Install the GRC Documentation Library</h1>\n'
+            r'(.*?)<ol class="num full">\n(.*?)\n</ol>\n</div></div>\s*', main, re.S)
+        self.assertIsNotNone(body)
+        with self.subTest(check="lead paragraph"):
+            self.assertEqual(
+                body.group(1),
+                '<p class="full">The library is a set of Markdown governance '
+                'documents you copy and adapt to your organization; its audit '
+                'tools are optional.</p>\n')
+        repository = "https://github.com/jposluns/grc_library"
+        archive = repository + "/archive/refs/heads/main.zip"
+        steps = re.split(r"(?<=</li>)\n", body.group(2))
+        self.assertEqual(len(steps), 3)
+        first_step = steps[0]
+        new_tab = '<span class="vh"> (opens in a new tab)</span>'
+        with self.subTest(check="GitHub link"):
+            self.assertIn(
+                f'<a href="{repository}" target="_blank" '
+                f'rel="noopener noreferrer">GitHub{new_tab}</a>', first_step)
+        with self.subTest(check="clone command block"):
+            self.assertIn(
+                '\n<pre id="clone-command" class="hascopy">'
+                '<button class="copy" type="button" data-copy="clone-command" '
+                f'hidden>Copy</button><code>git clone {repository}</code></pre>\n',
+                first_step)
+        with self.subTest(check="zip download link"):
+            self.assertIn(
+                f'<a href="{archive}" target="_blank" rel="noopener noreferrer">'
+                f'Download the library as a zip{new_tab}</a>', first_step)
+        expected = (
+            ("Clone or download the library from GitHub.", (repository, archive)),
+            ("Start from the Adopter Quickstart Template.",
+             ("/documents/governance/template-quickstart/",)),
+            ("Point your AI assistant at the For AI page.", ("/for-ai/",)),
+        )
+        for number, (step, (text, hrefs)) in enumerate(zip(steps, expected), 1):
+            with self.subTest(step=number):
+                self.assertRegex(step, r"(?s)^<li>(?:(?!</?li\b).)+</li>$")
+                step_text = step.partition("\n")[0] if number == 1 else step
+                self.assertEqual(self.mod._plain(step_text), text)
+                destinations = tuple(value for anchor in _ANCHOR_RE.findall(step)
+                                     for value in _HREF_RE.findall(anchor))
+                self.assertEqual(destinations, hrefs)
+                for href in hrefs:
+                    if href.startswith("/"):
+                        self.assertIn(_page_rel_for(href), self.draft_html)
+        self.assertIn(repository, _HREF_RE.findall(self.draft_html["index.html"]))
+
+    def test_other_pages_do_not_link_to_install(self):
+        """Allow only the reviewed counts of decoded Install mentions.
+
+        A link assembled at run time whose letters never appear as "install"
+        in any decoded built file escapes the count. Assembling such a link
+        requires script, and inline script bodies are banned below.
+        """
+        # Keep the separately written repository manifest under the same
+        # temporary root so the count covers every file the build writes.
+        with tempfile.TemporaryDirectory(dir=REPO_ROOT) as tmp:
+            output = Path(tmp)
+            manifest = output / ".web" / "corpus-link-manifest.md"
+            manifest.parent.mkdir()
+            stdout = StringIO()
+            with mock.patch.object(self.mod, "CORPUS_LINK_MANIFEST", manifest), \
+                    redirect_stdout(stdout):
+                self.assertEqual(self.mod.main(["--out", str(output)]), 0,
+                                 stdout.getvalue())
+            self._assert_install_mentions(output)
+            self._assert_install_html_restrictions(output)
+
+    def _assert_install_mentions(self, output):
+        expected = json.loads(_INSTALL_MENTIONS_FIXTURE.read_text(encoding="utf-8"))
+        files = {
+            path.relative_to(output).as_posix(): path
+            for path in output.rglob("*") if path.is_file()
+        }
+        differences = []
+        for rel in sorted(files.keys() | expected.keys()):
+            data = files[rel].read_bytes() if rel in files else b""
+            decoded = _decode_install_mentions(data)
+            matches = list(_INSTALL_MENTION_PATTERN.finditer(decoded))
+            count = expected.get(rel, 0)
+            if len(matches) == count:
+                continue
+            differences.append(f"{rel}: expected {count}, actual {len(matches)}")
+            for match in matches:
+                start = max(0, match.start() - 40)
+                end = match.end() + 40
+                differences.append(f"  {decoded[start:end]!r}")
+
+        if differences:
+            differences.append(
+                "Update install-mentions.json only after review confirms "
+                "no link to /install/ was added."
+            )
+            self.fail("\n".join(differences))
+
+    def _assert_install_html_restrictions(self, output):
+        class PageParser(HTMLParser):
+            forbidden_element = None
+            has_srcdoc = False
+            body_tag = None
+            inline_body = None
+
+            def handle_starttag(self, tag, attrs):
+                if tag in {"frame", "iframe", "embed", "object"}:
+                    self.forbidden_element = tag
+                if any(name == "srcdoc" for name, _ in attrs):
+                    self.has_srcdoc = True
+                if tag in {"script", "style"}:
+                    self.body_tag = tag
+
+            def handle_startendtag(self, tag, attrs):
+                self.handle_starttag(tag, attrs)
+                # HTML ignores the self-closing slash on script and style.
+                if tag in {"script", "style"}:
+                    self.inline_body = tag
+
+            def handle_endtag(self, tag):
+                if tag == self.body_tag:
+                    self.body_tag = None
+
+            def handle_data(self, data):
+                if self.body_tag and data:
+                    self.inline_body = self.body_tag
+
+        for path in sorted(output.rglob("*.html")):
+            if not path.is_file():
+                continue
+            rel = path.relative_to(output).as_posix()
+            parser = PageParser()
+            parser.feed(path.read_text(encoding="utf-8"))
+            parser.close()
+            self.assertFalse(parser.has_srcdoc, f"{rel}: contains srcdoc")
+            self.assertIsNone(parser.forbidden_element,
+                              f"{rel}: contains <{parser.forbidden_element}>")
+            self.assertIsNone(parser.inline_body,
+                              f"{rel}: inline {parser.inline_body} body")
+            self.assertIsNone(parser.body_tag, f"{rel}: unclosed <{parser.body_tag}>")
+
+    def test_install_mention_decoder(self):
+        cases = (
+            (b"/%69nstall/", "/install/"),
+            (b"/&#x69;nstall/", "/install/"),
+            (b"/%26amp%3B%23x69%3Bnstall/", "/install/"),
+            ("https://ｇｒｃｌｉｂｒａｒｙ．ａｉ/ｉｎｓｔａｌｌ/", "https://grclibrary.ai/install/"),
+            ("https://grclibrary.a\u00adi/in\u200bstall/", "https://grclibrary.ai/install/"),
+            (b"https://grclibrary%E3%80%82ai/%69nstall/", "https://grclibrary.ai/install/"),
+            (r"https:\\grclibrary.ai\%69nstall\\", "https://grclibrary.ai/install//"),
+            (b"/a/%2e%2e/../%69nstall/", "/a/../../install/"),
+            (b"/in\ts\nta\rll/", "/install/"),
+            (b"/in\xadstall/", "/install/"),
+            ("/in\u034fsta\U000e0100ll/", "/install/"),
+        )
+        for spelling, decoded in cases:
+            with self.subTest(spelling=spelling):
+                data = spelling.encode("utf-8") if isinstance(spelling, str) else spelling
+                self.assertEqual(_decode_install_mentions(data), decoded)
+
     def test_redirects_file_exact(self):
         # The slashless and index.html spellings of the two redirected
         # addresses, and /draft itself (which the /draft/* splat does not
@@ -3552,7 +3762,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 'logos/grclibrary-touch.png">', html, rel)
             # Every script is opt-in per page (spec section 8), and copy.js
             # wires button[data-copy] targets, so it loads exactly on a
-            # page that has one (today: none).
+            # page that has one.
             self.assertEqual(
                 '<script src="/assets/baseline/copy.js" defer></script>'
                 in html,
@@ -4036,14 +4246,15 @@ class DraftSiteRenderTests(unittest.TestCase):
             return f"/{first}/"
         self.assertIn(route, ("index.html", "404.html",
                               "disclosure/index.html", "license/index.html",
-                              "contributors/index.html", "for-ai/index.html"),
+                              "contributors/index.html", "for-ai/index.html",
+                              "install/index.html"),
                       f"{rel}: a page the section map does not place")
         return None
 
     def test_top_bar_marks_the_section_of_every_page(self):
         """Each page marks exactly the bar link of its section (the bar
-        page itself and the pages under it), and the landing, disclosure,
-        licence and 404 pages mark none."""
+        page itself and the pages under it). Pages outside those sections
+        mark none."""
         sections = Counter()
         for rel, html in self.draft_html.items():
             nav = _NAV_RE.search(html).group(1)
