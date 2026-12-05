@@ -1035,6 +1035,7 @@ def _link_reaches_dot_claude(page_rel, value, origin):
 
 
 _INSTALL_MENTION_RE = re.compile(rb"/install(?![\w-])", re.IGNORECASE)
+_INSTALL_HTTP_PORTS = {"http": 80, "https": 443}
 
 
 def _files_mentioning_install(output):
@@ -1045,25 +1046,79 @@ def _files_mentioning_install(output):
     }
 
 
-def _link_reaches_install(page_url, href):
-    """Resolve a parsed attribute URL and recognize the install route on this origin."""
-    page = urllib.parse.urlsplit(page_url)
+def _resolve_install_url(build, base_url, value):
+    value = build._clean_destination_value(value)
+    # The build helper handles explicit HTTP(S) URLs. Relative references
+    # inherit the same backslash rule from their HTTP(S) base.
+    cut = re.match(r"[^?#]*", value).end()
+    value = value[:cut].replace("\\", "/") + value[cut:]
+
+    base_scheme = urllib.parse.urlsplit(base_url).scheme
+    scheme, _, rest = value.partition(":")
+    scheme = scheme.lower()
+    if scheme in _INSTALL_HTTP_PORTS and (
+            scheme != base_scheme or rest.startswith("//")):
+        # A different special scheme or two slashes starts an authority.
+        return urllib.parse.urlsplit(f"{scheme}://{rest.lstrip('/')}")
+    if value.startswith("//"):
+        return urllib.parse.urlsplit(f"{base_scheme}://{value.lstrip('/')}")
+    return urllib.parse.urlsplit(urllib.parse.urljoin(base_url, value))
+
+
+def _link_reaches_install(build, base_url, value):
+    """Resolve a URL and recognize the Install route at the site's host."""
+    site_host = urllib.parse.urlsplit(build.SITE_BASE).hostname
     try:
-        target = urllib.parse.urlsplit(urllib.parse.urljoin(page_url, href))
-        if (target.scheme, target.hostname) != (page.scheme, page.hostname):
+        target = _resolve_install_url(build, base_url, value)
+        default_port = _INSTALL_HTTP_PORTS.get(target.scheme)
+        if default_port is None or target.port not in (None, default_port):
             return False
-        target_port = target.port
     except ValueError:
-        # Arbitrary attribute values can contain invalid URL syntax.
+        # Arbitrary values can contain invalid URL syntax.
         return False
-    default_port = {"http": 80, "https": 443}[page.scheme]
-    page_port = default_port if page.port is None else page.port
-    target_port = default_port if target_port is None else target_port
-    if target_port != page_port:
+    if urllib.parse.unquote(target.hostname or "").lower() != site_host:
         return False
     path = urllib.parse.unquote(target.path)
     path = posixpath.normpath("/" + path.lstrip("/"))
     return path in {"/install", "/install/index.html"}
+
+
+def _install_text_urls(build, rel, text):
+    """Read URLs from the formats of the built text outputs."""
+    if rel == "llms.txt":
+        yield from (dest for _, dest, _ in build._llms_links(rel, text))
+        return
+    if rel == "sitemap.xml":
+        urls = [dest for _, _, dest in build._xml_destinations(rel, text)]
+        install_url = build.SITE_BASE + "/install/"
+        if install_url in urls:
+            urls.remove(install_url)
+        yield from urls
+        return
+
+    for line in text.splitlines():
+        value = line.strip()
+        if not value or value.startswith("#"):
+            continue
+        if rel == "_redirects":
+            yield from value.split()[:2]  # Rule source and target.
+        elif rel == "robots.txt":
+            field, _, dest = value.partition("#")[0].partition(":")
+            if field.strip().lower() in {"allow", "disallow", "sitemap"}:
+                yield dest
+        elif not line[0].isspace():
+            yield value  # A _headers rule path.
+        else:
+            field, _, dest = value.partition(":")
+            field = field.lower()
+            if field in {"location", "content-location"}:
+                yield dest
+            elif field == "link":
+                yield from re.findall(r"<([^<>]*)>", dest)
+            elif field == "refresh":
+                yield build._meta_refresh_url(dest) or dest
+            else:
+                yield from re.findall(r"(?:https?:|[/\\]{2})[^\s;]+", dest, re.I)
 
 
 def _address_params(href):
@@ -3030,6 +3085,10 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertIn(repository, _HREF_RE.findall(self.draft_html["index.html"]))
 
     def test_other_pages_do_not_link_to_install(self):
+        """Check built HTML and text for inbound Install URLs.
+
+        A URL built only by CSS or script at run time is not read.
+        """
         # main() writes the link manifest separately from the site files and
         # reports it relative to REPO_ROOT. Put both in the temporary tree.
         with tempfile.TemporaryDirectory(dir=REPO_ROOT) as tmp:
@@ -3044,20 +3103,70 @@ class DraftSiteRenderTests(unittest.TestCase):
             self._assert_no_install_links(output)
 
     def _assert_no_install_links(self, output):
-        self.assertEqual(_files_mentioning_install(output),
-                         {"install/index.html", "sitemap.xml"})
+        class PageParser(self.mod._OutputLinkParser):
+            base_href = None
+            has_srcdoc = False
+            body_tag = None
+            inline_body = None
+
+            def handle_starttag(self, tag, attrs):
+                super().handle_starttag(tag, attrs)
+                for name, value in attrs:
+                    if name == "srcdoc":
+                        self.has_srcdoc = True
+                    if tag == "base" and name == "href" and self.base_href is None:
+                        self.base_href = value or ""
+                if tag in {"script", "style"}:
+                    self.body_tag = tag
+
+            def handle_endtag(self, tag):
+                super().handle_endtag(tag)
+                if tag == self.body_tag:
+                    self.body_tag = None
+
+            def handle_data(self, data):
+                super().handle_data(data)
+                if self.body_tag and data:
+                    self.inline_body = self.body_tag
+
         for path in output.rglob("*.html"):
             rel = path.relative_to(output).as_posix()
-            if rel == "install/index.html" or not path.is_file():
+            if not path.is_file():
+                continue
+            parser = PageParser()
+            parser.feed(path.read_text(encoding="utf-8"))
+            parser.close()
+            self.assertFalse(parser.has_srcdoc, f"{rel}: contains srcdoc")
+            self.assertIsNone(parser.inline_body,
+                              f"{rel}: inline {parser.inline_body} body")
+            self.assertIsNone(parser.body_tag, f"{rel}: unclosed <{parser.body_tag}>")
+            if rel == "install/index.html":
                 continue
             page_url = self.mod._site_url_for(self.draft_variant, rel)
-            # The HTML parser unescapes attribute values as it reads them.
-            for tag, name, value, _ in self.mod._html_attribute_values(
-                    path.read_text(encoding="utf-8")):
-                if tag == "meta" and name == "content":
-                    value = self.mod._meta_refresh_url(value) or value
-                if _link_reaches_install(page_url, value):
-                    self.fail(f"{rel}: <{tag} {name}> reaches /install/ via {value!r}")
+            base_url = page_url
+            if parser.base_href is not None:
+                try:
+                    base = _resolve_install_url(self.mod, page_url, parser.base_href)
+                    if base.scheme in _INSTALL_HTTP_PORTS and base.hostname:
+                        _ = base.port  # Reject invalid port syntax before using the base.
+                        base_url = base.geturl()
+                except ValueError:
+                    pass  # An invalid first base href leaves the page URL in effect.
+            for tag, name, value, _ in parser.values:
+                where = f"{rel}: <{tag} {name}>"
+                base = page_url if (tag, name) == ("base", "href") else base_url
+                for url in self.mod._attr_url_candidates(tag, name, value, where):
+                    if _link_reaches_install(self.mod, base, url):
+                        self.fail(f"{where} reaches /install/ via {url!r}")
+
+        for rel in ("llms.txt", "_redirects", "_headers", "robots.txt", "sitemap.xml"):
+            text = (output / rel).read_text(encoding="utf-8")
+            for url in _install_text_urls(self.mod, rel, text):
+                if _link_reaches_install(self.mod, self.mod.SITE_BASE + "/", url):
+                    self.fail(f"{rel}: URL reaches /install/ via {url!r}")
+
+        self.assertEqual(_files_mentioning_install(output),
+                         {"install/index.html", "sitemap.xml"})
 
     _INSTALL_RESOLUTION_CASES = {
         "root-relative": ("index.html", '<a href="install/">Install</a>'),
@@ -3067,6 +3176,18 @@ class DraftSiteRenderTests(unittest.TestCase):
                          'http-equiv="refresh">'),
         "non-href": ("browse/index.html", '<div data-destination="../%69nstall/">'
                      '</div>'),
+        "backslash": ("browse/index.html", r'<a href="\install/">Install</a>'),
+        "surrounding-space": ("index.html", '<a href=" install/ ">Install</a>'),
+        "dot-backslash": ("browse/index.html", r'<a href="/.\install/">Install</a>'),
+        "page-base": ("browse/index.html", '<head><base href="/"></head>'
+                      '<a href="install/">Install</a>'),
+        "encoded-host-and-path": ("browse/index.html",
+                                  '<a href="//%67rclibrary.ai/%69nstall/">Install</a>'),
+        "http-default-port": ("browse/index.html",
+                              '<a href="http://grclibrary.ai:80/install/">Install</a>'),
+        "refresh-backslash": ("browse/index.html",
+                              r'<meta http-equiv="refresh" content="0;url=\install/">'),
+        "llms": ("llms.txt", "- [Install](https://grclibrary.ai/%69nstall/)\n"),
     }
 
     def test_install_resolution_catches_inbound_links(self):
@@ -3077,8 +3198,11 @@ class DraftSiteRenderTests(unittest.TestCase):
                 install_page.parent.mkdir()
                 install_page.write_text('<link rel="canonical" href="/install/">',
                                         encoding="utf-8")
-                (output / "sitemap.xml").write_text("<loc>/install/</loc>",
-                                                    encoding="utf-8")
+                (output / "sitemap.xml").write_text(
+                    self.mod.render_sitemap(self.draft_variant, ["install/index.html"]),
+                    encoding="utf-8")
+                for text_file in ("llms.txt", "_redirects", "_headers", "robots.txt"):
+                    (output / text_file).touch()
                 page = output / rel
                 page.parent.mkdir(parents=True, exist_ok=True)
                 page.write_text(markup, encoding="utf-8")
@@ -3116,18 +3240,23 @@ class DraftSiteRenderTests(unittest.TestCase):
         page_url = self.mod.SITE_BASE + "/browse/"
         cases = (
             ("https://grclibrary.ai:443/install/", True),
+            ("http://grclibrary.ai/install/", True),
+            ("http://grclibrary.ai:80/install/", True),
             ("https://grclibrary.ai/browse/../install/", True),
             ("//GRCLIBRARY.AI/install/?source=browse#main-content", True),
+            ("\x01 /in\ts\nta\rll/ \x1f", True),
             ("../install/index.html", True),
             ("install/", False),
             ("https://grclibrary.ai:444/install/", False),
+            ("http://grclibrary.ai:443/install/", False),
             ("//grclibrary.ai.example/install/", False),
             ("//grclibrary.ai:invalid/install/", False),
             ("http://[", False),
         )
         for href, reaches_install in cases:
             with self.subTest(href=href):
-                self.assertEqual(_link_reaches_install(page_url, href), reaches_install)
+                self.assertEqual(_link_reaches_install(self.mod, page_url, href),
+                                 reaches_install)
 
     def test_redirects_file_exact(self):
         # The slashless and index.html spellings of the two redirected
