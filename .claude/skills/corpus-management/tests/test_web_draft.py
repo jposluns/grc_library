@@ -372,7 +372,7 @@ What is locked here, each test failing without its feature:
    rail anchors equal the register's sections; the page sits under the
    Crosswalk bar section, carries the aligned-to-not-certified caveat, and is
    linked from the crosswalk caveats block, the comply Not listed section, and
-   a landing Start here entry whose count is computed at build time. The
+   the crosswalk card description on the landing page. The
    heading joins the ID and version only in the safe publisher forms (ISO/IEC
    colon and IEEE hyphen for a version that is exactly a four-digit year, the
    ID alone where the version repeats the ID or its last token); every other
@@ -380,9 +380,9 @@ What is locked here, each test failing without its feature:
    version line ("continuous" spelled out, "-" nothing), pinned by literal
    headings and lines, synthetic rule-edge rows, and a whole-register
    preservation test over all 257 rows; the scope sentence claims only what
-   the register records and counts the main-table instruments; the landing,
-   comply, and crosswalk wording names the register and the one "Standards &
-   frameworks" label; no raw backtick reaches an entry; and the flat register
+   the register records and counts the main-table instruments; comply and
+   crosswalk wording names the register, and their links and the landing link
+   use the "Standards & frameworks" label; no raw backtick reaches an entry; and the flat register
    view keeps its heading-free input contract while the section reader
    requires headings.
 42. Cross-site wording and counts: the index and the search page each define
@@ -393,10 +393,10 @@ What is locked here, each test failing without its feature:
    filter mechanics in a collapsed details element under a short usage
    paragraph; the search page says the library specifications have no row and
    that the no-JS list runs newest first; the landing page scopes its
-   crosswalk tile's count to the full table, names the example document on its
-   card, glosses the governance rule pack, and carries a Meet an obligation
-   card naming the other need paths (after the Standards and frameworks entry,
-   so the Start here list holds seven entries); the govern type clauses read
+   crosswalk card's count to the full table, glosses the governance rule pack,
+   and holds four Start here cards in order: Browse the library, Meet an
+   obligation (naming the other need paths), Open the crosswalk, and Search the
+   library; the govern type clauses read
    generic singular; and the policies page names the domains with no policy or
    template of their own.
 43. Crosswalk as a large matrix (baseline 1.7.0 spec 7.34: a wide matrix that
@@ -4850,7 +4850,8 @@ class DraftSiteRenderTests(unittest.TestCase):
             self.assertIn(f'<p class="meta">{count} {noun}. ', page)
             self.assertIn(f'<span class="n">{count}</span>', browse)
         landing = self.draft_html["index.html"]
-        self.assertIn(f">{domains['governance']} documents</span>", landing)
+        self.assertIn('<span class="t">Browse the library</span>'
+                      f'<span class="n">{total} documents</span>', landing)
         self.assertIn(
             f"{len(domain_docs)} documents across {len(domains)} domains "
             f"plus {root_count} library specifications", landing,
@@ -16692,10 +16693,8 @@ class DraftSiteRenderTests(unittest.TestCase):
     def test_standards_page_caveat_nav_and_crosslinks(self):
         """The standards page carries the aligned-to-not-certified caveat
         and marks the Crosswalk bar section; the crosswalk caveats block,
-        the comply Not listed section and a landing Start here entry link
-        /standards/, the landing count computed from the register. The Meet
-        an obligation card follows that entry, so the list holds seven
-        entries."""
+        the comply Not listed section and the landing crosswalk description
+        link /standards/."""
         html = self.draft_html["standards/index.html"]
         self.assertIn("aligned to these instruments, not certified against "
                       "them", html)
@@ -16713,14 +16712,13 @@ class DraftSiteRenderTests(unittest.TestCase):
         landing = self.draft_html["index.html"]
         entries = re.search(r'<ol class="entries">(.*?)</ol>', landing, re.S)
         self.assertIsNotNone(entries)
-        rows = re.findall(r'<li><a href="([^"]*)">', entries.group(1))
-        self.assertEqual(len(rows), 7, "seven Start here entries")
-        self.assertIn("/standards/", rows)
-        count = sum(len(rows_) for _, rows_ in self._register_sections())
-        self.assertIn(f'<span class="n">{count} citations</span>',
-                      entries.group(1),
-                      "the landing count is computed from the register and "
-                      "uses the standards page's own unit")
+        self.assertRegex(
+            entries.group(1),
+            r'<li\b[^>]*><a href="/crosswalk/">[^\n]*?</a>'
+            r'<span class="d">[^<]*'
+            r'<a href="/standards/">Standards &amp; frameworks</a></span></li>',
+        )
+        self.assertEqual(entries.group(1).count('href="/standards/"'), 1)
 
     def test_standards_representative_citations(self):
         """Each representative heading equals its literal (ISO/IEC and IEC
@@ -16881,15 +16879,10 @@ class DraftSiteRenderTests(unittest.TestCase):
                          html)
 
     def test_standards_scope_wording_names_the_register(self):
-        """The landing tile, the comply Not listed paragraph, and the
-        crosswalk caveat scope the standards page's coverage to the
-        canonical citations register, not to everything the corpus cites,
-        and every link to the page uses the one label (Standards &amp;
-        frameworks)."""
+        """Comply's Not listed paragraph and the crosswalk caveat scope the
+        standards page's coverage to the canonical citations register. Every
+        link to the page uses the label Standards &amp; frameworks."""
         landing = self.draft_html["index.html"]
-        self.assertIn(
-            "Every standard, law, framework, and programme in the canonical "
-            "citations register, grouped by register section", landing)
         comply = self.draft_html["comply/index.html"]
         self.assertIn(
             "Every standard, law, framework, and programme in the canonical "
@@ -20209,21 +20202,21 @@ class SiteB5FixTests(unittest.TestCase):
             f"The corpus domains set against {count} standards, laws, "
             "frameworks, and programmes in the full table", landing)
 
-    def test_f24_landing_example_card_names_its_document(self):
-        """In the earlier repository, the Open a document card never named its
-        target. The card description opens with the example document's taxonomy
-        title."""
+    def test_landing_start_list_has_exactly_four_cards_in_order(self):
         landing = self.draft_html["index.html"]
-        title = self._taxonomy_by_path()[
-            self.mod.DRAFT_EXAMPLE_DOC]["title"]
-        card = re.search(
-            r'<span class="t">Open a document</span>'
-            r'<span class="n">example</span><span class="d">([^<]*)</span>',
-            landing)
-        self.assertIsNotNone(card, "the example card is on the landing page")
-        self.assertTrue(
-            unescape(card.group(1)).startswith(f"{title}: "),
-            "the card description opens with the example document's title")
+        entries = re.search(r'<ol class="entries">(.*?)</ol>', landing, re.S)
+        self.assertIsNotNone(entries)
+        cards = entries.group(1)
+        self.assertEqual(len(re.findall(r'<li\b', cards)), 4)
+        self.assertEqual(
+            re.findall(r'<li\b[^>]*>\s*<a href="([^"]+)">\s*'
+                       r'<span class="t">([^<]+)</span>', cards),
+            [('/browse/', 'Browse the library'),
+             ('/comply/', 'Meet an obligation'),
+             ('/crosswalk/', 'Open the crosswalk'),
+             ('/search/', 'Search the library')],
+        )
+        self.assertNotRegex(cards, r'(?i)\b(?:every|all)\b')
 
     def test_f25_landing_glosses_the_rule_pack(self):
         """In the earlier repository, the phrase "governance rule pack"
