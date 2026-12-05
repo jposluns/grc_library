@@ -4127,6 +4127,15 @@ class DraftSiteRenderTests(unittest.TestCase):
 
     # -- licence and disclosure copy -----------------------------------------
 
+    def test_licence_page_intro_names_no_site_licence(self):
+        page = self.draft_html["license/index.html"]
+        self.assertNotIn('<p class="meta">', page)
+        self.assertNotIn("grclibrary.ai is published under", page)
+        self.assertNotIn("adapt the material, commercially included", page)
+        self.assertIn(
+            "You may reproduce, share, and adapt the library's original "
+            "document text, commercially included", page)
+
     def test_licence_summary_keeps_qualifiers_and_carveouts(self):
         """In the earlier repository, the summary dropped LICENSE source
         qualifiers, and the carve-out list missed the vendored AIQT
