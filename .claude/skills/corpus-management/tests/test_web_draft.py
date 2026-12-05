@@ -2801,15 +2801,19 @@ class RepoLinkAllowListTests(unittest.TestCase):
 
 _VOID_ELEMENTS = frozenset((
     "area", "base", "br", "col", "embed", "hr", "img", "input", "link",
-    "meta", "source", "track", "wbr"))
+    "meta", "param", "source", "track", "wbr"))
+_HTML_WHITESPACE = " \t\n\f\r"
 
 
 def _callouts_and_note_labels(page):
-    """Parse a rendered page and return the tags of elements whose class
-    list holds the token callout, and the number of elements whose class
-    list holds the token lbl and whose text, stripped, is Note. The HTML
-    parser decodes entities and accepts any quoting and spacing, so a
-    class list in any order or spelling is read as the browser reads it."""
+    """Return the tags with the callout class and the count of lbl elements
+    whose text is Note after stripping ASCII whitespace.
+
+    The scan reads only pages with explicitly nested tags, no template or
+    noscript, unique literal class attributes, and text-only labels. HTML
+    void elements and self-closing SVG and MathML elements need no end tag.
+    This is not an HTML5 parser.
+    """
 
     class _Scan(HTMLParser):
         def __init__(self):
@@ -2819,37 +2823,82 @@ def _callouts_and_note_labels(page):
             self.stack = []
 
         def handle_starttag(self, tag, attrs):
-            tokens = " ".join(
-                value or "" for name, value in attrs
-                if name == "class").split()
-            if "callout" in tokens:
-                self.callouts.append(tag)
-            if tag not in _VOID_ELEMENTS:
-                self.stack.append((tag, "lbl" in tokens, []))
+            self._start(tag, attrs, self_closing=False)
 
         def handle_startendtag(self, tag, attrs):
-            tokens = " ".join(
-                value or "" for name, value in attrs
-                if name == "class").split()
+            self._start(tag, attrs, self_closing=True)
+
+        def _start(self, tag, attrs, *, self_closing):
+            if tag in {"template", "noscript"}:
+                raise AssertionError(f"Unsupported <{tag}> element")
+            if self.stack and self.stack[-1][2] is not None:
+                parent, _, _ = self.stack[-1]
+                raise AssertionError(
+                    f"lbl element <{parent}> contains child element <{tag}>")
+
+            foreign = tag in {"svg", "math"} or (
+                bool(self.stack) and self.stack[-1][1])
+            void = not foreign and tag in _VOID_ELEMENTS
+            if self_closing and not (void or foreign):
+                raise AssertionError(
+                    f"Self-closing solidus on non-void HTML element <{tag}>")
+
+            class_values = [value for name, value in attrs if name == "class"]
+            if len(class_values) > 1:
+                raise AssertionError(f"Duplicate class attribute on <{tag}>")
+            raw_tag = self.get_starttag_text()
+            if class_values and "&" in raw_tag:
+                # Attribute values are decoded before the callback. Protect
+                # ampersands from that one decode to inspect the class source.
+                raw_attrs = []
+                parser = HTMLParser()
+                parser.handle_starttag = lambda _, pairs: raw_attrs.extend(pairs)
+                parser.feed(raw_tag.replace("&", "&amp;"))
+                parser.close()
+                if any(name == "class" and "&" in (value or "")
+                       for name, value in raw_attrs):
+                    raise AssertionError(
+                        f"Character reference (&) in class attribute on <{tag}>")
+
+            value = (class_values[0] or "") if class_values else ""
+            tokens = re.split(r"[ \t\n\f\r]+", value)
             if "callout" in tokens:
                 self.callouts.append(tag)
+            if not (self_closing or void):
+                self.stack.append((tag, foreign, [] if "lbl" in tokens else None))
+
+        def set_cdata_mode(self, tag, *args, **kwargs):
+            # HTML text modes would hide markup inside foreign title or style.
+            if not self.stack[-1][1]:
+                super().set_cdata_mode(tag, *args, **kwargs)
+
+        def unknown_decl(self, data):
+            if data.startswith("CDATA["):
+                if not self.stack or not self.stack[-1][1]:
+                    raise AssertionError("CDATA outside SVG or MathML")
+                self.handle_data(data[len("CDATA["):])
 
         def handle_endtag(self, tag):
-            while self.stack:
-                open_tag, is_lbl, text = self.stack.pop()
-                if is_lbl and "".join(text).strip() == "Note":
-                    self.note_labels += 1
-                if open_tag == tag:
-                    break
+            if tag in _VOID_ELEMENTS:
+                raise AssertionError(f"End tag for void element </{tag}>")
+            open_tag = self.stack[-1][0] if self.stack else None
+            if tag != open_tag:
+                expected = f"</{open_tag}>" if open_tag else "no end tag"
+                raise AssertionError(f"Mismatched end tag </{tag}>; expected {expected}")
+            _, _, text = self.stack.pop()
+            if text is not None and "".join(text).strip(_HTML_WHITESPACE) == "Note":
+                self.note_labels += 1
 
         def handle_data(self, data):
-            for _tag, is_lbl, text in self.stack:
-                if is_lbl:
-                    text.append(data)
+            if self.stack and (text := self.stack[-1][2]) is not None:
+                text.append(data)
 
     scan = _Scan()
     scan.feed(page)
     scan.close()
+    if scan.stack:
+        tag, _, _ = scan.stack[-1]
+        raise AssertionError(f"Unclosed element <{tag}> at end of input")
     return scan.callouts, scan.note_labels
 
 
@@ -4274,25 +4323,53 @@ class DraftSiteRenderTests(unittest.TestCase):
         "content.")
 
     def test_callout_scan_reads_any_spelling(self):
-        """The scan that the licence-page test relies on finds a callout
-        class token and a Note label in any quoting, spacing, order or
-        entity spelling, and ignores a class that only begins with
-        callout or a label whose text is not Note."""
+        """The Licence-page scan reads literal class tokens and text-only
+        Note labels, and refuses markup outside its supported shape."""
         cases = (
             ('<div class="callout"><p>x</p></div>', (["div"], 0)),
             ("<div class='extra callout'><p>x</p></div>", (["div"], 0)),
             ('<div class = "extra callout"></div>', (["div"], 0)),
-            ('<div class="extra call&#111;ut"></div>', (["div"], 0)),
+            ('<div CLASS=callout></div>', (["div"], 0)),
+            ('<div class="a \tb\nc\fd\rcallout"></div>', (["div"], 0)),
+            ('<div title="class=&amp;" class=callout></div>', (["div"], 0)),
             ('<div class="callout-extra"></div>', ([], 0)),
+            ('<div class=callout\u00a0extra></div>', ([], 0)),
+            ('<div data-class="callout"></div>', ([], 0)),
             ('<p class="lbl accent blk">Note</p>', ([], 1)),
             ('<p class="accent lbl blk">Note</p>', ([], 1)),
-            ('<p class="lbl"> Note </p>', ([], 1)),
+            ('<p class="lbl">\t\r\n Note\f</p>', ([], 1)),
+            ('<p class="lbl">\u00a0Note</p>', ([], 0)),
             ('<p class="lbl">Notes</p>', ([], 0)),
+            ('<p><param class=lbl>Note</p>', ([], 0)),
+            ('<svg><g><path class="callout"/><circle/></g></svg>', (["path"], 0)),
+            ('<svg><title><span class=callout></span></title></svg>', (["span"], 0)),
+            ('<math><mspace class="callout"/></math>', (["mspace"], 0)),
+            ('<svg><text class=lbl><![CDATA[Note]]></text></svg>', ([], 1)),
         )
         for html_text, expected in cases:
             with self.subTest(html=html_text):
                 self.assertEqual(_callouts_and_note_labels(html_text),
                                  expected)
+
+        refused = (
+            ('<div><p></div></p>', "Mismatched end tag"),
+            ('<svg><style>x</svg><div class=callout></div>', "Mismatched end tag"),
+            ('<p class="lbl"/>Note</p>', "Self-closing solidus"),
+            ('<p class=lbl>Note', "Unclosed element"),
+            ('<template></template>', "Unsupported <template>"),
+            ('<noscript></noscript>', "Unsupported <noscript>"),
+            ('<div class=other CLASS=callout></div>', "Duplicate class attribute"),
+            ('<div class="extra call&#111;ut"></div>', "Character reference"),
+            ('<div class="extra&nbsp;callout"></div>', "Character reference"),
+            ('<div class="call&#1;out"></div>', "Character reference"),
+            ('<p class=lbl>No<span hidden>extra</span>te</p>', "contains child"),
+            ('<p class=lbl>No<br>te</p>', "contains child"),
+            ('<p class=lbl></img>Note</p>', "End tag for void element"),
+        )
+        for html_text, reason in refused:
+            with self.subTest(html=html_text):
+                with self.assertRaisesRegex(AssertionError, reason):
+                    _callouts_and_note_labels(html_text)
 
     def test_licence_page_names_no_other_licence_and_has_no_callout(self):
         """The rendered licence page names no licence other than CC BY-SA
