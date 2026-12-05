@@ -395,8 +395,9 @@ What is locked here, each test failing without its feature:
    that the no-JS list runs newest first; the landing page scopes its
    crosswalk card's count to the full table, glosses the governance rule pack,
    and holds four Start here cards in order: Browse the library, Meet an
-   obligation (naming the other need paths), Open the crosswalk, and Search the
-   library; the govern type clauses read
+   obligation, Open the crosswalk, and Search the library, with inline links
+   to the domain list and standards register and only computed labels; the
+   govern type clauses read
    generic singular; and the policies page names the domains with no policy or
    template of their own.
 43. Crosswalk as a large matrix (baseline 1.7.0 spec 7.34: a wide matrix that
@@ -4853,7 +4854,8 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertIn('<span class="t">Browse the library</span>'
                       f'<span class="n">{total} documents</span>', landing)
         self.assertIn(
-            f"{len(domain_docs)} documents across {len(domains)} domains "
+            f'{len(domain_docs)} documents across <a href="/browse/#domains">'
+            f"{len(domains)} domains</a> "
             f"plus {root_count} library specifications", landing,
             "the Browse tile separates in-domain documents from the root "
             "library specifications")
@@ -20192,31 +20194,47 @@ class SiteB5FixTests(unittest.TestCase):
         self.assertEqual(dates, sorted(dates, reverse=True),
                          "the no-JS list runs newest first")
 
-    def test_f12_landing_crosswalk_tile_scopes_its_count(self):
-        """The home tile's instrument count is the full table's, true only
-        with the qualifier; the tile says so."""
-        landing = self.draft_html["index.html"]
-        count = len([i for i in self.mod.CROSSWALK_INSTRUMENTS
-                     if i.main_table])
-        self.assertIn(
-            f"The corpus domains set against {count} standards, laws, "
-            "frameworks, and programmes in the full table", landing)
-
-    def test_landing_start_list_has_exactly_four_cards_in_order(self):
+    def test_landing_start_list_pins_the_four_cards(self):
         landing = self.draft_html["index.html"]
         entries = re.search(r'<ol class="entries">(.*?)</ol>', landing, re.S)
         self.assertIsNotNone(entries)
         cards = entries.group(1)
-        self.assertEqual(len(re.findall(r'<li\b', cards)), 4)
+        figures = self.figures
+        instruments = sum(i.main_table for i in self.mod.CROSSWALK_INSTRUMENTS)
         self.assertEqual(
-            re.findall(r'<li\b[^>]*>\s*<a href="([^"]+)">\s*'
-                       r'<span class="t">([^<]+)</span>', cards),
-            [('/browse/', 'Browse the library'),
-             ('/comply/', 'Meet an obligation'),
-             ('/crosswalk/', 'Open the crosswalk'),
-             ('/search/', 'Search the library')],
+            re.findall(r'<li\b[^>]*>.*?</li>', cards, re.S),
+            [
+                '<li class="entry-with-link"><a href="/browse/">'
+                '<span class="t">Browse the library</span>'
+                f'<span class="n">{figures["total"]} documents</span></a>'
+                f'<span class="d">{len(self.mod.DRAFT_NEEDS)} paths by need, '
+                f'{figures["domain_docs"]} documents across '
+                f'<a href="/browse/#domains">{figures["domain_count"]} '
+                'domains</a>'
+                f' plus {figures["root_count"]} library specifications, '
+                f'and {len(figures["types"])} document types.</span></li>',
+
+                '<li><a href="/comply/">'
+                '<span class="t">Meet an obligation</span>'
+                '<span class="d">Work from a framework, law, or programme to '
+                'the mappings, the documents, and the evidence an audit will '
+                'ask for.</span></a></li>',
+
+                '<li class="entry-with-link"><a href="/crosswalk/">'
+                '<span class="t">Open the crosswalk</span>'
+                f'<span class="n">{instruments} instruments</span></a>'
+                f'<span class="d">The corpus domains set against {instruments} '
+                'standards, laws, frameworks, and programmes in the full table. '
+                '<a href="/standards/">Standards &amp; frameworks</a></span></li>',
+
+                '<li><a href="/search/"><span class="t">Search the library</span>'
+                '<span class="d">Filter by title, type, area, purpose, and the '
+                'frameworks a document maps to.</span></a></li>',
+            ],
         )
         self.assertNotRegex(cards, r'(?i)\b(?:every|all)\b')
+        self.assertIn('<h2 id="domains">By domain</h2>',
+                      self.draft_html["browse/index.html"])
 
     def test_f25_landing_glosses_the_rule_pack(self):
         """In the earlier repository, the phrase "governance rule pack"
@@ -20304,23 +20322,6 @@ class SiteB5FixTests(unittest.TestCase):
                 "among their related documents, and each domain page "
                 "lists what the domain carries.") + "</p>", html)
         self.assertNotIn("rely on the overarching", html)
-
-    def test_f45_landing_start_list_carries_an_obligation_card(self):
-        """In the earlier repository, Home reached no need path. The Start here
-        list carries a Meet an obligation card opening /comply/ and naming the
-        other need paths by their card titles."""
-        landing = self.draft_html["index.html"]
-        main = landing.split('<main id="main-content">', 1)[1]
-        card = re.search(
-            r'<li><a href="/comply/"><span class="t">Meet an obligation'
-            r'</span><span class="n">([^<]*)</span>'
-            r'<span class="d">([^<]*)</span></a></li>', main)
-        self.assertIsNotNone(card, "the obligation card is on the landing "
-                             "page")
-        for title, _, _, _ in self.mod.DRAFT_NEEDS:
-            if title != "Meet an obligation":
-                self.assertIn(title, card.group(2),
-                              "the card names the other need paths")
 
 
 class SiteB8FixTests(unittest.TestCase):
