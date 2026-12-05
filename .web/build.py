@@ -223,6 +223,7 @@ DRAFT_PAGES = (
     ("policies.html", "policies/index.html"),
     ("contributors.html", "contributors/index.html"),
     ("for-ai.html", "for-ai/index.html"),
+    ("install.html", "install/index.html"),
     ("disclosure.html", "disclosure/index.html"),
     ("license.html", "license/index.html"),
     ("404.html", "404.html"),
@@ -2943,6 +2944,8 @@ class _SourceEmissionParser(HTMLParser):
 # partial fails the build naming the template and the value, so a template
 # edit can never mint free allowance.
 TEMPLATE_EMISSION_ALLOWLIST = {
+    ("install.html", "a", None, f"GitHub ({GITHUB_REPO_ROOT})"):
+        "the install step shows the repository address in its link label",
     ("partials/footer.html", "a", "href", "https://github.com/jposluns"):
         "the footer's GitHub tile links the owner's profile",
     ("partials/footer.html", "a", "href",
@@ -9787,11 +9790,11 @@ def render_draft_variant(figures, variant, ledger=None):
             figures, docs_by_path, crosswalk),
         "solutions.html": lambda: draft_solutions_values(figures, concerns),
         "policies.html": lambda: draft_policies_values(figures, docs_by_path),
-        # Static template prose carried over from the old root at promotion
-        # (maintainer decisions 2026-11-04): the Contributors page and the
-        # For-AI page. Neither belongs to a top-bar section.
+        # Static pages outside the top-bar sections. Contributors and For AI
+        # were carried over from the old root at promotion (2026-11-04).
         "contributors.html": _draft_nav,
         "for-ai.html": _draft_nav,
+        "install.html": _draft_nav,
         # Rendered after every other page (below), so its evidence lists
         # the scripts the draft actually loads.
         "disclosure.html": None,

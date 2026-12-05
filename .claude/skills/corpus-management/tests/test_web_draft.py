@@ -2936,6 +2936,44 @@ class DraftSiteRenderTests(unittest.TestCase):
             self.assertNotIn("/draft", content,
                              f"page {rel} must not link the old /draft prefix")
 
+    def test_install_page_has_three_numbered_steps_with_working_destinations(self):
+        html = self.draft_html["install/index.html"]
+        main = html.split('<main id="main-content">', 1)[1].split("</main>", 1)[0]
+        body = re.fullmatch(
+            r'\s*<div class="wrap"><div class="doc measure-full">\n'
+            r'<h1 class="full">Install the GRC Documentation Library</h1>\n'
+            r'<ol class="num full">\n(.*?)\n</ol>\n</div></div>\s*', main, re.S)
+        self.assertIsNotNone(body)
+        repository = "https://github.com/jposluns/grc_library"
+        expected = (
+            (f"Clone or download the library from GitHub ({repository}).", repository),
+            ("Start from the Adopter Quickstart Template.",
+             "/documents/governance/template-quickstart/"),
+            ("Point your AI assistant at the For AI page.", "/for-ai/"),
+        )
+        steps = body.group(1).splitlines()
+        self.assertEqual(len(steps), len(expected))
+        for step, (text, href) in zip(steps, expected):
+            self.assertRegex(step, r"^<li>(?:(?!</?li\b).)+</li>$")
+            self.assertEqual(self.mod._plain(step), text)
+            self.assertEqual([value for anchor in _ANCHOR_RE.findall(step)
+                              for value in _HREF_RE.findall(anchor)], [href])
+            if href.startswith("/"):
+                self.assertIn(_page_rel_for(href), self.draft_html)
+            else:
+                self.assertIn(href, _HREF_RE.findall(self.draft_html["index.html"]))
+
+    def test_other_pages_do_not_link_to_install(self):
+        for rel, html in self.draft_html.items():
+            if rel == "install/index.html":
+                continue
+            for href in _HREF_RE.findall(html):
+                path = _on_site_link_path(rel, href, self.mod.SITE_BASE)
+                if path is not None:
+                    self.assertNotIn(path.rstrip("/"),
+                                     {"/install", "/install/index.html"},
+                                     f"{rel}: {href}")
+
     def test_redirects_file_exact(self):
         # The slashless and index.html spellings of the two redirected
         # addresses, and /draft itself (which the /draft/* splat does not
@@ -4036,14 +4074,15 @@ class DraftSiteRenderTests(unittest.TestCase):
             return f"/{first}/"
         self.assertIn(route, ("index.html", "404.html",
                               "disclosure/index.html", "license/index.html",
-                              "contributors/index.html", "for-ai/index.html"),
+                              "contributors/index.html", "for-ai/index.html",
+                              "install/index.html"),
                       f"{rel}: a page the section map does not place")
         return None
 
     def test_top_bar_marks_the_section_of_every_page(self):
         """Each page marks exactly the bar link of its section (the bar
-        page itself and the pages under it), and the landing, disclosure,
-        licence and 404 pages mark none."""
+        page itself and the pages under it). Pages outside those sections
+        mark none."""
         sections = Counter()
         for rel, html in self.draft_html.items():
             nav = _NAV_RE.search(html).group(1)
