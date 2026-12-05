@@ -485,15 +485,16 @@ import importlib.util
 import inspect
 import json
 import os
-import posixpath
 import re
 import shutil
 import tempfile
+import unicodedata
 import unittest
 import urllib.parse
 from collections import Counter, namedtuple
 from contextlib import redirect_stdout
 from html import unescape
+from html.parser import HTMLParser
 from io import StringIO
 from pathlib import Path
 from unittest import mock
@@ -1034,91 +1035,42 @@ def _link_reaches_dot_claude(page_rel, value, origin):
     return path is not None and ".claude" in re.split(r"[/\\]", path)
 
 
-_INSTALL_MENTION_RE = re.compile(rb"/install(?![\w-])", re.IGNORECASE)
-_INSTALL_HTTP_PORTS = {"http": 80, "https": 443}
+# Unicode 16.0 DerivedCoreProperties.txt, Default_Ignorable_Code_Point.
+# The standard library does not expose this property.
+_DEFAULT_IGNORABLE_RANGES = (
+    (0x00AD, 0x00AD), (0x034F, 0x034F), (0x061C, 0x061C),
+    (0x115F, 0x1160), (0x17B4, 0x17B5), (0x180B, 0x180F),
+    (0x200B, 0x200F), (0x202A, 0x202E), (0x2060, 0x206F),
+    (0x3164, 0x3164), (0xFE00, 0xFE0F), (0xFEFF, 0xFEFF),
+    (0xFFA0, 0xFFA0), (0xFFF0, 0xFFF8), (0x1BCA0, 0x1BCA3),
+    (0x1D173, 0x1D17A), (0xE0000, 0xE0FFF),
+)
+_INSTALL_DECODE_TRANSLATION = {
+    codepoint: None
+    for start, end in _DEFAULT_IGNORABLE_RANGES
+    for codepoint in range(start, end + 1)
+}
+# NFKC folds both fullwidth and halfwidth dots to "." or "\u3002".
+# URL parsing also discards ASCII tabs and newlines, including inside a word.
+_INSTALL_DECODE_TRANSLATION.update(str.maketrans("\\\u3002", "/.", "\t\n\r"))
+_INSTALL_MENTION_PATTERN = re.compile("install", re.IGNORECASE)
+_INSTALL_MENTIONS_FIXTURE = Path(__file__).with_name("fixtures") / "install-mentions.json"
 
 
-def _files_mentioning_install(output):
-    return {
-        path.relative_to(output).as_posix()
-        for path in output.rglob("*")
-        if path.is_file() and _INSTALL_MENTION_RE.search(path.read_bytes())
-    }
-
-
-def _resolve_install_url(build, base_url, value):
-    value = build._clean_destination_value(value)
-    # The build helper handles explicit HTTP(S) URLs. Relative references
-    # inherit the same backslash rule from their HTTP(S) base.
-    cut = re.match(r"[^?#]*", value).end()
-    value = value[:cut].replace("\\", "/") + value[cut:]
-
-    base_scheme = urllib.parse.urlsplit(base_url).scheme
-    scheme, _, rest = value.partition(":")
-    scheme = scheme.lower()
-    if scheme in _INSTALL_HTTP_PORTS and (
-            scheme != base_scheme or rest.startswith("//")):
-        # A different special scheme or two slashes starts an authority.
-        return urllib.parse.urlsplit(f"{scheme}://{rest.lstrip('/')}")
-    if value.startswith("//"):
-        return urllib.parse.urlsplit(f"{base_scheme}://{value.lstrip('/')}")
-    return urllib.parse.urlsplit(urllib.parse.urljoin(base_url, value))
-
-
-def _link_reaches_install(build, base_url, value):
-    """Resolve a URL and recognize the Install route at the site's host."""
-    site_host = urllib.parse.urlsplit(build.SITE_BASE).hostname
+def _decode_install_mentions(data):
+    """Decode built file bytes for the Install mentions allowlist."""
     try:
-        target = _resolve_install_url(build, base_url, value)
-        default_port = _INSTALL_HTTP_PORTS.get(target.scheme)
-        if default_port is None or target.port not in (None, default_port):
-            return False
-    except ValueError:
-        # Arbitrary values can contain invalid URL syntax.
-        return False
-    if urllib.parse.unquote(target.hostname or "").lower() != site_host:
-        return False
-    path = urllib.parse.unquote(target.path)
-    path = posixpath.normpath("/" + path.lstrip("/"))
-    return path in {"/install", "/install/index.html"}
-
-
-def _install_text_urls(build, rel, text):
-    """Read URLs from the formats of the built text outputs."""
-    if rel == "llms.txt":
-        yield from (dest for _, dest, _ in build._llms_links(rel, text))
-        return
-    if rel == "sitemap.xml":
-        urls = [dest for _, _, dest in build._xml_destinations(rel, text)]
-        install_url = build.SITE_BASE + "/install/"
-        if install_url in urls:
-            urls.remove(install_url)
-        yield from urls
-        return
-
-    for line in text.splitlines():
-        value = line.strip()
-        if not value or value.startswith("#"):
-            continue
-        if rel == "_redirects":
-            yield from value.split()[:2]  # Rule source and target.
-        elif rel == "robots.txt":
-            field, _, dest = value.partition("#")[0].partition(":")
-            if field.strip().lower() in {"allow", "disallow", "sitemap"}:
-                yield dest
-        elif not line[0].isspace():
-            yield value  # A _headers rule path.
-        else:
-            field, _, dest = value.partition(":")
-            field = field.lower()
-            if field in {"location", "content-location"}:
-                yield dest
-            elif field == "link":
-                yield from re.findall(r"<([^<>]*)>", dest)
-            elif field == "refresh":
-                yield build._meta_refresh_url(dest) or dest
-            else:
-                yield from re.findall(r"(?:https?:|[/\\]{2})[^\s;]+", dest, re.I)
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        text = data.decode("latin-1")
+    while True:
+        decoded = urllib.parse.unquote(unescape(text))
+        decoded = unicodedata.normalize("NFKC", decoded).translate(
+            _INSTALL_DECODE_TRANSLATION
+        )
+        if decoded == text:
+            return decoded
+        text = decoded
 
 
 def _address_params(href):
@@ -3085,12 +3037,14 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertIn(repository, _HREF_RE.findall(self.draft_html["index.html"]))
 
     def test_other_pages_do_not_link_to_install(self):
-        """Check built HTML and text for inbound Install URLs.
+        """Allow only the reviewed counts of decoded Install mentions.
 
-        A URL built only by CSS or script at run time is not read.
+        A link assembled at run time whose letters never appear as "install"
+        in any decoded built file escapes the count. Assembling such a link
+        requires script, and inline script bodies are banned below.
         """
-        # main() writes the link manifest separately from the site files and
-        # reports it relative to REPO_ROOT. Put both in the temporary tree.
+        # Keep the separately written repository manifest under the same
+        # temporary root so the count covers every file the build writes.
         with tempfile.TemporaryDirectory(dir=REPO_ROOT) as tmp:
             output = Path(tmp)
             manifest = output / ".web" / "corpus-link-manifest.md"
@@ -3100,163 +3054,97 @@ class DraftSiteRenderTests(unittest.TestCase):
                     redirect_stdout(stdout):
                 self.assertEqual(self.mod.main(["--out", str(output)]), 0,
                                  stdout.getvalue())
-            self._assert_no_install_links(output)
+            self._assert_install_mentions(output)
+            self._assert_install_html_restrictions(output)
 
-    def _assert_no_install_links(self, output):
-        class PageParser(self.mod._OutputLinkParser):
-            base_href = None
+    def _assert_install_mentions(self, output):
+        expected = json.loads(_INSTALL_MENTIONS_FIXTURE.read_text(encoding="utf-8"))
+        files = {
+            path.relative_to(output).as_posix(): path
+            for path in output.rglob("*") if path.is_file()
+        }
+        differences = []
+        for rel in sorted(files.keys() | expected.keys()):
+            data = files[rel].read_bytes() if rel in files else b""
+            decoded = _decode_install_mentions(data)
+            matches = list(_INSTALL_MENTION_PATTERN.finditer(decoded))
+            count = expected.get(rel, 0)
+            if len(matches) == count:
+                continue
+            differences.append(f"{rel}: expected {count}, actual {len(matches)}")
+            for match in matches:
+                start = max(0, match.start() - 40)
+                end = match.end() + 40
+                differences.append(f"  {decoded[start:end]!r}")
+
+        if differences:
+            differences.append(
+                "Update install-mentions.json only after review confirms "
+                "no link to /install/ was added."
+            )
+            self.fail("\n".join(differences))
+
+    def _assert_install_html_restrictions(self, output):
+        class PageParser(HTMLParser):
+            forbidden_element = None
             has_srcdoc = False
             body_tag = None
             inline_body = None
 
             def handle_starttag(self, tag, attrs):
-                super().handle_starttag(tag, attrs)
-                for name, value in attrs:
-                    if name == "srcdoc":
-                        self.has_srcdoc = True
-                    if tag == "base" and name == "href" and self.base_href is None:
-                        self.base_href = value or ""
+                if tag in {"frame", "iframe", "embed", "object"}:
+                    self.forbidden_element = tag
+                if any(name == "srcdoc" for name, _ in attrs):
+                    self.has_srcdoc = True
                 if tag in {"script", "style"}:
                     self.body_tag = tag
 
+            def handle_startendtag(self, tag, attrs):
+                self.handle_starttag(tag, attrs)
+                # HTML ignores the self-closing slash on script and style.
+                if tag in {"script", "style"}:
+                    self.inline_body = tag
+
             def handle_endtag(self, tag):
-                super().handle_endtag(tag)
                 if tag == self.body_tag:
                     self.body_tag = None
 
             def handle_data(self, data):
-                super().handle_data(data)
                 if self.body_tag and data:
                     self.inline_body = self.body_tag
 
-        for path in output.rglob("*.html"):
-            rel = path.relative_to(output).as_posix()
+        for path in sorted(output.rglob("*.html")):
             if not path.is_file():
                 continue
+            rel = path.relative_to(output).as_posix()
             parser = PageParser()
             parser.feed(path.read_text(encoding="utf-8"))
             parser.close()
             self.assertFalse(parser.has_srcdoc, f"{rel}: contains srcdoc")
+            self.assertIsNone(parser.forbidden_element,
+                              f"{rel}: contains <{parser.forbidden_element}>")
             self.assertIsNone(parser.inline_body,
                               f"{rel}: inline {parser.inline_body} body")
             self.assertIsNone(parser.body_tag, f"{rel}: unclosed <{parser.body_tag}>")
-            if rel == "install/index.html":
-                continue
-            page_url = self.mod._site_url_for(self.draft_variant, rel)
-            base_url = page_url
-            if parser.base_href is not None:
-                try:
-                    base = _resolve_install_url(self.mod, page_url, parser.base_href)
-                    if base.scheme in _INSTALL_HTTP_PORTS and base.hostname:
-                        _ = base.port  # Reject invalid port syntax before using the base.
-                        base_url = base.geturl()
-                except ValueError:
-                    pass  # An invalid first base href leaves the page URL in effect.
-            for tag, name, value, _ in parser.values:
-                where = f"{rel}: <{tag} {name}>"
-                base = page_url if (tag, name) == ("base", "href") else base_url
-                for url in self.mod._attr_url_candidates(tag, name, value, where):
-                    if _link_reaches_install(self.mod, base, url):
-                        self.fail(f"{where} reaches /install/ via {url!r}")
 
-        for rel in ("llms.txt", "_redirects", "_headers", "robots.txt", "sitemap.xml"):
-            text = (output / rel).read_text(encoding="utf-8")
-            for url in _install_text_urls(self.mod, rel, text):
-                if _link_reaches_install(self.mod, self.mod.SITE_BASE + "/", url):
-                    self.fail(f"{rel}: URL reaches /install/ via {url!r}")
-
-        self.assertEqual(_files_mentioning_install(output),
-                         {"install/index.html", "sitemap.xml"})
-
-    _INSTALL_RESOLUTION_CASES = {
-        "root-relative": ("index.html", '<a href="install/">Install</a>'),
-        "percent-encoded": ("index.html", '<a href="/%69nstall/">Install</a>'),
-        "entity-encoded": ("index.html", '<a href="&#47;install/">Install</a>'),
-        "meta-refresh": ("index.html", '<meta content="0; URL=\'install/\'" '
-                         'http-equiv="refresh">'),
-        "non-href": ("browse/index.html", '<div data-destination="../%69nstall/">'
-                     '</div>'),
-        "backslash": ("browse/index.html", r'<a href="\install/">Install</a>'),
-        "surrounding-space": ("index.html", '<a href=" install/ ">Install</a>'),
-        "dot-backslash": ("browse/index.html", r'<a href="/.\install/">Install</a>'),
-        "page-base": ("browse/index.html", '<head><base href="/"></head>'
-                      '<a href="install/">Install</a>'),
-        "encoded-host-and-path": ("browse/index.html",
-                                  '<a href="//%67rclibrary.ai/%69nstall/">Install</a>'),
-        "http-default-port": ("browse/index.html",
-                              '<a href="http://grclibrary.ai:80/install/">Install</a>'),
-        "refresh-backslash": ("browse/index.html",
-                              r'<meta http-equiv="refresh" content="0;url=\install/">'),
-        "llms": ("llms.txt", "- [Install](https://grclibrary.ai/%69nstall/)\n"),
-    }
-
-    def test_install_resolution_catches_inbound_links(self):
-        for name, (rel, markup) in self._INSTALL_RESOLUTION_CASES.items():
-            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
-                output = Path(tmp)
-                install_page = output / "install/index.html"
-                install_page.parent.mkdir()
-                install_page.write_text('<link rel="canonical" href="/install/">',
-                                        encoding="utf-8")
-                (output / "sitemap.xml").write_text(
-                    self.mod.render_sitemap(self.draft_variant, ["install/index.html"]),
-                    encoding="utf-8")
-                for text_file in ("llms.txt", "_redirects", "_headers", "robots.txt"):
-                    (output / text_file).touch()
-                page = output / rel
-                page.parent.mkdir(parents=True, exist_ok=True)
-                page.write_text(markup, encoding="utf-8")
-                with self.assertRaisesRegex(AssertionError,
-                                            rf"^{re.escape(rel)}: .* reaches /install/"):
-                    self._assert_no_install_links(output)
-
-    def test_install_byte_scan_catches_route_mentions(self):
-        cases = {
-            "llms.txt": b"- [Install](https://grclibrary.ai/install)\n",
-            "slashless.html": b'<a href="/install">Install</a>',
-            "http.html": b'<a href="http://grclibrary.ai/install/">Install</a>',
-            "refresh.html": b'<meta http-equiv="refresh" content="0;url=/install/">',
-            "encoded-dot.html": b'<a href="/browse/%2e/../install/">Install</a>',
-            "dot.html": b'<a href="https://grclibrary.ai/browse/../install/">Install</a>',
-            "port.html": b'<a href="https://grclibrary.ai:443/install/">Install</a>',
-            "src.html": b'<iframe src="/install/"></iframe>',
-            "action.html": b'<form action="/install/"></form>',
-            "formaction.html": b'<button formaction="/install/">Install</button>',
-            "data.html": b'<div data-href="/install/"></div>',
-            "assets/raw.bin": b"\xffread /InStAlL?source=browse\x00",
-            "plain.txt": b"See /install#main-content",
-        }
-        with tempfile.TemporaryDirectory() as tmp:
-            output = Path(tmp)
-            for rel, content in cases.items():
-                path = output / rel
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(content)
-            (output / "other.txt").write_bytes(
-                b"/installation /install-guide /install_guide /install2")
-            self.assertEqual(_files_mentioning_install(output), set(cases))
-
-    def test_install_link_detection_normalizes_origin_and_path(self):
-        page_url = self.mod.SITE_BASE + "/browse/"
+    def test_install_mention_decoder(self):
         cases = (
-            ("https://grclibrary.ai:443/install/", True),
-            ("http://grclibrary.ai/install/", True),
-            ("http://grclibrary.ai:80/install/", True),
-            ("https://grclibrary.ai/browse/../install/", True),
-            ("//GRCLIBRARY.AI/install/?source=browse#main-content", True),
-            ("\x01 /in\ts\nta\rll/ \x1f", True),
-            ("../install/index.html", True),
-            ("install/", False),
-            ("https://grclibrary.ai:444/install/", False),
-            ("http://grclibrary.ai:443/install/", False),
-            ("//grclibrary.ai.example/install/", False),
-            ("//grclibrary.ai:invalid/install/", False),
-            ("http://[", False),
+            (b"/%69nstall/", "/install/"),
+            (b"/&#x69;nstall/", "/install/"),
+            (b"/%26amp%3B%23x69%3Bnstall/", "/install/"),
+            ("https://ｇｒｃｌｉｂｒａｒｙ．ａｉ/ｉｎｓｔａｌｌ/", "https://grclibrary.ai/install/"),
+            ("https://grclibrary.a\u00adi/in\u200bstall/", "https://grclibrary.ai/install/"),
+            (b"https://grclibrary%E3%80%82ai/%69nstall/", "https://grclibrary.ai/install/"),
+            (r"https:\\grclibrary.ai\%69nstall\\", "https://grclibrary.ai/install//"),
+            (b"/a/%2e%2e/../%69nstall/", "/a/../../install/"),
+            (b"/in\ts\nta\rll/", "/install/"),
+            (b"/in\xadstall/", "/install/"),
+            ("/in\u034fsta\U000e0100ll/", "/install/"),
         )
-        for href, reaches_install in cases:
-            with self.subTest(href=href):
-                self.assertEqual(_link_reaches_install(self.mod, page_url, href),
-                                 reaches_install)
+        for spelling, decoded in cases:
+            with self.subTest(spelling=spelling):
+                data = spelling.encode("utf-8") if isinstance(spelling, str) else spelling
+                self.assertEqual(_decode_install_mentions(data), decoded)
 
     def test_redirects_file_exact(self):
         # The slashless and index.html spellings of the two redirected
