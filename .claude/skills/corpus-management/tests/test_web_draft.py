@@ -952,7 +952,7 @@ APPROVED_VALUE_PARAGRAPH = (
     "auditor will ask about. They are free to adopt and adapt under "
     "CC BY-SA 4.0. They are organization-neutral templates: you adapt them "
     "with your own names and details and approve them; adopting them confers "
-    "no certification, and legal advice is outside the library."
+    "no certification. The library's documents do not constitute legal advice."
 )
 
 # The executive layer's authority qualifier as each of its three draft page
