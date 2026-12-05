@@ -1046,14 +1046,19 @@ def _files_mentioning_install(output):
 
 
 def _link_reaches_install(page_url, href):
-    """Resolve a parsed href and recognize the install route on this origin."""
+    """Resolve a parsed attribute URL and recognize the install route on this origin."""
     page = urllib.parse.urlsplit(page_url)
-    target = urllib.parse.urlsplit(urllib.parse.urljoin(page_url, href))
-    if (target.scheme, target.hostname) != (page.scheme, page.hostname):
+    try:
+        target = urllib.parse.urlsplit(urllib.parse.urljoin(page_url, href))
+        if (target.scheme, target.hostname) != (page.scheme, page.hostname):
+            return False
+        target_port = target.port
+    except ValueError:
+        # Arbitrary attribute values can contain invalid URL syntax.
         return False
     default_port = {"http": 80, "https": 443}[page.scheme]
     page_port = default_port if page.port is None else page.port
-    target_port = default_port if target.port is None else target.port
+    target_port = default_port if target_port is None else target_port
     if target_port != page_port:
         return False
     path = urllib.parse.unquote(target.path)
@@ -3036,8 +3041,50 @@ class DraftSiteRenderTests(unittest.TestCase):
                     redirect_stdout(stdout):
                 self.assertEqual(self.mod.main(["--out", str(output)]), 0,
                                  stdout.getvalue())
-            self.assertEqual(_files_mentioning_install(output),
-                             {"install/index.html", "sitemap.xml"})
+            self._assert_no_install_links(output)
+
+    def _assert_no_install_links(self, output):
+        self.assertEqual(_files_mentioning_install(output),
+                         {"install/index.html", "sitemap.xml"})
+        for path in output.rglob("*.html"):
+            rel = path.relative_to(output).as_posix()
+            if rel == "install/index.html" or not path.is_file():
+                continue
+            page_url = self.mod._site_url_for(self.draft_variant, rel)
+            # The HTML parser unescapes attribute values as it reads them.
+            for tag, name, value, _ in self.mod._html_attribute_values(
+                    path.read_text(encoding="utf-8")):
+                if tag == "meta" and name == "content":
+                    value = self.mod._meta_refresh_url(value) or value
+                if _link_reaches_install(page_url, value):
+                    self.fail(f"{rel}: <{tag} {name}> reaches /install/ via {value!r}")
+
+    _INSTALL_RESOLUTION_CASES = {
+        "root-relative": ("index.html", '<a href="install/">Install</a>'),
+        "percent-encoded": ("index.html", '<a href="/%69nstall/">Install</a>'),
+        "entity-encoded": ("index.html", '<a href="&#47;install/">Install</a>'),
+        "meta-refresh": ("index.html", '<meta content="0; URL=\'install/\'" '
+                         'http-equiv="refresh">'),
+        "non-href": ("browse/index.html", '<div data-destination="../%69nstall/">'
+                     '</div>'),
+    }
+
+    def test_install_resolution_catches_inbound_links(self):
+        for name, (rel, markup) in self._INSTALL_RESOLUTION_CASES.items():
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                output = Path(tmp)
+                install_page = output / "install/index.html"
+                install_page.parent.mkdir()
+                install_page.write_text('<link rel="canonical" href="/install/">',
+                                        encoding="utf-8")
+                (output / "sitemap.xml").write_text("<loc>/install/</loc>",
+                                                    encoding="utf-8")
+                page = output / rel
+                page.parent.mkdir(parents=True, exist_ok=True)
+                page.write_text(markup, encoding="utf-8")
+                with self.assertRaisesRegex(AssertionError,
+                                            rf"^{re.escape(rel)}: .* reaches /install/"):
+                    self._assert_no_install_links(output)
 
     def test_install_byte_scan_catches_route_mentions(self):
         cases = {
@@ -3075,6 +3122,8 @@ class DraftSiteRenderTests(unittest.TestCase):
             ("install/", False),
             ("https://grclibrary.ai:444/install/", False),
             ("//grclibrary.ai.example/install/", False),
+            ("//grclibrary.ai:invalid/install/", False),
+            ("http://[", False),
         )
         for href, reaches_install in cases:
             with self.subTest(href=href):
