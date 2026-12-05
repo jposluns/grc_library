@@ -4224,7 +4224,9 @@ class DraftSiteRenderTests(unittest.TestCase):
         with a pointer to NOTICE.md for its terms. The former closing
         callout, which said documentation and content go out under
         Creative Commons licences, is omitted: the shared template's own
-        documentation the site serves is not under one."""
+        documentation the site serves is not under one. The whole rendered
+        page must equal the fixture license-page.html byte for byte, so an
+        element, callout or label added anywhere on the page fails."""
         page = self.draft_html["license/index.html"]
         self.assertNotIn(self._LICENCE_CALLOUT, page,
                          "the former callout is omitted")
