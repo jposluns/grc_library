@@ -4218,15 +4218,18 @@ class DraftSiteRenderTests(unittest.TestCase):
         "software, and Creative Commons licences for documentation and "
         "content.")
 
-    def test_licence_page_names_no_other_licence_and_keeps_callout(self):
+    def test_licence_page_names_no_other_licence_and_has_no_callout(self):
         """The rendered licence page names no licence other than CC BY-SA
         4.0 by any identifier: the vendored material is credited by name
-        with a pointer to NOTICE.md for its terms, and the owner's callout
-        stays word for word."""
+        with a pointer to NOTICE.md for its terms. The former closing
+        callout, which said documentation and content go out under
+        Creative Commons licences, is omitted: the shared template's own
+        documentation the site serves is not under one."""
         page = self.draft_html["license/index.html"]
-        self.assertIn(
-            '<div class="callout"><p>' + self._LICENCE_CALLOUT
-            + "</p></div>", page, "the callout stays exactly")
+        self.assertNotIn(self._LICENCE_CALLOUT, page,
+                         "the former callout is omitted")
+        self.assertNotIn("prefers to publish openly", page)
+        self.assertNotIn('<div class="callout">', page)
         for name, pattern, sample in self._OTHER_LICENCES:
             with self.subTest(licence=name):
                 self.assertRegex(sample, pattern,
