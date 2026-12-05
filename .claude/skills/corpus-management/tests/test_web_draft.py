@@ -485,6 +485,7 @@ import importlib.util
 import inspect
 import json
 import os
+import posixpath
 import re
 import shutil
 import tempfile
@@ -1029,6 +1030,22 @@ def _link_reaches_dot_claude(page_rel, value, origin):
     backslash, which a browser reads as "/"."""
     path = _on_site_link_path(page_rel, value, origin)
     return path is not None and ".claude" in re.split(r"[/\\]", path)
+
+
+def _link_reaches_install(page_url, href):
+    """Resolve a parsed href and recognize the install route on this origin."""
+    page = urllib.parse.urlsplit(page_url)
+    target = urllib.parse.urlsplit(urllib.parse.urljoin(page_url, href))
+    if (target.scheme, target.hostname) != (page.scheme, page.hostname):
+        return False
+    default_port = {"http": 80, "https": 443}[page.scheme]
+    page_port = default_port if page.port is None else page.port
+    target_port = default_port if target.port is None else target.port
+    if target_port != page_port:
+        return False
+    path = urllib.parse.unquote(target.path)
+    path = posixpath.normpath("/" + path.lstrip("/"))
+    return path in {"/install", "/install/index.html"}
 
 
 def _address_params(href):
@@ -2938,6 +2955,11 @@ class DraftSiteRenderTests(unittest.TestCase):
 
     def test_install_page_has_three_numbered_steps_with_working_destinations(self):
         html = self.draft_html["install/index.html"]
+        head = html.partition("</head>")[0]
+        self.assertIn('<script src="/assets/baseline/copy.js" defer></script>', head)
+        self.assertIn(
+            '<p class="vh" id="copy-status" role="status" aria-live="polite"></p>',
+            html)
         main = html.split('<main id="main-content">', 1)[1].split("</main>", 1)[0]
         body = re.fullmatch(
             r'\s*<div class="wrap"><div class="doc measure-full">\n'
@@ -2990,15 +3012,35 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertIn(repository, _HREF_RE.findall(self.draft_html["index.html"]))
 
     def test_other_pages_do_not_link_to_install(self):
-        for rel, html in self.draft_html.items():
-            if rel == "install/index.html":
+        self.assertTrue("install/index.html" in self.draft_html,
+                        "the build must emit the install page")
+        for rel, content in self.site_pages:
+            if rel in {"install/index.html", "sitemap.xml"}:
                 continue
-            for href in _HREF_RE.findall(html):
-                path = _on_site_link_path(rel, href, self.mod.SITE_BASE)
-                if path is not None:
-                    self.assertNotIn(path.rstrip("/"),
-                                     {"/install", "/install/index.html"},
-                                     f"{rel}: {href}")
+            if rel.endswith(".html"):
+                page_url = self.mod._site_url_for(self.draft_variant, rel)
+                for _, name, href, _ in self.mod._html_attribute_values(content):
+                    if name == "href":
+                        self.assertFalse(_link_reaches_install(page_url, href),
+                                         f"{rel}: {href}")
+            else:
+                needle = "/install/" if isinstance(content, str) else b"/install/"
+                self.assertFalse(needle in content, f"{rel} must not mention /install/")
+
+    def test_install_link_detection_normalizes_origin_and_path(self):
+        page_url = self.mod.SITE_BASE + "/browse/"
+        cases = (
+            ("https://grclibrary.ai:443/install/", True),
+            ("https://grclibrary.ai/browse/../install/", True),
+            ("//GRCLIBRARY.AI/install/?source=browse#main-content", True),
+            ("../install/index.html", True),
+            ("install/", False),
+            ("https://grclibrary.ai:444/install/", False),
+            ("https://grclibrary.ai.example/install/", False),
+        )
+        for href, reaches_install in cases:
+            with self.subTest(href=href):
+                self.assertEqual(_link_reaches_install(page_url, href), reaches_install)
 
     def test_redirects_file_exact(self):
         # The slashless and index.html spellings of the two redirected

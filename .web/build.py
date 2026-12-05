@@ -9914,9 +9914,9 @@ def render_draft_variant(figures, variant, ledger=None):
         )
 
     if disclosure_at is not None:
-        # The evidence list adds links only, so one draft render of the
-        # disclosure page tells what it loads itself; the page then keeps
-        # its place in the order.
+        # The scripts a page loads come from its head, never from the
+        # evidence list, so one draft render of the disclosure page tells
+        # what it loads itself; the page then keeps its place in the order.
         slot, template_name, out_rel = disclosure_at
         prefix = site_prefix_for(variant) + "/assets/baseline/"
         own, _ = render_page(
