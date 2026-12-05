@@ -492,6 +492,7 @@ import unittest
 import urllib.parse
 from collections import Counter, namedtuple
 from html import unescape
+from html.parser import HTMLParser
 from pathlib import Path
 from unittest import mock
 
@@ -2798,6 +2799,60 @@ class RepoLinkAllowListTests(unittest.TestCase):
         self.assertEqual(self.mod._PENDING_REPO_EMISSIONS, [])
 
 
+_VOID_ELEMENTS = frozenset((
+    "area", "base", "br", "col", "embed", "hr", "img", "input", "link",
+    "meta", "source", "track", "wbr"))
+
+
+def _callouts_and_note_labels(page):
+    """Parse a rendered page and return the tags of elements whose class
+    list holds the token callout, and the number of elements whose class
+    list holds the token lbl and whose text, stripped, is Note. The HTML
+    parser decodes entities and accepts any quoting and spacing, so a
+    class list in any order or spelling is read as the browser reads it."""
+
+    class _Scan(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.callouts = []
+            self.note_labels = 0
+            self.stack = []
+
+        def handle_starttag(self, tag, attrs):
+            tokens = " ".join(
+                value or "" for name, value in attrs
+                if name == "class").split()
+            if "callout" in tokens:
+                self.callouts.append(tag)
+            if tag not in _VOID_ELEMENTS:
+                self.stack.append((tag, "lbl" in tokens, []))
+
+        def handle_startendtag(self, tag, attrs):
+            tokens = " ".join(
+                value or "" for name, value in attrs
+                if name == "class").split()
+            if "callout" in tokens:
+                self.callouts.append(tag)
+
+        def handle_endtag(self, tag):
+            while self.stack:
+                open_tag, is_lbl, text = self.stack.pop()
+                if is_lbl and "".join(text).strip() == "Note":
+                    self.note_labels += 1
+                if open_tag == tag:
+                    break
+
+        def handle_data(self, data):
+            for _tag, is_lbl, text in self.stack:
+                if is_lbl:
+                    text.append(data)
+
+    scan = _Scan()
+    scan.feed(page)
+    scan.close()
+    return scan.callouts, scan.note_labels
+
+
 class DraftSiteRenderTests(unittest.TestCase):
     """Tests over one shared full-site render (the heavy fixture)."""
 
@@ -4218,6 +4273,27 @@ class DraftSiteRenderTests(unittest.TestCase):
         "software, and Creative Commons licences for documentation and "
         "content.")
 
+    def test_callout_scan_reads_any_spelling(self):
+        """The scan that the licence-page test relies on finds a callout
+        class token and a Note label in any quoting, spacing, order or
+        entity spelling, and ignores a class that only begins with
+        callout or a label whose text is not Note."""
+        cases = (
+            ('<div class="callout"><p>x</p></div>', (["div"], 0)),
+            ("<div class='extra callout'><p>x</p></div>", (["div"], 0)),
+            ('<div class = "extra callout"></div>', (["div"], 0)),
+            ('<div class="extra call&#111;ut"></div>', (["div"], 0)),
+            ('<div class="callout-extra"></div>', ([], 0)),
+            ('<p class="lbl accent blk">Note</p>', ([], 1)),
+            ('<p class="accent lbl blk">Note</p>', ([], 1)),
+            ('<p class="lbl"> Note </p>', ([], 1)),
+            ('<p class="lbl">Notes</p>', ([], 0)),
+        )
+        for html_text, expected in cases:
+            with self.subTest(html=html_text):
+                self.assertEqual(_callouts_and_note_labels(html_text),
+                                 expected)
+
     def test_licence_page_names_no_other_licence_and_has_no_callout(self):
         """The rendered licence page names no licence other than CC BY-SA
         4.0 by any identifier: the vendored material is credited by name
@@ -4229,10 +4305,10 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertNotIn(self._LICENCE_CALLOUT, page,
                          "the former callout is omitted")
         self.assertNotIn("prefers to publish openly", page)
-        self.assertNotRegex(page, r'class="[^"]*\bcallout\b',
-                            "no element carries the callout class")
-        self.assertNotRegex(page, r'class="lbl[^"]*">Note</p>',
-                            "no orphaned Note label")
+        callouts, note_labels = _callouts_and_note_labels(page)
+        self.assertEqual(callouts, [],
+                         "no element carries the callout class")
+        self.assertEqual(note_labels, 0, "no orphaned Note label")
         for name, pattern, sample in self._OTHER_LICENCES:
             with self.subTest(licence=name):
                 self.assertRegex(sample, pattern,
