@@ -1012,10 +1012,8 @@ NARRATIVE_ROUTE_PREFIX = "decisions/"
 # future second shell carries its own reservation; ``narr-intro`` is the
 # renderer's own intro-section id and is always present.
 NARRATIVE_SHELL_IDS = {
-    # The shell's ids are every id its narrative.html carries (the
-    # skip-link target and two heading anchors; the copy-status live region
-    # left with opt-in copy.js: no draft page loads
-    # copy.js, so no template carries the region it would write to).
+    # The shell's ids are every id its narrative.html carries. The
+    # copy-status live region belongs to the install page only.
     "templates-draft": {
         "narr-intro", "main-content", "source", "domains",
     },
@@ -2944,8 +2942,10 @@ class _SourceEmissionParser(HTMLParser):
 # partial fails the build naming the template and the value, so a template
 # edit can never mint free allowance.
 TEMPLATE_EMISSION_ALLOWLIST = {
-    ("install.html", "a", None, f"GitHub ({GITHUB_REPO_ROOT})"):
-        "the install step shows the repository address in its link label",
+    ("install.html", "code", None, f"git clone {GITHUB_REPO_ROOT}"):
+        "the install step gives readers a copyable clone command",
+    ("install.html", "a", "href", f"{GITHUB_REPO_ROOT}/archive/refs/heads/main.zip"):
+        "the install step links directly to the main branch archive",
     ("partials/footer.html", "a", "href", "https://github.com/jposluns"):
         "the footer's GitHub tile links the owner's profile",
     ("partials/footer.html", "a", "href",
@@ -9914,9 +9914,9 @@ def render_draft_variant(figures, variant, ledger=None):
         )
 
     if disclosure_at is not None:
-        # The scripts a page loads come from its head, never from the
-        # evidence list, so one draft render of the disclosure page tells
-        # what it loads itself; the page then keeps its place in the order.
+        # The evidence list adds links only, so one draft render of the
+        # disclosure page tells what it loads itself; the page then keeps
+        # its place in the order.
         slot, template_name, out_rel = disclosure_at
         prefix = site_prefix_for(variant) + "/assets/baseline/"
         own, _ = render_page(

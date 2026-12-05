@@ -2942,26 +2942,52 @@ class DraftSiteRenderTests(unittest.TestCase):
         body = re.fullmatch(
             r'\s*<div class="wrap"><div class="doc measure-full">\n'
             r'<h1 class="full">Install the GRC Documentation Library</h1>\n'
-            r'<ol class="num full">\n(.*?)\n</ol>\n</div></div>\s*', main, re.S)
+            r'(.*?)<ol class="num full">\n(.*?)\n</ol>\n</div></div>\s*', main, re.S)
         self.assertIsNotNone(body)
+        with self.subTest(check="lead paragraph"):
+            self.assertEqual(
+                body.group(1),
+                '<p class="full">The library is a set of Markdown governance '
+                'documents you copy and adapt to your organization; its audit '
+                'tools are optional.</p>\n')
         repository = "https://github.com/jposluns/grc_library"
+        archive = repository + "/archive/refs/heads/main.zip"
+        steps = re.split(r"(?<=</li>)\n", body.group(2))
+        self.assertEqual(len(steps), 3)
+        first_step = steps[0]
+        new_tab = '<span class="vh"> (opens in a new tab)</span>'
+        with self.subTest(check="GitHub link"):
+            self.assertIn(
+                f'<a href="{repository}" target="_blank" '
+                f'rel="noopener noreferrer">GitHub{new_tab}</a>', first_step)
+        with self.subTest(check="clone command block"):
+            self.assertIn(
+                '\n<pre id="clone-command" class="hascopy">'
+                '<button class="copy" type="button" data-copy="clone-command" '
+                f'hidden>Copy</button><code>git clone {repository}</code></pre>\n',
+                first_step)
+        with self.subTest(check="zip download link"):
+            self.assertIn(
+                f'<a href="{archive}" target="_blank" rel="noopener noreferrer">'
+                f'Download the library as a zip{new_tab}</a>', first_step)
         expected = (
-            (f"Clone or download the library from GitHub ({repository}).", repository),
+            ("Clone or download the library from GitHub.", (repository, archive)),
             ("Start from the Adopter Quickstart Template.",
-             "/documents/governance/template-quickstart/"),
-            ("Point your AI assistant at the For AI page.", "/for-ai/"),
+             ("/documents/governance/template-quickstart/",)),
+            ("Point your AI assistant at the For AI page.", ("/for-ai/",)),
         )
-        steps = body.group(1).splitlines()
-        self.assertEqual(len(steps), len(expected))
-        for step, (text, href) in zip(steps, expected):
-            self.assertRegex(step, r"^<li>(?:(?!</?li\b).)+</li>$")
-            self.assertEqual(self.mod._plain(step), text)
-            self.assertEqual([value for anchor in _ANCHOR_RE.findall(step)
-                              for value in _HREF_RE.findall(anchor)], [href])
-            if href.startswith("/"):
-                self.assertIn(_page_rel_for(href), self.draft_html)
-            else:
-                self.assertIn(href, _HREF_RE.findall(self.draft_html["index.html"]))
+        for number, (step, (text, hrefs)) in enumerate(zip(steps, expected), 1):
+            with self.subTest(step=number):
+                self.assertRegex(step, r"(?s)^<li>(?:(?!</?li\b).)+</li>$")
+                step_text = step.partition("\n")[0] if number == 1 else step
+                self.assertEqual(self.mod._plain(step_text), text)
+                destinations = tuple(value for anchor in _ANCHOR_RE.findall(step)
+                                     for value in _HREF_RE.findall(anchor))
+                self.assertEqual(destinations, hrefs)
+                for href in hrefs:
+                    if href.startswith("/"):
+                        self.assertIn(_page_rel_for(href), self.draft_html)
+        self.assertIn(repository, _HREF_RE.findall(self.draft_html["index.html"]))
 
     def test_other_pages_do_not_link_to_install(self):
         for rel, html in self.draft_html.items():
@@ -3590,7 +3616,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 'logos/grclibrary-touch.png">', html, rel)
             # Every script is opt-in per page (spec section 8), and copy.js
             # wires button[data-copy] targets, so it loads exactly on a
-            # page that has one (today: none).
+            # page that has one.
             self.assertEqual(
                 '<script src="/assets/baseline/copy.js" defer></script>'
                 in html,
