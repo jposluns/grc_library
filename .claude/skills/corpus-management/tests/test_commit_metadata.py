@@ -531,13 +531,20 @@ class FullRunnerFreshnessTests(unittest.TestCase):
             root = Path(tmp)
             tools = root / TOOLS.relative_to(ROOT)
             tools.mkdir(parents=True)
-            shutil.copyfile(TOOLS / "run_all_audits.sh", tools / "run_all_audits.sh")
+            for name in ("run_all_audits.sh", "lint-audit-gate-parity.py"):
+                shutil.copyfile(TOOLS / name, tools / name)
+            for name in ("data/audit-gates.txt", "specs/specification-audit-programme.md"):
+                target = tools.parent / name
+                target.parent.mkdir()
+                shutil.copyfile(TOOLS.parent / name, target)
             bindir = root / "bin"
             bindir.mkdir()
             stub = bindir / "python3"
             stub.write_text("#!" + sys.executable + "\n" +
                             "import os, pathlib, sys\n"
                             "scripts = [a for a in sys.argv[1:] if a.endswith('.py')]\n"
+                            "if '--roster-commands' in sys.argv[1:]:\n"
+                            "    os.execv(sys.executable, [sys.executable, *sys.argv[1:]])\n"
                             "if '-c' in sys.argv:\n"
                             "    print('0' * 32)\n"
                             "    raise SystemExit(0)\n"
@@ -550,6 +557,7 @@ class FullRunnerFreshnessTests(unittest.TestCase):
                    "GATE_LOG": str(log), "FAILED_GATE": failure, "FAIL_FAST": fast}
             result = subprocess.run(["bash", str(tools / "run_all_audits.sh")], env=env,
                                     capture_output=True, text=True, timeout=60)
+            self.assertTrue(log.exists(), result.stdout + result.stderr)
             return result, log.read_text().splitlines()
 
     def test_first_gate_failure_stops_immediately(self):

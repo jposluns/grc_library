@@ -41,6 +41,7 @@ This point-in-time check cannot stop a symlink swapped after resolution or a har
 from __future__ import annotations
 
 import ast
+import importlib.util
 import re
 import sys
 from pathlib import Path
@@ -59,6 +60,8 @@ TITLE_RE = re.compile(r"^\*\*Document Title:\*\*\s*(.+?)\s*\\?$", re.M)
 TYPE_RE = re.compile(r"^\*\*Document Type:\*\*\s*(.+?)\s*\\?$", re.M)
 
 GUARD = ".claude/skills/corpus-management/tools/pre-push-guard.sh"
+AUDIT_RUNNER = ".claude/skills/corpus-management/tools/run_all_audits.sh"
+AUDIT_ROSTER_RE = re.compile(r"--roster-commands (" + re.escape(AUDIT_RUNNER) + r")(?=[)\s])")
 # A guard stage that runs a runner script: a bare `.claude/skills/corpus-management/tools/<name>.sh` line.
 GUARD_RUNNER_RE = re.compile(r"^\s*(.claude/skills/corpus-management/tools/[a-z0-9_-]+\.sh)\s*$")
 # A generator drift check: a whole line `python3 [-I ...] <script>.py [flags]`
@@ -193,9 +196,31 @@ def guard_generators(root: Path = REPO_ROOT) -> list[str] | None:
     (``.claude/skills/corpus-management/tools/<name>.sh``) in place, and keeps each ``python3 <script>.py ...
     --check`` stage whose script exists (the guard skips an absent
     .web/build.py). None when the guard or a runner it names cannot be read
-    (absent, unreadable, or not UTF-8). A containment refusal propagates.
+    (absent, unreadable, or not UTF-8). A shared roster referenced by the guard must pass the inventory
+    check before its generator stages are used. A containment refusal propagates.
     """
     found: list[str] = []
+
+    def add(script: str, arguments) -> None:
+        if "--check" in arguments and script not in found and fixed_input_path(root, script).is_file():
+            found.append(script)
+
+    def add_roster(runner: str) -> bool:
+        fixed_input_path(root, runner)
+        module_path = Path(__file__).resolve().with_name("lint-audit-gate-parity.py")
+        spec = importlib.util.spec_from_file_location("audit_parity", module_path)
+        parity = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(parity)
+        for rel in (parity.AUDIT_ROSTER_PATH, parity.SPEC_PATH):
+            fixed_input_path(root, rel)
+        try:
+            rows = parity.validated_roster(root)
+        except parity.ParseError:
+            return False
+        for _, _, argv in rows:
+            script_index = 2 if argv[1] == "-I" else 1
+            add(argv[script_index], argv[script_index + 1:])
+        return True
 
     def walk(rel: str, expand_runners: bool) -> bool:
         path = fixed_input_path(root, rel)
@@ -206,16 +231,20 @@ def guard_generators(root: Path = REPO_ROOT) -> list[str] | None:
         if text is None:
             return False
         for line in text.splitlines():
+            roster = (AUDIT_ROSTER_RE.search(line)
+                      if rel == GUARD and not line.lstrip().startswith("#") else None)
+            if roster:
+                if not add_roster(roster.group(1)):
+                    return False
+                continue
             m = GUARD_RUNNER_RE.match(line)
             if m and expand_runners:
                 if not walk(m.group(1), False):
                     return False
                 continue
             m = CHECK_STAGE_RE.match(line)
-            if m and "--check" in m.group(2).split():
-                script = m.group(1)
-                if script not in found and fixed_input_path(root, script).is_file():
-                    found.append(script)
+            if m:
+                add(m.group(1), m.group(2).split())
         return True
 
     return found if walk(GUARD, True) else None

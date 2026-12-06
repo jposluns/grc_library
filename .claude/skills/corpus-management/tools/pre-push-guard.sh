@@ -27,15 +27,13 @@
 # stopping on the first failure:
 #
 #   1. Every .claude/skills/corpus-management/tools/run_all_audits.sh gate except gate 36, in runner order, by
-#      the runner's own name and command, read from its run_gate lines at run
-#      time (the same reading the fast path uses; see its grammar below).
+#      the names and commands validated by the shared roster checker,
+#      which both paths use before running any gate.
 #      On this full path each gate runs with the runner's advisory echo, as
 #      run_gate does: a per-gate GRC_RUNNER_ECHO_TOKEN, a passing gate's
 #      DUE-SOON lines always shown, and its WARN and NOTE lines shown when
 #      the gate opted in by printing the runner-echo marker with that token
-#      (gates 6, 72, 106 and 113). When the gate-list reading fails, the guard
-#      FAILS CLOSED to running .claude/skills/corpus-management/tools/run_all_audits.sh whole, gate 36
-#      included, so doubt never drops a check.
+#      (gates 6, 72, 106 and 113). The guard exits 2 if the roster check fails.
 #   1b. Gate 36 whole, as REGRESSION_SHARD_COUNT (6) parallel local shards:
 #      .claude/skills/corpus-management/tools/run-linter-regression.py
 #      --shard i/6, each in its OWN temporary detached checkout of the exact
@@ -86,8 +84,7 @@
 #      prints the command for that checkout alone (git worktree remove
 #      --force -- <checkout>, bash-quoted with printf %q), to run in this
 #      clone once its directory is gone. It never claims a removal that
-#      failed. On the fail-closed whole-runner fallback below gate 36 has
-#      just run serially, so this step does not run again.
+#      failed.
 #   1c. Only when GRC_EXTRA_SUITE_ROOT is set (it names an extra suite from
 #      outside this repository; the docstring of
 #      .claude/skills/corpus-management/tools/run-linter-regression.py, "Extra suite root"): the
@@ -114,9 +111,7 @@
 #      process group, then KILL after 10 seconds, then a wait), and the
 #      push fails with exit 124, naming the timeout and keeping every
 #      checkout and log. Unset, this step does not
-#      run and step 1b is unchanged. The fast path runs neither step; on
-#      the fail-closed whole-runner fallback the serial gate 36 run
-#      already ran both suites.
+#      run and step 1b is unchanged. The fast path runs neither step.
 #   2. .claude/skills/corpus-management/tools/run-pr-time-checks.sh  - the per-PR D-numbered delta gates (D6 retired) plus
 #                                     the history-aware trio (gates 45/40/31) against
 #                                     the merge base.
@@ -280,7 +275,7 @@
 # read consistently is said to be uncertain, not labelled. A run writes a
 # run record only from its gate 36 step on (step 1b, once its shard
 # directory exists), and a passing run removes it with that directory
-# before steps 2 and 3; a fast-path run, a whole-runner fallback and a full
+# before steps 2 and 3; a fast-path run, a roster validation failure and a full
 # run before step 1b write none, so only the guards the report identified
 # are labelled. A git record an older guard left with no run record also gets a
 # manual inspection procedure, marked as not proved. A leftover a process
@@ -326,19 +321,8 @@
 #   (each could hide a change from a diff; the diff options above override them
 #   as well) or cannot be read; when git cannot read the merge base or finds
 #   more than one; when the diff fails, is empty, or holds a record it cannot
-#   parse; and when .claude/skills/corpus-management/tools/run_all_audits.sh cannot be read, a line in it that
-#   names run_gate anywhere cannot be parsed, or its linter regression suite
-#   gate is not there exactly once by name and command. Every line naming
-#   run_gate must parse as a gate line, except the definition line
-#   run_gate() { itself. A gate line parses only as
-#   run_gate "<name>" python3 <command>, starting the line, where the name
-#   holds no ", $, `, \ or | and the command is plain tokens of A-Z, a-z, 0-9
-#   and _ . / = -, each separated by one space; the words are separated by
-#   spaces and tabs only, the two blanks the shell splits on, so the shell gives
-#   the runner the same words the guard reads: a quoted argument, an expansion,
-#   a comment, a line continuation, a carriage return, a vertical tab or form
-#   feed, or a run_gate call that does not start the line (behind a test, for
-#   example) makes the line unparseable.
+#   parse. An invalid or unreadable roster, serial dispatcher or section 6
+#   inventory stops either path before any audit gate.
 #
 #   Site-only paths: anything under .web/ (the templates and the vendored
 #   .web/baseline/ files) except a .py file, anything under .web/site-card/ except
@@ -359,9 +343,8 @@
 #   The fast path runs, stopping on the first failure:
 #     1. .claude/skills/corpus-management/tools/run-pr-time-checks.sh (unchanged; every delta gate, D3 included).
 #     2. Every .claude/skills/corpus-management/tools/run_all_audits.sh gate except the linter regression suite
-#        (gate 36), in runner order, by the runner's own name and command, read
-#        from its run_gate lines at run time, so a gate added to the runner runs
-#        here by existing. As in the runner, a passing gate prints only OK and
+#        (gate 36), in runner order, by the names and commands from the validated
+#        audit roster. As in the runner, a passing gate prints only OK and
 #        a failing gate's output is printed in full; unlike the runner (and
 #        unlike this guard's own FULL path, which echoes them), no advisory
 #        line is echoed from a passing gate (neither the DUE-SOON lines the
@@ -388,8 +371,7 @@
 #   run: gate 36 (every .claude/skills/corpus-management/tests/test_*.py module
 #   and the completeness checks .claude/skills/corpus-management/tools/run-linter-regression.py makes; the
 #   fast path still runs .claude/skills/corpus-management/tests/test_web_draft.py
-#   directly as its own step). On both paths, when the gate list is read from the
-#   runner, the full guard's former run_all_audits.sh summary line is not printed.
+#   directly as its own step). The guard prints its own summary.
 #   The local server runs gate 36 whole for the pull request head, and merge
 #   requires the local-quality commit status it posts.
 #
@@ -420,7 +402,7 @@
 #
 # Exit codes: 1 for an installed-hook check failure; 0 only if the gate steps, the local gate 36 shards and their reconcile, the extra suite when GRC_EXTRA_SUITE_ROOT is set, run-pr-time-checks.sh and the web check (when .web/build.py is present) pass, or on the fast path only if every fast-path check passes; 3 if the guard REFUSES to run
 # because stdout is piped (the pipe self-defence below, before any runner
-# starts); 4 on a maintainer push (origin naming jposluns/grc_library or
+# starts); 2 for a roster validation failure; 4 on a maintainer push (origin naming jposluns/grc_library or
 # jposluns/grc_library_new; header, "Maintainer-sibling checks") when
 # grc_library_private is absent or
 # empty, when GRC_STORE is unset or empty and <repo-parent>/private is not a
@@ -1916,9 +1898,7 @@ fi
 # Site-only fast path selection (see the header). Any doubt leaves fast_path at
 # 0 with the reason in full_reason, so the full guard runs.
 BASE_REF="${BASE_REF:-origin/main}"
-# The runner's linter regression suite gate (gate 36), as "runner name|command":
-# the one runner gate the fast path does not run whole.
-REGRESSION_GATE="Linter regression test suite|.claude/skills/corpus-management/tools/run-linter-regression.py"
+# The fast path leaves out the regression gate (36) from the validated roster.
 # The full guard's local gate 36 shard count. The quality workflow runs no shard
 # job; a regression test pins both.
 REGRESSION_SHARD_COUNT=6
@@ -1956,63 +1936,17 @@ site_only_path() {
     return 1
 }
 
-# The runner's gates, as "runner name|command" in runner order, read from its
-# run_gate lines into runner_gates (shared by the fast path and the full
-# guard, which both run every gate but gate 36). A line that names run_gate
-# anywhere, other than the function's definition line, but does not match the
-# one shape the runner uses, an unreadable runner, or a gate 36 line missing
-# or repeated leaves the reason in runner_gates_reason and returns 1. The
-# name holds nothing the shell expands inside double quotes, and the command
-# is plain tokens separated by single spaces (see the header), so the shell
-# splits it exactly as the guard does. The blanks are space and tab alone,
-# the two the shell splits words on, not [[:space:]], which also admits a
-# carriage return, vertical tab and form feed. The characters are listed one
-# by one, not as ranges, so the match does not depend on the locale.
+# Read the same numbered commands as the serial runner, then reserve gate 36
+# for the full guard's shard step.
 runner_gates=()
-runner_gates_reason=""
-read_runner_gates() {
-    local line name key found=0 blank gate_re token
-    local -a gates=()
-    blank='[ '$'\t'']'
-    token='[ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_./=-]+'
-    gate_re='^run_gate'"${blank}"'+"([^"$`\|]+)"'"${blank}"'+python3'"${blank}"'+('"${token}"'( '"${token}"')*)'"${blank}"'*$'
-    if [ ! -f .claude/skills/corpus-management/tools/run_all_audits.sh ] || [ ! -r .claude/skills/corpus-management/tools/run_all_audits.sh ]; then
-        runner_gates_reason=".claude/skills/corpus-management/tools/run_all_audits.sh cannot be read, so the gates to run cannot be listed"
-        return 1
-    fi
-    while IFS= read -r line || [ -n "${line}" ]; do
-        [[ "${line}" == *run_gate* ]] || continue
-        [ "${line}" = "run_gate() {" ] && continue
-        if ! [[ "${line}" =~ ${gate_re} ]]; then
-            runner_gates_reason="the .claude/skills/corpus-management/tools/run_all_audits.sh line '${line}' cannot be parsed, so the gates to run cannot be listed"
-            return 1
-        fi
-        name="${BASH_REMATCH[1]}"
-        key="${name}|${BASH_REMATCH[2]}"
-        if [ "${key}" = "${REGRESSION_GATE}" ]; then
-            found=$((found + 1))
-        else
-            gates+=("${key}")
-        fi
-    done < .claude/skills/corpus-management/tools/run_all_audits.sh
-    if [ "${found}" -ne 1 ]; then
-        runner_gates_reason=".claude/skills/corpus-management/tools/run_all_audits.sh has ${found} linter regression suite gate lines ('${REGRESSION_GATE%%|*}' running ${REGRESSION_GATE#*|}), not one, so the gate the guard narrows cannot be named"
-        return 1
-    fi
-    if [ "${#gates[@]}" -eq 0 ]; then
-        runner_gates_reason=".claude/skills/corpus-management/tools/run_all_audits.sh has no gate besides the linter regression suite"
-        return 1
-    fi
-    runner_gates=("${gates[@]}")
-    return 0
-}
-# The status is captured inside an `if`, so an inherited errexit (SHELLOPTS)
-# cannot end the guard on a reading failure; the full guard then fails closed
-# to the whole runner, gate 36 included.
-if read_runner_gates; then
-    runner_gates_ok=1
+if gate_commands="$(python3 -I .claude/skills/corpus-management/tools/lint-audit-gate-parity.py --roster-commands .claude/skills/corpus-management/tools/run_all_audits.sh)" \
+    && [ -n "${gate_commands}" ]; then
+    while IFS='|' read -r number name command; do
+        [ "${number}" = 36 ] || runner_gates+=("${name}|${command#python3 }")
+    done <<< "${gate_commands}"
 else
-    runner_gates_ok=0
+    echo "pre-push-guard: audit roster validation failed." >&2
+    exit 2
 fi
 
 # Sets fast_path to 1 when the push qualifies, filling changed_paths and
@@ -2104,13 +2038,6 @@ select_fast_path() {
         return
     fi
 
-    # The runner's gates, read once above by read_runner_gates (shared with
-    # the full guard). A reading failure means the full guard, which then
-    # fails closed to the whole runner.
-    if [ "${runner_gates_ok}" -ne 1 ]; then
-        full_reason="${runner_gates_reason}"
-        return
-    fi
     fast_gates=("${runner_gates[@]}")
     fast_path=1
 }
@@ -2644,40 +2571,18 @@ if [ "${fast_path}" -eq 1 ]; then
 else
     echo "pre-push-guard: running the full guard (${full_reason})."
 
-    if [ "${runner_gates_ok}" -eq 1 ]; then
-        # Every runner gate but gate 36, in runner order, by the runner's own
-        # name and command (the same reading the fast path uses), each with
-        # the runner's advisory echo (audit_gate_echo, as run_gate echoes);
-        # then gate 36 whole, as local shards (step 1b).
-        echo "=== pre-push guard 1/3: .claude/skills/corpus-management/tools/run_all_audits.sh gates (all but the linter regression suite, gate 36, which runs next as local shards) ==="
-        gates_started=${SECONDS}
-        for key in "${runner_gates[@]}"; do
-            read -r -a gate_words <<< "${key#*|}"
-            audit_gate_echo "pre-push guard gate" "${key%%|*}" python3 "${gate_words[@]}"
-        done
-        echo "pre-push guard: ${#runner_gates[@]} runner gates passed in $((SECONDS - gates_started))s."
-        run_gate36_shards
-    else
-        # Fail closed: the gate list cannot be read, so run the whole runner,
-        # gate 36 included; doubt never drops a check.
-        echo "pre-push-guard: NOTE: the runner's gate list cannot be read (${runner_gates_reason}); failing closed to the whole runner, gate 36 included." >&2
-        # Capture the runner's exit code from the BARE command, not from inside an
-        # `if ! cmd` test. The form `if ! cmd; then rc=$?` exits 0 on a failing
-        # runner: `rc=$?` in the `then` branch captures the negated status (0),
-        # so the guard exits 0 on failure and `&& git push` proceeds past a
-        # failing runner. (set -u is on and the guard does not set -e, but
-        # an inherited errexit (SHELLOPTS) is possible: it ends the guard at the
-        # failing runner, before the report below, with that runner's rc, so the
-        # exit code still reaches the caller.)
-        echo "=== pre-push guard 1/3: run_all_audits.sh (corpus gates, from HEAD) ==="
-        .claude/skills/corpus-management/tools/run_all_audits.sh
-        rc=$?
-        if [ "${rc}" -ne 0 ]; then
-            echo ""
-            echo "pre-push guard FAILED at run_all_audits.sh (rc=${rc}). Fix the artefact; do not push."
-            exit "${rc}"
-        fi
-    fi
+    # Every runner gate but gate 36, in runner order, by the runner's own
+    # name and command (the same reading the fast path uses), each with
+    # the runner's advisory echo (audit_gate_echo, as run_gate echoes);
+    # then gate 36 whole, as local shards (step 1b).
+    echo "=== pre-push guard 1/3: .claude/skills/corpus-management/tools/run_all_audits.sh gates (all but the linter regression suite, gate 36, which runs next as local shards) ==="
+    gates_started=${SECONDS}
+    for key in "${runner_gates[@]}"; do
+        read -r -a gate_words <<< "${key#*|}"
+        audit_gate_echo "pre-push guard gate" "${key%%|*}" python3 "${gate_words[@]}"
+    done
+    echo "pre-push guard: ${#runner_gates[@]} runner gates passed in $((SECONDS - gates_started))s."
+    run_gate36_shards
 
     echo ""
     echo "=== pre-push guard 2/3: run-pr-time-checks.sh (delta + history-aware gates) ==="

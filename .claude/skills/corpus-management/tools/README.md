@@ -1,7 +1,7 @@
 # Repository tooling
 
-**Version:** 0.0.12\
-**Date:** 2026-12-02
+**Version:** 0.0.13\
+**Date:** 2026-12-06
 
 The Corpus-Management compiler (`build-corpus-management.py`) generates two full always-loaded
 prose rules, a compact rule index in the corpus-management skill directory (read when the skill
@@ -53,6 +53,10 @@ bash .claude/skills/corpus-management/tools/run_all_audits.sh
 ```
 
 This runs every gate in the order defined in [`.claude/skills/corpus-management/specs/specification-audit-programme.md`](../specs/specification-audit-programme.md) §6 and aggregates results. Use `FAIL_FAST=1 bash .claude/skills/corpus-management/tools/run_all_audits.sh` to stop on first failure.
+
+For a concurrent local run, use `python3 -I .claude/skills/corpus-management/tools/run_all_audits_parallel.py`, with `--shards N` to override the available CPU count capped at eight.
+The serial runner, the parallel runner and the pre-push guard all validate [the roster](../data/audit-gates.txt) against §6 and the canonical gate arguments before dispatch. An invalid roster, inventory or serial dispatcher stops the run with exit 2. When editing the serial runner, review its dispatch and refresh the source pin in `lint-audit-gate-parity.py`.
+The parallel runner prints each gate in roster order, with its passing advisory lines, and keeps full per-gate logs under the printed path. Its regression shards copy the current index, tracked and nonignored working files, and their own sibling and store inputs with independent Git metadata for repository inputs. When `GRC_EXTRA_SUITE_ROOT` is set, runs with multiple shards run gate 36 whole before the concurrent gates, since its fixtures under `tests/tmp/` could otherwise appear in their scans. `FAIL_FAST=1` runs gates in serial order so nothing starts after a failure. Aggregated gate failures exit 1 and runner errors or missing gates exit 2. Timeouts allow for contention at the requested shard count. All weights are scheduling estimates in seconds. Gate 36 has a 6,000-second planning weight.
 
 Individual scripts also run standalone:
 
@@ -212,11 +216,9 @@ deletion, rename, type or mode change, gitlink, symlink, path with a character
 outside `A-Z a-z 0-9 . _ / + @ -`, or any other path means the full guard, as
 do an unreadable or empty diff, more than one merge base, a git config setting
 that can hide changes (`diff.ignoreSubmodules`, `diff.relative`, any
-submodule's `ignore` key), `HEAD_REF` other than HEAD,
-`PRE_PUSH_GUARD_ALLOW_DIRTY`, and a `run_all_audits.sh` that cannot be read or
-parsed. A `run_gate` line parses only when its command after `python3` is plain
-tokens of `A-Z a-z 0-9 _ . / = -` separated by single spaces, so a quoted
-argument, an expansion, a comment or a line continuation means the full guard.
+submodule's `ignore` key), `HEAD_REF` other than HEAD, or
+`PRE_PUSH_GUARD_ALLOW_DIRTY`. Both paths stop with exit 2 before dispatch if
+the audit roster cannot be validated.
 The fast path runs `run-pr-time-checks.sh` unchanged; every
 `run_all_audits.sh` gate except the linter regression suite (gate 36), by the
 runner's own names and commands read at run time, then the gate step's elapsed
@@ -227,8 +229,8 @@ full. The FULL guard path shows them as the runner does: each gate runs with
 a per-gate `GRC_RUNNER_ECHO_TOKEN`, a passing gate's `DUE-SOON` lines are
 always echoed, and its `WARN` and `NOTE` lines are echoed when the gate
 printed the runner-echo marker with that token (gates 6, 72, 106 and 113).
-It prints a `FAST PATH` line naming the changed paths. The guard lists the
-gates itself, so `run_all_audits.sh` has no skip option. Skipped locally on
+It prints a `FAST PATH` line naming the changed paths. The guard filters
+gate 36 from the validated roster, and `run_all_audits.sh` has no skip option. Skipped locally on
 the fast path only, and left to the local server run behind the
 `local-quality` commit status: gate 36 (every
 regression test except `.claude/skills/corpus-management/tests/test_web_draft.py`, and the completeness checks
@@ -466,8 +468,7 @@ directory: the `guard-owner` record there, then one beside the git record
 of each checkout. It is known from then until a passing step 1b removes
 its shard directory and checkouts (and, with them, those records), or for
 as long as a failed or interrupted run lasts.
-A fast-path run and a whole-runner fallback (the gate list cannot be read)
-never write one; a full run has none before step 1b (step 1, every runner gate but gate 36, and
+A fast-path run or a roster validation failure never writes one; a full run has none before step 1b (step 1, every runner gate but gate 36, and
 step 1b until its `guard-owner` record is written) or after a passing step
 1b (steps 2 and 3); and the scan does not read the records of another
 clone's run whose shard directory is under another `TMPDIR`. A process of
