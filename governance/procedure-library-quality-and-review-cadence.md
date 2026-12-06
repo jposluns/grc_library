@@ -2,8 +2,8 @@
 
 **Document Title:** Library Quality and Review Cadence Procedure\
 **Document Type:** Procedure\
-**Version:** 1.0.30\
-**Date:** 2026-11-12\
+**Version:** 1.0.31\
+**Date:** 2026-12-06\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/charter-governance-library.md`](charter-governance-library.md), [`governance/framework-continuous-assurance-and-improvement.md`](framework-continuous-assurance-and-improvement.md), [`governance/framework-document-architecture-and-interrelationship.md`](framework-document-architecture-and-interrelationship.md), [`governance/procedure-continuous-improvement-register.md`](procedure-continuous-improvement-register.md), [`governance/procedure-grc-programme-management-and-annual-review.md`](procedure-grc-programme-management-and-annual-review.md), [`governance/register-document-index-and-classification.md`](register-document-index-and-classification.md), [`governance/template-document-review-record.md`](template-document-review-record.md), [`governance/specification-master-project.md`](specification-master-project.md), [`governance/specification-ingestion.md`](specification-ingestion.md)\
@@ -18,7 +18,7 @@
 
 ## Purpose
 
-This procedure governs the continuous quality and review of artefacts in this CC BY-SA 4.0 governance library. It complements the continuous assurance and improvement framework (which is library-wide) by setting concrete cadence, drift-detection, refresh, and retirement practice for individual documents.
+This procedure governs the continuous quality and review of artefacts in this governance library. It complements the continuous assurance and improvement framework (which is library-wide) by setting concrete cadence, drift-detection, refresh, and retirement practice for individual documents.
 
 The objective is that the library remains useful, current, and internally coherent without any single maintenance event becoming heroic.
 

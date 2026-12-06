@@ -1996,12 +1996,12 @@ note = "declared from reading the source: a search script listed the lines namin
 [[dynamic]]
 source = ".claude/skills/corpus-management/tests/test_web_draft.py"
 loads = [
-  { path = ".claude/skills/corpus-management/src/tools/gate_lint_metadata.py", line = 19490, text = "\".claude/skills/corpus-management/src/tools/gate_lint_metadata.py\"," },
-  { path = ".claude/skills/corpus-management/tools/build-portal.py", line = 5317, text = "portal = _load_module(\".claude/skills/corpus-management/tools/build-portal.py\"," },
-  { path = ".claude/skills/corpus-management/tools/build-reference-manifest.py", line = 25432, text = "build = _load_module(\".claude/skills/corpus-management/tools/build-reference-manifest.py\"," },
-  { path = ".claude/skills/corpus-management/tools/lint-baseline-pin.py", line = 18977, text = "REPO_ROOT / \".claude/skills/corpus-management/tools/lint-baseline-pin.py\"" },
-  { path = ".web/build.py", line = 983, text = "\"web_build_draft_mod\", REPO_ROOT / \".web\" / \"build.py\"" },
-  { path = ".web/site-card/check_palette.py", line = 19089, text = "gate = self._root() / \"check_palette.py\"" },
+  { path = ".claude/skills/corpus-management/src/tools/gate_lint_metadata.py", line = 19733, text = "\".claude/skills/corpus-management/src/tools/gate_lint_metadata.py\"," },
+  { path = ".claude/skills/corpus-management/tools/build-portal.py", line = 5564, text = "portal = _load_module(\".claude/skills/corpus-management/tools/build-portal.py\"," },
+  { path = ".claude/skills/corpus-management/tools/build-reference-manifest.py", line = 25675, text = "build = _load_module(\".claude/skills/corpus-management/tools/build-reference-manifest.py\"," },
+  { path = ".claude/skills/corpus-management/tools/lint-baseline-pin.py", line = 19220, text = "REPO_ROOT / \".claude/skills/corpus-management/tools/lint-baseline-pin.py\"" },
+  { path = ".web/build.py", line = 984, text = "\"web_build_draft_mod\", REPO_ROOT / \".web\" / \"build.py\"" },
+  { path = ".web/site-card/check_palette.py", line = 19332, text = "gate = self._root() / \"check_palette.py\"" },
 ]
 note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs)"
 
