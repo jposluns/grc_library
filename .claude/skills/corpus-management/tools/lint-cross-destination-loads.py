@@ -83,7 +83,7 @@ existing prefix, only one that only an adopter area classifies fails
 
 Loads found, statically, in each load source (``.py``, ``.sh``, ``.md``,
 ``.toml``, ``.json``, ``.yml`` and ``.yaml`` files git tracks under
-``.claude/``, the git-hook dispatchers, ``.pre-commit-config.yaml`` and
+``.claude/``, the shared audit roster, the git-hook dispatchers, ``.pre-commit-config.yaml`` and
 ``.github/workflows/*.yml`` and ``*.yaml``):
 
 - every literal ``.claude/...`` text that names a tracked file;
@@ -419,7 +419,7 @@ found, as ``route source -> target``, for drafting load-map entries.
 
 Advisory (owner ruling, 2026-11-29). The gate lands advisory first:
 ``run_all_audits.sh`` and the pre-commit hook run it with ``--advisory``,
-and the pre-push guard, which runs the runner's gate lines as written,
+and the pre-push guard, which runs the validated roster commands,
 passes the same flag. With ``--advisory`` the gate prints each finding as a
 ``WARN`` line, and when it cannot evaluate it prints the reason as a
 ``WARN`` line too; it then prints the exit status it would have given and
@@ -546,8 +546,8 @@ DECLARATIONS = frozenset({DESTINATIONS_PATH, LOAD_MAP_PATH, FORK_PATH})
 # The allowlist pin (rule 12): the number of [[dynamic]] entries of this
 # repository's load map and the digest allowlist_digest gives for it. The
 # docstring's "The allowlist pin" says when it is checked and how to update it.
-ALLOWLIST_SIZE = 129
-ALLOWLIST_SHA256 = "785589dae89c2338dd7ae34de8d03bb9f3295697df2e34a255e51e83078eebb4"
+ALLOWLIST_SIZE = 131
+ALLOWLIST_SHA256 = "bd81cab0a4ca169b27f00b314750a325bb2997d7f76ebcddb8f64e38bf151ed6"
 # The Claude Code configuration folders an adopter area may name.
 ADOPTER_AREAS = (".claude/rules/", ".claude/skills/", ".claude/commands/",
                  ".claude/agents/", ".claude/hooks/")
@@ -559,7 +559,7 @@ TREES = {"P": "the plugin release", "D": "the plugin source repository",
          "X": "this repository", "V": "the private repository"}
 
 SCOPE = ".claude/"
-EXTRA_SOURCES = (".pre-commit-config.yaml",)
+EXTRA_SOURCES = (".pre-commit-config.yaml", ".claude/skills/corpus-management/data/audit-gates.txt")
 WORKFLOW_DIR = ".github/workflows/"
 WORKFLOW_SUFFIXES = (".yml", ".yaml")
 SOURCE_SUFFIXES = (".py", ".sh", ".md", ".toml", ".json", ".yml", ".yaml")

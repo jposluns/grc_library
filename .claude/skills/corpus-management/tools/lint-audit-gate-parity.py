@@ -218,6 +218,7 @@ from __future__ import annotations
 
 import argparse
 import errno
+from hashlib import sha256
 import os
 import re
 import shlex
@@ -430,9 +431,9 @@ def _step_script(word: str) -> str:
 # .claude/skills/corpus-management/tools/audit-gate-blindspots.py's runner reading (a test keeps the strings equal).
 #
 # Per surface:
-#   - runner: every line that is not a comment and holds the word run_gate is either a
-#     line in RUNNER_NON_GATE_LINES (the function definition) or matches RUNNER_LINE_RE
-#     from column 0: run_gate "LABEL" GATE_COMMAND, LABEL in RUNNER_LABEL's characters.
+#   - runner: pin the serial shell source and require every nonblank, noncomment
+#     roster line to match RUNNER_LINE_RE from column 0. Stand-alone inline parser
+#     fixtures may also contain the function definition in RUNNER_NON_GATE_LINES.
 #   - both YAML surfaces: the file is read into a tree and must match its fixed skeleton,
 #     WORKFLOW_SKELETON or PRECOMMIT_SKELETON, the structure the current files use. In the
 #     earlier repository line shapes alone were allowlisted, so a `- name:` or `- id:` line
@@ -483,10 +484,8 @@ def _step_script(word: str) -> str:
 #     full commit SHA, the with values and the run command), and
 #     WORKFLOW_NON_GATE_CHECK_STEPS, whose step holds exactly its pinned keys and run
 #     command, may not run a gate script and is left out of the gate list;
-#   - runner shell code outside run_gate lines: the run_gate function body, the preamble,
-#     a function, alias or PATH/BASH_ENV change that redefines python3 or run_gate, and
-#     whether bash runs a run_gate line at all (a conditional, a heredoc, a loop or a
-#     backslash continuation from the line before);
+#   - a function, alias or PATH/BASH_ENV setting supplied by the process environment
+#     that redefines python3 or run_gate;
 #   - the values the skeletons leave free: the workflow name, and step and hook names
 #     and ids, which the parity comparison reads but does not pin;
 #   - YAML a real reader takes differently in ways these rules do not exclude: the check
@@ -499,10 +498,16 @@ GATE_COMMAND = (r"python3(?: -I)? (?P<script>.claude/skills/corpus-management/to
                 r"(?P<args>(?: [A-Za-z0-9_./=,+-]+)*)")
 GATE_COMMAND_RE = re.compile(GATE_COMMAND)
 RUNNER_LABEL = r"[A-Za-z0-9.][A-Za-z0-9 ./-]*"
-RUNNER_LINE_RE = re.compile(rf'run_gate "(?P<name>{RUNNER_LABEL})" +{GATE_COMMAND}')
+RUNNER_LINE_RE = re.compile(rf'run_gate "(?P<name>{RUNNER_LABEL})" +(?P<command>{GATE_COMMAND})')
 RUN_GATE_WORD_RE = re.compile(r"\brun_gate\b")
 # The fixed list of non-interpreter lines that hold the word run_gate.
 RUNNER_NON_GATE_LINES = frozenset({"run_gate() {"})
+AUDIT_ROSTER_PATH = ".claude/skills/corpus-management/data/audit-gates.txt"
+FRESHNESS_GATES = (31, 40)
+
+# Pin the shell source, including its control flow around the literal dispatch.
+# After reviewing changes to that flow, refresh this with sha256sum of the runner.
+SERIAL_RUNNER_SHA256 = "bd9be5a631d13d52dad04596acd32ffb9fe5289f5fe3d81b3f75c2f8942226f5"
 WORKFLOW_GATE_STEP_KEYS = ("name", "run")
 PRECOMMIT_GATE_HOOK_KEYS = frozenset({"id", "name", "entry", "language", "pass_filenames",
                                       "always_run", "types", "types_or", "files", "verbose"})
@@ -705,7 +710,7 @@ def parse_spec_inventory(path: Path) -> list[tuple[int, int, str, str]]:
             continue
         if gate_num in seen_numbers:
             raise ParseError(
-                f"{path.relative_to(REPO_ROOT)}:{lineno}: "
+                f"{display_path(path)}:{lineno}: "
                 f"gate number {gate_num} already has an inventory row at line "
                 f"{seen_numbers[gate_num]}; a gate number is never reused"
             )
@@ -716,7 +721,7 @@ def parse_spec_inventory(path: Path) -> list[tuple[int, int, str, str]]:
             continue  # retired number: recorded tombstone, not a live gate
         if is_tombstone_name or is_tombstone_script:
             raise ParseError(
-                f"{path.relative_to(REPO_ROOT)}:{lineno}: "
+                f"{display_path(path)}:{lineno}: "
                 f"inventory row for gate {gate_num} is half a tombstone: a retired "
                 f"row needs both the \"*(retired YYYY-MM-DD: ...)*\" Gate cell and "
                 f"the Script cell {SPEC_TOMBSTONE_SCRIPT!r}"
@@ -724,14 +729,14 @@ def parse_spec_inventory(path: Path) -> list[tuple[int, int, str, str]]:
         script_match = SPEC_SCRIPT_RE.search(rest)
         if not script_match:
             raise ParseError(
-                f"{path.relative_to(REPO_ROOT)}:{lineno}: "
+                f"{display_path(path)}:{lineno}: "
                 f"inventory row for gate {gate_num} has no recognizable "
                 f"`.claude/skills/corpus-management/tools/X.py` script link"
             )
         rows.append((lineno, gate_num, gate_name, script_match.group(1)))
     if not rows:
         raise ParseError(
-            f"{path.relative_to(REPO_ROOT)}: no §6 gate-inventory rows found"
+            f"{display_path(path)}: no §6 gate-inventory rows found"
         )
     return rows
 
@@ -1068,7 +1073,7 @@ def _check_no_regression_step(path: Path) -> None:
     gate-36 suite, sharded or whole, runs on the local server, not in the workflow."""
     for lineno, raw in enumerate(_lf_lines(path), 1):
         if REGRESSION_SCRIPT_NAME in raw:
-            raise ParseError(f"{path.relative_to(REPO_ROOT)}:{lineno}: names "
+            raise ParseError(f"{display_path(path)}:{lineno}: names "
                              f"{REGRESSION_SCRIPT_NAME}; no workflow step runs the "
                              f"regression suite or a shard of it; {WORKFLOW_SHAPE}")
 
@@ -1095,7 +1100,7 @@ def _check_setup_step(path: Path, step: _YamlNode, where: str) -> None:
     exactly its pinned accepted shape (WORKFLOW_SETUP_STEP_SHAPES): the exact
     key set, the named action pinned by a full 40-hex commit SHA with the
     exact ``with:`` values, or the exact run command."""
-    rel = path.relative_to(REPO_ROOT)
+    rel = display_path(path)
     name = step.get("name").value
     run = step.get("run")
     if run is not None and run.kind == "scalar" and STEP_SCRIPT_RE.search(run.value):
@@ -1148,7 +1153,7 @@ def _check_non_gate_check_step(path: Path, step: _YamlNode) -> None:
     the exact-command check would refuse such a value anyway; the first check only
     gives that case a clearer message. A block run value is not searched for a
     gate script; the exact-command check refuses it."""
-    rel = path.relative_to(REPO_ROOT)
+    rel = display_path(path)
     name = step.get("name").value
     shape = WORKFLOW_NON_GATE_CHECK_STEPS[name]
     run = step.get("run")
@@ -1191,7 +1196,7 @@ def _check_lint_setup_order(path: Path, steps: list[_YamlNode]) -> None:
     order = list(WORKFLOW_SETUP_STEP_ORDER)
     setup = [name for name in names if name in WORKFLOW_SETUP_STEPS]
     if names[:len(order)] != order or setup != order:
-        raise ParseError(f"{path.relative_to(REPO_ROOT)}: the lint job's setup steps are "
+        raise ParseError(f"{display_path(path)}: the lint job's setup steps are "
                          f"{setup} (its first steps {names[:len(order)]}), not exactly the "
                          f"pinned {order}, each once, in order, before every other step; "
                          f"{WORKFLOW_SHAPE}")
@@ -1229,6 +1234,11 @@ SPECIAL_KINDS = ((stat.S_ISDIR, "a directory"), (stat.S_ISFIFO, "a FIFO"),
                  (stat.S_ISBLK, "a block device"))
 
 
+def display_path(path: Path) -> str:
+    """Use repository-relative diagnostics where possible."""
+    return str(path.relative_to(REPO_ROOT) if path.is_relative_to(REPO_ROOT) else path)
+
+
 def _surface_kind(path: Path) -> str | None:
     """What is at ``path``, from lstat and, for a symbolic link, stat of its target, so
     that nothing is opened to find out (in the earlier repository, a version of this
@@ -1240,7 +1250,7 @@ def _surface_kind(path: Path) -> str | None:
     parent without search permission, a parent that is not a directory) is a
     ParseError, never read as absent."""
     def unexaminable(exc: OSError) -> ParseError:
-        return ParseError(f"{path.relative_to(REPO_ROOT)}: cannot be examined "
+        return ParseError(f"{display_path(path)}: cannot be examined "
                           f"({type(exc).__name__}: {exc.strerror or exc})")
 
     try:
@@ -1280,16 +1290,16 @@ def _read_utf8(path: Path) -> str:
     if kind is None:
         raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), str(path))
     if kind != REGULAR_FILE:
-        raise ParseError(f"{path.relative_to(REPO_ROOT)}: is not a regular file ({kind})")
+        raise ParseError(f"{display_path(path)}: is not a regular file ({kind})")
     try:
         return path.read_bytes().decode("utf-8")
     except FileNotFoundError:
         raise
     except OSError as exc:
-        raise ParseError(f"{path.relative_to(REPO_ROOT)}: cannot be read "
+        raise ParseError(f"{display_path(path)}: cannot be read "
                          f"({type(exc).__name__}: {exc.strerror or exc})") from None
     except UnicodeDecodeError as exc:
-        raise ParseError(f"{path.relative_to(REPO_ROOT)}: is not valid UTF-8 (byte "
+        raise ParseError(f"{display_path(path)}: is not valid UTF-8 (byte "
                          f"{exc.object[exc.start]:#04x} at offset {exc.start}); only UTF-8 "
                          f"is accepted") from None
 
@@ -1326,7 +1336,7 @@ def _yaml_lines(path: Path, flow_lists: dict[str, frozenset[str]],
     Those text lines are consumed before comments are looked for, so a ``#`` line inside
     the block is text, as YAML reads it, and every other comment line falls where no value
     is open (see GATE_COMMAND's comment). Any other line is a ParseError."""
-    rel = path.relative_to(REPO_ROOT)
+    rel = display_path(path)
     lines: list[_YamlLine] = []
     block: tuple[int, int] | None = None  # the open block scalar's line and key column
     text_column = 0  # the column of the open block scalar's first text line, once read
@@ -1409,7 +1419,7 @@ def _yaml_tree(path: Path, lines: list[_YamlLine]) -> _YamlNode:
     mapping's keys share one column and are unique; a list's items share one column; a
     line deeper than a mapping's keys or a list's items that no key above it opens is a
     ParseError, so a plain value never continues on a later line."""
-    rel = path.relative_to(REPO_ROOT)
+    rel = display_path(path)
     pos = 0
 
     def refuse(line: _YamlLine, problem: str) -> ParseError:
@@ -1476,7 +1486,7 @@ def _yaml_tree(path: Path, lines: list[_YamlLine]) -> _YamlNode:
 def _check_skeleton(path: Path, node: _YamlNode, skeleton, where: str) -> None:
     """Raise a ParseError unless ``node``, at the dotted key path ``where``, matches
     ``skeleton`` (see WORKFLOW_SKELETON's comment)."""
-    rel = path.relative_to(REPO_ROOT)
+    rel = display_path(path)
 
     def refuse(lineno: int, problem: str) -> ParseError:
         return ParseError(f"{rel}:{lineno}: {where or 'the top level'} {problem}; "
@@ -1525,14 +1535,14 @@ def _yaml_list(path: Path, node: _YamlNode, *keys: str) -> _YamlNode:
     for key in keys:
         child = node.get(key)
         if child is None:
-            raise ParseError(f"{path.relative_to(REPO_ROOT)}:{node.lineno}: has no {key} "
+            raise ParseError(f"{display_path(path)}:{node.lineno}: has no {key} "
                              f"list; {YAML_STRUCTURE}")
         node = child
     return node
 
 
 def _not_a_gate_line(path: Path, lineno: int, what: str, problem: str) -> ParseError:
-    return ParseError(f"{path.relative_to(REPO_ROOT)}:{lineno}: {what} {problem}; {GATE_SHAPE}")
+    return ParseError(f"{display_path(path)}:{lineno}: {what} {problem}; {GATE_SHAPE}")
 
 
 def parse_workflow(path: Path) -> list[tuple[int, str, str, tuple[str, ...]]]:
@@ -1590,38 +1600,66 @@ def parse_workflow(path: Path) -> list[tuple[int, str, str, tuple[str, ...]]]:
         entries.append((step.lineno, step_name, m.group("script"), _gate_argv(m)))
     if not entries:
         raise ParseError(
-            f"{path.relative_to(REPO_ROOT)}: no audit-step entries found"
+            f"{display_path(path)}: no audit-step entries found"
         )
     return entries
 
 
-def parse_runner(path: Path) -> list[tuple[int, str, str, tuple[str, ...]]]:
-    """Return [(line_number, gate_name, script_path, argv), ...] from run_all_audits.sh.
-
-    Every line that is not a comment and holds the word ``run_gate`` must be a line in
-    RUNNER_NON_GATE_LINES (the function definition ``run_gate() {``) or match, from
-    column 0, RUNNER_LINE_RE:
-        run_gate "<gate name>" python3 [-I] .claude/skills/corpus-management/tools/<script>.py [plain arguments]
-    Anything else is a ParseError. See GATE_COMMAND's comment for what this does not
-    cover.
-    """
-    entries: list[tuple[int, str, str, tuple[str, ...]]] = []
-    for lineno, raw in enumerate(_lf_lines(path), 1):
-        line = raw.rstrip(" \t")
-        if (line.lstrip().startswith("#") or not RUN_GATE_WORD_RE.search(line)
-                or line in RUNNER_NON_GATE_LINES):
+def _runner_matches(path: Path, lines: list[str], *, roster: bool):
+    """Read literal gate invocations, preserving the interpreter's options."""
+    for lineno, raw in enumerate(lines, 1):
+        line = raw.rstrip(" 	")
+        if not line or line.lstrip().startswith("#"):
             continue
-        m = RUNNER_LINE_RE.fullmatch(line)
-        if not m:
+        if not roster and (not RUN_GATE_WORD_RE.search(line) or line in RUNNER_NON_GATE_LINES):
+            continue
+        match = RUNNER_LINE_RE.fullmatch(line)
+        if not match:
             raise _not_a_gate_line(path, lineno, "run_gate line", f"{line!r} is not an "
                                    f"accepted gate line (run_gate \"LABEL\" at column 0, "
                                    f"LABEL in letters, digits, space, '.', '/' and '-')")
-        entries.append((lineno, m.group("name"), m.group("script"), _gate_argv(m)))
-    if not entries:
-        raise ParseError(
-            f"{path.relative_to(REPO_ROOT)}: no run_gate entries found"
-        )
-    return entries
+        yield lineno, match
+
+
+def _runner_roster(path: Path, root: Path):
+    source = _read_utf8(path)
+    if sha256(source.encode("utf-8")).hexdigest() != SERIAL_RUNNER_SHA256:
+        raise ParseError(f"{display_path(path)}: serial audit dispatcher differs from the reviewed source")
+    roster = root / AUDIT_ROSTER_PATH
+    matches = list(_runner_matches(roster, _lf_lines(roster), roster=True))
+    if not matches:
+        raise ParseError(f"{display_path(roster)}: no run_gate entries found")
+    return roster, matches
+
+
+def parse_runner(path: Path) -> list[tuple[int, str, str, tuple[str, ...]]]:
+    """Read the shared roster, or parse a stand-alone inline gate fixture."""
+    if path == REPO_ROOT / RUNNER_PATH:
+        _, matches = _runner_roster(path, REPO_ROOT)
+    else:
+        matches = _runner_matches(path, _lf_lines(path), roster=False)
+    return [(lineno, match["name"], match["script"], _gate_argv(match))
+            for lineno, match in matches]
+
+
+def validated_roster(root: Path) -> list[tuple[int, str, tuple[str, ...]]]:
+    """Validate the serial dispatch, inventory and canonical arguments before execution."""
+    try:
+        _, matches = _runner_roster(root / RUNNER_PATH, root)
+        inventory = parse_spec_inventory(root / SPEC_PATH)
+    except OSError as exc:
+        raise ParseError(str(exc)) from exc
+    if len(matches) != len(inventory):
+        raise ParseError(f"audit roster has {len(matches)} gates, section 6 lists {len(inventory)}")
+    numbers = [number for _, number, _, _ in inventory]
+    if set(numbers) != GATE_ARGV.keys() or tuple(numbers[:2]) != FRESHNESS_GATES:
+        raise ParseError("section 6 differs from the canonical gate numbers or freshness order")
+    for (_, number, name, script), (lineno, match) in zip(inventory, matches):
+        if (match["name"], match["script"], _gate_argv(match)) != (name, script, GATE_ARGV[number]):
+            raise ParseError(f"{AUDIT_ROSTER_PATH}:{lineno}: gate {number} differs from "
+                             "the ordered section 6 inventory or canonical arguments")
+    return [(number, match["name"], tuple(match["command"].split()))
+            for number, (_, match) in zip(numbers, matches)]
 
 
 def parse_precommit(path: Path) -> list[tuple[int, str, str, tuple[str, ...]]]:
@@ -1677,7 +1715,7 @@ def parse_precommit(path: Path) -> list[tuple[int, str, str, tuple[str, ...]]]:
             entries.append((name.lineno, name.value, m.group("script"), _gate_argv(m)))
     if not entries:
         raise ParseError(
-            f"{path.relative_to(REPO_ROOT)}: no local hook entries found"
+            f"{display_path(path)}: no local hook entries found"
         )
     return entries
 
@@ -2015,7 +2053,20 @@ def main(argv: list[str]) -> int:
              "(used by the gate-36 regression test suite for synthetic-drift "
              "isolation).",
     )
+    parser.add_argument("--roster-commands", type=Path, metavar="RUNNER",
+                        help="Validate the local serial runner and emit its numbered gate commands")
     args = parser.parse_args(argv)
+    if args.roster_commands is not None:
+        try:
+            if args.roster_commands.resolve() != REPO_ROOT / RUNNER_PATH:
+                raise ParseError("the roster command requires the local serial runner")
+            rows = validated_roster(REPO_ROOT)
+        except (OSError, RuntimeError, ParseError) as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 2
+        for number, name, command in rows:
+            print(f"{number}|{name}|{' '.join(command)}")
+        return 0
     if args.root is not None:  # a missing, empty or non-directory --root is refused
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from lint_common import require_dir
@@ -2047,7 +2098,9 @@ def main(argv: list[str]) -> int:
         spec = parse_spec_inventory(spec_path)
         subset_line, subset = parse_ci_subset(spec_path)
         workflow = parse_workflow(workflow_path)
-        runner = parse_runner(runner_path)
+        runner_source, runner_matches = _runner_roster(runner_path, REPO_ROOT)
+        runner = [(line, match["name"], match["script"], _gate_argv(match))
+                  for line, match in runner_matches]
         precommit = parse_precommit(precommit_path)
     except ParseError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
@@ -2138,7 +2191,7 @@ def main(argv: list[str]) -> int:
             findings.append(
                 f"Gate {gate_num} name drift: "
                 f"spec({SPEC_PATH}:{spec_line}) = {spec_name!r}; "
-                f"runner({RUNNER_PATH}:{ru_line}) = {ru_name!r}"
+                f"runner({display_path(runner_source)}:{ru_line}) = {ru_name!r}"
             )
         if pc_name != spec_name:
             findings.append(
@@ -2157,7 +2210,7 @@ def main(argv: list[str]) -> int:
             findings.append(
                 f"Gate {gate_num} script drift: "
                 f"spec({SPEC_PATH}:{spec_line}) = {spec_script!r}; "
-                f"runner({RUNNER_PATH}:{ru_line}) = {ru_script!r}"
+                f"runner({display_path(runner_source)}:{ru_line}) = {ru_script!r}"
             )
         if pc_script != spec_script:
             findings.append(

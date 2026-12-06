@@ -52,6 +52,8 @@ except ImportError:
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 SKILL_ROOT = Path(__file__).resolve().parents[1]
+AUDIT_ROSTER_REL = ".claude/skills/corpus-management/data/audit-gates.txt"
+AUDIT_ROSTER = REPO_ROOT / AUDIT_ROSTER_REL
 # First parts that name a skill-relative path: a path that starts with one of
 # these, or a bare tool file name, joins SKILL_ROOT; any other relative path
 # (.claude/..., .github/, .web/, governance/, the corpus directories, the
@@ -3438,7 +3440,7 @@ class StandardsCurrencyTests(LinterTestCase):
         src = (REPO_ROOT / ".claude/skills/corpus-management/tools/run_all_audits.sh").read_text(encoding="utf-8")
         start = src.index("run_gate() {")
         func = src[start:src.index("\n}\n", start) + 3]
-        gate_line = next(ln for ln in src.splitlines()
+        gate_line = next(ln for ln in AUDIT_ROSTER.read_text(encoding="utf-8").splitlines()
                          if ln.startswith('run_gate "Standards-currency audit" '))
         script = ("set -u\nTOTAL=0\nFAILED=0\nFAILED_LIST=()\nFAIL_FAST=0\n"
                   + func + gate_line + "\n")
@@ -23013,6 +23015,29 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
         guard.git.assert_called()
 
 
+def install_guard_chain_fixture(tools: Path) -> None:
+    """Exercise the guard's stage chain with one deterministic audit gate."""
+    guard = (SKILL_ROOT / "tools" / "pre-push-guard.sh").read_text(encoding="utf-8")
+    dispatch = "\n    run_gate36_shards\n"
+    if guard.count(dispatch) != 1:
+        raise AssertionError("guard fixture needs the full-path shard dispatch")
+    # Real roster and shard integration is covered by PrePushGuardFastPathTests.
+    (tools / "pre-push-guard.sh").write_text(
+        guard.replace(dispatch, "\n    : # shard stub for the stage-chain fixture\n"),
+        encoding="utf-8")
+    rel = ".claude/skills/corpus-management/tools"
+    (tools / "lint-audit-gate-parity.py").write_text(
+        "import sys\n"
+        f"assert sys.argv[1:] == ['--roster-commands', '{rel}/run_all_audits.sh']\n"
+        f"print('31|run_all_audits.sh|python3 {rel}/fixture-serial-gate.py')\n",
+        encoding="utf-8")
+    (tools / "fixture-serial-gate.py").write_text(
+        "import os\nfrom pathlib import Path\n"
+        "runner = Path(__file__).with_name('run_all_audits.sh')\n"
+        "os.execvp('bash', ['bash', str(runner)])\n",
+        encoding="utf-8")
+
+
 class NativePrePushGuardTests(unittest.TestCase):
     """Real hook and guard, with deterministic fixture runners and local Git."""
 
@@ -23026,14 +23051,12 @@ class NativePrePushGuardTests(unittest.TestCase):
                     if not k.startswith("GIT_") and not k.startswith("PRE_PUSH_GUARD_")}
         self.env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
                         GRC_STORE=str(Path(self.tmp.name) / "private"))
-        for name in ("git-hooks/pre-push", "pre-push-guard.sh", "pre-push-hook.py",
+        for name in ("git-hooks/pre-push", "pre-push-hook.py",
                      "check-dirty-tree-push.py", "install-git-hooks.sh", "lint_common.py"):
             dest = self.root / ".claude/skills/corpus-management/tools" / name
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(SKILL_ROOT / "tools" / name, dest)
-        # The stub runner has no run_gate lines, so the guard fails closed to
-        # running it whole (gate 36 included) and needs no other helper: no
-        # local gate 36 shard step runs on that fallback.
+        install_guard_chain_fixture(self.root / ".claude/skills/corpus-management/tools")
         for name in ("run_all_audits.sh", "run-pr-time-checks.sh"):
             dest = self.root / ".claude/skills/corpus-management/tools" / name
             dest.write_text('#!/bin/sh\necho ' + name + '\n[ ! -f fail ]\n')
@@ -23074,7 +23097,7 @@ class NativePrePushGuardTests(unittest.TestCase):
         for marker in ("run_all_audits.sh", "run-pr-time-checks.sh", "WEB CHECK",
                        "ADVISORY CHECK", "Safe to push"):
             self.assertIn(marker, allowed.stdout)
-        self.assertNotIn("local shards", allowed.stdout)
+        self.assertNotIn("local shard reconcile", allowed.stdout)
         (self.root / "fail").touch()
         blocked = self.push(code=1)
         self.assertIn("FAILED at run_all_audits.sh", blocked.stdout)
@@ -23155,7 +23178,7 @@ class NativePrePushGuardTests(unittest.TestCase):
     def test_real_push_streams_before_guard_finishes(self):
         import time
         self.real_remote()
-        runner = self.root / ".claude/skills/corpus-management/tools/run_all_audits.sh"
+        runner = self.root / ".claude/skills/corpus-management/tools/run-pr-time-checks.sh"
         runner.write_text("#!/bin/sh\necho STREAM_READY\n"
                           "while [ ! -f release ]; do sleep 0.05; done\nexit 1\n")
         self.run_cmd("git", "add", ".")
@@ -23980,7 +24003,7 @@ class PrePushGuardTests(unittest.TestCase):
         tmp = outer / "repo"
         tools = tmp / self.GUARD_TOOLS
         tools.mkdir(parents=True)
-        shutil.copy(SKILL_ROOT / "tools" / "pre-push-guard.sh", tools / "pre-push-guard.sh")
+        install_guard_chain_fixture(tools)
         for name in ("install-git-hooks.sh", "lint_common.py"):
             shutil.copy(SKILL_ROOT / "tools" / name, tools / name)
         (tools / "run_all_audits.sh").write_text(
@@ -23992,8 +24015,6 @@ class PrePushGuardTests(unittest.TestCase):
             f"exit {second_rc}\n",
             encoding="utf-8",
         )
-        # The stub runner has no run_gate lines, so the guard fails closed to
-        # the whole runner (gate 36 included) and runs no local shard step.
         if web_rc is not None:
             web = tmp / ".web"
             web.mkdir()
@@ -24765,7 +24786,7 @@ class PrePushGuardMaintainerSiblingTests(unittest.TestCase):
 
     Each fixture is a git repository in the test's own temporary directory, with the real
     shim, hook and guard, stub runners (no run_gate lines, so the guard runs the whole stub
-    runner and no local shard step) and, as origin, a local bare repository the test creates
+    fixture roster and a stubbed local shard step) and, as origin, a local bare repository the test creates
     at a path ending jposluns/grc_library.git (the maintainer shape) or other/grc_library.git
     (an adopter), so neither a push nor the guard's fetch of origin reaches another remote.
     The identity tests set origin to a hosted URL and stop the guard before its fetch of
@@ -24774,7 +24795,7 @@ class PrePushGuardMaintainerSiblingTests(unittest.TestCase):
     hooks."""
 
     TOOLS = Path(".claude/skills/corpus-management/tools")
-    COPIED = ("git-hooks/pre-push", "pre-push-guard.sh", "pre-push-hook.py",
+    COPIED = ("git-hooks/pre-push", "pre-push-hook.py",
               "check-dirty-tree-push.py", "install-git-hooks.sh", "lint_common.py")
 
     def _run(self, env, cwd, *args):
@@ -24800,7 +24821,8 @@ class PrePushGuardMaintainerSiblingTests(unittest.TestCase):
             dest = tools / name
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(SKILL_ROOT / "tools" / name, dest)
-        for name, body in (("run_all_audits.sh", "#!/bin/sh\necho STUB RUNNER RAN\n"),
+        install_guard_chain_fixture(tools)
+        for name, body in (("run_all_audits.sh", "#!/bin/sh\necho DUE-SOON STUB RUNNER RAN\n"),
                            ("run-pr-time-checks.sh", "#!/bin/sh\necho STUB PR CHECKS RAN\n")):
             (tools / name).write_text(body, encoding="utf-8")
             (tools / name).chmod(0o755)
@@ -25229,15 +25251,10 @@ class PrePushGuardMaintainerSiblingTests(unittest.TestCase):
 class PrePushGuardFastPathTests(unittest.TestCase):
     """.claude/skills/corpus-management/tools/pre-push-guard.sh site-only fast path.
 
-    A committed fixture repository holds the real guard beside stub runners and
-    a stub for every .claude/skills/corpus-management/tools/*.py the guard or a runner gate line names, the web
-    generator, the web draft tests and the palette gate; each stub appends the
-    command line it was run with to ran.log. The stub .claude/skills/corpus-management/tools/run_all_audits.sh
-    exits before the real runner's run_gate lines, which follow it for the
-    guard to read. The base is the local branch "base" (BASE_REF=base), the
-    change is one later commit, and the tracked tree is clean, so the guard's
-    own changed-set selection decides the path. Any doubt must take the full
-    guard.
+    A committed fixture repository holds the real guard, dispatcher, roster
+    and inventory checker. Audit gate stubs record each command line in ran.log.
+    The base is the local branch "base" (BASE_REF=base), and a later commit
+    supplies the changed paths for the guard's own fast-path selection.
     """
 
     # Each stub logs its command line; a fail-<basename> file makes it print a finding and exit 3.
@@ -25428,24 +25445,36 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name) / "repo"
         guard = (SKILL_ROOT / "tools" / "pre-push-guard.sh").read_text(encoding="utf-8")
-        runner = (SKILL_ROOT / "tools" / "run_all_audits.sh").read_text(encoding="utf-8")
         for name in ("pre-push-guard.sh", "install-git-hooks.sh", "lint_common.py"):
             dest = self.root / ".claude/skills/corpus-management/tools" / name
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(SKILL_ROOT / "tools" / name, dest)
-        self.gate_lines = "".join(m.group(0).rstrip() + "\n" for m in self.RUN_GATE_RE.finditer(runner))
-        for name, tail in (("run_all_audits.sh", "exit\n" + self.gate_lines),
-                           ("run-pr-time-checks.sh", "")):
-            dest = self.root / ".claude/skills/corpus-management/tools" / name
-            dest.write_text('#!/bin/sh\necho "$0" >> ran.log\n[ ! -f fail-runner ]\n' + tail,
-                            encoding="utf-8")
-            dest.chmod(0o755)
+        self.gate_lines = "".join(m.group(0).rstrip() + "\n" for m in self.RUN_GATE_RE.finditer(AUDIT_ROSTER.read_text(encoding="utf-8")))
+        runner = self.root / ".claude/skills/corpus-management/tools/run_all_audits.sh"
+        shutil.copy2(SKILL_ROOT / "tools" / runner.name, runner)
+        for source in (AUDIT_ROSTER, SKILL_ROOT / "specs/specification-audit-programme.md"):
+            target = self.root / source.relative_to(REPO_ROOT)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+        delta = runner.with_name("run-pr-time-checks.sh")
+        delta.write_text('#!/bin/sh\necho "$0" >> ran.log\n[ ! -f fail-runner ]\n',
+                         encoding="utf-8")
+        delta.chmod(0o755)
         stubs = set(re.findall(r".claude/skills/corpus-management/tools/[\w-]+\.py", guard + self.gate_lines)) - {".claude/skills/corpus-management/tools/lint_common.py"}
         stubs |= {".web/build.py", ".claude/skills/corpus-management/tests/test_web_draft.py", ".web/site-card/check_palette.py"}
         for rel in stubs:
             dest = self.root / rel
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(self.STUB, encoding="utf-8")
+        parity = runner.with_name("lint-audit-gate-parity.py")
+        source = (SKILL_ROOT / "tools" / parity.name).read_text(encoding="utf-8")
+        # Exercise the real roster mode. Stub the normal gate-35 invocation
+        # like other gates because these repositories have no CI/hook surfaces.
+        footer = 'if __name__ == "__main__":'
+        parity.write_text(source.replace(footer, "if __name__ == '__main__' and "
+                                        "'--roster-commands' not in sys.argv:\n"
+                                        + "".join("    " + line for line in self.STUB.splitlines(keepends=True))
+                                        + "    sys.exit(0)\n\n" + footer), encoding="utf-8")
         # The full guard's local gate 36 shards run the shard stub, and the
         # real reconcile tool reconciles what the stubs wrote; their temporary
         # checkouts go under the fixture's own TMPDIR.
@@ -25846,11 +25875,34 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.commit(message)
         self.git("branch", "-f", "base")
 
-    def set_runner_lines(self, lines):
-        runner = self.root / ".claude/skills/corpus-management/tools" / "run_all_audits.sh"
-        head = runner.read_text(encoding="utf-8").split("exit\n", 1)[0]
-        runner.write_text(head + "exit\n" + lines, encoding="utf-8")
-        self.move_base("Runner")
+    def set_roster_lines(self, lines):
+        (self.root / AUDIT_ROSTER_REL).write_text(lines, encoding="utf-8")
+        self.move_base("Roster")
+
+    def add_fixture_gates(self, *names_and_scripts):
+        spec = self.root / ".claude/skills/corpus-management/specs/specification-audit-programme.md"
+        parity = self.root / ".claude/skills/corpus-management/tools/lint-audit-gate-parity.py"
+        spec_rows = []
+        roster_rows = []
+        arguments = {}
+        for number, (name, script) in enumerate(names_and_scripts, 122):
+            rel = f".claude/skills/corpus-management/tools/{script}"
+            spec_rows.append(f"| {number} | {name} | `{rel}` |\n")
+            roster_rows.append(f'run_gate "{name}" python3 {rel}\n')
+            arguments[number] = ()
+        anchor = "### 6.1 Per-PR delta gates"
+        spec.write_text(spec.read_text().replace(anchor, "".join(spec_rows) + "\n" + anchor))
+        anchor = "if __name__ == '__main__' and "
+        parity.write_text(parity.read_text().replace(anchor, f"GATE_ARGV.update({arguments!r})\n\n" + anchor))
+        self.set_roster_lines(self.gate_lines + "".join(roster_rows))
+
+    def assert_roster_refused(self, result, ran, detail):
+        output = result.stdout + result.stderr
+        self.assertEqual(result.returncode, 2, output)
+        self.assertIn("audit roster validation failed", result.stderr)
+        self.assertIn(detail, result.stderr)
+        self.assertNotIn("FAST PATH", output)
+        self.assertEqual(ran, [], output)
 
     def run_guard(self, **extra):
         env = dict(self.env, **extra)
@@ -25876,20 +25928,12 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         return [json.loads(line) for line in
                 log.read_text(encoding="utf-8").splitlines()]
 
-    def assert_full_guard(self, result, ran, reason, whole_runner=False):
+    def assert_full_guard(self, result, ran, reason):
         output = result.stdout + result.stderr
         self.assertNotIn("FAST PATH", output)
         self.assertIn(f"running the full guard ({reason}", result.stdout)
         self.assertIn("pre-push guard 1/3", result.stdout)
         self.assertEqual(result.returncode, 0, output)
-        if whole_runner:
-            # The gate list could not be read: the guard fails closed to the
-            # whole runner, gate 36 included, so doubt never drops a check;
-            # the local shards do not run gate 36 a second time.
-            self.assertIn("failing closed to the whole runner", output)
-            self.assertIn(".claude/skills/corpus-management/tools/run_all_audits.sh", ran)
-            self.assertEqual(self.shard_runs(), [])
-            return
         # The full guard runs every other runner gate, in runner order,
         # without invoking the whole runner, and then gate 36 whole as six
         # local shards.
@@ -25965,10 +26009,8 @@ class PrePushGuardFastPathTests(unittest.TestCase):
             encoding="utf-8")
         (self.root / ".claude/skills/corpus-management/tools" / "fixture-silent.py").write_text(
             "print('WARN unopted warn line')\n", encoding="utf-8")
-        self.set_runner_lines(
-            self.gate_lines
-            + 'run_gate "Fixture echo audit" python3 .claude/skills/corpus-management/tools/fixture-echo.py\n'
-            + 'run_gate "Fixture silent audit" python3 .claude/skills/corpus-management/tools/fixture-silent.py\n')
+        self.add_fixture_gates(("Fixture echo audit", "fixture-echo.py"),
+                               ("Fixture silent audit", "fixture-silent.py"))
         self.change("ai/policy-fixture.md")
         result, _ran = self.run_guard()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -25983,9 +26025,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # a passing gate there (the header and .claude/skills/corpus-management/tools/README.md say so).
         (self.root / ".claude/skills/corpus-management/tools" / "fixture-echo.py").write_text(
             "print('DUE-SOON  fixture band')\n", encoding="utf-8")
-        self.set_runner_lines(
-            self.gate_lines
-            + 'run_gate "Fixture echo audit" python3 .claude/skills/corpus-management/tools/fixture-echo.py\n')
+        self.add_fixture_gates(("Fixture echo audit", "fixture-echo.py"))
         self.change(".web/templates-draft/landing.html")
         result, _ran = self.run_guard()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -30117,7 +30157,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
                 # Which runs write a run record, and so which guards can
                 # be labelled at all.
                 "writes a run record only from its gate 36 step on",
-                "a whole-runner fallback",
+                "a roster validation failure",
                 "only the guards the report identified are labelled",
                 # The walk is kept consistent.
                 "kept consistent",
@@ -31075,8 +31115,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # option and runs gate 36 whole; quality.yml runs only the CI subset
         # and no part of gate 36 (the local server runs the full suite for
         # the local-quality status); the
-        # nightly sweep runs the whole runner; and the guard invokes the
-        # whole runner only on its fail-closed fallback.
+        # nightly sweep runs the whole runner and both guard paths validate the roster.
         runner = (SKILL_ROOT / "tools" / "run_all_audits.sh").read_text(encoding="utf-8")
         quality = (REPO_ROOT / ".github" / "workflows" / "quality.yml").read_text(encoding="utf-8")
         nightly = (REPO_ROOT / ".github" / "workflows" / "nightly-sweep.yml").read_text(
@@ -31084,16 +31123,17 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         guard = (SKILL_ROOT / "tools" / "pre-push-guard.sh").read_text(encoding="utf-8")
         self.assertEqual(len(re.findall(r'^run_gate\s+"Linter regression test suite"\s+'
                                         r"python3\s+.claude/skills/corpus-management/tools/run-linter-regression\.py\s*$",
-                                        runner, re.M)), 1)
+                                        AUDIT_ROSTER.read_text(encoding="utf-8"), re.M)), 1)
         self.assertNotIn("run-linter-regression.py", quality)
         self.assertIn("run: .claude/skills/corpus-management/tools/run_all_audits.sh", nightly)
-        for label, text in ((".claude/skills/corpus-management/tools/run_all_audits.sh", runner), ("quality.yml", quality),
-                            ("nightly-sweep.yml", nightly)):
+        for label, text in (("serial runner", runner),
+                            (AUDIT_ROSTER_REL, AUDIT_ROSTER.read_text(encoding="utf-8")),
+                            ("quality.yml", quality), ("nightly-sweep.yml", nightly)):
             with self.subTest(label):
                 self.assertNotRegex(text, r"PRE_PUSH|pre-push-guard|SKIP")
-        call = r"""^[ \t]*(?:[A-Za-z_]\w*=[^\s"']*[ \t]+)*.claude/skills/corpus-management/tools/run_all_audits\.sh\b.*$"""
-        self.assertEqual(re.findall(call, guard, re.M),
-                         ["        .claude/skills/corpus-management/tools/run_all_audits.sh"])
+        call = r"^[ \t]*\.claude/skills/corpus-management/tools/run_all_audits\.sh\b.*$"
+        self.assertNotRegex(guard, re.compile(call, re.M))
+        self.assertEqual(guard.count("--roster-commands "), 1)
         # The full path runs every runner gate but gate 36 (assert_full_guard
         # carries the gate-by-gate check), never the whole runner.
         self.change(".web/templates-draft/landing.html", "ai/policy-fixture.md")
@@ -31268,27 +31308,24 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         result, ran = self.run_guard(PRE_PUSH_GUARD_ALLOW_DIRTY="1")
         self.assert_full_guard(result, ran, "PRE_PUSH_GUARD_ALLOW_DIRTY is set")
 
-    def test_unparseable_runner_line_takes_full_guard(self):
-        self.set_runner_lines(self.gate_lines + 'run_gate "Fixture shell audit" bash .claude/skills/corpus-management/tools/fixture.sh\n')
+    def test_unparseable_roster_line_stops_guard(self):
+        self.set_roster_lines(self.gate_lines + 'run_gate "Fixture shell audit" bash tools/fixture.sh\n')
         self.change(".web/templates-draft/landing.html")
         result, ran = self.run_guard()
-        self.assert_full_guard(result, ran, "the .claude/skills/corpus-management/tools/run_all_audits.sh line 'run_gate "
-                               "\"Fixture shell audit\" bash .claude/skills/corpus-management/tools/fixture.sh' cannot be parsed",
-                               whole_runner=True)
+        self.assert_roster_refused(result, ran, "is not an accepted gate line")
 
-    def test_missing_regression_gate_takes_full_guard(self):
+    def test_missing_regression_gate_stops_guard(self):
         lines = "".join(line + "\n" for line in self.gate_lines.splitlines()
                         if self.REGRESSION_SCRIPT not in line)
-        self.set_runner_lines(lines)
+        self.set_roster_lines(lines)
         self.change(".web/templates-draft/landing.html")
         result, ran = self.run_guard()
-        self.assert_full_guard(result, ran, ".claude/skills/corpus-management/tools/run_all_audits.sh has 0 linter regression "
-                               "suite gate lines", whole_runner=True)
+        self.assert_roster_refused(result, ran, "section 6 lists")
 
-    def test_new_runner_gate_runs_on_fast_path(self):
-        (self.root / ".claude/skills/corpus-management/tools" / "lint-fixture-new.py").write_text(self.STUB, encoding="utf-8")
-        self.set_runner_lines(self.gate_lines
-                              + 'run_gate "Fixture new audit"    python3 .claude/skills/corpus-management/tools/lint-fixture-new.py\n')
+    def test_new_roster_gate_runs_on_fast_path(self):
+        (self.root / ".claude/skills/corpus-management/tools/lint-fixture-new.py").write_text(
+            self.STUB, encoding="utf-8")
+        self.add_fixture_gates(("Fixture new audit", "lint-fixture-new.py"))
         self.change(".web/templates-draft/landing.html")
         result, ran = self.run_guard()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -31401,7 +31438,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assert_full_guard(result, ran, "the changed set ends before git diff's exit "
                                "status")
 
-    def test_unreadable_runner_takes_full_guard(self):
+    def test_unreadable_runner_stops_guard(self):
         # Git ignores the mode and ctime change, so the tracked tree stays clean.
         # An older mtime, recorded in the index while the runner is readable,
         # keeps Git from rereading a racily clean entry it can no longer open.
@@ -31416,79 +31453,64 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         if os.access(runner, os.R_OK):
             self.skipTest("the runner stays readable to this account")
         result, ran = self.run_guard()
-        output = result.stdout + result.stderr
-        self.assertNotIn("FAST PATH", output)
-        self.assertIn("running the full guard (.claude/skills/corpus-management/tools/run_all_audits.sh cannot be read, so the "
-                      "gates to run cannot be listed)", result.stdout, output)
-        self.assertEqual(result.returncode, 126, output)
-        self.assertIn("FAILED at run_all_audits.sh (rc=126)", result.stdout)
+        self.assert_roster_refused(result, ran, "cannot be read")
 
-    def test_runner_line_with_shell_syntax_takes_full_guard(self):
-        # The shell would give the gate other words than the guard reads.
-        for extra in ('run_gate "Fixture quoted audit" python3 .claude/skills/corpus-management/tools/lint-links.py "--strict"',
-                      'run_gate "Fixture expanded audit" python3 .claude/skills/corpus-management/tools/lint-links.py ${FLAGS}',
-                      'run_gate "Fixture commented audit" python3 .claude/skills/corpus-management/tools/lint-links.py # x',
-                      'run_gate "Fixture continued audit" python3 .claude/skills/corpus-management/tools/lint-links.py \\\n'
-                      "    --strict",
-                      'run_gate "Fixture glob audit" python3 .claude/skills/corpus-management/tools/lint-*.py',
-                      'run_gate "Fixture $NAME audit" python3 .claude/skills/corpus-management/tools/lint-links.py'):
-            with self.subTest(extra=extra):
-                self.set_runner_lines(self.gate_lines + extra + "\n")
+    def test_roster_rejects_shell_syntax_and_nonblank_control_characters(self):
+        script = ".claude/skills/corpus-management/tools/lint-links.py"
+        invalid = (
+            f'run_gate "Quoted" python3 {script} "--strict"',
+            f'run_gate "Expanded" python3 {script} ${{FLAGS}}',
+            f'run_gate "Commented" python3 {script} # x',
+            f'run_gate "Continued" python3 {script} ' + chr(92) + "\n    --strict",
+            'run_gate "Glob" python3 .claude/skills/corpus-management/tools/lint-*.py',
+            f'run_gate "Fixture $NAME audit" python3 {script}',
+            f'run_gate "CR" python3 {script}\r',
+            f'run_gate\v"VT" python3 {script}',
+            f'[ -f x ] && run_gate "Conditional" python3 {script}',
+            "run_gate() {",
+        )
+        for line in invalid:
+            with self.subTest(line=line):
+                self.set_roster_lines(self.gate_lines + line + "\n")
                 self.change(".web/templates-draft/landing.html")
                 result, ran = self.run_guard()
-                (self.root / "ran.log").unlink(missing_ok=True)
-                self.assert_full_guard(result, ran, "the .claude/skills/corpus-management/tools/run_all_audits.sh line "
-                                       f"'{extra.splitlines()[0]}' cannot be parsed",
-                                       whole_runner=True)
-
-    def test_runner_line_with_other_blank_takes_full_guard(self):
-        # The shell splits words on space and tab only, so a carriage return or a
-        # vertical tab is not a blank the guard may read past.
-        for extra in ('run_gate "Fixture CR audit" python3 .claude/skills/corpus-management/tools/lint-links.py\r',
-                      'run_gate\v"Fixture VT audit" python3 .claude/skills/corpus-management/tools/lint-links.py'):
-            with self.subTest(extra=extra):
-                self.set_runner_lines(self.gate_lines + extra + "\n")
-                self.change(".web/templates-draft/landing.html")
-                result, ran = self.run_guard()
-                (self.root / "ran.log").unlink(missing_ok=True)
-                # Text mode reads the carriage return in the reason as a newline.
-                self.assert_full_guard(result, ran, "the .claude/skills/corpus-management/tools/run_all_audits.sh line "
-                                       f"'{extra.rstrip(chr(13))}", whole_runner=True)
-                self.assertIn("' cannot be parsed", result.stdout)
-
-    def test_runner_gate_not_starting_its_line_takes_full_guard(self):
-        # A run_gate call behind a test would run in the runner but not here.
-        extra = '[ -f x ] && run_gate "X audit" python3 .claude/skills/corpus-management/tools/x.py'
-        self.set_runner_lines(self.gate_lines + extra + "\n")
-        self.change(".web/templates-draft/landing.html")
-        result, ran = self.run_guard()
-        self.assert_full_guard(result, ran, f"the .claude/skills/corpus-management/tools/run_all_audits.sh line '{extra}' "
-                               "cannot be parsed", whole_runner=True)
-
-    def test_runner_function_definition_is_not_a_gate_line(self):
-        self.set_runner_lines("run_gate() {\n    \"$@\"\n}\n" + self.gate_lines)
-        self.change(".web/templates-draft/landing.html")
-        result, _ = self.run_guard()
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("PASS (FAST PATH", result.stdout)
+                self.assert_roster_refused(result, ran, "is not an accepted gate line")
 
     def test_real_runner_text_parses_whole(self):
-        # Every line of the real runner that names run_gate parses or is its
-        # definition, so a site-only push against it takes the fast path.
-        runner = (SKILL_ROOT / "tools" / "run_all_audits.sh").read_text(encoding="utf-8")
-        self.set_runner_lines(runner)
         self.change(".web/templates-draft/landing.html")
         result, _ = self.run_guard()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("PASS (FAST PATH", result.stdout)
 
-    def test_repeated_regression_gate_takes_full_guard(self):
-        self.set_runner_lines(self.gate_lines + 'run_gate "Linter regression test suite"'
+    def test_repeated_regression_gate_stops_guard(self):
+        self.set_roster_lines(self.gate_lines + 'run_gate "Linter regression test suite"'
                               f"  python3 {self.REGRESSION_SCRIPT}\n")
         self.change(".web/templates-draft/landing.html")
         result, ran = self.run_guard()
-        self.assert_full_guard(result, ran, ".claude/skills/corpus-management/tools/run_all_audits.sh has 2 linter regression "
-                               "suite gate lines", whole_runner=True)
+        self.assert_roster_refused(result, ran, "section 6 lists")
+
+    def test_guard_rejects_missing_roster_or_specification(self):
+        for rel in (AUDIT_ROSTER_REL,
+                    ".claude/skills/corpus-management/specs/specification-audit-programme.md"):
+            with self.subTest(rel=rel):
+                path = self.root / rel
+                source = path.read_bytes()
+                path.unlink()
+                self.move_base("Missing inventory input")
+                self.change(".web/templates-draft/landing.html")
+                result, ran = self.run_guard()
+                self.assert_roster_refused(result, ran, rel)
+                path.write_bytes(source)
+                self.move_base("Restore inventory input")
+
+    def test_guard_rejects_dispatcher_edits(self):
+        runner = self.root / ".claude/skills/corpus-management/tools/run_all_audits.sh"
+        with runner.open("a", encoding="utf-8") as stream:
+            stream.write('run_gate "Extra" python3 .claude/skills/corpus-management/tools/lint-links.py\n')
+        self.move_base("Changed dispatcher")
+        self.change(".web/templates-draft/landing.html")
+        result, ran = self.run_guard()
+        self.assert_roster_refused(result, ran, "dispatcher differs")
 
     def test_inherited_errexit_site_only_push_takes_fast_path(self):
         # git config exits 1 when no key matches; errexit must not end the guard there.
@@ -31505,18 +31527,20 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assert_full_guard(result, ran, "ai/policy-fixture.md is not a site-only path")
         self.assertIn("Safe to push", result.stdout)
 
-    def test_inherited_errexit_full_guard_failure_keeps_its_status(self):
-        # The full path's capture comment allows for an inherited errexit, which
-        # ends the guard at the failing runner with that runner's status.
-        guard = (SKILL_ROOT / "tools" / "pre-push-guard.sh").read_text(encoding="utf-8")
-        self.assertNotIn("set -e is NOT", guard)
-        self.assertIn("an inherited errexit (SHELLOPTS) is possible", guard)
+    def test_inherited_errexit_full_guard_delta_failure_keeps_its_status(self):
+        # The first delta failure on the full path still reaches the caller
+        # when Bash exits under inherited errexit.
+        delta = self.root / ".claude/skills/corpus-management/tools/run-pr-time-checks.sh"
+        with delta.open("a", encoding="utf-8") as stream:
+            stream.write("exit 7\n")
+        self.move_base("Failing delta runner")
         self.change("ai/policy-fixture.md")
-        (self.root / "fail-runner").touch()
-        result, _ = self.run_guard(SHELLOPTS="errexit")
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        result, ran = self.run_guard(SHELLOPTS="errexit")
+        self.assertEqual(result.returncode, 7, result.stdout + result.stderr)
         self.assertIn("running the full guard", result.stdout)
-        self.assertNotIn("PASS", result.stdout)
+        self.assertIn("pre-push guard 2/3: run-pr-time-checks.sh", result.stdout)
+        self.assertIn(".claude/skills/corpus-management/tools/run-pr-time-checks.sh", ran)
+        self.assertNotIn("Safe to push", result.stdout)
 
     def test_hook_docstring_defers_to_guard_header(self):
         # The fast path needs more than site-only paths; the guard's header says what.
@@ -35790,6 +35814,7 @@ class AuditGateParityTests(LinterTestCase):
         ".claude/skills/corpus-management/tools/run_all_audits.sh",
         ".pre-commit-config.yaml",
         ".claude/skills/corpus-management/tools/run-pr-time-checks.sh",
+        AUDIT_ROSTER_REL,
     )
 
     def _live_gate_count(self) -> int:
@@ -35815,7 +35840,7 @@ class AuditGateParityTests(LinterTestCase):
         parity = self._gate_parity_module("_agp_isolated_delta_pins")
         delta_runs = set(parity.WORKFLOW_DELTA_GATE_STEP_RUNS.values())
         delta_runs.update(shape["run"] for shape in parity.WORKFLOW_NON_GATE_CHECK_STEPS.values())
-        prefixes = {".claude/skills/corpus-management/tools/run_all_audits.sh": "run_gate ",
+        prefixes = {AUDIT_ROSTER_REL: "run_gate ",
                     ".github/workflows/quality.yml": "run: python3 .claude/skills/corpus-management/tools/",
                     ".pre-commit-config.yaml": "entry: python3 .claude/skills/corpus-management/tools/"}
         synthetic_root = Path(tempfile.mkdtemp(prefix="synthetic-parity-isolated-", dir=FIXTURE_DIR))
@@ -35848,7 +35873,7 @@ class AuditGateParityTests(LinterTestCase):
         # what it reports for the unswitched copy (the -I flag is not compared).
         unswitched = self._run_isolated_fixture("-I")
         self.assertNotEqual(unswitched.returncode, 2, unswitched.stderr)
-        surfaces = (".claude/skills/corpus-management/tools/run_all_audits.sh", ".github/workflows/quality.yml",
+        surfaces = (AUDIT_ROSTER_REL, ".github/workflows/quality.yml",
                     ".pre-commit-config.yaml")
         for switched in (surfaces, surfaces[:1]):
             with self.subTest(switched=switched):
@@ -35859,7 +35884,7 @@ class AuditGateParityTests(LinterTestCase):
     def test_other_interpreter_flags_are_parse_errors(self) -> None:
         # Only -I is accepted: any other interpreter option before the script leaves
         # the invocation unparsed, which the gate refuses with exit 2.
-        for flag, surface in (("-B", ".claude/skills/corpus-management/tools/run_all_audits.sh"),
+        for flag, surface in (("-B", AUDIT_ROSTER_REL),
                               ("-I -B", ".github/workflows/quality.yml"),
                               ("-IB", ".pre-commit-config.yaml")):
             with self.subTest(flag=flag, surface=surface):
@@ -35871,7 +35896,7 @@ class AuditGateParityTests(LinterTestCase):
         # In the earlier repository, SCRIPT_RE.search read `python3 -B .claude/skills/corpus-management/tools/x.py && python3 .claude/skills/corpus-management/tools/x.py` at its
         # second call. A gate line is now one GATE_COMMAND and nothing else, so a second
         # call is refused on every surface, whatever its options.
-        for surface in (".claude/skills/corpus-management/tools/run_all_audits.sh", ".github/workflows/quality.yml",
+        for surface in (AUDIT_ROSTER_REL, ".github/workflows/quality.yml",
                         ".pre-commit-config.yaml"):
             with self.subTest(surface=surface):
                 result = self._run_isolated_fixture("-B .claude/skills/corpus-management/tools/x.py && python3", surface)
@@ -35900,7 +35925,7 @@ class AuditGateParityTests(LinterTestCase):
         # the surfaces still agree with each other, so only the canonical GATE_ARGV
         # comparison can see it.
         anchor = "tools/build-taxonomy.py --check"
-        both = (".claude/skills/corpus-management/tools/run_all_audits.sh", ".pre-commit-config.yaml")
+        both = (AUDIT_ROSTER_REL, ".pre-commit-config.yaml")
 
         def drop_check(name, text):
             if name not in both:
@@ -37075,7 +37100,7 @@ class AuditGateParityTests(LinterTestCase):
     # still run every section 6 gate. Each case below edits a copy of the real
     # surfaces.
     _SPEC = ".claude/skills/corpus-management/specs/specification-audit-programme.md"
-    _RUNNER = ".claude/skills/corpus-management/tools/run_all_audits.sh"
+    _RUNNER = AUDIT_ROSTER_REL
     _SUBSET_LINE = "ci-pr-subset: 1 3 6 14 21 22 35 59 66 68 99 110 111 112 114 117 118 119 120 121\n"
     _WF_LINKS = ("      - name: Repository-internal link audit\n"
                  "        run: python3 .claude/skills/corpus-management/tools/lint-links.py\n")
@@ -37365,7 +37390,7 @@ class AuditGateParityTests(LinterTestCase):
         try:
             for name in self._ISOLATED_SURFACES:
                 lines = (_resolve_path(name)).read_text(encoding="utf-8").splitlines()
-                if name in (".claude/skills/corpus-management/tools/run_all_audits.sh", ".github/workflows/quality.yml",
+                if name in (AUDIT_ROSTER_REL, ".github/workflows/quality.yml",
                             ".pre-commit-config.yaml"):
                     changed = 0
                     for i, line in enumerate(lines):
@@ -37396,6 +37421,13 @@ class AuditGateParityTests(LinterTestCase):
             f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}",
         )
 
+    def _write_fixture_roster(self, root: Path, lines: str) -> None:
+        roster = root / AUDIT_ROSTER_REL
+        roster.parent.mkdir(parents=True, exist_ok=True)
+        roster.write_text(lines, encoding="utf-8")
+        runner = SKILL_ROOT / "tools" / "run_all_audits.sh"
+        shutil.copyfile(runner, root / runner.relative_to(REPO_ROOT))
+
     def test_synthetic_name_drift_flagged(self) -> None:
         # Build a tiny four-surface fixture where everything aligns
         # except one gate name in the pre-commit hook (mismatch vs spec).
@@ -37424,10 +37456,9 @@ class AuditGateParityTests(LinterTestCase):
                 encoding="utf-8",
             )
             # Runner: matches spec.
-            (synthetic_root / ".claude/skills/corpus-management/tools" / "run_all_audits.sh").write_text(
-                '#!/usr/bin/env bash\n'
+            self._write_fixture_roster(
+                synthetic_root,
                 'run_gate "Metadata audit" python3 .claude/skills/corpus-management/tools/lint-metadata.py\n',
-                encoding="utf-8",
             )
             # Pre-commit: WRONG NAME (introduces drift).
             (synthetic_root / ".pre-commit-config.yaml").write_text(
@@ -37477,10 +37508,9 @@ class AuditGateParityTests(LinterTestCase):
                 "        run: python3 .claude/skills/corpus-management/tools/lint-metadata.py\n",
                 encoding="utf-8",
             )
-            (synthetic_root / ".claude/skills/corpus-management/tools" / "run_all_audits.sh").write_text(
-                '#!/usr/bin/env bash\n'
+            self._write_fixture_roster(
+                synthetic_root,
                 'run_gate "Metadata audit" python3 .claude/skills/corpus-management/tools/lint-metadata.py --strict\n',
-                encoding="utf-8",
             )
             (synthetic_root / ".pre-commit-config.yaml").write_text(
                 "repos:\n"
@@ -37540,10 +37570,9 @@ class AuditGateParityTests(LinterTestCase):
                 "        run: python3 .claude/skills/corpus-management/tools/lint-metadata.py --enforce\n",
                 encoding="utf-8",
             )
-            (synthetic_root / ".claude/skills/corpus-management/tools" / "run_all_audits.sh").write_text(
-                '#!/usr/bin/env bash\n'
+            self._write_fixture_roster(
+                synthetic_root,
                 'run_gate "Metadata audit" python3 .claude/skills/corpus-management/tools/lint-metadata.py --strict\n',
-                encoding="utf-8",
             )
             (synthetic_root / ".pre-commit-config.yaml").write_text(
                 "repos:\n"
@@ -37604,10 +37633,9 @@ class AuditGateParityTests(LinterTestCase):
                 "        run: python3 .claude/skills/corpus-management/tools/lint-metadata.py --strict\n",
                 encoding="utf-8",
             )
-            (synthetic_root / ".claude/skills/corpus-management/tools" / "run_all_audits.sh").write_text(
-                '#!/usr/bin/env bash\n'
+            self._write_fixture_roster(
+                synthetic_root,
                 'run_gate "Metadata audit" python3 .claude/skills/corpus-management/tools/lint-metadata.py --strict\n',
-                encoding="utf-8",
             )
             (synthetic_root / ".pre-commit-config.yaml").write_text(
                 "repos:\n"
@@ -37669,10 +37697,9 @@ class AuditGateParityTests(LinterTestCase):
                 "        run: python3 .claude/skills/corpus-management/tools/lint-metadata.py --sep 'a b'\n",
                 encoding="utf-8",
             )
-            (synthetic_root / ".claude/skills/corpus-management/tools" / "run_all_audits.sh").write_text(
-                '#!/usr/bin/env bash\n'
+            self._write_fixture_roster(
+                synthetic_root,
                 'run_gate "Metadata audit" python3 .claude/skills/corpus-management/tools/lint-metadata.py --sep \'a  b\'\n',
-                encoding="utf-8",
             )
             (synthetic_root / ".pre-commit-config.yaml").write_text(
                 "repos:\n"
@@ -37705,6 +37732,7 @@ class AuditGateParityTests(LinterTestCase):
         ".claude/skills/corpus-management/tools/run_all_audits.sh",
         ".pre-commit-config.yaml",
         ".claude/skills/corpus-management/tools/run-pr-time-checks.sh",
+        AUDIT_ROSTER_REL,
     )
 
     def _run_category_fixture(self, *edits: tuple[str, str]) -> subprocess.CompletedProcess:
@@ -38101,7 +38129,7 @@ class AuditGateParityTests(LinterTestCase):
         # executable python3 fixture, first on a PATH this test sets, stands in
         # for every gate. It records each call it receives in calls.log. It
         # starts the real interpreter only for the runner's own -I and -c calls
-        # (GATE_INDEX and the echo token), with -B so no bytecode is written,
+        # (the roster check and the echo token), with -B so no bytecode is written,
         # and answers every other call with exit 0, so no gate script runs. The
         # environment holds only PATH and LC_ALL, so no credential is passed on.
         # The runner launches python3 by name only; neither interpreter call it
@@ -38109,7 +38137,7 @@ class AuditGateParityTests(LinterTestCase):
         import shlex
         runner = SKILL_ROOT / "tools" / "run_all_audits.sh"
         parity = (SKILL_ROOT / "tools" / "lint-audit-gate-parity.py").resolve()
-        gates = [shlex.split(line)[2:] for line in runner.read_text(encoding="utf-8").splitlines()
+        gates = [shlex.split(line)[2:] for line in AUDIT_ROSTER.read_text(encoding="utf-8").splitlines()
                  if line.startswith("run_gate ")]
         self.assertTrue(gates, f"{runner}: no run_gate command found")
         # A gate whose command starts with another word would reach a real tool.
@@ -38155,12 +38183,11 @@ class AuditGateParityTests(LinterTestCase):
                 self.assertRegex(
                     r.stdout, rf"(?m)^\[{number:>3}\] {re.escape(name)} +\.\.\. OK$")
         self.assertIn("\n[ 36] Linter regression test suite ", r.stdout)
-        # The evidence: one GATE_INDEX read, then per gate one token call and
-        # one gate call, in runner order; only the first two kinds ran Python.
+        # One real roster check, then one token call and one stub per gate.
         self.assertTrue(calls, "no invocation evidence")
         route, args = calls[0]
-        self.assertEqual((route, args[:2], len(args)), ("real", ["-I", "-c"], 4), calls[0])
-        self.assertEqual(Path(args[3]).resolve(), parity, calls[0])
+        self.assertEqual((route, args), ("real", ["-I", str(parity), "--roster-commands",
+                                                str(runner)]), calls[0])
         expected = []
         for gate in gates:
             expected.append(("real", ["-c", "import secrets; print(secrets.token_hex(16))"]))
@@ -49005,7 +49032,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
     # Exact path, policy, mode, sha256. Update only after path-argument review.
     INVENTORY = """
         detect-collection-candidates.py NO_FS F d18a8090aa251bae2b14d4aeaf740fd96314cb2628f26c4f8f33f2f714acbb60
-        README.md DATA M afd2152d95e960c65b7c6356d3f5e2f2fb0240934ae371ef7d691068b8bf2e6c
+        README.md DATA M d29c0b5bc46cfd2eba45ec785ff5df19f1395240f3b45a361209178c75690d06
         adopt-bootstrap-ref.py OWN F ec19e2c45233ad02ca422349c0778a3c17463e6fc23fe9bf0591d822ac8d531c
         adopt-preflight-guard.py FIXED F 73ab980af0fa53c8a485af18b7bdaee1b7bfef218c37982593e30c66d7f85f66
         aiqt_bootstrap.py PASSIVE F 1f617d3d14213da6e225dabc21c49c253a3738531304e5c7924e87878c1d2206
@@ -49070,7 +49097,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-aiqt-vendor-digest.py NO_FS F 49f26e0c53d3c6c5b88c455204bec8a092ddca252890e189f4dc988baf0e7c8d
         lint-alignment-citation-existence.py CWD F e7792b9664730a6b542285fa654de20ec9d39af7aa6cb553813ff2efa865152c
         lint-allowlist-spec-parity.py NO_FS F e8f452096456f55cd880fdb79b01ac18cadbcbfc966b67e1ab9b9ef43e8ea1db
-        lint-audit-gate-parity.py OWN F e72739981534b911ee5e75f2ff35b6403647f8d3ea8f55c21af073761d2aa82c
+        lint-audit-gate-parity.py OWN F 23a63aa3f883793c2aa5e4d38ab8b9e422fa56412df01ec15f37e6773bf80bbb
         lint-audit-spec-detailed-prose.py OWN F 49ba119b94f997b1c35560dab6087ef16c936a09c02a84f3fa02a1925412e390
         lint-bare-normative-shall.py ROOT F 0de8d8f46a8d953aa02ca38c8b86d8f08a5c642e1b900483f3008c2c3983e203
         lint-baseline-pin.py OWN F 33cbe14512f04fb1da1c9c0a44e53ecaef7e618968e8314a48b812b30595035a
@@ -49085,7 +49112,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-cobit-iso31000-citations.py CWD F bdb88516b2a7be63c386f9d302b931d8ab6c070b3837e9ea6e619babad61eeff
         lint-cobit-title-text.py CWD F effc72d7b5320bdfb6371840aa67de751c55f1f9d34f358909ac82092bedfba9
         lint-collection-enumeration-consistency.py NO_FS F be222202b9df1a9c628e982cbcbd1f104bca12c2948f6661119359494ee0d37f
-        lint-cross-destination-loads.py OWN F 7a3d1c4bed4f04c57b5b7bc0b1f5f58cd784ecb3d9ae2c4949b843f6501cee84
+        lint-cross-destination-loads.py OWN F 000c53cbd7c29cae2d4e7a3d74aa80ed49faa291ee9aa96809c70d1814a35aa6
         lint-cross-doc-numbers.py CWD F 1e52e0be3d4b626dbadcbb0dff30aaec11e63b6404ca5577ecf5f562ece2b94d
         lint-cross-file-section-names.py CWD F 6e20b7114ab82452d0d9711e80c85235882baae36e108bae7a8ab25eb5830283
         lint-cross-file-section-refs.py CWD F eeaf1d07db7c72f64660a0964614ccb4de1cbd648cfebf94ba96e940b0575c48
@@ -49166,7 +49193,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         matrix_code_parse.py PASSIVE F 62df77ba801019b06afea2a1474836a90dc2e8385f7d99becef9d393c511f622
         measure-regression-timings.py WRITE F 1fca503f14f0629108324b120394fbb6cd21fc8f00e1db21bf3fde01241297be
         nist_csf_reference.py PASSIVE F 4ba36a9172b5e3c4cd873dc1ae2db7425db94310b801c8f343de55b59ee078c7
-        pre-push-guard.sh FIXED F 084c181b24b2b6acad6bc9f806ff64299521912af00370ff7a796972854ed9f8
+        pre-push-guard.sh FIXED F 2b6a41f978cbddb6e814735e56251d5b4cc2dc322da12302ec9617bf3a09f7b9
         pre-push-hook.py TRANSPORT F 4815dee626229ff9c6333fd5a693d82be2b56e42a3408687ca86d4a454d66d74
         preflight-changelog.py NO_FS F 4a8ab78b13076b2fa1b61333766417034094db2a1e81269048d59fb14f9c50bf
         preflight-version-date.py NO_FS F 31cfe7d03173f406ba0d5b2ff2dfd0fcdf59686c94150aba3a597b3a714e0879
@@ -49178,12 +49205,13 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         run-linter-regression.py WRITE F 066bca5f81e02b6de47b880bf12f175f69a4eb9bf29338a604d7a648334ad568
         run-pr-time-checks.sh FIXED F 1c07008870b9cf5b7fe0febe7bbd05c38678701d9ff9bf010350cc0fd440e372
         run-shell-stubbed.py NO_FS F cd213701c8efe3fe86f798a554f6d735bb9eea132a1a565c6742bd6fa582a74a
-        run_all_audits.sh FIXED F 9b34410234b8c76bdd9d4ebe001ebc2a3dff81bd087f402e069ff1240c730f5e
+        run_all_audits.sh FIXED F bd9be5a631d13d52dad04596acd32ffb9fe5289f5fe3d81b3f75c2f8942226f5
+        run_all_audits_parallel.py NO_FS F 3178285ae6c4337f53a9a192fc5a8c6ef13e90866786bbb1a5ab811fb9d517f8
         safe_fs.py PASSIVE F 13c29f1625ffc04ba289a42a2ba241e2d68a77c9420b114f2a96e58c4b5ad35a
         scan-publication-instruction-content.py OWN F 62fd62e2345b14ae59e33db7ef62cf131bdbdb9eb2f75cc3f5bab3391cbdd17f
         skill-verdict-fields.json DATA F 3a9c5b89ed3acc1a7bdbda02b5630379c1ef016fc58b34e4338a485ad3fd4cb8
         standards-currency-unpinned-baseline.json DATA F 2c3d9781c4b0011b5cf9071352339dd24b0c1e9e64bfab85471f9fd915c9d4fe
-        suggest-listing-surfaces.py SKIP F 51981aba8f7c07cfee1a5536e13e38cec4314973a3eca3630d8c726d9ed7ffd4
+        suggest-listing-surfaces.py SKIP F 98724a22d650cb65c173626155c3010793c3736af85f3fdc80ea1e0cd56f3349
         sweep-preflight-exemptions.json DATA F 2c11643eb1082a34c9d2cafed9cf04c6481c3e8322a44f426aa0f55729ad75df
         sweep-preflight-scanner.py NO_FS F 0354f7c93485b246f46fdb4e10facb822349f38f813332215d16c92f635c9d5e
         tail-safe.sh COMMAND F 1a847b4353a77cf809372510d4c51256299d456870e4a41d8f70c7332ca05a75
@@ -59854,8 +59882,7 @@ class CitationCurrencyCadenceTests(unittest.TestCase):
         # marker, a gate that stops printing the marker or prints text other than
         # run_gate's, and a runner line that no longer runs this script (the
         # fixture's WARN lines would be missing).
-        src = (REPO_ROOT / ".claude/skills/corpus-management/tools/run_all_audits.sh").read_text(encoding="utf-8")
-        gate_line = next(ln for ln in src.splitlines()
+        gate_line = next(ln for ln in AUDIT_ROSTER.read_text(encoding="utf-8").splitlines()
                          if ln.startswith('run_gate "Citation-currency-cadence audit" '))
         out = self._run_real_gate(gate_line + "\n", {})
         self.assertIn("Citation-currency-cadence audit", out)
@@ -59920,8 +59947,7 @@ class CitationCurrencyCadenceTests(unittest.TestCase):
 
     def _gate_93_runner(self, inject: str, prelude: str = "") -> str:
         """The runner's own gate 93 line under the shipped run_gate body, with INJECT."""
-        src = (REPO_ROOT / ".claude/skills/corpus-management/tools/run_all_audits.sh").read_text(encoding="utf-8")
-        gate_line = next(ln for ln in src.splitlines()
+        gate_line = next(ln for ln in AUDIT_ROSTER.read_text(encoding="utf-8").splitlines()
                          if ln.startswith('run_gate "Relationship model in sync" '))
         script = self._runner_script(
             'python3() { command python3 -c "${GATE93_BOOT}" "$@"; }\n'
@@ -59967,7 +59993,7 @@ class CitationCurrencyCadenceTests(unittest.TestCase):
                     'command python3 -c "${GATE93_BOOT}" "$@"; }\nod() { :; }\n')
         for prelude in ("", no_token):
             out = self._gate_93_runner(inject, prelude)
-            # The runner shows a gate's canonical number from GATE_INDEX, which
+            # The runner shows a gate's canonical number from the inventory, which
             # this extract of run_gate does not set, so the number shows as "?".
             self.assertRegex(out, r"(?m)^\[ *\?\] Relationship model in sync +\.\.\. OK$")
             self.assertEqual(out.splitlines().count("      " + probe), runs, out)
@@ -68593,7 +68619,7 @@ class CorpusManagementScanScopeTests(unittest.TestCase):
         exercised = set(self.SHARED) | set(self.SAFETY) | set(self.ALLOW) | set(self.WALKERS) | set(self.SPECIAL)
         self.assertFalse(unchanged & (exercised | preserved))
         wired = set()
-        for rel in (".claude/skills/corpus-management/tools/run_all_audits.sh", ".claude/skills/corpus-management/tools/run-pr-time-checks.sh",
+        for rel in (AUDIT_ROSTER_REL, ".claude/skills/corpus-management/tools/run-pr-time-checks.sh",
                     ".github/workflows/quality.yml"):
             wired.update(re.findall(r".claude/skills/corpus-management/tools/([a-z0-9-]+\.py)", (_resolve_path(rel)).read_text()))
         self.assertEqual(wired - unchanged - exercised - preserved - delegated.keys(), set())
@@ -69791,7 +69817,7 @@ class NarrativeScanScopeTests(LinterTestCase):
 
         scripts = set()
         for rel in (
-            ".claude/skills/corpus-management/tools/run_all_audits.sh",
+            AUDIT_ROSTER_REL,
             ".claude/skills/corpus-management/tools/run-pr-time-checks.sh",
             ".github/workflows/quality.yml",
         ):
@@ -74339,9 +74365,13 @@ class SuggestListingSurfacesTests(unittest.TestCase):
 
     def _guard_check_scripts(self):
         guard = (REPO_ROOT / ".claude/skills/corpus-management/tools/pre-push-guard.sh").read_text(encoding="utf-8")
-        texts = [guard] + [(_resolve_path(rel)).read_text(encoding="utf-8")
-                           for rel in sorted(set(re.findall(r".claude/skills/corpus-management/tools/[\w-]+\.sh", guard)))
-                           if (_resolve_path(rel)).is_file()]
+        shell_paths = sorted(set(re.findall(r"\.claude/skills/corpus-management/tools/[\w-]+\.sh", guard)))
+        texts = [guard] + [_resolve_path(rel).read_text(encoding="utf-8")
+                           for rel in shell_paths if _resolve_path(rel).is_file()]
+        serial_rel = ".claude/skills/corpus-management/tools/run_all_audits.sh"
+        if any(line.lstrip().startswith("if ") and
+               f"--roster-commands {serial_rel})" in line for line in guard.splitlines()):
+            texts.append(AUDIT_ROSTER.read_text(encoding="utf-8"))
         return {m.group(1) for t in texts for m in self.ANY_CHECK_RE.finditer(t)
                 if (_resolve_path(m.group(1))).is_file()}
 
@@ -74360,6 +74390,25 @@ class SuggestListingSurfacesTests(unittest.TestCase):
                             "neither derives it nor records it in NOT_TRIGGERED_BY_NEW_DOCUMENT")
         for script in sorted(set(excluded) | helper.NARRATIVE_ONLY | helper.CORPUS_ONLY):
             self.assertIn(script, checks, f"stale helper entry: the guard no longer runs {script}")
+
+    def test_guard_generator_roster_refuses_truncation(self):
+        helper = load_linter_module(".claude/skills/corpus-management/tools/suggest-listing-surfaces.py", "_sls_incomplete")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for rel in (AUDIT_ROSTER_REL,
+                        ".claude/skills/corpus-management/specs/specification-audit-programme.md",
+                        ".claude/skills/corpus-management/tools/run_all_audits.sh",
+                        ".claude/skills/corpus-management/tools/pre-push-guard.sh",
+                        ".claude/skills/corpus-management/tools/run-pr-time-checks.sh",
+                        ".claude/skills/corpus-management/tools/build-taxonomy.py"):
+                target = root / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(_resolve_path(rel), target)
+            self.assertIn(".claude/skills/corpus-management/tools/build-taxonomy.py",
+                          helper.guard_generators(root))
+            roster = root / AUDIT_ROSTER_REL
+            roster.write_text(roster.read_text().split('run_gate "Metadata audit"')[0])
+            self.assertIsNone(helper.guard_generators(root))
 
     def test_regenerate_line_names_the_web_manifest(self):
         r = self._run("ai/standard-proposed-listing-probe.md")
@@ -97949,7 +97998,7 @@ class CrossDestinationLoadsTests(LinterTestCase):
                   ).read_text(encoding="utf-8")
         start = runner.index("run_gate() {")
         func = runner[start:runner.index("\n}\n", start) + 3]
-        gate_line = next(ln for ln in runner.splitlines()
+        gate_line = next(ln for ln in AUDIT_ROSTER.read_text(encoding="utf-8").splitlines()
                          if ln.startswith('run_gate "Cross-destination load map audit" '))
         config = (REPO_ROOT / ".pre-commit-config.yaml").read_text(encoding="utf-8")
         hook = config.split("      - id: lint-cross-destination-loads\n", 1)[1]
@@ -98221,7 +98270,7 @@ class CrossDestinationLoadsTests(LinterTestCase):
                   ).read_text(encoding="utf-8")
         start = runner.index("run_gate() {")
         func = runner[start:runner.index("\n}\n", start) + 3]
-        gate_line = next(ln for ln in runner.splitlines()
+        gate_line = next(ln for ln in (root / AUDIT_ROSTER_REL).read_text(encoding="utf-8").splitlines()
                          if ln.startswith('run_gate "Cross-destination load map audit" '))
         config = (root / ".pre-commit-config.yaml").read_text(encoding="utf-8")
         hook = config.split("      - id: lint-cross-destination-loads\n", 1)[1]
