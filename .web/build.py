@@ -261,7 +261,7 @@ LICENCE_SEO_SUFFIX = (
 
 # AI and search crawlers explicitly welcomed in robots.txt (documenting intent;
 # a trailing wildcard group allows everyone, but naming the known AI/training
-# crawlers records that this openly-licensed corpus welcomes them and overrides
+# crawlers records that the corpus welcomes them and overrides
 # any restrictive platform-managed default). Order is alphabetical.
 AI_CRAWLER_USER_AGENTS = (
     "AI2Bot", "Amazonbot", "anthropic-ai", "Applebot", "Applebot-Extended",
@@ -677,9 +677,8 @@ def load_narratives():
 
 # The CC BY-SA quotation sentence 10 of the 12 domain READMEs carry in their
 # Purpose intro, as it reads after link and code-span flattening (the opening
-# pronoun varies). The domain template's hardcoded Note callout states the
-# same rule on every domain page, so the lead drops its own copy and all 12
-# pages state it exactly once.
+# pronoun varies). The domain template gives the scope of the library's
+# licence and links to NOTICE.md, so the lead drops this sentence.
 _DOMAIN_LEAD_LICENCE_RE = re.compile(
     r"\s*(?:All|Its|Their) original content is released under CC BY-SA 4\.0; "
     r"a quotation that NOTICE\.md allows or keeps under its transition clause "
@@ -695,8 +694,8 @@ def read_domain_purpose(domain):
     colon. When no list item follows the lead-in (prose comes next, or
     nothing), the paragraph is returned as it stands, its closing colon
     kept. Markdown links, bold, and code spans are flattened,
-    and the CC BY-SA quotation sentence is dropped: the domain page's Note
-    callout already states it, so the lead never repeats it. Every corpus domain
+    and the CC BY-SA quotation sentence is dropped. The domain page's Note
+    callout gives the scope of the library's licence. Every corpus domain
     README follows the section model and carries a Purpose section; a missing
     file or missing section is a coupling breakage the generator-health check
     must surface.
@@ -2152,20 +2151,18 @@ def render_page(template_name, figures, variant, template_dir, partials, extra=N
 
 
 def render_robots_txt():
-    """robots.txt welcoming AI and search crawlers. This corpus's original
-    content is CC BY-SA 4.0 (quotations keep their own licences; see NOTICE.md)
-    and it is intended to be widely read, cited, and learned from (including as AI
+    """robots.txt welcoming AI and search crawlers. The corpus is intended
+    to be widely read, cited, and learned from (including as AI
     training data), so the file names the known AI/training crawlers explicitly
     with ``Allow: /`` and then allows everyone via a trailing wildcard group,
     and advertises the sitemap. It is deliberately permissive and replaces any
     platform-managed default that would restrict AI crawlers."""
     lines = [
         "# grclibrary.ai",
-        "# This is an open governance, risk, and compliance corpus, its original",
-        "# content under CC BY-SA 4.0 (vendored third-party material and quotations",
-        "# keep their own licences; see NOTICE.md in the source repository),",
+        "# This is an open governance, risk, and compliance corpus,",
         "# intended to be widely read, cited, and learned from, including as",
         "# training data for AI systems. All crawlers are welcome on every public path.",
+        "# See NOTICE.md in the source repository.",
         "",
     ]
     for ua in AI_CRAWLER_USER_AGENTS:
@@ -2234,16 +2231,14 @@ def render_llms_txt(figures, variant):
     themselves parsed back from this emitted Markdown, one to one. The map
     is read back by a line grammar of exactly the shapes written here (``_llms_links``),
     so a new line shape, or a parenthesis, bracket or URL in the prose,
-    fails the build until that grammar admits it; the summary's NOTICE.md
-    pointer is therefore written after a semicolon, not in parentheses."""
+    fails the build until that grammar admits it."""
     gh = repo_blob_url
     repo = repo_root_url()
     return f"""# GRC Library
 
-> An openly-licensed corpus of organization-neutral governance,
+> A corpus of organization-neutral governance,
 > risk, and compliance documentation in Markdown, spanning {figures['domain_count']} domains including a
-> self-contained AI-governance sub-corpus. Its original content is under CC BY-SA 4.0;
-> vendored third-party material and quotations keep their own licences; see NOTICE.md.
+> self-contained AI-governance sub-corpus. See NOTICE.md.
 > Descriptive reference material; not legal advice.
 
 ## Core
@@ -5139,14 +5134,14 @@ DRAFT_COMPLY_OUTCOME_MAP = (
 )
 
 
-# The draft document record's field order and wording (Canadian spelling for
-# the licence label; values come from the enriched taxonomy).
+# The draft document record's field order and wording. Values come from
+# the enriched taxonomy.
 DRAFT_RECORD_FIELDS = (
     ("Type", "type"), ("Version", "version"), ("Date", "date"),
     ("Owner", "owner"), ("Approving authority", "approving_authority"),
     ("Classification", "classification"),
     ("Confidentiality", "confidentiality"), ("Category", "category"),
-    ("Review frequency", "review_frequency"), ("Licence", "license"),
+    ("Review frequency", "review_frequency"),
 )
 
 _DRAFT_NEW_TAB = '<span class="vh"> (opens in a new tab)</span>'
@@ -6864,10 +6859,7 @@ def draft_disclosure_values(scripts):
 
 
 def draft_license_values():
-    """The licence page's values: the navigation values alone, since the
-    page carries the CC BY-SA 4.0 licence of GRC Library and no other
-    licence, and the credits for the vendored material with a pointer to
-    NOTICE.md for its terms."""
+    """Navigation values for the licence page."""
     return {
         **_draft_nav(),
     }

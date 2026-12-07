@@ -488,6 +488,8 @@ import json
 import os
 import re
 import shutil
+import subprocess
+import sys
 import tempfile
 import unicodedata
 import unittest
@@ -948,11 +950,10 @@ APPROVED_VALUE_PARAGRAPH = (
     "Starting a governance, risk, or compliance programme means writing "
     "dozens of documents before the first control is reviewed. GRC Library "
     "gives you {total} documents that already fit together, each with its "
-    "owner, approver, and classification, and mapped to the frameworks an "
-    "auditor will ask about. They are free to adopt and adapt under "
-    "CC BY-SA 4.0. They are organization-neutral templates: you adapt them "
-    "with your own names and details and approve them; adopting them confers "
-    "no certification. The library's documents do not constitute legal advice."
+    "owner, approver, and classification. They are organization-neutral "
+    "templates: you adapt them with your own names and details and approve "
+    "them; adopting them confers no certification. The library's documents "
+    "do not constitute legal advice."
 )
 
 # The executive layer's authority qualifier as each of its three draft page
@@ -4339,56 +4340,261 @@ class DraftSiteRenderTests(unittest.TestCase):
 
     # -- licence and disclosure copy -----------------------------------------
 
-    def test_licence_page_intro_names_no_site_licence(self):
+    def test_licence_page_keeps_links_and_omits_the_summary(self):
         page = self.draft_html["license/index.html"]
+        self.assertIn("<h1>Licence</h1>", page)
+        for url in (
+            "https://creativecommons.org/licenses/by-sa/4.0/",
+            f"{self.mod.GITHUB_BLOB_BASE}LICENSE",
+            f"{self.mod.GITHUB_BLOB_BASE}NOTICE.md",
+        ):
+            self.assertIn(f'href="{url}"', page)
         self.assertNotIn('<p class="meta">', page)
-        self.assertNotIn("grclibrary.ai is published under", page)
-        self.assertNotIn("adapt the material, commercially included", page)
-        self.assertIn(
-            "You may reproduce, share, and adapt the library's original "
-            "document text, commercially included", page)
+        for phrase in (
+            "grclibrary.ai is published under",
+            "In plain language",
+            "You may reproduce, share, and adapt",
+            "adapt the material, commercially included",
+            "attribution (3(a)(1)(A))",
+            "Key limits:",
+            "no endorsement may be implied",
+            "Third-party material and its own terms",
+            "the vendored AIQT corpus-tool subset",
+            "The licence text governs",
+            "legal advice",
+            "open source licences for software",
+            "Creative Commons licences for documentation and content",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertNotIn(phrase, page)
 
-    def test_licence_summary_keeps_qualifiers_and_carveouts(self):
-        """In the earlier repository, the summary dropped LICENSE source
-        qualifiers, and the carve-out list missed the vendored AIQT
-        corpus-tool subset that NOTICE.md records."""
-        page = self.draft_html["license/index.html"]
-        self.assertIn(
-            "and, if the licensor asks, you must remove any of the "
-            "attribution information above to the extent reasonably "
-            "practicable (3(a)(3))", page,
-            "the 3(a)(3) summary keeps the clause's 'to the extent "
-            "reasonably practicable' qualifier")
-        self.assertIn(
-            "the material is offered as is, without warranties of any kind, "
-            "to the extent possible and unless the licensor separately "
-            "undertakes otherwise, and where the law allows such a "
-            "disclaimer (section 5(a))", page,
-            "the 5(a) summary keeps the clause's qualifiers and carries the "
-            "closing limit that the disclaimer may not apply where the law "
-            "does not allow it")
-        self.assertIn(
-            "and, to the extent possible and where the law allows such a "
-            "limit, the licensor is not liable for losses arising out of the "
-            "licence or the use of the material (5(b))", page,
-            "the 5(b) summary keeps the clause's 'to the extent possible' "
-            "qualifier, covers losses arising out of the licence as well as "
-            "use of the material, and carries the closing "
-            "limit that the limitation may not apply where the law does not "
-            "allow it")
-        self.assertIn(
-            "keep, where the licensor supplied them,", page,
-            "the 3(a)(1)(A) summary keeps the 'if it is supplied by the "
-            "Licensor' qualifier")
-        self.assertIn(
-            "the vendored AIQT corpus-tool subset", page,
-            "the carve-out list names the vendored AIQT corpus-tool subset "
-            "NOTICE.md records under .claude/aiqt/")
+    def test_sources_omit_removed_licence_and_inventory_phrases(self):
+        omitted = {
+            "README.md": (
+                "an openly licensed reference set",
+                "an authoritative, openly licensed GRC library",
+                "vendored third-party material and quotations keep their own licences",
+                "while quotations keep their own licences",
+                "it is permissively licensed and copy-paste portable",
+                "which keeps its source licence and is not relicensed under CC BY-SA 4.0",
+                "All original content committed to this repository is released under",
+                "Adopters who redistribute the content",
+                "Adopters who redistribute the library's own text",
+                "Adopters who share an adaptation",
+                "requires attribution of the library",
+                "attribute the library and indicate your changes",
+                "If you share the resulting adaptation",
+                "ShareAlike term requires you to license your own contributions",
+                '"ShareAlike" condition requires',
+                "a later CC BY-SA version, or a BY-SA-compatible licence",
+            ),
+            "governance/specification-ingestion.md": (
+                "The library is released under CC BY-SA 4.0",
+                "All original repository content is released under Creative Commons "
+                "Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).",
+                "Quoted text keeps its source licence and is not relicensed under CC BY-SA 4.0.",
+                "for this organization-neutral, openly-licensed corpus",
+            ),
+            "governance/procedure-library-quality-and-review-cadence.md": (
+                "artefacts in this CC BY-SA 4.0 governance library",
+            ),
+            ".web/build.py": (
+                "this openly-licensed corpus welcomes them",
+                "hardcoded Note callout states the",
+                "same rule on every domain page",
+                "pages state it exactly once",
+                "callout already states it, so the lead never repeats it",
+                "content is CC BY-SA 4.0 (quotations keep their own licences",
+                "content under CC BY-SA 4.0 (vendored third-party material and quotations",
+                "keep their own licences; see NOTICE.md in the source repository",
+                "pointer is therefore written after a semicolon",
+                "An openly-licensed corpus of organization-neutral governance",
+                "Its original content is under CC BY-SA 4.0;",
+                "vendored third-party material and quotations keep their own licences",
+                "the licence label; values come from the enriched taxonomy",
+                '("Licence", "license")',
+                "page carries the CC BY-SA 4.0 licence of GRC Library and no other",
+                "credits for the vendored material with a pointer to",
+            ),
+            ".web/templates-draft/browse.html": (
+                "Vendored third-party material and quotations keep their own licences.",
+            ),
+            ".web/templates-draft/disclosure.html": (
+                "the limit of each claim, and the evidence for both",
+                "review cadence, and framework mappings",
+                "Every count on this site is recomputed from the library",
+                "the quotations NOTICE.md allows keep their own terms",
+            ),
+            ".web/templates-draft/domain.html": (
+                "is released under CC BY-SA 4.0; a quotation that",
+                "allows or keeps under its transition clause keeps its source licence",
+                "is not relicensed under CC BY-SA 4.0",
+            ),
+            ".web/templates-draft/for-ai.html": (
+                "whose own text is under CC BY-SA 4.0",
+                "quoted third-party material keeps its own terms",
+                "this openly-licensed governance corpus",
+                "The library's original content is under CC BY-SA 4.0",
+                "its original content is released under CC BY-SA 4.0",
+                "The library's original content is released under the",
+                "quotations keep their own licences",
+                "as the repository's NOTICE records",
+                "The original content may be read, quoted, adapted, and used as "
+                "training data, including for AI systems.",
+                "When you share it or an adaptation, give attribution and indicate any changes.",
+                "If you share an adaptation, license your own contributions",
+                "the library's original content stays under CC BY-SA 4.0",
+                'crediting "the GRC Library"',
+                "carry the full terms and notices, and indicating any changes",
+                "can meet the attribution requirement",
+            ),
+            ".web/templates-draft/landing.html": (
+                "free to adopt and adapt under CC BY-SA 4.0",
+                "review cadence, and framework mappings",
+                "Every count on this site is computed from the library",
+                "every count computed at build time",
+                "mapped to the frameworks an auditor will ask about",
+            ),
+            ".web/templates-draft/license.html": (
+                "with quoted third-party material keeping its own terms",
+                '<p class="lbl first">Licence</p>',
+                "<h1>Creative Commons Attribution-ShareAlike 4.0 International",
+                '<p class="lbl sec">Parts</p>',
+                "Third-party material and its own terms",
+                "External reference materials the library cites, and the short attributed quotations",
+                "their publishers' own terms",
+                "the licence applies only to original repository content",
+                "the AIQT rule snapshot with its rendered copies",
+                "the other vendored AIQT files",
+                "the vendored AIQT corpus-tool subset",
+                "the release manifest with its release root record",
+                "the separately copyrighted Clean Language skill",
+                "Its terms are in <a href=",
+                "In plain language",
+                "What you may do",
+                "You may reproduce, share, and adapt",
+                "commercially included (section 2(a)(1))",
+                "attribution (3(a)(1)(A))",
+                "keep, where the licensor supplied them",
+                "the identification of the creator and anyone else designated for attribution",
+                "the notice that refers to the disclaimer of warranties",
+                "indicate if you modified the material",
+                "keep any indication of previous modifications",
+                "indicate that the material is licensed under CC BY-SA 4.0",
+                "you may meet these conditions in any reasonable manner",
+                "you must remove any of the attribution information above",
+                "ShareAlike (3(b))",
+                "adapted material you share must carry the same licence",
+                "with that licence's text or link included",
+                "you may not add terms or technological measures that restrict the rights",
+                "the same bar on added restrictions applies to the material itself",
+                "Key limits:",
+                "no endorsement may be implied",
+                "patent and trademark rights are not licensed",
+                "the material is offered as is, without warranties of any kind",
+                "the licensor is not liable for losses",
+                "your rights end automatically if you fail to comply",
+                "reinstate if you cure the violation within 30 days",
+                "external reference materials keep their publishers' terms",
+                "legal advice",
+                "The licence text governs",
+            ),
+            ".web/templates-draft/policies.html": (
+                "organization-neutral policy templates under CC BY-SA 4.0",
+                "Original library content is CC BY-SA 4.0",
+                "free to adopt, adapt, and reuse, commercially included",
+                "when you share it, give attribution and indicate any changes",
+                "If you share an adaptation, license your own contributions",
+                "the library's original content stays under CC BY-SA 4.0",
+                "quotations keep their own licences",
+            ),
+        }
+        omitted_template_patterns = (
+            r"open source licen[cs]es for software",
+            r"creative commons licen[cs]es for documentation and content",
+        )
+        for path, phrases in omitted.items():
+            source = (REPO_ROOT / path).read_text(encoding="utf-8")
+            text = " ".join(source.casefold().split())
+            for phrase in phrases:
+                with self.subTest(path=path, phrase=phrase):
+                    self.assertNotIn(phrase.casefold(), text)
+            if path.startswith(".web/templates-draft/"):
+                for pattern in omitted_template_patterns:
+                    with self.subTest(path=path, pattern=pattern):
+                        self.assertNotRegex(text, pattern)
 
-    # The licence identifiers the licence page must not name: the licences
-    # the repository and NOTICE.md name other than CC BY-SA 4.0, and the
-    # common ones. Each pattern matches an identifier, never a general
-    # phrase; each sample is a form its pattern must catch.
+    def test_build_fails_when_inventory_domain_counts_cannot_be_computed(self):
+        with tempfile.TemporaryDirectory(prefix="grc-inventory-") as tmp:
+            checkout = Path(tmp) / "checkout"
+            shutil.copytree(
+                REPO_ROOT, checkout, symlinks=True,
+                ignore=shutil.ignore_patterns(".git", "__pycache__", "dist", Path(tmp).name),
+            )
+            taxonomy = checkout / self.mod.TAXONOMY.relative_to(REPO_ROOT)
+            text = taxonomy.read_text(encoding="utf-8")
+            # Without one document's domain, its contribution to the domain
+            # inventory cannot be assigned.
+            text, replacements = re.subn(r'(?m)^  domain: "[^"\n]+"\n', "", text, count=1)
+            self.assertEqual(replacements, 1)
+            taxonomy.write_text(text, encoding="utf-8")
+
+            build = subprocess.run(
+                [sys.executable, ".web/build.py"], cwd=checkout,
+                capture_output=True, text=True, timeout=120,
+            )
+
+        self.assertEqual(build.returncode, 1, build.stdout + build.stderr)
+        self.assertIn("web-generator FAIL: 1 taxonomy entr(y/ies) missing a domain or type",
+                      build.stderr)
+
+    def test_rendered_pages_omit_overbroad_licence_and_inventory_claims(self):
+        for rel, page in self.draft_html.items():
+            text = page.lower()
+            for phrase in (
+                "<dt>licence</dt>",
+                "keeps its source licence",
+                "keep their own licences",
+                "openly-licensed",
+                "requires attribution of the library",
+                "attribute the library and indicate",
+                "license your own contributions",
+                "license their own contributions",
+                "artefacts in this cc by-sa 4.0 governance library",
+                "the library is released under cc by-sa 4.0",
+                "every count on this site",
+            ):
+                self.assertNotIn(phrase, text, rel)
+            for pattern in (
+                r"open source licen[cs]es for software",
+                r"creative commons licen[cs]es for documentation and content",
+            ):
+                self.assertNotRegex(text, pattern, rel)
+
+        for rel in (
+            "index.html", "policies/index.html", "for-ai/index.html",
+            "robots.txt", "llms.txt",
+        ):
+            self.assertNotRegex(
+                self.by_rel[rel][0], r"(?i)CC BY-SA|Creative Commons|openly.licensed"
+            )
+        for rel in ("index.html", "disclosure/index.html"):
+            self.assertNotIn("review cadence, and framework mappings",
+                             self.draft_html[rel])
+        self.assertNotIn("mapped to the frameworks an auditor will ask about",
+                         self.draft_html["index.html"])
+        self.assertNotIn('crediting "the GRC Library"',
+                         self.draft_html["for-ai/index.html"])
+        disclosure = self.draft_html["disclosure/index.html"]
+        self.assertIn("This page sets out what the project claims and the evidence for those claims.",
+                      disclosure)
+        self.assertIn("Library inventory counts are recomputed from the library at build time, "
+                      "and a build whose counts cannot be computed fails.", disclosure)
+        self.assertNotIn("the quotations NOTICE.md allows keep their own terms",
+                         disclosure)
+
+    # Match licence identifiers other than CC BY-SA 4.0. Each sample is a
+    # form its pattern must catch.
     _OTHER_LICENCES = (
         ("Apache", r"(?i)\bApache\b", "Apache License, Version 2.0"),
         ("MIT", r"\bMIT\b", "MIT License"),
@@ -4423,46 +4629,6 @@ class DraftSiteRenderTests(unittest.TestCase):
          r"(?!by-sa/4\.0/)",
          "https://creativecommons.org/licenses/by/4.0/"),
     )
-    # The former closing callout, kept only as text that must be absent.
-    _LICENCE_CALLOUT = (
-        "Jeff Posluns prefers to publish openly and releases each project "
-        "under the licence that best fits it: open source licences for "
-        "software, and Creative Commons licences for documentation and "
-        "content.")
-
-    def test_licence_page_names_no_other_licence_and_has_no_callout(self):
-        """The rendered licence page names no licence other than CC BY-SA
-        4.0 by any identifier: the vendored material is credited by name
-        with a pointer to NOTICE.md for its terms. The former closing
-        callout, which said documentation and content go out under
-        Creative Commons licences, is omitted: the shared template's own
-        documentation the site serves is not under one. The whole rendered
-        page must equal the fixture license-page.html byte for byte, so an
-        element, callout or label added anywhere on the page fails."""
-        page = self.draft_html["license/index.html"]
-        self.assertNotIn(self._LICENCE_CALLOUT, page,
-                         "the former callout is omitted")
-        self.assertNotIn("prefers to publish openly", page)
-        # Pin the whole rendered page, including shared header and footer.
-        fixture = ".claude/skills/corpus-management/tests/fixtures/license-page.html"
-        self.assertEqual(
-            page.encode("utf-8"),
-            (REPO_ROOT / fixture).read_bytes(),
-            "After reviewing an intended Licence page change, regenerate the "
-            "fixture from the repository root:\n"
-            "python3 .web/build.py\n"
-            f"cp .web/dist/license/index.html {fixture}",
-        )
-        for name, pattern, sample in self._OTHER_LICENCES:
-            with self.subTest(licence=name):
-                self.assertRegex(sample, pattern,
-                                 "the pattern catches its own sample")
-                match = re.search(pattern, page)
-                context = "" if match is None else page[
-                    max(0, match.start() - 60):match.end() + 60]
-                self.assertIsNone(
-                    match, f"the licence page names {name}: ...{context}...")
-
     # A heading that says a listed part is under a different licence: one
     # of the words different, another, other or separate, then up to two
     # more words, then licence or license, singular or plural. Each sample
@@ -4480,32 +4646,115 @@ class DraftSiteRenderTests(unittest.TestCase):
         "Parts under a separate open licence",
     )
 
-    def test_licence_page_heading_says_no_part_is_under_another_licence(
-            self):
-        """No heading on the rendered licence page says that a listed part
-        is under a different licence: the vendored Clean Language skill
-        keeps CC BY-SA 4.0, so the heading over the third-party list names
-        no licence."""
+    def test_licence_page_pins_the_whole_page_and_checks_licence_identifiers(self):
+        """Check licence identifiers and pin the complete rendered page."""
         page = self.draft_html["license/index.html"]
-        with self.subTest(check="old heading text"):
-            self.assertNotIn(
-                "Parts under a different licence", page,
-                "the licence page no longer carries the old heading")
+        for name, pattern, sample in self._OTHER_LICENCES:
+            with self.subTest(licence=name):
+                self.assertRegex(sample, pattern, f"{name} pattern catches its sample")
+                self.assertNotRegex(page, pattern, f"the licence page names {name}")
+
+        self.assertNotIn("Parts under a different licence", page)
         for sample in self._DIFFERENT_LICENCE_HEADING_SAMPLES:
-            with self.subTest(sample=sample):
-                self.assertRegex(sample, self._DIFFERENT_LICENCE_HEADING,
-                                 "the pattern catches its own sample")
+            with self.subTest(heading_sample=sample):
+                self.assertRegex(sample, self._DIFFERENT_LICENCE_HEADING)
         headings = re.findall(
             r"<h([1-6])\b[^>]*>(.*?)</h\1\s*>", page, re.S | re.I)
         self.assertTrue(headings, "the licence page carries headings")
         for level, inner in headings:
             heading = " ".join(
                 unescape(re.sub(r"<[^>]+>", " ", inner)).split())
-            with self.subTest(heading=heading):
+            with self.subTest(level=level, heading=heading):
                 self.assertNotRegex(
                     heading, self._DIFFERENT_LICENCE_HEADING,
                     f"an h{level} on the licence page says a part is under "
                     "a different licence")
+
+        class PageParser(HTMLParser):
+            void_elements = {
+                "area", "base", "br", "col", "embed", "hr", "img", "input",
+                "link", "meta", "param", "source", "track", "wbr",
+            }
+
+            def __init__(self):
+                super().__init__()
+                self.elements = []
+                self.callout_count = 0
+                self.labels = []
+                self.doc_children = []
+
+            def handle_starttag(self, tag, attrs):
+                classes = {
+                    token
+                    for name, value in attrs if name == "class" and value
+                    for token in value.casefold().split()
+                }
+                if "callout" in classes:
+                    self.callout_count += 1
+                if self.elements and "doc" in self.elements[-1][1]:
+                    self.doc_children.append((tag, classes))
+                if tag not in self.void_elements:
+                    label = [] if "lbl" in classes else None
+                    self.elements.append((tag, classes, label))
+                    if label is not None:
+                        self.labels.append(label)
+
+            def handle_endtag(self, tag):
+                for index in range(len(self.elements) - 1, -1, -1):
+                    if self.elements[index][0] == tag:
+                        del self.elements[index:]
+                        break
+
+            def handle_data(self, data):
+                for _, _, label in self.elements:
+                    if label is not None:
+                        label.append(data)
+
+        parser = PageParser()
+        parser.feed(page)
+        parser.close()
+        with self.subTest(markup="no plain paragraph between title and rail"):
+            children = parser.doc_children
+            title = next(
+                (index for index, (tag, _) in enumerate(children) if tag == "h1"),
+                len(children),
+            )
+            rail = next(
+                (index for index, (_, classes) in enumerate(children)
+                 if index > title and "rail" in classes),
+                title + 1,
+            )
+            self.assertNotIn(("p", set()), children[title + 1:rail])
+        with self.subTest(markup="callout count"):
+            self.assertEqual(parser.callout_count, 1)
+        with self.subTest(markup="closing callout placement"):
+            self.assertEqual(
+                parser.doc_children[-2:], [("div", {"next"}), ("div", {"callout"})]
+            )
+        with self.subTest(markup="closing callout text"):
+            closing_callout = re.search(
+                r'<div class="callout"><p>([^<]*)</p></div>\s*</div>\s*</div>\s*</main>',
+                page,
+            )
+            self.assertIsNotNone(closing_callout, "the callout closes the licence page")
+            self.assertEqual(
+                unescape(closing_callout.group(1)),
+                "Jeff Posluns prefers to publish openly and releases each project under "
+                "the licence that best fits it.",
+            )
+        with self.subTest(markup="Note label"):
+            labels = {" ".join("".join(parts).casefold().split()) for parts in parser.labels}
+            self.assertNotIn("note", labels, "the licence page has a Note label")
+
+        fixture = ".claude/skills/corpus-management/tests/fixtures/license-page.html"
+        self.assertEqual(
+            page.encode("utf-8"),
+            (REPO_ROOT / fixture).read_bytes(),
+            "After reviewing an intended Licence page change, regenerate the "
+            "fixture from the repository root:\n"
+            "python3 .web/build.py\n"
+            f"cp .web/dist/license/index.html {fixture}",
+        )
 
     # Entry 6's claim, sentence by sentence, as the one paragraph held it
     # before it was split; the split moves sentence boundaries into
@@ -4889,10 +5138,8 @@ class DraftSiteRenderTests(unittest.TestCase):
 
     def test_domain_lead_never_repeats_the_callout_licence_sentence(self):
         # 10 of the 12 domain READMEs carry the CC BY-SA quotation sentence
-        # in their Purpose intro and the template's Note callout states the
-        # same rule, so in the earlier repository those 10 pages said it
-        # twice while crypto and dev-security said it once. Every page states
-        # it exactly once, in the callout; the lead never carries it.
+        # in their Purpose intro. Keep that sentence out of the rendered
+        # lead. The Note callout scopes the licence to original content.
         for dp in self.figures["domain_pages"]:
             html = self.draft_html[f"{dp['domain']}/index.html"]
             with self.subTest(domain=dp["domain"]):
@@ -18247,10 +18494,6 @@ class BaselineAssetCopyFixtureTests(unittest.TestCase):
                          ["baseline.css", "fonts/sample-LICENSE.txt"])
 
     def test_licence_page_values_carry_no_template_version(self):
-        """The licence page carries the CC BY-SA 4.0 licence of GRC Library
-        and no other licence, and the credits for the vendored material
-        with a pointer to NOTICE.md for its terms, so its values carry no
-        template version and its template holds no placeholder for one."""
         self.assertNotIn("BASELINE_VERSION", self.mod.draft_license_values())
         licence = (REPO_ROOT / ".web" / "templates-draft"
                    / "license.html").read_text(encoding="utf-8")
