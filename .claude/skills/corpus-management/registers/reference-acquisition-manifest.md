@@ -8,7 +8,7 @@ Do not edit by hand. Regenerate with `python3 .claude/skills/corpus-management/t
 **Document Title:** Reference-Acquisition Manifest\
 **Document Type:** Guide\
 **Version:** 1.0.1\
-**Date:** 2026-12-03\
+**Date:** 2026-12-06\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](../../../../README.md), [`governance/portal.md`](../../../../governance/portal.md)\
@@ -45,7 +45,7 @@ from `grc_library_ref/catalogue.yml`; regenerate on any reference-base change (t
 generator is maintainer-side, never a CI gate, so the public repo stays clonable
 without the private reference sibling).
 
-## Standards (294: 193 free, 101 licensed)
+## Standards (295: 194 free, 101 licensed)
 
 | Title | Version / edition | Issuer | Upstream URL | Acquisition |
 | --- | --- | --- | --- | --- |
@@ -55,6 +55,7 @@ without the private reference sibling).
 | ETSI EN 303 645 V3.1.3, Cyber Security for Consumer Internet of Things: Baseline Requirements |  | ETSI |  | FREE |
 | ETSI EN 304 223 V2.1.1, Baseline Cyber Security Requirements for AI Models and Systems |  | ETSI |  | FREE |
 | ETSI EN 319 401 V3.1.1, General Policy Requirements for Trust Service Providers |  | ETSI |  | FREE |
+| ETSI TS 103 744 V1.2.1, Quantum-Safe Cryptography (QSC); Quantum-safe Hybrid Key Establishment | V1.2.1 (2025-03) | ETSI |  | FREE |
 | IEC 31010:2019, Risk management, Risk assessment techniques |  | IEC/ISO |  | LICENSED |
 | IEEE Std 2883-2022, IEEE Standard for Sanitizing Storage |  | IEEE |  | LICENSED |
 | IEEE Std 7000-2021, IEEE Standard Model Process for Addressing Ethical Concerns during System Design | IEEE Std 7000-2021 (Active; also issued as IEEE/ISO/IEC 24748-7000:2022) | IEEE |  | LICENSED |
@@ -344,10 +345,11 @@ without the private reference sibling).
 | NIST SP 800-94, Guide to Intrusion Detection and Prevention Systems (IDPS) |  | NIST |  | FREE |
 | NIST SP 800-95, Guide to Secure Web Services | SP 800-95 (August 2007) | NIST |  | FREE |
 
-## Frameworks (339: 301 free, 38 licensed)
+## Frameworks (342: 304 free, 38 licensed)
 
 | Title | Version / edition | Issuer | Upstream URL | Acquisition |
 | --- | --- | --- | --- | --- |
+| A Coordinated Implementation Roadmap for the Transition to Post-Quantum Cryptography, Part 1, Version 1.1 (NIS Cooperation Group, EU PQC Workstream) | Part 1, Version 1.1 (2025-06-11) | EU NIS Cooperation Group |  | FREE |
 | African Union Continental Artificial Intelligence Strategy (July 2024) | Continental AI Strategy, endorsed July 2024 | African Union |  | FREE |
 | AICPA AU-C Section 9402 (auditing interpretations of AU-C Section 402, audit considerations relating to an entity using a service organization; SOC 1) | AICPA AU-C Section 9402, Auditing Interpretations, 2022 | AICPA (Auditing Standards Board) |  | LICENSED |
 | AICPA SOC 2 Description Criteria (DC Section 200, 2018, with revised implementation guidance 2022) | AICPA DC Section 200, 2018 Description Criteria for a Description of a Service Organization's System in a SOC 2 Report, with revised implementation guidance 2022 | AICPA (Assurance Services Executive Committee) |  | LICENSED |
@@ -471,6 +473,7 @@ without the private reference sibling).
 | ETSI GR SAI 005 V1.1.1, Securing AI (SAI): Mitigation Strategy Report |  | ETSI |  | FREE |
 | ETSI GR SAI 006 V1.1.1, Securing AI (SAI): The role of hardware in security of AI |  | ETSI |  | FREE |
 | ETSI GR SAI 007 V1.1.1, Securing AI (SAI): Explicability and transparency of AI processing |  | ETSI |  | FREE |
+| ETSI TR 103 619 V1.1.1, CYBER; Migration strategies and recommendations to Quantum Safe schemes | V1.1.1 (2020-07) | ETSI |  | FREE |
 | ETSI TR 104 128 V1.1.1, Securing Artificial Intelligence (SAI); Guide to Cyber Security for AI Models and Systems | ETSI TR 104 128 V1.1.1 (2025-05), per the document's own title page; later version not checked (upstream not fetched 2026-10-06) | ETSI |  | FREE |
 | EU AI Act Commission Guidelines on prohibited artificial intelligence practices, C(2025) 5052 final (29 July 2025) | C(2025) 5052 final, Brussels 29.7.2025; Commission interpretive guidelines on the Article 5 prohibited practices under Regulation (EU) 2024/1689 | European Commission |  | FREE |
 | EU AI Act Commission Guidelines on the definition of an artificial intelligence system, C(2025) 5053 final (29 July 2025) | C(2025) 5053 final, Brussels 29.7.2025; Commission interpretive guidelines on the AI-system definition (Article 3(1)) under Regulation (EU) 2024/1689 | European Commission |  | FREE |
@@ -489,6 +492,7 @@ without the private reference sibling).
 | EU General-Purpose AI Code of Practice, Safety and Security Chapter (July 2025) | General-Purpose AI Code of Practice, final, published 10 July 2025, Safety and Security Chapter | European Commission / EU AI Office (facilitated); independent expert Working Groups 2 to 4 |  | FREE |
 | EU General-Purpose AI Code of Practice, Transparency Chapter (July 2025) | General-Purpose AI Code of Practice, final, published 10 July 2025, Transparency Chapter | European Commission / EU AI Office (facilitated); independent expert Working Group 1 |  | FREE |
 | EU General-Purpose AI Code of Practice, Transparency Chapter, Model Documentation Form (July 2025) | Model Documentation Form (DOCX) accompanying the GPAI Code of Practice Transparency Chapter, final 10 July 2025 | European Commission / EU AI Office |  | FREE |
+| EU Roadmap on PQC: Frequently Asked Questions (NIS Cooperation Group, 15 April 2026) | 2026-04-15 | EU NIS Cooperation Group |  | FREE |
 | European Commission Adequacy decisions web page: how the EU determines if a non-EU country has an adequate level of data protection (retrieved 2026-10-25) | commission.europa.eu page as retrieved 2026-10-25 (page metadata dateModified 2026-07-23; newest Documents entry dated 23 July 2026) | European Commission | https://commission.europa.eu/law/law-topic/data-protection/international-dimension-data-protection/adequacy-decisions_en | FREE |
 | FATF Updated Guidance for a Risk-Based Approach to Virtual Assets and Virtual Asset Service Providers (October 2021) | October 2021 | FATF |  | FREE |
 | FFIEC IT Examination Handbook: Architecture, Infrastructure, and Operations |  | FFIEC |  | FREE |
@@ -1005,5 +1009,5 @@ without the private reference sibling).
 | WCO Compendium of Authorized Economic Operator Programmes (2020 edition) |  | World Customs Organization |  | FREE |
 | WCO SAFE Framework of Standards (2025 edition) | 2025 edition (dated June 2025, published September 2025); current upstream, confirmed 2026-07-11; 2021 edition retired to .superseded/ | World Customs Organization | https://www.wcoomd.org/-/media/wco/public/global/pdf/topics/facilitation/instruments-and-tools/tools/safe-package/safe-framework-2025_en.pdf | FREE |
 
-**Total: 940 sources (800 free, 140 licensed).**
+**Total: 944 sources (804 free, 140 licensed).**
 
