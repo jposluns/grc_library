@@ -4615,6 +4615,7 @@ DRAFT_CONCERNS = (
         ),
         "pages": (
             "executive/briefs/brief-ai-resilience-continuity.md",
+            "executive/briefs/brief-quantum-risk-oversight.md",
             "executive/scenarios/scenario-identity-provider-compromise.md",
             "executive/scenarios/scenario-release-signing-key-compromise.md",
             "executive/outcome-maps/outcome-map-continuity-recovery-readiness.md",
