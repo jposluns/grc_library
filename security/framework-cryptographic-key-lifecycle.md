@@ -2,8 +2,8 @@
 
 **Document Title:** Cryptographic Key Lifecycle Management Framework\
 **Document Type:** Framework\
-**Version:** 2.1.0\
-**Date:** 2026-12-08\
+**Version:** 2.1.1\
+**Date:** 2026-12-09\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`security/procedure-cryptographic-key-operations.md`](procedure-cryptographic-key-operations.md), [`security/roadmap-post-quantum-cryptography.md`](roadmap-post-quantum-cryptography.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`supply-chain/procedure-supplier-audit.md`](../supply-chain/procedure-supplier-audit.md), [`security/register-approved-key-agreement-protocols.md`](register-approved-key-agreement-protocols.md)\
@@ -122,7 +122,7 @@ The organization's post-quantum migration follows the [Post-Quantum Cryptography
 3. Pilot and new systems: as the roadmap's Phase 3: Pilot and new systems section sets, which requires PQC for each applicable public-key function of a pilot or new system and governs the public-profile exception.
 4. Production migration: high priority systems: as the roadmap's Phase 4: Production migration: high priority systems section sets, with encrypted backups under the rewrapping and rekeying rule of its Compensating controls subsection.
 5. Full production migration: as the roadmap's Phase 5: Full production migration section sets, which covers all Tier 2, Tier 3 and Tier 4 systems and the remaining public-key functions of Tier 1 systems, with that section's exceptions; symmetric encryption, hashing and message authentication follow section 2 and the Encryption and Key Management Policy.
-6. Pure PQC transition: as the roadmap's Phase 6: Pure PQC transition section sets, with that section's time-limited exception and the public-profile exception that the roadmap's Phase 3: Pilot and new systems section governs.
+6. PQC transition decision and cutover: as the roadmap's Phase 6: PQC transition decision and cutover section sets, with that section's time-limited exception and the public-profile exception that the roadmap's Phase 3: Pilot and new systems section governs.
 
 External deadlines, the NIST IR 8547 (2026) dates included, bind the organization only as the roadmap's rule for binding and adopted external deadlines in its Phased migration roadmap and External timelines sections provides.
 

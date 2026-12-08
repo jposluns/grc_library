@@ -192,6 +192,8 @@ ALLOW_LIST = {
     "pib.gov.in",  # India Press Information Bureau (DPDP Rules 2025 notification)
     # Canonical-citations register workforce-monitoring soft-law Upstream check location URLs (register v1.6.11)
     "ilo.org",  # International Labour Organization (Code of Practice on the Protection of Workers' Personal Data)
+    # Canonical-citations register TLS Baseline Requirements Upstream check location URL (register v1.9.0)
+    "cabforum.org",  # CA/Browser Forum (TLS Baseline Requirements)
 }
 
 

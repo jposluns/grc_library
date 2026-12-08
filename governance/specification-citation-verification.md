@@ -2,8 +2,8 @@
 
 **Document Title:** Citation Verification Specification\
 **Document Type:** Specification\
-**Version:** 1.2.44\
-**Date:** 2026-11-12\
+**Version:** 1.3.0\
+**Date:** 2026-12-09\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/register-canonical-citations.md`](register-canonical-citations.md), [`governance/template-citation-verification-worklist.md`](template-citation-verification-worklist.md), [`governance/register-document-index-and-classification.md`](register-document-index-and-classification.md), [`.claude/skills/corpus-management/tools/lint-standards-currency.py`](../.claude/skills/corpus-management/tools/lint-standards-currency.py), [`governance/specification-ingestion.md`](specification-ingestion.md)\
@@ -234,6 +234,7 @@ The fenced `json citation-publishers` block at the end of this section is the so
 | HarmBench (Center for AI Safety) | `harmbench.org` | HarmBench automated red-team evaluation framework. |
 | promptfoo | `promptfoo.dev` | promptfoo LLM evaluation and red-team tool (release history on its GitHub releases page). |
 | Wayback Machine | `web.archive.org` | Third-party snapshot capture (not a primary source; an evidence anchor). |
+| CA/Browser Forum | `cabforum.org` | TLS Baseline Requirements. |
 
 <!-- END-GENERATED citation-publishers -->
 
@@ -694,6 +695,13 @@ The allow-list itself is subject to the same verification discipline as register
       "web.archive.org"
     ],
     "covers": "Third-party snapshot capture (not a primary source; an evidence anchor)."
+  },
+  {
+    "publisher": "CA/Browser Forum",
+    "domains": [
+      "cabforum.org"
+    ],
+    "covers": "TLS Baseline Requirements."
   }
 ]
 ```
@@ -715,6 +723,7 @@ Coverage notes for the §7.1 entries, each with its date:
 - **SPDX (2026-09-24).** The OpenSSF / Linux Foundation row includes `spdx.org` and `spdx.dev` (the project's current site, to which spdx.org redirects; the register row's upstream-check URL is on spdx.dev so that no fetch crosses a redirect to an unlisted domain), because the SPDX specification has a Canonical Citations Register entry.
 - **International AI-governance authorities (2026-10-23).** Rows exist for UNESCO (`unesco.org`), for the UNESCO Recommendation on the Ethics of AI row; Council of Europe (`coe.int`, via the Treaty Office), for the Council of Europe Framework Convention on AI (CETS No. 225) row; and Japan (G7 Hiroshima AI Process) (`soumu.go.jp`, the Ministry of Internal Affairs and Communications Hiroshima AI Process site), for the G7 Hiroshima Process International Code of Conduct row; each has the matching external-link allow-list entry.
 - **Workforce monitoring (2026-10-24).** The ILO row (`ilo.org`, International Labour Organization) covers the ILO Code of Practice on the Protection of Workers' Personal Data (1997) register row, with the matching external-link allow-list entry. The Council of Europe row's coverage note extends to Recommendation CM/Rec(2015)5 on the processing of personal data in the context of employment (`rm.coe.int`, suffix-covered by `coe.int`). The WP249 and UK ICO Monitoring workers rows need no new domain (`europa.eu` and `ico.org.uk` are listed).
+- **TLS Baseline Requirements (2026-12-08).** The CA/Browser Forum row (`cabforum.org`) covers the TLS Baseline Requirements register row, with the matching external-link allow-list entry.
 
 ---
 
