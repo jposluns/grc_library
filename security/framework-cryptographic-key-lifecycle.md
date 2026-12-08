@@ -2,8 +2,8 @@
 
 **Document Title:** Cryptographic Key Lifecycle Management Framework\
 **Document Type:** Framework\
-**Version:** 2.0.3\
-**Date:** 2026-12-04\
+**Version:** 2.1.0\
+**Date:** 2026-12-08\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`security/procedure-cryptographic-key-operations.md`](procedure-cryptographic-key-operations.md), [`security/roadmap-post-quantum-cryptography.md`](roadmap-post-quantum-cryptography.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`supply-chain/procedure-supplier-audit.md`](../supply-chain/procedure-supplier-audit.md), [`security/register-approved-key-agreement-protocols.md`](register-approved-key-agreement-protocols.md)\
@@ -70,6 +70,7 @@ All cryptographic keys must be registered in the Key Lifecycle Register with the
 | Field | Requirement |
 | --- | --- |
 | Key ID | Unique identifier assigned at generation |
+| CBOM Entry Reference | CBOM document reference and stable entry ID within that document, where applicable |
 | Key Type | Symmetric, asymmetric, certificate, token |
 | Algorithm | AES-256, RSA-4096, ECC P-384, ML-KEM, etc. |
 | Parameter Set | For a PQC key, the parameter set (for example, ML-KEM-768 or ML-DSA-65) |

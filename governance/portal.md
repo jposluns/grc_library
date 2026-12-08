@@ -8,7 +8,7 @@ Do not edit by hand. Regenerate with `python3 .claude/skills/corpus-management/t
 **Document Title:** Adopter Portal\
 **Document Type:** Guide\
 **Version:** 1.3.2\
-**Date:** 2026-12-07\
+**Date:** 2026-12-08\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](../README.md), [`.claude/skills/corpus-management/docs/adopter-guide.md`](../.claude/skills/corpus-management/docs/adopter-guide.md), [`governance/decision-tree.md`](decision-tree.md), [`governance/maturity-scorecard.md`](maturity-scorecard.md), [`governance/register-document-index-and-classification.md`](../governance/register-document-index-and-classification.md)\
@@ -155,6 +155,7 @@ The Chief Information Security Officer needs policies, standards, and procedures
 - [OT Change Management Procedure](../operations/ot/procedure-ot-change-management.md) (maturity: Baseline)
 - [OT Incident Response Procedure](../operations/ot/procedure-ot-incident-response.md) (maturity: Mature)
 - [Patch Management Procedure](../operations/procedure-patch-management.md) (maturity: Baseline)
+- [Post-Quantum Cryptography Migration Procedure](../security/procedure-pqc-migration.md) (maturity: Draft)
 - [Release Management Procedure](../operations/procedure-release-management.md) (maturity: Baseline)
 - [Security Disciplinary Process Procedure](../security/procedure-security-disciplinary-process.md) (maturity: Baseline)
 - [Security Incident Response Procedure](../security/procedure-security-incident-response.md) (maturity: Mature)
@@ -181,6 +182,8 @@ The Chief Information Security Officer needs policies, standards, and procedures
 - [Certificate Authority Management Standard](../operations/standard-certificate-authority-management.md) (maturity: Mature)
 - [Cloud Security Configuration Baseline](../operations/standard-cloud-security-configuration-baseline.md) (maturity: Mature)
 - [Container and Image Security Standard](../dev-security/standard-container-and-image-security.md) (maturity: Baseline)
+- [Crypto-Agility Standard](../security/standard-crypto-agility.md) (maturity: Draft)
+- [Cryptographic Inventory Standard](../security/standard-cryptographic-inventory.md) (maturity: Draft)
 - [Data Classification and Handling Standard](../security/standard-data-classification-and-handling.md) (maturity: Mature)
 - [Data Loss Prevention Standard](../security/standard-data-loss-prevention.md) (maturity: Mature)
 - [DevOps Security Requirements](../dev-security/standard-devops-security-requirements.md) (maturity: Baseline)
@@ -366,6 +369,7 @@ The GRC programme leadership needs the controlled vocabulary, registers, matrice
 - [Executive Narrative Subtype Templates](../governance/template-executive-narrative-subtypes.md) (maturity: Baseline)
 - [Library Health Report Template](../governance/template-library-health-report.md) (maturity: Baseline)
 - [Operational Risk Register Template](../risk/template-operational-risk-register.md) (maturity: Baseline)
+- [Quantum Risk Assessment Template](../risk/template-quantum-risk-assessment.md) (maturity: Draft)
 - [Regulator Interaction Templates](../compliance/template-regulator-interaction.md) (maturity: Baseline)
 - [Risk Appetite Statement Template](../risk/template-risk-appetite-statement.md) (maturity: Baseline)
 - [Trade Compliance Programme Gap Assessment Template](../compliance/logistics/template-trade-compliance-gap-assessment.md) (maturity: Baseline)
@@ -447,10 +451,12 @@ Security architects need the dev-security standards, the AI security guides, the
 - [Authentication and Password Management Standard](../security/standard-authentication-and-password-management.md) (maturity: Mature)
 - [Azure Cloud Hardening Baseline Standard](../dev-security/standard-cloud-hardening-baseline-azure.md) (maturity: Draft)
 - [Container and Image Security Standard](../dev-security/standard-container-and-image-security.md) (maturity: Baseline)
+- [Crypto-Agility Standard](../security/standard-crypto-agility.md) (maturity: Draft)
 - [Crypto-Asset MiCA Regulatory Submission and Templated-Filing Standard](../crypto/standard-crypto-asset-regulatory-submission.md) (maturity: Draft)
 - [Crypto-Asset Reserve and Prudential Requirements Standard](../crypto/standard-crypto-asset-reserve-and-prudential-requirements.md) (maturity: Draft)
 - [Crypto-Asset Service Provider Vetting Standard](../crypto/standard-crypto-asset-service-provider-vetting.md) (maturity: Draft)
 - [Crypto-Asset White-Paper Content and Disclosure Standard](../crypto/standard-crypto-asset-white-paper-disclosure.md) (maturity: Draft)
+- [Cryptographic Inventory Standard](../security/standard-cryptographic-inventory.md) (maturity: Draft)
 - [Data Classification and Handling Standard](../security/standard-data-classification-and-handling.md) (maturity: Mature)
 - [Data Loss Prevention Standard](../security/standard-data-loss-prevention.md) (maturity: Mature)
 - [DevOps Security Requirements](../dev-security/standard-devops-security-requirements.md) (maturity: Baseline)

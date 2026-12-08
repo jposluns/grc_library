@@ -70493,9 +70493,9 @@ class IndexTitleParityTests(LinterTestCase):
         self.assertNotIn("WARNING:", r.stdout)
         # The row count follows the document index,
         # governance/register-document-index-and-classification.md, which grew
-        # from 358 to 367 rows. The tree does not record what added the 9 rows.
+        # to 371 rows when the PQC drafts added four index rows.
         # The drift baseline above did not change.
-        self.assertIn("367 rows checked (367 title cells ratcheted)", r.stdout)
+        self.assertIn("371 rows checked (371 title cells ratcheted)", r.stdout)
 
     def test_index_only_change_fails_closed(self):
         with tempfile.TemporaryDirectory() as d:
@@ -70581,7 +70581,7 @@ class IndexTitleParityTests(LinterTestCase):
             header = engine.parse_metadata_block(
                 (_resolve_path(path)).read_text(encoding="utf-8")).fields[mod.TITLE_FIELD]
             self.assertEqual(header, expanded + " Privacy Regulatory Requirements")
-        for kind, total, retained in (("Standard", 78, 71), ("Procedure", 59, 54)):
+        for kind, total, retained in (("Standard", 80, 73), ("Procedure", 60, 55)):
             family = [c for c in by_path.values() if c[1] == kind]
             self.assertEqual(len(family), total)
             self.assertEqual(sum(c[mod.COL_TITLE].endswith(kind) for c in family), retained)

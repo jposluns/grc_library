@@ -2,8 +2,8 @@
 
 **Document Title:** Document Index and Classification Register\
 **Document Type:** Register\
-**Version:** 1.27.249\
-**Date:** 2026-12-04\
+**Version:** 1.28.0\
+**Date:** 2026-12-08\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/charter-governance-library.md`](charter-governance-library.md), [`governance/framework-document-architecture-and-interrelationship.md`](framework-document-architecture-and-interrelationship.md), [`NOTICE.md`](../NOTICE.md)\
@@ -421,6 +421,10 @@ Documents are classified by their **primary** disposition. The small number that
 | Architecture | Standard | API Design Standard | [`architecture/standard-api-design.md`](../architecture/standard-api-design.md) | Chief Technology Officer | Annual | OpenAPI, AsyncAPI, gRPC/Protobuf, GraphQL, RFC 7807, Google AIPs, Microsoft REST API Guidelines, ISO/IEC 27001:2022 Annex A.8.26, OWASP API Security Top 10 | template |
 | Architecture | Standard | Data Architecture Standard | [`architecture/standard-data-architecture.md`](../architecture/standard-data-architecture.md) | Chief Technology Officer | Annual | DAMA-DMBOK 2, ISO/IEC 38505-1, ISO 8000, Data Mesh, TOGAF Data Architecture, ISO/IEC 27001:2022 Annex A.5.12/A.5.13/A.5.34, GDPR Arts 5/25/32, ISO/IEC 42001:2023 | template |
 | Architecture | Standard | Integration Architecture Standard | [`architecture/standard-integration-architecture.md`](../architecture/standard-integration-architecture.md) | Chief Technology Officer | Annual | Enterprise Integration Patterns, AsyncAPI, CloudEvents, OpenAPI, ESB and microservices references, ISO/IEC 27001:2022 Annex A.5.14/A.8.20-21, OWASP API Security Top 10, NIST CSF 2.0 | template |
+| Security | Standard | Crypto-Agility Standard | [`security/standard-crypto-agility.md`](../security/standard-crypto-agility.md) | Chief Information Security Officer | Annual and upon material cryptographic standard or operational change | NIST FIPS 203 (2024), NIST FIPS 204 (2024), NIST FIPS 205 (2024), NIST SP 800-208 (2020) | template |
+| Security | Standard | Cryptographic Inventory Standard | [`security/standard-cryptographic-inventory.md`](../security/standard-cryptographic-inventory.md) | Chief Information Security Officer | Annual and upon material cryptographic standard or operational change | CycloneDX 1.7 (ECMA-424) CBOM, NIST FIPS 203 (2024), NIST FIPS 204 (2024) | template |
+| Security | Procedure | Post-Quantum Cryptography Migration Procedure | [`security/procedure-pqc-migration.md`](../security/procedure-pqc-migration.md) | Chief Information Security Officer | Annual and upon material cryptographic standard or operational change | NIST FIPS 203 (2024), NIST FIPS 204 (2024), NIST FIPS 205 (2024), NIST SP 800-208 (2020) | template |
+| Risk | Template | Quantum Risk Assessment Template | [`risk/template-quantum-risk-assessment.md`](../risk/template-quantum-risk-assessment.md) | Chief Risk Officer | Annual and upon material change to the cryptographic inventory or threat assessment | Quantum risk prioritization, data confidentiality lifetime, migration phase mapping | template |
 
 ---
 
