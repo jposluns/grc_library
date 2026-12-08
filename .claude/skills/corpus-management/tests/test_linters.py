@@ -63849,11 +63849,11 @@ class WebGeneratorNarrativeJoinTests(unittest.TestCase):
         # unquoted domain: tag) is caught here, not silently absorbed by the
         # self-referential success-path assertions above.
         figures = self.mod.compute_figures()
-        self.assertEqual(len(figures["narratives"]), 34)
+        self.assertEqual(len(figures["narratives"]), 35)
         by_domain = {
             dp["domain"]: len(dp["narratives"]) for dp in figures["domain_pages"]
         }
-        self.assertEqual(by_domain["risk"], 17)
+        self.assertEqual(by_domain["risk"], 18)
         self.assertEqual(by_domain["architecture"], 3)
 
 
