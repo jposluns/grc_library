@@ -2,8 +2,8 @@
 
 **Document Title:** Information Security Domain README\
 **Document Type:** Register\
-**Version:** 1.2.7\
-**Date:** 2026-10-26\
+**Version:** 1.3.0\
+**Date:** 2026-12-08\
 **Owner:** Information Security Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](../README.md), [`governance/register-document-index-and-classification.md`](../governance/register-document-index-and-classification.md), [`security/policy-information-security.md`](policy-information-security.md)\
@@ -64,6 +64,9 @@ This directory contains organization-neutral information security governance art
 | Standard | Endpoint Hardening Standard | [`security/standard-endpoint-hardening.md`](standard-endpoint-hardening.md) |
 | Procedure | Key Escrow and Recovery Procedure | [`security/procedure-key-escrow-and-recovery.md`](procedure-key-escrow-and-recovery.md) |
 | Register | Approved Key-Agreement Protocols Register | [`security/register-approved-key-agreement-protocols.md`](register-approved-key-agreement-protocols.md) |
+| Standard | Crypto-Agility Standard | [`security/standard-crypto-agility.md`](standard-crypto-agility.md) |
+| Standard | Cryptographic Inventory Standard | [`security/standard-cryptographic-inventory.md`](standard-cryptographic-inventory.md) |
+| Procedure | Post-Quantum Cryptography Migration Procedure | [`security/procedure-pqc-migration.md`](procedure-pqc-migration.md) |
 
 ---
 

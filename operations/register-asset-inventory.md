@@ -2,8 +2,8 @@
 
 **Document Title:** Asset Inventory Register\
 **Document Type:** Register\
-**Version:** 1.1.3\
-**Date:** 2026-10-27\
+**Version:** 1.2.0\
+**Date:** 2026-12-08\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`dev-security/standard-software-evaluation-acceptance-and-lifecycle.md`](../dev-security/standard-software-evaluation-acceptance-and-lifecycle.md), [`operations/procedure-patch-management.md`](procedure-patch-management.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`resilience/plan-it-disaster-recovery.md`](../resilience/plan-it-disaster-recovery.md)\
@@ -71,6 +71,7 @@ Each asset record must contain the following fields:
 | **DR Classification** | Tier 1 to 4 aligned to IT DR Plan |
 | **Date Added** | Date asset entered inventory |
 | **Last Reviewed** | Date of most recent manual validation |
+| **CBOM Attachment Reference** | Reference to the cryptographic bill of materials (CBOM) document attached to the asset record, where applicable |
 
 ---
 

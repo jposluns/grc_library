@@ -2,8 +2,8 @@
 
 **Document Title:** Risk Domain README\
 **Document Type:** Register\
-**Version:** 1.1.1\
-**Date:** 2026-10-26\
+**Version:** 1.2.0\
+**Date:** 2026-12-08\
 **Owner:** Chief Risk Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](../README.md), [`governance/register-document-index-and-classification.md`](../governance/register-document-index-and-classification.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md)\
@@ -41,6 +41,7 @@ This directory contains enterprise risk management standards, registers, and pro
 | Register | Scenario Risk Catalogue | [`risk/register-scenario-risk-catalogue.md`](register-scenario-risk-catalogue.md) |
 | Template | Board Risk Report Template | [`risk/template-board-risk-report.md`](template-board-risk-report.md) |
 | Register | Assurance Map Register | [`risk/register-assurance-map.md`](register-assurance-map.md) |
+| Template | Quantum Risk Assessment Template | [`risk/template-quantum-risk-assessment.md`](template-quantum-risk-assessment.md) |
 
 ---
 
