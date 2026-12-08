@@ -2,8 +2,8 @@
 
 **Document Title:** Quantum Risk Assessment Template\
 **Document Type:** Template\
-**Version:** 0.0.1\
-**Date:** 2026-12-08\
+**Version:** 0.0.2\
+**Date:** 2026-12-09\
 **Owner:** Chief Risk Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`risk/procedure-risk-assessment-methodology.md`](procedure-risk-assessment-methodology.md), [`security/roadmap-post-quantum-cryptography.md`](../security/roadmap-post-quantum-cryptography.md), [`security/standard-cryptographic-inventory.md`](../security/standard-cryptographic-inventory.md), [`risk/procedure-risk-register.md`](procedure-risk-register.md), [`operations/standard-service-level-management.md`](../operations/standard-service-level-management.md)\
@@ -112,8 +112,8 @@ Use these fields in each function's mapping record. Mark applicable fields or li
 
 1. **Allocated phases.** Record the phase allocations and their basis. For each applicable service, record its tier and the affected deployments or dependencies, and link its catalogue entry. Record why no service tier applies where relevant. Link any applicable external timeline and adoption records.
 2. **Current work.** Record current work, missing inputs, and work dependencies against each relevant phase. For scheme definition, see the roadmap's [Phase 2: Standards and architecture](../security/roadmap-post-quantum-cryptography.md#phase-2-standards-and-architecture) section.
-3. **Cutover status and open exceptions.** Record status and link any exception record for its approved scope and end date. For a public profile, link its target profile record for readiness, cutover, and the status of any applicable exception endpoints. For public-profile and Phase 6 exceptions, see the roadmap's [Phase 3: Pilot and new systems](../security/roadmap-post-quantum-cryptography.md#phase-3-pilot-and-new-systems) and [Phase 6: Pure PQC transition](../security/roadmap-post-quantum-cryptography.md#phase-6-pure-pqc-transition) sections.
-4. **Completion evidence.** Link the function's cutover records from its inventory entry. For completion, see the roadmap's [Phase 6: Pure PQC transition](../security/roadmap-post-quantum-cryptography.md#phase-6-pure-pqc-transition) section.
+3. **Cutover status and open exceptions.** Record status and link any exception record for its approved scope and end date. For a public profile, link its target profile record for readiness, cutover, and the status of any applicable exception endpoints. For public-profile and Phase 6 exceptions, see the roadmap's [Phase 3: Pilot and new systems](../security/roadmap-post-quantum-cryptography.md#phase-3-pilot-and-new-systems) and [Phase 6: PQC transition decision and cutover](../security/roadmap-post-quantum-cryptography.md#phase-6-pqc-transition-decision-and-cutover) sections.
+4. **Completion evidence.** Link the function's cutover records from its inventory entry. For completion, see the roadmap's [Phase 6: PQC transition decision and cutover](../security/roadmap-post-quantum-cryptography.md#phase-6-pqc-transition-decision-and-cutover) section.
 5. **Priority and work decision.** Record the priority, start or escalation decision, and rationale. Link the risk-assessment decision and supporting worksheet findings.
 
 ---
