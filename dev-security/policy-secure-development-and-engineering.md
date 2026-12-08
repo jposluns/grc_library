@@ -2,8 +2,8 @@
 
 **Document Title:** Secure Development and Engineering Policy\
 **Document Type:** Policy\
-**Version:** 1.0.22\
-**Date:** 2026-10-27\
+**Version:** 1.0.23\
+**Date:** 2026-12-09\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`dev-security/standard-software-evaluation-acceptance-and-lifecycle.md`](standard-software-evaluation-acceptance-and-lifecycle.md), [`dev-security/standard-quality-assurance-and-testing.md`](standard-quality-assurance-and-testing.md), [`security/policy-acceptance-into-service.md`](../security/policy-acceptance-into-service.md), [`ai/framework-ai-governance-and-risk.md`](../ai/framework-ai-governance-and-risk.md), [`operations/procedure-patch-management.md`](../operations/procedure-patch-management.md), [`security/standard-threat-modelling.md`](../security/standard-threat-modelling.md), [`compliance/public-sector/annex-canada-public-sector-requirements.md`](../compliance/public-sector/annex-canada-public-sector-requirements.md)\
@@ -84,7 +84,7 @@ It incorporates forward-looking controls for AI-generated code verification.
 
 4.3.2 Code must be free of hardcoded secrets, credentials, or API keys.
 
-4.3.3 All cryptographic implementations must use approved libraries and comply with FIPS 140-3 (aligned with ISO/IEC 19790:2012).
+4.3.3 All cryptographic implementations must use approved libraries and follow the module validation rule in section 5.1 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md).
 
 4.3.4 Input validation, output encoding, and proper error handling must be enforced for all applications.
 

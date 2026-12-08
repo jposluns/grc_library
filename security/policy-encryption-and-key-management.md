@@ -2,8 +2,8 @@
 
 **Document Title:** Encryption and Key Management Policy\
 **Document Type:** Policy\
-**Version:** 2.0.3\
-**Date:** 2026-12-04\
+**Version:** 2.0.4\
+**Date:** 2026-12-09\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/standard-data-classification-and-handling.md`](standard-data-classification-and-handling.md), [`security/standard-data-loss-prevention.md`](standard-data-loss-prevention.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md), [`security/procedure-cryptographic-key-operations.md`](procedure-cryptographic-key-operations.md), [`security/register-approved-key-agreement-protocols.md`](register-approved-key-agreement-protocols.md), [`security/roadmap-post-quantum-cryptography.md`](roadmap-post-quantum-cryptography.md)\
@@ -50,7 +50,7 @@ Sector-conditional roles (for example, a BASC Regional Compliance Officer who ve
 
 | State | Requirement | Approved Standards |
 |---|---|---|
-| At Rest | Encrypt all sensitive, confidential, and restricted data. | AES-256 or stronger (FIPS 140-3 validated). |
+| At Rest | Encrypt all sensitive, confidential, and restricted data. | AES-256 or stronger (validated modules per section 5.1). |
 | In Transit | All external and internal communications must be encrypted. | TLS 1.3 or stronger; SSH 2.0 or stronger. The hybrid position, the key combiner rule and the ISM applicability limits for key agreement are those of the Target PQC algorithms section of the [Post-Quantum Cryptography Readiness Roadmap](roadmap-post-quantum-cryptography.md). Where CNSSP 15 or NSA CNSA 2.0 requirements apply, the CNSA 2.0 applicability paragraph of the roadmap governs. Approved key-agreement protocols: [Approved Key-Agreement Protocols Register](register-approved-key-agreement-protocols.md). |
 | In Use | Protect data processed in volatile memory through secure enclaves or hardware encryption where supported. | Trusted Execution Environments (TEE), SGX, SEV. |
 | AI and Model Data | Apply encryption for model weights, datasets, and configuration files. | AES-256-GCM (AEAD: confidentiality with built-in integrity tag); HKDF-SHA-256 for key derivation from high-entropy material; Argon2id (or scrypt) for password-derived keys. SHA-512 alone is a hash function, not a key-derivation function. Where CNSSP 15 or NSA CNSA 2.0 requirements apply, the CNSA 2.0 applicability paragraph of the roadmap governs. |

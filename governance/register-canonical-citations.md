@@ -2,8 +2,8 @@
 
 **Document Title:** Canonical Citations Register\
 **Document Type:** Register\
-**Version:** 1.7.8\
-**Date:** 2026-12-07\
+**Version:** 1.8.0\
+**Date:** 2026-12-09\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/register-glossary.md`](register-glossary.md), [`governance/register-document-index-and-classification.md`](register-document-index-and-classification.md), [`governance/charter-governance-library.md`](charter-governance-library.md), [`governance/specification-citation-verification.md`](specification-citation-verification.md), [`.claude/skills/corpus-management/tools/lint-standards-currency.py`](../.claude/skills/corpus-management/tools/lint-standards-currency.py)\
@@ -209,6 +209,8 @@ When citing a standard in library content, use the **Standard ID** plus the **Cu
 | EU MDR | Regulation 2017/745 | 2017-04 | Medical Device Regulation | Directive 93/42/EEC | https://eur-lex.europa.eu/eli/reg/2017/745/oj | 2026-06-30 |
 | EU IVDR | Regulation 2017/746 | 2017-04 | In-Vitro Diagnostic Regulation | Directive 98/79/EC | https://eur-lex.europa.eu/eli/reg/2017/746/oj | 2026-06-30 |
 | EU UCC | Regulation 952/2013 | 2013-10 | Union Customs Code | - | https://eur-lex.europa.eu/eli/reg/2013/952/oj | 2026-06-30 |
+| EU UCC Delegated Regulation | Commission Delegated Regulation (EU) 2015/2446 | 2015-07 | Supplements the Union Customs Code with detailed rules | - | - | needs-reconfirm |
+| EU UCC Implementing Regulation | Commission Implementing Regulation (EU) 2015/2447 | 2015-11 | Lays down detailed rules for implementing provisions of the Union Customs Code | - | - | needs-reconfirm |
 
 ## North-American regulations and frameworks
 
@@ -237,6 +239,7 @@ When citing a standard in library content, use the **Standard ID** plus the **Cu
 | Canada AIDA | Lapsed 2025-01-06 (Bill C-27 died on prorogation; per a June 2025 ministerial statement not held in the reference base, AIDA is reported not to return in its original form; confirm directly) <!-- ref-absence: AIDA ministerial statement --> | 2022 (proposed) | Artificial Intelligence and Data Act (never enacted) No federal AI law has been enacted. | - | https://www.parl.ca/legisinfo/en/bill/44-1/c-27 | 2026-06-30 |
 | Quebec Law 25 | CQLR c. P-39.1, as amended by S.Q. 2021, c. 25 (Law 25) (the held LegisQuebec consolidation is updated to 2026-04-01; it is held, not confirmed current upstream) | 1993 | Act respecting the protection of personal information in the private sector (Quebec), as amended by Law 25 (S.Q. 2021, c. 25) | - | https://www.legisquebec.gouv.qc.ca/fr/document/lc/p-39.1 | needs-reconfirm |
 | Canada TBS Directive on Automated Decision-Making | In force since 1 April 2019 (compliance 1 April 2020); fourth-review amendments announced 8 October 2024, under which an automated decision system developed or procured before 24 June 2025 had a transition period ending 24 June 2026 to meet the new or updated requirements | 2019 | Federal public-sector automated decision-making (binding on federal institutions subject to the Policy on Service and Digital); the Algorithmic Impact Assessment tool | - | https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=32592 | verified 2026-07-15 |
+| Canada TBS Policy on Service and Digital | In effect since 1 April 2020 (minor amendments published 29 August 2025) | 2020-04-01 | Treasury Board of Canada policy for federal service and digital management (amendments published 2025-08-29) | - | https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=32603 | needs-reconfirm |
 | Canada Privacy Act | R.S.C. 1985, c. P-21, as amended (last amended 2025-06-02; the official Justice Laws consolidation was current to 2026-09-03 when checked on 2026-09-25) | 1985 | Privacy Act: federal public-sector privacy (collection, retention, accuracy, disposal, use, disclosure, personal information banks, access) for government institutions as defined in section 3 | - | https://laws-lois.justice.gc.ca/eng/acts/P-21/ | 2026-09-25 |
 | Canada TBS Policy on Privacy Protection | In effect since 9 October 2024 (replaces the Policy on Privacy Protection dated 26 October 2022) | 2024-10-09 | Treasury Board policy issued under Privacy Act paragraph 71(1)(d); applies to government institutions as defined in section 3 of the Act, except the Bank of Canada | 2022-10-26 | https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=12510 | 2026-09-25 |
 | Canada Access to Information Act | R.S.C. 1985, c. A-1, as amended (last amended 2026-06-14; the official Justice Laws consolidation was current to 2026-09-03 when checked on 2026-09-25) | 1985 | Access to Information Act: right of access to records under the control of a government institution (Part 1) and proactive publication (Part 2) | - | https://laws-lois.justice.gc.ca/eng/acts/A-1/ | 2026-09-25 |
@@ -361,6 +364,12 @@ When citing a standard in library content, use the **Standard ID** plus the **Cu
 | BASC International Security Standard 6.0.3 (2022, companies implementing basic security operational controls) | 6.0.3 | 2022 | BASC security standard for companies implementing basic security operational controls | - | https://www.wbasco.org/en/document/basc-international-norm-and-standards-implementation-guide-v6-2022 | needs-reconfirm |
 | CTPAT MSC | 2020 | 2020 | Customs-Trade Partnership Against Terrorism Minimum Security Criteria | - | https://www.cbp.gov/border-security/ports-entry/cargo-security/ctpat-customs-trade-partnership-against-terrorism/apply/security-criteria | verified 2026-07-09 |
 | AEO/AEOS (UK) | 2025-07-17 (the held HMRC handbook edition is 2025-07-17; it is held, not confirmed current upstream) | 2025-07-17 | UK HMRC Authorized Economic Operator customs and trade security programme (Security and Safety authorization); requirement areas per the HMRC Customs Technical Handbook (AEO), edition 2025-07-17 | - | https://www.gov.uk/guidance/authorised-economic-operator-certification | needs-reconfirm |
+| Taxation (Cross-Border Trade) Act 2018 | 2018 | 2018 | UK AEO customs simplification (AEOC), cited in HMRC Customs Technical Handbook (AEO), section 1.7 | - | - | needs-reconfirm |
+| Customs (Import Duty) (EU Exit) Regulations 2018 | 2018 | 2018 | UK AEO customs simplification (AEOC), cited in HMRC Customs Technical Handbook (AEO), section 1.7 | - | - | needs-reconfirm |
+| European Union (Withdrawal) Act 2018 | 2018 | 2018 | Statutory basis named by HMRC Customs Technical Handbook (AEO), section 1.7, for the assimilated customs rules and their application in Northern Ireland | - | - | needs-reconfirm |
+| Customs Safety and Security Procedures (EU Exit) Regulations 2019 | 2019 | 2019 | Amendments to customs security and safety rules cited in HMRC Customs Technical Handbook (AEO), section 1.7 | - | - | needs-reconfirm |
+
+The Windsor Framework is cited as the umbrella for the Northern Ireland arrangements in HMRC Customs Technical Handbook (AEO), section 1.7. The held section gives no version or specific Windsor Framework instrument identifier for a separate row. The Union Customs Code, the two Commission Regulations and the European Union (Withdrawal) Act 2018 are listed individually.
 
 ## Sector-specific (energy, telecom, finance)
 

@@ -2,8 +2,8 @@
 
 **Document Title:** Security Baseline and Standards Reference\
 **Document Type:** Standard\
-**Version:** 1.2.2\
-**Date:** 2026-12-04\
+**Version:** 2.0.0\
+**Date:** 2026-12-09\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`dev-security/standard-security-quick-reference.md`](standard-security-quick-reference.md), [`security/policy-information-security.md`](../security/policy-information-security.md), [`governance/charter-governance-library.md`](../governance/charter-governance-library.md), [`security/roadmap-post-quantum-cryptography.md`](../security/roadmap-post-quantum-cryptography.md), [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md)\
@@ -33,15 +33,12 @@ In the event of conflict, higher layers take precedence.
 | Obligation | Jurisdiction | Relevance |
 | --- | --- | --- |
 | PIPEDA / Quebec Law 25 | Canada | Personal data processing, breach notification, cross-border transfer accountability |
-| Canada AI governance (Treasury Board Directive on Automated Decision-Making; Voluntary Code of Conduct on Generative AI; AIDA lapsed) | Canada | AI system governance; high-impact AI (AIDA not in force; the Treasury Board Directive on Automated Decision-Making is binding on federal institutions subject to the Policy on Service and Digital) |
+| Canada AI governance (Treasury Board Directive on Automated Decision-Making; AIDA lapsed) | Canada | AI system governance; high-impact AI (AIDA not in force; the Treasury Board Directive on Automated Decision-Making is binding on federal institutions subject to the Policy on Service and Digital) |
 | Criminal Code of Canada (cybercrime provisions) | Canada | Unauthorized access, data destruction |
 | State and provincial breach notification laws | Multiple | Customer and partner data exposure |
 | GDPR (Article 3 territorial scope) | EU | Processing in the context of an EU establishment of the controller or processor, wherever the processing takes place (Art. 3(1)); processing of personal data of data subjects who are in the Union by a controller or processor not established there, where it relates to offering them goods or services or monitoring their behaviour within the Union (Art. 3(2)); processing by a controller not established in the Union, in a place where Member State law applies by virtue of public international law (Art. 3(3)) |
-| Sector programme obligations (for example, the BASC International Standard) | Latin America / Global | Customs and trade security where the organization participates in a sector programme (for example, Latin American operations under BASC) |
-| Trade-facilitation programme obligations (for example, a programme under the WCO SAFE Framework) | Global | Customs data integrity and trade security where the organization participates in a programme under the WCO SAFE Framework (for example, an Authorized Economic Operator programme) |
-| Trusted-trader programme obligations (for example, CTPAT) | USA | Cross-border trade security where the organization participates in CTPAT |
-
-The sector-programme and trusted-trader rows above are participation-based programme obligations, not statutes or regulations; they bind the organization only where it participates in the named programme.
+| Union Customs Code (Regulation (EU) No 952/2013), Articles 38 and 39 | EU | Authorized Economic Operator (AEO) status and criteria where the organization holds or applies for AEO status |
+| UK AEO legislation | UK | Where the organization holds or applies for AEO status in the UK, apply the Taxation (Cross-Border Trade) Act 2018 and the Customs (Import Duty) (EU Exit) Regulations 2018 for customs simplification (AEOC). For security and safety (AEOS), apply the Union Customs Code (Regulation (EU) No 952/2013), Commission Delegated Regulation (EU) 2015/2446 and Commission Implementing Regulation (EU) 2015/2447 as assimilated law under the European Union (Withdrawal) Act 2018 and as amended by the Customs Safety and Security Procedures (EU Exit) Regulations 2019. For AEOC and AEOS in Northern Ireland, the Union Customs Code and those two Commission Regulations apply under the Windsor Framework and the European Union (Withdrawal) Act 2018 (HMRC Customs Technical Handbook (AEO), section 1.7). |
 
 ### 2.2 Layer 2: primary security frameworks
 
@@ -63,6 +60,17 @@ The governance library includes authoritative artefacts in the following areas: 
 ### 2.4 Layer 4: architectural standards
 
 Current architectural authority documents define infrastructure delivery standards, network design, and approved tooling. Adopting organizations should maintain a current-state register of approved platforms, tooling, and vendor assignments.
+
+### 2.5 Participation-based programme obligations
+
+Participation in the programmes below is voluntary. Programme requirements set in statute or regulation belong in Layer 1 (for example, EU Authorized Economic Operator status and criteria under Articles 38 and 39 of the Union Customs Code). Apply other programme requirements where the organization participates, subject to applicable statute and regulation. Participation obligations bind participating organizations only within the programme's scope and carry no general precedence over Layer 2, Layer 3 or Layer 4. Refer any actual conflict with any of those layers to the Chief Information Officer as owner of this standard.
+
+| Obligation | Jurisdiction | Relevance |
+| --- | --- | --- |
+| Sector programme obligations (for example, the BASC International Standard) | Latin America / Global | Customs and trade security where the organization participates in a sector programme (for example, Latin American operations under BASC) |
+| Trade-facilitation programme obligations (for example, a programme under the WCO SAFE Framework) | Global | Customs data integrity and trade security where the organization participates in a programme under the WCO SAFE Framework (for example, an Authorized Economic Operator programme). The statutory criteria for the EU and UK AEO programmes are in Layer 1. |
+| Trusted-trader programme obligations (for example, CTPAT) | USA | Cross-border trade security where the organization participates in CTPAT |
+| Voluntary codes of conduct (for example, the Voluntary Code of Conduct on the Responsible Development and Management of Advanced Generative AI Systems) | Canada | Generative AI development and management where the organization is a signatory; the code binds only its signatories, by their commitment, and does not change existing legal obligations |
 
 ---
 
