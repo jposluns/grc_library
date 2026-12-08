@@ -2,10 +2,10 @@
 
 **Document Title:** Cryptographic Inventory Standard\
 **Document Type:** Standard\
-**Version:** 0.0.1\
+**Version:** 0.0.2\
 **Date:** 2026-12-08\
 **Owner:** Chief Information Security Officer\
-**Approving Authority:** Governance Library Maintainer\
+**Approving Authority:** Chief Information Security Officer\
 **Related Documents:** [`security/standard-crypto-agility.md`](standard-crypto-agility.md), [`security/roadmap-post-quantum-cryptography.md`](roadmap-post-quantum-cryptography.md), [`security/framework-cryptographic-key-lifecycle.md`](framework-cryptographic-key-lifecycle.md), [`security/policy-encryption-and-key-management.md`](policy-encryption-and-key-management.md), [`supply-chain/register-sbom.md`](../supply-chain/register-sbom.md), [`operations/register-asset-inventory.md`](../operations/register-asset-inventory.md)\
 **Classification:** Public\
 **Category:** Information Security\
@@ -54,7 +54,7 @@ Use the inventory to document cryptography in applications, infrastructure, netw
 7. Keep or link execution records by inventory entry and cryptographic function. Include target profiles, negotiation evidence, remediation routes and evidence, fallback decisions, pilot results and applicability determinations, change and rollback records, configuration and test evidence, rotation and downgrade evidence, compensating-control implementation evidence, and cutover records as applicable.
 8. Keep the following fields in the archive's inventory entry. Mark each applicable entry "Pending" while awaiting evidence and use item 5 for inapplicable or unknown values. For verification, deferrals, and prior capture, see the roadmap's [Compensating controls for systems that cannot migrate in time](roadmap-post-quantum-cryptography.md#compensating-controls-for-systems-that-cannot-migrate-in-time) section.
    1. **Verified re-protection.** File verified re-protection with its operation and restoration evidence when re-protection and readability are verified.
-   2. **Deferral.** While a deferral request awaits a decision, link the exception request and record its decision state. Once the deferral is approved, link the approved exception. In both cases, record outstanding work.
+   2. **Deferral.** While a deferral request awaits a decision, link the exception request and record its decision state. Once the deferral is approved, link the approved exception. In both cases, record the planned end and outstanding work. For deferral approval, see the roadmap's [Governance and accountability](roadmap-post-quantum-cryptography.md#governance-and-accountability) section.
    3. **Neither recorded.** Where neither verified re-protection nor a deferral is recorded, record "None" with the reason.
    4. **Prior capture.** When applicable under the roadmap, link the prior-capture comparison in the [Quantum Risk Assessment Template](../risk/template-quantum-risk-assessment.md#section-d-comparison-and-finding) worksheet by its comparison reference, and link its risk register reference.
 
@@ -119,6 +119,8 @@ The Chief Information Security Officer owns this standard and reviews it annuall
 | CycloneDX | 1.7 (ECMA-424), Cryptography Bill of Materials (CBOM) | For format selection, see the roadmap's [Phase 1: Discovery and inventory](roadmap-post-quantum-cryptography.md#phase-1-discovery-and-inventory) section. |
 | NIST FIPS 203 (2024) | Module-Lattice-Based Key-Encapsulation Mechanism Standard | Algorithm and parameter-set identification for ML-KEM records |
 | NIST FIPS 204 (2024) | Module-Lattice-Based Digital Signature Standard | Algorithm and parameter-set identification for ML-DSA records |
+| NIST FIPS 205 (2024) | Stateless Hash-Based Digital Signature Standard | Algorithm and parameter-set identification for SLH-DSA records |
+| NIST SP 800-208 (2020) | Recommendation for Stateful Hash-Based Signature Schemes | Algorithm and parameter-set identification for LMS, HSS, XMSS, and XMSS^MT records |
 
 ---
 
