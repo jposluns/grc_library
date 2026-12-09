@@ -229,6 +229,19 @@ DRAFT_PAGES = (
     ("404.html", "404.html"),
 )
 
+# The fixed pages of the /draft/ staging row (site template 1.1): the root
+# page set with Browse replaced by About, Install replaced by Adopt, the
+# licence page replaced by its draft template, and a Details page added.
+_STAGING_PAGE_SWAPS = {
+    "browse.html": ("about.html", "about/index.html"),
+    "install.html": ("adopt.html", "adopt/index.html"),
+    "license.html": ("license-draft.html", "license/index.html"),
+}
+STAGING_PAGES = tuple(
+    _STAGING_PAGE_SWAPS.get(template_name, (template_name, out_rel))
+    for template_name, out_rel in DRAFT_PAGES
+) + (("details.html", "details/index.html"),)
+
 # The site variant table: exactly one indexable root variant (the promoted
 # baseline-template tree; the old root and the v2/v3 staging trees are removed
 # at the draft-site promotion, maintainer decision 2026-11-04). A future
@@ -239,6 +252,43 @@ VARIANTS = (
             document_routes=True, narrative_routes=True, pages=DRAFT_PAGES,
             draft_rules=True),
 )
+
+# The /draft/ staging row (site template 1.1). It renders only when the build
+# runs with --draft-branch: main() sets DRAFT_BRANCH once, and every reader of
+# the variant table goes through active_variants(). Without the option the
+# table is VARIANTS alone, so the default build is unchanged.
+STAGING_VARIANT = Variant(
+    "staging", "templates-draft", "draft", indexable=False,
+    document_routes=True, narrative_routes=True, pages=STAGING_PAGES,
+    draft_rules=True,
+)
+DRAFT_BRANCH = False
+
+
+def active_variants():
+    """The variant table this build renders: VARIANTS, plus the /draft/
+    staging row while the build runs with --draft-branch."""
+    if DRAFT_BRANCH:
+        return VARIANTS + (STAGING_VARIANT,)
+    return VARIANTS
+
+
+def is_staging_variant(variant):
+    """True, with --draft-branch only, for a non-indexable draft-rules row
+    rendered under a prefix (the /draft/ staging row): it alone takes the
+    staging top bar, the About/Adopt link targets and the staged _redirects
+    form."""
+    return (DRAFT_BRANCH and not variant.indexable and variant.draft_rules
+            and bool(variant.url_prefix))
+
+
+# The staging row's top-bar partial (replaces PARTIALS["TOPBAR"] for that
+# row only; the root row keeps partials/topbar.html).
+STAGING_TOPBAR = "topbar-staging.html"
+
+# Root page routes the staging row renders under a new name: every link to
+# the old route on a staging page points at the new one.
+STAGING_LINK_SWAPS = (("/browse/", "/about/"), ("/install/", "/adopt/"))
 
 # Shared chrome injected into every page from a single source, so the pages
 # cannot drift. Placeholder name -> partial filename under a variant's template
@@ -461,6 +511,40 @@ REDIRECTS_FILE = (
     "/pack/index.html https://aiqt.ai/ 301\n"
 )
 
+# The staged ``_redirects`` form, emitted while a staging row renders under
+# /draft/: the pre-promotion splat and the bare /draft rule leave (they would
+# hide the staging tree), the old decision-narratives address under /draft/
+# lands on the staging copy, and the staging routes renamed from the root
+# (Browse to About, Install to Adopt) redirect in the three spellings. The
+# slashless /draft lands on the staging home; its slash spelling is the
+# target itself, so it carries no rule (a rule there would loop).
+STAGING_REDIRECT_RULES = (
+    "/draft/decide/choices/ /draft/decide/decision-narratives/ 301\n"
+    "/draft/decide/choices /draft/decide/decision-narratives/ 301\n"
+    "/draft/decide/choices/index.html /draft/decide/decision-narratives/ 301\n"
+    "/draft/browse/ /draft/about/ 301\n"
+    "/draft/browse /draft/about/ 301\n"
+    "/draft/browse/index.html /draft/about/ 301\n"
+    "/draft/install/ /draft/adopt/ 301\n"
+    "/draft/install /draft/adopt/ 301\n"
+    "/draft/install/index.html /draft/adopt/ 301\n"
+    "/draft /draft/ 301\n"
+    "/draft/index.html /draft/ 301\n"
+)
+
+
+def render_redirects_file():
+    """The dist-root ``_redirects`` content: REDIRECTS_FILE byte for byte, or,
+    with --draft-branch (the staging row renders under /draft/), the staged
+    form (the /draft/ lines of REDIRECTS_FILE replaced by
+    STAGING_REDIRECT_RULES)."""
+    if not (DRAFT_BRANCH
+            and any(is_staging_variant(v) for v in active_variants())):
+        return REDIRECTS_FILE
+    kept = [line for line in REDIRECTS_FILE.splitlines(keepends=True)
+            if not line.startswith("/draft")]
+    return STAGING_REDIRECT_RULES + "".join(kept)
+
 # RFC 9116 security.txt, served at /.well-known/security.txt by the indexable
 # root variant alone. Exact decided fields; the zone-level security.txt
 # feature is switched off after deploy so this committed file is the one
@@ -496,7 +580,8 @@ def render_headers_file():
     the ``/draft/*`` block appended only while the variant table carries a
     draft-rules tree under a non-empty prefix (the block left with the prefix
     at promotion)."""
-    if any(variant.draft_rules and variant.url_prefix for variant in VARIANTS):
+    if any(variant.draft_rules and variant.url_prefix
+           for variant in active_variants()):
         return HEADERS_FILE + DRAFT_HEADERS_BLOCK
     return HEADERS_FILE
 
@@ -941,11 +1026,20 @@ def template_dir_for(variant):
     return WEB_DIR / variant.template_source_dir
 
 
-def load_partials(template_dir):
+def partial_names_for(variant=None):
+    """The partial filename per placeholder for one row: PARTIALS, with the
+    staging row's own top bar in place of partials/topbar.html."""
+    names = dict(PARTIALS)
+    if variant is not None and is_staging_variant(variant):
+        names["TOPBAR"] = STAGING_TOPBAR
+    return names
+
+
+def load_partials(template_dir, variant=None):
     """Read the shared-chrome partials once. Trailing newlines are stripped so a
     partial drops cleanly onto its own placeholder line."""
     partials = {}
-    for key, fname in PARTIALS.items():
+    for key, fname in partial_names_for(variant).items():
         p = template_dir / "partials" / fname
         if not p.is_file():
             raise BuildError(f"partial not found at {p}")
@@ -2538,7 +2632,7 @@ def _staging_prefixes():
     excluding staging outputs from the indexable-root manifest scan."""
     return tuple(
         v.url_prefix.strip("/") + "/"
-        for v in VARIANTS
+        for v in active_variants()
         if not v.indexable and v.url_prefix.strip("/")
     )
 
@@ -2951,6 +3045,22 @@ TEMPLATE_EMISSION_ALLOWLIST = {
         "the search page's full-text code-search link into the repository",
 }
 
+# The staging row's own reviewed owner-token emissions, consulted only with
+# --draft-branch (the default build's allow-list is the table above alone).
+# Bound exactly like the entries above.
+STAGING_TEMPLATE_EMISSION_ALLOWLIST = {
+    ("adopt.html", "code", None, f"git clone {GITHUB_REPO_ROOT}"):
+        "the staging Adopt step gives readers a copyable clone command",
+}
+
+
+def _template_emission_allowed(key):
+    """True when one (source, tag, attribute, value) emission is a reviewed
+    allow-list entry for this build (the staging entries count only with
+    --draft-branch)."""
+    return key in TEMPLATE_EMISSION_ALLOWLIST or (
+        DRAFT_BRANCH and key in STAGING_TEMPLATE_EMISSION_ALLOWLIST)
+
 
 def _source_repo_emissions(source, text):
     """The ledger entries one template or partial source emits into every
@@ -2998,8 +3108,8 @@ def _source_repo_emissions(source, text):
                 covered += tokens
         if covered == total:
             continue
-        if covered == 0 and (
-            (source, tag, name, value) in TEMPLATE_EMISSION_ALLOWLIST
+        if covered == 0 and _template_emission_allowed(
+            (source, tag, name, value)
         ):
             entries.append((value, _LEDGER_OTHER, None, total))
             continue
@@ -3013,7 +3123,7 @@ def _source_repo_emissions(source, text):
         tokens = _owner_token_count(data)
         if not tokens:
             continue
-        if (source, tag, None, data) in TEMPLATE_EMISSION_ALLOWLIST:
+        if _template_emission_allowed((source, tag, None, data)):
             entries.append((data, _LEDGER_OTHER, None, tokens))
             continue
         raise BuildError(
@@ -3356,7 +3466,7 @@ def _redirects_destinations(rel, text):
     """Hold _redirects to REDIRECTS_FILE byte for byte: any other
     content fails the build naming the line and column of
     the first difference. The output yields no destination."""
-    expected = REDIRECTS_FILE
+    expected = render_redirects_file()
     if text != expected:
         at = next((i for i, (a, b) in enumerate(zip(text, expected))
                    if a != b), min(len(text), len(expected)))
@@ -3872,7 +3982,7 @@ def render_corpus_link_manifest(figures, variant, pages, ledger):
 
 def indexable_variant():
     """Return the sole indexable root variant, rejecting an incomplete promotion."""
-    indexable = [variant for variant in VARIANTS if variant.indexable]
+    indexable = [variant for variant in active_variants() if variant.indexable]
     if len(indexable) != 1 or indexable[0].url_prefix != "":
         raise BuildError(
             "variant table must contain exactly one indexable variant with an empty prefix"
@@ -6299,8 +6409,64 @@ def run_palette_gate(palettes=None, gate=None, pin_path=None, baseline=None):
         )
 
 
-def _draft_nav(current=None):
-    """The topbar partial's per-page current-page markers. Each bar link
+def _draft_nav(current=None, variant=None):
+    """The topbar partial's per-page current-page markers. On the staging
+    row (``variant`` set and is_staging_variant) the markers are those of
+    topbar-staging.html: the need, domain and type pages (section
+    "browse") and the about page mark About; adopt marks Adopt; the
+    documents, decisions, crosswalk, standards and search pages and the
+    details page mark Details; for-ai marks For AI. Every other row takes
+    the root markers (_root_draft_nav)."""
+    if variant is not None and is_staging_variant(variant):
+        section = _STAGING_NAV_SECTION.get(current)
+        return {
+            key: ' aria-current="page"' if section == name else ""
+            for key, name in _STAGING_NAV_KEYS
+        }
+    return _root_draft_nav(current)
+
+
+# The staging bar's markers, and the root section each staging bar link
+# stands for.
+_STAGING_NAV_KEYS = (
+    ("NAV_ABOUT", "about"), ("NAV_ADOPT", "adopt"),
+    ("NAV_DETAILS", "details"), ("NAV_FOR_AI", "for-ai"),
+)
+_STAGING_NAV_SECTION = {
+    "browse": "about", "about": "about", "adopt": "adopt",
+    "documents": "details", "decisions": "details", "crosswalk": "details",
+    "search": "details", "details": "details", "for-ai": "for-ai",
+}
+# The root bar's marker key per section, read back from a page's extras so
+# the staging row can re-mark the page on its own bar.
+_ROOT_NAV_KEYS = {
+    "NAV_BROWSE": "browse", "NAV_DOCUMENTS": "documents",
+    "NAV_DECISIONS": "decisions", "NAV_CROSSWALK": "crosswalk",
+    "NAV_SEARCH": "search",
+}
+# Fixed staging pages that mark their own bar link (their extras carry no
+# root marker to read back).
+_STAGING_PAGE_SECTION = {
+    "about.html": "about", "adopt.html": "adopt",
+    "details.html": "details", "for-ai.html": "for-ai",
+}
+
+
+def _staging_nav_extra(variant, template_name, extra):
+    """Swap the root bar markers in one page's extras for the staging bar's:
+    the section the root markers name (or the fixed page's own section)
+    becomes the matching staging mark."""
+    extra = dict(extra or {})
+    current = _STAGING_PAGE_SECTION.get(template_name)
+    for key, section in _ROOT_NAV_KEYS.items():
+        if extra.pop(key, ""):
+            current = current or section
+    extra.update(_draft_nav(current, variant))
+    return extra
+
+
+def _root_draft_nav(current=None):
+    """The root topbar partial's per-page current-page markers. Each bar link
     opens its own page (maintainer decision 2026-11-03 23:27Z), and a page
     marks the link of the section it belongs to: the need, domain and type
     pages under Browse, every document page under All Documents, the decide
@@ -9659,7 +9825,9 @@ def render_draft_variant(figures, variant, ledger=None):
     palette gate. Every HTML page passes the refusal guard, and
     the draft figure values get the same dead-value check as the live trees."""
     template_dir = template_dir_for(variant)
-    partials = load_partials(template_dir)
+    staging = is_staging_variant(variant)
+    partials = load_partials(template_dir, variant)
+    partial_names = partial_names_for(variant)
     full_docs = parse_taxonomy_full(TAXONOMY.read_text(encoding="utf-8"))
     docs_by_path = {d["path"]: d for d in full_docs}
     if DRAFT_EXAMPLE_DOC not in docs_by_path:
@@ -9726,16 +9894,27 @@ def render_draft_variant(figures, variant, ledger=None):
     # the extras builders recorded through repo_blob_url/record_repo_emission
     # while this page's values were built.
     partial_emissions = {
-        key: _source_repo_emissions(f"partials/{PARTIALS[key]}", text)
+        key: _source_repo_emissions(f"partials/{partial_names[key]}", text)
         for key, text in partials.items()
     }
     template_emissions = {}
+    site_prefix = site_prefix_for(variant)
 
     def emit(template_name, out_rel, extra):
+        if staging:
+            # The staging bar's markers replace the root bar's.
+            extra = _staging_nav_extra(variant, template_name, extra)
         html, used_keys = render_page(
             template_name, figures, variant, template_dir, partials,
             extra=extra, out_rel=out_rel,
         )
+        if staging:
+            # The staging row renders Browse as About and Install as Adopt,
+            # so every templated or generated link to the old route on a
+            # staging page points at the new one (the root output keeps
+            # its own routes).
+            for old, new in STAGING_LINK_SWAPS:
+                html = html.replace(site_prefix + old, site_prefix + new)
         refuse_draft_page(out_rel, html)
         pages.append((out_rel, html))
         used.update(used_keys)
@@ -9771,6 +9950,15 @@ def render_draft_variant(figures, variant, ledger=None):
         "contributors.html": _draft_nav,
         "for-ai.html": _draft_nav,
         "install.html": _draft_nav,
+        # The staging row's own pages (STAGING_PAGES); their bar markers
+        # are set by _staging_nav_extra in emit().
+        # About carries Browse's catalogue, so it takes Browse's values (its
+        # bar marker is then swapped for the staging bar's About mark).
+        "about.html": lambda: draft_browse_values(
+            figures, adopter_docs, crosswalk),
+        "adopt.html": _draft_nav,
+        "details.html": _draft_nav,
+        "license-draft.html": _draft_nav,
         # Rendered after every other page (below), so its evidence lists
         # the scripts the draft actually loads.
         "disclosure.html": None,
@@ -9895,9 +10083,12 @@ def render_draft_variant(figures, variant, ledger=None):
         # what it loads itself; the page then keeps its place in the order.
         slot, template_name, out_rel = disclosure_at
         prefix = site_prefix_for(variant) + "/assets/baseline/"
+        own_extra = draft_disclosure_values([])
+        if staging:
+            own_extra = _staging_nav_extra(variant, template_name, own_extra)
         own, _ = render_page(
             template_name, figures, variant, template_dir, partials,
-            extra=draft_disclosure_values([]), out_rel=out_rel,
+            extra=own_extra, out_rel=out_rel,
         )
         scripts = draft_loaded_scripts(
             [html for _, html in pages] + [own], prefix,
@@ -9987,7 +10178,7 @@ def render_site(figures):
     indexable_variant()
     ledger = {}
     pages = RenderedPages(ledger)
-    for variant in VARIANTS:
+    for variant in active_variants():
         variant_pages = render_variant(figures, variant, ledger)
         pages.extend(
             (output_rel_for(variant, out_rel), html)
@@ -10018,7 +10209,8 @@ def render_site(figures):
             # sole indexable variant has the empty prefix, so none lands
             # under a staging tree).
             pages.append((output_rel_for(variant, "_headers"), render_headers_file()))
-            pages.append((output_rel_for(variant, "_redirects"), REDIRECTS_FILE))
+            pages.append((output_rel_for(variant, "_redirects"),
+                          render_redirects_file()))
             pages.append((
                 output_rel_for(variant, ".well-known/security.txt"), SECURITY_TXT,
             ))
@@ -10044,8 +10236,9 @@ _CALVER_LITERAL_RE = re.compile(r"\b20\d\d\.\d\d\.\d+\b")
 def hardcoded_calver_literals():
     """Return ["<relpath>:<lineno>", ...] for hardcoded CalVer literals in templates (empty = clean)."""
     hits = []
-    for variant in VARIANTS:
-        for tpl in sorted(template_dir_for(variant).rglob("*.html")):
+    # One scan per template tree (the staging row shares the root's tree).
+    for tpl_dir in dict.fromkeys(template_dir_for(v) for v in active_variants()):
+        for tpl in sorted(tpl_dir.rglob("*.html")):
             for lineno, line in enumerate(tpl.read_text(encoding="utf-8").splitlines(), 1):
                 if _CALVER_LITERAL_RE.search(line):
                     hits.append(f"{tpl.relative_to(REPO_ROOT)}:{lineno}")
@@ -10063,8 +10256,9 @@ def bare_root_relative_hrefs():
     hits = []
     sources = [
         *(
-            tpl for variant in VARIANTS
-            for tpl in sorted(template_dir_for(variant).rglob("*.html"))
+            tpl for tpl_dir in dict.fromkeys(
+                template_dir_for(v) for v in active_variants())
+            for tpl in sorted(tpl_dir.rglob("*.html"))
         ),
         Path(__file__),
     ]
@@ -11968,7 +12162,18 @@ def main(argv=None):
         default=None,
         help=f"output directory (default: {DEFAULT_OUT.relative_to(REPO_ROOT)})",
     )
+    ap.add_argument(
+        "--draft-branch",
+        action="store_true",
+        help="also render the non-indexable /draft/ staging row (site "
+        "template 1.1) with its _headers block and staged _redirects; "
+        "combines with --check.",
+    )
     args = ap.parse_args(argv)
+    # Set once per run: every reader of the variant table goes through
+    # active_variants(), which adds the staging row only with this option.
+    global DRAFT_BRANCH
+    DRAFT_BRANCH = bool(args.draft_branch)
 
     try:
         figures = compute_figures()
