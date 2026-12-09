@@ -424,10 +424,10 @@ _83 documents._
 | [privacy/standard-network-telemetry-and-dpi-controls.md](../privacy/standard-network-telemetry-and-dpi-controls.md) | Network Telemetry and DPI Controls Standard | Standard | 0.1.2 | 2026-10-24 |
 | [privacy/standard-presence-inference-limitations.md](../privacy/standard-presence-inference-limitations.md) | Presence Inference Limitations Standard | Standard | 0.1.6 | 2026-10-24 |
 | [privacy/template-employee-monitoring-notice.md](../privacy/template-employee-monitoring-notice.md) | Employee Monitoring Notice Template | Template | 0.1.1 | 2026-09-04 |
-| [risk/template-quantum-risk-assessment.md](../risk/template-quantum-risk-assessment.md) | Quantum Risk Assessment Template | Template | 0.0.3 | 2026-12-09 |
+| [risk/template-quantum-risk-assessment.md](../risk/template-quantum-risk-assessment.md) | Quantum Risk Assessment Template | Template | 0.0.4 | 2026-12-09 |
 | [security/framework-zero-trust-architecture.md](../security/framework-zero-trust-architecture.md) | Zero Trust Architecture Framework | Framework | 0.0.10 | 2026-10-27 |
 | [security/policy-workforce-network-monitoring.md](../security/policy-workforce-network-monitoring.md) | Workforce Network Monitoring Policy | Policy | 0.1.4 | 2026-10-24 |
-| [security/procedure-pqc-migration.md](../security/procedure-pqc-migration.md) | Post-Quantum Cryptography Migration Procedure | Procedure | 0.0.4 | 2026-12-09 |
+| [security/procedure-pqc-migration.md](../security/procedure-pqc-migration.md) | Post-Quantum Cryptography Migration Procedure | Procedure | 0.0.5 | 2026-12-09 |
 | [security/register-approved-key-agreement-protocols.md](../security/register-approved-key-agreement-protocols.md) | Approved Key-Agreement Protocols Register | Register | 0.1.3 | 2026-12-04 |
 | [security/standard-crypto-agility.md](../security/standard-crypto-agility.md) | Crypto-Agility Standard | Standard | 0.0.3 | 2026-12-09 |
 | [security/standard-cryptographic-inventory.md](../security/standard-cryptographic-inventory.md) | Cryptographic Inventory Standard | Standard | 0.0.3 | 2026-12-09 |

@@ -2,7 +2,7 @@
 
 **Document Title:** Quantum Risk Assessment Template\
 **Document Type:** Template\
-**Version:** 0.0.3\
+**Version:** 0.0.4\
 **Date:** 2026-12-09\
 **Owner:** Chief Risk Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -121,7 +121,7 @@ Use these fields in each function's mapping record. Mark applicable fields or li
 ## Operating expectations
 
 1. A completed worksheet is evidence; it must be retained with the risk assessment records.
-2. Rerun the worksheet after a material change to a recorded planning input or applicable timeline, or whenever the CRQC estimate is revised.
+2. For keeping time estimates under review in compensating-control cases, see the roadmap's [Compensating controls for systems that cannot migrate in time](../security/roadmap-post-quantum-cryptography.md#compensating-controls-for-systems-that-cannot-migrate-in-time) section. For risk-assessment review, see [Monitoring and review](procedure-risk-assessment-methodology.md#8-monitoring-and-review) in the Risk Assessment Methodology Procedure.
 
 ---
 
