@@ -2431,7 +2431,7 @@ note = "declared from reading the source: a search script listed the lines namin
 [[dynamic]]
 source = ".claude/skills/corpus-management/tools/lint-external-link-domains.py"
 loads = [
-  { path = ".claude/skills/corpus-management/src/tools/gate_lint_external_link_domains.py", line = 203, text = "import gate_lint_external_link_domains" },
+  { path = ".claude/skills/corpus-management/src/tools/gate_lint_external_link_domains.py", line = 205, text = "import gate_lint_external_link_domains" },
   { path = ".claude/skills/corpus-management/tools/aiqt_bootstrap.py", line = 28, text = "import aiqt_bootstrap" },
   { path = ".claude/skills/corpus-management/tools/lint_common.py", line = 29, text = "from lint_common import guard_explicit_paths_cwd, REPO_ROOT, iter_targets" },
 ]

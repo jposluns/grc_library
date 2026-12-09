@@ -2,8 +2,8 @@
 
 **Document Title:** Post-Quantum Cryptography Migration Procedure\
 **Document Type:** Procedure\
-**Version:** 0.0.2\
-**Date:** 2026-12-08\
+**Version:** 0.0.3\
+**Date:** 2026-12-09\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Security Officer\
 **Related Documents:** [`security/roadmap-post-quantum-cryptography.md`](roadmap-post-quantum-cryptography.md), [`security/standard-crypto-agility.md`](standard-crypto-agility.md), [`security/standard-cryptographic-inventory.md`](standard-cryptographic-inventory.md), [`security/procedure-cryptographic-key-operations.md`](procedure-cryptographic-key-operations.md), [`security/procedure-key-escrow-and-recovery.md`](procedure-key-escrow-and-recovery.md), [`security/register-approved-key-agreement-protocols.md`](register-approved-key-agreement-protocols.md), [`operations/procedure-change-management-and-configuration-control.md`](../operations/procedure-change-management-and-configuration-control.md), [`operations/standard-certificate-authority-management.md`](../operations/standard-certificate-authority-management.md), [`governance/policy-exception-and-risk-acceptance-management.md`](../governance/policy-exception-and-risk-acceptance-management.md), [`governance/standard-records-retention-and-destruction.md`](../governance/standard-records-retention-and-destruction.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), [`risk/template-quantum-risk-assessment.md`](../risk/template-quantum-risk-assessment.md)\
@@ -83,10 +83,10 @@ For compensating controls, see the roadmap's [Compensating controls for systems 
 - For Phase 5 entry, scope, and exit, see the roadmap's [Phased migration roadmap](roadmap-post-quantum-cryptography.md#phased-migration-roadmap) and [Phase 5: Full production migration](roadmap-post-quantum-cryptography.md#phase-5-full-production-migration) sections.
 - Use the applicable runbook to record production work. For the archived-data rule, see the roadmap's [Compensating controls for systems that cannot migrate in time](roadmap-post-quantum-cryptography.md#compensating-controls-for-systems-that-cannot-migrate-in-time) section.
 
-### 1.6 Phase 6: Pure PQC transition
+### 1.6 Phase 6: PQC transition decision and cutover
 
-- For Phase 6 cutover and exit, see the roadmap's [Phase 6: Pure PQC transition](roadmap-post-quantum-cryptography.md#phase-6-pure-pqc-transition) section.
-- Record the cutover and log legacy read-only operations in the function's inventory record. For legacy read-only operations and Phase 6 exceptions, see the roadmap's [Phase 6: Pure PQC transition](roadmap-post-quantum-cryptography.md#phase-6-pure-pqc-transition) section.
+- For Phase 6 cutover and exit, see the roadmap's [Phase 6: PQC transition decision and cutover](roadmap-post-quantum-cryptography.md#phase-6-pqc-transition-decision-and-cutover) section.
+- Record the cutover and log legacy read-only operations in the function's inventory record. For legacy read-only operations and Phase 6 exceptions, see the roadmap's [Phase 6: PQC transition decision and cutover](roadmap-post-quantum-cryptography.md#phase-6-pqc-transition-decision-and-cutover) section.
 
 ---
 
@@ -111,7 +111,7 @@ For compensating controls, see the roadmap's [Compensating controls for systems 
 4. Move PKI issuance cutover and re-enrolment to production only after the issuance gate is met and the pilot testing gates for its cryptographic function have passed under the roadmap's [Phase 3: Pilot and new systems](roadmap-post-quantum-cryptography.md#phase-3-pilot-and-new-systems) section:
    1. Confirm that the step 2, step 3, and pilot inventory evidence or determinations are filed. For private hierarchies, update relying parties' trust stores using [Trust distribution](../operations/standard-certificate-authority-management.md#9-trust-distribution) before re-enrolment.
    2. Coordinate issuance cutover with the issuer and affected relying parties and re-enrol relying systems. In the PKI target profile record, link the issuance change and rollback evidence and any private trust distribution record.
-5. For PKI cutover and retirement, see the roadmap's [Migration scope](roadmap-post-quantum-cryptography.md#migration-scope) and [Phase 4: Production migration: high priority systems](roadmap-post-quantum-cryptography.md#phase-4-production-migration-high-priority-systems) and [Phase 5: Full production migration](roadmap-post-quantum-cryptography.md#phase-5-full-production-migration) and [Phase 6: Pure PQC transition](roadmap-post-quantum-cryptography.md#phase-6-pure-pqc-transition) sections. Link the separate key disposal evidence from the [Cryptographic Key Operations Procedure](procedure-cryptographic-key-operations.md) in the PKI target profile record.
+5. For PKI cutover and retirement, see the roadmap's [Migration scope](roadmap-post-quantum-cryptography.md#migration-scope) and [Phase 4: Production migration: high priority systems](roadmap-post-quantum-cryptography.md#phase-4-production-migration-high-priority-systems) and [Phase 5: Full production migration](roadmap-post-quantum-cryptography.md#phase-5-full-production-migration) and [Phase 6: PQC transition decision and cutover](roadmap-post-quantum-cryptography.md#phase-6-pqc-transition-decision-and-cutover) sections. Link the separate key disposal evidence from the [Cryptographic Key Operations Procedure](procedure-cryptographic-key-operations.md) in the PKI target profile record.
 
 ## 4. Runbook: signing
 

@@ -2,8 +2,8 @@
 
 **Document Title:** Cross-Border Data Flow Register\
 **Document Type:** Register\
-**Version:** 2.0.0\
-**Date:** 2026-12-03\
+**Version:** 2.0.1\
+**Date:** 2026-12-09\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/README.md`](README.md), [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](procedure-privacy-impact-and-cross-border-transfer.md), [`privacy/annex-privacy-jurisdiction-index.md`](annex-privacy-jurisdiction-index.md), [`supply-chain/register-subprocessor-template.md`](../supply-chain/register-subprocessor-template.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../compliance/policy-legal-and-regulatory-compliance.md), [`compliance/register-global-regulatory-applicability.md`](../compliance/register-global-regulatory-applicability.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md)\
@@ -98,10 +98,10 @@ Cross-border data transfer restrictions apply when personal data is transmitted,
 |---|---|---|
 | EU GDPR | SCCs | EU Commission Implementing Decision (EU) 2021/914: Module 2 (C→P) or Module 1 (C→C) |
 | EU GDPR | BCRs | BCR document approved by the competent supervisory authority (for UK BCRs, the Information Commission) |
-| EU GDPR | Adequacy | Current list of adequate countries: verify annually |
+| EU GDPR | Adequacy | Current list of adequate countries: verify quarterly |
 | UK GDPR | IDTA | ICO-published International Data Transfer Agreement (version 1.0) |
 | UK GDPR | UK Addendum | Addendum to EU SCCs published by ICO (version B1.0) |
-| UK GDPR | Adequacy | UK Government adequacy regulations: verify annually |
+| UK GDPR | Adequacy | UK Government adequacy regulations: verify quarterly |
 | Canada PIPEDA | Contractual protection | DPA with contractual privacy obligations |
 | Quebec Law 25 | PIA establishing adequate protection, then written agreement (s. 17) | Completed AFIPD (Privacy Impact Assessment for Cross-Border Transfer) |
 | LGPD (Brazil) | SCCs or contractual clauses | ANPD-recognized clauses (Resolution CD/ANPD No. 19/2024) or ANPD adequacy decision (first issued in Resolution CD/ANPD No. 32/2026, recognizing the EU/EEA) |
@@ -157,7 +157,7 @@ Cross-border data transfer restrictions apply when personal data is transmitted,
 | Obligation | Frequency | Responsible |
 |---|---|---|
 | Add new transfer upon DPA execution or new processing activity | Within 10 business days | DPO |
-| Review all entries for adequacy status currency | Annually | DPO |
+| Review all entries for adequacy status currency | As part of the quarterly full register review | DPO |
 | Review all entries following material regulatory change, including a withdrawn adequacy decision | On change | DPO |
 | Out-of-cycle review of the entries a new processor or sub-processor added mid-quarter affects | Within 10 business days of change | DPO |
 | Update on change in processing scope or recipient | Within 10 business days of change | DPO |
