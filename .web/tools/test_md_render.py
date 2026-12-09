@@ -1,0 +1,350 @@
+"""Tests for .web/md_render.py (standard library unittest only).
+
+Run from the repository root: python3 -B .web/tools/test_md_render.py -v
+"""
+
+import html
+import os
+import re
+import sys
+import unittest
+from html.parser import HTMLParser
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, ".web"))
+
+import md_render  # noqa: E402
+from md_render import (  # noqa: E402
+    CORPUS_DOMAINS,
+    EMITTED_TAGS,
+    MarkdownError,
+    render_markdown,
+)
+
+SRC = "governance/example.md"
+BLOB = "https://github.com/jposluns/grc_library/blob/main/"
+EN = chr(0x2013)
+EM = chr(0x2014)
+
+SAMPLES = (
+    "governance/policy-exception-and-risk-acceptance-management.md",
+    "governance/template-quickstart.md",
+)
+
+# The build's draft refusal rules for dashes, style and script elements,
+# style attributes and on* attributes (copied from build.py, not imported).
+REFUSALS = (
+    ("en dash", re.compile(EN)),
+    ("em dash", re.compile(EM)),
+    ("style element", re.compile(r"<style\b", re.I)),
+    ("script element", re.compile(r"<script\b(?![^>]*\bsrc=)", re.I)),
+    ("style attribute", re.compile(r"\sstyle\s*=", re.I)),
+    ("on* attribute", re.compile(r"\son[a-z]+\s*=", re.I)),
+)
+
+
+def md(text, **kw):
+    kw.setdefault("source_rel", SRC)
+    return render_markdown(text, **kw)
+
+
+class _Collector(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.tags = []
+
+    def handle_starttag(self, tag, attrs):
+        self.tags.append((tag, dict(attrs)))
+
+    def handle_startendtag(self, tag, attrs):
+        self.tags.append((tag, dict(attrs)))
+
+
+def tags_of(fragment):
+    c = _Collector()
+    c.feed(fragment)
+    c.close()
+    return c.tags
+
+
+class Constructs(unittest.TestCase):
+    def test_headings(self):
+        out = md("# Title\n\n### Sub *part* ###\n")
+        self.assertIn('<h1 id="title">Title</h1>', out)
+        self.assertIn('<h3 id="sub-part">Sub <em>part</em></h3>', out)
+        out = md("# Title\n###### Six\n", heading_offset=1)
+        self.assertIn('<h2 id="title">', out)
+        self.assertIn('<h6 id="six">', out)
+
+    def test_paragraphs(self):
+        out = md("one\ntwo\n\nthree\n")
+        self.assertEqual(out, "<p>one\ntwo</p>\n<p>three</p>\n")
+
+    def test_hard_breaks(self):
+        out = md("one  \ntwo\\\nthree\n")
+        self.assertEqual(out, "<p>one<br>\ntwo<br>\nthree</p>\n")
+
+    def test_emphasis(self):
+        out = md("*a* _b_ **c** __d__ ***e*** snake_case_name\n")
+        self.assertIn("<em>a</em>", out)
+        self.assertIn("<em>b</em>", out)
+        self.assertIn("<strong>c</strong>", out)
+        self.assertIn("<strong>d</strong>", out)
+        self.assertIn("<em><strong>e</strong></em>", out)
+        self.assertIn("snake_case_name", out)
+
+    def test_code_spans(self):
+        out = md("use `a < b` and `` x`y `` here\n")
+        self.assertIn("<code>a &lt; b</code>", out)
+        self.assertIn("<code>x`y</code>", out)
+
+    def test_list_tight(self):
+        out = md("- a\n- b\n")
+        self.assertEqual(out, "<ul>\n<li>a</li>\n<li>b</li>\n</ul>\n")
+
+    def test_list_loose(self):
+        out = md("- a\n\n- b\n")
+        self.assertEqual(out, "<ul>\n<li><p>a</p>\n</li>\n<li><p>b</p>\n</li>\n</ul>\n")
+
+    def test_list_nested(self):
+        out = md("- a\n  - b\n  - c\n- d\n")
+        self.assertIn("<li>a\n<ul>\n<li>b</li>\n<li>c</li>\n</ul>\n</li>", out)
+        self.assertIn("<li>d</li>", out)
+
+    def test_list_ordered_start(self):
+        out = md("3. three\n4. four\n")
+        self.assertTrue(out.startswith('<ol start="3">\n<li>three</li>'))
+        self.assertEqual(md("1. one\n").splitlines()[0], "<ol>")
+
+    def test_blockquotes(self):
+        out = md("> quoted\n> more\n")
+        self.assertEqual(out, "<blockquote>\n<p>quoted\nmore</p>\n</blockquote>\n")
+
+    def test_rule(self):
+        self.assertEqual(md("a\n\n---\n\nb\n"), "<p>a</p>\n<hr>\n<p>b</p>\n")
+
+    def test_fences(self):
+        out = md("```python\nx = '<a>'\n```\n")
+        self.assertEqual(
+            out, '<pre><code class="language-python">x = &#x27;&lt;a&gt;&#x27;\n</code></pre>\n'
+        )
+
+    def test_tables(self):
+        out = md("| A | B | C | D |\n|:--|:-:|--:|---|\n| 1 | 2 | 3 | 4 |\n")
+        self.assertIn('<th scope="col" class="align-left">A</th>', out)
+        self.assertIn('<th scope="col" class="align-center">B</th>', out)
+        self.assertIn('<th scope="col" class="align-right">C</th>', out)
+        self.assertIn('<th scope="col">D</th>', out)
+        self.assertIn('<td class="align-right">3</td>', out)
+        self.assertNotIn("style", out)
+        self.assertIn('<div class="tablewrap">', out)
+
+    def test_external_links(self):
+        out = md("[site](https://example.org/a?b=1)\n")
+        self.assertIn(
+            '<a href="https://example.org/a?b=1" target="_blank" '
+            'rel="noopener noreferrer">site<span class="vh"> (opens in a new tab)</span></a>',
+            out,
+        )
+
+    def test_internal_links(self):
+        out = md("[x](other.md)\n")
+        self.assertIn('<a href="{{BASE}}/documents/governance/other/">x</a>', out)
+
+
+class FailureModes(unittest.TestCase):
+    def assertRefused(self, text, construct_part, line=None):
+        with self.assertRaises(MarkdownError) as cm:
+            md(text)
+        self.assertIn(construct_part, cm.exception.construct)
+        self.assertEqual(cm.exception.source_rel, SRC)
+        if line is not None:
+            self.assertEqual(cm.exception.line, line)
+        return cm.exception
+
+    def test_setext(self):
+        self.assertRefused("Title\n=====\n", "setext", 2)
+
+    def test_image(self):
+        self.assertRefused("see ![alt](a.png)\n", "image", 1)
+
+    def test_reference_link(self):
+        self.assertRefused("[a][b]\n", "reference-style link", 1)
+        self.assertRefused("x\n\n[b]: https://example.org\n", "link reference definition", 3)
+
+    def test_footnote(self):
+        self.assertRefused("text[^1]\n", "footnote reference", 1)
+        self.assertRefused("[^1]: note\n", "footnote definition", 1)
+
+    def test_tab_indent(self):
+        self.assertRefused("\tcode\n", "tab-indented", 1)
+
+    def test_javascript_scheme(self):
+        self.assertRefused("[x](javascript:alert(1))\n", "link scheme 'javascript'", 1)
+
+    def test_data_scheme(self):
+        self.assertRefused("[x](data:text/html,hi)\n", "link scheme 'data'", 1)
+
+    def test_repository_escape(self):
+        self.assertRefused("[x](../../etc/passwd)\n", "climbs out", 1)
+
+    def test_column_mismatch(self):
+        self.assertRefused("| a | b |\n|---|---|\n| 1 | 2 | 3 |\n", "column count mismatch", 3)
+
+    def test_dash_lists_every_line(self):
+        text = "ok\nan " + EN + " here\nfine\nand " + EM + " there\n"
+        err = self.assertRefused(text, "dash", 2)
+        self.assertEqual(err.construct, "dash")
+        self.assertIn(f"{SRC}:2", str(err))
+        self.assertIn(f"{SRC}:4", str(err))
+        self.assertNotIn(f"{SRC}:3,", str(err))
+
+    def test_dash_never_substituted(self):
+        with self.assertRaises(MarkdownError):
+            md("a " + EM + " b\n")
+
+
+class HeadingIds(unittest.TestCase):
+    def test_stable_across_runs(self):
+        text = "# Alpha\n## Alpha\n## Beta *x*\n### Alpha\n"
+        a = md(text)
+        b = md(text)
+        self.assertEqual(a, b)
+        ids = re.findall(r'id="([^"]+)"', a)
+        self.assertEqual(ids, ["alpha", "alpha-1", "beta-x", "alpha-2"])
+
+    def test_no_reserved_collision(self):
+        out = md("# Main content\n## Copy status\n")
+        ids = re.findall(r'id="([^"]+)"', out)
+        self.assertNotIn("main-content", ids)
+        self.assertNotIn("copy-status", ids)
+        self.assertEqual(ids, ["main-content-1", "copy-status-1"])
+
+
+class LinkMapping(unittest.TestCase):
+    def href(self, dest, source_rel="governance/sub/doc.md", **kw):
+        out = md(f"[x]({dest})\n", source_rel=source_rel, **kw)
+        return re.search(r'href="([^"]*)"', out).group(1)
+
+    def test_sibling(self):
+        self.assertEqual(self.href("peer.md"), "{{BASE}}/documents/governance/sub/peer/")
+
+    def test_parent(self):
+        self.assertEqual(self.href("../../risk/r.md"), "{{BASE}}/documents/risk/r/")
+
+    def test_root_file(self):
+        self.assertEqual(self.href("../../README.md"), BLOB + "README.md")
+
+    def test_non_domain_directory(self):
+        self.assertEqual(self.href("../../executive/brief.md"), BLOB + "executive/brief.md")
+        self.assertEqual(self.href("../../.working/n.md"), BLOB + ".working/n.md")
+        self.assertEqual(self.href("../../.web/x.md"), BLOB + ".web/x.md")
+
+    def test_non_md_file(self):
+        self.assertEqual(self.href("data.csv"), BLOB + "governance/sub/data.csv")
+
+    def test_escape(self):
+        with self.assertRaises(MarkdownError) as cm:
+            self.href("../../../x.md")
+        self.assertIn("climbs out", cm.exception.construct)
+
+    def test_fragment(self):
+        self.assertEqual(self.href("peer.md#scope"), "{{BASE}}/documents/governance/sub/peer/#scope")
+        self.assertEqual(self.href("#local"), "#local")
+        self.assertEqual(self.href("../../README.md#top"), BLOB + "README.md#top")
+
+    def test_custom_domains_and_base(self):
+        self.assertEqual(
+            self.href("../../risk/r.md", corpus_domains=("governance",), base="/s"),
+            BLOB + "risk/r.md",
+        )
+        self.assertEqual(
+            self.href("peer.md", corpus_domains=("governance",), base="/s"),
+            "/s/documents/governance/sub/peer/",
+        )
+
+    def test_corpus_domains_constant(self):
+        self.assertEqual(len(CORPUS_DOMAINS), 12)
+        self.assertNotIn("root", CORPUS_DOMAINS)
+
+
+class Escaping(unittest.TestCase):
+    def test_script(self):
+        out = md("<script>alert(1)</script>\n")
+        self.assertNotIn("<script", out)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", out)
+        self.assertEqual([t for t, _ in tags_of(out)], ["p"])
+
+    def test_img_onerror(self):
+        out = md('<img src=x onerror="alert(1)">\n')
+        self.assertNotIn("<img", out)
+        self.assertEqual([t for t, _ in tags_of(out)], ["p"])
+        for _, attrs in tags_of(out):
+            self.assertFalse(any(k.startswith("on") for k in attrs))
+
+    def test_entity_forms(self):
+        out = md("&ndash; &#8212; &#x2013; &mdash &lt;b&gt;\n")
+        self.assertNotIn(EN, html.unescape(out))
+        self.assertNotIn(EM, html.unescape(out))
+        self.assertIn("&amp;ndash;", out)
+        self.assertIn("&amp;lt;b&amp;gt;", out)
+
+    def test_brace_placeholder(self):
+        out = md("{{BASE}}\n")
+        self.assertNotIn("{{", out)
+        self.assertIn("&#123;&#123;BASE&#125;&#125;", out)
+
+    def test_link_text_escaped(self):
+        out = md("[<b>bold</b>](https://example.org)\n")
+        self.assertIn("&lt;b&gt;bold&lt;/b&gt;", out)
+
+
+class SampleDocuments(unittest.TestCase):
+    def render_sample(self, rel):
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
+            text = fh.read()
+        return render_markdown(text, source_rel=rel, heading_offset=1)
+
+    def check(self, rel):
+        out = self.render_sample(rel)
+        self.assertTrue(out)
+        tags = tags_of(out)
+        names = {t for t, _ in tags}
+        self.assertTrue(names <= EMITTED_TAGS, sorted(names - EMITTED_TAGS))
+        self.assertNotIn("h1", names)
+        for tag, attrs in tags:
+            if tag == "th":
+                self.assertIn("scope", attrs)
+            for key in attrs:
+                self.assertFalse(key == "style" or key.startswith("on"), (tag, key))
+        decoded = html.unescape(out)
+        for what, pattern in REFUSALS:
+            self.assertIsNone(pattern.search(decoded), f"{rel}: {what}")
+        for tag, attrs in tags:
+            if tag != "a":
+                continue
+            href = attrs.get("href", "")
+            if attrs.get("target") == "_blank" or href.startswith("#"):
+                continue
+            self.assertTrue(
+                href.startswith("{{BASE}}/documents/") or href.startswith(BLOB), href
+            )
+        self.assertEqual(out, self.render_sample(rel))
+
+    def test_policy_exception_document(self):
+        self.check(SAMPLES[0])
+
+    def test_template_quickstart_document(self):
+        self.check(SAMPLES[1])
+
+
+class ModuleSource(unittest.TestCase):
+    def test_no_literal_dash_or_bom_in_module(self):
+        with open(md_render.__file__, encoding="utf-8") as fh:
+            src = fh.read()
+        for ch in (EN, EM, chr(0xFEFF)):
+            self.assertFalse(ch in src, f"literal U+{ord(ch):04X} in module source")
+
+
+if __name__ == "__main__":
+    unittest.main()

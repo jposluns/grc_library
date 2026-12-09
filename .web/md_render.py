@@ -1,0 +1,878 @@
+"""Safe, standard-library-only Markdown to HTML renderer for corpus documents.
+
+``render_markdown(text, *, source_rel, ...)`` returns an HTML fragment. The
+supported construct set is deliberately closed: ATX headings, paragraphs,
+hard breaks, emphasis, strong, inline code, unordered and ordered lists
+(nested, loose or tight), blockquotes, horizontal rules, fenced code, pipe
+tables and inline links. Every other construct (images, reference-style
+links, footnotes, setext headings, indented or tab-indented code, autolinks,
+strikethrough, link titles and so on) raises ``MarkdownError`` naming the
+construct and the source line, so nothing is dropped silently.
+
+Raw HTML in the source is never passed through: every character of source
+text is HTML-escaped, including inside link text, code and attributes, and a
+literal brace is escaped to ``&#123;`` or ``&#125;`` so no ``{{NAME}}``
+placeholder pattern can be authored from the source. The renderer emits no
+style attribute, no on* attribute, no script or style element and no en dash
+or em dash. Output is deterministic for a given input.
+"""
+
+import html
+import posixpath
+import re
+import unicodedata
+
+__all__ = [
+    "MarkdownError", "render_markdown", "RESERVED_IDS", "EMITTED_TAGS",
+    "CORPUS_DOMAINS",
+]
+
+# The twelve taxonomy domains (the keys of DOMAIN_SCOPE in build.py). A
+# relative Markdown link whose resolved path starts with one of them maps to
+# a site document page; every other relative file maps to the GitHub blob.
+CORPUS_DOMAINS = (
+    "privacy", "ai", "security", "governance", "compliance", "crypto",
+    "operations", "resilience", "supply-chain", "dev-security", "risk",
+    "architecture",
+)
+
+# Written as code points so this source holds no literal dash character.
+_EN_DASH = chr(0x2013)
+_EM_DASH = chr(0x2014)
+
+# Ids the site shell already uses; a heading never receives one of them.
+RESERVED_IDS = frozenset({"main-content", "copy-status"})
+
+# Every element name this renderer can emit.
+EMITTED_TAGS = frozenset({
+    "a", "blockquote", "br", "code", "div", "em", "h1", "h2", "h3", "h4",
+    "h5", "h6", "hr", "li", "ol", "p", "pre", "span", "strong", "table",
+    "tbody", "td", "th", "thead", "tr", "ul",
+})
+
+_NEW_TAB = '<span class="vh"> (opens in a new tab)</span>'
+_DEFAULT_BLOB = "https://github.com/jposluns/grc_library/blob/main/"
+
+
+class MarkdownError(ValueError):
+    """An unsupported or malformed construct. ``line`` is one-based (0 when
+    the problem is not tied to a source line); ``construct`` names it."""
+
+    def __init__(self, construct, line, source_rel="", detail=""):
+        self.construct = construct
+        self.line = line
+        self.source_rel = source_rel
+        self.detail = detail
+        msg = f"{source_rel}:{line}: unsupported Markdown construct: {construct}"
+        if detail:
+            msg += f" ({detail})"
+        super().__init__(msg)
+
+
+def _esc(text):
+    return (
+        html.escape(text, quote=True)
+        .replace("{", "&#123;")
+        .replace("}", "&#125;")
+    )
+
+
+_ATX = re.compile(r"^ {0,3}(#{1,6})(?:[ ]+(.*?))?[ ]*$")
+_ATX_CLOSE = re.compile(r"(?:^|[ ]+)#+$")
+_HR = re.compile(r"^ {0,3}(?:(?:\*[ ]*){3,}|(?:-[ ]*){3,}|(?:_[ ]*){3,})$")
+_SETEXT = re.compile(r"^ {0,3}(?:=+|-+)[ ]*$")
+_FENCE = re.compile(r"^( {0,3})(`{3,}|~{3,})[ ]*(.*?)[ ]*$")
+_LANG = re.compile(r"^[A-Za-z0-9_+.#-]+$")
+_QUOTE = re.compile(r"^ {0,3}>(.*)$")
+_ITEM = re.compile(r"^( {0,3})([-+*]|[0-9]{1,9}[.)])( +|$)(.*)$")
+_DELIM_ROW = re.compile(
+    r"^ {0,3}\|?[ ]*:?-+:?[ ]*(?:\|[ ]*:?-+:?[ ]*)*\|?[ ]*$"
+)
+_LINK_DEF = re.compile(r"^ {0,3}\[[^\]]+\]:")
+_FOOTNOTE_DEF = re.compile(r"^ {0,3}\[\^[^\]]+\]:")
+_AUTOLINK = re.compile(
+    r"<(?:[A-Za-z][A-Za-z0-9+.-]{1,31}:[^<>\s]*|[^<>\s@]+@[^<>\s@]+\.[^<>\s@]+)>"
+)
+_FOOTNOTE_REF = re.compile(r"\[\^[^\]\s]+\]")
+_SCHEME = re.compile(r"^([A-Za-z][A-Za-z0-9+.-]*):")
+_EXTERNAL = re.compile(r"^(?:https?://[^\s<>\"'`\\]+|mailto:[^\s<>\"'`\\]+)$", re.I)
+_REL_PATH = re.compile(r"^[A-Za-z0-9._~/%+@,=-]*$")
+_FRAGMENT = re.compile(r"^[A-Za-z0-9._~%+-]*$")
+_TAG = re.compile(r"<[^>]*>")
+_VH_SPAN = re.compile(r'<span class="vh">.*?</span>')
+
+
+def _is_ws(ch):
+    return ch.isspace() or ch == "\x00"
+
+
+def _is_punct(ch):
+    return unicodedata.category(ch)[0] in ("P", "S")
+
+
+def _lead(line):
+    """Count leading spaces of a line."""
+    return len(line) - len(line.lstrip(" "))
+
+
+class _Renderer:
+    def __init__(self, source_rel, base, heading_offset, github_blob, corpus_domains):
+        self.source_rel = source_rel
+        self.base = base
+        self.heading_offset = heading_offset
+        self.github_blob = github_blob
+        self.corpus_domains = frozenset(corpus_domains)
+        self.used_ids = set(RESERVED_IDS)
+
+    def err(self, construct, line, detail=""):
+        return MarkdownError(construct, line, self.source_rel, detail)
+
+    # ----- block level -------------------------------------------------
+
+    def check_tab(self, num, line):
+        stripped = line.lstrip(" \t")
+        if "\t" in line[: len(line) - len(stripped)]:
+            raise self.err("tab-indented line (tab-indented code or tab indentation)", num)
+
+    def starts_block(self, line):
+        """True when ``line`` would interrupt a paragraph."""
+        if not line.strip():
+            return True
+        if _lead(line) >= 4:
+            return False
+        if _ATX.match(line) or _HR.match(line) or _FENCE.match(line):
+            if _FENCE.match(line):
+                m = _FENCE.match(line)
+                if m.group(2)[0] == "`" and "`" in m.group(3):
+                    return False
+            return True
+        if _QUOTE.match(line):
+            return True
+        m = _ITEM.match(line)
+        if m and m.group(4).strip():
+            marker = m.group(2)
+            if marker[-1] in ".)":
+                return int(marker[:-1]) == 1
+            return True
+        return False
+
+    def parse_blocks(self, lines):
+        """Parse ``lines`` (a list of (lineno, text)) into nodes. Returns
+        ``(nodes, blank_between)``: nodes are (kind, html) pairs and
+        blank_between says a blank line separated two blocks here."""
+        nodes = []
+        blank_between = False
+        pending_blank = False
+        i = 0
+        n = len(lines)
+        while i < n:
+            num, line = lines[i]
+            if not line.strip():
+                pending_blank = True
+                i += 1
+                continue
+            if pending_blank and nodes:
+                blank_between = True
+            pending_blank = False
+            self.check_tab(num, line)
+            if _lead(line) >= 4:
+                raise self.err("indented code block", num)
+            fence = _FENCE.match(line)
+            if fence and not (fence.group(2)[0] == "`" and "`" in fence.group(3)):
+                node, i = self.parse_fence(lines, i, fence)
+                nodes.append(node)
+                continue
+            atx = _ATX.match(line)
+            if atx:
+                nodes.append(self.parse_heading(num, atx))
+                i += 1
+                continue
+            if _HR.match(line):
+                nodes.append(("hr", "<hr>"))
+                i += 1
+                continue
+            if _QUOTE.match(line):
+                node, i = self.parse_quote(lines, i)
+                nodes.append(node)
+                continue
+            if _ITEM.match(line):
+                node, i = self.parse_list(lines, i)
+                nodes.append(node)
+                continue
+            if _FOOTNOTE_DEF.match(line):
+                raise self.err("footnote definition", num)
+            if _LINK_DEF.match(line):
+                raise self.err("link reference definition", num)
+            if (
+                "|" in line
+                and i + 1 < n
+                and "|" in lines[i + 1][1]
+                and _DELIM_ROW.match(lines[i + 1][1])
+            ):
+                node, i = self.parse_table(lines, i)
+                nodes.append(node)
+                continue
+            node, i = self.parse_paragraph(lines, i)
+            nodes.append(node)
+        return nodes, blank_between
+
+    def parse_heading(self, num, m):
+        level = len(m.group(1))
+        content = m.group(2) or ""
+        content = _ATX_CLOSE.sub("", content).strip()
+        if not content:
+            raise self.err("empty heading", num)
+        inner = self.inline(content, num)
+        level = min(6, level + self.heading_offset)
+        hid = self.heading_id(inner)
+        return ("h", f'<h{level} id="{hid}">{inner}</h{level}>')
+
+    def heading_id(self, inner_html):
+        plain = html.unescape(_TAG.sub("", _VH_SPAN.sub("", inner_html)))
+        kept = []
+        for ch in plain.lower():
+            if ch.isalnum() or ch in "-_":
+                kept.append(ch)
+            elif ch.isspace():
+                kept.append(" ")
+        slug = "-".join("".join(kept).split()) or "section"
+        candidate = slug
+        k = 0
+        while candidate in self.used_ids:
+            k += 1
+            candidate = f"{slug}-{k}"
+        self.used_ids.add(candidate)
+        return _esc(candidate)
+
+    def parse_fence(self, lines, i, m):
+        num = lines[i][0]
+        indent = len(m.group(1))
+        marker = m.group(2)
+        info = m.group(3)
+        if info and not _LANG.match(info):
+            raise self.err("fenced code info string beyond a language name", num, info[:40])
+        close = re.compile(
+            r"^ {0,3}" + re.escape(marker[0]) + "{" + str(len(marker)) + r",}[ ]*$"
+        )
+        body = []
+        j = i + 1
+        while j < len(lines):
+            text = lines[j][1]
+            if close.match(text):
+                break
+            strip = min(indent, _lead(text))
+            body.append(text[strip:])
+            j += 1
+        else:
+            raise self.err("unterminated fenced code block", num)
+        cls = f' class="language-{_esc(info)}"' if info else ""
+        code = "".join(_esc(b) + "\n" for b in body)
+        return ("pre", f"<pre><code{cls}>{code}</code></pre>"), j + 1
+
+    def parse_quote(self, lines, i):
+        inner = []
+        n = len(lines)
+        in_fence = False
+        while i < n:
+            num, text = lines[i]
+            m = _QUOTE.match(text)
+            if not m:
+                if (
+                    text.strip()
+                    and inner
+                    and inner[-1][1].strip()
+                    and not in_fence
+                    and _lead(text) < 4
+                    and not self.starts_block(text)
+                    and not _ITEM.match(text)
+                ):
+                    # CommonMark lazy continuation of the quoted paragraph.
+                    inner.append((num, text.lstrip(" ")))
+                    i += 1
+                    continue
+                break
+            self.check_tab(num, text)
+            rest = m.group(1)
+            if rest.startswith(" "):
+                rest = rest[1:]
+            in_fence = self._fence_toggle(in_fence, rest)
+            inner.append((num, rest))
+            i += 1
+        nodes, _ = self.parse_blocks(inner)
+        body = "\n".join(self.render_node(k, h) for k, h in nodes)
+        return ("bq", f"<blockquote>\n{body}\n</blockquote>"), i
+
+    @staticmethod
+    def _fence_toggle(in_fence, text):
+        """Approximate fence tracking for container line collection."""
+        m = _FENCE.match(text)
+        if m and not (m.group(2)[0] == "`" and "`" in m.group(3)):
+            if not in_fence:
+                return True
+            return bool(m.group(3))
+        return in_fence
+
+    @staticmethod
+    def _list_kind(marker):
+        if marker[-1] in ".)":
+            return ("ol", marker[-1])
+        return ("ul", marker)
+
+    def parse_list(self, lines, i):
+        n = len(lines)
+        first = _ITEM.match(lines[i][1])
+        kind = self._list_kind(first.group(2))
+        start = int(first.group(2)[:-1]) if kind[0] == "ol" else 1
+        items = []  # (nodes, blank_between)
+        loose = False
+        while i < n:
+            num, line = lines[i]
+            m = _ITEM.match(line)
+            if not m or _HR.match(line) or self._list_kind(m.group(2)) != kind:
+                break
+            self.check_tab(num, line)
+            indent = len(m.group(1))
+            marker = m.group(2)
+            spaces = m.group(3)
+            rest = m.group(4)
+            if not rest.strip():
+                content_indent = indent + len(marker) + 1
+                first_text = ""
+            elif len(spaces) > 4:
+                content_indent = indent + len(marker) + 1
+                first_text = spaces[1:] + rest
+            else:
+                content_indent = indent + len(marker) + len(spaces)
+                first_text = rest
+            body = [(num, first_text)]
+            prev_blank = not first_text.strip()
+            in_fence = self._fence_toggle(False, first_text)
+            j = i + 1
+            while j < n:
+                bnum, btext = lines[j]
+                if not btext.strip():
+                    body.append((bnum, ""))
+                    prev_blank = True
+                    j += 1
+                    continue
+                self.check_tab(bnum, btext)
+                if _lead(btext) >= content_indent:
+                    rel = btext[content_indent:]
+                    in_fence = self._fence_toggle(in_fence, rel)
+                    body.append((bnum, rel))
+                    prev_blank = False
+                    j += 1
+                    continue
+                if in_fence or prev_blank or _ITEM.match(btext) or self.starts_block(btext):
+                    break
+                # CommonMark lazy continuation: the line continues the
+                # paragraph left open in this item (as GitHub renders it).
+                body.append((bnum, btext.lstrip(" ")))
+                j += 1
+            # Trailing blank lines belong between items, not to this item.
+            k = len(body)
+            while k > 1 and not body[k - 1][1].strip():
+                k -= 1
+            trailing = len(body) - k
+            body = body[:k]
+            nodes, blank_between = self.parse_blocks(body)
+            if blank_between:
+                loose = True
+            items.append(nodes)
+            i = j
+            if i < n and trailing:
+                nm = _ITEM.match(lines[i][1])
+                if nm and not _HR.match(lines[i][1]) and self._list_kind(nm.group(2)) == kind:
+                    loose = True
+        # Step back over trailing blank lines so the caller sees them.
+        while i > 0 and i <= n and not lines[i - 1][1].strip():
+            i -= 1
+        out = []
+        for nodes in items:
+            parts = []
+            for k2, h in nodes:
+                if k2 == "p" and not loose:
+                    parts.append(h)
+                else:
+                    parts.append(self.render_node(k2, h))
+            if not parts:
+                out.append("<li></li>")
+            elif len(parts) == 1 and not loose and nodes[0][0] == "p":
+                out.append(f"<li>{parts[0]}</li>")
+            else:
+                out.append("<li>" + "\n".join(parts) + "\n</li>")
+        tag = kind[0]
+        attr = f' start="{start}"' if tag == "ol" and start != 1 else ""
+        return ("list", f"<{tag}{attr}>\n" + "\n".join(out) + f"\n</{tag}>"), i
+
+    def split_row(self, num, text):
+        s = text.strip()
+        if s.startswith("|"):
+            s = s[1:]
+        if s.endswith("|") and not s.endswith("\\|"):
+            s = s[:-1]
+        cells = []
+        cur = []
+        k = 0
+        while k < len(s):
+            ch = s[k]
+            if ch == "\\" and k + 1 < len(s):
+                if s[k + 1] == "|":
+                    cur.append("|")
+                else:
+                    cur.append(s[k : k + 2])
+                k += 2
+                continue
+            if ch == "|":
+                cells.append("".join(cur).strip())
+                cur = []
+            else:
+                cur.append(ch)
+            k += 1
+        cells.append("".join(cur).strip())
+        return cells
+
+    def parse_table(self, lines, i):
+        num, head = lines[i]
+        dnum, delim = lines[i + 1]
+        headers = self.split_row(num, head)
+        aligns = []
+        for cell in self.split_row(dnum, delim):
+            c = cell.strip()
+            if c.startswith(":") and c.endswith(":"):
+                aligns.append("center")
+            elif c.endswith(":"):
+                aligns.append("right")
+            elif c.startswith(":"):
+                aligns.append("left")
+            else:
+                aligns.append(None)
+        if len(aligns) != len(headers):
+            raise self.err(
+                "table column count mismatch", dnum,
+                f"header has {len(headers)} cells, delimiter row has {len(aligns)}",
+            )
+        rows = []
+        j = i + 2
+        n = len(lines)
+        while j < n and lines[j][1].strip():
+            rnum, rtext = lines[j]
+            if "|" not in rtext:
+                raise self.err("table row without a pipe (missing blank line after table)", rnum)
+            self.check_tab(rnum, rtext)
+            cells = self.split_row(rnum, rtext)
+            if len(cells) != len(headers):
+                raise self.err(
+                    "table column count mismatch", rnum,
+                    f"header has {len(headers)} cells, row has {len(cells)}",
+                )
+            rows.append((rnum, cells))
+            j += 1
+
+        def cls(a):
+            return f' class="align-{a}"' if a else ""
+
+        out = ['<div class="tablewrap">', "<table>", "<thead>", "<tr>"]
+        for cell, a in zip(headers, aligns):
+            out.append(f'<th scope="col"{cls(a)}>{self.inline(cell, num)}</th>')
+        out += ["</tr>", "</thead>"]
+        if rows:
+            out.append("<tbody>")
+            for rnum, cells in rows:
+                out.append("<tr>")
+                for cell, a in zip(cells, aligns):
+                    out.append(f"<td{cls(a)}>{self.inline(cell, rnum)}</td>")
+                out.append("</tr>")
+            out.append("</tbody>")
+        out += ["</table>", "</div>"]
+        return ("table", "\n".join(out)), j
+
+    def parse_paragraph(self, lines, i):
+        start_num = lines[i][0]
+        para = [lines[i][1]]
+        j = i + 1
+        n = len(lines)
+        while j < n:
+            num, text = lines[j]
+            if not text.strip():
+                break
+            if _SETEXT.match(text):
+                raise self.err("setext heading", num)
+            if "|" in text and j + 1 < n and _DELIM_ROW.match(lines[j + 1][1]) and "|" in lines[j + 1][1]:
+                raise self.err("table not preceded by a blank line", num)
+            if self.starts_block(text):
+                break
+            if _FOOTNOTE_DEF.match(text):
+                raise self.err("footnote definition", num)
+            self.check_tab(num, text)
+            para.append(text)
+            j += 1
+        parts = []
+        last = len(para) - 1
+        for k, text in enumerate(para):
+            text = text.lstrip(" ")
+            if k == last:
+                parts.append(text.rstrip(" "))
+                continue
+            stripped = text.rstrip(" ")
+            backslashes = len(stripped) - len(stripped.rstrip("\\"))
+            if len(text) - len(stripped) >= 2:
+                parts.append(stripped + "\x00")
+            elif backslashes % 2 == 1:
+                parts.append(stripped[:-1] + "\x00")
+            else:
+                parts.append(stripped)
+        return ("p", self.inline("\n".join(parts), start_num)), j
+
+    def render_node(self, kind, body):
+        if kind == "p":
+            return f"<p>{body}</p>"
+        return body
+
+    # ----- inline level ------------------------------------------------
+
+    def match_bracket(self, s, i):
+        depth = 0
+        k = i
+        n = len(s)
+        while k < n:
+            ch = s[k]
+            if ch == "\\":
+                k += 2
+                continue
+            if ch == "`":
+                e = k
+                while e < n and s[e] == "`":
+                    e += 1
+                run = e - k
+                m = e
+                found = -1
+                while m < n:
+                    if s[m] == "`":
+                        q = m
+                        while q < n and s[q] == "`":
+                            q += 1
+                        if q - m == run:
+                            found = q
+                            break
+                        m = q
+                    else:
+                        m += 1
+                k = found if found >= 0 else e
+                continue
+            if ch == "[":
+                depth += 1
+            elif ch == "]":
+                depth -= 1
+                if depth == 0:
+                    return k
+            k += 1
+        return None
+
+    def link_href(self, dest, line):
+        if dest.startswith("#"):
+            frag = dest[1:]
+            if not frag or not _FRAGMENT.match(frag):
+                raise self.err("link fragment with unsupported characters", line, dest[:60])
+            return _esc(dest), False
+        if dest.startswith("//"):
+            raise self.err("protocol-relative link", line, dest[:60])
+        scheme = _SCHEME.match(dest)
+        if scheme:
+            name = scheme.group(1).lower()
+            if name not in ("http", "https", "mailto"):
+                raise self.err(f"link scheme {name!r}", line)
+            if not _EXTERNAL.match(dest):
+                raise self.err("external link with unsupported characters", line, dest[:60])
+            return _esc(dest), True
+        if dest.startswith("/"):
+            raise self.err("root-relative link", line, dest[:60])
+        path, sep, frag = dest.partition("#")
+        if sep and (not frag or not _FRAGMENT.match(frag)):
+            raise self.err("link fragment with unsupported characters", line, dest[:60])
+        if not path or not _REL_PATH.match(path) or ":" in path:
+            raise self.err("relative link with unsupported characters", line, dest[:60])
+        joined = posixpath.join(posixpath.dirname(self.source_rel), path)
+        norm = posixpath.normpath(joined)
+        if norm == "." and path.endswith("/"):
+            norm = ""
+        if norm == ".." or norm.startswith("../") or norm.startswith("/") or norm == ".":
+            raise self.err("relative link that climbs out of the repository", line, dest[:60])
+        if path.endswith("/") and norm:
+            norm += "/"
+        suffix = f"#{frag}" if sep else ""
+        top = norm.split("/", 1)[0]
+        if norm.endswith(".md") and "/" in norm and top in self.corpus_domains:
+            target = f"{self.base}/documents/{_esc(norm[:-3])}/{_esc(suffix)}"
+            return target, False
+        return _esc(self.github_blob) + _esc(norm + suffix), False
+
+    def inline(self, s, line0, in_link=False):
+        tokens = []
+        buf = []
+        n = len(s)
+        i = 0
+
+        def here(pos):
+            return line0 + s.count("\n", 0, pos)
+
+        def flush():
+            if buf:
+                tokens.append("".join(buf))
+                buf.clear()
+
+        while i < n:
+            c = s[i]
+            if c in "\x01\x02\x03\x04\x05\x06\x07\x08\x0b\x0c\x0e\x0f\r\x7f":
+                raise self.err("control character", here(i))
+            if c == "\\":
+                if i + 1 < n and s[i + 1] < "\x80" and _is_punct(s[i + 1]):
+                    buf.append(_esc(s[i + 1]))
+                    i += 2
+                else:
+                    buf.append("\\")
+                    i += 1
+                continue
+            if c == "\x00":
+                buf.append("<br>")
+                i += 1
+                continue
+            if c == "`":
+                e = i
+                while e < n and s[e] == "`":
+                    e += 1
+                run = e - i
+                k = e
+                close = -1
+                while k < n:
+                    if s[k] == "`":
+                        q = k
+                        while q < n and s[q] == "`":
+                            q += 1
+                        if q - k == run:
+                            close = k
+                            break
+                        k = q
+                    else:
+                        k += 1
+                if close < 0:
+                    buf.append("`" * run)
+                    i = e
+                    continue
+                code = s[e:close].replace("\x00", " ").replace("\n", " ")
+                if len(code) >= 2 and code[0] == " " and code[-1] == " " and code.strip(" "):
+                    code = code[1:-1]
+                buf.append("<code>" + _esc(code) + "</code>")
+                i = close + run
+                continue
+            if c == "!" and s.startswith("![", i):
+                raise self.err("image", here(i))
+            if c == "<":
+                if _AUTOLINK.match(s, i):
+                    raise self.err("autolink", here(i))
+                buf.append("&lt;")
+                i += 1
+                continue
+            if c == "[":
+                if _FOOTNOTE_REF.match(s, i):
+                    raise self.err("footnote reference", here(i))
+                close = self.match_bracket(s, i)
+                if close is not None and close + 1 < n and s[close + 1] == "(":
+                    if in_link:
+                        raise self.err("nested link", here(i))
+                    node, end = self.parse_link(s, i, close, here)
+                    flush()
+                    tokens.append(node)
+                    i = end
+                    continue
+                if close is not None and close + 1 < n and s[close + 1] == "[":
+                    raise self.err("reference-style link", here(i))
+                buf.append("[")
+                i += 1
+                continue
+            if c == "~" and s.startswith("~~", i):
+                raise self.err("strikethrough", here(i))
+            if c in "*_":
+                e = i
+                while e < n and s[e] == c:
+                    e += 1
+                prev = s[i - 1] if i > 0 else " "
+                nxt = s[e] if e < n else " "
+                left = not _is_ws(nxt) and (
+                    not _is_punct(nxt) or _is_ws(prev) or _is_punct(prev)
+                )
+                right = not _is_ws(prev) and (
+                    not _is_punct(prev) or _is_ws(nxt) or _is_punct(nxt)
+                )
+                if c == "*":
+                    can_open, can_close = left, right
+                else:
+                    can_open = left and (not right or _is_punct(prev))
+                    can_close = right and (not left or _is_punct(nxt))
+                flush()
+                tokens.append({
+                    "ch": c, "n": e - i, "orig": e - i, "o": can_open,
+                    "c": can_close, "open": [], "close": [],
+                })
+                i = e
+                continue
+            buf.append(_esc(c))
+            i += 1
+        flush()
+        self.process_emphasis(tokens)
+        out = []
+        for t in tokens:
+            if isinstance(t, str):
+                out.append(t)
+            else:
+                out.append("".join(t["close"]) + t["ch"] * t["n"] + "".join(reversed(t["open"])))
+        return "".join(out)
+
+    def parse_link(self, s, i, close, here):
+        n = len(s)
+        j = close + 2
+        while j < n and s[j] in " \n":
+            j += 1
+        if j < n and s[j] == "<":
+            raise self.err("angle-bracket link destination", here(i))
+        start = j
+        depth = 0
+        while j < n:
+            ch = s[j]
+            if ch == "\\":
+                raise self.err("backslash in link destination", here(i))
+            if ch in " \n\x00":
+                break
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                if depth == 0:
+                    break
+                depth -= 1
+            j += 1
+        dest = s[start:j]
+        while j < n and s[j] in " \n":
+            j += 1
+        if j < n and s[j] in "\"'(":
+            raise self.err("link title", here(i))
+        if j >= n or s[j] != ")":
+            raise self.err("malformed inline link", here(i))
+        if not dest:
+            raise self.err("empty link destination", here(i))
+        text = s[i + 1 : close]
+        if not text.strip():
+            raise self.err("empty link text", here(i))
+        href, external = self.link_href(dest, here(i))
+        inner = self.inline(text, here(i + 1), in_link=True)
+        if external:
+            node = (
+                f'<a href="{href}" target="_blank" rel="noopener noreferrer">'
+                f"{inner}{_NEW_TAB}</a>"
+            )
+        else:
+            node = f'<a href="{href}">{inner}</a>'
+        return node, j + 1
+
+    @staticmethod
+    def process_emphasis(tokens):
+        stack = [k for k, t in enumerate(tokens) if isinstance(t, dict)]
+        k = 0
+        while k < len(stack):
+            cl = tokens[stack[k]]
+            if not cl["c"] or cl["n"] == 0:
+                k += 1
+                continue
+            found = None
+            for m in range(k - 1, -1, -1):
+                op = tokens[stack[m]]
+                if op["ch"] != cl["ch"] or not op["o"] or op["n"] == 0:
+                    continue
+                if (op["o"] and op["c"]) or (cl["o"] and cl["c"]):
+                    if (op["orig"] + cl["orig"]) % 3 == 0 and not (
+                        op["orig"] % 3 == 0 and cl["orig"] % 3 == 0
+                    ):
+                        continue
+                found = m
+                break
+            if found is None:
+                k += 1
+                continue
+            op = tokens[stack[found]]
+            use = 2 if op["n"] >= 2 and cl["n"] >= 2 else 1
+            tag = "strong" if use == 2 else "em"
+            op["n"] -= use
+            cl["n"] -= use
+            op["open"].append(f"<{tag}>")
+            cl["close"].append(f"</{tag}>")
+            del stack[found + 1 : k]
+            k = found + 1
+            if op["n"] == 0:
+                del stack[found]
+                k -= 1
+            if cl["n"] == 0:
+                del stack[k]
+
+
+def render_markdown(
+    text,
+    *,
+    source_rel,
+    base="{{BASE}}",
+    heading_offset=0,
+    github_blob=_DEFAULT_BLOB,
+    corpus_domains=CORPUS_DOMAINS,
+):
+    """Render corpus Markdown ``text`` to an HTML fragment string.
+
+    ``source_rel`` is the repository-relative POSIX path of the source file
+    (relative links resolve against its directory). ``heading_offset`` shifts
+    every heading level (capped at 6). ``corpus_domains`` names the top-level
+    directories whose Markdown files are published as site documents
+    (default ``CORPUS_DOMAINS``). Raises MarkdownError for any unsupported or
+    malformed construct, and one MarkdownError (construct ``dash``) listing
+    every line that holds an en or em dash."""
+    if not isinstance(text, str):
+        raise TypeError("text must be a str")
+    if not isinstance(heading_offset, int) or not 0 <= heading_offset <= 5:
+        raise ValueError("heading_offset must be an int from 0 to 5")
+    norm = posixpath.normpath(source_rel) if source_rel else ""
+    if (
+        not source_rel
+        or norm != source_rel
+        or source_rel.startswith("/")
+        or norm == ".."
+        or norm.startswith("../")
+    ):
+        raise MarkdownError("source_rel is not a normalized repository-relative path", 0, str(source_rel))
+    if isinstance(corpus_domains, str) or not all(
+        isinstance(d, str) and d and "/" not in d for d in corpus_domains
+    ):
+        raise ValueError("corpus_domains must be an iterable of directory names")
+    renderer = _Renderer(source_rel, base, heading_offset, github_blob, corpus_domains)
+    text = text.replace("\r\n", "\n")
+    if text.startswith("\ufeff"):
+        text = text[1:]
+    raw_lines = text.split("\n")
+    if raw_lines and raw_lines[-1] == "":
+        raw_lines.pop()
+    # A source en or em dash is never rewritten: every offending line is
+    # collected first and reported in one error, so an author fixes them all
+    # in one pass.
+    dash_lines = [
+        num for num, line in enumerate(raw_lines, 1)
+        if _EN_DASH in line or _EM_DASH in line
+    ]
+    if dash_lines:
+        listing = ", ".join(f"{source_rel}:{num}" for num in dash_lines)
+        raise MarkdownError(
+            "dash", dash_lines[0], source_rel,
+            f"en dash or em dash character on {len(dash_lines)} line(s): {listing}",
+        )
+    lines = []
+    for num, line in enumerate(raw_lines, 1):
+        if "\x00" in line or "\r" in line:
+            raise MarkdownError("NUL or bare carriage return", num, source_rel)
+        lines.append((num, line))
+    nodes, _ = renderer.parse_blocks(lines)
+    body = "\n".join(renderer.render_node(k, h) for k, h in nodes)
+    return body + "\n" if body else ""
