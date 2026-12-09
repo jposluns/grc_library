@@ -2,7 +2,7 @@
 
 **Document Title:** Post-Quantum Cryptography Readiness Roadmap\
 **Document Type:** Roadmap\
-**Version:** 3.0.5\
+**Version:** 4.0.0\
 **Date:** 2026-12-09\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Security Officer\
@@ -71,7 +71,7 @@ Each selected composition must be assessed against the application's requirement
 - and NIST SP 800-227 (2025) states a rule for any protocol using multi-algorithm KEMs with a concatenation key combiner. Such a protocol should pass the final shared secret key through a key-derivation function before use;
 - and the NIST transition report (NIST IR 8547 (2026)) states two points. A shared secret key generated as specified in NIST FIPS 203 (2024) may be used as the value Z in the SP 800-56C composite mode. The report also states that the security properties of composite key-establishment schemes need case-by-case analysis with the application's requirements in mind.
 
-Pure ML-KEM key establishment is acceptable where the peer and any applicable regulator accept it. NIST treats hybrid key establishment as an option rather than a mandate. The NIST transition report discusses hybrid solutions in its section 3.2 and leaves the decision to each application.
+Pure ML-KEM key establishment is acceptable where the peer and any applicable regulator accept it, within the ISM applicability limits. NIST treats hybrid key establishment as an option rather than a mandate. The NIST transition report discusses hybrid solutions in its section 3.2 and leaves the decision to each application.
 
 OMB M-26-15 (not held in the reference base <!-- ref-absence: US OMB M-26-15 -->) addresses hybrid architectures. It states that agencies may choose to implement them based on their own risk assessments and technical requirements. OMB M-26-15 also states that agencies considering hybrid should evaluate its tradeoffs thoroughly, because it is an intricate and resource-intensive stopgap.
 
@@ -101,7 +101,13 @@ Outside an approved hybrid kept by that gate, a classical component may remain o
 
 SLH-DSA and the NIST SP 800-208 (2020) schemes (LMS, HSS, XMSS and XMSS^MT) are not among the AACAs. So these algorithms are options in this roadmap only for an adopter that no such mandate binds.
 
-The ISM states that the use of post-quantum traditional hybrid schemes is not recommended but is not prohibited. So an ISM-bound adopter may follow the ISM position by using the approved pure options in place of the hybrid schemes this roadmap recommends. The approved pure options are ML-KEM for key establishment and ML-DSA for signatures. Where an ISM-bound adopter does use a hybrid scheme, control ISM-1996 requires that the post-quantum algorithm, the traditional algorithm or both are ASD-Approved Cryptographic Algorithms.
+The ISM states that the use of post-quantum traditional hybrid schemes is not recommended but is not prohibited. Where an ISM-bound adopter does use a hybrid scheme, control ISM-1996 requires that the post-quantum algorithm, the traditional algorithm or both are ASD-Approved Cryptographic Algorithms. Controls ISM-1372 and ISM-0999 require DH or ECDH for key establishment of TLS and IPsec connections respectively. Control ISM-1448 requires the ephemeral variant when DH or ECDH establishes keys for TLS. The ISM ends its approval of DH and ECDH after 2030.
+
+For each of TLS and IPsec, an ISM-bound adopter must keep DH or ECDH for key establishment until the ISM changes that protocol's control. That control is ISM-1372 for TLS and ISM-0999 for IPsec, and a change to one ends these rules for its own protocol only. Before then, any ML-KEM the adopter adds to that key establishment must sit within a post-quantum traditional hybrid scheme that meets control ISM-1996. So pure ML-KEM is not an option for that key establishment until the ISM changes that control.
+
+This roadmap expects the ISM to change controls ISM-1372 and ISM-0999 by the end of 2030, when its DH and ECDH approval ends. If a protocol's control, ISM-1372 or ISM-0999, requires DH or ECDH after that approval ends, it conflicts with control ISM-0471. Control ISM-0471 admits only AACAs or high assurance cryptographic algorithms in cryptographic equipment and applications. As an organizational rule, the adopter must keep applying the previous paragraph's rules for that protocol until the ISM changes that protocol's control. Under that rule, the adopter must meanwhile raise the conflict with the authority concerned.
+
+Where no ISM control requires DH or ECDH for a key establishment, an ISM-bound adopter may use pure ML-KEM instead of this roadmap's recommended hybrid. An ISM-bound adopter may use pure ML-DSA for signatures instead of this roadmap's recommended hybrid, whether or not an ISM control requires DH or ECDH.
 
 An ISM-bound adopter must use the hedged ML-DSA variant whenever possible, as control ISM-1992 requires (see Implementation safeguards).
 
@@ -247,6 +253,7 @@ A phase must not close until its deliverable is met and verified, and the adopte
 
 - NIST FIPS 203 (2024), NIST FIPS 204 (2024), and NIST FIPS 205 (2024) must be adopted as the organizational PQC standard. NIST SP 800-208 (2020) is part of that standard for stateful hash-based firmware and code signing. Where the ISM binds the adopter, that standard applies within the ISM applicability limits.
 - The transition scheme for each cryptographic function must be defined. For key establishment, the scheme is hybrid key exchange where recommended, or pure ML-KEM where the peer and any applicable regulator accept it. Hybrid key exchange must use an approved key combiner and must not use a home-made combiner. For signatures, the scheme is hybrid signatures where recommended, using an approved hybrid-signature profile, or pure ML-DSA or SLH-DSA. For firmware and code signing, the signature options also include LMS, HSS, XMSS, or XMSS^MT under the NIST SP 800-208 (2020) conditions.
+  - Where the ISM binds the adopter, the adopter must also keep pure ML-KEM key establishment within the ISM applicability limits.
 - The Cryptographic Key Lifecycle Management Framework must be updated with PQC requirements.
 - PQC-capable HSMs, TLS libraries, and certificate authority services must be evaluated and procured.
 - The adopter's PKI or certificate authority service must be updated to support PQC certificates. A private PQC root and intermediate certificate authority hierarchy must be established alongside the classical one. The hierarchy uses ML-DSA, or SLH-DSA where a hash-only assumption is warranted and the ISM applicability limits allow it. The root of that hierarchy must use category 5 parameter sets (see Implementation safeguards). Before Phase 3 enrolment, the private certificate authority must issue a test certificate under each private enrolment profile planned for Phase 3. The test certificate must be issued in a non-production environment, and a relying party must validate it. This private test is not evidence for a publicly trusted profile. That profile's readiness evidence stays under the public-profile gate in Phase 3.

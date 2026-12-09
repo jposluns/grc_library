@@ -13371,7 +13371,7 @@ documents:
   domain: "security"
   type: "Roadmap"
   title: "Post-Quantum Cryptography Readiness Roadmap"
-  version: "3.0.5"
+  version: "4.0.0"
   date: "2026-12-09"
   owner: "Chief Information Security Officer"
   approving_authority: "Chief Information Security Officer"
