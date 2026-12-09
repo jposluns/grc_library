@@ -17801,14 +17801,22 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
                               f'session unknown: /proc/46/stat [[41, "S"], [42, "R"]]\n', result.stdout, detail)
                 self.assertIn(f"RESULT {case} _fixture_identity null\n", result.stdout, detail)
 
-    def _run_shell_stubbed_unparsable_member(self, body: str, states=("S", "R")):
+    def _run_shell_stubbed_tool_path(self) -> Path:
+        return SKILL_ROOT / "tools" / "run-shell-stubbed.py"
+
+    def _run_shell_stubbed_unparsable_member(self, body: str, states=("S", "R"), *,
+                                             reverse_listing: bool = False,
+                                             tool_path: Path | None = None):
         """Runs body in a driver over a fake /proc holding a session leader (41), a member whose name holds
         0xfe and a closing parenthesis (42), a process of another session (43) and entry 46, a member whose
-        stat line is cut before its session field; states gives the states of 41 and 42. The driver binds t,
-        the tool's globals; clone(name, **bound), a clone of the named tool function with bound added to its
-        globals; scan, a clone of _session_members that reads the fake /proc; sends, a list; and kill, a
-        stand-in for os.kill that appends [pid, signal name] to sends and sets the state in that pid's fake
-        stat line to T for SIGSTOP and Z for SIGKILL. Returns the driver's completed process."""
+        stat line is cut before its session field; states gives the states of 41 and 42. By default the
+        stand-in /proc listing returns os.listdir(root); with reverse_listing=True it returns those names
+        sorted by int in descending order, and tool_path selects an alternate copy of the tool when given.
+        The driver binds t, the tool's globals; clone(name, **bound), a clone of the named tool function with
+        bound added to its globals; scan, a clone of _session_members that reads the fake /proc; sends, a
+        list; and kill, a stand-in for os.kill that appends [pid, signal name] to sends and sets the state in
+        that pid's fake stat line to T for SIGSTOP and Z for SIGKILL. Returns the driver's completed
+        process."""
         tail = b" 0 -1 4194304 0 0 0 0 0 0 0 0 20 0 1 0 %d 0 0\n"
         entries = {
             "41": b"41 (lead) %s 1 41 41" % states[0].encode() + tail % 5001,
@@ -17816,6 +17824,11 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
             "43": b"43 (other) S 1 43 99" + tail % 5003,
             "46": b"46 (member) S 41 41\n",
         }
+        listing = (
+            "    return sorted(os.listdir(root), key=int, reverse=True)\n"
+            if reverse_listing
+            else "    return os.listdir(root)\n"
+        )
         driver = (
             "import json, os, runpy, signal, sys, types\n"
             "t = runpy.run_path(sys.argv[1])\n"
@@ -17826,8 +17839,8 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
             "    return real_open(root + path[len('/proc'):], *args, **kwargs)\n"
             "def listdir(path):\n"
             "    assert path == '/proc', path\n"
-            "    return os.listdir(root)\n"
-            "def clone(name, **bound):\n"
+            + listing
+            + "def clone(name, **bound):\n"
             "    fn = t[name]\n"
             "    g = dict(fn.__globals__)\n"
             "    g.update(bound)\n"
@@ -17843,12 +17856,13 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
             "    with real_open(path, 'wb') as fh:\n"
             "        fh.write(head + b') ' + state + rest[2:])\n"
         ) + body
+        target = self._run_shell_stubbed_tool_path() if tool_path is None else tool_path
         with tempfile.TemporaryDirectory(prefix="session-scan-caller-test-") as tmp:
             for entry, data in entries.items():
                 (Path(tmp) / entry).mkdir()
                 (Path(tmp) / entry / "stat").write_bytes(data)
             return self._run_selftest([sys.executable, "-I", "-B", "-c", driver,
-                                       str(SKILL_ROOT / "tools" / "run-shell-stubbed.py"), tmp], timeout=120)
+                                       str(target), tmp], timeout=120)
 
     def test_run_shell_stubbed_session_survivors_count_an_unparsable_stat_line(self) -> None:
         """_session_survivors counts the pid of an entry whose stat line it cannot parse as a survivor, since its
@@ -18151,42 +18165,7 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
         _run_shell_stubbed_unparsable_member, which raises for entry 46 with live members 41 and 42. The clone
         raises _UnparsableStat naming /proc/46/stat for bash, after SIGKILLs to 41 and 42 and none to 46, and
         reaps the shell, where a sweep that lets the scan raise kills no member."""
-        result = self._run_shell_stubbed_unparsable_member(
-            "import subprocess\n"
-            "kills, waits = [], []\n"
-            "def grouped():\n"
-            "    return any(send[1] == 'killpg SIGKILL' for send in sends)\n"
-            "class Shell:\n"
-            "    pid, returncode = 41, None\n"
-            "    def __init__(self, argv, **kwargs):\n"
-            "        pass\n"
-            "    def wait(self, timeout=None):\n"
-            "        waits.append(timeout)\n"
-            "        if not grouped():\n"
-            "            raise subprocess.TimeoutExpired('shell', timeout)\n"
-            "        self.returncode = -9\n"
-            "        return -9\n"
-            "def killpg(pgid, sig):\n"
-            "    sends.append([pgid, 'killpg ' + signal.Signals(sig).name])\n"
-            "def members(sid):\n"
-            "    return scan(sid) if grouped() else []\n"
-            "fake_os = types.SimpleNamespace(path=os.path, makedirs=os.makedirs, devnull=os.devnull,\n"
-            "                                killpg=killpg, kill=kill)\n"
-            "popen = types.SimpleNamespace(Popen=Shell, DEVNULL=subprocess.DEVNULL,\n"
-            "                              TimeoutExpired=subprocess.TimeoutExpired)\n"
-            "shells = clone('_run_shells', subprocess=popen, os=fake_os, _session_members=members,\n"
-            "               _kill_session=lambda sid: kills.append(sid) or True)\n"
-            "try:\n"
-            "    shells('true', ('bash',), ('gh', 'git'), 30, [])\n"
-            "    outcome = ['returned']\n"
-            "except Exception as exc:\n"
-            "    outcome = [type(exc).__name__, str(exc), getattr(exc, 'shell', None)]\n"
-            "print('RESULT', json.dumps(outcome), json.dumps(sends), json.dumps(kills), json.dumps(waits))\n")
-        detail = f"\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}"
-        self.assertEqual(result.returncode, 0, detail)
-        self.assertEqual(result.stdout, 'RESULT ["_UnparsableStat", "unparsable stat line, session unknown: '
-                                        '/proc/46/stat", "bash"] [[41, "killpg SIGKILL"], [41, "SIGKILL"], '
-                                        '[42, "SIGKILL"]] [41] [30, 2.0, 2.0]\n', detail)
+        self._check_fallback_sweep_kills_readable_members_on_unparsable_stat()
 
     def test_run_shell_stubbed_kill_session_deadline_return_records_members_still_alive(self) -> None:
         """_kill_session's return at its deadline, with an entry whose stat line it cannot parse left and
@@ -18790,45 +18769,303 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
         are signalled would. The KeyboardInterrupt leaves the clone with one note naming /proc/46/stat and the
         bash run, after the group kill, one SIGKILL (to 41) and the reap, where settling the line only once
         the signalling is done loses it."""
+        self._check_fallback_sweep_interrupted_member_signal()
+
+    _FALLBACK_SWEEP_KILL_READABLE_MEMBERS_BODY = (
+        "import subprocess\n"
+        "kills, waits = [], []\n"
+        "def grouped():\n"
+        "    return any(send[1] == 'killpg SIGKILL' for send in sends)\n"
+        "class Shell:\n"
+        "    pid, returncode = 41, None\n"
+        "    def __init__(self, argv, **kwargs):\n"
+        "        pass\n"
+        "    def wait(self, timeout=None):\n"
+        "        waits.append(timeout)\n"
+        "        if not grouped():\n"
+        "            raise subprocess.TimeoutExpired('shell', timeout)\n"
+        "        self.returncode = -9\n"
+        "        return -9\n"
+        "def killpg(pgid, sig):\n"
+        "    sends.append([pgid, 'killpg ' + signal.Signals(sig).name])\n"
+        "def members(sid):\n"
+        "    return scan(sid) if grouped() else []\n"
+        "fake_os = types.SimpleNamespace(path=os.path, makedirs=os.makedirs, devnull=os.devnull,\n"
+        "                                killpg=killpg, kill=kill)\n"
+        "popen = types.SimpleNamespace(Popen=Shell, DEVNULL=subprocess.DEVNULL,\n"
+        "                              TimeoutExpired=subprocess.TimeoutExpired)\n"
+        "shells = clone('_run_shells', subprocess=popen, os=fake_os, _session_members=members,\n"
+        "               _kill_session=lambda sid: kills.append(sid) or True)\n"
+        "try:\n"
+        "    shells('true', ('bash',), ('gh', 'git'), 30, [])\n"
+        "    outcome = ['returned']\n"
+        "except Exception as exc:\n"
+        "    outcome = [type(exc).__name__, str(exc), getattr(exc, 'shell', None)]\n"
+        "print('RESULT', json.dumps(outcome), json.dumps(sends), json.dumps(kills), json.dumps(waits))\n"
+    )
+
+    _FALLBACK_SWEEP_INTERRUPTED_MEMBER_SIGNAL_BODY = (
+        "import subprocess\n"
+        "kills, waits = [], []\n"
+        "def grouped():\n"
+        "    return any(send[1] == 'killpg SIGKILL' for send in sends)\n"
+        "class Shell:\n"
+        "    pid, returncode = 41, None\n"
+        "    def __init__(self, argv, **kwargs):\n"
+        "        pass\n"
+        "    def wait(self, timeout=None):\n"
+        "        waits.append(timeout)\n"
+        "        if not grouped():\n"
+        "            raise subprocess.TimeoutExpired('shell', timeout)\n"
+        "        self.returncode = -9\n"
+        "        return -9\n"
+        "def killpg(pgid, sig):\n"
+        "    sends.append([pgid, 'killpg ' + signal.Signals(sig).name])\n"
+        "def interrupted(pid, sig):\n"
+        "    sends.append([pid, signal.Signals(sig).name])\n"
+        "    raise KeyboardInterrupt\n"
+        "def members(sid):\n"
+        "    return scan(sid) if grouped() else []\n"
+        "fake_os = types.SimpleNamespace(path=os.path, makedirs=os.makedirs, devnull=os.devnull,\n"
+        "                                killpg=killpg, kill=interrupted)\n"
+        "popen = types.SimpleNamespace(Popen=Shell, DEVNULL=subprocess.DEVNULL,\n"
+        "                              TimeoutExpired=subprocess.TimeoutExpired)\n"
+        "shells = clone('_run_shells', subprocess=popen, os=fake_os, _session_members=members,\n"
+        "               _kill_session=lambda sid: kills.append(sid) or True)\n"
+        "try:\n"
+        "    shells('true', ('bash',), ('gh', 'git'), 30, [])\n"
+        "    outcome = ['returned']\n"
+        "except BaseException as exc:\n"
+        "    outcome = [type(exc).__name__, getattr(exc, '__notes__', [])]\n"
+        "print('RESULT', json.dumps(outcome), json.dumps(sends), json.dumps(kills), json.dumps(waits))\n"
+    )
+
+    def _check_fallback_sweep_kills_readable_members_on_unparsable_stat(
+        self, *, reverse_listing: bool = False, tool_path: Path | None = None
+    ) -> None:
         result = self._run_shell_stubbed_unparsable_member(
-            "import subprocess\n"
-            "kills, waits = [], []\n"
-            "def grouped():\n"
-            "    return any(send[1] == 'killpg SIGKILL' for send in sends)\n"
-            "class Shell:\n"
-            "    pid, returncode = 41, None\n"
-            "    def __init__(self, argv, **kwargs):\n"
-            "        pass\n"
-            "    def wait(self, timeout=None):\n"
-            "        waits.append(timeout)\n"
-            "        if not grouped():\n"
-            "            raise subprocess.TimeoutExpired('shell', timeout)\n"
-            "        self.returncode = -9\n"
-            "        return -9\n"
-            "def killpg(pgid, sig):\n"
-            "    sends.append([pgid, 'killpg ' + signal.Signals(sig).name])\n"
-            "def interrupted(pid, sig):\n"
-            "    sends.append([pid, signal.Signals(sig).name])\n"
-            "    raise KeyboardInterrupt\n"
-            "def members(sid):\n"
-            "    return scan(sid) if grouped() else []\n"
-            "fake_os = types.SimpleNamespace(path=os.path, makedirs=os.makedirs, devnull=os.devnull,\n"
-            "                                killpg=killpg, kill=interrupted)\n"
-            "popen = types.SimpleNamespace(Popen=Shell, DEVNULL=subprocess.DEVNULL,\n"
-            "                              TimeoutExpired=subprocess.TimeoutExpired)\n"
-            "shells = clone('_run_shells', subprocess=popen, os=fake_os, _session_members=members,\n"
-            "               _kill_session=lambda sid: kills.append(sid) or True)\n"
-            "try:\n"
-            "    shells('true', ('bash',), ('gh', 'git'), 30, [])\n"
-            "    outcome = ['returned']\n"
-            "except BaseException as exc:\n"
-            "    outcome = [type(exc).__name__, getattr(exc, '__notes__', [])]\n"
-            "print('RESULT', json.dumps(outcome), json.dumps(sends), json.dumps(kills), json.dumps(waits))\n")
+            self._FALLBACK_SWEEP_KILL_READABLE_MEMBERS_BODY,
+            reverse_listing=reverse_listing,
+            tool_path=tool_path,
+        )
+        detail = f"\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}"
+        self.assertEqual(result.returncode, 0, detail)
+        self.assertEqual(result.stdout, 'RESULT ["_UnparsableStat", "unparsable stat line, session unknown: '
+                                        '/proc/46/stat", "bash"] [[41, "killpg SIGKILL"], [41, "SIGKILL"], '
+                                        '[42, "SIGKILL"]] [41] [30, 2.0, 2.0]\n', detail)
+
+    def _check_fallback_sweep_interrupted_member_signal(
+        self, *, reverse_listing: bool = False, tool_path: Path | None = None
+    ) -> None:
+        result = self._run_shell_stubbed_unparsable_member(
+            self._FALLBACK_SWEEP_INTERRUPTED_MEMBER_SIGNAL_BODY,
+            reverse_listing=reverse_listing,
+            tool_path=tool_path,
+        )
         detail = f"\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}"
         self.assertEqual(result.returncode, 0, detail)
         self.assertEqual(result.stdout, 'RESULT ["KeyboardInterrupt", ["unparsable stat line, session unknown: '
                                         '/proc/46/stat; containment of the bash run could not be shown"]] '
                                         '[[41, "killpg SIGKILL"], [41, "SIGKILL"]] [41] [30, 2.0, 2.0]\n', detail)
+
+    def test_run_shell_stubbed_fallback_sweep_kills_readable_members_in_pid_order_when_listing_reversed(self) -> None:
+        """The fallback sweep of _run_shells signals live readable members in ascending pid order even when the
+        /proc directory listing returns pid entries in descending numeric order. Running the exact driver of
+        test_run_shell_stubbed_fallback_sweep_kills_readable_members_on_an_unparsable_stat_line with
+        reverse_listing=True produces the same return code and stdout, with [[41, "killpg SIGKILL"],
+        [41, "SIGKILL"], [42, "SIGKILL"]], where an unsorted scan signals 42 before 41."""
+        self._check_fallback_sweep_kills_readable_members_on_unparsable_stat(reverse_listing=True)
+
+    def test_run_shell_stubbed_fallback_sweep_interrupted_signal_hits_first_pid_when_listing_reversed(self) -> None:
+        """When KeyboardInterrupt interrupts the fallback sweep's member signalling over a reversed /proc
+        listing, the single member signalled before the interruption is still pid 41 and the exception still
+        carries the /proc/46/stat note. Running the exact driver of
+        test_run_shell_stubbed_fallback_sweep_line_is_noted_on_an_interrupted_member_signal with
+        reverse_listing=True produces [[41, "killpg SIGKILL"], [41, "SIGKILL"]], where an unsorted scan
+        signals 42 instead of 41."""
+        self._check_fallback_sweep_interrupted_member_signal(reverse_listing=True)
+
+    def test_run_shell_stubbed_session_members_orders_members_and_unparsable_entries_by_pid(self) -> None:
+        """_session_members reads /proc entries in ascending pid order whatever order os.listdir returns, so
+        the (pid, state) pairs on _UnparsableStat.members and the entries its message names follow ascending
+        pid order. Over a fake /proc holding session leader 41 (state S), member 42 (state R), a process of
+        another session 43 and two entries with unparsable stat lines, 46 and 47, a clone of _session_members
+        runs once with the listing in ascending order and once with the listing reversed; in both orders it
+        raises _UnparsableStat with members [(41, "S"), (42, "R")] as returned and message naming
+        /proc/46/stat before /proc/47/stat, where an unsorted scan over the reversed listing returns
+        [(42, "R"), (41, "S")] and names /proc/47/stat before /proc/46/stat."""
+        import ast
+
+        tail = b" 0 -1 4194304 0 0 0 0 0 0 0 0 20 0 1 0 %d 0 0\n"
+        entries = {
+            "41": b"41 (lead) S 1 41 41" + tail % 5001,
+            "42": b"42 (x) \xfe) R 41 41 41" + tail % 5002,
+            "43": b"43 (other) S 1 43 99" + tail % 5003,
+            "46": b"46 (cut46) S 41 41\n",
+            "47": b"47 (cut47) R 41 41\n",
+        }
+        driver = (
+            "import os, runpy, sys, types\n"
+            "t = runpy.run_path(sys.argv[1])\n"
+            "root = sys.argv[2]\n"
+            "real_open = open\n"
+            "def fake_open(path, *args, **kwargs):\n"
+            "    assert path.startswith('/proc/'), path\n"
+            "    return real_open(root + path[len('/proc'):], *args, **kwargs)\n"
+            "names = sorted(os.listdir(root), key=int)\n"
+            "records = []\n"
+            "for order, listing in (('ascending', list(names)), ('reversed', list(reversed(names)))):\n"
+            "    def listdir(path, items=listing):\n"
+            "        assert path == '/proc', path\n"
+            "        return list(items)\n"
+            "    fn = t['_session_members']\n"
+            "    g = dict(fn.__globals__)\n"
+            "    g.update(open=fake_open, os=types.SimpleNamespace(listdir=listdir))\n"
+            "    call = types.FunctionType(fn.__code__, g, fn.__name__, fn.__defaults__)\n"
+            "    try:\n"
+            "        value = call(41)\n"
+            "    except Exception as exc:\n"
+            "        records.append((order, type(exc).__name__, getattr(exc, 'members', None), str(exc)))\n"
+            "    else:\n"
+            "        records.append((order, 'returned', value, ''))\n"
+            "print(repr(records))\n"
+        )
+        with tempfile.TemporaryDirectory(prefix="session-scan-order-test-") as tmp:
+            for entry, data in entries.items():
+                (Path(tmp) / entry).mkdir()
+                (Path(tmp) / entry / "stat").write_bytes(data)
+            result = self._run_selftest(
+                [sys.executable, "-I", "-B", "-c", driver, str(self._run_shell_stubbed_tool_path()), tmp],
+                timeout=120,
+            )
+        detail = f"\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}"
+        self.assertEqual(result.returncode, 0, detail)
+        records = ast.literal_eval(result.stdout.strip())
+        expected_msg = "unparsable stat line, session unknown: /proc/46/stat, /proc/47/stat"
+        self.assertEqual(
+            records,
+            [
+                ("ascending", "_UnparsableStat", [(41, "S"), (42, "R")], expected_msg),
+                ("reversed", "_UnparsableStat", [(41, "S"), (42, "R")], expected_msg),
+            ],
+            detail,
+        )
+        for _, _, _, msg in records:
+            self.assertLess(msg.index("/proc/46/stat"), msg.index("/proc/47/stat"), detail)
+
+    def test_run_shell_stubbed_unsorted_scan_surfaces_reversed_proc_listing_order(self) -> None:
+        """Against the real tool, a reversed fake /proc of 41, 42, 43, 46 and 47 yields [(41, "S"), (42,
+        "R")] and /proc/46/stat before /proc/47/stat from _session_members; against a temporary copy of the
+        tool with the sort in _session_members replaced by a plain os.listdir("/proc"), member and entry
+        order reverse to [(42, "R"), (41, "S")] and /proc/47/stat before /proc/46/stat, and the _run_shells
+        fallback sweep, over its own reversed fake /proc of 41, 42, 43 and 46, signals members in reverse
+        order: [[41, "killpg SIGKILL"], [42, "SIGKILL"], [41, "SIGKILL"]] in the sweep kill case and [[41,
+        "killpg SIGKILL"], [42, "SIGKILL"]] in the interrupted-signal case."""
+        import ast
+
+        tool_path = self._run_shell_stubbed_tool_path()
+        source = tool_path.read_text(encoding="utf-8")
+        tail = b" 0 -1 4194304 0 0 0 0 0 0 0 0 20 0 1 0 %d 0 0\n"
+        entries = {
+            "41": b"41 (lead) S 1 41 41" + tail % 5001,
+            "42": b"42 (x) \xfe) R 41 41 41" + tail % 5002,
+            "43": b"43 (other) S 1 43 99" + tail % 5003,
+            "46": b"46 (cut46) S 41 41\n",
+            "47": b"47 (cut47) R 41 41\n",
+        }
+        driver = (
+            "import os, runpy, sys, types\n"
+            "t = runpy.run_path(sys.argv[1])\n"
+            "root = sys.argv[2]\n"
+            "real_open = open\n"
+            "def fake_open(path, *args, **kwargs):\n"
+            "    assert path.startswith('/proc/'), path\n"
+            "    return real_open(root + path[len('/proc'):], *args, **kwargs)\n"
+            "listing = sorted(os.listdir(root), key=int, reverse=True)\n"
+            "def listdir(path):\n"
+            "    assert path == '/proc', path\n"
+            "    return list(listing)\n"
+            "fn = t['_session_members']\n"
+            "g = dict(fn.__globals__)\n"
+            "g.update(open=fake_open, os=types.SimpleNamespace(listdir=listdir))\n"
+            "call = types.FunctionType(fn.__code__, g, fn.__name__, fn.__defaults__)\n"
+            "try:\n"
+            "    value = call(41)\n"
+            "except Exception as exc:\n"
+            "    print(repr((type(exc).__name__, getattr(exc, 'members', None), str(exc))))\n"
+            "else:\n"
+            "    print(repr(('returned', value, '')))\n"
+        )
+        sorted_loop = '    for entry in sorted(os.listdir("/proc"), key=lambda name: (len(name), name)):\n'
+        raw_loop = '    for entry in os.listdir("/proc"):\n'
+        with tempfile.TemporaryDirectory(prefix="session-scan-unsorted-companion-") as tmp:
+            proc_root = Path(tmp) / "proc"
+            proc_root.mkdir()
+            for entry, data in entries.items():
+                (proc_root / entry).mkdir()
+                (proc_root / entry / "stat").write_bytes(data)
+
+            real_res = self._run_selftest(
+                [sys.executable, "-I", "-B", "-c", driver, str(tool_path), str(proc_root)],
+                timeout=120,
+            )
+            real_detail = f"\nstdout:\n{real_res.stdout}\nstderr:\n{real_res.stderr}"
+            self.assertEqual(real_res.returncode, 0, real_detail)
+            self.assertEqual(
+                ast.literal_eval(real_res.stdout.strip()),
+                ("_UnparsableStat", [(41, "S"), (42, "R")],
+                 "unparsable stat line, session unknown: /proc/46/stat, /proc/47/stat"),
+                real_detail,
+            )
+
+            self.assertIn(sorted_loop, source)
+            stripped = source.replace(sorted_loop, raw_loop, 1)
+            self.assertNotIn("sorted(os.listdir", stripped)
+            unsorted_copy = Path(tmp) / "run-shell-stubbed-unsorted.py"
+            unsorted_copy.write_text(stripped, encoding="utf-8")
+
+            raw_res = self._run_selftest(
+                [sys.executable, "-I", "-B", "-c", driver, str(unsorted_copy), str(proc_root)],
+                timeout=120,
+            )
+            raw_detail = f"\nstdout:\n{raw_res.stdout}\nstderr:\n{raw_res.stderr}"
+            self.assertEqual(raw_res.returncode, 0, raw_detail)
+            self.assertEqual(
+                ast.literal_eval(raw_res.stdout.strip()),
+                ("_UnparsableStat", [(42, "R"), (41, "S")],
+                 "unparsable stat line, session unknown: /proc/47/stat, /proc/46/stat"),
+                raw_detail,
+            )
+
+            sweep_kill = self._run_shell_stubbed_unparsable_member(
+                self._FALLBACK_SWEEP_KILL_READABLE_MEMBERS_BODY,
+                reverse_listing=True,
+                tool_path=unsorted_copy,
+            )
+            sweep_kill_detail = f"\nstdout:\n{sweep_kill.stdout}\nstderr:\n{sweep_kill.stderr}"
+            self.assertEqual(sweep_kill.returncode, 0, sweep_kill_detail)
+            self.assertEqual(
+                sweep_kill.stdout,
+                'RESULT ["_UnparsableStat", "unparsable stat line, session unknown: '
+                '/proc/46/stat", "bash"] [[41, "killpg SIGKILL"], [42, "SIGKILL"], '
+                '[41, "SIGKILL"]] [41] [30, 2.0, 2.0]\n',
+                sweep_kill_detail,
+            )
+
+            sweep_intr = self._run_shell_stubbed_unparsable_member(
+                self._FALLBACK_SWEEP_INTERRUPTED_MEMBER_SIGNAL_BODY,
+                reverse_listing=True,
+                tool_path=unsorted_copy,
+            )
+            sweep_intr_detail = f"\nstdout:\n{sweep_intr.stdout}\nstderr:\n{sweep_intr.stderr}"
+            self.assertEqual(sweep_intr.returncode, 0, sweep_intr_detail)
+            self.assertEqual(
+                sweep_intr.stdout,
+                'RESULT ["KeyboardInterrupt", ["unparsable stat line, session unknown: '
+                '/proc/46/stat; containment of the bash run could not be shown"]] '
+                '[[41, "killpg SIGKILL"], [42, "SIGKILL"]] [41] [30, 2.0, 2.0]\n',
+                sweep_intr_detail,
+            )
 
     def test_run_shell_stubbed_deferred_termination_does_not_note_the_callers_handled_line(self) -> None:
         """A SIGTERM deferred during a run called while its caller handles an _UnparsableStat an earlier run
@@ -49112,7 +49349,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-cobit-iso31000-citations.py CWD F bdb88516b2a7be63c386f9d302b931d8ab6c070b3837e9ea6e619babad61eeff
         lint-cobit-title-text.py CWD F effc72d7b5320bdfb6371840aa67de751c55f1f9d34f358909ac82092bedfba9
         lint-collection-enumeration-consistency.py NO_FS F be222202b9df1a9c628e982cbcbd1f104bca12c2948f6661119359494ee0d37f
-        lint-cross-destination-loads.py OWN F 630f9ba0b7e33f8abcf6b0693c8b957333e036a17e9b059976c980e59ba9abc0
+        lint-cross-destination-loads.py OWN F 864d39e4b526d958a412dfb9843d2c34afd4be003256a5860e692588ec460671
         lint-cross-doc-numbers.py CWD F 1e52e0be3d4b626dbadcbb0dff30aaec11e63b6404ca5577ecf5f562ece2b94d
         lint-cross-file-section-names.py CWD F 6e20b7114ab82452d0d9711e80c85235882baae36e108bae7a8ab25eb5830283
         lint-cross-file-section-refs.py CWD F eeaf1d07db7c72f64660a0964614ccb4de1cbd648cfebf94ba96e940b0575c48
@@ -49204,7 +49441,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         residual-scan.py NO_FS F c4c8e1807e87e490bdf9958f631ee9ee333c747846317014b354f81d5c7c7948
         run-linter-regression.py WRITE F 066bca5f81e02b6de47b880bf12f175f69a4eb9bf29338a604d7a648334ad568
         run-pr-time-checks.sh FIXED F 1c07008870b9cf5b7fe0febe7bbd05c38678701d9ff9bf010350cc0fd440e372
-        run-shell-stubbed.py NO_FS F cd213701c8efe3fe86f798a554f6d735bb9eea132a1a565c6742bd6fa582a74a
+        run-shell-stubbed.py NO_FS F 69daf6c9516b9e0b352f9e1de245d2b9e7f1b9fc356eaf85c91c90288dc6bc58
         run_all_audits.sh FIXED F bd9be5a631d13d52dad04596acd32ffb9fe5289f5fe3d81b3f75c2f8942226f5
         run_all_audits_parallel.py NO_FS F 3178285ae6c4337f53a9a192fc5a8c6ef13e90866786bbb1a5ab811fb9d517f8
         safe_fs.py PASSIVE F 13c29f1625ffc04ba289a42a2ba241e2d68a77c9420b114f2a96e58c4b5ad35a

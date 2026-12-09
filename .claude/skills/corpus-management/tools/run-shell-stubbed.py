@@ -448,9 +448,13 @@ class _UnparsableStat(Exception):
 
 
 def _session_members(sid: int) -> "list[tuple[int, str]]":
-    """(pid, state) of every process whose session id is sid.
+    """(pid, state) of every process whose session id is sid, in ascending pid order.
 
-    A /proc entry whose stat file vanishes or cannot be read (OSError) is skipped as an exited process.
+    Entries from os.listdir("/proc") are sorted by (len(name), name), which orders ASCII decimal names
+    without leading zeros numerically and raises on no name a directory listing can return, so entries are
+    read in ascending pid order whatever order the listing returns, and the members it returns, the
+    entries an _UnparsableStat names and the signal order of every caller follow that order. A /proc entry
+    whose stat file vanishes or cannot be read (OSError) is skipped as an exited process.
     A stat line that is present but has no closing parenthesis, fewer than four fields after it or a
     session field that is not a number is neither skipped nor read as an exited process: once every entry
     is read, _UnparsableStat is raised, naming each such entry and carrying the members that were read,
@@ -500,7 +504,7 @@ def _session_members(sid: int) -> "list[tuple[int, str]]":
     # name them apart from the lines found unparsable; this scan takes out an entry whose line it finds
     # unparsable.
     later = None if recorded is None else _SCAN_PARSED_LATER.setdefault(sid, [])
-    for entry in os.listdir("/proc"):
+    for entry in sorted(os.listdir("/proc"), key=lambda name: (len(name), name)):
         if not entry.isdigit():
             continue
         fresh = recorded is not None and int(entry) not in recorded
