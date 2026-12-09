@@ -2,8 +2,8 @@
 
 **Document Title:** Cryptographic Inventory Standard\
 **Document Type:** Standard\
-**Version:** 0.0.2\
-**Date:** 2026-12-08\
+**Version:** 0.0.3\
+**Date:** 2026-12-09\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Security Officer\
 **Related Documents:** [`security/standard-crypto-agility.md`](standard-crypto-agility.md), [`security/roadmap-post-quantum-cryptography.md`](roadmap-post-quantum-cryptography.md), [`security/framework-cryptographic-key-lifecycle.md`](framework-cryptographic-key-lifecycle.md), [`security/policy-encryption-and-key-management.md`](policy-encryption-and-key-management.md), [`supply-chain/register-sbom.md`](../supply-chain/register-sbom.md), [`operations/register-asset-inventory.md`](../operations/register-asset-inventory.md)\
@@ -16,7 +16,7 @@
 
 ---
 
-> **DRAFT.** This is a draft for review; the first release version of this document is expected on 2026-12-09.
+> **DRAFT.** This is a draft for review; the first release of this document is expected in January 2027.
 
 ## Purpose
 
