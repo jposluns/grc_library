@@ -11885,7 +11885,7 @@ documents:
   domain: "security"
   type: "Policy"
   title: "Encryption and Key Management Policy"
-  version: "2.0.5"
+  version: "2.0.6"
   date: "2026-12-09"
   owner: "Chief Information Security Officer"
   approving_authority: "Governance Library Maintainer"
