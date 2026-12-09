@@ -2,7 +2,7 @@
 
 **Document Title:** Post-Quantum Cryptography Migration Procedure\
 **Document Type:** Procedure\
-**Version:** 0.0.3\
+**Version:** 0.0.4\
 **Date:** 2026-12-09\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Security Officer\
@@ -16,7 +16,7 @@
 
 ---
 
-> **DRAFT.** This is a draft for review; the first release version of this document is expected on 2026-12-09.
+> **DRAFT.** This is a draft for review; the first release of this document is expected in January 2027.
 
 ## Purpose
 

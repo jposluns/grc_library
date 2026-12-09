@@ -2,7 +2,7 @@
 
 **Document Title:** Quantum Risk Assessment Template\
 **Document Type:** Template\
-**Version:** 0.0.2\
+**Version:** 0.0.3\
 **Date:** 2026-12-09\
 **Owner:** Chief Risk Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -16,7 +16,7 @@
 
 ---
 
-> **DRAFT.** This is a draft for review; the first release version of this document is expected on 2026-12-09.
+> **DRAFT.** This is a draft for review; the first release of this document is expected in January 2027.
 
 ## Purpose
 

@@ -2,8 +2,8 @@
 
 **Document Title:** Crypto-Agility Standard\
 **Document Type:** Standard\
-**Version:** 0.0.2\
-**Date:** 2026-12-08\
+**Version:** 0.0.3\
+**Date:** 2026-12-09\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Security Officer\
 **Related Documents:** [`security/standard-cryptographic-inventory.md`](standard-cryptographic-inventory.md), [`security/roadmap-post-quantum-cryptography.md`](roadmap-post-quantum-cryptography.md), [`security/policy-encryption-and-key-management.md`](policy-encryption-and-key-management.md), [`security/framework-cryptographic-key-lifecycle.md`](framework-cryptographic-key-lifecycle.md), [`security/register-approved-key-agreement-protocols.md`](register-approved-key-agreement-protocols.md)\
@@ -16,7 +16,7 @@
 
 ---
 
-> **DRAFT.** This is a draft for review; the first release version of this document is expected on 2026-12-09.
+> **DRAFT.** This is a draft for review; the first release of this document is expected in January 2027.
 
 ## Purpose
 
