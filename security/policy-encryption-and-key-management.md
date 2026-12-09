@@ -2,7 +2,7 @@
 
 **Document Title:** Encryption and Key Management Policy\
 **Document Type:** Policy\
-**Version:** 2.0.5\
+**Version:** 2.0.6\
 **Date:** 2026-12-09\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -35,8 +35,8 @@ Defines mandatory encryption and cryptographic key management requirements. Ensu
 
 | Role | Responsibility |
 |---|---|
-| CIO | Approves the encryption standards that this policy governs, other than the post-quantum standards that the Standards and architecture phase of the [Post-Quantum Cryptography Readiness Roadmap](roadmap-post-quantum-cryptography.md) adopts; is consulted on roadmap matters and on those post-quantum standards, which the CISO approves as the roadmap's Governance and accountability section sets; and ensures that alignment with enterprise risk strategy is maintained. |
-| CISO | Owns encryption controls, defines key management processes, and ensures that compliance monitoring is performed. Approves roadmap matters and the post-quantum standards that the roadmap's Standards and architecture phase adopts, as the roadmap's Governance and accountability section sets (CIO consulted); a deviation follows the risk-tier exception process that section names, through the Section 11 exception process. |
+| CIO | Approves the encryption standards that this policy governs, except two groups that the CISO approves. The first group is the post-quantum standards that the Standards and architecture phase of the [Post-Quantum Cryptography Readiness Roadmap](roadmap-post-quantum-cryptography.md) adopts. The second group is the PQC record standards (the [Cryptographic Inventory Standard](standard-cryptographic-inventory.md) and the [Crypto-Agility Standard](standard-crypto-agility.md)). The CIO is consulted on roadmap matters and on the post-quantum standards that the roadmap's Standards and architecture phase adopts, which the CISO approves as the roadmap's Governance and accountability section sets. The CIO ensures that alignment with enterprise risk strategy is maintained. |
+| CISO | Owns encryption controls, defines key management processes, and ensures that compliance monitoring is performed. Approves roadmap matters and the post-quantum standards that the roadmap's Standards and architecture phase adopts, as the roadmap's Governance and accountability section sets (CIO consulted). A deviation follows the risk-tier exception process that section names, through the Section 11 exception process. Approves the PQC record standards (the [Cryptographic Inventory Standard](standard-cryptographic-inventory.md) and the [Crypto-Agility Standard](standard-crypto-agility.md)). The CIO does not approve them. |
 | IT Operations / Security Engineering | Ensures that all cryptographic implementation procedures and key-management runbooks are maintained for traceability and lifecycle verification. |
 | Application Owners / Developers | Ensure that encryption requirements are applied within systems and APIs. |
 | Compliance / GRC Programme Manager | Monitors adherence and maintains evidence for audit and certification. |
