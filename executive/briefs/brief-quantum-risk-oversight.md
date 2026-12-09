@@ -2,8 +2,8 @@
 
 **Document Title:** What the governing body should require for quantum-risk oversight\
 **Document Type:** Executive Narrative\
-**Version:** 0.0.1\
-**Date:** 2026-12-08\
+**Version:** 0.0.2\
+**Date:** 2026-12-09\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/roadmap-post-quantum-cryptography.md`](../../security/roadmap-post-quantum-cryptography.md), [`security/standard-crypto-agility.md`](../../security/standard-crypto-agility.md), [`risk/template-quantum-risk-assessment.md`](../../risk/template-quantum-risk-assessment.md)\
@@ -25,7 +25,7 @@
 
 > **Authority disclaimer.** This page is an executive narrative. It does not establish requirements; the linked corpus governs. It is provided to support understanding, discussion, and decision-making by the governing body and accountable executive leadership (board, ELT, or senior management, as applicable). It creates no obligation, control, or assurance by itself. Its publication approval is an editorial act only and confers no authority over any corpus document. Where it differs from a corpus document, the corpus document prevails.
 
-> **DRAFT.** This is a draft for review; the first release version of this document is expected on 2026-12-09.
+> **DRAFT.** This is a draft for review; the first release of this document is expected in January 2027.
 
 ## Why this matters
 
