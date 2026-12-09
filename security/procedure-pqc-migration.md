@@ -2,7 +2,7 @@
 
 **Document Title:** Post-Quantum Cryptography Migration Procedure\
 **Document Type:** Procedure\
-**Version:** 0.0.4\
+**Version:** 0.0.5\
 **Date:** 2026-12-09\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Security Officer\
@@ -76,7 +76,7 @@ For compensating controls, see the roadmap's [Compensating controls for systems 
 ### 1.4 Phase 4: Production migration: high priority systems
 
 - For Phase 4 entry, scope, and exit, see the roadmap's [Phased migration roadmap](roadmap-post-quantum-cryptography.md#phased-migration-roadmap) and [Phase 4: Production migration: high priority systems](roadmap-post-quantum-cryptography.md#phase-4-production-migration-high-priority-systems) sections.
-- Apply the priorities recorded in Phase 1 using the [Quantum Risk Assessment Template](../risk/template-quantum-risk-assessment.md), refresh them where their inputs have changed, and use the applicable runbook. For Phase 4 backup key protection, see the roadmap's [Phase 4: Production migration: high priority systems](roadmap-post-quantum-cryptography.md#phase-4-production-migration-high-priority-systems) and [Compensating controls for systems that cannot migrate in time](roadmap-post-quantum-cryptography.md#compensating-controls-for-systems-that-cannot-migrate-in-time) sections.
+- Apply the priorities recorded in Phase 1 using the [Quantum Risk Assessment Template](../risk/template-quantum-risk-assessment.md) and use the applicable runbook. For Phase 4 backup key protection, see the roadmap's [Phase 4: Production migration: high priority systems](roadmap-post-quantum-cryptography.md#phase-4-production-migration-high-priority-systems) and [Compensating controls for systems that cannot migrate in time](roadmap-post-quantum-cryptography.md#compensating-controls-for-systems-that-cannot-migrate-in-time) sections.
 
 ### 1.5 Phase 5: Full production migration
 
@@ -132,7 +132,9 @@ For compensating controls, see the roadmap's [Compensating controls for systems 
 4. Move an archive operation that uses a PQC target profile to production only after the pilot testing gates for its cryptographic function have passed under the roadmap's [Phase 3: Pilot and new systems](roadmap-post-quantum-cryptography.md#phase-3-pilot-and-new-systems) section. Confirm that the pilot evidence or determinations are filed in the function's pilot inventory record. Perform the recorded operation on the identified archive or controlled copy. Test restoration and record the operation, affected copies, source and destination key references, and restoration result for each copy tested in the archive's inventory record.
 5. Check whether the step 4 records confirm archive readability after re-protection:
    1. Continue to key referral only when the step 4 records confirm that the archive can still be read after re-protection under the roadmap's [Compensating controls for systems that cannot migrate in time](roadmap-post-quantum-cryptography.md#compensating-controls-for-systems-that-cannot-migrate-in-time) section.
-   2. If restoration failed or is missing so that readability after re-protection is not confirmed, whatever the recorded disposition, do not refer keys for retirement or destruction. Record the failed or missing restoration in the archive's inventory record. Send the archive to the exception process under the roadmap's [Compensating controls for systems that cannot migrate in time](roadmap-post-quantum-cryptography.md#compensating-controls-for-systems-that-cannot-migrate-in-time) and [Governance and accountability](roadmap-post-quantum-cryptography.md#governance-and-accountability) sections, then go to step 6.
+   2. If restoration failed or is missing so that readability after re-protection is not confirmed, do not refer keys for retirement or destruction. On each failed or missing restoration, IT Operations must determine whether to send the archive to the exception process under sub-item 2 below. Record the failed or missing restoration and that determination in the archive's inventory record. Then take one of these routes:
+      1. Return to step 4 to complete re-protection and its restoration test, unless sub-item 2 applies.
+      2. Send the archive to the exception process only where it cannot be re-protected, with readability confirmed, before the classical keys that protect it are retired. Record that archive as a deferral, follow the roadmap's [Compensating controls for systems that cannot migrate in time](roadmap-post-quantum-cryptography.md#compensating-controls-for-systems-that-cannot-migrate-in-time) and [Governance and accountability](roadmap-post-quantum-cryptography.md#governance-and-accountability) sections for the exception, and go to step 6.
    3. For archived-data key retirement and destruction once readability is confirmed, see the roadmap's [Compensating controls for systems that cannot migrate in time](roadmap-post-quantum-cryptography.md#compensating-controls-for-systems-that-cannot-migrate-in-time) section. Refer old keys and any retained original's key dependencies to the Key Custodian using [Key destruction](procedure-cryptographic-key-operations.md#7-key-destruction) for the hold and investigation check and any destruction.
    4. Record each key's role, dependencies, removal from new use, retention, and destruction separately in its Key Lifecycle Register entry and link any hold or release evidence there. Link that entry from the archive's inventory record.
 6. Record the archive's status in the archive fields of the [Cryptographic Inventory Standard](standard-cryptographic-inventory.md#inventory-record-requirements), item 8:
