@@ -167,7 +167,7 @@ CORPUS_LINK_MANIFEST = WEB_DIR / "corpus-link-manifest.md"
 # fails every build and --check (load_card_bytes).
 CARD_SOURCE = WEB_DIR / "static" / "images" / "grclibrary-card.png"
 CARD_OUT_REL = "images/grclibrary-card.png"
-CARD_SHA256 = "a8f10266d2544a46c839e305595e9c0ca148c6f7d9f7c58d13cf6d432b248c94"
+CARD_SHA256 = "94f545690f7d14fa2f5f5fbea8ac772de71c59ef460a01360af9700c1c9b6afa"
 CARD_WIDTH = 1200
 CARD_HEIGHT = 630
 # The card's alt text, carried from the family-card branch's tags.html.
