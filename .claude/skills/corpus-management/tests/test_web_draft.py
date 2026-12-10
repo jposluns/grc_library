@@ -333,10 +333,10 @@ What is locked here, each test failing without its feature:
    adds, and the 1.10.0 card fonts), carry their releases' digests in the pin,
    in the repository and, for the served ones, in the draft copy; the file
    RELEASE_1_11_0_DIGESTS pins (item 49) carries 1.11.0's, the files
-   RELEASE_1_12_4_DIGESTS pins (item 51) carry their 1.16.0 SHA256SUMS
-   digests, which that table holds, and RELEASE_1_17_3_DIGESTS (item 51)
-   holds the 1.16.0 SHA256SUMS digests of the 6 copied files the 1.16.0
-   move changes; the card builder and
+   RELEASE_1_12_4_DIGESTS pins (item 51) carry their digests in the pinned
+   third 1.17.3 draft copy (2a6022d2), which that table holds, and
+   RELEASE_1_17_3_DIGESTS (item 51) holds that copy's digests of the 6
+   copied files the 1.16.0 move changes; the card builder and
    its fonts are never served, and the live card is unchanged (a card change
    waits for the owner's approval); the overflow check is pinned
    beside the palette gate and, like it, never served; the served palettes.css
@@ -456,20 +456,22 @@ What is locked here, each test failing without its feature:
 50. Baseline 1.11.1, as item 51 updates it (CHANGELOG 1.11.1: every site
    moves, by replacing baseline.css, with no markup change; spec section
    7.19): 1.11.1 changed 2 files grc copies (baseline.css and the card
-   builder) and added no file; 1.12.4 changes both again, and the 1.16.0
-   move changes both once more, so they carry the 1.16.0 SHA256SUMS
-   digests RELEASE_1_12_4_DIGESTS holds (item 51), which
+   builder) and added no file; 1.12.4 changes both again, the 1.16.0
+   move changes both once more, and the 1.17.3 re-pins change both
+   again, so they carry their digests in the pinned third 1.17.3 draft
+   copy (2a6022d2), which RELEASE_1_12_4_DIGESTS holds (item 51) and
    RELEASE_1_17_3_DIGESTS also holds.
 51. Baseline 1.12.4 (maintainer decisions
-   2026-11-14 16:06Z and 2026-11-15 13:14Z): the pin named 1.12.4 and,
-   since the 1.16.0 move, names 1.16.0, and the
+   2026-11-14 16:06Z and 2026-11-15 13:14Z): the pin named 1.12.4, then
+   1.16.0 from the 1.16.0 move, and now names 1.17.3 (the pinned third
+   1.17.3 draft copy, 2a6022d2), and the
    7 files grc copies whose 1.12.4 SHA256SUMS digest differs from 1.11.1's
    (NOTICE.md, baseline.css, fonts.css, palettes.css, the palette gate, the
    card builder and the new fonts/dancing-script-wght-normal.ttf,
-   RELEASE_1_12_4_DIGESTS, which holds their 1.16.0 SHA256SUMS digests)
+   RELEASE_1_12_4_DIGESTS, which holds their digests in that copy)
    carry those digests in the pin, in the repository and, for the served
-   ones, in the served copy, and RELEASE_1_17_3_DIGESTS holds the pinned
-   release's digests of the 6 copied files the 1.16.0 move changes
+   ones, in the served copy, and RELEASE_1_17_3_DIGESTS holds that
+   copy's digests of the 6 copied files the 1.16.0 move changes
    (LICENSE, NOTICE.md, marks/NOTICE.md, baseline.css, rail.js and the
    card builder); the removed
    fonts/dancing-script-latin-wght-normal.woff2 is neither pinned nor
@@ -591,17 +593,23 @@ RELEASE_1_11_0_DIGESTS = {
 # TrueType file), palettes.css, the palette gate, the card builder, and
 # fonts/dancing-script-wght-normal.ttf, which replaces the removed
 # fonts/dancing-script-latin-wght-normal.woff2. The table keeps the name
-# it took at the 1.12.4 move, but since the 1.16.0 move each digest in it
-# is its file's entry in the 1.16.0 SHA256SUMS: NOTICE.md, baseline.css
-# and the card builder carry the digests 1.16.0 gives them (they differ
+# it took at the 1.12.4 move. At the 1.16.0 move each digest in it became
+# its file's entry in the 1.16.0 SHA256SUMS: NOTICE.md, baseline.css
+# and the card builder took the digests 1.16.0 gave them (they differ
 # from the ones the 1.12.4 pin held, and RELEASE_1_17_3_DIGESTS below
 # checks them again with the other copied files the 1.16.0 move
-# changes), and the other 4 digests are unchanged from the 1.12.4 pin.
+# changes), and the other 4 digests stayed as the 1.12.4 pin held them.
+# Since the move to the pinned third 1.17.3 draft copy (2a6022d2) each
+# digest in it is its file's digest in that copy: baseline.css,
+# palettes.css, the palette gate and the card builder carry digests
+# that differ from their 1.16.0 entries, and NOTICE.md, fonts.css and
+# fonts/dancing-script-wght-normal.ttf keep their 1.16.0 digests.
 # Every pinned file is in this table, RELEASE_1_17_3_DIGESTS,
 # RELEASE_1_11_0_DIGESTS, RELEASE_1_10_0_CARD_DIGESTS,
 # RELEASE_1_9_2_DIGESTS or the set the 1.9.2 comment above names as
 # unchanged from 1.6.1, and every digest in the pin equals its file's
-# entry in the 1.16.0 SHA256SUMS, so the pin's version is 1.16.0.
+# digest in the pinned third 1.17.3 draft copy (2a6022d2), so the pin's
+# version is 1.17.3.
 RELEASE_1_12_4_DIGESTS = {
     ".web/baseline/NOTICE.md":
         "161ad1da47a6083558c90e407b0ddd37765827c7ec304b2584497faa2992b5eb",
@@ -618,9 +626,10 @@ RELEASE_1_12_4_DIGESTS = {
     ".web/site-card/check_palette.py":
         "6e6e1f4c1423e69f131001e8486bb55a24e50a717bbd10f8a4ab611d1cd68c3e",
 }
-# The pinned release's digests of the 6 copied files whose
-# digest the move from the 1.12.4 pin to 1.16.0 changes, each the entry
-# of that file in the pinned release's SHA256SUMS: LICENSE (line 3), NOTICE.md
+# The digests, in the pinned third 1.17.3 draft copy (2a6022d2), of the
+# 6 copied files whose digest the move from the 1.12.4 pin to 1.16.0
+# changes, each the entry of that file in that copy's SHA256SUMS:
+# LICENSE (line 3), NOTICE.md
 # (line 4), marks/NOTICE.md (line 70), baseline.css (line 7), rail.js
 # (line 78) and the card builder (tools/build_card.js, line 108). The pin
 # linter checks only that the pin and the copies agree with each other;
@@ -10975,11 +10984,12 @@ class DraftSiteRenderTests(unittest.TestCase):
         to 1.9.2 instead, with the same steps), the move to 1.10.0, which
         changed no copied file but the card builder, the move to 1.11.0, then
         the move to 1.11.1 (CHANGELOG 1.11.1: every site moves, by replacing
-        baseline.css), then the move to 1.12.4 and the move to 1.16.0: the
-        pin names 1.16.0; the 7 files grc copies whose digest 1.12.4 changes
-        or adds (RELEASE_1_12_4_DIGESTS, named for the 1.12.4 move) carry
-        their 1.16.0 SHA256SUMS digests, 3 of which (NOTICE.md, baseline.css
-        and the card builder) the 1.16.0 move changed, the file
+        baseline.css), then the move to 1.12.4, the move to 1.16.0 and the
+        1.17.3 re-pins: the pin names 1.17.3; the 7 files grc copies whose
+        digest 1.12.4 changes or adds (RELEASE_1_12_4_DIGESTS, named for
+        the 1.12.4 move) carry their digests in the pinned third 1.17.3
+        draft copy (2a6022d2), 3 of which (NOTICE.md, baseline.css and the
+        card builder) the 1.16.0 move changed, the file
         1.11.0 adds that 1.11.1 to 1.12.4 leave byte-identical
         (logos/vendorreplies.png, RELEASE_1_11_0_DIGESTS) carries 1.11.0's,
         and the files RELEASE_1_9_2_DIGESTS and
@@ -20253,7 +20263,8 @@ class DraftTemplateTypedCountTests(unittest.TestCase):
 class SiteBaseline1173Tests(unittest.TestCase):
     """The move to baseline 1.16.0, each test failing without its fix:
     no draft template says the site template is under CC0, the copied
-    files the move changes carry the 1.16.0 release digests, the footer
+    files the move changes carry their digests in the pinned third
+    1.17.3 draft copy (2a6022d2), the footer
     signature keeps the plain-address form, and neither the licence page
     nor the disclosure page restates the site template's terms, which
     live only in the template's own served LICENSE and NOTICE.md."""
@@ -29423,8 +29434,29 @@ class MarkdownReadingTableTests(unittest.TestCase):
 
     @staticmethod
     def _read_outcome(build, name, arg):
-        """Call one reader on one input; a BuildError is a refusal and any
-        other exception fails the row."""
+        """Call one reader on one input and return its outcome.
+
+        Most readers are called directly, on the input itself or on the
+        input split on LF, some with the source name doc.md or a fixed
+        extra argument; read_markdown_sections and read_markdown_paragraph
+        unpack the input into their arguments (the paragraph reader's
+        text split on LF), and render_narrative_body keeps the second
+        element of its result. read_domain_purpose and
+        staging_document_body run with REPO_ROOT patched to a temporary
+        repository root, and parse_adopter_docs with ADOPTER_DOCS_DIR
+        patched to a temporary directory holding one adopter document,
+        its result the related documents of each record.
+
+        For staging_document_body the input is written as doc.md under
+        the temporary root: a str as UTF-8 text, bytes as they are, and
+        no file at all for any other value (None in the rows). The
+        build's pending emission list is replaced by an empty list for
+        the call, and a BuildError's message is returned with the
+        temporary root written as <root>.
+
+        Returns ("accepted", result) when the reader returns and
+        ("refused", message) when it raises a BuildError; any other
+        exception propagates and fails the row."""
         fn = getattr(build, name)
         source = MarkdownReadingTableTests.SOURCE
         try:
@@ -31225,7 +31257,7 @@ class MarkdownReadingTableTests(unittest.TestCase):
          'Body <!-- inline note --> text.\n',
          ('accepted',
           '<h2 id="title">Title</h2>\n'
-          '<p>Body  text.</p>\n')),
+          '<p>Body text.</p>\n')),
         # No file at the path.
         ('staging_document_body',
          None,

@@ -431,15 +431,42 @@ class HtmlComments(unittest.TestCase):
         self.assertEqual(md(src), "<p>Text.</p>\n")
 
     def test_inline_in_paragraph(self):
-        self.assertEqual(md("a <!-- x --> b\n"), "<p>a  b</p>\n")
+        self.assertEqual(md("a <!-- x --> b\n"), "<p>a b</p>\n")
         self.assertEqual(md("a<!-- x -->b\n"), "<p>ab</p>\n")
         out = md("one <!-- spans\ntwo lines --> three\n")
-        self.assertEqual(out, "<p>one  three</p>\n")
+        self.assertEqual(out, "<p>one three</p>\n")
         out = md("*em <!-- x --> text*\n")
-        self.assertEqual(out, "<p><em>em  text</em></p>\n")
+        self.assertEqual(out, "<p><em>em text</em></p>\n")
         out = md("| A |\n|---|\n| x <!-- c --> y |\n")
-        self.assertIn("<td>x  y</td>", out)
+        self.assertIn("<td>x y</td>", out)
         self.assertNoComment(out)
+
+    def test_space_on_each_side_leaves_one_space(self):
+        # A comment dropped between a space and a space leaves one space
+        # wherever inline comments are dropped.
+        self.assertEqual(md("a <!-- x --> b\n"), "<p>a b</p>\n")
+        self.assertEqual(md("- a <!-- x --> b\n"), "<ul>\n<li>a b</li>\n</ul>\n")
+        out = md("| A |\n|---|\n| x <!-- c --> y |\n")
+        self.assertIn("<td>x y</td>", out)
+        self.assertNotIn("x  y", out)
+        self.assertEqual(md("*em <!-- x --> text*\n"),
+                         "<p><em>em text</em></p>\n")
+        self.assertEqual(md("one <!-- spans\ntwo lines --> three\n"),
+                         "<p>one three</p>\n")
+        self.assertEqual(md("a <!-- x --> <!-- y --> b\n"), "<p>a b</p>\n")
+        self.assertEqual(md("> q <!-- c --> r\n"),
+                         "<blockquote>\n<p>q r</p>\n</blockquote>\n")
+
+    def test_other_whitespace_around_a_comment_unchanged(self):
+        # Only a space on each side is folded: no space, a space on one
+        # side alone, or a comment at the end of a line keep their output.
+        self.assertEqual(md("a<!-- x -->b\n"), "<p>ab</p>\n")
+        self.assertEqual(md("Body<!-- x --> text.\n"), "<p>Body text.</p>\n")
+        self.assertEqual(md("Body <!-- x -->text.\n"), "<p>Body text.</p>\n")
+        self.assertEqual(md("a <!-- x -->\nb\n"), "<p>a \nb</p>\n")
+        self.assertEqual(md("a <!-- x -->\n"), "<p>a </p>\n")
+        self.assertEqual(md("# Title <!-- c -->\n"),
+                         '<h1 id="title">Title </h1>\n')
 
     def test_text_after_close_is_kept(self):
         self.assertEqual(md("<!-- x --> tail\n"), "<p>tail</p>\n")
@@ -461,9 +488,59 @@ class HtmlComments(unittest.TestCase):
             md("- a\n\n  <!-- c -->\n- b\n"),
             "<ul>\n<li>a</li>\n<li>b</li>\n</ul>\n",
         )
-        self.assertEqual(md("- <!-- c -->\n"), "<ul>\n<li></li>\n</ul>\n")
+        self.assertEqual(md("- <!-- c -->\n"), "")
         out = md("> q\n>\n> <!-- c -->\n")
         self.assertEqual(out, "<blockquote>\n<p>q</p>\n</blockquote>\n")
+
+    def test_comments_only_container_omitted(self):
+        self.assertEqual(md("- <!-- c -->\n- b\n"), "<ul>\n<li>b</li>\n</ul>\n")
+        self.assertEqual(md("- <!-- c -->\n"), "")
+        self.assertEqual(md("- <!-- a --> <!-- b -->\n"), "")
+        self.assertEqual(md("> <!-- c -->\n"), "")
+        self.assertEqual(md("> <!-- only -->\n"), "")
+        self.assertEqual(md("para\n\n> <!-- c -->\n\nnext\n"),
+                         "<p>para</p>\n<p>next</p>\n")
+        # A multi-line comment as an item's only content.
+        self.assertEqual(md("- <!-- one\n  two -->\n- b\n"),
+                         "<ul>\n<li>b</li>\n</ul>\n")
+        # Nested containers holding only comments go with their parent.
+        self.assertEqual(md("> > <!-- c -->\n"), "")
+        self.assertEqual(md("- - <!-- c -->\n"), "")
+        self.assertEqual(md("- a\n\n  > <!-- c -->\n- b\n"),
+                         "<ul>\n<li>a</li>\n<li>b</li>\n</ul>\n")
+        out = md("- <!-- c -->\n- b\n")
+        self.assertNotIn("<li></li>", out)
+        self.assertNoComment(out)
+
+    def test_container_with_text_and_comment_kept(self):
+        self.assertEqual(md("> q\n> <!-- c -->\n"),
+                         "<blockquote>\n<p>q</p>\n</blockquote>\n")
+        self.assertEqual(md("> <!-- c -->\n> q\n"),
+                         "<blockquote>\n<p>q</p>\n</blockquote>\n")
+        self.assertEqual(md("- a <!-- c -->\n"), "<ul>\n<li>a </li>\n</ul>\n")
+
+    def test_empty_container_without_comment_unchanged(self):
+        # A bare ">" or an empty item with no comment is out of scope and
+        # keeps its output.
+        self.assertEqual(md(">\n"), "<blockquote>\n\n</blockquote>\n")
+        self.assertEqual(md("-\n"), "<ul>\n<li></li>\n</ul>\n")
+        self.assertEqual(md("- a\n-\n"), "<ul>\n<li>a</li>\n<li></li>\n</ul>\n")
+
+    def test_omitted_item_never_makes_a_list_loose(self):
+        # A blank line next to an omitted item counts only when it lies
+        # between two kept items.
+        self.assertEqual(md("- <!-- c -->\n\n- a\n- b\n"),
+                         "<ul>\n<li>a</li>\n<li>b</li>\n</ul>\n")
+        self.assertEqual(md("- a\n- b\n- <!-- c -->\n\n"),
+                         "<ul>\n<li>a</li>\n<li>b</li>\n</ul>\n")
+        self.assertEqual(md("- a\n- b\n\n- <!-- c -->\n"),
+                         "<ul>\n<li>a</li>\n<li>b</li>\n</ul>\n")
+        self.assertEqual(md("- a\n\n  > <!-- c -->\n- b\n"),
+                         "<ul>\n<li>a</li>\n<li>b</li>\n</ul>\n")
+        # A blank line between two kept items still makes the list loose.
+        self.assertEqual(
+            md("- a\n\n- <!-- c -->\n- b\n"),
+            "<ul>\n<li><p>a</p>\n</li>\n<li><p>b</p>\n</li>\n</ul>\n")
 
     def test_heading_with_comment(self):
         self.assertEqual(md("# Title <!-- c -->\n"), '<h1 id="title">Title </h1>\n')

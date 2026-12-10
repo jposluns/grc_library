@@ -18,7 +18,10 @@ text, code and attributes, and a literal brace is escaped to
 authored from the source. An HTML comment (``<!-- ... -->``, on one line or
 several) outside code spans and code blocks is an author's note, not
 content: it is dropped from the output (neither escaped nor rendered), and a
-line holding only comments leaves no empty paragraph. Inside a code span or
+line holding only comments leaves no empty paragraph. A comment dropped
+between a space and a space leaves one space, not two, and a list item or a
+blockquote whose only content is comments is omitted (a list left with no
+item is omitted with it). Inside a code span or
 a fenced code block its text is code and is escaped like any other code.
 A comment that is never closed raises ``MarkdownError`` (construct
 ``unterminated HTML comment``), as an unterminated fenced code block does,
@@ -153,6 +156,9 @@ class _Renderer:
         self.github_blob = github_blob
         self.corpus_domains = frozenset(corpus_domains)
         self.used_ids = set(RESERVED_IDS)
+        # Comments dropped so far (block and inline); a container whose
+        # parse drops one and yields no node held only comments.
+        self.comments_dropped = 0
 
     def err(self, construct, line, detail=""):
         return MarkdownError(construct, line, self.source_rel, detail)
@@ -211,6 +217,7 @@ class _Renderer:
                 lines, i = self.drop_comment_lines(lines, i)
                 n = len(lines)
                 continue
+            prior = (blank_between, pending_blank)
             if pending_blank and nodes:
                 blank_between = True
             pending_blank = False
@@ -231,13 +238,18 @@ class _Renderer:
                 nodes.append(("hr", "<hr>"))
                 i += 1
                 continue
-            if _QUOTE.match(line):
-                node, i = self.parse_quote(lines, i)
-                nodes.append(node)
-                continue
-            if _ITEM.match(line):
-                node, i = self.parse_list(lines, i)
-                nodes.append(node)
+            if _QUOTE.match(line) or _ITEM.match(line):
+                if _QUOTE.match(line):
+                    node, i = self.parse_quote(lines, i)
+                else:
+                    node, i = self.parse_list(lines, i)
+                if node is None:
+                    # A container holding only comments is omitted and,
+                    # like a dropped comment line, leaves the blank-line
+                    # bookkeeping as it was.
+                    blank_between, pending_blank = prior
+                else:
+                    nodes.append(node)
                 continue
             if _FOOTNOTE_DEF.match(line):
                 raise self.err("footnote definition", num)
@@ -274,6 +286,7 @@ class _Renderer:
             pos = 0
         else:
             raise self.err("unterminated HTML comment", num)
+        self.comments_dropped += 1
         rest = lines[j][1][end + len(_COMMENT_CLOSE):].lstrip(" ")
         if rest.strip():
             return lines[:i] + [(lines[j][0], rest)] + lines[j + 1:], i
@@ -366,7 +379,12 @@ class _Renderer:
             in_fence = self._fence_toggle(in_fence, rest)
             inner.append((num, rest))
             i += 1
+        dropped = self.comments_dropped
         nodes, _ = self.parse_blocks(inner)
+        if not nodes and self.comments_dropped > dropped:
+            # Only comments: the blockquote is omitted (a bare ">" with no
+            # comment still renders an empty blockquote).
+            return None, i
         body = "\n".join(self.render_node(k, h) for k, h in nodes)
         return ("bq", f"<blockquote>\n{body}\n</blockquote>"), i
 
@@ -391,7 +409,8 @@ class _Renderer:
         first = _ITEM.match(lines[i][1])
         kind = self._list_kind(first.group(2))
         start = int(first.group(2)[:-1]) if kind[0] == "ol" else 1
-        items = []  # (nodes, blank_between)
+        items = []  # (nodes, kept): kept is False for a comments-only item
+        gaps = []  # a blank line between this item and the next one
         loose = False
         while i < n:
             num, line = lines[i]
@@ -443,20 +462,33 @@ class _Renderer:
                 k -= 1
             trailing = len(body) - k
             body = body[:k]
+            dropped = self.comments_dropped
             nodes, blank_between = self.parse_blocks(body)
             if blank_between:
                 loose = True
-            items.append(nodes)
+            items.append((nodes, bool(nodes) or self.comments_dropped == dropped))
+            gap = False
             i = j
             if i < n and trailing:
                 nm = _ITEM.match(lines[i][1])
                 if nm and not _HR.match(lines[i][1]) and self._list_kind(nm.group(2)) == kind:
-                    loose = True
+                    gap = True
+            gaps.append(gap)
         # Step back over trailing blank lines so the caller sees them.
         while i > 0 and i <= n and not lines[i - 1][1].strip():
             i -= 1
+        # A comments-only item is omitted, so a blank line between items
+        # makes the list loose only when it lies between two kept items
+        # (a dropped comment never makes a list loose by itself).
+        kept = [k3 for k3, (_, keep) in enumerate(items) if keep]
+        if not kept:
+            return None, i
+        if any(gaps[kept[0]:kept[-1]]):
+            loose = True
         out = []
-        for nodes in items:
+        for nodes, keep in items:
+            if not keep:
+                continue
             parts = []
             for k2, h in nodes:
                 if k2 == "p" and not loose:
@@ -746,7 +778,11 @@ class _Renderer:
                     end = s.find(_COMMENT_CLOSE, i + 2)
                     if end < 0:
                         raise self.err("unterminated HTML comment", here(i))
+                    self.comments_dropped += 1
                     i = end + len(_COMMENT_CLOSE)
+                    if buf and buf[-1].endswith(" ") and s.startswith(" ", i):
+                        # A space on each side: one space stays, not two.
+                        i += 1
                     continue
                 raw = _RAW_HTML_TAG.match(s, i)
                 if raw and raw.group(1) in RAW_HTML_ALLOWLIST:
