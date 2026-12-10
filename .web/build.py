@@ -356,11 +356,87 @@ def staging_document_body(path):
     return body
 
 
-def staging_document_values(doc, docs_by_path):
+# The staging row's body-hold list: one corpus path per line ('#' comment
+# lines and blank lines skipped). A held document's staging page keeps its
+# record block and GitHub link but carries no rendered body: DOC_BODY is one
+# paragraph linking the same blob URL. Read by the --draft-branch build only
+# (the default build never opens it); a test may repoint this constant.
+DRAFT_BODY_HOLDS_FILE = WEB_DIR / "draft-body-holds.txt"
+DRAFT_BODY_HOLD_SENTENCE = "The full text of this document is on GitHub."
+
+
+def _holds_file_label(source):
+    """The holds file as a message names it (repo-relative when inside the
+    repository, else as given)."""
+    try:
+        return Path(source).resolve().relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return str(source)
+
+
+def load_draft_body_holds(source=None):
+    """The ordered entries of the body-hold list (each line stripped; blank
+    and '#' lines skipped). A duplicate entry or an unreadable file fails the
+    build naming the file."""
+    source = Path(DRAFT_BODY_HOLDS_FILE if source is None else source)
+    label = _holds_file_label(source)
+    try:
+        text = source.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise BuildError(f"draft body holds: {label} not readable: {exc}") from exc
+    entries = []
+    for lineno, raw in enumerate(text.splitlines(), 1):
+        entry = raw.strip()
+        if not entry or entry.startswith("#"):
+            continue
+        if entry in entries:
+            raise BuildError(
+                f"draft body holds: {label} line {lineno}: duplicate entry "
+                f"{entry}"
+            )
+        entries.append(entry)
+    return tuple(entries)
+
+
+def staging_body_holds(document_paths, source=None):
+    """The body-hold set for one staging render, checked against the corpus
+    document paths the staging row emits pages for: an entry outside that
+    set fails the build naming the entry and the holds file."""
+    source = Path(DRAFT_BODY_HOLDS_FILE if source is None else source)
+    entries = load_draft_body_holds(source)
+    known = set(document_paths)
+    for entry in entries:
+        if entry not in known:
+            raise BuildError(
+                f"draft body holds: {entry} (listed in "
+                f"{_holds_file_label(source)}) is not a corpus document the "
+                "/draft/ staging row emits a page for"
+            )
+    return frozenset(entries)
+
+
+def staging_held_document_body(path):
+    """The DOC_BODY of a held staging document page: one paragraph whose
+    single sentence links the document's GitHub blob URL (the URL
+    DOC_GITHUB_URL carries; recorded once more in the emission ledger, since
+    the page emits it once more), opening in a new tab like the record
+    block's link. No Markdown is read or rendered."""
+    url = _esc(repo_blob_url(path))
+    return (
+        f'<p><a href="{url}" target="_blank" rel="noopener noreferrer">'
+        f"{DRAFT_BODY_HOLD_SENTENCE}{_DRAFT_NEW_TAB}</a></p>"
+    )
+
+
+def staging_document_values(doc, docs_by_path, holds=frozenset()):
     """draft_document_values plus the rendered body (DOC_BODY) for one
-    staging document page."""
+    staging document page; a held document (``holds``) takes the GitHub
+    link paragraph instead of its rendered body."""
     values = draft_document_values(doc, docs_by_path)
-    values["DOC_BODY"] = staging_document_body(doc["path"])
+    if doc["path"] in holds:
+        values["DOC_BODY"] = staging_held_document_body(doc["path"])
+    else:
+        values["DOC_BODY"] = staging_document_body(doc["path"])
     return values
 
 # Shared chrome injected into every page from a single source, so the pages
@@ -10100,8 +10176,16 @@ def render_draft_variant(figures, variant, ledger=None):
     # The staging row's document pages carry the full rendered body on their
     # own template; every other row keeps document.html unchanged.
     if staging:
-        doc_template, doc_values = (STAGING_DOCUMENT_TEMPLATE,
-                                    staging_document_values)
+        # The body-hold list is read and checked here, inside the
+        # --draft-branch render alone (so --check --draft-branch fails on a
+        # bad entry too), against the corpus documents this loop emits.
+        body_holds = staging_body_holds(
+            d["path"] for d in full_docs if d.get("domain") != ROOT_DOMAIN
+        )
+        doc_template = STAGING_DOCUMENT_TEMPLATE
+
+        def doc_values(doc, by_path):
+            return staging_document_values(doc, by_path, body_holds)
     else:
         doc_template, doc_values = "document.html", draft_document_values
 

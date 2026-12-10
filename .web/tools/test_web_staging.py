@@ -46,6 +46,34 @@ SAMPLE_DOCS = (
     "governance/policy-exception-and-risk-acceptance-management.md",
     "governance/template-quickstart.md",
 )
+HOLD_SENTENCE = "The full text of this document is on GitHub."
+HOLDS_FILE = REPO_ROOT / ".web" / "draft-body-holds.txt"
+BLOB_BASE = GITHUB + "/blob/main/"
+# Rendered-body markup a held page must not carry inside its body wrapper.
+BODY_BLOCK_RE = re.compile(r"<(?:h[1-6]|table|ul|ol|li|pre|blockquote)\b")
+
+
+def holds_entries():
+    return [line.strip() for line in
+            HOLDS_FILE.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.strip().startswith("#")]
+
+
+def staging_doc_rel(path):
+    return f"draft/documents/{path[:-3]}/index.html"
+
+
+# Runs the build in a subprocess with DRAFT_BODY_HOLDS_FILE repointed to a
+# temporary holds file (argv: build.py, holds file, build options).
+REPOINT_DRIVER = (
+    "import importlib.util, sys\n"
+    "spec = importlib.util.spec_from_file_location('web_build_holds', sys.argv[1])\n"
+    "mod = importlib.util.module_from_spec(spec)\n"
+    "spec.loader.exec_module(mod)\n"
+    "from pathlib import Path\n"
+    "mod.DRAFT_BODY_HOLDS_FILE = Path(sys.argv[2])\n"
+    "sys.exit(mod.main(sys.argv[3:]))\n"
+)
 
 STAGED_REDIRECT_RULES = (
     "/draft/decide/choices/ /draft/decide/decision-narratives/ 301\n",
@@ -281,6 +309,10 @@ class StagingBuildTests(unittest.TestCase):
                 and rel != "draft/documents/index.html"]
 
     def test_staging_document_pages_have_one_h1_and_a_body(self):
+        # Held pages (the body-hold list) carry the GitHub link paragraph in
+        # place of a rendered body; they are checked by the hold tests below
+        # and excluded from the rendered-body check here.
+        held = {staging_doc_rel(p) for p in holds_entries()}
         pages = self.staging_doc_pages()
         self.assertGreater(len(pages), 300)
         for rel in pages:
@@ -288,6 +320,8 @@ class StagingBuildTests(unittest.TestCase):
             self.assertEqual(len(H1_RE.findall(html)), 1, rel)
             body = self.doc_body(html)
             self.assertTrue(body.strip(), rel)
+            if rel not in held:
+                self.assertNotIn(HOLD_SENTENCE, html, rel)
             self.assertIn("Read the full text on GitHub", html, rel)
             # The body follows the record block and the GitHub link.
             self.assertLess(html.index("</dl>"), html.index(DOC_BODY_OPEN), rel)
@@ -319,6 +353,115 @@ class StagingBuildTests(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
         self.assertIn("governance/bad.md", str(cm.exception))
         self.assertIn("failed to render", str(cm.exception))
+
+    # -- the body-hold list ----------------------------------------------
+
+    def assert_held_page(self, path):
+        rel = staging_doc_rel(path)
+        html = self.read(self.branch_out, rel)
+        body = self.doc_body(html)
+        url = BLOB_BASE + path
+        self.assertEqual(
+            body,
+            f'<p><a href="{url}" target="_blank" rel="noopener noreferrer">'
+            f'{HOLD_SENTENCE}<span class="vh"> (opens in a new tab)</span>'
+            "</a></p>", rel)
+        self.assertIsNone(BODY_BLOCK_RE.search(body), rel)
+        self.assertEqual(html.count(HOLD_SENTENCE), 1, rel)
+        # The record block's link to the same blob URL is still there.
+        self.assertIn(f'<a class="start" href="{url}" target="_blank"', html,
+                      rel)
+        self.assertIn("Read the full text on GitHub", html, rel)
+
+    def test_held_page_has_no_rendered_body(self):
+        entries = holds_entries()
+        self.assertEqual(len(entries), 7)
+        self.assertEqual(len(set(entries)), 7)
+        self.assert_held_page(entries[1])
+
+    def test_every_held_page_passes_the_structural_check(self):
+        for path in holds_entries():
+            with self.subTest(path=path):
+                self.assert_held_page(path)
+
+    def test_unheld_sample_bodies_unchanged(self):
+        held = set(holds_entries())
+        for doc in SAMPLE_DOCS:
+            self.assertNotIn(doc, held)
+            html = self.read(self.branch_out, staging_doc_rel(doc))
+            body = self.doc_body(html)
+            self.assertNotIn(HOLD_SENTENCE, html, doc)
+            self.assertRegex(body, r"<h2 id=\"[^\"]+\">", doc)
+            # The page body is the renderer's own output for the document,
+            # with the staging prefix in place of {{BASE}}.
+            want = self.mod.staging_document_body(doc).replace(
+                "{{BASE}}", "/draft")
+            for old, new in self.mod.STAGING_LINK_SWAPS:
+                want = want.replace("/draft" + old, "/draft" + new)
+            self.assertEqual(body, want, doc)
+
+    def test_unknown_holds_entry_fails_the_build(self):
+        tmp = Path(tempfile.mkdtemp(prefix="web-staging-holds-"))
+        try:
+            holds = tmp / "holds.txt"
+            unknown = "governance/no-such-document-for-holds.md"
+            holds.write_text(
+                HOLDS_FILE.read_text(encoding="utf-8") + unknown + "\n",
+                encoding="utf-8")
+            for options in (("--check", "--draft-branch"),
+                            ("--draft-branch", "--out", str(tmp / "out"))):
+                proc = subprocess.run(
+                    [sys.executable, "-I", "-B", "-c", REPOINT_DRIVER,
+                     str(BUILD), str(holds), *options],
+                    cwd=REPO_ROOT, capture_output=True, text=True,
+                    timeout=TIMEOUT,
+                )
+                self.assertNotEqual(proc.returncode, 0, options)
+                self.assertIn(unknown, proc.stderr, options)
+                self.assertIn(str(holds), proc.stderr, options)
+                self.assertFalse((tmp / "out").exists(), options)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_holds_loader_refuses_a_duplicate_and_skips_comments(self):
+        tmp = Path(tempfile.mkdtemp(prefix="web-staging-holds-"))
+        try:
+            holds = tmp / "holds.txt"
+            holds.write_text("# note\n\n  a/b.md  \n#c/d.md\n",
+                             encoding="utf-8")
+            self.assertEqual(self.mod.load_draft_body_holds(holds),
+                             ("a/b.md",))
+            holds.write_text("a/b.md\n\na/b.md\n", encoding="utf-8")
+            with self.assertRaises(self.mod.BuildError) as cm:
+                self.mod.load_draft_body_holds(holds)
+            self.assertIn("duplicate", str(cm.exception))
+            self.assertIn("a/b.md", str(cm.exception))
+            self.assertIn(str(holds), str(cm.exception))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_holds_file_constant_points_at_the_tracked_file(self):
+        self.assertEqual(self.mod.DRAFT_BODY_HOLDS_FILE, HOLDS_FILE)
+        self.assertEqual(self.mod.DRAFT_BODY_HOLD_SENTENCE, HOLD_SENTENCE)
+
+    def test_default_build_reads_no_holds_file(self):
+        # A default build with the holds constant pointed at a missing file
+        # still succeeds, so it never opens the file.
+        tmp = Path(tempfile.mkdtemp(prefix="web-staging-holds-"))
+        try:
+            proc = subprocess.run(
+                [sys.executable, "-I", "-B", "-c", REPOINT_DRIVER,
+                 str(BUILD), str(tmp / "missing.txt"), "--check"],
+                cwd=REPO_ROOT, capture_output=True, text=True,
+                timeout=TIMEOUT,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        for rel in self.default:
+            if rel.endswith(".html"):
+                html = self.read(self.default_out, rel)
+                self.assertNotIn(HOLD_SENTENCE, html, rel)
 
     def test_root_document_pages_have_no_body(self):
         rel = "documents/governance/template-quickstart/index.html"
