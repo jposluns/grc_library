@@ -468,8 +468,8 @@ What is locked here, each test failing without its feature:
    card builder and the new fonts/dancing-script-wght-normal.ttf,
    RELEASE_1_12_4_DIGESTS, which holds their 1.16.0 SHA256SUMS digests)
    carry those digests in the pin, in the repository and, for the served
-   ones, in the served copy, and RELEASE_1_17_3_DIGESTS holds the 1.16.0
-   SHA256SUMS digests of the 6 copied files the 1.16.0 move changes
+   ones, in the served copy, and RELEASE_1_17_3_DIGESTS holds the pinned
+   release's digests of the 6 copied files the 1.16.0 move changes
    (LICENSE, NOTICE.md, marks/NOTICE.md, baseline.css, rail.js and the
    card builder); the removed
    fonts/dancing-script-latin-wght-normal.woff2 is neither pinned nor
@@ -618,9 +618,9 @@ RELEASE_1_12_4_DIGESTS = {
     ".web/site-card/check_palette.py":
         "4502a095b98a94031ca0a6fe9adc8544381e58b84739b18dd752f3900ab98654",
 }
-# The baseline 1.16.0 SHA256SUMS digests of the 6 copied files whose
+# The pinned release's digests of the 6 copied files whose
 # digest the move from the 1.12.4 pin to 1.16.0 changes, each the entry
-# of that file in the 1.16.0 SHA256SUMS: LICENSE (line 3), NOTICE.md
+# of that file in the pinned release's SHA256SUMS: LICENSE (line 3), NOTICE.md
 # (line 4), marks/NOTICE.md (line 70), baseline.css (line 7), rail.js
 # (line 78) and the card builder (tools/build_card.js, line 108). The pin
 # linter checks only that the pin and the copies agree with each other;

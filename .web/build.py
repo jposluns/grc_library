@@ -290,6 +290,79 @@ STAGING_TOPBAR = "topbar-staging.html"
 # the old route on a staging page points at the new one.
 STAGING_LINK_SWAPS = (("/browse/", "/about/"), ("/install/", "/adopt/"))
 
+# The staging row's document page: the root document.html chrome and record
+# block plus the document's full Markdown body (rendered by .web/md_render.py)
+# and a link to the staging document stylesheet. Only the staging row uses
+# it; the root row's document pages stay on document.html.
+STAGING_DOCUMENT_TEMPLATE = "document-full.html"
+# The staging document stylesheet (table alignment classes for the rendered
+# body), copied from .web/static/ into the staging tree alone, like
+# home-cards.css is copied for the landing page.
+STAGING_DOC_STYLESHEET = "doc-body.css"
+STAGING_DOC_STYLESHEET_REL = f"assets/{STAGING_DOC_STYLESHEET}"
+# The body's heading shift: the page's own h1 is the document title, so every
+# body heading drops one level (a body h1 renders as h2) and the page keeps
+# exactly one h1.
+STAGING_DOC_HEADING_OFFSET = 1
+_MD_RENDER = None
+
+
+def _load_markdown_renderer():
+    """Load .web/md_render.py once (by path: the build runs under python3 -I,
+    so its own directory is not on sys.path). Only the staging row reads it."""
+    global _MD_RENDER
+    if _MD_RENDER is None:
+        source = WEB_DIR / "md_render.py"
+        spec = importlib.util.spec_from_file_location("grc_md_render", source)
+        if spec is None or spec.loader is None:
+            raise BuildError(f"Markdown renderer not loadable from {source}")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _MD_RENDER = module
+    return _MD_RENDER
+
+
+def staging_document_body(path):
+    """The full Markdown body of one corpus document for its staging page:
+    render_markdown with the document's own path, the {{BASE}} placeholder
+    the build substitutes for the staging prefix, and the heading shift that
+    leaves the page one h1. A document that fails to read or render fails
+    the build naming its path (never skipped). Every repository link the
+    body carries is recorded in the emission ledger (a blob link as a
+    counted corpus target, any other owner-token link as an other entry)."""
+    md = _load_markdown_renderer()
+    source = REPO_ROOT / path
+    try:
+        text = source.read_text(encoding="utf-8")
+        body = md.render_markdown(
+            text, source_rel=path, base="{{BASE}}",
+            heading_offset=STAGING_DOC_HEADING_OFFSET,
+            github_blob=GITHUB_BLOB_BASE,
+        )
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        raise BuildError(
+            f"staging document page: {path} failed to render: {exc}"
+        ) from exc
+    # The body is read by the same HTML destination reader the output guard
+    # uses, so each owner-token destination it carries (an attribute URL or
+    # a prose text node naming the repository) gets exactly one entry.
+    for kind, _, value in _output_destinations(f"{path}.html", body):
+        if not _dest_token_count(value):
+            continue
+        if kind == "url" and value.startswith(GITHUB_BLOB_BASE):
+            repo_blob_url(value[len(GITHUB_BLOB_BASE):])
+        else:
+            record_repo_emission(value, _LEDGER_OTHER)
+    return body
+
+
+def staging_document_values(doc, docs_by_path):
+    """draft_document_values plus the rendered body (DOC_BODY) for one
+    staging document page."""
+    values = draft_document_values(doc, docs_by_path)
+    values["DOC_BODY"] = staging_document_body(doc["path"])
+    return values
+
 # Shared chrome injected into every page from a single source, so the pages
 # cannot drift. Placeholder name -> partial filename under a variant's template
 # tree. A partial may itself carry figure placeholders (CALVER in the topbar,
@@ -413,6 +486,8 @@ _NARR_ROUTE_RE = re.compile(r'^- route:\s*"(.*)"\s*$')
 _CALVER_RE = re.compile(r"^\*\*Library Version:\*\*\s+([0-9]{4}\.[0-9]{2}\.[0-9]+)", re.M)
 _PLACEHOLDER_RE = re.compile(r"\{\{([A-Z0-9_]+)\}\}")
 _CANONICAL_TAG_RE = re.compile(r'<link rel="canonical" href="[^"]*">')
+# A template's own robots meta on a line of its own (staging pages only).
+_ROBOTS_META_LINE_RE = re.compile(r'<meta name="robots" content="[^"]*">\n')
 _MD_LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]*\)")
 # Matches a root-relative href (quoted or unquoted) on a single line. The optional
 # quote also catches the unquoted form (an href attribute assigned a bare site-root
@@ -439,7 +514,7 @@ GITHUB_BLOB_BASE = "https://github.com/jposluns/grc_library/blob/main/"
 SITE_BASE = "https://grclibrary.ai"
 
 # The shared-baseline CSP, copied byte for byte from the shared policy in
-# baseline 1.16.0 SPECIFICATION.md section 9 (unchanged since 1.3.1; section 9
+# baseline 1.17.3 SPECIFICATION.md section 9 (unchanged since 1.3.1; section 9
 # states that the light and dark switch of 1.6.0 needs no CSP change): the
 # same policy on every family site, and on every page here since the
 # promotion executed the recorded owner decision that ``/*`` takes this
@@ -2222,6 +2297,11 @@ def render_page(template_name, figures, variant, template_dir, partials, extra=N
             '<meta name="robots" content="noindex,nofollow">\n'
             f'<link rel="canonical" href="{_site_url_for(variant, out_rel)}">'
         )
+        if is_staging_variant(variant):
+            # A staging page carries exactly one robots meta: the injected
+            # noindex,nofollow replaces a template's own (the 404 page's
+            # static noindex), so the two never stack.
+            rendered = _ROBOTS_META_LINE_RE.sub("", rendered)
         if _CANONICAL_TAG_RE.search(rendered):
             rendered = _CANONICAL_TAG_RE.sub(metadata, rendered)
         else:
@@ -4088,7 +4168,7 @@ def _doc_page_url(base, path):
 
 # ---------------------------------------------------------------------------
 # The /draft tree (PR 2b): the grclibrary.ai rebuild on the shared family site
-# template (baseline 1.16.0, pinned under .web/baseline/ by PR 2a). The tree is
+# template (baseline 1.17.3, pinned under .web/baseline/ by PR 2a). The tree is
 # VARIANT-SCOPED by Variant.draft_rules, renders from its own templates under
 # .web/templates-draft/, and is self-contained: every internal link and asset
 # is {{BASE}}-prefixed and the pinned baseline runtime files are copied to
@@ -5331,7 +5411,7 @@ _DRAFT_NARR_TABLE_RE = re.compile(r"<table>(.*?)</table>", re.S)
 
 # ---------------------------------------------------------------------------
 # The /draft/crosswalk/ pages (design C section 3.7 Version A, upgraded to
-# 3.8; on baseline 1.16.0, whose matrix.js arrived in 1.5.0, spec 7.30 to 7.32
+# 3.8; on baseline 1.17.3, whose matrix.js arrived in 1.5.0, spec 7.30 to 7.32
 # keep their 1.5.1 contract for a page without the opt-in column toggles
 # and column highlight that 1.7.0 adds, neither of which these pages use
 # since no page loads matrix.js, and every view's table takes the spec 7.34
@@ -6303,7 +6383,7 @@ def load_baseline_assets(baseline_dir=None, pin_path=None):
     return assets
 
 
-# The palette gate (baseline 1.16.0 SPECIFICATION.md section 4 items 2 and 3):
+# The palette gate (baseline 1.17.3 SPECIFICATION.md section 4 items 2 and 3):
 # the package's tools/check_palette.py, copied to .web/site-card/check_palette.py
 # and pinned in .web/site-card/pin.toml beside the served copies, never served.
 # Every draft build runs it on the served palettes.css (the pin-verified
@@ -10017,18 +10097,26 @@ def render_draft_variant(figures, variant, ledger=None):
                                if g["type"] == tp["type"]]),
         )
 
+    # The staging row's document pages carry the full rendered body on their
+    # own template; every other row keeps document.html unchanged.
+    if staging:
+        doc_template, doc_values = (STAGING_DOCUMENT_TEMPLATE,
+                                    staging_document_values)
+    else:
+        doc_template, doc_values = "document.html", draft_document_values
+
     for d in full_docs:
         if d.get("domain") == ROOT_DOMAIN:
             continue
         emit(
-            "document.html", _doc_route_rel(d["path"]),
-            draft_document_values(d, pages_by_path),
+            doc_template, _doc_route_rel(d["path"]),
+            doc_values(d, pages_by_path),
         )
 
     for g in adopter_docs:
         emit(
-            "document.html", _doc_route_rel(g["path"]),
-            draft_document_values(g, pages_by_path),
+            doc_template, _doc_route_rel(g["path"]),
+            doc_values(g, pages_by_path),
         )
 
     # The executive layer (design D items D1 and D3, sections 4.1 and 5),
@@ -10127,6 +10215,16 @@ def render_draft_variant(figures, variant, ledger=None):
         data = source.read_bytes()
         pages.append((asset_rel, data))
         _ledger_copied_output(ledger, output_rel_for(variant, asset_rel), data)
+    if staging and variant.document_routes:
+        # The staging document stylesheet, linked from document-full.html
+        # alone; never copied by the default build.
+        source = WEB_DIR / "static" / STAGING_DOC_STYLESHEET
+        if not source.is_file():
+            raise BuildError(f"staging document stylesheet missing: {source}")
+        data = source.read_bytes()
+        pages.append((STAGING_DOC_STYLESHEET_REL, data))
+        _ledger_copied_output(
+            ledger, output_rel_for(variant, STAGING_DOC_STYLESHEET_REL), data)
     # The link-preview card: its hash-verified raw bytes, never re-encoded,
     # published beside the baseline assets. A non-.html output never lands in
     # the sitemap (render_site lists rendered pages alone).

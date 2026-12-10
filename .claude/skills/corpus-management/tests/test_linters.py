@@ -93635,7 +93635,7 @@ class BaselinePinLinterTests(LinterTestCase):
             encoding="utf-8")
         release = re.findall(r'^const VERSION = "(\d+\.\d+\.\d+)";$', builder,
                              re.M)
-        self.assertEqual(release, ["1.15.2"], "the pinned builder's release")
+        self.assertEqual(release, ["1.17.3"], "the pinned builder's release")
         line_one = (REPO_ROOT / ".web" / "baseline" / "baseline.css").read_text(
             encoding="utf-8").split("\n", 1)[0]
         sheet = re.findall(r"^/\* baseline\.css (\d+\.\d+\.\d+): ", line_one)

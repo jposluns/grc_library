@@ -1,0 +1,9 @@
+/* Staging document pages: the rendered Markdown body. Linked from
+   templates-draft/document-full.html alone and copied by the build only
+   with --draft-branch. */
+
+/* Pipe-table column alignment (md_render emits class="align-*" on th and td,
+   never a style attribute, so the CSP style-src 'self' holds). */
+.doc-body th.align-left, .doc-body td.align-left { text-align: left; }
+.doc-body th.align-center, .doc-body td.align-center { text-align: center; }
+.doc-body th.align-right, .doc-body td.align-right { text-align: right; }

@@ -9,10 +9,13 @@ links, footnotes, setext headings, indented or tab-indented code, autolinks,
 strikethrough, link titles and so on) raises ``MarkdownError`` naming the
 construct and the source line, so nothing is dropped silently.
 
-Raw HTML in the source is never passed through: every character of source
-text is HTML-escaped, including inside link text, code and attributes, and a
-literal brace is escaped to ``&#123;`` or ``&#125;`` so no ``{{NAME}}``
-placeholder pattern can be authored from the source. The renderer emits no
+Raw HTML in the source is passed through only for the closed
+``RAW_HTML_ALLOWLIST`` (attribute-free tags the corpus census found outside
+code: the void ``<br>`` alone); every other character of source text is
+HTML-escaped, including any other tag, any tag with an attribute, an HTML
+comment, link text, code and attributes, and a literal brace is escaped to
+``&#123;`` or ``&#125;`` so no ``{{NAME}}`` placeholder pattern can be
+authored from the source. The renderer emits no
 style attribute, no on* attribute, no script or style element and no en dash
 or em dash. Output is deterministic for a given input.
 """
@@ -24,7 +27,7 @@ import unicodedata
 
 __all__ = [
     "MarkdownError", "render_markdown", "RESERVED_IDS", "EMITTED_TAGS",
-    "CORPUS_DOMAINS",
+    "CORPUS_DOMAINS", "RAW_HTML_ALLOWLIST",
 ]
 
 # The twelve taxonomy domains (the keys of DOMAIN_SCOPE in build.py). A
@@ -49,6 +52,18 @@ EMITTED_TAGS = frozenset({
     "h5", "h6", "hr", "li", "ol", "p", "pre", "span", "strong", "table",
     "tbody", "td", "th", "thead", "tr", "ul",
 })
+
+# The raw HTML tags rendered as real HTML: a closed allowlist taken from a
+# census of every raw tag outside code across the taxonomy documents. The
+# census found one real tag, the void ``<br>`` (19 uses, written exactly
+# ``<br>``); every other raw tag there is placeholder text such as
+# ``<name>`` or ``<A / B / both>`` and stays escaped, as does any tag
+# carrying an attribute, any closing form and any HTML comment. Each entry
+# is a void element written with no attribute (``<br>``, ``<br/>`` or
+# ``<br />``, lower case), so nothing pairs or nests, and the emitted tag
+# is always the bare ``<name>``.
+RAW_HTML_ALLOWLIST = frozenset({"br"})
+_RAW_HTML_TAG = re.compile(r"<([a-z][a-z0-9]*)(?: ?/)?>")
 
 _NEW_TAB = '<span class="vh"> (opens in a new tab)</span>'
 _DEFAULT_BLOB = "https://github.com/jposluns/grc_library/blob/main/"
@@ -98,6 +113,7 @@ _SCHEME = re.compile(r"^([A-Za-z][A-Za-z0-9+.-]*):")
 _EXTERNAL = re.compile(r"^(?:https?://[^\s<>\"'`\\]+|mailto:[^\s<>\"'`\\]+)$", re.I)
 _REL_PATH = re.compile(r"^[A-Za-z0-9._~/%+@,=-]*$")
 _FRAGMENT = re.compile(r"^[A-Za-z0-9._~%+-]*$")
+_PCT_DOT = re.compile(r"%2[eE]")
 _TAG = re.compile(r"<[^>]*>")
 _VH_SPAN = re.compile(r'<span class="vh">.*?</span>')
 
@@ -248,7 +264,9 @@ class _Renderer:
         num = lines[i][0]
         indent = len(m.group(1))
         marker = m.group(2)
-        info = m.group(3)
+        # A multi-word info string keeps its first word as the language; the
+        # rest (attributes or a label) is not rendered.
+        info = m.group(3).split()[0] if m.group(3).strip() else ""
         if info and not _LANG.match(info):
             raise self.err("fenced code info string beyond a language name", num, info[:40])
         close = re.compile(
@@ -592,6 +610,10 @@ class _Renderer:
             raise self.err("link fragment with unsupported characters", line, dest[:60])
         if not path or not _REL_PATH.match(path) or ":" in path:
             raise self.err("relative link with unsupported characters", line, dest[:60])
+        # A percent-encoded dot (%2e or %2E) is decoded before normalization,
+        # so an encoded dot segment such as %2e%2e/ is judged by the same
+        # climbing rule as ../ below.
+        path = _PCT_DOT.sub(".", path)
         joined = posixpath.join(posixpath.dirname(self.source_rel), path)
         norm = posixpath.normpath(joined)
         if norm == "." and path.endswith("/"):
@@ -668,6 +690,11 @@ class _Renderer:
             if c == "!" and s.startswith("![", i):
                 raise self.err("image", here(i))
             if c == "<":
+                raw = _RAW_HTML_TAG.match(s, i)
+                if raw and raw.group(1) in RAW_HTML_ALLOWLIST:
+                    buf.append(f"<{raw.group(1)}>")
+                    i = raw.end()
+                    continue
                 if _AUTOLINK.match(s, i):
                     raise self.err("autolink", here(i))
                 buf.append("&lt;")

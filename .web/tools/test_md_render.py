@@ -338,6 +338,97 @@ class SampleDocuments(unittest.TestCase):
         self.check(SAMPLES[1])
 
 
+class FenceInfoString(unittest.TestCase):
+    def test_multi_word_info_uses_first_word(self):
+        out = md("```json citation-publishers\n{}\n```\n")
+        self.assertEqual(
+            out, '<pre><code class="language-json">&#123;&#125;\n</code></pre>\n'
+        )
+
+    def test_multi_word_info_extra_words_not_rendered(self):
+        out = md('```python title="x <b>"\npass\n```\n')
+        self.assertIn('<code class="language-python">', out)
+        self.assertNotIn("title", out)
+        self.assertNotIn("<b>", out)
+
+    def test_bad_first_word_still_refused(self):
+        with self.assertRaises(MarkdownError) as cm:
+            md('```"x" y\npass\n```\n')
+        self.assertIn("info string", cm.exception.construct)
+
+    def test_corpus_document_with_multi_word_info_renders(self):
+        rel = "governance/specification-citation-verification.md"
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
+            out = render_markdown(fh.read(), source_rel=rel, heading_offset=1)
+        self.assertIn('<code class="language-json">', out)
+
+
+class RawHtmlAllowlist(unittest.TestCase):
+    def test_allowlist_is_closed(self):
+        self.assertEqual(md_render.RAW_HTML_ALLOWLIST, frozenset({"br"}))
+        self.assertTrue(md_render.RAW_HTML_ALLOWLIST <= EMITTED_TAGS)
+
+    def test_br_forms_render(self):
+        for form in ("<br>", "<br/>", "<br />"):
+            out = md(f"a{form}b\n")
+            self.assertEqual(out, "<p>a<br>b</p>\n", form)
+
+    def test_br_in_table_cell(self):
+        out = md("| A |\n|---|\n| x<br>y |\n")
+        self.assertIn("<td>x<br>y</td>", out)
+
+    def test_br_in_code_stays_escaped(self):
+        self.assertIn("<code>&lt;br&gt;</code>", md("`<br>`\n"))
+        self.assertIn("&lt;br&gt;", md("```\n<br>\n```\n"))
+
+    def test_not_allowlisted_or_attribute_forms_stay_escaped(self):
+        for src, escaped in (
+            ("<br class=x>", "&lt;br class=x&gt;"),
+            ('<br onclick="x">', "&lt;br onclick=&quot;x&quot;&gt;"),
+            ("<BR>", "&lt;BR&gt;"),
+            ("</br>", "&lt;/br&gt;"),
+            ("<sup>2</sup>", "&lt;sup&gt;2&lt;/sup&gt;"),
+            ("<details>", "&lt;details&gt;"),
+            ('<a id="x">', "&lt;a id=&quot;x&quot;&gt;"),
+            ("<name>", "&lt;name&gt;"),
+            ("<style>", "&lt;style&gt;"),
+            ("<!-- note -->", "&lt;!-- note --&gt;"),
+        ):
+            out = md(src + "\n")
+            self.assertIn(escaped, out, src)
+            self.assertEqual([t for t, _ in tags_of(out)], ["p"], src)
+
+    def test_census_document_br_renders(self):
+        rel = "privacy/annex-privacy-jurisdiction-index.md"
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
+            out = render_markdown(fh.read(), source_rel=rel, heading_offset=1)
+        self.assertIn("<br>", out)
+        self.assertNotIn("&lt;br&gt;", out)
+        for tag, attrs in tags_of(out):
+            if tag == "br":
+                self.assertEqual(attrs, {})
+
+
+class PercentEncodedDots(unittest.TestCase):
+    def href(self, dest, source_rel="governance/sub/doc.md"):
+        out = md(f"[x]({dest})\n", source_rel=source_rel)
+        return re.search(r'href="([^"]*)"', out).group(1)
+
+    def test_encoded_dot_segments_decoded(self):
+        self.assertEqual(self.href("%2e%2e/%2E%2E/risk/r.md"),
+                         "{{BASE}}/documents/risk/r/")
+        self.assertEqual(self.href("%2e/peer.md"),
+                         "{{BASE}}/documents/governance/sub/peer/")
+        self.assertEqual(self.href(".%2e/.%2E/README.md"), BLOB + "README.md")
+
+    def test_encoded_escape_refused(self):
+        for dest in ("%2e%2e/%2e%2e/%2e%2e/x.md", "%2E%2E/%2E%2E/../etc/passwd",
+                     ".%2e/.%2E/%2e./x.md"):
+            with self.assertRaises(MarkdownError) as cm:
+                self.href(dest)
+            self.assertIn("climbs out", cm.exception.construct, dest)
+
+
 class ModuleSource(unittest.TestCase):
     def test_no_literal_dash_or_bom_in_module(self):
         with open(md_render.__file__, encoding="utf-8") as fh:

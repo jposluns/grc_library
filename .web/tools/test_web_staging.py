@@ -32,6 +32,20 @@ NAV_RE = re.compile(r'<nav class="nav" aria-label="Site">(.*?)</nav>', re.S)
 HREF_RE = re.compile(r'<a href="([^"]*)"')
 MARKED_RE = re.compile(r'<a href="([^"]*)" aria-current="page"')
 GITHUB = "https://github.com/jposluns/grc_library"
+H1_RE = re.compile(r"<h1\b")
+ROBOTS_RE = re.compile(r'<meta name="robots"')
+DOC_BODY_OPEN = '<div class="doc-body">'
+# The rendered body: from its wrapper to the wrapper's close, which the
+# frameworks section, the related section or the Next block follows.
+DOC_BODY_RE = re.compile(
+    r'<div class="doc-body">\n(.*?)\n</div>\n+(?=<h2>Frameworks it maps to</h2>'
+    r'|<h2>Related documents</h2>|<div class="next">)', re.S)
+# Escaped markup a reader would see as literal tag text.
+ESCAPED_TAG_RE = re.compile(r"&lt;/?[A-Za-z!]")
+SAMPLE_DOCS = (
+    "governance/policy-exception-and-risk-acceptance-management.md",
+    "governance/template-quickstart.md",
+)
 
 STAGED_REDIRECT_RULES = (
     "/draft/decide/choices/ /draft/decide/decision-narratives/ 301\n",
@@ -252,6 +266,117 @@ class StagingBuildTests(unittest.TestCase):
         for rel, marks in expected.items():
             nav = nav_of(self.read(self.branch_out, rel))
             self.assertEqual(MARKED_RE.findall(nav), marks, rel)
+
+    # -- the staging document pages (full Markdown body) -------------------
+
+    def doc_body(self, html):
+        found = DOC_BODY_RE.findall(html)
+        if len(found) != 1:
+            raise AssertionError(f"expected one document body, found {len(found)}")
+        return found[0]
+
+    def staging_doc_pages(self):
+        return [rel for rel in self.staging_html()
+                if rel.startswith("draft/documents/")
+                and rel != "draft/documents/index.html"]
+
+    def test_staging_document_pages_have_one_h1_and_a_body(self):
+        pages = self.staging_doc_pages()
+        self.assertGreater(len(pages), 300)
+        for rel in pages:
+            html = self.read(self.branch_out, rel)
+            self.assertEqual(len(H1_RE.findall(html)), 1, rel)
+            body = self.doc_body(html)
+            self.assertTrue(body.strip(), rel)
+            self.assertIn("Read the full text on GitHub", html, rel)
+            # The body follows the record block and the GitHub link.
+            self.assertLess(html.index("</dl>"), html.index(DOC_BODY_OPEN), rel)
+            self.assertLess(html.index("Read the full text on GitHub"),
+                            html.index(DOC_BODY_OPEN), rel)
+
+    def test_sample_documents_render_with_no_escaped_tag_text(self):
+        for doc in SAMPLE_DOCS:
+            rel = f"draft/documents/{doc[:-3]}/index.html"
+            html = self.read(self.branch_out, rel)
+            body = self.doc_body(html)
+            self.assertRegex(body, r"<h2 id=\"[^\"]+\">", rel)
+            self.assertIsNone(ESCAPED_TAG_RE.search(body), rel)
+            self.assertIsNone(ESCAPED_TAG_RE.search(html), rel)
+            self.assertNotIn("{{", html, rel)
+
+    def test_render_failure_fails_loudly_with_its_path(self):
+        tmp = Path(tempfile.mkdtemp(prefix="web-staging-doc-"))
+        saved = self.mod.REPO_ROOT
+        try:
+            (tmp / "governance").mkdir()
+            (tmp / "governance" / "bad.md").write_text(
+                "# Title\n\nsee ![alt](x.png)\n", encoding="utf-8")
+            self.mod.REPO_ROOT = tmp
+            with self.assertRaises(self.mod.BuildError) as cm:
+                self.mod.staging_document_body("governance/bad.md")
+        finally:
+            self.mod.REPO_ROOT = saved
+            shutil.rmtree(tmp, ignore_errors=True)
+        self.assertIn("governance/bad.md", str(cm.exception))
+        self.assertIn("failed to render", str(cm.exception))
+
+    def test_root_document_pages_have_no_body(self):
+        rel = "documents/governance/template-quickstart/index.html"
+        for tree in (self.default_out, self.branch_out):
+            html = self.read(tree, rel)
+            self.assertNotIn(DOC_BODY_OPEN, html)
+            self.assertNotIn("doc-body.css", html)
+
+    def test_staging_404_has_exactly_one_robots_meta(self):
+        html = self.read(self.branch_out, "draft/404.html")
+        self.assertEqual(len(ROBOTS_RE.findall(html)), 1)
+        self.assertIn('<meta name="robots" content="noindex,nofollow">', html)
+        root = self.read(self.default_out, "404.html")
+        self.assertEqual(len(ROBOTS_RE.findall(root)), 1)
+        self.assertEqual(root, self.read(self.branch_out, "404.html"))
+
+    def test_default_build_has_no_document_body_and_no_new_asset(self):
+        self.assertNotIn("assets/doc-body.css", self.default)
+        self.assertFalse(any(rel.endswith("doc-body.css")
+                             for rel in self.default))
+        for rel in self.default:
+            if rel.endswith(".html"):
+                html = self.read(self.default_out, rel)
+                self.assertNotIn(DOC_BODY_OPEN, html, rel)
+                self.assertNotIn("doc-body.css", html, rel)
+
+    def test_stylesheet_copied_and_linked_from_staging_documents_only(self):
+        source = REPO_ROOT / ".web" / "static" / "doc-body.css"
+        self.assertEqual(self.branch["draft/assets/doc-body.css"],
+                         hashlib.sha256(source.read_bytes()).hexdigest())
+        link = '<link rel="stylesheet" href="/draft/assets/doc-body.css">'
+        docs = set(self.staging_doc_pages())
+        for rel in self.staging_html():
+            html = self.read(self.branch_out, rel)
+            if rel in docs:
+                self.assertEqual(html.count(link), 1, rel)
+            else:
+                self.assertNotIn("doc-body.css", html, rel)
+
+    def test_stylesheet_alignment_classes(self):
+        css = (REPO_ROOT / ".web" / "static" / "doc-body.css").read_text(
+            encoding="utf-8")
+        for side in ("left", "center", "right"):
+            self.assertRegex(
+                css, r"th\.align-" + side + r", \.doc-body td\.align-" + side
+                + r" \{ text-align: " + side + r"; \}")
+        self.assertNotRegex(css, r"url\(|@import|expression\(")
+        template = (REPO_ROOT / ".web" / "templates-draft"
+                    / "document-full.html").read_text(encoding="utf-8")
+        self.assertNotRegex(template, r"<style\b|\sstyle\s*=")
+        self.assertIn(
+            '<link rel="stylesheet" href="{{BASE}}/assets/doc-body.css">',
+            template)
+
+    def test_staging_table_alignment_uses_classes_not_style(self):
+        for rel in self.staging_doc_pages():
+            html = self.read(self.branch_out, rel)
+            self.assertNotRegex(html, r"<t[hd][^>]*\sstyle=", rel)
 
     def test_root_files_unchanged_but_headers_and_redirects(self):
         root = {rel: digest for rel, digest in self.branch.items()
