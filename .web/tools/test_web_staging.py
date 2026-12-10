@@ -356,9 +356,9 @@ class StagingBuildTests(unittest.TestCase):
 
     # -- the body-hold list ----------------------------------------------
 
-    def assert_held_page(self, path):
+    def assert_held_page(self, path, out=None):
         rel = staging_doc_rel(path)
-        html = self.read(self.branch_out, rel)
+        html = self.read(self.branch_out if out is None else out, rel)
         body = self.doc_body(html)
         url = BLOB_BASE + path
         self.assertEqual(
@@ -374,10 +374,27 @@ class StagingBuildTests(unittest.TestCase):
         self.assertIn("Read the full text on GitHub", html, rel)
 
     def test_held_page_has_no_rendered_body(self):
-        entries = holds_entries()
-        self.assertEqual(len(entries), 7)
-        self.assertEqual(len(set(entries)), 7)
-        self.assert_held_page(entries[1])
+        # The tracked list is empty since the seven holds were lifted; the
+        # hold rendering is exercised on a repointed one-entry holds file.
+        self.assertEqual(holds_entries(), [])
+        path = "governance/register-canonical-citations.md"
+        unheld = self.read(self.branch_out, staging_doc_rel(path))
+        self.assertNotIn(HOLD_SENTENCE, unheld)
+        tmp = Path(tempfile.mkdtemp(prefix="web-staging-holds-"))
+        try:
+            holds = tmp / "holds.txt"
+            holds.write_text(f"# one hold\n{path}\n", encoding="utf-8")
+            out = tmp / "out"
+            proc = subprocess.run(
+                [sys.executable, "-I", "-B", "-c", REPOINT_DRIVER,
+                 str(BUILD), str(holds), "--draft-branch", "--out", str(out)],
+                cwd=REPO_ROOT, capture_output=True, text=True,
+                timeout=TIMEOUT,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assert_held_page(path, out)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
 
     def test_every_held_page_passes_the_structural_check(self):
         for path in holds_entries():

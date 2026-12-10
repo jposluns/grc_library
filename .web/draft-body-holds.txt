@@ -4,10 +4,3 @@
 # These are documents whose full text holds third-party contact strings that
 # the site's private-name gate refuses. Their staging page shows the record
 # and the GitHub link only, until the owner rules.
-governance/register-ai-security-tooling-landscape.md
-governance/register-canonical-citations.md
-dev-security/guideline-ai-coding-assistant-security.md
-ai/guide-ai-security-technical-implementation.md
-ai/guide-ai-adversarial-test-reference.md
-dev-security/standard-mobile-application-security.md
-dev-security/standard-jakarta-ee-application-security.md
