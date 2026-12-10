@@ -12,10 +12,17 @@ construct and the source line, so nothing is dropped silently.
 Raw HTML in the source is passed through only for the closed
 ``RAW_HTML_ALLOWLIST`` (attribute-free tags the corpus census found outside
 code: the void ``<br>`` alone); every other character of source text is
-HTML-escaped, including any other tag, any tag with an attribute, an HTML
-comment, link text, code and attributes, and a literal brace is escaped to
+HTML-escaped, including any other tag, any tag with an attribute, link
+text, code and attributes, and a literal brace is escaped to
 ``&#123;`` or ``&#125;`` so no ``{{NAME}}`` placeholder pattern can be
-authored from the source. The renderer emits no
+authored from the source. An HTML comment (``<!-- ... -->``, on one line or
+several) outside code spans and code blocks is an author's note, not
+content: it is dropped from the output (neither escaped nor rendered), and a
+line holding only comments leaves no empty paragraph. Inside a code span or
+a fenced code block its text is code and is escaped like any other code.
+A comment that is never closed raises ``MarkdownError`` (construct
+``unterminated HTML comment``), as an unterminated fenced code block does,
+so no text after it is dropped silently. The renderer emits no
 style attribute, no on* attribute, no script or style element and no en dash
 or em dash. Output is deterministic for a given input.
 """
@@ -58,12 +65,19 @@ EMITTED_TAGS = frozenset({
 # census found one real tag, the void ``<br>`` (19 uses, written exactly
 # ``<br>``); every other raw tag there is placeholder text such as
 # ``<name>`` or ``<A / B / both>`` and stays escaped, as does any tag
-# carrying an attribute, any closing form and any HTML comment. Each entry
+# carrying an attribute and any closing form (an HTML comment is dropped,
+# not escaped: see ``_COMMENT_OPEN``). Each entry
 # is a void element written with no attribute (``<br>``, ``<br/>`` or
 # ``<br />``, lower case), so nothing pairs or nests, and the emitted tag
 # is always the bare ``<name>``.
 RAW_HTML_ALLOWLIST = frozenset({"br"})
 _RAW_HTML_TAG = re.compile(r"<([a-z][a-z0-9]*)(?: ?/)?>")
+
+# An HTML comment opens with ``<!--`` and closes at the first ``-->`` after
+# the ``<!`` (so ``<!-->`` and ``<!--->`` are complete, empty comments, as
+# in CommonMark). Outside code it is dropped from the output.
+_COMMENT_OPEN = "<!--"
+_COMMENT_CLOSE = "-->"
 
 _NEW_TAB = '<span class="vh"> (opens in a new tab)</span>'
 _DEFAULT_BLOB = "https://github.com/jposluns/grc_library/blob/main/"
@@ -156,6 +170,10 @@ class _Renderer:
             return True
         if _lead(line) >= 4:
             return False
+        if line.lstrip(" ").startswith(_COMMENT_OPEN):
+            # A comment at the start of a line ends the paragraph (as an
+            # HTML block does in CommonMark); parse_blocks then drops it.
+            return True
         if _ATX.match(line) or _HR.match(line) or _FENCE.match(line):
             if _FENCE.match(line):
                 m = _FENCE.match(line)
@@ -186,6 +204,12 @@ class _Renderer:
             if not line.strip():
                 pending_blank = True
                 i += 1
+                continue
+            if _lead(line) < 4 and line.lstrip(" ").startswith(_COMMENT_OPEN):
+                # Checked before the blank-line bookkeeping, so a dropped
+                # comment never makes a list loose by itself.
+                lines, i = self.drop_comment_lines(lines, i)
+                n = len(lines)
                 continue
             if pending_blank and nodes:
                 blank_between = True
@@ -232,6 +256,29 @@ class _Renderer:
             nodes.append(node)
         return nodes, blank_between
 
+    def drop_comment_lines(self, lines, i):
+        """Drop the HTML comment that opens line ``i`` (after up to 3
+        spaces) and may run over later lines. Returns ``(lines, i)``: when
+        text follows the closing ``-->`` on its line, that text (leading
+        spaces removed) replaces the comment's lines and is parsed as the
+        next block; otherwise ``i`` points past the comment's last line, so
+        a line holding only a comment leaves no node at all."""
+        num, line = lines[i]
+        pos = line.index(_COMMENT_OPEN) + 2
+        j = i
+        while j < len(lines):
+            end = lines[j][1].find(_COMMENT_CLOSE, pos)
+            if end >= 0:
+                break
+            j += 1
+            pos = 0
+        else:
+            raise self.err("unterminated HTML comment", num)
+        rest = lines[j][1][end + len(_COMMENT_CLOSE):].lstrip(" ")
+        if rest.strip():
+            return lines[:i] + [(lines[j][0], rest)] + lines[j + 1:], i
+        return lines, j + 1
+
     def parse_heading(self, num, m):
         level = len(m.group(1))
         content = m.group(2) or ""
@@ -239,6 +286,9 @@ class _Renderer:
         if not content:
             raise self.err("empty heading", num)
         inner = self.inline(content, num)
+        if not inner.strip():
+            # A heading that held only a comment.
+            raise self.err("empty heading", num)
         level = min(6, level + self.heading_offset)
         hid = self.heading_id(inner)
         return ("h", f'<h{level} id="{hid}">{inner}</h{level}>')
@@ -690,6 +740,14 @@ class _Renderer:
             if c == "!" and s.startswith("![", i):
                 raise self.err("image", here(i))
             if c == "<":
+                if s.startswith(_COMMENT_OPEN, i):
+                    # A comment in running text (code spans were consumed
+                    # above, so this one is outside code): dropped.
+                    end = s.find(_COMMENT_CLOSE, i + 2)
+                    if end < 0:
+                        raise self.err("unterminated HTML comment", here(i))
+                    i = end + len(_COMMENT_CLOSE)
+                    continue
                 raw = _RAW_HTML_TAG.match(s, i)
                 if raw and raw.group(1) in RAW_HTML_ALLOWLIST:
                     buf.append(f"<{raw.group(1)}>")

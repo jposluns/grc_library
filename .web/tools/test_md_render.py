@@ -392,7 +392,6 @@ class RawHtmlAllowlist(unittest.TestCase):
             ('<a id="x">', "&lt;a id=&quot;x&quot;&gt;"),
             ("<name>", "&lt;name&gt;"),
             ("<style>", "&lt;style&gt;"),
-            ("<!-- note -->", "&lt;!-- note --&gt;"),
         ):
             out = md(src + "\n")
             self.assertIn(escaped, out, src)
@@ -407,6 +406,111 @@ class RawHtmlAllowlist(unittest.TestCase):
         for tag, attrs in tags_of(out):
             if tag == "br":
                 self.assertEqual(attrs, {})
+
+
+class HtmlComments(unittest.TestCase):
+    """An HTML comment outside code is dropped (not escaped, not rendered);
+    inside a code span or a code block its text is unchanged code."""
+
+    def assertNoComment(self, out):
+        self.assertNotIn("&lt;!--", out)
+        self.assertNotIn("<!--", out)
+        self.assertNotIn("--&gt;", out)
+
+    def test_single_line_comment_only(self):
+        self.assertEqual(md("<!-- note -->\n"), "")
+        self.assertEqual(md("   <!-- note -->\n"), "")
+        self.assertEqual(md("<!-->\n"), "")
+        self.assertEqual(md("<!--->\n"), "")
+        self.assertEqual(md("<!-- a --> <!-- b -->\n"), "")
+
+    def test_multi_line_comment(self):
+        src = "Before.\n\n<!-- one\ntwo\n\nthree -->\n\nAfter.\n"
+        self.assertEqual(md(src), "<p>Before.</p>\n<p>After.</p>\n")
+        src = "<!--\n# Not a heading\n- not a list\n```\n-->\nText.\n"
+        self.assertEqual(md(src), "<p>Text.</p>\n")
+
+    def test_inline_in_paragraph(self):
+        self.assertEqual(md("a <!-- x --> b\n"), "<p>a  b</p>\n")
+        self.assertEqual(md("a<!-- x -->b\n"), "<p>ab</p>\n")
+        out = md("one <!-- spans\ntwo lines --> three\n")
+        self.assertEqual(out, "<p>one  three</p>\n")
+        out = md("*em <!-- x --> text*\n")
+        self.assertEqual(out, "<p><em>em  text</em></p>\n")
+        out = md("| A |\n|---|\n| x <!-- c --> y |\n")
+        self.assertIn("<td>x  y</td>", out)
+        self.assertNoComment(out)
+
+    def test_text_after_close_is_kept(self):
+        self.assertEqual(md("<!-- x --> tail\n"), "<p>tail</p>\n")
+        self.assertEqual(md("<!-- x\ny --> tail\n"), "<p>tail</p>\n")
+
+    def test_between_blocks(self):
+        src = "# Head\n<!-- c -->\nPara.\n\n<!-- c2 -->\n\n- item\n"
+        out = md(src)
+        self.assertEqual(
+            out,
+            '<h1 id="head">Head</h1>\n<p>Para.</p>\n<ul>\n<li>item</li>\n</ul>\n',
+        )
+        # A comment line ends the paragraph above it, leaving no empty one.
+        self.assertEqual(md("para\n<!-- c -->\n"), "<p>para</p>\n")
+        self.assertNotIn("<p></p>", md("para\n<!-- c -->\nnext\n"))
+
+    def test_in_containers(self):
+        self.assertEqual(
+            md("- a\n\n  <!-- c -->\n- b\n"),
+            "<ul>\n<li>a</li>\n<li>b</li>\n</ul>\n",
+        )
+        self.assertEqual(md("- <!-- c -->\n"), "<ul>\n<li></li>\n</ul>\n")
+        out = md("> q\n>\n> <!-- c -->\n")
+        self.assertEqual(out, "<blockquote>\n<p>q</p>\n</blockquote>\n")
+
+    def test_heading_with_comment(self):
+        self.assertEqual(md("# Title <!-- c -->\n"), '<h1 id="title">Title </h1>\n')
+        with self.assertRaises(MarkdownError) as cm:
+            md("# <!-- c -->\n")
+        self.assertEqual(cm.exception.construct, "empty heading")
+
+    def test_unterminated_comment_refused(self):
+        # The module's treatment of an unclosed block construct (an
+        # unterminated fenced code block): MarkdownError naming the
+        # construct and the opening line, so nothing after it is dropped.
+        for src, line in (
+            ("<!-- never closed\n", 1),
+            ("Text.\n\n<!-- open\nmore\n", 3),
+            ("a <!-- open\n", 1),
+            ("x\ny <!-- open\n", 2),
+            ("Para <!-- open\n\n--> later\n", 1),
+            ("| A |\n|---|\n| x <!-- c |\n", 3),
+        ):
+            with self.assertRaises(MarkdownError, msg=src) as cm:
+                md(src)
+            self.assertEqual(cm.exception.construct, "unterminated HTML comment", src)
+            self.assertEqual(cm.exception.line, line, src)
+
+    def test_code_span_unchanged(self):
+        out = md("Write `<!-- c -->` here.\n")
+        self.assertEqual(out, "<p>Write <code>&lt;!-- c --&gt;</code> here.</p>\n")
+        out = md("Open with `<!--` and close with `-->`.\n")
+        self.assertIn("<code>&lt;!--</code>", out)
+        self.assertIn("<code>--&gt;</code>", out)
+
+    def test_fenced_code_unchanged(self):
+        out = md("```\n<!-- c -->\n<!-- open\n```\n")
+        self.assertEqual(
+            out, "<pre><code>&lt;!-- c --&gt;\n&lt;!-- open\n</code></pre>\n")
+        out = md("~~~html\n<!--\nmulti\n-->\n~~~\n")
+        self.assertIn("&lt;!--\nmulti\n--&gt;\n", out)
+        out = md("- item\n\n  ```\n  <!-- c -->\n  ```\n")
+        self.assertIn("<pre><code>&lt;!-- c --&gt;\n</code></pre>", out)
+
+    def test_indented_code_unchanged(self):
+        # Indented code is outside the supported set: a comment there is
+        # not dropped; the line raises the same refusal as any indented
+        # code line.
+        with self.assertRaises(MarkdownError) as cm:
+            md("Para.\n\n    <!-- c -->\n")
+        self.assertEqual(cm.exception.construct, "indented code block")
 
 
 class PercentEncodedDots(unittest.TestCase):

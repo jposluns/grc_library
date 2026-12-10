@@ -606,17 +606,17 @@ RELEASE_1_12_4_DIGESTS = {
     ".web/baseline/NOTICE.md":
         "161ad1da47a6083558c90e407b0ddd37765827c7ec304b2584497faa2992b5eb",
     ".web/baseline/baseline.css":
-        "ab9210069a77d5c4dac18087e50e9ba75bc544ab1673ca9f3b5ed1fb991780db",
+        "bede06e30cb99f11d762c906c3d374a8351c6a746b2a1c8de99be9c168c967a8",
     ".web/baseline/fonts.css":
         "b9573d444f52dc81cae6e2620aedfe819976858bd7224bfa721ec00b8880dfad",
     ".web/baseline/fonts/dancing-script-wght-normal.ttf":
         "21808625578fe8d8cd10cb684be546dca077b27cd03a53a2f1ec11dc743c924c",
     ".web/baseline/palettes.css":
-        "d47922d5c95fa5061724e8325668c00ccaebe07303b4cf4c42ccd834e7368e5b",
+        "c924c9c9dd1826e4fcbafc4efcf62a23af4d528d2c8e35f67b0e3bbeed2b3e6b",
     ".web/site-card/build_card.js":
         "3ab9bcc1963ef9ed11fd5b19928a16e9662360defe77c4fdad7b83f07e70aaa6",
     ".web/site-card/check_palette.py":
-        "4502a095b98a94031ca0a6fe9adc8544381e58b84739b18dd752f3900ab98654",
+        "6e6e1f4c1423e69f131001e8486bb55a24e50a717bbd10f8a4ab611d1cd68c3e",
 }
 # The pinned release's digests of the 6 copied files whose
 # digest the move from the 1.12.4 pin to 1.16.0 changes, each the entry
@@ -633,7 +633,7 @@ RELEASE_1_17_3_DIGESTS = {
     ".web/baseline/marks/NOTICE.md":
         "50ad83e823faacee589bc3bbb88b7f3fc77efbdd270a89d7584d1bbd421cd04e",
     ".web/baseline/baseline.css":
-        "ab9210069a77d5c4dac18087e50e9ba75bc544ab1673ca9f3b5ed1fb991780db",
+        "bede06e30cb99f11d762c906c3d374a8351c6a746b2a1c8de99be9c168c967a8",
     ".web/baseline/rail.js":
         "83a27465fe49c60282e31306a64d3c19c98bd13dc8125fa75fb2a3c9c74d3bc2",
     ".web/site-card/build_card.js":
@@ -29380,6 +29380,10 @@ class MarkdownReadingTableTests(unittest.TestCase):
       _adopter_purpose and read_domain_purpose read through it) and
       md_thematic_break (which the no-Purpose fallback of _adopter_purpose
       and the list fold of read_domain_purpose also use).
+    - a whole corpus document body for its staging page:
+      staging_document_body, which renders the document with the
+      Markdown renderer module (an HTML comment outside code is dropped)
+      and refuses, naming the path, a document it cannot read or render.
 
     For render_narrative_body an accepted row records the table of
     contents (the second element of its result), which only level-two
@@ -29395,7 +29399,11 @@ class MarkdownReadingTableTests(unittest.TestCase):
     read_markdown_sections reads the input as a triple of the text, the
     heading rule and the fence mode; read_markdown_paragraph reads it as
     a pair of the text, split on LF into its line list, and the start
-    index.
+    index. staging_document_body reads the input as the document doc.md
+    under a temporary repository root (a str written as UTF-8, bytes
+    written as they are, None for no file), with the pending emission
+    list replaced by an empty one for the call, and records the rendered
+    body; a refusal message gives that temporary root as <root>.
 
     Every reader this docstring names, as a reading-family name or as
     code in backticks, is in READERS with rows of its own; a helper
@@ -29447,6 +29455,23 @@ class MarkdownReadingTableTests(unittest.TestCase):
                         arg, encoding="utf-8")
                     with mock.patch.object(build, "REPO_ROOT", Path(tmp)):
                         result = fn("dom")
+            elif name == "staging_document_body":
+                # The emission ledger's pending list is replaced for the
+                # call, so no row's links reach another test's ledger.
+                with tempfile.TemporaryDirectory() as tmp:
+                    doc = Path(tmp) / source
+                    if isinstance(arg, str):
+                        doc.write_text(arg, encoding="utf-8")
+                    elif isinstance(arg, bytes):
+                        doc.write_bytes(arg)
+                    with mock.patch.object(build, "REPO_ROOT", Path(tmp)), \
+                            mock.patch.object(
+                                build, "_PENDING_REPO_EMISSIONS", []):
+                        try:
+                            result = fn(source)
+                        except build.BuildError as e:
+                            return ("refused",
+                                    str(e).replace(tmp, "<root>"))
             elif name == "parse_adopter_docs":
                 with tempfile.TemporaryDirectory() as tmp:
                     (Path(tmp) / "fixture.md").write_text(
@@ -31174,6 +31199,54 @@ class MarkdownReadingTableTests(unittest.TestCase):
                           'rows': [{'alignment': 'Direct',
                                     'area': 'Area one',
                                     'paths': ['governance/x.md']}]}})),
+        # A small document: the rendered body, every heading one level
+        # down so the page keeps its own h1.
+        ('staging_document_body',
+         '# Title\n'
+         '\n'
+         'Body with **bold** text.\n'
+         '\n'
+         '- One.\n'
+         '- Two.\n',
+         ('accepted',
+          '<h2 id="title">Title</h2>\n'
+          '<p>Body with <strong>bold</strong> text.</p>\n'
+          '<ul>\n'
+          '<li>One.</li>\n'
+          '<li>Two.</li>\n'
+          '</ul>\n')),
+        # HTML comments are dropped: a comment-only line leaves no
+        # paragraph and an inline one leaves the text around it.
+        ('staging_document_body',
+         '# Title\n'
+         '\n'
+         '<!-- an author note -->\n'
+         '\n'
+         'Body <!-- inline note --> text.\n',
+         ('accepted',
+          '<h2 id="title">Title</h2>\n'
+          '<p>Body  text.</p>\n')),
+        # No file at the path.
+        ('staging_document_body',
+         None,
+         ('refused',
+          "staging document page: doc.md failed to render: [Errno 2] No "
+          "such file or directory: '<root>/doc.md'")),
+        # A file that is not UTF-8.
+        ('staging_document_body',
+         b'# Title\n\nCaf\xe9.\n',
+         ('refused',
+          "staging document page: doc.md failed to render: 'utf-8' codec "
+          "can't decode byte 0xe9 in position 12: invalid continuation "
+          "byte")),
+        # A comment never closed is refused, not dropped to the end.
+        ('staging_document_body',
+         '# Title\n'
+         '\n'
+         '<!-- never closed\n',
+         ('refused',
+          'staging document page: doc.md failed to render: doc.md:3: '
+          'unsupported Markdown construct: unterminated HTML comment')),
     )
 
     # Rows for the shared readers main does not have, in the same form as
@@ -31813,7 +31886,7 @@ class MarkdownReadingTableTests(unittest.TestCase):
         "parse_compliance_matrix", "parse_compliance_tsc_status",
         "parse_reverse_matrix", "read_domain_purpose", "render_narrative_body",
         "md_thematic_break", "read_markdown_paragraph",
-        "read_markdown_sections",
+        "read_markdown_sections", "staging_document_body",
     )
     # The shared citations reader, the table cell, separator, cell
     # flattening and document-path helpers under the register and matrix
@@ -31826,7 +31899,8 @@ class MarkdownReadingTableTests(unittest.TestCase):
     # _redirects, security.txt and XML grammars share them and read no
     # Markdown. The heading text match under the flush-text and
     # stripped-text heading rules (_md_flush_text) is reached through
-    # read_markdown_sections.
+    # read_markdown_sections. The Markdown renderer loader
+    # (_load_markdown_renderer) is reached through staging_document_body.
     THROUGH = (
         "_parse_citations_register_sections", "_xw_table_cells",
         "_xw_is_separator", "_xw_plain", "_xw_doc_paths",
@@ -31836,7 +31910,7 @@ class MarkdownReadingTableTests(unittest.TestCase):
         "_render_narrative_bold", "_render_narrative_em",
         "_render_narrative_inline", "_render_narrative_links",
         "_text_lines", "_line_column", "_grammar_refusal",
-        "_md_flush_text",
+        "_md_flush_text", "_load_markdown_renderer",
     )
     # YAML and TOML readers, the crosswalk display helpers that work on
     # rows already parsed, and compute_figures, whose one Markdown read is
