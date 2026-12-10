@@ -614,17 +614,17 @@ RELEASE_1_12_4_DIGESTS = {
     ".web/baseline/NOTICE.md":
         "161ad1da47a6083558c90e407b0ddd37765827c7ec304b2584497faa2992b5eb",
     ".web/baseline/baseline.css":
-        "bede06e30cb99f11d762c906c3d374a8351c6a746b2a1c8de99be9c168c967a8",
+        "2ee248fb93e904cccbb65904bd621bc2d27daec2c584f58ee478944d30efcfbb",
     ".web/baseline/fonts.css":
         "b9573d444f52dc81cae6e2620aedfe819976858bd7224bfa721ec00b8880dfad",
     ".web/baseline/fonts/dancing-script-wght-normal.ttf":
         "21808625578fe8d8cd10cb684be546dca077b27cd03a53a2f1ec11dc743c924c",
     ".web/baseline/palettes.css":
-        "c924c9c9dd1826e4fcbafc4efcf62a23af4d528d2c8e35f67b0e3bbeed2b3e6b",
+        "437e709fb66b33a9109cb0a47ab8865f3d403d6fc7011354d182e56d9313f40e",
     ".web/site-card/build_card.js":
         "3ab9bcc1963ef9ed11fd5b19928a16e9662360defe77c4fdad7b83f07e70aaa6",
     ".web/site-card/check_palette.py":
-        "6e6e1f4c1423e69f131001e8486bb55a24e50a717bbd10f8a4ab611d1cd68c3e",
+        "6525cb171ae05f330315a313bf185cd0d52badd938b0c2c8b1af598570fb2e9a",
 }
 # The digests, in the pinned third 1.17.3 draft copy (2a6022d2), of the
 # 6 copied files whose digest the move from the 1.12.4 pin to 1.16.0
@@ -642,7 +642,7 @@ RELEASE_1_17_3_DIGESTS = {
     ".web/baseline/marks/NOTICE.md":
         "50ad83e823faacee589bc3bbb88b7f3fc77efbdd270a89d7584d1bbd421cd04e",
     ".web/baseline/baseline.css":
-        "bede06e30cb99f11d762c906c3d374a8351c6a746b2a1c8de99be9c168c967a8",
+        "2ee248fb93e904cccbb65904bd621bc2d27daec2c584f58ee478944d30efcfbb",
     ".web/baseline/rail.js":
         "83a27465fe49c60282e31306a64d3c19c98bd13dc8125fa75fb2a3c9c74d3bc2",
     ".web/site-card/build_card.js":
