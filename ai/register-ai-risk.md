@@ -2,11 +2,11 @@
 
 **Document Title:** AI Risk Register\
 **Document Type:** Register\
-**Version:** 1.0.13\
-**Date:** 2026-10-27\
+**Version:** 1.1.0\
+**Date:** 2026-12-13\
 **Owner:** GRC Programme Manager\
 **Approving Authority:** Chief Information Officer\
-**Related Documents:** [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/charter-ai-governance-council.md`](charter-ai-governance-council.md), [`ai/procedure-ai-model-lifecycle-management.md`](procedure-ai-model-lifecycle-management.md), [`risk/procedure-risk-assessment-methodology.md`](../risk/procedure-risk-assessment-methodology.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md)\
+**Related Documents:** [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/charter-ai-governance-council.md`](charter-ai-governance-council.md), [`ai/procedure-ai-model-lifecycle-management.md`](procedure-ai-model-lifecycle-management.md), [`risk/procedure-risk-assessment-methodology.md`](../risk/procedure-risk-assessment-methodology.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md), [`risk/standard-enterprise-risk-management.md`](../risk/standard-enterprise-risk-management.md), [`risk/annex-ai-risk-methodology.md`](../risk/annex-ai-risk-methodology.md)\
 **Classification:** Public\
 **Category:** AI Governance\
 **Review Frequency:** Quarterly and upon material AI system change or incident\
@@ -38,12 +38,18 @@ Each AI risk entry must contain the following fields:
 | **Inherent Likelihood** | 1 (Very Low) to 5 (Very High) |
 | **Inherent Impact** | 1 (Negligible) to 5 (Catastrophic) |
 | **Inherent Risk Score** | Likelihood × Impact |
+| **AI Risk Modifiers** | Each risk modifier applied from the AI-specific dimensions, with its rationale, per the "AI risk assessment dimensions" and "Composite AI risk score" sections of [`risk/annex-ai-risk-methodology.md`](../risk/annex-ai-risk-methodology.md) |
+| **Composite AI Risk Score** | min(25, (Likelihood + L-modifiers) × (Impact + I-modifiers)), per the "Composite AI risk score" section of [`risk/annex-ai-risk-methodology.md`](../risk/annex-ai-risk-methodology.md) |
 | **Current Controls** | Description of controls currently in place |
-| **Control Effectiveness** | Weak / Partial / Effective |
+| **Control Effectiveness** | Strong / Adequate / Weak / Untested, per [`risk/standard-enterprise-risk-management.md`](../risk/standard-enterprise-risk-management.md) Section 7.1 |
+| **Likelihood (Residual)** | Score 1 to 5, per [`risk/standard-enterprise-risk-management.md`](../risk/standard-enterprise-risk-management.md) Section 7.1 |
+| **Impact (Residual)** | Score 1 to 5, per [`risk/standard-enterprise-risk-management.md`](../risk/standard-enterprise-risk-management.md) Section 7.1 |
 | **Residual Risk Score** | Calculated residual score after controls |
 | **Risk Rating** | Low / Medium / High / Critical |
 | **Treatment Option** | Avoid / Mitigate / Transfer / Accept / Exploit / Enhance |
 | **Treatment Plan** | Actions to be taken, owner, and due date |
+| **Treatment Status** | Pending / In Progress / Complete: the workflow state of the Treatment Option's execution, independent of the Status field, per [`risk/standard-enterprise-risk-management.md`](../risk/standard-enterprise-risk-management.md) Section 7.1 |
+| **Risk Acceptance Decision** | Where a risk acceptance decision is made, that decision, documented in the register as [`risk/procedure-risk-assessment-methodology.md`](../risk/procedure-risk-assessment-methodology.md) Section 6.3 states; High and Critical acceptances require Executive Committee or Board Risk Committee approval (for a Critical acceptance, or its formally delegated executive risk authority), per the acceptance-authority chain that Section 6.3 names; the ERC reviews and recommends per its authority, as Section 6.3 states |
 | **Risk Owner** | Role title of responsible party |
 | **Status** | Open / Closed |
 | **Review Date** | Date of next scheduled review |
@@ -52,23 +58,25 @@ Each AI risk entry must contain the following fields:
 
 ## Risk categories
 
-| Category | Description |
-| --- | --- |
-| **Bias** | AI model outputs are unfairly influenced by protected characteristics or unrepresentative training data |
-| **Explainability** | AI decision-making cannot be sufficiently explained to affected individuals or regulators |
-| **Security** | AI system is vulnerable to adversarial attacks, model extraction, prompt injection, or data poisoning |
-| **Privacy** | AI system processes or exposes personal data beyond declared purpose or in violation of privacy laws |
-| **Safety** | AI system behaviour, especially an action-capable or autonomous system, endangers human life, health, physical safety, property, or the environment (ISO/IEC 23894:2023 A.10; NIST AI RMF 1.0 Safe characteristic) |
-| **Performance** | AI model accuracy degrades to the point of causing operational or compliance failures |
-| **Compliance** | AI system fails to meet applicable regulatory requirements (EU AI Act, GDPR, the Treasury Board Directive on Automated Decision-Making, etc.) |
-| **Governance** | AI system lacks adequate documentation, oversight, or lifecycle controls |
-| **Environmental and Sustainability** | The energy, carbon, and water footprint of training or operating the AI system imposes a material environmental cost that is not measured or weighed (ISO/IEC 23894:2023 A.5) |
+A register entry carried into the enterprise risk register is entered there under the AI category or the cluster-mapped category, per the AI risk taxonomy table and the "Integration with AI governance" section of [`risk/annex-ai-risk-methodology.md`](../risk/annex-ai-risk-methodology.md). The AI Risk Cluster column names the annex cluster whose description names the same risk, in whole or in part: the Privacy and Regulatory and Legal cluster descriptions name narrower risks than the Privacy and Compliance categories, so for those two categories the mapping covers only the risks those descriptions name; where it says "None named", the annex names no cluster for that category.
+
+| Category | Description | AI Risk Cluster |
+| --- | --- | --- |
+| **Bias** | AI model outputs are unfairly influenced by protected characteristics or unrepresentative training data | Bias and Fairness |
+| **Explainability** | AI decision-making cannot be sufficiently explained to affected individuals or regulators | Transparency and Explainability |
+| **Security** | AI system is vulnerable to adversarial attacks, model extraction, prompt injection, or data poisoning | Security and Adversarial |
+| **Privacy** | AI system processes or exposes personal data beyond declared purpose or in violation of privacy laws | Privacy |
+| **Safety** | AI system behaviour, especially an action-capable or autonomous system, endangers human life, health, physical safety, property, or the environment (ISO/IEC 23894:2023 A.10; NIST AI RMF 1.0 Safe characteristic) | None named |
+| **Performance** | AI model accuracy degrades to the point of causing operational or compliance failures | Technical Failure |
+| **Compliance** | AI system fails to meet applicable regulatory requirements (EU AI Act, GDPR, the Treasury Board Directive on Automated Decision-Making, etc.) | Regulatory and Legal |
+| **Governance** | AI system lacks adequate documentation, oversight, or lifecycle controls | None named |
+| **Environmental and Sustainability** | The energy, carbon, and water footprint of training or operating the AI system imposes a material environmental cost that is not measured or weighed (ISO/IEC 23894:2023 A.5) | None named |
 
 ---
 
 ## Representative risk entries
 
-The following entries represent the baseline risk register template. Actual operational entries are maintained in the GRC platform and are updated quarterly by the GRC Programme Manager.
+The following entries represent the baseline risk register template. Their Inherent Score and Residual Score are base likelihood × impact values before any AI risk modifier, and their Rating is the [`risk/procedure-risk-assessment-methodology.md`](../risk/procedure-risk-assessment-methodology.md) Section 5.1 band of that base Residual Score; they are not the Composite AI Risk Score of the "Composite AI risk score" section of [`risk/annex-ai-risk-methodology.md`](../risk/annex-ai-risk-methodology.md). Actual operational entries are maintained in the GRC platform and are updated quarterly by the GRC Programme Manager.
 
 | Risk ID | AI System | Category | Risk Description | Inherent Score | Residual Score | Rating | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -88,9 +96,11 @@ The following entries represent the baseline risk register template. Actual oper
 
 The AI Risk Register is reviewed quarterly by the GRC Programme Manager and presented to the AI Governance Council at its quarterly meeting.
 
-High and Critical risks are reviewed monthly and escalated to the ERC immediately upon identification.
+High and Critical risks are reviewed monthly by the Risk Owner ([`risk/standard-enterprise-risk-management.md`](../risk/standard-enterprise-risk-management.md) Section 8.1). High and Critical risks are handled by the Risk Owner per the risk tolerance matrix in [`risk/procedure-risk-assessment-methodology.md`](../risk/procedure-risk-assessment-methodology.md) Section 5.1, which sets ERC escalation for a Critical risk only. A Critical risk is treated immediately and escalated to the ERC within five business days of identification ([`risk/procedure-risk-assessment-methodology.md`](../risk/procedure-risk-assessment-methodology.md) Section 5.1; [`risk/standard-enterprise-risk-management.md`](../risk/standard-enterprise-risk-management.md) Section 8.2), and a High risk is treated, with corrective action required within 90 days ([`risk/procedure-risk-assessment-methodology.md`](../risk/procedure-risk-assessment-methodology.md) Section 5.1).
 
-Risk treatment actions are tracked in the CAPA Register with defined owners and due dates.
+Every Tier 2 and Tier 3 AI system must have entries in this register, and AI risks rated High or Critical must be in the enterprise risk register, entered under the AI category or the cluster-mapped category per the annex's AI risk taxonomy table, with the AI Flag set either way, as the "Integration with AI governance" section of [`risk/annex-ai-risk-methodology.md`](../risk/annex-ai-risk-methodology.md) requires.
+
+Risk treatment actions are tracked in the CAPA Register with defined owners and due dates. Control gaps identified during periodic risk assessment or residual risk reviews enter the CAPA process through its "Risk register reviews" source ([`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 1.2), and the CAPA's Risk Level is set by that procedure's Section 5 classification.
 
 The register is updated within 5 business days of any:
 - New AI system deployment.
@@ -98,22 +108,24 @@ The register is updated within 5 business days of any:
 - AI-related security or compliance incident.
 - Material regulatory development affecting AI governance.
 
+The register is also updated after any unscheduled AI risk review that an event listed in the "AI risk review triggers" section of [`risk/annex-ai-risk-methodology.md`](../risk/annex-ai-risk-methodology.md) starts.
+
 ---
 
 ## Framework alignment
 
 | Framework | Reference | Relevance |
 | --- | --- | --- |
-| ISO/IEC 42001:2023 | §6.1: Actions to Address Risks | AI risk identification and treatment |
+| ISO/IEC 42001:2023 | §6.1: Actions to address risks and opportunities; §8.2: AI risk assessment; §8.3: AI risk treatment | AI risk identification and treatment |
 | ISO/IEC 42001:2023 | §9: Performance Evaluation | AI risk monitoring |
-| EU AI Act (2024) | Article 9: Risk Management System | High-risk AI risk register obligations |
+| EU AI Act (2024) | Article 9: Risk Management System | Risk management system in relation to high-risk AI systems |
 | NIST AI RMF 1.0 (2023) | MAP and MEASURE functions; trustworthiness characteristics (including Safe) | AI risk mapping, measurement, and risk-category coverage |
-| ISO/IEC 23894:2023 | Annex A risk-management objectives (11, including A.5 Environmental impact and A.10 Safety) | Risk-category coverage |
+| ISO/IEC 23894:2023 | Annex A (informative), Objectives (11: A.2 to A.12, including A.5 Environmental impact and A.10 Safety) | Risk-category coverage |
 | NIST IR 8312 | Four principles of explainable AI | Explainability category |
 | NIST SP 1270 | Systemic, statistical, and human bias | Bias category |
 | NIST IR 8596 (Cyber AI Profile), Initial Preliminary Draft (DRAFT-WATCH) | CSF 2.0-organized profile; three focus areas (Secure, Defend, Thwart) | Emerging NIST AI-security profile; draft-watch see-also only, re-point to a normative citation on finalization |
 | OWASP Top 10 for Agentic Applications (2026) | ASI01-ASI10 | Agentic-AI risk taxonomy (agent goal hijack, tool misuse, identity and privilege abuse, agentic supply chain, unexpected code execution, memory and context poisoning, insecure inter-agent communication, cascading failures, human-agent trust exploitation, rogue agents); risk-category coverage for agentic systems |
-| ISO/IEC TR 24027:2021 | Clause 7 fairness metrics; sources of unwanted bias | Bias category |
+| ISO/IEC TR 24027:2021 | Clause 6: Sources of unwanted bias in AI systems; Clause 7: Assessment of bias and fairness in AI systems | Bias category |
 | ISO 31000:2018 | Risk Management Guidelines | Enterprise risk register methodology |
 
 ---
