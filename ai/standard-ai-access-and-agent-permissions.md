@@ -2,11 +2,11 @@
 
 **Document Title:** AI Access and Agent Permissions Standard\
 **Document Type:** Standard\
-**Version:** 0.0.19\
-**Date:** 2026-10-27\
+**Version:** 0.1.0\
+**Date:** 2026-12-13\
 **Owner:** AI Security Maintainer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`ai/standard-ai-security-and-risk.md`](standard-ai-security-and-risk.md), [`ai/standard-ai-and-agentic-development-security.md`](standard-ai-and-agentic-development-security.md), [`ai/register-mcp-server.md`](register-mcp-server.md), [`ai/register-model-registry.md`](register-model-registry.md), [`ai/plan-ai-incident-response.md`](plan-ai-incident-response.md), [`security/policy-identity-and-access-management.md`](../security/policy-identity-and-access-management.md), [`security/standard-privileged-access-management.md`](../security/standard-privileged-access-management.md), [`security/procedure-access-control.md`](../security/procedure-access-control.md), [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`ai/standard-ai-human-oversight.md`](standard-ai-human-oversight.md)\
+**Related Documents:** [`ai/standard-ai-security-and-risk.md`](standard-ai-security-and-risk.md), [`ai/standard-ai-and-agentic-development-security.md`](standard-ai-and-agentic-development-security.md), [`ai/register-mcp-server.md`](register-mcp-server.md), [`ai/register-model-registry.md`](register-model-registry.md), [`ai/plan-ai-incident-response.md`](plan-ai-incident-response.md), [`security/policy-identity-and-access-management.md`](../security/policy-identity-and-access-management.md), [`security/standard-privileged-access-management.md`](../security/standard-privileged-access-management.md), [`security/procedure-access-control.md`](../security/procedure-access-control.md), [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`ai/standard-ai-human-oversight.md`](standard-ai-human-oversight.md), [`ai/charter-ai-actor-role-and-forum-standing.md`](charter-ai-actor-role-and-forum-standing.md), [`ai/standard-ai-model-succession-and-identity.md`](standard-ai-model-succession-and-identity.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`ai/matrix-etsi-sai-baseline-alignment.md`](matrix-etsi-sai-baseline-alignment.md), [`governance/standard-delegation-of-authority.md`](../governance/standard-delegation-of-authority.md)\
 **Classification:** Public\
 **Category:** AI Governance\
 **Review Frequency:** Annual and upon material agent capability, threat-pattern, or supplier integration change\
@@ -43,7 +43,7 @@ It does not replace the general IAM policy and standards; it overlays them where
 | Least privilege | Each AI system, each agent capability, and each tool invocation operates with the narrowest set of permissions sufficient for the task. |
 | Separation of identities | AI agents have distinct service identities from the users they serve; the agent's identity does not impersonate the user end-to-end. |
 | Bounded autonomy | Agentic actions outside a defined safe envelope require human confirmation; the envelope is explicit and minimal. |
-| Auditable propagation | Every tool invocation is logged with the agent identity, the user identity on whose behalf the agent acted, the tool name and arguments, and the outcome. |
+| Auditable propagation | Every tool invocation is logged with the agent identity, the user identity on whose behalf the agent acted, the tool name, a hash of the arguments in place of their values (section 6.6), and the outcome. |
 | Default deny | New tools, new data scopes, new model capabilities are unavailable until explicitly approved. |
 | Symmetric controls | Permissions for AI actors are reviewed and re-certified on the same cadence as human privileged access. |
 
@@ -86,9 +86,10 @@ Agentic systems where a model invokes tools (functions, APIs, scripts) on behalf
 | Requirement |
 | --- |
 | Each agent has an explicit tool allow-list; tools not in the allow-list cannot be invoked |
-| The allow-list is reviewed at minimum quarterly and at every material capability change |
-| Tools are classified by risk (Read-only Low; Write Low; Write Sensitive; Destructive) per the agentic development standard |
-| Tools rated Write Sensitive or Destructive require human confirmation per invocation by default |
+| The allow-list is reviewed at minimum quarterly and at every material capability change, including every release that adds tools |
+| Tools are classified by risk into this standard's own four classes (Read-only Low; Write Low; Write Sensitive; Destructive). For the agentic development security standard's `AGENT-SEC-11` (section 10), each class maps to that control's action classes: Read-only Low to Read; Write Low, Write Sensitive and Destructive to Write, Send, Execute or Deploy, according to the action the tool performs; the approval rule `AGENT-SEC-11` sets for the class applies, together with `AGENT-SEC-06` for every write tool; that control's low-risk and reversible exception does not reach a tool that performs an action that standard's principle P-05 lists |
+| Every action in a class that remains Irreversible under the agentic development security standard's `AGENT-PROD-02` (section 35), and every action in a category listed in its `AUTON-SEC-02` (section 30), requires per-action human confirmation (section 6.4) whatever its tool risk class; such an action is never covered by per-session confirmation or a standing grant, consistent with item 8 of the Prohibited decisions section of [`ai/charter-ai-actor-role-and-forum-standing.md`](charter-ai-actor-role-and-forum-standing.md) |
+| Other tools rated Write Sensitive or Destructive require human confirmation per invocation, except a Write Sensitive tool the agent's governance documentation explicitly classifies as low-risk and reversible under `AGENT-SEC-06` (section 10 of the agentic development security standard) and that performs no action that standard's principle P-05 lists; a Destructive tool has no such exception, consistent with item 8 of the charter's Prohibited decisions section |
 | Tool definitions explicitly document expected input schema, side effects, and a reversibility classification (Reversible, Compensable, or Irreversible) per the agentic development security standard's `AGENT-PROD-02`; Reversible and Compensable tools document their reversal or compensating mechanism |
 
 #### 6.1.1 Agent self-protection (defence in depth)
@@ -104,8 +105,9 @@ The tool allow-list is enforced outside the model, not by the model. Prompt inje
 | Cross-tool data flow | Data returned by one tool is not silently fed as instructions to the next; the runtime treats inter-tool data as content, not instruction |
 | Privilege escalation | The agent cannot upgrade its own scope (Bounded → Operational → Cross-system) at runtime; scope is set at session start and is immutable until the next approval |
 | Logging | Attempts to invoke tools outside the allow-list, attempts to construct out-of-schema arguments, and prompt-injection markers are logged at high priority and route to security monitoring |
+| Execution isolation | Code-executing agents run in an isolated sandbox as `AGENT-SEC-14` (section 10 of the agentic development security standard) sets for code-executing agents: no network access except to explicitly allow-listed endpoints, and no persistence between sessions |
 
-See also the OWASP MCP Top 10 risk categories (tool poisoning, context contamination, permission escalation) and the AI agent threat model in the agentic development security standard.
+See also the OWASP MCP Top 10 (2025, Beta) categories MCP02:2025 Privilege Escalation via Scope Creep, MCP03:2025 Tool Poisoning, and MCP10:2025 Context Injection & Over-Sharing, and the AI agent threat model in the agentic development security standard, whose threat category TC-09 (MCP-Specific Threats) is the source of the terms tool poisoning, context contamination and permission escalation.
 
 ### 6.2 Agent capability scopes
 
@@ -120,6 +122,8 @@ Each agent runs within a defined capability scope. Three levels are recognized:
 Cross-system agents must additionally satisfy the agentic development security standard's separation-of-duty controls.
 
 Operational and Cross-system scope is granted only after the production-authority precondition (`AGENT-PROD-01` in the agentic development security standard) is satisfied and evidenced: permission boundaries, immutable auditability, tested reversibility, and named human accountability are designed, tested, and governed before autonomous or semi-autonomous production execution is authorized. Bounded (read-only) scope is exempt.
+
+For an action-capable agent (an AI actor under [`ai/charter-ai-actor-role-and-forum-standing.md`](charter-ai-actor-role-and-forum-standing.md)), its capability scope, tool allow-list and other access grants are revoked when they are no longer needed, when the agent's version or scope changes, or when a review finds them unwarranted; revocation takes effect promptly and its downstream effects are confirmed, as that charter's Operating procedures section sets for an AI actor's grants. A successor version does not inherit them: access moves to the successor by re-issuance to the successor's identity, scoped to the minimum its task requires, and, on successful transition, the predecessor's access is revoked and the revocation confirmed, per section 7 of [`ai/standard-ai-model-succession-and-identity.md`](standard-ai-model-succession-and-identity.md). The IT Operations / Identity Team performs each revocation and re-issuance named above, as it provisions and deprovisions access under the Roles and responsibilities section of [`security/procedure-access-control.md`](../security/procedure-access-control.md); a re-issuance is approved as the scope table above sets for the scope re-issued, subject to the production-authority precondition (`AGENT-PROD-01`) above where it applies; any other access grant re-issued is approved as section 1 (Access request and approval) of that procedure sets for that access, and any privileged access re-issued, within a capability scope or not, also as that section sets for privileged access. Where a grant is a delegation, the grantor can revoke it, as section 4.4 of [`governance/standard-delegation-of-authority.md`](../governance/standard-delegation-of-authority.md) sets, and a successor's delegation is a fresh delegation instrument naming the successor as grantee, from a grantor who actually holds the authority, as section 4.2 of that standard and section 7 of the succession standard set.
 
 ### 6.3 Identity propagation
 
@@ -161,8 +165,8 @@ Sensitive or destructive actions require explicit human confirmation. The standa
 
 | Mode | Use case | Requirement |
 | --- | --- | --- |
-| Per-action confirmation | Destructive or financially material actions | The user confirms each action explicitly; standing approval is prohibited |
-| Per-session confirmation | Bulk operations within a single session | The user confirms the scope at session start; the agent operates within the scope; deviations require new confirmation |
+| Per-action confirmation | Destructive or financially material actions, and every action section 6.1 requires per-action confirmation for | The approver or approvers that section 24 of the agentic development security standard sets as the minimum approval for the action class confirm each action explicitly, together with any further per-action approval that the oversight assignment under section 4.1 of [`ai/standard-ai-human-oversight.md`](standard-ai-human-oversight.md) requires, as item 8 of the charter's Prohibited decisions section sets; for an action class section 24 does not list, the overseer named in that oversight assignment confirms it, where the assignment covers that decision, and where it does not, the action does not proceed until an oversight assignment covers it; in neither case does whichever user is in the session confirm; standing approval is prohibited |
+| Per-session confirmation | Bulk operations within a single session, excluding every action the Per-action confirmation row covers | The user confirms the scope at session start; the agent operates within the scope; deviations require new confirmation |
 | Asynchronous approval | Workflow actions queued for later human approval | The agent produces the action plan; a separate human approves before execution |
 
 ### 6.5 Rate and chain-length limits
@@ -181,16 +185,19 @@ Every agent tool invocation logs:
 | Field | Description |
 | --- | --- |
 | Session ID | Stable identifier for the agent session |
+| Trace ID | The correlating identifier (`trace_id`) of the tool-invocation event, per section 20 of the agentic development security standard |
 | Agent identity | The agent's service identity |
 | User identity | The user on whose behalf the agent acts; null for autonomous agents |
 | Tool name | The invoked tool |
-| Tool arguments | Sanitized arguments where the arguments may contain sensitive data |
+| Tool arguments | A hash of the parameters, not their values (`parameter_hash`), per the tool-invocation row of section 20 of the agentic development security standard |
 | Tool outcome | Success, failure with reason, partial |
-| Confirmation evidence | Where applicable; the user identity that confirmed |
+| Confirmation evidence | Where applicable; the identity of the person who confirmed (section 6.4) |
 | Timestamp | UTC |
 | Cost | Inference cost plus tool cost where applicable |
 
-Logs are retained per the logging and monitoring standard with a minimum AI-specific retention of 7 years, per the AI decision and detection logs row in [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md).
+The logs are immutable and delete access to them is prohibited, per `LOG-SEC-03` (section 28 of the agentic development security standard).
+
+Logs are retained per the logging and monitoring standard (clause 4.4.1) with a minimum AI-specific retention of 7 years, or 5 years after the associated system's decommission, whichever is longer, per the AI decision and detection logs row in [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md).
 
 ---
 
@@ -226,8 +233,8 @@ Retrieval-augmented generation and other context-injection patterns:
 | --- | --- |
 | Human access to AI features | At the IAM cadence; quarterly for privileged AI features |
 | Service-to-AI service identities | Quarterly |
-| Agent tool allow-lists | Quarterly; at every release that adds tools |
-| Agent capability scopes | Annually for Bounded; semi-annually for Operational; quarterly for Cross-system |
+| Agent tool allow-lists | Quarterly; at every material capability change, including every release that adds tools |
+| Agent capability scopes | Annually for Bounded; quarterly for Operational and Cross-system, the cadence at which system owners review privileged access under section 3.1 of [`security/procedure-access-control.md`](../security/procedure-access-control.md) |
 | Retrieval scope bindings | Annually; ad-hoc at every material data store change |
 | MCP server permitted-capability lists | Per the MCP server register |
 | Logging coverage | Annually |
@@ -239,6 +246,7 @@ Retrieval-augmented generation and other context-injection patterns:
 | Trigger | Required action |
 | --- | --- |
 | Suspected agent compromise | Immediate suspension of the agent's autonomy; human-in-the-loop confirmation required for every action; coordination per the AI incident response plan |
+| AI security incident declared | The affected AI endpoint is isolated immediately, before diagnosis, as section 29.2 of the agentic development security standard sets when an AI security incident is declared, in addition to the [Security Incident Response Procedure](../security/procedure-security-incident-response.md), whose section 5.1 sets who directs isolation, and whose sections 4.2 (step 3) and 5.1 set the evidence capture before containment; the actions of any other row whose trigger also applies continue to apply |
 | Tool credential exposure | Immediate rotation per the secrets management service; affected sessions terminated |
 | Retrieval-store leak | Affected store quarantined; embeddings invalidated where required |
 | Cross-tenant action observed | Affected agent disabled; impact analysis; customer notification per the contract |
@@ -257,7 +265,7 @@ Retrieval-augmented generation and other context-injection patterns:
 | MITRE ATLAS | Tactics relating to tool abuse and credential access | Adversarial ML threat catalogue |
 | NIST SP 800-53 Rev. 5 | AC-2 (Account Management), AC-3 (Access Enforcement), AC-6 (Least Privilege), AC-24 (Access Control Decisions) | Access control baseline |
 | ISO/IEC 27001:2022 | A.5.15 to A.5.18, A.8.2 | Access control and privileged access |
-| ETSI EN 304 223 V2.1.1 (2025-12) | Provision 5.1.2-6 (Principle 2); Provision 5.2.2-1 and 5.2.2-3 (Principle 6) | Least-privilege permissions on other systems; access-control-framework evaluation and least-privilege environment separation |
+| ETSI EN 304 223 V2.1.1 (2025-12) | Provision 5.1.2-6 (Principle 2); Provision 5.2.2-1 and 5.2.2-3 (Principle 6), partial alignment only | Least-privilege permissions on other systems (5.1.2-6); 5.2.2-1 and 5.2.2-3 are partial alignment only, as [`ai/matrix-etsi-sai-baseline-alignment.md`](matrix-etsi-sai-baseline-alignment.md) rates them |
 | Singapore IMDA Model AI Governance Framework for Agentic AI (v1.5, 2026) | Agent identity: unique identities, scoped authorizations, and delegation bounded by human permissions | Voluntary governance alignment for scoped agent authorization and bounded delegation |
 | CSA AICM v1.1.0 | AIS-11 Agents Security Boundaries | Agent security-boundary enforcement |
 | CSA AICM v1.1.0 | IAM-18 Agent Access Restriction | Per-agent tool and plugin restriction on need-to-know and least privilege |
@@ -266,8 +274,9 @@ Retrieval-augmented generation and other context-injection patterns:
 | CSA CCM v4.1 | IAM-15 Authorization Mechanisms | Authorization of AI/agent access to tools, data, and functions |
 | CSA CCM v4.1 | AIS-08 API Security | API security for agent and tool invocation boundaries |
 | Canada TBS Guide on the Use of Agentic AI (comparator) | Bounded autonomy (labelled activity-permission levels such as read-only or draft-only; tight, explicit tool, data, and scope limits; designated accountable agent owners) and recoverability (agents pausable and returnable to a safe state; all agent actions logged where the agent cannot alter them) | Canadian public-sector agentic-AI guidance; advisory, not binding on an external adopter |
-| OWASP AI Exchange | Least model privilege | Least-privilege scoping of the actions and data an agent can reach; task-based minimization; sandboxing to bound blast radius |
-| SANS CAISG v1.4 | Secure Agentic Systems and AI Autonomy Controls (focused functionality) | Defined function scope, execution isolation, and allowlist-gated function calls for agent tool access |
+| OWASP AI Exchange | Least model privilege | Least-privilege scoping of the actions and data an agent can reach; task-based minimization; partial alignment only: sandboxing of code-executing agents (section 6.1.1) |
+| SANS Critical AI Security Guidelines v1.4 | Limit Model Behavior: Employ the Principle of Focused Functionality | Limited agent functionality through the tool allow-list and capability scopes (sections 6.1 and 6.2) |
+| SANS Critical AI Security Guidelines v1.4 | Secure Agentic Systems and AI Autonomy Controls | Defined function scope and allowlist-gated function calls for agent tool access; partial alignment only: execution isolation for code-executing agents (section 6.1.1) |
 
 ---
 
