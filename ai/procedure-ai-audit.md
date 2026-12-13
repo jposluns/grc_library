@@ -2,8 +2,8 @@
 
 **Document Title:** AI Audit Procedure\
 **Document Type:** Procedure\
-**Version:** 1.1.14\
-**Date:** 2026-10-27\
+**Version:** 1.2.0\
+**Date:** 2026-12-13\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`ai/charter-ai-governance-council.md`](charter-ai-governance-council.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md), [`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md), [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md)\
@@ -26,6 +26,8 @@ This procedure defines the process for planning, executing, reporting, and follo
 
 Applies to all AI systems in the AI System Inventory, including production AI models, automated decision-making systems, and generative AI tools. AI audits may be conducted internally by Internal Audit or the AIGC, or externally by approved third-party auditors. Where an external audit takes the form of a third-party ISO/IEC 42001:2023 AIMS certification, the external certification body operates under ISO/IEC 42006:2025 (impartiality and no consulting, auditor competence and qualification, audit time, and the two-stage certification audit); those requirements bind the certification body, not the organization's internal auditors.
 
+In an internal audit, an auditor (including an external auditor or peer reviewer engaged to supplement the internal audit function) must not audit any area, process, or control for which they hold direct operational responsibility, as [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 2.3 a states, and an auditor who identifies a potential conflict of interest must disclose it to the CAE/GRC Programme Manager before fieldwork commences, as [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 2.3 c states. As [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md) Section 4.3.2 states, auditors must not audit activities where they hold operational responsibility. The CAE/GRC Programme Manager reassigns the engagement if a material conflict exists, as that standard's Section 2.3 c states, and confirms each assigned auditor's independence before each internal audit engagement, as [`compliance/procedure-audit-planning.md`](../compliance/procedure-audit-planning.md) Section 2.3 states. The auditor also meets the independence that [`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md) Section 2.3 sets for the system under review, including that section's provision on a notified-body assessment, and, for an Audit Tier 1 system, the full technical audit by independent auditor that the framework's Section 3 sets.
+
 ---
 
 ## Roles and responsibilities
@@ -42,11 +44,12 @@ Applies to all AI systems in the AI System Inventory, including production AI mo
 
 ## 1. Audit planning
 
-1.1 The AI audit plan is prepared annually by Internal Audit in consultation with the AIGC.
+1.1 The AI audit plan is prepared annually by Internal Audit in consultation with the AIGC. The plan includes the annual audit of adherence to [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md) that its Section 3 assigns to Internal Audit, as a programme item separate from the tier-based system audits in 1.2.
 
 1.2 AI systems are prioritized for audit based on:
 - Audit tier, per [`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md) section 3 (Audit Tier 1: High-Risk systems audited at minimum annually).
 - Prior audit findings.
+- Entries in the AI risk register ([`ai/register-ai-risk.md`](register-ai-risk.md)), which feeds periodic AI audit scope per [`risk/annex-ai-risk-methodology.md`](../risk/annex-ai-risk-methodology.md) (Integration with AI governance).
 - Material changes since last audit.
 - Regulatory requirements.
 
@@ -59,7 +62,7 @@ Applies to all AI systems in the AI System Inventory, including production AI mo
 2.1 For each AI audit, the scope defines:
 - AI system(s) under review.
 - Audit objectives (ethics, accuracy, security, compliance, or full-scope).
-- Audit criteria: ISO/IEC 42001:2023, EU AI Act, NIST AI RMF 1.0, OWASP LLM Top 10, and/or internal standards.
+- Audit criteria: ISO/IEC 42001:2023, EU AI Act, NIST AI RMF 1.0, OWASP Top 10 for LLM Applications 2026, and/or internal standards.
 - Evidence required.
 - Audit timeline.
 
@@ -69,7 +72,7 @@ Applies to all AI systems in the AI System Inventory, including production AI mo
 
 ## 3. Evidence collection
 
-3.1 Auditors collect evidence including:
+3.1 Auditors collect the evidence that [`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md) Section 4 catalogues for the system's audit tier and, where they apply, also the following items, together with any further evidence needed for the evidence to be sufficient, appropriate, and relevant to support audit conclusions, as [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 8.1 requires:
 - Model documentation (Model Card, AI Impact Assessment, Training Data Record).
 - Validation reports and test results.
 - Bias and fairness testing outputs.
@@ -78,6 +81,7 @@ Applies to all AI systems in the AI System Inventory, including production AI mo
 - Monitoring logs and drift alerts.
 - Access control and change management records.
 - Post-incident review outputs (if applicable).
+- The assurance case report and marshalled evidence pack submitted under [`ai/procedure-ai-assurance-case.md`](procedure-ai-assurance-case.md) 6.2; the AI System Owner produces the report before each audit gate, as that procedure's Sections 1.2 and 6.1 state.
 
 3.2 Evidence is collected through document review, system access, and interviews with AI system owners and developers.
 
@@ -93,36 +97,41 @@ Applies to all AI systems in the AI System Inventory, including production AI mo
 
 4.2 Auditors validate that bias mitigation, explainability, and safety controls function as documented.
 
-4.3 For high-risk AI systems, auditors independently verify EU AI Act Annex IV documentation completeness. This is an internal audit control before the Chapter III, Sections 1 to 3 statutory application dates: 2 December 2027 for Article 6(2)/Annex III systems and 2 August 2028 for Article 6(1)/Annex I systems (Article 113, third paragraph, point (c), as replaced by Regulation (EU) 2026/1744).
+4.3 For high-risk AI systems, auditors independently verify the completeness of the EU AI Act Annex IV technical documentation that [`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md) Section 4.1 lists among the Audit Tier 1 evidence, against every element that Annex IV sets, as applicable to the system, where the organization is the provider, since Article 11 of Regulation (EU) 2024/1689, as amended by Regulation (EU) 2026/1744, requires that documentation to contain, at a minimum, the elements set out in Annex IV, as [`ai/procedure-ai-assurance-case.md`](procedure-ai-assurance-case.md) Section 6.3 states. This is an internal audit control before the Chapter III, Sections 1 to 3 statutory application dates: 2 December 2027 for Article 6(2)/Annex III systems and 2 August 2028 for Article 6(1)/Annex I systems (Article 113, third paragraph, point (c), as replaced by Regulation (EU) 2026/1744). Where the organization is the deployer of a high-risk system rather than the provider, it relies on the provider's conformity assessment documentation, supplemented by its own deployer obligations assessment, as that framework's Section 7.1 states, and auditors independently review both in the conformity assessment alignment check that the Audit Tier 1 full technical audit by independent auditor includes, as that framework's Section 3 states.
 
 ---
 
 ## 5. Audit reporting
 
-5.1 A draft AI Audit Report is issued to the AI System Owner within 10 business days of fieldwork completion.
+5.1 For an external AI audit, a draft AI Audit Report is issued to the AI System Owner within 10 business days of fieldwork completion, and the AI System Owner has 5 business days to submit factual corrections. Otherwise, Sections 5.1 to 5.3 apply to internal audits; [`compliance/procedure-audit-planning.md`](../compliance/procedure-audit-planning.md), which they cite, does not govern external certification audits or regulatory inspections, as its Section 1.2 states. The lead auditor issues a draft AI Audit Report to the AI System Owner within the period that [`compliance/procedure-audit-planning.md`](../compliance/procedure-audit-planning.md) Section 8.1 sets, and early enough that the management-response window in 5.2 falls within the final-report target in 5.3, as that procedure's Section 8.3 states.
 
-5.2 The AI System Owner has 5 business days to submit factual corrections.
+5.2 The AI System Owner has 5 business days from receipt of the draft findings, as [`compliance/procedure-audit-planning.md`](../compliance/procedure-audit-planning.md) Section 8.2 states, to give the management response that [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 6.7 sets: accept the finding and provide a proposed remediation plan with target date, or dispute factual inaccuracies (substantiated by evidence) for consideration by the lead auditor. Where a dispute cannot be resolved, the finding is reported in the final report with both the auditor's position and the auditee's response documented, as that Section 6.7 states. Any extension of the response window, and a management response not received within it, follow [`compliance/procedure-audit-planning.md`](../compliance/procedure-audit-planning.md) Section 8.2.
 
-5.3 The final AI Audit Report is issued and submitted to the AIGC.
+5.3 The lead auditor prepares the final AI Audit Report and the CAE/GRC Programme Manager reviews and approves it, as [`compliance/procedure-audit-planning.md`](../compliance/procedure-audit-planning.md) Section 8.3 states. The lead auditor issues the final AI Audit Report within 10 business days of fieldwork completion, which the CAE/GRC Programme Manager may extend to 15 business days with documented rationale where the management-response window makes the 10-business-day target infeasible, per [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 6.8. The final report is submitted to the AIGC and distributed to the auditee and domain owner (per [`compliance/procedure-audit-planning.md`](../compliance/procedure-audit-planning.md) Section 8.3), the CAE/GRC Programme Manager, the CISO (for security and privacy audits), and the ERC, per that Section 6.8. The final report of an external AI audit is also submitted to the AIGC, which reviews audit findings, as [`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md) Section 2.1 states.
 
-5.4 Reports are retained for a minimum of 7 years in the compliance document repository, per the audit-records floor in [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md) Section 4.7.1 and the retention schedule ([`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md)).
+5.4 Reports are retained for a minimum of 7 years from the date of the final report, or 5 years after the associated system's decommission, whichever is longer, in the compliance document repository, per the audit-records floor in [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md) Section 4.7.1 and the AI audit reports row of the retention schedule ([`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md)). Audit working papers, evidence artefacts, draft findings, and management responses are retained for a minimum of 7 years from the date of the final report, per [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 8.3.
 
-**Report contents:**
+**Report contents** (including the final-report contents of [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 6.8):
+- Audit identification details (scope, dates, audit team, auditee).
 - Executive summary.
 - Scope and criteria.
-- Findings (conformities, observations, nonconformities).
+- Audit approach and methodology.
+- Summary of findings by classification.
+- Findings (conformities, observations, nonconformities), with management responses.
 - Risk ratings for nonconformities.
 - Recommended corrective actions.
+- Overall audit opinion.
+- Distribution list.
 
 ---
 
 ## 6. Corrective action and follow-up
 
-6.1 All nonconformities are logged in the CAPA Register. For register purposes, this procedure's finding categories crosswalk to the canonical Critical / High / Moderate / Low / Observation scheme of [`compliance/procedure-capa.md`](../compliance/procedure-capa.md): a Major nonconformity is logged at CAPA severity High (its 10-business-day corrective-action-plan window in 6.3 aligns with the CAPA High timeline; Major does not map to Critical) and a Minor nonconformity at Moderate, mirroring the classification-scheme crosswalk note in [`compliance/procedure-control-testing.md`](../compliance/procedure-control-testing.md) Section 4.
+6.1 The GRC Programme Manager logs each nonconformity in the CAPA Register, recording each new entry within 2 business days of receiving the finding or nonconformity report, as [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 2.3 assigns. For a finding logged at Critical or High, the CAPA record is opened within 2 business days of the final report being issued, or immediately upon identification for a Critical finding discovered during fieldwork, per [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 10.1. For register purposes, this procedure's finding categories crosswalk to the canonical Critical / High / Moderate / Low / Observation scheme of [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 5 (the five-tier scheme that [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md) Section 4.4.1 names): a Major nonconformity that meets the Critical definition in [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 7.1 is logged at CAPA severity Critical and follows the Critical response requirements of [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 7.1 and of [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 5.1; a finding that meets the Critical classification in the findings classification table of [`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md) Section 9.1 also follows the Required Response that section sets for a Critical finding, whatever its CAPA severity; any other Major nonconformity is logged at CAPA severity High (its 10-business-day documented remediation plan window in 6.3 aligns with the CAPA High timeline in that procedure's Section 5.2); and a Minor nonconformity is logged at Moderate.
 
 6.2 The AI System Owner assigns a responsible party and due date for each corrective action.
 
-6.3 Major nonconformities require corrective action plans within 10 business days.
+6.3 For a Major nonconformity logged at High, the AI System Owner submits a documented remediation plan to the GRC Programme Manager within 10 business days of CAPA opening, as [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 5.2 sets. That section also sets a full remediation and closure target of 60 days for the CAPA record, and target date changes follow [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 6.3. Every other response requirement of that section and of [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 7.2 also applies, including notification to the CISO within 1 business day for security or privacy domains and formal root cause analysis within 10 business days of CAPA opening, and the remediation plan with target date is approved by the CISO and progress is reported to the AIGC at its next scheduled meeting, as the High row of [`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md) Section 9.1 requires. A Major nonconformity logged at Critical follows every timeframe of [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 5.1 and of [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 7.1 instead, its remediation plan included, and its target date changes follow [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 6.3.
 
 6.4 Minor nonconformities require remediation within the timeframe agreed with Internal Audit.
 
@@ -146,12 +155,12 @@ Applies to all AI systems in the AI System Inventory, including production AI mo
 
 | Framework | Reference | Relevance |
 | --- | --- | --- |
-| ISO/IEC 42001:2023 | §9.2: Internal audit | AI management system audit |
+| ISO/IEC 42001:2023 | §9.2: Internal audit (including 9.2.2 b) | AI management system audit |
 | ISO 19011:2026 | Guidelines for auditing management systems | Audit methodology |
 | ISO/IEC 42006:2025 | Requirements for bodies certifying an AIMS | External third-party AIMS certification audits (not internal audit) |
-| EU AI Act (2024) | Article 43: Conformity assessment | High-risk AI audit obligations |
+| EU AI Act (2024) | Article 43: Conformity assessment | Annex IV documentation completeness check in 4.3 (an internal audit control, not the conformity assessment itself) |
 | NIST AI RMF 1.0 (2023) | MEASURE function | AI audit and measurement |
-| COBIT 2019 | MEA04: Managed Assurance | Independent assurance over AI internal controls |
+| COBIT 2019 | MEA04: Managed Assurance (including MEA04.01) | Independent assurance over AI internal controls |
 
 ---
 

@@ -8,7 +8,7 @@ Do not edit by hand. Regenerate with `python3 .claude/skills/corpus-management/t
 **Document Title:** Adopter Portal\
 **Document Type:** Guide\
 **Version:** 1.3.2\
-**Date:** 2026-12-10\
+**Date:** 2026-12-13\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](../README.md), [`.claude/skills/corpus-management/docs/adopter-guide.md`](../.claude/skills/corpus-management/docs/adopter-guide.md), [`governance/decision-tree.md`](decision-tree.md), [`governance/maturity-scorecard.md`](maturity-scorecard.md), [`governance/register-document-index-and-classification.md`](../governance/register-document-index-and-classification.md)\
@@ -284,7 +284,7 @@ The GRC programme leadership needs the controlled vocabulary, registers, matrice
 - [Compliance, Audit, and CAPA Management Policy](../compliance/policy-compliance-and-audit-management.md) (maturity: Baseline)
 - [Digital Twin and Simulation Governance Policy](../governance/policy-digital-twin-and-simulation-governance.md) (maturity: Baseline)
 - [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (maturity: Mature)
-- [Legal and Regulatory Compliance Policy](../compliance/policy-legal-and-regulatory-compliance.md) (maturity: Baseline)
+- [Legal and Regulatory Compliance Policy](../compliance/policy-legal-and-regulatory-compliance.md) (maturity: Mature)
 
 ### Principle
 
@@ -422,7 +422,7 @@ Security architects need the dev-security standards, the AI security guides, the
 - [AI Assurance Case Procedure](../ai/procedure-ai-assurance-case.md) (maturity: Baseline)
 - [AI Audit Procedure](../ai/procedure-ai-audit.md) (maturity: Mature)
 - [AI Evaluation Procedure](../ai/procedure-ai-evaluation.md) (maturity: Baseline)
-- [AI Model Lifecycle Management Procedure](../ai/procedure-ai-model-lifecycle-management.md) (maturity: Baseline)
+- [AI Model Lifecycle Management Procedure](../ai/procedure-ai-model-lifecycle-management.md) (maturity: Mature)
 - [AI Model Risk Assessment Procedure](../ai/procedure-ai-model-risk-assessment.md) (maturity: Baseline)
 - [AI System Impact Assessment Procedure](../ai/procedure-ai-system-impact-assessment.md) (maturity: Baseline)
 - [Foundation Model Lifecycle Procedure](../ai/procedure-foundation-model-lifecycle.md) (maturity: Draft)
@@ -623,7 +623,7 @@ The Chief Compliance Officer needs the compliance and audit policies, the regula
 
 - [BASC Information Security Policy](../compliance/logistics/policy-basc-information-security.md) (maturity: Mature)
 - [Compliance, Audit, and CAPA Management Policy](../compliance/policy-compliance-and-audit-management.md) (maturity: Baseline)
-- [Legal and Regulatory Compliance Policy](../compliance/policy-legal-and-regulatory-compliance.md) (maturity: Baseline)
+- [Legal and Regulatory Compliance Policy](../compliance/policy-legal-and-regulatory-compliance.md) (maturity: Mature)
 
 ### Procedure
 

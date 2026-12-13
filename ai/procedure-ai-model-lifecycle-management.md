@@ -2,8 +2,8 @@
 
 **Document Title:** AI Model Lifecycle Management Procedure\
 **Document Type:** Procedure\
-**Version:** 1.0.12\
-**Date:** 2026-10-27\
+**Version:** 1.1.0\
+**Date:** 2026-12-13\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`ai/charter-ai-governance-council.md`](charter-ai-governance-council.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md), [`ai/procedure-ai-audit.md`](procedure-ai-audit.md), [`security/policy-acceptance-into-service.md`](../security/policy-acceptance-into-service.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md), [`ai/standard-ai-model-succession-and-identity.md`](standard-ai-model-succession-and-identity.md), [`governance/standard-semantic-continuity-in-migration-and-retirement.md`](../governance/standard-semantic-continuity-in-migration-and-retirement.md)\
@@ -24,7 +24,7 @@ This procedure defines the end-to-end lifecycle management process for AI models
 
 ## Scope
 
-Applies to all AI models and machine learning systems developed internally, procured from third parties, or operated as embedded components within business applications. Includes generative AI models, predictive models, classification systems, and automated decision engines.
+Applies to all AI models and machine learning systems developed internally, procured from third parties, or operated as embedded components within business applications. Includes generative AI models, predictive models, classification systems, and automated decision engines. Models within the scope of the [Foundation Model Lifecycle Procedure](procedure-foundation-model-lifecycle.md) also follow that procedure; its Scope sends narrow, organization-trained, task-specific models to this procedure.
 
 ---
 
@@ -32,7 +32,7 @@ Applies to all AI models and machine learning systems developed internally, proc
 
 | Role | Responsibility |
 | --- | --- |
-| **AI Governance Council (AIGC)** | Approves production deployment and decommissioning of AI models; reviews lifecycle governance. |
+| **AI Governance Council (AIGC)** | Approves production deployment and decommissioning of AI models; co-approves, with the CISO, the Acceptance Into Service submission for an AI model of any risk tier, as section 4.6.2 of the [Acceptance Into Service Policy](../security/policy-acceptance-into-service.md) requires; reviews lifecycle governance. |
 | **AI System Owner** | Accountable for model currency, performance, and compliance throughout lifecycle. |
 | **AI Development / Data Science Teams** | Execute development, testing, training, and retraining activities. |
 | **CISO** | Reviews security requirements at deployment and retraining gates. |
@@ -61,11 +61,12 @@ Applies to all AI models and machine learning systems developed internally, proc
 | Gate | Requirement |
 | --- | --- |
 | Risk Classification | Organizational AI risk classification assigned by AIGC or delegated owner |
+| AI Risk Assessment | AI risk assessment completed and approved before deployment, as the Pre-deployment gate row of the Integration with AI governance table in the [AI-Specific Risk Methodology Annex](../risk/annex-ai-risk-methodology.md) states; the CISO approves the AI risk assessment, as the Roles and responsibilities table of the [Risk Assessment Methodology Procedure](../risk/procedure-risk-assessment-methodology.md) states, and for a Tier 2 (High Risk) system the AIGC also reviews and approves it, as that Annex table's AIGC row states |
 | AI Impact Assessment | Completed and reviewed for High-risk systems |
 | Technical Validation | All testing requirements from the AI Standard passed |
 | Security Review | CISO sign-off on security test results |
 | Documentation | Model Card, Validation Report, Deployment Record complete |
-| AIGC Approval | Required for High-risk systems; delegated for Minimal/Limited |
+| AIGC Approval | Required for High-risk systems; delegated for Minimal/Limited. The delegation does not replace the Acceptance Into Service co-approval: for a model of any tier, the CISO and the AIGC co-approve the AI-related Acceptance Into Service submission, as section 4.6.2 of the Acceptance Into Service Policy requires |
 
 2.4 Deployment to production must follow the Acceptance Into Service Policy.
 
@@ -75,7 +76,7 @@ Applies to all AI models and machine learning systems developed internally, proc
 
 3.1 Approved AI models are deployed via the change management process.
 
-3.2 The Deployment Record is updated to include: deployment date, environment details, integration configuration, and monitoring configuration.
+3.2 The Deployment Record is updated to include: deployment date, environment details, integration configuration, monitoring configuration, and rollback plan. The rollback plan is required by the Deployment Record row of section 4 of the AI Testing, Validation and Documentation Standard.
 
 3.3 Monitoring alerts are configured per the AI Testing, Validation and Documentation Standard before go-live.
 
@@ -91,9 +92,9 @@ Applies to all AI models and machine learning systems developed internally, proc
 
 4.4 Material monitoring findings are reported to the AIGC at the next quarterly meeting.
 
-4.5 The performance thresholds referenced in 4.3 (and the retraining threshold in 5.1) are defined per model, the metric, the floor value, and the accountable owner, and are recorded in the model's entry in the AI System Inventory at deployment; a model with no recorded threshold does not enter production. This turns "defined thresholds" from an assumption into a deployment obligation, aligned with ISO/IEC 42001:2023 Section 9 (performance evaluation).
+4.5 The performance thresholds referenced in 4.3 (and the retraining threshold in 5.1) are defined per model, the metric, the floor value, and the accountable owner, and are recorded in the model's entry in the AI System Inventory at deployment; a model with no recorded threshold does not enter production. This turns "defined thresholds" from an assumption into a deployment obligation, aligned with ISO/IEC 42001:2023 Annex A control A.6.2.6 (AI system operation and monitoring).
 
-4.6 For deployments that apply automated continuous learning without human interaction, an automated rollback process is enabled at defined performance thresholds, defaulting to a safe alternative model on a threshold breach (ISO/IEC 5338:2023 Section 6.4.14, continuous validation).
+4.6 For deployments that apply automated continuous learning without human interaction, an automated rollback process is enabled at defined performance thresholds, defaulting to a safe alternative model on a threshold breach. This is this procedure's own requirement: ISO/IEC 5338:2023 clause 6.4.14.1 (continuous validation, purpose) recommends the automated rollback, and the safe-model default is a separate guard rail in clause 6.4.14.3 e).
 
 4.7 Contingency plans for model unavailability, performance deterioration, or outright failure, with the associated escalation procedures, are defined and recorded.
 
@@ -105,19 +106,21 @@ Applies to all AI models and machine learning systems developed internally, proc
 
 5.2 Retraining follows the same testing and validation requirements as pre-deployment.
 
-5.3 Retrained models are versioned, documented, and subject to AIGC review where the model is High-risk.
+5.3 Retrained models are versioned, documented, and subject to AIGC review where the model is High-risk. At every tier, where a retrained version would exercise standing the predecessor held, it does not inherit that standing by default: the standing is re-established by a fresh authorization grant or an authorized grantor's explicit re-confirmation (re-granted, not re-confirmed, where a change alters the risk basis of an approval, as section 5 states), and transfers only after the pause-and-compare validation, as sections 3, 4 and 5 of the [AI Model Succession and Identity Continuity Standard](standard-ai-model-succession-and-identity.md) state; access and delegations move to the successor only by re-issuance, scoped to the minimum the successor's task requires, with delegations re-created as fresh delegation instruments, and on successful transition the predecessor's access and delegations are revoked and the revocation confirmed, as its section 7 states.
 
 5.4 The AI System Inventory is updated to reflect the new version and retraining date.
+
+5.5 A model or system update, including a retraining, that changes training data, architecture, or output scope, and each other event listed in the section "AI risk review triggers" of the AI-Specific Risk Methodology Annex, triggers an unscheduled AI risk review, as that section requires.
 
 ---
 
 ## 6. Annual review
 
-6.1 All AI models in production undergo an annual review.
+6.1 AI models in production are reviewed at the cadence that the Required Controls column of the AI system risk classification table in the AI-Specific Risk Methodology Annex sets for their tier: a quarterly review for Tier 3 (Limited Risk) and an annual review for Tier 4 (Minimal Risk). For a Tier 2 (High Risk) model, that table's row sets ongoing monitoring and states no review period; this procedure keeps an annual review for Tier 2 models, in addition to ongoing monitoring under section 4.
 
 6.2 Review assesses: continued business need, performance against current benchmarks, regulatory compliance status, and security posture.
 
-6.3 Review outcomes (continue, retrain, decommission) are documented and reported to the AIGC.
+6.3 Review outcomes (continue, retrain, restrict scope, or decommission) are documented and reported to the AIGC.
 
 ---
 
@@ -134,6 +137,8 @@ Applies to all AI models and machine learning systems developed internally, proc
 - [ ] AI System Inventory status updated to Decommissioned.
 - [ ] Decommission record retained for audit purposes.
 - [ ] Where the retired model may serve as a benchmark or fallback, the model and its documentation are retained for a defined period before disposal.
+- [ ] Data, access, integrations, logs, and supplier commitments addressed, as the Decommissioning row of the Control domains table in the [AI Governance and Risk Framework](framework-ai-governance-and-risk.md) states, and the retirement steps that section 3.9 (Retirement and deletion) of the [AI Model Risk Standard](standard-ai-model-risk.md) lists addressed.
+- [ ] Where a successor replaces the model, the comparison method, the pre-declared tolerances, the divergences and their classifications, any section 5 acceptance and the retirement decision are recorded and retained at least until the successor's own next transition, as section 7 of the Semantic Continuity in Migration and Retirement Standard states, and the model is retired only after the recorded, meaning-preserving comparison that section 2 of the [Semantic Continuity in Migration and Retirement Standard](../governance/standard-semantic-continuity-in-migration-and-retirement.md) requires, or with a residual divergence accepted under its section 5 by the accountable approver and the AI governance forum, as that section names them for an AI model; where that gate fails and the divergence is not accepted, the model is not retired, as its section 6 states.
 
 7.3 Training data and model artefacts containing personal data are disposed of per privacy obligations and the Records Retention and Destruction Standard.
 
@@ -144,10 +149,10 @@ Applies to all AI models and machine learning systems developed internally, proc
 | Framework | Reference | Relevance |
 | --- | --- | --- |
 | ISO/IEC 42001:2023 | §8: Operation | AI model lifecycle governance |
-| ISO/IEC 42001:2023 | §9.1 (Monitoring, measurement, analysis and evaluation); §10 (Improvement) | Model performance monitoring and improvement |
-| ISO/IEC 5338:2023 | AI system life cycle processes; §6.4.14 continuous validation | AI system lifecycle process model and automated rollback |
+| ISO/IEC 42001:2023 | Annex A control A.6.2.6 (AI system operation and monitoring); §9.1 (Monitoring, measurement, analysis and evaluation); §10 (Improvement) | Model performance monitoring (A.6.2.6); management system monitoring and improvement (§9.1, §10) |
+| ISO/IEC 5338:2023 | AI system life cycle processes; §6.4.14 continuous validation: §6.4.14.1 (automated rollback, a recommendation) and §6.4.14.3 e) (guard rails, including a safe-model default) | AI system lifecycle process model, automated rollback and safe-model default |
 | OSFI Guideline E-23 (2025, effective 2027) | Model risk management: inventory, review triggers, decommission retention, unavailability contingency | Model-risk lifecycle governance, adopted sector-neutrally |
-| EU AI Act (2024) | Article 9: Risk Management System | Ongoing AI risk management |
+| EU AI Act (Regulation (EU) 2024/1689) | Article 9 (risk management system), for high-risk AI systems; for the application dates set by Regulation (EU) 2026/1744, see the Applicability timeline section of [`ai/jurisdictions/annex-ai-european-union.md`](jurisdictions/annex-ai-european-union.md) | Risk management for models that are high-risk AI systems |
 | NIST AI RMF 1.0 (2023) | GOVERN, MAP, MEASURE, MANAGE functions | End-to-end AI lifecycle |
 | COBIT 2019 | BAI09: Managed Assets | AI asset lifecycle management |
 
