@@ -422,7 +422,7 @@ Security architects need the dev-security standards, the AI security guides, the
 - [AI Assurance Case Procedure](../ai/procedure-ai-assurance-case.md) (maturity: Baseline)
 - [AI Audit Procedure](../ai/procedure-ai-audit.md) (maturity: Mature)
 - [AI Evaluation Procedure](../ai/procedure-ai-evaluation.md) (maturity: Baseline)
-- [AI Model Lifecycle Management Procedure](../ai/procedure-ai-model-lifecycle-management.md) (maturity: Baseline)
+- [AI Model Lifecycle Management Procedure](../ai/procedure-ai-model-lifecycle-management.md) (maturity: Mature)
 - [AI Model Risk Assessment Procedure](../ai/procedure-ai-model-risk-assessment.md) (maturity: Baseline)
 - [AI System Impact Assessment Procedure](../ai/procedure-ai-system-impact-assessment.md) (maturity: Baseline)
 - [Foundation Model Lifecycle Procedure](../ai/procedure-foundation-model-lifecycle.md) (maturity: Draft)
