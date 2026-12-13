@@ -284,7 +284,7 @@ The GRC programme leadership needs the controlled vocabulary, registers, matrice
 - [Compliance, Audit, and CAPA Management Policy](../compliance/policy-compliance-and-audit-management.md) (maturity: Baseline)
 - [Digital Twin and Simulation Governance Policy](../governance/policy-digital-twin-and-simulation-governance.md) (maturity: Baseline)
 - [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (maturity: Mature)
-- [Legal and Regulatory Compliance Policy](../compliance/policy-legal-and-regulatory-compliance.md) (maturity: Baseline)
+- [Legal and Regulatory Compliance Policy](../compliance/policy-legal-and-regulatory-compliance.md) (maturity: Mature)
 
 ### Principle
 
@@ -623,7 +623,7 @@ The Chief Compliance Officer needs the compliance and audit policies, the regula
 
 - [BASC Information Security Policy](../compliance/logistics/policy-basc-information-security.md) (maturity: Mature)
 - [Compliance, Audit, and CAPA Management Policy](../compliance/policy-compliance-and-audit-management.md) (maturity: Baseline)
-- [Legal and Regulatory Compliance Policy](../compliance/policy-legal-and-regulatory-compliance.md) (maturity: Baseline)
+- [Legal and Regulatory Compliance Policy](../compliance/policy-legal-and-regulatory-compliance.md) (maturity: Mature)
 
 ### Procedure
 
