@@ -2,11 +2,11 @@
 
 **Document Title:** Recovery Runbook Template\
 **Document Type:** Template\
-**Version:** 1.1.0\
-**Date:** 2026-10-23\
+**Version:** 1.2.0\
+**Date:** 2026-12-13\
 **Owner:** Resilience Owner\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`resilience/framework-business-continuity-and-resilience.md`](framework-business-continuity-and-resilience.md), [`resilience/standard-business-continuity-and-disaster-recovery.md`](standard-business-continuity-and-disaster-recovery.md), [`resilience/plan-it-disaster-recovery.md`](plan-it-disaster-recovery.md), [`resilience/procedure-backup-and-recovery.md`](procedure-backup-and-recovery.md), [`resilience/procedure-business-impact-analysis.md`](procedure-business-impact-analysis.md), [`resilience/procedure-continuity-and-recovery-testing.md`](procedure-continuity-and-recovery-testing.md), [`operations/procedure-change-management-and-configuration-control.md`](../operations/procedure-change-management-and-configuration-control.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md)\
+**Related Documents:** [`resilience/framework-business-continuity-and-resilience.md`](framework-business-continuity-and-resilience.md), [`resilience/standard-business-continuity-and-disaster-recovery.md`](standard-business-continuity-and-disaster-recovery.md), [`resilience/plan-it-disaster-recovery.md`](plan-it-disaster-recovery.md), [`resilience/procedure-backup-and-recovery.md`](procedure-backup-and-recovery.md), [`resilience/procedure-business-impact-analysis.md`](procedure-business-impact-analysis.md), [`resilience/procedure-continuity-and-recovery-testing.md`](procedure-continuity-and-recovery-testing.md), [`operations/procedure-change-management-and-configuration-control.md`](../operations/procedure-change-management-and-configuration-control.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`operations/framework-it-service-management.md`](../operations/framework-it-service-management.md), [`security/sop-incident-escalation-matrix.md`](../security/sop-incident-escalation-matrix.md), [`security/procedure-key-escrow-and-recovery.md`](../security/procedure-key-escrow-and-recovery.md)\
 **Classification:** Public\
 **Category:** Resilience\
 **Review Frequency:** Annual and upon material change to the system, its dependencies, or its recovery objectives\
@@ -48,9 +48,12 @@ Each runbook must include the following sections in this order.
 | Criticality tier | Tier classification from the BIA |
 | RTO | Recovery Time Objective (target time to restore service, measured from the point at which the disruption occurs) |
 | RPO | Recovery Point Objective (maximum acceptable data loss measured in time) |
-| MTPD | Maximum Tolerable Period of Disruption (organization-level tolerance) |
+| MTD | Maximum Tolerable Disruption (this service's value from the BIA: the longest tolerable disruption before unacceptable impact) |
+| Minimum service level | This service's minimum service level from the BIA (minimum operating capability during disruption) |
+| Business acceptance criteria | Criteria on which the business accepts the recovered service, documented with this service's recovery objectives |
 | Business impact summary | One paragraph describing the consequence of outage to customers, regulators, finances, safety |
 | Runbook version | Version of this runbook |
+| Approved by (role) and date | Role that approved this version of the runbook, and the date of approval |
 | Last successful recovery test | Date and reference to the test record |
 
 ### Section 2: Dependencies
@@ -71,7 +74,7 @@ Each runbook must include the following sections in this order.
 | Field | Description |
 | --- | --- |
 | Detection signals | Specific alerts, thresholds, or external signals that indicate degradation or failure |
-| Severity criteria | When to treat the event as P1, P2, P3, P4 per the incident severity matrix |
+| Severity criteria | When to treat the event as P1, P2, P3 or P4: for an event within the criteria in section 3.1 of the [security incident response procedure](../security/procedure-security-incident-response.md), including a complete service outage caused or suspected to be caused by a security incident, on the severity levels in that section, with "security incident" in that outage trigger having the meaning that section "Incident severity levels" of the [incident escalation matrix](../security/sop-incident-escalation-matrix.md) gives it (the matrix paragraphs headed Meaning of "security incident" and Assessing whether an outage is security-related); for any other event, on the IT operations levels in sections "Service levels" and "1. Incident management" (under "Framework principles") of the [IT Service Management Framework](../operations/framework-it-service-management.md), as section 3.1 names them. As section 3.1 of the security incident response procedure states, a complete service outage caused or suspected to be caused by a security incident is a security P1, and any other complete service outage is an IT operations P1 handled under the IT Service Management Framework |
 | Declaration authority | Role authorized to declare a recovery event |
 | Declaration channel | Where the declaration is logged |
 | Declaration time | Date and time the recovery event is declared, recorded separately from the time the disruption occurred; the RTO is measured from the disruption, not from declaration |
@@ -82,29 +85,35 @@ Each runbook must include the following sections in this order.
 Before initiating recovery, confirm:
 
 1. The event is confirmed as a real failure, not a false alarm.
-2. The decision to recover (rather than wait, fail over, or roll back) has been made by the Declaration Authority.
-3. Forensic preservation, if required by the security incident response procedure, has been completed or is running in parallel.
+2. The decision to recover (rather than wait, fail over, or roll back) has been made by the Declaration Authority. Where the recovery needs an Emergency change, which section 1 of the [change management procedure](../operations/procedure-change-management-and-configuration-control.md) defines as an unplanned change required to resolve or prevent a critical service outage or active security incident, and the change is to production infrastructure, applications, cloud configurations, network devices, security controls (identity, PAM, PKI, firewall), or operational data (the changes to which that procedure applies under its section "Scope" item 1), the change follows that procedure's section 4 emergency change process, including: the CIO or equivalent authorizes the change verbally or in writing, the change is implemented with all actions logged in real time, a retrospective CR is created in the ITSM platform within 4 hours of implementation, retrospective CAB review is held within 5 business days, any permanent configuration change resulting from the emergency change is submitted within 5 business days and classified per the change-type criteria in section 1 (a permanent change that meets the High-risk criteria is submitted as a High-risk change and carries CISO and CIO joint approval), and the CISO must be notified of the Emergency change within 1 hour of initiation. Under section 2.5 of that procedure, direct manual changes to production systems are prohibited except during declared incidents, and any manual change made during an incident must be codified in the IaC pipeline within 24 hours.
+3. The hold and investigation safeguard in section "Phased recovery sequence" of the [IT disaster recovery plan](plan-it-disaster-recovery.md), which applies to every recovery under that plan whatever the trigger, including an isolated system failure, is applied: before any recovery step that rebuilds, reimages, re-flashes, wipes, restores over or otherwise overwrites the existing contents of a device or storage volume, the roles that safeguard names confirm, using the two-part confirmation it names, that no legal hold or investigation covers the device, its user, or its data. As that safeguard states, a check of the GRC platform and Records Register confirms only whether a hold is recorded; Legal Counsel or the Incident Commander or, for security P3 and P4 where no Incident Commander is assigned, the SOC lead, or, for security P1 and P2 before an Incident Commander is assigned, the interim technical authority (Security Incident Response Procedure §2.2) confirms whether an investigation under the [security incident response procedure](../security/procedure-security-incident-response.md) treats the device, its user, or its data as evidence; and only Legal Counsel confirms whether an investigation by an external authority treats the device, its user, or its data as evidence, and whether a hold is required but not yet recorded. Where a legal hold or investigation covers the device, or that status cannot be confirmed, the original device or storage volume is kept unaltered in custody until Legal Counsel releases or narrows the hold in writing as that safeguard sets out (for an investigation without a legal hold, that release is Legal Counsel's written confirmation that the investigation no longer treats the device or its contents as evidence), a forensic image does not substitute for keeping the original, and recovery proceeds onto replacement infrastructure (replacement hardware, a new instance, the recovery platform or restored copies), never over the held original. Where the recovery follows a security incident, §5.1 and §5.4 of the [security incident response procedure](../security/procedure-security-incident-response.md) also apply, and under its §5.1 evidence preservation takes priority over service recovery in the first hour.
 4. Change advisory board notification has been waived or obtained, per the change management procedure.
 5. Communication channels are open to customers, internal teams, and the regulator if applicable.
 
 ### Section 5: Recovery steps
 
-Each step is concrete and reproducible. Steps are numbered, owned by a specific role, and have an expected outcome and a verification step.
+Each step is concrete and reproducible. Steps are numbered, owned by a specific role, and have an expected outcome, a verification step, an expected duration, and an escalation path.
 
-| Step | Action | Owner | Expected outcome | Verification |
-| --- | --- | --- | --- | --- |
-| 1 | Concrete command or task | Role | What success looks like | How to verify |
-| 2 | ... | ... | ... | ... |
+| Step | Action | Owner | Expected outcome | Verification | Expected duration | Escalation |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Concrete command or task | Role | What success looks like | How to verify | Time the step is expected to take | Role to escalate to, and the condition that triggers escalation (for example, the step is not completed within its expected duration, or fails) |
+| 2 | ... | ... | ... | ... | ... | ... |
 
 Steps include all of:
 
 1. Pre-flight validation (credentials, access, target state of dependencies).
 2. Stopping the failed service cleanly where possible.
-3. Restoring data from the backup or replica chosen by the Declaration Authority.
-4. Bringing the service back online in the correct dependency order.
+3. Restoring data from the backup or replica chosen by the Declaration Authority. For a financial entity to which DORA Article 12 applies, when restoring backup data using own systems, see DORA Article 12(3).
+4. Bringing the service back online in the correct dependency order, outside production service, for validation in step 5 and the re-enabling of monitoring in step 6 before step 7 returns it to production service.
 5. Validating data integrity post-restore.
 6. Re-enabling monitoring and alerting.
-7. Resuming customer traffic in a controlled manner (canary, ramp, full).
+7. Resuming customer traffic in a controlled manner (canary, ramp, full), only after the first two gates below are met; the third applies before normal operations resume.
+
+The first two gates below precede step 7; the third applies before normal operations resume:
+
+- No production system is restored to service until the conditions in section "Pre-conditions for service restoration" of the [IT disaster recovery plan](plan-it-disaster-recovery.md) are confirmed, as that section states.
+- Where the recovery follows a security incident, §5.4 item 2 of the [security incident response procedure](../security/procedure-security-incident-response.md) applies before returning systems to production: the verification that all SIEM alert categories and monitoring rules are operational.
+- Before normal operations resume, the CIO approves return to normal operations and the CISO approves the formal "Return to Normal Operations" sign-off, as section "Governance and accountability" of the [IT disaster recovery plan](plan-it-disaster-recovery.md) assigns; where the recovery follows a security incident, §5.4 item 4 of the [security incident response procedure](../security/procedure-security-incident-response.md) also applies: the formal sign-off from the roles that item names.
 
 ### Section 6: Validation
 
@@ -113,7 +122,7 @@ Recovery is not complete until validation passes. The runbook defines specific v
 | Validation area | Required content |
 | --- | --- |
 | Functional smoke tests | Specific user journeys or API calls that demonstrate the service is operating |
-| Data integrity tests | Specific queries or hashes that confirm data is consistent |
+| Data integrity tests | Specific queries or hashes that confirm data is consistent. For a financial entity to which DORA Article 12 applies, when recovering from an ICT-related incident or reconstructing data from external stakeholders, see DORA Article 12(7) |
 | Performance check | Response time, throughput, or capacity check against an acceptance threshold |
 | Security check | Authentication, authorization, encryption-in-transit confirmation |
 | Customer experience check | External monitor or canary user confirmation |
@@ -143,10 +152,12 @@ If recovery fails or introduces a worse state, the rollback procedure restores t
 
 After successful recovery and validation:
 
-1. Confirm full service restoration with the service owner.
+1. Confirm full service restoration with the service owner. The gates that apply before the system is returned to production service are in Section 5, before step 7. Where the recovery follows a security incident, §5.4 item 3 of the [security incident response procedure](../security/procedure-security-incident-response.md) applies after recovery: restored systems are monitored with enhanced logging and alerting for a minimum of 14 days post-recovery.
 2. Document the timeline, deviations from the runbook, and the cause analysis.
-3. Feed corrective actions into the corrective action register.
-4. Update this runbook if the recovery exposed gaps or process improvements.
+3. Record each restoration activity with the fields that section 5 of the [backup and recovery procedure](procedure-backup-and-recovery.md) requires: trigger and authorization; affected service or data set; recovery point selected; restoration steps; validation method; actual recovery time; actual data loss or recovery point; exceptions encountered; business acceptance; and residual risk.
+4. If a post-recovery backup of the recovered system was taken under the [backup and recovery procedure](procedure-backup-and-recovery.md), record its date and reference. For key material that the [key escrow and recovery procedure](../security/procedure-key-escrow-and-recovery.md) bars from backup or whose backup it conditions, see its section "Scope" and Section 9, items 4 and 5.
+5. Feed corrective actions into the corrective action register.
+6. Update this runbook if the recovery exposed gaps or process improvements.
 
 ### Section 10: Test history
 
@@ -158,7 +169,7 @@ Each scheduled recovery test against this runbook is recorded with date, scope (
 
 1. Each in-scope service has its own runbook instantiated from this template before the service goes live.
 2. The runbook is owned by the service owner and reviewed annually.
-3. The runbook is tested per the resilience testing procedure: at minimum annually for Tier 1 and Tier 2, and on a defined cadence no less than annually for Tier 3 (aligning with the DR plan's minimum-annual testing floor).
+3. The runbook is tested per the resilience testing procedure: at minimum annually for Tier 1 and Tier 2, and on a defined cadence no less than annually for Tier 3 (aligning with the DR plan's minimum-annual testing floor). For a Tier 4 runbook, the floor is the one in section "Runbook references" of the [IT disaster recovery plan](plan-it-disaster-recovery.md), which requires that runbooks be reviewed and tested at minimum annually.
 4. Runbook changes follow the change management procedure if material.
 5. The populated runbook is stored in a location accessible to responders during an event; offline copy is maintained where the platform itself could be unavailable.
 
@@ -171,7 +182,7 @@ Each scheduled recovery test against this runbook is recorded with date, scope (
 | ISO 22301:2019 | §8.4 Business continuity procedures | Operational recovery |
 | ISO/IEC 27031:2025 | §10.3.5 Response and recovery procedures | IT recovery |
 | NIST SP 800-34 Rev. 1 | §4.3.1, §4.3.2, §4.4 (recovery sequence, procedures, reconstitution) | US federal recovery planning |
-| DORA | Article 12 backup, restoration, and recovery procedures | Financial sector recovery |
+| DORA | Article 11(6)(a) testing of ICT response and recovery plans; Article 12, including Article 12(3) and 12(7), backup, restoration and recovery | Financial sector testing of ICT response and recovery plans (Article 11(6)(a)); financial sector backup, restoration and recovery (Article 12, 12(3) and 12(7)) |
 | NIS 2 | Article 21(2)(c) Business continuity | EU essential and important entity recovery |
 | ITIL 4 | Service continuity management | Practice alignment |
 
