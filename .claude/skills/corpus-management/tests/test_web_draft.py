@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The promoted site tree (the rebuild on the shared family site template,
-baseline 1.17.3, flipped to the site root at the draft-site promotion).
+baseline 1.18.0, flipped to the site root at the draft-site promotion).
 
 What is locked here, each test failing without its feature:
 
@@ -333,9 +333,9 @@ What is locked here, each test failing without its feature:
    adds, and the 1.10.0 card fonts), carry their releases' digests in the pin,
    in the repository and, for the served ones, in the draft copy; the file
    RELEASE_1_11_0_DIGESTS pins (item 49) carries 1.11.0's, the files
-   RELEASE_1_12_4_DIGESTS pins (item 51) carry their digests in the pinned
-   third 1.17.3 draft copy (2a6022d2), which that table holds, and
-   RELEASE_1_17_3_DIGESTS (item 51) holds that copy's digests of the 6
+   RELEASE_1_12_4_DIGESTS pins (item 51) carry their 1.18.0 SHA256SUMS
+   digests, which that table holds, and
+   RELEASE_1_18_0_DIGESTS (item 51) holds the 1.18.0 digests of the 6
    copied files the 1.16.0 move changes; the card builder and
    its fonts are never served, and the live card is unchanged (a card change
    waits for the owner's approval); the overflow check is pinned
@@ -457,21 +457,21 @@ What is locked here, each test failing without its feature:
    moves, by replacing baseline.css, with no markup change; spec section
    7.19): 1.11.1 changed 2 files grc copies (baseline.css and the card
    builder) and added no file; 1.12.4 changes both again, the 1.16.0
-   move changes both once more, and the 1.17.3 re-pins change both
-   again, so they carry their digests in the pinned third 1.17.3 draft
-   copy (2a6022d2), which RELEASE_1_12_4_DIGESTS holds (item 51) and
-   RELEASE_1_17_3_DIGESTS also holds.
+   move changes both once more, and the 1.17.3 re-pins and the 1.18.0
+   move change both again, so they carry their 1.18.0 SHA256SUMS
+   digests, which RELEASE_1_12_4_DIGESTS holds (item 51) and
+   RELEASE_1_18_0_DIGESTS also holds.
 51. Baseline 1.12.4 (maintainer decisions
    2026-11-14 16:06Z and 2026-11-15 13:14Z): the pin named 1.12.4, then
-   1.16.0 from the 1.16.0 move, and now names 1.17.3 (the pinned third
-   1.17.3 draft copy, 2a6022d2), and the
+   1.16.0 from the 1.16.0 move, then 1.17.3 (the pinned third 1.17.3
+   draft copy, 2a6022d2), and now names 1.18.0, and the
    7 files grc copies whose 1.12.4 SHA256SUMS digest differs from 1.11.1's
    (NOTICE.md, baseline.css, fonts.css, palettes.css, the palette gate, the
    card builder and the new fonts/dancing-script-wght-normal.ttf,
-   RELEASE_1_12_4_DIGESTS, which holds their digests in that copy)
+   RELEASE_1_12_4_DIGESTS, which holds their 1.18.0 SHA256SUMS digests)
    carry those digests in the pin, in the repository and, for the served
-   ones, in the served copy, and RELEASE_1_17_3_DIGESTS holds that
-   copy's digests of the 6 copied files the 1.16.0 move changes
+   ones, in the served copy, and RELEASE_1_18_0_DIGESTS holds the
+   1.18.0 digests of the 6 copied files the 1.16.0 move changes
    (LICENSE, NOTICE.md, marks/NOTICE.md, baseline.css, rail.js and the
    card builder); the removed
    fonts/dancing-script-latin-wght-normal.woff2 is neither pinned nor
@@ -508,7 +508,7 @@ from unittest import mock
 # (<root>/.claude/skills/corpus-management/tests/).
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
-# The draft CSP, copied from baseline 1.17.3 SPECIFICATION.md section 9
+# The draft CSP, copied from baseline 1.18.0 SPECIFICATION.md section 9
 # (unchanged since 1.3.1), the shared policy for draft pages; build.py must
 # carry it byte for byte.
 SPEC_SECTION_9_CSP = (
@@ -561,14 +561,16 @@ RELEASE_1_10_0_CARD_DIGESTS = {
 # that 1.11.0 to 1.12.4 leave byte-identical (matrix.js and
 # .claude/skills/corpus-management/tools/check_overflow.js, which the site pins beside the palette gate, spec
 # section 4 item 3), of search.js, which 1.7.0 changed, and of scheme.js,
-# which 1.6.0 added; every other pinned file not named in this table, the
+# which 1.6.0 added and 1.18.0 changes (its entry here is its 1.18.0
+# SHA256SUMS digest); every other pinned file not named in this table, the
 # card-font table above, RELEASE_1_11_0_DIGESTS, RELEASE_1_12_4_DIGESTS or
-# RELEASE_1_17_3_DIGESTS below is unchanged from 1.6.1. 1.9.2 itself
+# RELEASE_1_18_0_DIGESTS below is unchanged from 1.6.1, except copy.js and
+# select.js, which carry their 1.18.0 SHA256SUMS digests. 1.9.2 itself
 # changes only
 # .claude/skills/corpus-management/tools/build_card.js and the documents, none of which grc copied then.
 RELEASE_1_9_2_DIGESTS = {
     ".web/baseline/scheme.js":
-        "39d035d986f53c987cbe92516b9a5fd499af5c7fcdda701ea896c63c45ef1634",
+        "c6848645322d3907b76062078103af02b525c857b0ad6465d92bd20de630ac5f",
     ".web/baseline/search.js":
         "ff39a504d988c51510be466b2ad7e5eb2edf8299eead35b4070a20ac768359bb",
     ".web/baseline/matrix.js":
@@ -596,25 +598,24 @@ RELEASE_1_11_0_DIGESTS = {
 # it took at the 1.12.4 move. At the 1.16.0 move each digest in it became
 # its file's entry in the 1.16.0 SHA256SUMS: NOTICE.md, baseline.css
 # and the card builder took the digests 1.16.0 gave them (they differ
-# from the ones the 1.12.4 pin held, and RELEASE_1_17_3_DIGESTS below
+# from the ones the 1.12.4 pin held, and RELEASE_1_18_0_DIGESTS below
 # checks them again with the other copied files the 1.16.0 move
 # changes), and the other 4 digests stayed as the 1.12.4 pin held them.
-# Since the move to the pinned third 1.17.3 draft copy (2a6022d2) each
-# digest in it is its file's digest in that copy: baseline.css,
-# palettes.css, the palette gate and the card builder carry digests
-# that differ from their 1.16.0 entries, and NOTICE.md, fonts.css and
-# fonts/dancing-script-wght-normal.ttf keep their 1.16.0 digests.
-# Every pinned file is in this table, RELEASE_1_17_3_DIGESTS,
+# Since the move to 1.18.0 each digest in it is its file's entry in the
+# 1.18.0 SHA256SUMS: NOTICE.md, baseline.css, palettes.css, the palette
+# gate and the card builder carry digests that differ from their 1.16.0
+# entries, and fonts.css and fonts/dancing-script-wght-normal.ttf keep
+# their 1.16.0 digests.
+# Every pinned file is in this table, RELEASE_1_18_0_DIGESTS,
 # RELEASE_1_11_0_DIGESTS, RELEASE_1_10_0_CARD_DIGESTS,
 # RELEASE_1_9_2_DIGESTS or the set the 1.9.2 comment above names as
 # unchanged from 1.6.1, and every digest in the pin equals its file's
-# digest in the pinned third 1.17.3 draft copy (2a6022d2), so the pin's
-# version is 1.17.3.
+# entry in the 1.18.0 SHA256SUMS, so the pin's version is 1.18.0.
 RELEASE_1_12_4_DIGESTS = {
     ".web/baseline/NOTICE.md":
-        "161ad1da47a6083558c90e407b0ddd37765827c7ec304b2584497faa2992b5eb",
+        "05efd4d0ca2b590a77f011a98e965946931d7042f5e2d6b12a1d793840b628c8",
     ".web/baseline/baseline.css":
-        "2ee248fb93e904cccbb65904bd621bc2d27daec2c584f58ee478944d30efcfbb",
+        "f08a798627fccf12b3b46e51900dbd69bb4035f5a2e9d5667e8b3717ff6653bf",
     ".web/baseline/fonts.css":
         "b9573d444f52dc81cae6e2620aedfe819976858bd7224bfa721ec00b8880dfad",
     ".web/baseline/fonts/dancing-script-wght-normal.ttf":
@@ -622,31 +623,31 @@ RELEASE_1_12_4_DIGESTS = {
     ".web/baseline/palettes.css":
         "437e709fb66b33a9109cb0a47ab8865f3d403d6fc7011354d182e56d9313f40e",
     ".web/site-card/build_card.js":
-        "3ab9bcc1963ef9ed11fd5b19928a16e9662360defe77c4fdad7b83f07e70aaa6",
+        "57e3463d46736b1104a54dab7f5dd27bed9295a528a9ce633c330a2281279b65",
     ".web/site-card/check_palette.py":
-        "6525cb171ae05f330315a313bf185cd0d52badd938b0c2c8b1af598570fb2e9a",
+        "ccee1e18fec8c0c9af400dbb6fd951ae2e3b91c0e05223efd69e8390d76d7c17",
 }
-# The digests, in the pinned third 1.17.3 draft copy (2a6022d2), of the
+# The baseline 1.18.0 SHA256SUMS digests of the
 # 6 copied files whose digest the move from the 1.12.4 pin to 1.16.0
-# changes, each the entry of that file in that copy's SHA256SUMS:
+# changes, each the entry of that file in the 1.18.0 SHA256SUMS:
 # LICENSE (line 3), NOTICE.md
 # (line 4), marks/NOTICE.md (line 70), baseline.css (line 7), rail.js
-# (line 78) and the card builder (tools/build_card.js, line 108). The pin
+# (line 78) and the card builder (tools/build_card.js, line 126). The pin
 # linter checks only that the pin and the copies agree with each other;
 # this table ties each copy to the release itself.
-RELEASE_1_17_3_DIGESTS = {
+RELEASE_1_18_0_DIGESTS = {
     ".web/baseline/LICENSE":
         "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     ".web/baseline/NOTICE.md":
-        "161ad1da47a6083558c90e407b0ddd37765827c7ec304b2584497faa2992b5eb",
+        "05efd4d0ca2b590a77f011a98e965946931d7042f5e2d6b12a1d793840b628c8",
     ".web/baseline/marks/NOTICE.md":
         "50ad83e823faacee589bc3bbb88b7f3fc77efbdd270a89d7584d1bbd421cd04e",
     ".web/baseline/baseline.css":
-        "2ee248fb93e904cccbb65904bd621bc2d27daec2c584f58ee478944d30efcfbb",
+        "f08a798627fccf12b3b46e51900dbd69bb4035f5a2e9d5667e8b3717ff6653bf",
     ".web/baseline/rail.js":
         "83a27465fe49c60282e31306a64d3c19c98bd13dc8125fa75fb2a3c9c74d3bc2",
     ".web/site-card/build_card.js":
-        "3ab9bcc1963ef9ed11fd5b19928a16e9662360defe77c4fdad7b83f07e70aaa6",
+        "57e3463d46736b1104a54dab7f5dd27bed9295a528a9ce633c330a2281279b65",
 }
 # The self-hosted fonts grc copies from 1.12.4 (the 1.12.4
 # SHA256SUMS fonts/ entries): Dancing Script is now the upstream .ttf, and
@@ -10984,11 +10985,11 @@ class DraftSiteRenderTests(unittest.TestCase):
         to 1.9.2 instead, with the same steps), the move to 1.10.0, which
         changed no copied file but the card builder, the move to 1.11.0, then
         the move to 1.11.1 (CHANGELOG 1.11.1: every site moves, by replacing
-        baseline.css), then the move to 1.12.4, the move to 1.16.0 and the
-        1.17.3 re-pins: the pin names 1.17.3; the 7 files grc copies whose
-        digest 1.12.4 changes or adds (RELEASE_1_12_4_DIGESTS, named for
-        the 1.12.4 move) carry their digests in the pinned third 1.17.3
-        draft copy (2a6022d2), 3 of which (NOTICE.md, baseline.css and the
+        baseline.css), then the move to 1.12.4, the move to 1.16.0, the
+        1.17.3 re-pins and the move to 1.18.0: the pin names 1.18.0; the 7
+        files grc copies whose digest 1.12.4 changes or adds
+        (RELEASE_1_12_4_DIGESTS, named for the 1.12.4 move) carry their
+        1.18.0 SHA256SUMS digests, 3 of which (NOTICE.md, baseline.css and the
         card builder) the 1.16.0 move changed, the file
         1.11.0 adds that 1.11.1 to 1.12.4 leave byte-identical
         (logos/vendorreplies.png, RELEASE_1_11_0_DIGESTS) carries 1.11.0's,
@@ -11004,7 +11005,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         pin = tomllib.loads(
             (REPO_ROOT / ".web" / "site-card" / "pin.toml").read_text(encoding="utf-8")
         )
-        self.assertEqual(pin["version"], "1.17.3")
+        self.assertEqual(pin["version"], "1.18.0")
         for key, digest in {**RELEASE_1_12_4_DIGESTS,
                             **RELEASE_1_11_0_DIGESTS}.items():
             self.assertEqual(pin["files"].get(key), digest, f"{key} pin")
@@ -20260,11 +20261,10 @@ class DraftTemplateTypedCountTests(unittest.TestCase):
         self.assertEqual(match.group(0), "2026")
 
 
-class SiteBaseline1173Tests(unittest.TestCase):
+class SiteBaseline1180Tests(unittest.TestCase):
     """The move to baseline 1.16.0, each test failing without its fix:
     no draft template says the site template is under CC0, the copied
-    files the move changes carry their digests in the pinned third
-    1.17.3 draft copy (2a6022d2), the footer
+    files the move changes carry their 1.18.0 release digests, the footer
     signature keeps the plain-address form, and neither the licence page
     nor the disclosure page restates the site template's terms, which
     live only in the template's own served LICENSE and NOTICE.md."""
@@ -20311,17 +20311,17 @@ class SiteBaseline1173Tests(unittest.TestCase):
         self.assertEqual(faults, {},
                          "a draft template says the site template is CC0")
 
-    def test_copied_files_carry_the_1_17_3_release_digests(self):
-        """Each copied file the move to 1.17.3 changes is byte for byte
-        its file in the 1.17.3 release (RELEASE_1_17_3_DIGESTS, from the
-        1.17.3 package files); the pin linter checks only that the pin and
+    def test_copied_files_carry_the_1_18_0_release_digests(self):
+        """Each copied file the 1.16.0 move changes is byte for byte
+        its file in the 1.18.0 release (RELEASE_1_18_0_DIGESTS, from the
+        1.18.0 SHA256SUMS); the pin linter checks only that the pin and
         the copies agree with each other."""
-        self.assertEqual(len(RELEASE_1_17_3_DIGESTS), 6)
-        for key, digest in RELEASE_1_17_3_DIGESTS.items():
+        self.assertEqual(len(RELEASE_1_18_0_DIGESTS), 6)
+        for key, digest in RELEASE_1_18_0_DIGESTS.items():
             with self.subTest(key=key):
                 self.assertEqual(
                     hashlib.sha256((REPO_ROOT / key).read_bytes()).hexdigest(),
-                    digest, f"{key} is not the 1.17.3 release's file")
+                    digest, f"{key} is not the 1.18.0 release's file")
 
     def test_footer_signature_is_the_plain_address_form(self):
         """The footer's signature link carries the 1.16.0 plain-address

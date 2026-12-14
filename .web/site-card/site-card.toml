@@ -1,4 +1,4 @@
-# site-card.toml: the data file of .web/site-card/build_card.js (baseline 1.17.3, SPECIFICATION.md section 7.35).
+# site-card.toml: the data file of .web/site-card/build_card.js (baseline 1.18.0, SPECIFICATION.md section 7.35).
 # Copy, colours and the illustration are owner-approved inputs: change them only on the owner's instruction.
 # name, tld, line1 and line2 carry CARD_IMAGE_ALT in .web/build.py; sub is the subline of the live card image,
 # .web/static/images/grclibrary-card.png. It is not the home page's og:description, which .web/build.py takes from
@@ -25,5 +25,6 @@ line2 = "Engineered like software."
 sub = "360+ documents in 12 domains, with tooling for your AI to align and update them."   # the subline on the live card, .web/static/images/grclibrary-card.png
 art = "../baseline/logos/grclibrary-card.svg"
 logo = "../baseline/logos/grclibrary.svg"
+favicon = "../baseline/logos/grclibrary-favicon.svg"
 word_colour = "#bb75d0"                  # dark --brand of site-grclibrary, .web/baseline/palettes.css
 background = "#110814"                   # dark --bg of site-grclibrary, .web/baseline/palettes.css

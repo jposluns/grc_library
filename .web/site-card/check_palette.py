@@ -19,7 +19,7 @@ independent of --heading-fg) is checked as text (4.5:1) on --band-dark-bg and mu
 --band-dark-fg in OKLab (x 100), so the band's heading is obviously not its text. A palette without its own heading
 colours (palettes.css before 1.17.3, where --heading-fg falls back to var(--text)) fails: replace palettes.css and
 this gate together. Also from 1.17.3 the wide banner's text, in every banner variant (.banner and .banner-fill
-alike; until 1.17.2 a filled title's gradient sat on the bare picture, a ground this gate cannot check), sits on the
+alike; through 1.17.0 a filled title's gradient sat on the bare picture, a ground this gate cannot check), sits on the
 --banner-scrim backing: --banner-ink (the title, declared in every site block of palettes.css, one pale gold for
 every site) and --banner-tagline are each checked as text (4.5:1) on --banner-scrim. Each state requires its site's
 --banner-ink in palettes.css, and the resolved ink must be at least 5.0 apart from --text in OKLab (x 100). The
@@ -39,11 +39,13 @@ From 1.9.1 it also reads the package's baseline.css (by default the one beside p
 in the order a page loads them: palettes.css, site-palette.css, baseline.css. baseline.css declares the family
 tokens (gold, silver, the 3 ordering colours) and the component tokens (chips, buttons, navigation, rails, the
 install picker, the search input, tags, table headers, from 1.11.2 the warm inline ink --ink-warm and, from 1.11.3
-through 1.17.2, the heading ink --heading-fg; from 1.17.3 --heading-fg, the ink of every page title and section
+through 1.17.0, the heading ink --heading-fg; from 1.17.3 --heading-fg, the ink of every page title and section
 heading, is declared in every site block of palettes.css instead, and baseline.css only reads it) inside :where(),
 so a site may override any of them in site-palette.css with no template change, except the 3 gold inks (FIXED_INKS),
 which from 1.17.3 no site may override; this gate resolves each component token through the palette token it names
-(var(--...)) or the site's override, and checks every pair in COMPONENT_PAIRS and FAMILY_PAIRS below.
+(var(--...)) or the site's override, and checks every pair in COMPONENT_PAIRS and FAMILY_PAIRS below. From 1.18.0
+baseline.css also declares the statement's emphasis --statement-em-fg (.statement em), by default var(--accent); a
+site may set it to var(--heading-fg), the heading colour, and the gate checks it as text (4.5:1) on --bg.
 
 Usage (from the repository root; Python 3 standard library only, no network):
   python3 .baseline/check_palette.py --site grclibrary \
@@ -70,7 +72,7 @@ TOKENS = ["bg", "surface-raised", "surface-sunken", "text", "text-muted", "rule"
           "row-tint", "row-hover"] + ["heat-%d" % i for i in range(5)] + ["grp-%d" % i for i in range(1, 7)]
 # Family and component tokens (from 1.9.1), declared in baseline.css; a site may override them in site-palette.css,
 # except FIXED_INKS below (bands, banner, pair and boxes from 1.11.0; ink-warm from 1.11.2; heading-fg from
-# 1.11.3).
+# 1.11.3; statement-em-fg from 1.18.0).
 FAMILY = ["gold", "gold-rule", "silver", "ord-progress", "ord-speed", "ord-cost"]
 COMPONENT = ["chip-fg", "chip-border", "chip-hover-fg", "chip-hover-border", "chip-pressed-fg", "chip-pressed-border",
              "chip-unavailable-fg", "chip-unavailable-bg", "chip-unavailable-border", "button-fg", "button-border", "button-hover-fg",
@@ -85,6 +87,8 @@ COMPONENT = ["chip-fg", "chip-border", "chip-hover-fg", "chip-hover-border", "ch
              "box-bg", "box-border",
              # from 1.11.2: the warm inline ink (span.warm)
              "ink-warm",
+             # from 1.18.0: the statement's emphasis (.statement em), by default var(--accent)
+             "statement-em-fg",
              # from 1.11.3 the heading ink of plain and tinted bands; from 1.17.3 the ink of every page title and
              # section heading (h1, h2, h3 and .doc h4), declared in every site block of palettes.css (one gold for
              # every site, owner ruling 2026-12-09 (17:35), panels Q-GOLD2 and Q-GOLD3 (18:08, 18:57), confirmed by
@@ -116,6 +120,8 @@ COMPONENT_PAIRS = (
     # band-tint-bg, pair-after-bg and box-bg
     + [("ink-warm", ["bg", "surface-raised", "surface-sunken", "code-bg", "callout-bg",
                      "row-tint", "row-hover", "band-tint-bg", "pair-after-bg", "box-bg"], 4.5)]
+    # from 1.18.0: the statement's emphasis (.statement em) as text on --bg, the ground of the hero
+    + [("statement-em-fg", ["bg"], 4.5)]
     # from 1.11.3 the heading ink of plain and tinted bands; from 1.17.3 every page title and section heading
     # reads it, so it is checked as text on every surface a heading sits on: the page and plain band (--bg), the
     # tinted band (--band-tint-bg), the card-grid box and entry card (--box-bg, by default --surface-raised),
@@ -719,6 +725,8 @@ def check_site(sheets, shipped, auxiliary, site, out, site_path=None):
                     need = "1.17.3"
                 elif tok == "ink-warm":
                     need = "1.11.2"
+                elif tok == "statement-em-fg":
+                    need = "1.18.0"
                 elif tok.startswith(("band-", "banner-", "pair-", "box-")):
                     need = "1.11.0"
                 else:

@@ -1,7 +1,7 @@
 /* copy.js: copy-to-clipboard for prompt and command blocks.
    Markup: <pre id="X" class="hascopy"><button class="copy" type="button" data-copy="X" hidden>Copy</button>...</pre>
    Without this script the button stays hidden and the text stays selectable.
-   From 1.17.1 each button's original label is saved once, before any copy, and a repeat copy restarts the
+   From 1.17.3 (prepared as 1.17.1) each button's original label is saved once, before any copy, and a repeat copy restarts the
    3 s window, so a second copy within it restores the saved label and never leaves the button on "Copied".
    A failed copy restores the label and cancels the pending reset, so the button never reads "Copied" for a
    failure and the failure message stays until the next copy. A button's reset clears #copy-status only while
