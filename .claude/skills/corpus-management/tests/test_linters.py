@@ -49349,7 +49349,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-cobit-iso31000-citations.py CWD F bdb88516b2a7be63c386f9d302b931d8ab6c070b3837e9ea6e619babad61eeff
         lint-cobit-title-text.py CWD F effc72d7b5320bdfb6371840aa67de751c55f1f9d34f358909ac82092bedfba9
         lint-collection-enumeration-consistency.py NO_FS F be222202b9df1a9c628e982cbcbd1f104bca12c2948f6661119359494ee0d37f
-        lint-cross-destination-loads.py OWN F 772a6c9ca00240454ea9e4a0a5bb9d8b68a609de1bc01a1bfbc63492b947525a
+        lint-cross-destination-loads.py OWN F 1853db4cf591bcec94ca72cf3cfe5878d64e4fb842dbc48841fa52ff9b5d2e01
         lint-cross-doc-numbers.py CWD F 1e52e0be3d4b626dbadcbb0dff30aaec11e63b6404ca5577ecf5f562ece2b94d
         lint-cross-file-section-names.py CWD F 6e20b7114ab82452d0d9711e80c85235882baae36e108bae7a8ab25eb5830283
         lint-cross-file-section-refs.py CWD F eeaf1d07db7c72f64660a0964614ccb4de1cbd648cfebf94ba96e940b0575c48
@@ -93598,13 +93598,13 @@ class BaselinePinLinterTests(LinterTestCase):
     # its card builder names in VERSION (baseline SPECIFICATION.md line 116,
     # the Builder version label row). One exception, dated 2026-12-01:
     # baseline 1.16.0 keeps the 1.15.2 version labels of the card builder and
-    # of line 1 of .web/baseline/baseline.css on purpose (the template
-    # owner's choice for this release; SPECIFICATION.md line 148), so pin
-    # 1.16.0 is accepted with both labels exactly 1.15.2, and no other pair
-    # is. The relabel is ruled for 1.16.1, not proposed: under
-    # the template owner's ruling of 2026-12-01 to relabel in 1.16.1, both
-    # labels become 1.16.1 in that release, so equality with the pin holds
-    # again from 1.16.1. This is not a less-or-equal rule.
+    # of line 1 of .web/baseline/baseline.css (the 1.18.0 SPECIFICATION.md
+    # line 161, the Version 1.16.0 row), so pin 1.16.0 is accepted with both
+    # labels exactly 1.15.2, and no other pair is. No 1.16.1 was released:
+    # the stylesheet label reads 1.17.0 from 1.17.0 and the builder label
+    # 1.18.0 from 1.18.0 (CHANGELOG.md), so with the repository's pin at
+    # 1.18.0 the exception no longer applies to the repository; the table
+    # keeps it as the 1.16.0 record. This is not a less-or-equal rule.
     PIN_LABEL_EXCEPTIONS = frozenset({
         # (pin version, builder VERSION label, baseline.css line-1 label)
         ("1.16.0", "1.15.2", "1.15.2"),
@@ -93635,7 +93635,7 @@ class BaselinePinLinterTests(LinterTestCase):
             encoding="utf-8")
         release = re.findall(r'^const VERSION = "(\d+\.\d+\.\d+)";$', builder,
                              re.M)
-        self.assertEqual(release, ["1.15.2"], "the pinned builder's release")
+        self.assertEqual(release, ["1.18.0"], "the pinned builder's release")
         line_one = (REPO_ROOT / ".web" / "baseline" / "baseline.css").read_text(
             encoding="utf-8").split("\n", 1)[0]
         sheet = re.findall(r"^/\* baseline\.css (\d+\.\d+\.\d+): ", line_one)
