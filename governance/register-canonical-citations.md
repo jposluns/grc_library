@@ -2,7 +2,7 @@
 
 **Document Title:** Canonical Citations Register\
 **Document Type:** Register\
-**Version:** 1.10.0\
+**Version:** 1.11.0\
 **Date:** 2026-12-15\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -151,6 +151,7 @@ When citing a standard in library content, use the **Standard ID** plus the **Cu
 | NIST SP 800-128 | 2011 | 2011-08 | Guide for Security-Focused Configuration Management of Information Systems (includes updates as of 2019-10-10) | - | - | needs-reconfirm |
 | NIST SP 800-130 | 2013 | 2013-08 | A Framework for Designing Cryptographic Key Management Systems | - | - | needs-reconfirm |
 | NIST SP 800-131A | Rev. 2 | 2019-03 | Transitioning the Use of Cryptographic Algorithms and Key Lengths | Rev. 1, 2011 | - | needs-reconfirm |
+| NIST SP 800-133 | Rev. 2 | 2020-06 | Recommendation for Cryptographic Key Generation (edition and date from the title page of the held text, `grc_library_ref/standards/NIST/NIST-SP-800-133r2--Recommendation-for-Cryptographic-Key-Generation--full-text.md`, which reads "NIST Special Publication 800-133 Revision 2" and "June 2020"; its Appendix A records a revision made in 2019) | Rev. 1 | - | needs-reconfirm |
 | NIST SP 800-137 | 2011 | 2011-09 | Information Security Continuous Monitoring (ISCM) for Federal Information Systems and Organizations | - | - | needs-reconfirm |
 | NIST SP 800-137A | 2020 | 2020-05 | Assessing Information Security Continuous Monitoring (ISCM) Programs | - | - | needs-reconfirm |
 | NIST SP 800-150 | 2016 | 2016-10 | Guide to Cyber Threat Information Sharing | - | - | needs-reconfirm |

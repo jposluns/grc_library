@@ -14669,9 +14669,13 @@ class DraftSiteRenderTests(unittest.TestCase):
          "mapping, each row subject to CBSA acceptance requirement by "
          "requirement. A Canada-UK mutual recognition arrangement is not "
          "recorded in the Compendium, which predates the June 2024 "
-         "arrangement: evidence gathered for AEO-S may be offered in a PIP "
-         "application, but an AEO-S certification is not a formal shortcut "
-         "to CBSA acceptance."),
+         "arrangement. CBSA Memorandum D23-1-1 says that under such an "
+         "arrangement both countries \"recognize each other's members and "
+         "may grant them similar benefits\" (lines 223 to 225); evidence "
+         "gathered for AEO-S may be offered in a PIP application as the "
+         "organization's own candidate evidence, subject to CBSA acceptance "
+         "requirement by requirement, so confirm against the issuing body "
+         "before relying on it."),
         ("supply-chain/matrix-supply-chain-security-programme-alignment.md",
          "| **NEEC**: New Scheme of Certified Companies | Servicio de "
          "Administración Tributaria (SAT) | Mexico | Voluntary "
@@ -15013,12 +15017,27 @@ class DraftSiteRenderTests(unittest.TestCase):
         "CTPAT ↔ AEO-S (UK)":
             "Candidate overlap, not confirmed by a held source: most "
             "domains; UK legal supplements required",
+        # Held broker MSC criterion 3.4 (lines 244 to 265): "Certification
+        # in either CTPAT or an approved AEO is acceptable proof for meeting
+        # program requirements for business partners" (lines 249 to 251),
+        # and current United States MRAs include Canada and "the European
+        # Union (28 member states)" (lines 262 to 264).
         "CTPAT ↔ AEO (EU)":
             "Candidate overlap, not confirmed by a held source: most "
-            "domains; EU legal supplements required",
+            "domains; EU legal supplements required; for business partner "
+            "screening, the held CBP criteria for U.S. Customs Brokers say "
+            "\"Certification in either CTPAT or an approved AEO is "
+            "acceptable proof for meeting program requirements for business "
+            "partners\" and list the European Union among current United "
+            "States MRAs (criterion 3.4)",
         "CTPAT ↔ PIP":
             "Candidate overlap, not confirmed by a held source; subject to "
-            "jurisdiction-specific supplements",
+            "jurisdiction-specific supplements; for business partner "
+            "screening, the held CBP criteria for U.S. Customs Brokers say "
+            "\"Certification in either CTPAT or an approved AEO is "
+            "acceptable proof for meeting program requirements for business "
+            "partners\" and list Canada among current United States MRAs "
+            "(criterion 3.4)",
         # In the earlier repository, the cell described a facilitation
         # benefit at Brazilian customs, which would need a UK-Brazil
         # arrangement that the held WCO AEO Compendium (2020) does not
@@ -15030,6 +15049,33 @@ class DraftSiteRenderTests(unittest.TestCase):
             "held source records",
         "AEO (EU) ↔ OEA (Brazil)":
             "Candidate overlap, not confirmed by a held source",
+        # The pairs the programme summary records from held sources: the
+        # held CBSA page "Partners in Protection: What the program offers"
+        # lists the EU (October 2022, lines 128 to 133) and the UK (June
+        # 2024, lines 134 to 139), and the held Japan Customs AEO Program
+        # pamphlet lists the "United Kingdom(December 2020)" (lines 761 to
+        # 765). CBSA Memorandum D23-1-1 says an arrangement means both
+        # programs "apply similar security standards and site validation
+        # practices when approving businesses for membership" (lines 223
+        # to 225).
+        "PIP ↔ AEO (EU)":
+            "Candidate overlap, subject to each programme's acceptance "
+            "requirement by requirement; CBSA Memorandum D23-1-1 says an "
+            "arrangement means both programs \"apply similar security "
+            "standards and site validation practices when approving "
+            "businesses for membership\" (lines 223 to 225); confirm "
+            "against the issuing body before relying on it",
+        "PIP ↔ AEO-S (UK)":
+            "Candidate overlap, subject to each programme's acceptance "
+            "requirement by requirement; CBSA Memorandum D23-1-1 says an "
+            "arrangement means both programs \"apply similar security "
+            "standards and site validation practices when approving "
+            "businesses for membership\" (lines 223 to 225); confirm "
+            "against the issuing body before relying on it",
+        "AEO-S ↔ AEO (Japan)":
+            "Candidate overlap, subject to each programme's acceptance "
+            "requirement by requirement; confirm against the issuing body "
+            "before relying on it",
         # In the earlier repository, the cell said "Substantial overlap"; no
         # held source compares the UK and EU programmes after the UK's exit
         # (the WCO AEO Compendium 2020, lines 6027 to 6031, still records
@@ -21892,7 +21938,9 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "enhanced facilitation benefits" and said BASC "requires comparable
         IT security controls for Latin American trade routes" with "Key
         overlapping criteria", both settled and unsourced. The tier list's
-        lead-in says no held source confirms a tier or its benefits; the
+        lead-in names the tiers and labels the held CBP booklet's page 11
+        figure gives, calls each description the register's own and asks
+        to confirm each tier and its benefits against CBP; the
         BASC lead-in cites the BASC standard's own IT clause and calls the
         table candidate overlaps."""
         lines = self._lines(self.IT_REGISTER)
@@ -21952,7 +22000,11 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "training must be provided to employees, as required, based on "
         "their functions and position on a regular basis, and that newly "
         "hired employees must receive this training as part of their "
-        "orientation/job skills training; the held booklet says wording "
+        "orientation/job skills training, and, under 12.8, that personnel "
+        "must be trained, as applicable to their functions or positions, on "
+        "the company's cybersecurity policies and procedures, including the "
+        "need to protect passwords/passphrases and computer access; the "
+        "held booklet says wording "
         "such as \"regular basis\" is used to allow Members to customize "
         "their security programs. No held CBP text sets an interval for "
         "this training, so the interval is left to the organization's own "
@@ -25378,7 +25430,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         qualified the cell, but each said what held sources lacked, and each
         time a held source stated one more benefit (most recently the held
         Japan Customs AEO Program pamphlet, lines 757 to 765). The cell now
-        states, with its lines, each benefit held sources state for UK
+        states, with its lines, what held sources say for UK
         AEO-S or for the mutual recognition arrangements that include the
         UK: HMRC's handbook introduction (section 1.5, lines 77 to 79), the
         held CBSA page "Partners in Protection: What the program offers"

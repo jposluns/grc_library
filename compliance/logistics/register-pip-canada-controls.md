@@ -2,7 +2,7 @@
 
 **Document Title:** Canada PIP IT and Cybersecurity Compliance Controls Register\
 **Document Type:** Register\
-**Version:** 1.1.0\
+**Version:** 1.2.0\
 **Date:** 2026-12-15\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -58,7 +58,7 @@ PIP does not publish a numbered IT requirement set; the control references (CYB-
 
 ## PIP-AEO-S alignment
 
-The WCO AEO Compendium (2020) lists PIP and the UK programme (then reported as the European Union programme) among AEO programmes based on the WCO SAFE Framework of Standards. The CBSA lists a June 2024 mutual recognition arrangement with HMRC's AEO Program (held CBSA page "Partners in Protection: What the program offers", lines 134 to 139), and CBSA Memorandum D23-1-1 says such an arrangement "means that both countries customs-trade partnership programs apply similar security standards and site validation practices when approving businesses for membership in their respective programs" (`grc_library_ref/programs/PIP-Canada/PIP-Canada-memo-d23-1-1-pip--full-text.md`, lines 223 to 225); requirement-level overlap between their security requirements is not confirmed by a held source, so the table below is the organization's own candidate mapping, each row subject to CBSA acceptance requirement by requirement. A Canada-UK mutual recognition arrangement is not recorded in the Compendium, which predates the June 2024 arrangement: evidence gathered for AEO-S may be offered in a PIP application, but an AEO-S certification is not a formal shortcut to CBSA acceptance.
+The WCO AEO Compendium (2020) lists PIP and the UK programme (then reported as the European Union programme) among AEO programmes based on the WCO SAFE Framework of Standards. The CBSA lists a June 2024 mutual recognition arrangement with HMRC's AEO Program (held CBSA page "Partners in Protection: What the program offers", lines 134 to 139), and CBSA Memorandum D23-1-1 says such an arrangement "means that both countries customs-trade partnership programs apply similar security standards and site validation practices when approving businesses for membership in their respective programs" (`grc_library_ref/programs/PIP-Canada/PIP-Canada-memo-d23-1-1-pip--full-text.md`, lines 223 to 225); requirement-level overlap between their security requirements is not confirmed by a held source, so the table below is the organization's own candidate mapping, each row subject to CBSA acceptance requirement by requirement. A Canada-UK mutual recognition arrangement is not recorded in the Compendium, which predates the June 2024 arrangement. CBSA Memorandum D23-1-1 says that under such an arrangement both countries "recognize each other's members and may grant them similar benefits" (lines 223 to 225); evidence gathered for AEO-S may be offered in a PIP application as the organization's own candidate evidence, subject to CBSA acceptance requirement by requirement, so confirm against the issuing body before relying on it.
 
 | Control (org) | UK AEO-S Equivalent | Evidence Sharing |
 |---|---|---|
