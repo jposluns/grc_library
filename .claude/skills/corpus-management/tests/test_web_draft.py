@@ -15028,16 +15028,21 @@ class DraftSiteRenderTests(unittest.TestCase):
             "screening, the held CBP criteria for U.S. Customs Brokers say "
             "\"Certification in either CTPAT or an approved AEO is "
             "acceptable proof for meeting program requirements for business "
-            "partners\" and list the European Union among current United "
-            "States MRAs (criterion 3.4)",
+            "partners, and Members must obtain evidence of the "
+            "certification and continue to monitor these business partners\" "
+            "to ensure that they maintain their certification, and list the "
+            "European Union among United States MRAs as of March 2020 "
+            "(criterion 3.4)",
         "CTPAT ↔ PIP":
             "Candidate overlap, not confirmed by a held source; subject to "
             "jurisdiction-specific supplements; for business partner "
             "screening, the held CBP criteria for U.S. Customs Brokers say "
             "\"Certification in either CTPAT or an approved AEO is "
             "acceptable proof for meeting program requirements for business "
-            "partners\" and list Canada among current United States MRAs "
-            "(criterion 3.4)",
+            "partners, and Members must obtain evidence of the "
+            "certification and continue to monitor these business partners\" "
+            "to ensure that they maintain their certification, and list Canada "
+            "among United States MRAs as of March 2020 (criterion 3.4)",
         # In the earlier repository, the cell described a facilitation
         # benefit at Brazilian customs, which would need a UK-Brazil
         # arrangement that the held WCO AEO Compendium (2020) does not
