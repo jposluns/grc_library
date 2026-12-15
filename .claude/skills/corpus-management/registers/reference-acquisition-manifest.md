@@ -8,7 +8,7 @@ Do not edit by hand. Regenerate with `python3 .claude/skills/corpus-management/t
 **Document Title:** Reference-Acquisition Manifest\
 **Document Type:** Guide\
 **Version:** 1.0.1\
-**Date:** 2026-12-06\
+**Date:** 2026-12-14\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](../../../../README.md), [`governance/portal.md`](../../../../governance/portal.md)\
@@ -45,7 +45,7 @@ from `grc_library_ref/catalogue.yml`; regenerate on any reference-base change (t
 generator is maintainer-side, never a CI gate, so the public repo stays clonable
 without the private reference sibling).
 
-## Standards (295: 194 free, 101 licensed)
+## Standards (297: 196 free, 101 licensed)
 
 | Title | Version / edition | Issuer | Upstream URL | Acquisition |
 | --- | --- | --- | --- | --- |
@@ -259,6 +259,7 @@ without the private reference sibling).
 | NIST SP 800-128, Guide for Security-Focused Configuration Management of Information Systems |  | NIST |  | FREE |
 | NIST SP 800-130, A Framework for Designing Cryptographic Key Management Systems | SP 800-130 (August 2013) | NIST |  | FREE |
 | NIST SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths | SP 800-131A Rev. 2 (March 2019) | NIST |  | FREE |
+| NIST SP 800-133 Rev. 2, Recommendation for Cryptographic Key Generation | SP 800-133 Rev. 2 (June 2020) | NIST |  | FREE |
 | NIST SP 800-137, Information Security Continuous Monitoring (ISCM) for Federal Information Systems and Organizations |  | NIST |  | FREE |
 | NIST SP 800-137A, Assessing Information Security Continuous Monitoring (ISCM) Programs |  | NIST |  | FREE |
 | NIST SP 800-145, The NIST Definition of Cloud Computing | SP 800-145 (September 2011) | NIST |  | FREE |
@@ -300,6 +301,7 @@ without the private reference sibling).
 | NIST SP 800-221, Enterprise Impact of Information and Communications Technology Risk |  | NIST |  | FREE |
 | NIST SP 800-221A, Information and Communications Technology (ICT) Risk Outcomes |  | NIST |  | FREE |
 | NIST SP 800-226, Guidelines for Evaluating Differential Privacy Guarantees | SP 800-226 (March 2025) | NIST |  | FREE |
+| NIST SP 800-227, Recommendations for Key-Encapsulation Mechanisms | SP 800-227 (September 2025) | NIST |  | FREE |
 | NIST SP 800-239 ipd, AI Data Center Security Analysis: A High-Performance Computing (HPC) Driven Approach (INITIAL PUBLIC DRAFT) |  | NIST |  | FREE |
 | NIST SP 800-30 Rev. 1, Guide for Conducting Risk Assessments |  | NIST |  | FREE |
 | NIST SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems |  | NIST |  | FREE |
@@ -345,7 +347,7 @@ without the private reference sibling).
 | NIST SP 800-94, Guide to Intrusion Detection and Prevention Systems (IDPS) |  | NIST |  | FREE |
 | NIST SP 800-95, Guide to Secure Web Services | SP 800-95 (August 2007) | NIST |  | FREE |
 
-## Frameworks (342: 304 free, 38 licensed)
+## Frameworks (344: 306 free, 38 licensed)
 
 | Title | Version / edition | Issuer | Upstream URL | Acquisition |
 | --- | --- | --- | --- | --- |
@@ -376,6 +378,7 @@ without the private reference sibling).
 | BASC International Standards Implementation Guide V6-2022 (CSMS) |  | BASC |  | LICENSED |
 | Basel Framework SCO, Scope and definitions (includes SCO60 Cryptoasset exposures), generated 27 September 2026 from the BIS Basel Framework data | BIS-generated standard PDF, 27/09/2026, 67 pages; SCO60 Cryptoasset exposures at page contents entry 60 | Basel Committee on Banking Supervision |  | FREE |
 | Brazil ANPD Guia orientativo: Cookies e protecao de dados pessoais (Versao 1.0, October 2022) | Guia orientativo Cookies e protecao de dados pessoais, Versao 1.0, publicacao digital outubro/2022 (ANPD) | Autoridade Nacional de Protecao de Dados (ANPD), Brazil |  | FREE |
+| Broker Cybersecurity Incident Procedures | March 12, 2024, CBP Publication No. 3609-0324 | US Customs and Border Protection |  | FREE |
 | Canada CCCS Baseline Cyber Security Controls for Small and Medium Organizations (V1.2) | V1.2, February 2020 (third release) | Canadian Centre for Cyber Security |  | FREE |
 | Canada CCCS Baseline Security Requirements for Network Security Zones (ITSP.80.022) | version 2.0, effective 2021-01-12 (confirmed current upstream 2026-07-15) | Canadian Centre for Cyber Security |  | FREE |
 | Canada CCCS Developing Your Incident Response Plan (ITSAP.40.003) | ITSAP.40.003, 2026-01 | Canadian Centre for Cyber Security |  | FREE |
@@ -432,8 +435,9 @@ without the private reference sibling).
 | CCCS ITSP.50.103 Guidance on the Security Categorization of Cloud-Based Services | ITSP.50.103, Rev.1 (effective 2020-05-20) | Canadian Centre for Cyber Security (CCCS) | https://www.cyber.gc.ca/en/guidance/guidance-security-categorization-cloud-based-services-itsp50103 | FREE |
 | Choosing Secure and Verifiable Technologies (2024) | December 2024 | Australian Signals Directorate Australian Cyber Security Centre (lead), with the Canadian Centre for Cyber Security and other co-sealers |  | FREE |
 | CIS Controls v8 Change Log (v7.1 to v8 mapping) |  | CIS |  | FREE |
-| CIS Critical Security Controls v8 (controls workbook, Controls V8 sheet) |  | CIS |  | FREE |
-| CIS Critical Security Controls v8 (full text) |  | CIS |  | FREE |
+| CIS Controls v8.1.2 Change Log (v8 to v8.1.2 changes) | Version 8.1 (March 2025) | CIS | https://www.cisecurity.org/controls/v8-1/ | FREE |
+| CIS Critical Security Controls v8.1.2 (controls workbook, Controls v8.1.2 sheet) | Version 8.1 (March 2025) | CIS | https://www.cisecurity.org/controls/v8-1/ | FREE |
+| CIS Critical Security Controls v8.1.2 (full text) | Version 8.1 (March 2025) | CIS | https://www.cisecurity.org/controls/v8-1/ | FREE |
 | CISA BOD 26-04: Implementation Guidance for Prioritizing Security Updates Based on Risk | Issued June 10, 2026; updated August 25, 2026 | CISA | https://www.cisa.gov/news-events/directives/bod-26-04-implementation-guidance-prioritizing-security-updates-based-risk | FREE |
 | CISA Zero Trust Maturity Model Version 2.0 (April 2023) | Version 2.0, April 2023 | CISA |  | FREE |
 | Cloud Security Alliance AI Model Risk Management Framework (2024) |  | CSA |  | FREE |
@@ -692,7 +696,7 @@ without the private reference sibling).
 | VDA Information Security Assessment (ISA) catalogue ISA2027.1 (English) | Version 2027.1, 2026-09-30 (Cover sheet) | VDA |  | FREE |
 | Vulnerability Scans and Approved Scanning Vendors (ASV): A PCI SSC Resource Guide |  | PCI SSC |  | FREE |
 
-## Legislation (256: 256 free, 0 licensed)
+## Legislation (257: 257 free, 0 licensed)
 
 | Title | Version / edition | Issuer | Upstream URL | Acquisition |
 | --- | --- | --- | --- | --- |
@@ -928,6 +932,7 @@ without the private reference sibling).
 | UAE Federal Decree-Law No. 45 of 2021 on the Protection of Personal Data (Arabic original) | Federal Decree-Law No. 45 of 2021 (Arabic original text) | United Arab Emirates |  | FREE |
 | UAE Federal Decree-Law No. 45 of 2021 on the Protection of Personal Data, English translation | Federal Decree-Law No. 45 of 2021 (Executive Regulations not yet issued as of 2026-08-14) | United Arab Emirates |  | FREE |
 | United Kingdom Data (Use and Access) Act 2025 (c. 18) | As enacted (Royal Assent 19 June 2025) | UK |  | FREE |
+| United Kingdom Data (Use and Access) Act 2025 (Commencement No. 6 and Transitional and Saving Provisions) Regulations 2026 (S.I. 2026/82) | Made 29 January 2026 | UK | https://www.legislation.gov.uk/uksi/2026/82/contents | FREE |
 | United Kingdom Data (Use and Access) Act 2025 (Commencement No. 9 and Transitional and Saving Provisions) Regulations 2026 (S.I. 2026/1015) | Made 10 September 2026 | UK |  | FREE |
 | United Kingdom Data Protection Act 2018 (c. 12) |  | UK |  | FREE |
 | United Kingdom General Data Protection Regulation (UK GDPR; retained Regulation (EU) 2016/679), consolidated text | consolidated on legislation.gov.uk as retrieved 2026-09-29, including Data (Use and Access) Act 2025 amendments (for example Articles 12A and 22A-22D, in force 5 February 2026) | UK | https://www.legislation.gov.uk/eur/2016/679/contents | FREE |
@@ -953,7 +958,7 @@ without the private reference sibling).
 | Virginia Consumer Data Protection Act (VCDPA), Code of Virginia Title 59.1 Chapter 53 |  | US |  | FREE |
 | Yukon Access to Information and Protection of Privacy Act (SY 2018, c. 9) | SY 2018 c. 9, consolidated | Canada (Yukon) |  | FREE |
 
-## Programs (51: 50 free, 1 licensed)
+## Programs (66: 65 free, 1 licensed)
 
 | Title | Version / edition | Issuer | Upstream URL | Acquisition |
 | --- | --- | --- | --- | --- |
@@ -975,7 +980,11 @@ without the private reference sibling).
 | Canada Voluntary Code of Conduct on the Responsible Development and Management of Advanced Generative AI Systems (ISED, 2023) | September 2023 (ISED page, date modified 2026-06-04) | Innovation, Science and Economic Development Canada |  | FREE |
 | Canada's National Cyber Security Strategy: Securing Canada's Digital Future (2025) | Public Safety Canada, 2025 (Cat. PS4-239/2025E-PDF, ISBN 978-0-660-72268-9) | Public Safety Canada |  | FREE |
 | Canadian Sovereign AI Compute Strategy | modified 2026-06-04 | Innovation, Science and Economic Development Canada |  | FREE |
+| Contact us: Trusted Trader Portal and Partners in Protection | modified 2026-07-28 | Canada Border Services Agency | https://www.cbsa-asfc.gc.ca/services/security-securite/business-affaires/ttp-pndc/contact-eng.html | FREE |
 | CTPAT Cybersecurity Checklist Sample (CTPAT Job Aid) |  | US Customs and Border Protection |  | FREE |
+| CTPAT Minimum Security Criteria - U.S. Customs Brokers | March 2020, Publication Number 0990-0420 | US Customs and Border Protection |  | FREE |
+| CTPAT Minimum Security Criteria Booklet for U.S. Customs Brokers | March 2020, CBP Publication # 1109-0520 | US Customs and Border Protection |  | FREE |
+| Customs Notice 19-23 - FAST Notices for Trusted Trader Programs | Revised 19 June 2020 (issued Ottawa, December 09, 2019) | Canada Border Services Agency | https://www.cbsa-asfc.gc.ca/publications/cn-ad/cn19-23-eng.html | FREE |
 | EU Authorised Economic Operator (AEO) Guidelines, TAXUD/B2/047/2011 Rev.6 (2016) |  | European Commission (DG TAXUD) |  | FREE |
 | FedRAMP Consolidated Rules 2026 dataset (machine-readable JSON) | FedRAMP consolidated rules dataset fedramp-consolidated-rules.json, repo FedRAMP/rules git HEAD commit 7227d7f54397213799c1ad8255301b4ca1f88e1d (committed 2026-07-06), retrieved 2026-07-07. 2026 Public Preview snapshot (evolving, not a frozen release). | US General Services Administration (FedRAMP) |  | FREE |
 | FedRAMP Consolidated Rules 2026 JSON schema (machine-readable) | FedRAMP consolidated-rules JSON schema, repo FedRAMP/rules git HEAD commit 7227d7f54397213799c1ad8255301b4ca1f88e1d (committed 2026-07-06), retrieved 2026-07-07. 2026 Public Preview snapshot (evolving, not a frozen release). | US General Services Administration (FedRAMP) |  | FREE |
@@ -1001,13 +1010,24 @@ without the private reference sibling).
 | HMRC Customs Technical Handbook, Authorised Economic Operator: AEO Criteria, Security and Safety (AEOS only) (updated 17 July 2025) | gov.uk guidance page, public_updated_at 2025-07-17 | HM Revenue and Customs |  | FREE |
 | HMRC Customs Technical Handbook, Authorised Economic Operator: General Information (updated 17 July 2025) | gov.uk guidance page, public_updated_at 2025-07-17 | HM Revenue and Customs |  | FREE |
 | HMRC Customs Technical Handbook, Authorised Economic Operator: Introduction (updated 17 July 2025) | gov.uk guidance page, public_updated_at 2025-07-17 | HM Revenue and Customs |  | FREE |
+| How to apply to Partners in Protection | modified 2026-04-20 | Canada Border Services Agency | https://www.cbsa-asfc.gc.ca/services/security-securite/business-affaires/ttp-pndc/pip-pep/apply-demander-eng.html | FREE |
 | Japan Customs Authorized Economic Operator (AEO) Program (pamphlet) |  | Japan Customs (Ministry of Finance) |  | FREE |
+| Join Partners in Protection: Streamline the border process and improve security | modified 2026-03-03 | Canada Border Services Agency | https://www.cbsa-asfc.gc.ca/services/security-securite/business-affaires/ttp-pndc/pip-pep/menu-eng.html | FREE |
+| Memorandum D23-1-1: Partners in Protection Program | Ottawa, April 28, 2026 (HTML page date modified 2026-04-24) | Canada Border Services Agency | https://www.cbsa-asfc.gc.ca/publications/dm-md/d23/d23-1-1-eng.html | FREE |
 | Mexico: Lineamientos del Sistema Electronico para el Control de Inventarios de Importaciones Temporales (IMMEX) |  | SAT (Mexico) |  | FREE |
 | Partners in Protection (PIP) security requirements (public criteria summary) |  | Canada Border Services Agency |  | FREE |
+| Partners in Protection program | modified 2023-12-21 | Canada Border Services Agency | https://www.cbsa-asfc.gc.ca/prog/pip-pep/menu-eng.html | FREE |
+| Partners in Protection: After you apply | modified 2026-03-03 | Canada Border Services Agency | https://www.cbsa-asfc.gc.ca/services/security-securite/business-affaires/ttp-pndc/pip-pep/tc-mod-eng.html | FREE |
+| Partners in Protection: Before you apply: Create a Trusted Trader portal account | modified 2026-03-03 | Canada Border Services Agency | https://www.cbsa-asfc.gc.ca/services/security-securite/business-affaires/ttp-pndc/pip-pep/account-compte-eng.html | FREE |
+| Partners in Protection: How to use cargo seals | modified 2023-12-21 | Canada Border Services Agency | https://www.cbsa-asfc.gc.ca/services/security-securite/business-affaires/ttp-pndc/pip-pep/seals-scelles-eng.html | FREE |
+| Partners in Protection: Securing and facilitating trade in North America | modified 2023-12-19 | Canada Border Services Agency | https://www.cbsa-asfc.gc.ca/services/security-securite/business-affaires/ttp-pndc/pip-pep/aeo-oea-eng.html | FREE |
+| Partners in Protection: What the program offers | modified 2026-03-03 | Canada Border Services Agency | https://www.cbsa-asfc.gc.ca/services/security-securite/business-affaires/ttp-pndc/pip-pep/ben-avt-eng.html | FREE |
+| Partners in Protection: Who is eligible | modified 2026-06-01 | Canada Border Services Agency | https://www.cbsa-asfc.gc.ca/services/security-securite/business-affaires/ttp-pndc/pip-pep/elig-eng.html | FREE |
 | Singapore Secure Trade Partnership (STP) Handbook (March 2026) |  | Singapore Customs |  | FREE |
 | TISAX Participant Handbook (Version 2.8, 2025-03-13) | Version 2.8, 2025-03-13 (ENX doc ID 602) | ENX Association |  | LICENSED |
+| Trusted Trader programs: Facilitating the movement of cross-border trade | modified 2026-01-02 | Canada Border Services Agency | https://www.cbsa-asfc.gc.ca/services/security-securite/business-affaires/ttp-pndc/menu-eng.html | FREE |
 | WCO Compendium of Authorized Economic Operator Programmes (2020 edition) |  | World Customs Organization |  | FREE |
 | WCO SAFE Framework of Standards (2025 edition) | 2025 edition (dated June 2025, published September 2025); current upstream, confirmed 2026-07-11; 2021 edition retired to .superseded/ | World Customs Organization | https://www.wcoomd.org/-/media/wco/public/global/pdf/topics/facilitation/instruments-and-tools/tools/safe-package/safe-framework-2025_en.pdf | FREE |
 
-**Total: 944 sources (804 free, 140 licensed).**
+**Total: 964 sources (824 free, 140 licensed).**
 

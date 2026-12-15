@@ -2,8 +2,8 @@
 
 **Document Title:** Canada PIP IT and Cybersecurity Compliance Controls Register\
 **Document Type:** Register\
-**Version:** 1.0.10\
-**Date:** 2026-11-14\
+**Version:** 1.1.0\
+**Date:** 2026-12-15\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/logistics/README.md`](README.md), [`compliance/logistics/annex-logistics-sector-requirements.md`](annex-logistics-sector-requirements.md), [`compliance/logistics/annex-aeo-united-kingdom-cybersecurity.md`](annex-aeo-united-kingdom-cybersecurity.md), [`compliance/logistics/register-ctpat-united-states-it-controls.md`](register-ctpat-united-states-it-controls.md), [`compliance/logistics/register-basc-it-responsibilities.md`](register-basc-it-responsibilities.md), [`compliance/policy-compliance-and-audit-management.md`](../policy-compliance-and-audit-management.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../policy-legal-and-regulatory-compliance.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](../../supply-chain/framework-supplier-and-cloud-governance.md), [`supply-chain/matrix-supply-chain-security-programme-alignment.md`](../../supply-chain/matrix-supply-chain-security-programme-alignment.md)\
@@ -23,7 +23,7 @@ This register documents the organization's IT and cybersecurity controls and map
 **Programme authority:** Canada Border Services Agency (CBSA)\
 **UK parallel programme:** Authorized Economic Operator Security and Safety (AEO-S), administered by HMRC\
 **US parallel programme:** Customs-Trade Partnership Against Terrorism (CTPAT), administered by CBP\
-**Mutual recognition:** The CBSA maintains Authorized Economic Operator mutual recognition arrangements with partner customs administrations; the held reference material documents the Canada-Mexico AEO mutual recognition arrangement, signed in Cancun, Mexico, on 11 May 2016. Organizations holding a partner-programme certification (for example CTPAT, or an AEO or AEO-S scheme) should confirm the current scope of any applicable arrangement against the CBSA's published mutual recognition arrangements before relying on it for evidence reuse. That UK AEO-S certification is comparable to PIP is not confirmed by a held source; the WCO AEO Compendium (2020) lists both programmes (the UK's then reported as the European Union programme) among operational AEO programmes, and a Canada-UK mutual recognition arrangement is not recorded in it.
+**Mutual recognition:** The CBSA maintains Authorized Economic Operator mutual recognition arrangements with partner customs administrations; the held reference material documents the Canada-Mexico AEO mutual recognition arrangement, signed in Cancun, Mexico, on 11 May 2016. Organizations holding a partner-programme certification (for example CTPAT, or an AEO or AEO-S scheme) should confirm the current scope of any applicable arrangement against the CBSA's published mutual recognition arrangements before relying on it for evidence reuse. The CBSA lists a June 2024 mutual recognition arrangement with HMRC's AEO Program and says that, by signing an arrangement, both administrations acknowledge that their trusted trader programs are compatible (held CBSA page "Partners in Protection: What the program offers", `grc_library_ref/programs/PIP-Canada/PIP-Canada-pip-benefits--full-text.md`, lines 75 to 79 and 134 to 139); requirement-level comparability of UK AEO-S certification with PIP is not confirmed by a held source; the WCO AEO Compendium (2020) lists both programmes (the UK's then reported as the European Union programme) among operational AEO programmes, and a Canada-UK mutual recognition arrangement is not recorded in it.
 
 ---
 
@@ -58,7 +58,7 @@ PIP does not publish a numbered IT requirement set; the control references (CYB-
 
 ## PIP-AEO-S alignment
 
-The WCO AEO Compendium (2020) lists PIP and the UK programme (then reported as the European Union programme) among AEO programmes based on the WCO SAFE Framework of Standards. Overlap between their security requirements is not confirmed by a held source, so the table below is the organization's own candidate mapping, each row subject to CBSA acceptance requirement by requirement. A Canada-UK mutual recognition arrangement is not recorded in the Compendium: evidence gathered for AEO-S may be offered in a PIP application, but an AEO-S certification is not a formal shortcut to CBSA acceptance.
+The WCO AEO Compendium (2020) lists PIP and the UK programme (then reported as the European Union programme) among AEO programmes based on the WCO SAFE Framework of Standards. The CBSA lists a June 2024 mutual recognition arrangement with HMRC's AEO Program (held CBSA page "Partners in Protection: What the program offers", lines 134 to 139), and CBSA Memorandum D23-1-1 says such an arrangement "means that both countries customs-trade partnership programs apply similar security standards and site validation practices when approving businesses for membership in their respective programs" (`grc_library_ref/programs/PIP-Canada/PIP-Canada-memo-d23-1-1-pip--full-text.md`, lines 223 to 225); requirement-level overlap between their security requirements is not confirmed by a held source, so the table below is the organization's own candidate mapping, each row subject to CBSA acceptance requirement by requirement. A Canada-UK mutual recognition arrangement is not recorded in the Compendium, which predates the June 2024 arrangement: evidence gathered for AEO-S may be offered in a PIP application, but an AEO-S certification is not a formal shortcut to CBSA acceptance.
 
 | Control (org) | UK AEO-S Equivalent | Evidence Sharing |
 |---|---|---|
