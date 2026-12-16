@@ -2,8 +2,8 @@
 
 **Document Title:** Developer Security Requirements\
 **Document Type:** Standard\
-**Version:** 1.1.40\
-**Date:** 2026-10-29\
+**Version:** 1.2.0\
+**Date:** 2026-12-16\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`dev-security/standard-security-baseline-and-standards-reference.md`](standard-security-baseline-and-standards-reference.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`dev-security/standard-security-quick-reference.md`](standard-security-quick-reference.md), [`security/standard-privileged-access-management.md`](../security/standard-privileged-access-management.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md)\
@@ -145,7 +145,7 @@ Secret rotation must work without a code deployment. Hard-coded secrets that req
 
 | Use Case | Approved | Prohibited |
 | --- | --- | --- |
-| Symmetric encryption | AES-256-GCM | DES, 3DES, RC4, Blowfish |
+| Symmetric encryption | AES-256-GCM, ChaCha20-Poly1305, and AES-128-GCM only as the TLS 1.3 interoperability carve-out in the Symmetric encryption row of the Encryption and Key Management Policy, section 6, permits | DES, 3DES, RC4, Blowfish |
 | Asymmetric encryption | RSA-4096, EC P-384 | RSA < 4096 |
 | Key exchange | ECDHE, DHE (DH group ≥ 3072 bits, private exponent ≥ 256 bits) (approved protocols: [Approved Key-Agreement Protocols Register](../security/register-approved-key-agreement-protocols.md)) | Static RSA, DH < 3072 |
 | Hashing (integrity) | SHA-512, BLAKE2b-512 (an externally mandated digest format keeps its own algorithm for interoperability only, per the Encryption and Key Management Policy) | MD5, SHA-1 |
