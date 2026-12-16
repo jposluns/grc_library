@@ -8,7 +8,7 @@ Do not edit by hand. Regenerate with `python3 .claude/skills/corpus-management/t
 **Document Title:** Adopter Portal\
 **Document Type:** Guide\
 **Version:** 1.3.2\
-**Date:** 2026-12-13\
+**Date:** 2026-12-15\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](../README.md), [`.claude/skills/corpus-management/docs/adopter-guide.md`](../.claude/skills/corpus-management/docs/adopter-guide.md), [`governance/decision-tree.md`](decision-tree.md), [`governance/maturity-scorecard.md`](maturity-scorecard.md), [`governance/register-document-index-and-classification.md`](../governance/register-document-index-and-classification.md)\
@@ -315,7 +315,7 @@ The GRC programme leadership needs the controlled vocabulary, registers, matrice
 - [Assurance Map Register](../risk/register-assurance-map.md) (maturity: Mature)
 - [BASC IT Compliance Monitoring and KPIs](../compliance/logistics/register-basc-it-compliance-kpis.md) (maturity: Mature)
 - [BASC IT and Information Security Responsibilities](../compliance/logistics/register-basc-it-responsibilities.md) (maturity: Mature)
-- [Canada PIP IT and Cybersecurity Compliance Controls Register](../compliance/logistics/register-pip-canada-controls.md) (maturity: Baseline)
+- [Canada PIP IT and Cybersecurity Compliance Controls Register](../compliance/logistics/register-pip-canada-controls.md) (maturity: Mature)
 - [Canonical Citations Register](../governance/register-canonical-citations.md) (maturity: Mature)
 - [Compliance Obligations Register Template](../compliance/register-compliance-obligations-template.md) (maturity: Baseline)
 - [Coverage Gap Analysis Register](../governance/register-coverage-gaps.md) (maturity: Mature)
@@ -329,8 +329,8 @@ The GRC programme leadership needs the controlled vocabulary, registers, matrice
 - [Key Terms and Definitions Register](../governance/register-key-terms-and-definitions.md) (maturity: Mature)
 - [Role Authority Register](../governance/register-role-authority.md) (maturity: Mature)
 - [Scenario Risk Catalogue](../risk/register-scenario-risk-catalogue.md) (maturity: Baseline)
-- [US CTPAT IT and Cybersecurity Compliance Controls Register](../compliance/logistics/register-ctpat-united-states-it-controls.md) (maturity: Baseline)
-- [US CTPAT Minimum Security Criteria Controls Register](../compliance/logistics/register-ctpat-united-states-msc-controls.md) (maturity: Baseline)
+- [US CTPAT IT and Cybersecurity Compliance Controls Register](../compliance/logistics/register-ctpat-united-states-it-controls.md) (maturity: Mature)
+- [US CTPAT Minimum Security Criteria Controls Register](../compliance/logistics/register-ctpat-united-states-msc-controls.md) (maturity: Mature)
 
 ### Specification
 
@@ -638,12 +638,12 @@ The Chief Compliance Officer needs the compliance and audit policies, the regula
 
 - [BASC IT Compliance Monitoring and KPIs](../compliance/logistics/register-basc-it-compliance-kpis.md) (maturity: Mature)
 - [BASC IT and Information Security Responsibilities](../compliance/logistics/register-basc-it-responsibilities.md) (maturity: Mature)
-- [Canada PIP IT and Cybersecurity Compliance Controls Register](../compliance/logistics/register-pip-canada-controls.md) (maturity: Baseline)
+- [Canada PIP IT and Cybersecurity Compliance Controls Register](../compliance/logistics/register-pip-canada-controls.md) (maturity: Mature)
 - [Compliance Obligations Register Template](../compliance/register-compliance-obligations-template.md) (maturity: Baseline)
 - [Crypto-Asset Domain Inventory Register](../crypto/register-crypto-asset-inventory.md) (maturity: Draft)
 - [Global Regulatory Applicability Register](../compliance/register-global-regulatory-applicability.md) (maturity: Baseline)
-- [US CTPAT IT and Cybersecurity Compliance Controls Register](../compliance/logistics/register-ctpat-united-states-it-controls.md) (maturity: Baseline)
-- [US CTPAT Minimum Security Criteria Controls Register](../compliance/logistics/register-ctpat-united-states-msc-controls.md) (maturity: Baseline)
+- [US CTPAT IT and Cybersecurity Compliance Controls Register](../compliance/logistics/register-ctpat-united-states-it-controls.md) (maturity: Mature)
+- [US CTPAT Minimum Security Criteria Controls Register](../compliance/logistics/register-ctpat-united-states-msc-controls.md) (maturity: Mature)
 
 ### Standard
 

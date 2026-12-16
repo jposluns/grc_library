@@ -14647,17 +14647,35 @@ class DraftSiteRenderTests(unittest.TestCase):
          "numbered information-technology requirement set. The control "
          "references below are the organization's own, mapped to those PIP "
          "cybersecurity expectations."),
+        # The held CBSA page lists the June 2024 HMRC arrangement (lines 134
+        # to 139) and Memorandum D23-1-1 says an arrangement means similar
+        # security standards (lines 223 to 225), so the overlap is
+        # unconfirmed only at requirement level.
         ("compliance/logistics/register-pip-canada-controls.md",
          "The WCO AEO Compendium (2020) lists PIP and the UK programme "
          "(then reported as the European Union programme) among AEO "
-         "programmes based on the WCO SAFE Framework of Standards. Overlap "
+         "programmes based on the WCO SAFE Framework of Standards. The CBSA "
+         "lists a June 2024 mutual recognition arrangement with HMRC's AEO "
+         "Program (held CBSA page \"Partners in Protection: What the "
+         "program offers\", lines 134 to 139), and CBSA Memorandum D23-1-1 "
+         "says such an arrangement \"means that both countries "
+         "customs-trade partnership programs apply similar security "
+         "standards and site validation practices when approving "
+         "businesses for membership in their respective programs\" "
+         "(`grc_library_ref/programs/PIP-Canada/PIP-Canada-memo-d23-1-1-"
+         "pip--full-text.md`, lines 223 to 225); requirement-level overlap "
          "between their security requirements is not confirmed by a held "
          "source, so the table below is the organization's own candidate "
          "mapping, each row subject to CBSA acceptance requirement by "
          "requirement. A Canada-UK mutual recognition arrangement is not "
-         "recorded in the Compendium: evidence gathered for AEO-S may be "
-         "offered in a PIP application, but an AEO-S certification is not "
-         "a formal shortcut to CBSA acceptance."),
+         "recorded in the Compendium, which predates the June 2024 "
+         "arrangement. CBSA Memorandum D23-1-1 says that under such an "
+         "arrangement both countries \"recognize each other's members and "
+         "may grant them similar benefits\" (lines 223 to 225); evidence "
+         "gathered for AEO-S may be offered in a PIP application as the "
+         "organization's own candidate evidence, subject to CBSA acceptance "
+         "requirement by requirement, so confirm against the issuing body "
+         "before relying on it."),
         ("supply-chain/matrix-supply-chain-security-programme-alignment.md",
          "| **NEEC**: New Scheme of Certified Companies | Servicio de "
          "Administración Tributaria (SAT) | Mexico | Voluntary "
@@ -14999,12 +15017,32 @@ class DraftSiteRenderTests(unittest.TestCase):
         "CTPAT ↔ AEO-S (UK)":
             "Candidate overlap, not confirmed by a held source: most "
             "domains; UK legal supplements required",
+        # Held broker MSC criterion 3.4 (lines 244 to 265): "Certification
+        # in either CTPAT or an approved AEO is acceptable proof for meeting
+        # program requirements for business partners" (lines 249 to 251),
+        # and current United States MRAs include Canada and "the European
+        # Union (28 member states)" (lines 262 to 264).
         "CTPAT ↔ AEO (EU)":
             "Candidate overlap, not confirmed by a held source: most "
-            "domains; EU legal supplements required",
+            "domains; EU legal supplements required; for business partner "
+            "screening, the held CBP criteria for U.S. Customs Brokers say "
+            "\"Certification in either CTPAT or an approved AEO is "
+            "acceptable proof for meeting program requirements for business "
+            "partners, and Members must obtain evidence of the "
+            "certification and continue to monitor these business partners\" "
+            "to ensure that they maintain their certification, and list the "
+            "European Union among United States MRAs as of March 2020 "
+            "(criterion 3.4)",
         "CTPAT ↔ PIP":
             "Candidate overlap, not confirmed by a held source; subject to "
-            "jurisdiction-specific supplements",
+            "jurisdiction-specific supplements; for business partner "
+            "screening, the held CBP criteria for U.S. Customs Brokers say "
+            "\"Certification in either CTPAT or an approved AEO is "
+            "acceptable proof for meeting program requirements for business "
+            "partners, and Members must obtain evidence of the "
+            "certification and continue to monitor these business partners\" "
+            "to ensure that they maintain their certification, and list Canada "
+            "among United States MRAs as of March 2020 (criterion 3.4)",
         # In the earlier repository, the cell described a facilitation
         # benefit at Brazilian customs, which would need a UK-Brazil
         # arrangement that the held WCO AEO Compendium (2020) does not
@@ -15016,6 +15054,33 @@ class DraftSiteRenderTests(unittest.TestCase):
             "held source records",
         "AEO (EU) ↔ OEA (Brazil)":
             "Candidate overlap, not confirmed by a held source",
+        # The pairs the programme summary records from held sources: the
+        # held CBSA page "Partners in Protection: What the program offers"
+        # lists the EU (October 2022, lines 128 to 133) and the UK (June
+        # 2024, lines 134 to 139), and the held Japan Customs AEO Program
+        # pamphlet lists the "United Kingdom(December 2020)" (lines 761 to
+        # 765). CBSA Memorandum D23-1-1 says an arrangement means both
+        # programs "apply similar security standards and site validation
+        # practices when approving businesses for membership" (lines 223
+        # to 225).
+        "PIP ↔ AEO (EU)":
+            "Candidate overlap, subject to each programme's acceptance "
+            "requirement by requirement; CBSA Memorandum D23-1-1 says an "
+            "arrangement means both programs \"apply similar security "
+            "standards and site validation practices when approving "
+            "businesses for membership\" (lines 223 to 225); confirm "
+            "against the issuing body before relying on it",
+        "PIP ↔ AEO-S (UK)":
+            "Candidate overlap, subject to each programme's acceptance "
+            "requirement by requirement; CBSA Memorandum D23-1-1 says an "
+            "arrangement means both programs \"apply similar security "
+            "standards and site validation practices when approving "
+            "businesses for membership\" (lines 223 to 225); confirm "
+            "against the issuing body before relying on it",
+        "AEO-S ↔ AEO (Japan)":
+            "Candidate overlap, subject to each programme's acceptance "
+            "requirement by requirement; confirm against the issuing body "
+            "before relying on it",
         # In the earlier repository, the cell said "Substantial overlap"; no
         # held source compares the UK and EU programmes after the UK's exit
         # (the WCO AEO Compendium 2020, lines 6027 to 6031, still records
@@ -15090,17 +15155,31 @@ class DraftSiteRenderTests(unittest.TestCase):
          "in the WCO AEO Compendium (2020); AEO-S (UK) is not confirmed by "
          "a held source (the Compendium lists the United Kingdom as under "
          "negotiation with the US)"),
+        # The held CBSA page "Partners in Protection: What the program
+        # offers" lists the arrangements the CBSA has signed (lines 87 to
+        # 143), among them the EU (October 2022, lines 128 to 133) and the
+        # UK (June 2024, lines 134 to 139); the AEO-S, AEO and PIP cells
+        # record them. The held Japan Customs AEO Program pamphlet says
+        # Japan Customs has signed mutual recognition of the AEO programs
+        # with, among others, the "United Kingdom(December 2020)" (lines 761
+        # to 765), so the AEO-S cell records that too.
         ("| **AEO-S**:",
          "CTPAT (US), AEO (EU), OEA (Brazil), others",
-         "Not confirmed by a held source: CTPAT (US), AEO (EU), OEA "
-         "(Brazil), others (the WCO AEO Compendium (2020) lists the United "
-         "Kingdom as under negotiation with the US)"),
+         "PIP (Canada): a June 2024 arrangement with HMRC's AEO Program, "
+         "listed on the held CBSA page \"Partners in Protection: What the "
+         "program offers\"; AEO (Japan): signed December 2020, as the held "
+         "Japan Customs AEO Program pamphlet lists it; not confirmed by a "
+         "held source: CTPAT (US), AEO (EU), OEA (Brazil), others (the WCO "
+         "AEO Compendium (2020) lists the United Kingdom as under "
+         "negotiation with the US)"),
         ("| **AEO**:",
          "CTPAT (US), AEO-S (UK), PIP (Canada, under negotiation), OEA "
          "(Brazil), others",
          "CTPAT (US) and others: concluded MRAs in the WCO AEO Compendium "
-         "(2020); PIP (Canada): under negotiation in the Compendium; AEO-S "
-         "(UK) and OEA (Brazil): not confirmed by a held source"),
+         "(2020); PIP (Canada): signed October 2022, as the held CBSA page "
+         "\"Partners in Protection: What the program offers\" lists it "
+         "(under negotiation in the Compendium); AEO-S (UK) and OEA "
+         "(Brazil): not confirmed by a held source"),
         ("| **OEA**:",
          "AEO (EU); AEO-S (UK); CTPAT (US)",
          "Not confirmed by a held source: AEO (EU); AEO-S (UK); CTPAT (US) "
@@ -15114,10 +15193,15 @@ class DraftSiteRenderTests(unittest.TestCase):
          "US (CTPAT, 2008), Japan, Korea, Singapore, Mexico (2016), "
          "Australia, Israel (signed); EU under negotiation, no Canada-UK "
          "arrangement (WCO AEO Compendium 2020)",
-         "US (CTPAT, 2008), Japan, Korea, Singapore, Mexico (2016), "
-         "Australia, Israel (signed); EU under negotiation (WCO AEO "
-         "Compendium 2020); no Canada-UK arrangement recorded in the WCO AEO "
-         "Compendium (2020)"),
+         "Signed arrangements the held CBSA page \"Partners in Protection: "
+         "What the program offers\" lists by date signed: US (CTPAT, June "
+         "2008), Japan, Korea and Singapore (June 2010), Mexico (May 2016), "
+         "Israel and Australia (July 2017), Hong Kong and New Zealand (June "
+         "2019), Peru (July 2022), EU (October 2022), UK (HMRC AEO Program, "
+         "June 2024) and Taiwan (December 2024); the WCO AEO Compendium "
+         "(2020), which predates the EU and UK arrangements, lists the EU as "
+         "under negotiation; no Canada-UK arrangement recorded in the WCO "
+         "AEO Compendium (2020)"),
     )
     _SUPPLY_CHAIN_PAIR_RECOGNITION_BASIS = {
         "CTPAT ↔ AEO-S (UK)": (
@@ -21677,12 +21761,27 @@ class ProgrammeClaimsTests(unittest.TestCase):
         self.assertEqual(purpose, [self._UK_PROCEDURE_PURPOSE])
         pip = "\n".join(self._lines(self.PIP_REGISTER))
         self.assertNotIn("functionally comparable", pip)
+        # The held CBSA page "Partners in Protection: What the program
+        # offers" lists the June 2024 HMRC arrangement (lines 134 to 139)
+        # and says that by signing an arrangement both administrations
+        # acknowledge that their trusted trader programs are compatible
+        # (lines 75 to 79), so comparability is unconfirmed only at
+        # requirement level.
+        self.assertNotIn("That UK AEO-S certification is comparable to PIP "
+                         "is not confirmed by a held source", pip)
         self.assertIn(
-            "That UK AEO-S certification is comparable to PIP is not "
-            "confirmed by a held source; the WCO AEO Compendium (2020) lists "
-            "both programmes (the UK's then reported as the European Union "
-            "programme) among operational AEO programmes, and a Canada-UK "
-            "mutual recognition arrangement is not recorded in it.", pip)
+            "The CBSA lists a June 2024 mutual recognition arrangement with "
+            "HMRC's AEO Program and says that, by signing an arrangement, "
+            "both administrations acknowledge that their trusted trader "
+            "programs are compatible (held CBSA page \"Partners in "
+            "Protection: What the program offers\", `grc_library_ref/"
+            "programs/PIP-Canada/PIP-Canada-pip-benefits--full-text.md`, "
+            "lines 75 to 79 and 134 to 139); requirement-level comparability "
+            "of UK AEO-S certification with PIP is not confirmed by a held "
+            "source; the WCO AEO Compendium (2020) lists both programmes "
+            "(the UK's then reported as the European Union programme) among "
+            "operational AEO programmes, and a Canada-UK mutual recognition "
+            "arrangement is not recorded in it.", pip)
 
     # The glossary's NEEC row: the WCO AEO Compendium (2020) titles
     # Mexico's programme "Authorized Economic Operator" (lines 2037 to
@@ -21796,25 +21895,30 @@ class ProgrammeClaimsTests(unittest.TestCase):
     # The CTPAT IT register's tier 3 line: the Compendium's US entry (lines
     # 2573 to 2648) lists accreditation steps (certification, validation and
     # revalidation, lines 2619 to 2628) and benefits (lines 2629 to 2648) but
-    # no tiers; no held CTPAT text (programs/CTPAT/) names a tier. The lead-in
+    # no tiers. The lead-in
     # below covers each tier and its benefits, so the Tier 3 line drops its own
     # qualifier and the unsourced benefits clause that qualifier was attached
     # to.
     _IT_TIER_3 = (
-        "- **Tier 3: Status member:** Consistently exceeds minimum criteria")
+        "- **Tier 3: Exceeded (Importers Only):** Consistently exceeds "
+        "minimum criteria")
     # The qualifier is in the tier list's lead-in, so it covers Tiers 1 and
     # 2 as well as Tier 3.
     _IT_TIER_LEAD_IN = (
-        "Membership tiers (not confirmed by a held source: the WCO AEO "
-        "Compendium (2020), whose United States entry lists CTPAT's "
-        "benefits, records no membership tiers, so confirm each tier and "
-        "its benefits against CBP before relying on them):")
+        "Membership tiers (the held CBP booklet for U.S. Customs Brokers "
+        "names Tier 1, Tier 2 and Tier 3, the last marked \"Importers "
+        "Only\", in its page 11 figure, which sets the labels Certified, "
+        "Validated and Exceeded under them in that order, and does not "
+        "define them; each description below is the register's own, so "
+        "confirm each tier and its benefits against CBP before relying on "
+        "them):")
     # The CTPAT IT register's BASC lead-in: BASC International Security
     # Standard 6.0.3 (frameworks/BASC/), clause 5.2 "Cybersecurity and
     # information technology" (lines 513 to 515), sets IT requirements such
     # as unique credentials (item e, lines 527 to 530), access by function
     # (item f, lines 531 to 532) and a yearly IT security evaluation (item
-    # m, lines 555 to 556).
+    # m, lines 555 to 556). The BASC International Norm (frameworks/BASC/)
+    # carries the quoted Version 6 sentence at lines 191 to 194.
     _IT_BASC_LEAD_IN = (
         "BASC (Business Alliance for Secure Commerce) sets its own IT "
         "security requirements, for example in clause 5.2 (Cybersecurity "
@@ -21822,17 +21926,26 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "Standard 6.0.3. See "
         "[`compliance/logistics/register-basc-it-responsibilities.md`]"
         "(register-basc-it-responsibilities.md) for the detailed BASC IT "
-        "mapping. That BASC's IT controls are comparable to CTPAT's is not "
-        "confirmed by a held source; the table below lists candidate "
-        "overlaps the organization identifies, each to be confirmed "
-        "against the applicable BASC standard before evidence is reused:")
+        "mapping. The BASC International Norm (2022) says \"The BASC Norm "
+        "and International Standards Version 6 represents an updated "
+        "version of our security standards and underlines the importance "
+        "of our history of partnership with Customs by including all the "
+        "C-TPAT minimum security criteria adopted in 2020\" "
+        "(`grc_library_ref/frameworks/BASC/BASC-International-Norm-V6-2022"
+        "--CSMS--full-text.md`, lines 191 to 194), but no held CBP text "
+        "confirms that BASC's IT controls are comparable to CTPAT's; the "
+        "table below lists candidate overlaps the organization identifies, "
+        "each to be confirmed against the applicable BASC standard before "
+        "evidence is reused:")
 
     def test_ctpat_it_register_tier_and_basc_lines_are_qualified(self):
         """In the earlier repository, the CTPAT IT register stated tier 3's
         "enhanced facilitation benefits" and said BASC "requires comparable
         IT security controls for Latin American trade routes" with "Key
         overlapping criteria", both settled and unsourced. The tier list's
-        lead-in says no held source confirms a tier or its benefits; the
+        lead-in names the tiers and labels the held CBP booklet's page 11
+        figure gives, calls each description the register's own and asks
+        to confirm each tier and its benefits against CBP; the
         BASC lead-in cites the BASC standard's own IT clause and calls the
         table candidate overlaps."""
         lines = self._lines(self.IT_REGISTER)
@@ -21886,8 +21999,22 @@ class ProgrammeClaimsTests(unittest.TestCase):
     _IT_6_FREQUENCY = (
         "The held CTPAT job aid sets no training frequency (it lists upon "
         "hire, semi-annually, annually, only on cause and other as checklist "
-        "answers), so the frequency of this training for CTPAT is left to "
-        "the organization's own training programme.")
+        "answers). For U.S. Customs Brokers, the held CBP criteria require a "
+        "security training and awareness program that covers all of "
+        "CTPAT's security requirements and say, under 12.1, that security "
+        "training must be provided to employees, as required, based on "
+        "their functions and position on a regular basis, and that newly "
+        "hired employees must receive this training as part of their "
+        "orientation/job skills training, and, under 12.8, that personnel "
+        "must be trained, as applicable to their functions or positions, on "
+        "the company's cybersecurity policies and procedures, including the "
+        "need to protect passwords/passphrases and computer access; the "
+        "held booklet says wording "
+        "such as \"regular basis\" is used to allow Members to customize "
+        "their security programs. No held CBP text sets an interval for "
+        "this training, so the interval is left to the organization's own "
+        "training programme; for other entity types, confirm the timing "
+        "against CBP before relying on it.")
 
     def test_ctpat_it_register_it_6_annual_training_is_basc_only(self):
         """The CTPAT IT register's IT-6 row earlier read "Provide annual
@@ -25304,21 +25431,53 @@ class ProgrammeClaimsTests(unittest.TestCase):
     def test_supply_matrix_aeo_s_benefits_are_qualified(self):
         """In the earlier repository, the supply chain matrix's AEO-S row
         gave "Reduced customs examinations; priority treatment at UK ports;
-        facilitated imports/exports" as settled benefits, while the held
-        HMRC section 11 records none and the Compendium's United Kingdom
-        entry leaves "11) Benefits" empty (held line 6065). The cell now
-        says so, as the UK annex does. As in the UK annex, the cell also
-        says the UK entry names the European Union programme (line 6031),
-        whose benefits (lines 4970 to 4983) are not confirmed for the
-        current UK programme."""
+        facilitated imports/exports" as settled benefits. Later rounds
+        qualified the cell, but each said what held sources lacked, and each
+        time a held source stated one more benefit (most recently the held
+        Japan Customs AEO Program pamphlet, lines 757 to 765). The cell now
+        states, with its lines, what held sources say for UK
+        AEO-S or for the mutual recognition arrangements that include the
+        UK: HMRC's handbook introduction (section 1.5, lines 77 to 79), the
+        held CBSA page "Partners in Protection: What the program offers"
+        (lines 68 to 70, 75 to 86 and 134 to 139), CBSA Memorandum D23-1-1
+        (lines 138 to 143 and 223 to 225), the held CBSA page "How to apply
+        to Partners in Protection" (line 110) and the Japan pamphlet. It
+        then says only to confirm the full benefit set against HMRC before
+        relying on it, with no sentence that a held source does not record,
+        confirm or list something."""
         cell = self._matrix_cell("| **AEO-S**:", 5)
         self.assertEqual(
-            cell, "Not confirmed by a held source: the benefits are not "
-            "recorded in the held HMRC criteria (handbook section 11); the "
-            "WCO AEO Compendium (2020) United Kingdom entry lists none and "
-            "names the European Union programme, whose benefits under the "
-            "Union Customs Code are not confirmed for the current UK "
-            "programme; confirm with HMRC")
+            cell, "For UK AEO-S and the mutual recognition arrangements that "
+            "include the UK, held sources say the following: HMRC's held AEO "
+            "handbook introduction says an operator with AEOS status can be "
+            "considered a secure trader and a reliable trading partner "
+            "(section 1.5, lines 77 to 79); the held CBSA page \"Partners in "
+            "Protection: What the program offers\" lists a June 2024 "
+            "arrangement with HMRC's AEO Program (lines 134 to 139), says "
+            "that, by signing an arrangement, both administrations \"provide "
+            "members with benefits, such as less chances of border "
+            "examinations\" (lines 75 to 81), says a PIP member can get "
+            "recognized as a low risk trader in the other country, which "
+            "\"means faster border clearance and greater market access\", "
+            "and can select the arrangement partners it receives benefits "
+            "from (lines 82 to 86), and lists status as a Trusted Trader "
+            "abroad under the CBSA's arrangements among member benefits "
+            "(lines 68 to 70); CBSA Memorandum D23-1-1 says that under an "
+            "arrangement both countries recognize each other's members and "
+            "may grant them similar benefits, and that PIP members can "
+            "receive benefits in countries with which the CBSA has an "
+            "arrangement, provided they have consented in the CADI (lines "
+            "138 to 143 and 223 to 225); the held CBSA page \"How to apply "
+            "to Partners in Protection\" says a member sharing information "
+            "under the CADI may receive border facilitation in another "
+            "country (line 110); the held Japan Customs AEO Program pamphlet "
+            "says Japan Customs develops mutual recognition partnerships "
+            "with overseas AEO programs, among them one signed with the "
+            "United Kingdom in December 2020, to provide mutual benefits, "
+            "including smoother and more facilitated import/export Customs "
+            "clearance for economic operators complying with the supply "
+            "chain security standards (lines 757 to 765); confirm the full "
+            "benefit set against HMRC before relying on it")
         self.assertNotIn(self._UK_BENEFITS_TOO_BROAD,
                          "\n".join(self._lines(self.SUPPLY_MATRIX)))
         self.assertNotIn("priority treatment at UK ports",
@@ -25347,6 +25506,12 @@ class ProgrammeClaimsTests(unittest.TestCase):
         (BASC_NORM, 372, "NORMATIVE REFERENCES"),
         (BASC_NORM, 390, "Framework of Standards - World Customs "
                          "Organization"),
+        (BASC_NORM, 191, "The BASC Norm and International Standards"),
+        (BASC_NORM, 192, "Version 6 represents an updated version of our "
+                         "security standards and underlines the"),
+        (BASC_NORM, 193, "importance of our history of partnership with "
+                         "Customs by including all the C-TPAT"),
+        (BASC_NORM, 194, "minimum security criteria adopted in 2020."),
         (BASC_603, 513, "5.2"),
         (BASC_603, 515, "Cybersecurity and information technology"),
         (BASC_603, 527, "e) Use individually assigned accounts with unique "
@@ -26063,7 +26228,8 @@ class MscRegisterClaimsAndStatusTests(unittest.TestCase):
     def test_msc_register_title_names_no_full_criteria(self):
         """In the earlier repository, the register's heading and Document Title
         said "Full Minimum Security Criteria", which no held source supports
-        (the library holds no complete CBP criteria text). The register, the
+        (the library holds CBP's criteria text only for U.S. Customs
+        Brokers). The register, the
         document index, the compliance and logistics READMEs, the compliance
         alignment matrix and the generated taxonomy, portal and scorecard now
         carry the new title, and no .md or .yml file in the repository keeps
@@ -26149,7 +26315,8 @@ class MscRegisterClaimsAndStatusTests(unittest.TestCase):
                          text)
         self.assertNotIn("The 2020 MSC apply to all CTPAT entity types", text)
         self.assertNotIn("seven MSC security domains", text)
-        self.assertIn("The library holds no complete CBP criteria text", text)
+        self.assertIn("The library holds CBP's criteria text only for U.S. "
+                      "Customs Brokers", text)
         headings = re.findall(r"^## Domain (\d): ", text, re.M)
         self.assertEqual(headings, [str(n) for n in range(1, 9)])
         self.assertIn("## Domain 8: conveyance and cargo unit security", text)
@@ -26261,8 +26428,8 @@ class MscRegisterClaimPinTests(unittest.TestCase):
     (for the Purpose and the index cell, the statement) and every qualifier
     or permission an earlier text of the row dropped. The pins cover exactly
     these statements and nothing else. In the register: the Purpose's
-    held-source sentence (no complete CBP criteria text; the job aid reflects
-    only the cybersecurity criteria); CS-3; CS-6 (WCO SAFE Annex IV L item a,
+    held-source sentence (CBP criteria text held only for U.S. Customs
+    Brokers; the job aid reflects only the cybersecurity criteria); CS-3; CS-6 (WCO SAFE Annex IV L item a,
     with the appropriate authorities, where advisable or necessary); BP-5;
     the FCRA note (subparagraph (A), with for employment purposes, the
     cause-to-be-procured limb, the disclosure's content and by that person,
@@ -26309,12 +26476,16 @@ class MscRegisterClaimPinTests(unittest.TestCase):
     _CLAIMS = {
         "purpose": ("This register documents the organization's "
                     "implementation status", (
-            "The library holds no complete CBP criteria text",
-            "its only held CBP CTPAT source is a cybersecurity checklist job "
-            "aid, which reflects only the cybersecurity criteria",
-            "each CTPAT Criterion cell is the library's own summary, "
-            "unverified against CBP wording",
-            "coverage of every criterion CBP applies to the organization's "
+            "The library holds CBP's criteria text only for U.S. Customs "
+            "Brokers",
+            "its other held CBP source of CTPAT criteria text is a "
+            "cybersecurity checklist job aid, which reflects only the "
+            "cybersecurity criteria",
+            "Each CTPAT Criterion cell is the library's own summary",
+            "for U.S. Customs Brokers, confirm it against the held broker "
+            "criteria before relying on it",
+            "for other entity types it is unverified against CBP wording",
+            "Coverage of every criterion CBP applies to the organization's "
             "entity type is not confirmed")),
         "CS-3": ("| CS-3 |", (
             "Annual security risk and threat assessment of the "
@@ -26477,8 +26648,8 @@ class MscRegisterClaimPinTests(unittest.TestCase):
             "(handbook §11.12")),
         "index-frameworks": ("| Compliance | Register | US CTPAT Minimum "
                              "Security Criteria Controls Register |", (
-            "CTPAT MSC (library summary; no complete CBP criteria text "
-            "held)",)),
+            "CTPAT MSC (library summary; CBP criteria text held only for "
+            "U.S. Customs Brokers)",)),
     }
 
     # claim: text deleted from the live row, each deletion on its own;
@@ -26488,10 +26659,12 @@ class MscRegisterClaimPinTests(unittest.TestCase):
     # deleted.
     _DELETIONS = {
         "purpose": (
-            "each CTPAT Criterion cell is the library's own summary, "
-            "unverified against CBP wording, ",
-            "complete ",
-            ", which reflects only the cybersecurity criteria"),
+            "Each CTPAT Criterion cell is the library's own summary: ",
+            " only for U.S. Customs Brokers",
+            ", which reflects only the cybersecurity criteria",
+            "for U.S. Customs Brokers, confirm it against the held broker "
+            "criteria before relying on it; ",
+            "; for other entity types it is unverified against CBP wording"),
         "CS-3": (
             "assessments of the security risks in its operations",
             ", as specifically outlined in the national AEO programme",
@@ -26585,7 +26758,7 @@ class MscRegisterClaimPinTests(unittest.TestCase):
             ", that includes the tractor unit"),
         "index-frameworks": (
             "library summary; ",
-            "complete "),
+            " only for U.S. Customs Brokers"),
     }
 
     # The earlier rows, verbatim: each line as an earlier commit of the
@@ -26783,14 +26956,17 @@ class MscRegisterClaimPinTests(unittest.TestCase):
             "recruitment-health--full-text.md")
     _CTPAT = ("programs/CTPAT/"
               "CTPAT-Cybersecurity-Checklist-Sample--full-text.md")
+    _BROKER_MSC = ("programs/CTPAT/"
+                   "CTPAT-US-Customs-Brokers-MSC-2020--full-text.md")
     _HELD_CITATIONS = (
         ("purpose", _CTPAT, 4, "a sample self-assessment checklist "
                                "reflecting the cybersecurity Minimum "
                                "Security Criteria"),
         ("purpose", _CTPAT, 4, "It is NOT the complete CTPAT Minimum "
                                "Security Criteria"),
-        ("index-frameworks", _CTPAT, 4, "It is NOT the complete CTPAT "
-                                        "Minimum Security Criteria"),
+        ("index-frameworks", _BROKER_MSC, 1, "CTPAT Minimum Security "
+                                             "Criteria - U.S. Customs "
+                                             "Brokers"),
         ("CS-6", _SAFE, 5060, "L. Crisis Management and Incident Recovery"),
         ("CS-6", _SAFE, 5066, "develop and document, in conjunction with the "
                               "appropriate authorities, where advisable or "
