@@ -2,11 +2,11 @@
 
 **Document Title:** AI Incident Response Plan\
 **Document Type:** Plan\
-**Version:** 1.0.13\
-**Date:** 2026-10-13\
+**Version:** 1.1.0\
+**Date:** 2026-12-16\
 **Owner:** AI Security Maintainer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/standard-ai-security-and-risk.md`](standard-ai-security-and-risk.md), [`ai/standard-ai-and-agentic-development-security.md`](standard-ai-and-agentic-development-security.md), [`ai/guide-ai-adversarial-test-reference.md`](guide-ai-adversarial-test-reference.md), [`ai/template-ai-system-register.md`](template-ai-system-register.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md), [`resilience/procedure-cross-domain-incident-coordination.md`](../resilience/procedure-cross-domain-incident-coordination.md)\
+**Related Documents:** [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/standard-ai-security-and-risk.md`](standard-ai-security-and-risk.md), [`ai/standard-ai-and-agentic-development-security.md`](standard-ai-and-agentic-development-security.md), [`ai/guide-ai-adversarial-test-reference.md`](guide-ai-adversarial-test-reference.md), [`ai/template-ai-system-register.md`](template-ai-system-register.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md), [`resilience/procedure-cross-domain-incident-coordination.md`](../resilience/procedure-cross-domain-incident-coordination.md), [`ai/policy-ai-compliance.md`](policy-ai-compliance.md), [`ai/framework-agentic-response-state-model.md`](framework-agentic-response-state-model.md), [`governance/standard-emergency-authority.md`](../governance/standard-emergency-authority.md), [`ai/standard-ai-access-and-agent-permissions.md`](standard-ai-access-and-agent-permissions.md)\
 **Classification:** Public\
 **Category:** AI Governance\
 **Review Frequency:** Annual and upon material AI threat-pattern, regulation, or system-architecture change\
@@ -18,7 +18,7 @@
 
 ## Purpose
 
-This plan defines the AI-specific incident response path that operates alongside the security and privacy incident procedures. It covers prompt injection, indirect prompt injection, jailbreak, data poisoning, model inversion, membership inference, retrieval leakage, agent compromise, unsafe tool execution, hallucination causing material harm, model degradation, and supplier model incidents.
+This plan defines the AI-specific incident response path that operates alongside the security and privacy incident procedures. It covers AI incidents including prompt injection, indirect prompt injection, jailbreak, data poisoning, model inversion, membership inference, retrieval leakage, agent compromise, unsafe tool execution, hallucination causing material harm, model degradation, supplier model incidents, model extraction, unauthorized disclosure, unexpected data retention, unauthorized model use, material output failure, policy bypass, and discriminatory, unlawful, or harmful outputs at scale.
 
 ---
 
@@ -43,12 +43,21 @@ This plan applies to every AI system in the AI System Register, including founda
 | Hallucination causing harm | Customer complaint; downstream-system failure attributable to AI-generated content; legal or safety review |
 | Model degradation | Eval-suite regression beyond threshold; production-metric degradation; drift detection |
 | Supplier model incident | Vendor security advisory; vendor outage; vendor disclosure of training-data exposure |
+| Model extraction | No detection trigger is set; [`ai/policy-ai-compliance.md`](policy-ai-compliance.md) section 10.1 names model extraction as a security compromise of an AI system |
+| Discriminatory, unlawful, or harmful outputs at scale | No detection trigger is set; [`ai/policy-ai-compliance.md`](policy-ai-compliance.md) section 10.1 names such outputs, generated at scale, as an AI incident |
+| Unauthorized disclosure | No detection trigger is set; [`ai/standard-ai-security-and-risk.md`](standard-ai-security-and-risk.md) section 4.10 names this AI-specific incident type |
+| Unexpected data retention | No detection trigger is set; [`ai/standard-ai-security-and-risk.md`](standard-ai-security-and-risk.md) section 4.10 names this AI-specific incident type |
+| Unauthorized model use | No detection trigger is set; [`ai/standard-ai-security-and-risk.md`](standard-ai-security-and-risk.md) section 4.10 names this AI-specific incident type |
+| Material output failure | No detection trigger is set; [`ai/standard-ai-security-and-risk.md`](standard-ai-security-and-risk.md) section 4.10 names this AI-specific incident type |
+| Policy bypass | No detection trigger is set; [`ai/standard-ai-security-and-risk.md`](standard-ai-security-and-risk.md) section 4.10 names this AI-specific incident type |
 
-These operational trigger classes map to the NIST AI 100-2e2025 adversarial-ML attack taxonomy, which is the reference catalogue for classifying a novel incident: prompt injection (direct) to NISTAML.018 and prompt injection (indirect) to NISTAML.015; data poisoning to NISTAML.013; model inversion and membership inference to the Privacy Compromises class NISTAML.03 (Reconstruction NISTAML.032, Membership Inference NISTAML.033); retrieval leakage and agent compromise to the generative-AI Privacy Compromises subclasses (leaking information from user interactions NISTAML.036, compromising connected resources NISTAML.039). This table is the operational trigger list; the taxonomy is the classification reference.
+The other AI-specific incident types that [`ai/standard-ai-security-and-risk.md`](standard-ai-security-and-risk.md) section 4.10 names map to the classes above: prompt injection success to the two prompt injection classes, unsafe tool execution to Unsafe tool execution, and data poisoning to Data poisoning, which [`ai/policy-ai-compliance.md`](policy-ai-compliance.md) section 10.1 also names.
+
+These operational trigger classes map to the NIST AI 100-2e2025 adversarial-ML attack taxonomy, which is the reference catalogue for classifying a novel incident: prompt injection (direct) to NISTAML.018 and prompt injection (indirect) to NISTAML.015; data poisoning to NISTAML.013; model inversion and membership inference to the Privacy Compromises class NISTAML.03 (Reconstruction NISTAML.032, which the taxonomy index lists under predictive AI only, and Membership Inference NISTAML.033); retrieval leakage, and output from a generative model containing verbatim training-data segments, to the generative-AI Privacy Compromises subclass Data Extraction NISTAML.038; and agent compromise to the generative-AI Privacy Compromises subclass compromising connected resources NISTAML.039. This table is the operational trigger list; the taxonomy is the classification reference.
 
 ## AI incident reporting and disclosure channels
 
-Consistent with the NIST AI Generative AI Profile (NIST AI 600-1) action GV-2.1-001, the organization establishes roles, policies, and procedures for communicating AI incidents to affected AI actors and downstream stakeholders via community or official resources. Where an incident warrants external disclosure, the recognized public channels include the AI Incident Database, AVID, CVE, NVD, and the OECD AI incident monitor. External disclosure of a specific incident is a decision of the AI Governance Council in coordination with legal, not an operator default; the channels are named here so the Recover-phase disclosure step has a defined target.
+Consistent with the NIST AI Generative AI Profile (NIST AI 600-1) action GV-2.1-001, the organization establishes roles, policies, and procedures for communicating AI incidents to affected AI actors and downstream stakeholders via community or official resources. Where an incident warrants external disclosure, the example public channels that NIST AI 600-1 1.0 names in GV-2.1-001 are the AI Incident Database, AVID, CVE, NVD, and the OECD AI incident monitor. External disclosure of a specific incident to one of these channels is a decision of the AI Governance Council in coordination with legal, not an operator default; the channels are named here so the Recover-phase disclosure step has a defined target. That decision does not replace the approvals that the Recover-phase customer notification and public disclosure steps name for customer communications, data subject communications and public statements. That decision also does not replace the authority over communications to third parties that section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) gives, or the communication boundaries that the "Communication boundaries" section of [`resilience/procedure-cross-domain-incident-coordination.md`](../resilience/procedure-cross-domain-incident-coordination.md) sets, where each applies.
 
 ---
 
@@ -56,12 +65,14 @@ Consistent with the NIST AI Generative AI Profile (NIST AI 600-1) action GV-2.1-
 
 | Severity | Criteria | Examples |
 | --- | --- | --- |
-| P1 | Active exfiltration of personal or regulated data via AI; agent in production performing unauthorized actions at scale; safety-critical AI returning incorrect outputs with confirmed harm; coordinated jailbreak campaign against a customer-facing assistant | Multi-customer data exfiltration through indirect prompt injection; agent issued unauthorized payments |
+| P1 | Exfiltration of personal or regulated data via AI, whether active or completed; agent in production performing unauthorized actions at scale; safety-critical AI returning incorrect outputs with confirmed harm; coordinated jailbreak campaign against a customer-facing assistant | Multi-customer data exfiltration through indirect prompt injection; agent issued unauthorized payments |
 | P2 | Suspected breach via AI vector; agent isolated incident with limited blast radius; degradation outside tolerance | Single-tenant prompt injection success without confirmed exfiltration |
 | P3 | AI safety event with no operational impact; localized behaviour regression | Eval-suite regression on a non-customer model |
 | P4 | False positive; reproducible-only-by-researcher edge case | Lab-only proof of concept with no production exposure |
 
-The Joint Command (the cross-stream coordinating body defined in the "Joint command structure" of [`resilience/procedure-cross-domain-incident-coordination.md`](../resilience/procedure-cross-domain-incident-coordination.md), convened when the AI stream coordinates with the security, privacy, or executive streams) convenes for P1 within 60 minutes of declaration; P2 within 8 business hours; P3 by next business day.
+Severity is determined inside each domain by its own procedure. When the same event has different severities in different domains (for example, the AI, security and privacy streams), the highest applicable severity governs the coordination cadence, as the "Severity rules across streams" section of [`resilience/procedure-cross-domain-incident-coordination.md`](../resilience/procedure-cross-domain-incident-coordination.md) sets out.
+
+The Joint Command (the cross-stream coordinating body defined in the "Joint command structure" section of [`resilience/procedure-cross-domain-incident-coordination.md`](../resilience/procedure-cross-domain-incident-coordination.md), which applies when two or more domains are participating) convenes for P1 within 60 minutes of declaration, as that section sets out. As this plan's own targets, which that procedure does not set, it convenes for P2 within 8 business hours and for P3 by next business day.
 
 ---
 
@@ -85,41 +96,52 @@ The AI incident lifecycle mirrors the security incident lifecycle with AI-specif
 
 Validate the signal. Confirm:
 
-1. AI system identifier, version, and supplier from the AI System Register.
+1. AI system identifier (the System ID) from the AI System Register and, for each constituent model the register lists by its Model Registry identifier, the model version and provider from that Model Registry entry (`MODEL-GOV-01` of the AI and Agentic Development Security Standard).
 2. Production exposure: customer-facing, internal, or pre-production.
 3. Severity criteria met; declare per the matrix above.
 4. Whether personal data is implicated (engages the privacy stream).
 5. Whether agent capability is implicated (engages the agent-permission stream).
-6. Initial preservation: snapshot of prompts, retrieved content, model responses, tool invocation logs, embeddings if relevant, full session context.
+6. Initial preservation: prompt logs and tool invocation logs as the "Evidence requirements" section of this plan sets out (full prompt content only under that section's `OBS-SEC-01` exception), retrieved content, model responses, and embeddings if relevant.
+
+Triage also covers the internal reports that section 10.2 of [`ai/policy-ai-compliance.md`](policy-ai-compliance.md) requires. The person who detects an AI incident, or first receives notice of it, must report it internally to the CISO and the relevant AI System Owner without delay and in any case within 24 hours of detecting it or receiving notice of it. Where a serious incident, as section 10.1 of that policy defines it, is suspected, that person must report it to the CISO, the relevant AI System Owner and Legal Counsel immediately. Where an AI incident is or may be a security incident, that person must also report it to the SOC or security operations team immediately. The SOC escalates it on the timelines in section 3.1 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), which apply alongside the 24-hour report; for a security P1, the SOC notifies the Incident Commander, CISO and CIO immediately. Where a personal data breach is or may be involved, the person who detects the incident or first receives notice of it must also notify the Data Protection Officer immediately (sections 10.2 and 10.4 of that policy). When an AI security incident is declared, the CIO/CISO must be notified immediately if the incident involves data exfiltration, tool scope escape, or human approval gate bypass, as section 29.2 of [`ai/standard-ai-and-agentic-development-security.md`](standard-ai-and-agentic-development-security.md) sets out.
 
 ### 3. Contain
+
+The CISO coordinates AI incident response (section 3.2 of [`ai/policy-ai-compliance.md`](policy-ai-compliance.md)). Where an AI incident is also handled under [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), containment actions, including system isolation, service suspension and credential revocation, are approved or deferred and directed as sections 2.1 and 2.2 of that procedure set out, by the authority those sections name, and the SOC executes them under that direction with IT Operations support (its section 2.1). Where an AI agent would execute a containment action, the crossing to the Contained state requires a human authorization grant before execution, unless one of the two bounded exceptions applies, as the "State transitions and the containment-authority boundary" section of [`ai/framework-agentic-response-state-model.md`](framework-agentic-response-state-model.md) sets out. Where a containment action relies on an emergency grant, that grant is valid only as section 4.2 of [`governance/standard-emergency-authority.md`](../governance/standard-emergency-authority.md) sets out, and it is recorded with the content that its section 4.1 requires.
 
 AI-specific containment actions, applied per the severity and the system architecture:
 
 | Action | When to use |
 | --- | --- |
+| Isolate the affected AI endpoint immediately, before diagnosis, as section 29.2 of [`ai/standard-ai-and-agentic-development-security.md`](standard-ai-and-agentic-development-security.md) sets and section 10 of [`ai/standard-ai-access-and-agent-permissions.md`](standard-ai-access-and-agent-permissions.md) requires, in addition to [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), whose section 5.1 sets who directs isolation, and whose sections 4.2 (step 3) and 5.1 set the evidence capture before containment | AI security incident declared |
 | Disable the specific capability (single tool, single skill, single endpoint) | Targeted containment without full disable |
-| Disable agent autonomy (require human confirmation for every tool call) | Active agent compromise; preserves observability |
+| Disable agent autonomy (require human-in-the-loop confirmation for every action) | Suspected or active agent compromise, immediately, as section 10 of [`ai/standard-ai-access-and-agent-permissions.md`](standard-ai-access-and-agent-permissions.md) requires; preserves observability |
+| Disable the affected agent | Cross-tenant action observed, with impact analysis and customer notification per the contract, as section 10 of [`ai/standard-ai-access-and-agent-permissions.md`](standard-ai-access-and-agent-permissions.md) requires |
 | Suspend the specific model version | Model degradation or supplier advisory |
 | Suspend retrieval from the affected store | Retrieval leakage |
 | Suspend training or fine-tuning pipeline | Suspected poisoning |
 | Suspend the entire AI feature | P1 with broad exposure |
 | Rotate API keys, model-provider credentials, retrieval-store credentials | Credential compromise suspected |
+| Rotate the exposed tool credential immediately per the secrets management service and terminate affected sessions, as section 10 of [`ai/standard-ai-access-and-agent-permissions.md`](standard-ai-access-and-agent-permissions.md) requires | Tool credential exposure |
 | Block specific input patterns at the gateway | Direct prompt injection campaign |
 | Quarantine specific retrieved documents | Indirect prompt injection through known retrieved source |
+
+Where the organization, as deployer of a high-risk AI system, has reason to consider that use in accordance with the instructions may result in the system presenting a risk within the meaning of Article 79(1), it takes the steps that Article 26(5) of Regulation (EU) 2024/1689 (EU AI Act) requires of a deployer in this case.
 
 ### 4. Investigate
 
 | Step | AI-specific investigation actions |
 | --- | --- |
-| Timeline reconstruction | Compose timeline including prompt history, retrieved content, tool calls, output evaluation results |
+| Timeline reconstruction | Compose timeline from the prompt logs and tool invocation logs that the "Evidence requirements" section of this plan sets out, retrieved content, tool calls, and output evaluation results |
 | Attack vector identification | Map to OWASP LLM Top 10 and MITRE ATLAS tactic and technique |
 | Blast radius | Identify all affected sessions, customers, downstream systems, datasets, derived models |
-| Evidence preservation | Prompt logs, retrieved content, model output, tool invocation logs, embeddings, training-data snapshot if poisoning suspected, eval results, dashboards |
+| Evidence preservation | Prompt logs and tool invocation logs as the "Evidence requirements" section of this plan sets out, retrieved content, model output, embeddings, training-data snapshot if poisoning suspected, eval results, dashboards |
 | Lineage analysis | Trace from compromised system back to training data, fine-tuning data, retrieval source, prompt template, agent capability definition |
 | Customer impact analysis | Per affected customer: data exposed, output relied upon, action taken on the basis of the output |
 
 ### 5. Eradicate
+
+Where the AI incident is a personal data breach, no system, log, backup, or data record relevant to the breach may be deleted, overwritten, or modified pending the privacy impact assessment and regulatory notification determination, subject only to the exceptions that section 5.1 of [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md) sets out; an Eradicate action below that would do so waits until then. Where the organization is the provider of a high-risk AI system and has reported a serious incident pursuant to Article 73(1) of Regulation (EU) 2024/1689 (EU AI Act), or to the AI Office pursuant to Article 75(1a) of that Regulation (inserted by Regulation (EU) 2026/1744), under which Article 73(2) to (9) apply mutatis mutandis, an Eradicate action that is an investigation within Article 73(6) of that Regulation is taken only as Article 73(6) requires.
 
 | Action | When |
 | --- | --- |
@@ -128,7 +150,8 @@ AI-specific containment actions, applied per the severity and the system archite
 | Update agent tool allow list and confirmation rules | Agent compromise |
 | Invoke the reversal or compensating transaction for agent-performed production actions; confirm the affected system returned to an equivalent prior state | Agent performed unauthorized, harmful, or out-of-scope production actions (per the reversibility classification in `AGENT-PROD-02` of the AI and Agentic Development Security Standard) |
 | Rotate compromised credentials | Credential exposure |
-| Retire compromised model version; revert to a clean prior version | Poisoning or degradation |
+| Approve a production model version change before the change is made | A model version change in production, such as reverting to a clean prior version, is a High-risk change (joint CISO and CIO approval plus CAB review per the change management procedure); a change that meets that procedure's Emergency criteria follows its Emergency path for the immediate action, and its permanent follow-up is submitted as a High-risk change, as `MODEL-GOV-02` of [`ai/standard-ai-and-agentic-development-security.md`](standard-ai-and-agentic-development-security.md) sets out |
+| Retire compromised model version; revert to a clean prior version, approved as the row above sets out | Poisoning or degradation |
 | Update safety classifier; redeploy with updated thresholds | Repeated jailbreak success |
 | Engage supplier; receive patched model | Supplier-disclosed vulnerability |
 | Retrain or fine-tune from a clean dataset | Confirmed training-data poisoning |
@@ -138,15 +161,17 @@ AI-specific containment actions, applied per the severity and the system archite
 | Step | AI-specific recovery actions |
 | --- | --- |
 | Validate model on the eval suite | Pre-restoration check |
+| Add the incident-derived adversarial test case | When an AI security incident is declared, a new adversarial test case derived from the attack is added before the system returns to production, as section 29.2 of [`ai/standard-ai-and-agentic-development-security.md`](standard-ai-and-agentic-development-security.md) sets out; any confirmed AI security event generates at least 1 new test case (section B3 of [`ai/guide-ai-adversarial-test-reference.md`](guide-ai-adversarial-test-reference.md)) |
 | Stage rollout with canary | Avoid full re-exposure on day one |
 | Re-enable capabilities incrementally | Targeted re-enable in reverse order of containment |
-| Monitor with enhanced alerting | At minimum 14 days post-incident |
-| Customer notification where required | Coordinate with the Communications Lead |
+| Monitor with enhanced logging and alerting | At minimum 14 days post-recovery, as section 5.4 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) sets for restored systems |
+| Customer notification where required | Coordinate with the Communications Lead; where [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) applies, the Incident Commander approves external communications other than regulatory notifications and the CIO approves communications to affected customers and partners (its section 2.1); where [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md) applies, the Data Protection Officer signs off on data subject communications and Legal Counsel reviews and approves all data subject notifications before submission (its section 2.1) |
+| Public disclosure where warranted | Where [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) applies, no public statement regarding the incident is made without CIO approval and coordination with Legal Counsel (its section 6.4); for a cross-domain incident, no public statement about the incident is made without Executive Sponsor approval and Legal review (the "Communication boundaries" section of [`resilience/procedure-cross-domain-incident-coordination.md`](../resilience/procedure-cross-domain-incident-coordination.md)); disclosure to the channels under "AI incident reporting and disclosure channels" is decided as that section sets out |
 | Regulator notification where applicable | Coordinate with the Data Protection Officer and Legal |
 
 ### 7. Post-incident review
 
-The AI Security Maintainer leads a PIR within 5 business days for P1 and P2 events. The PIR additionally covers:
+For P1 and P2 events, the AI Security Maintainer prepares an AI-specific review within 5 business days of incident closure. Where [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) applies, that review is an input to the PIR that its section 7.2 assigns; for a cross-domain incident, it is a per-domain input to the Joint PIR, which supersedes per-domain PIRs (the "Joint post-incident review" section of [`resilience/procedure-cross-domain-incident-coordination.md`](../resilience/procedure-cross-domain-incident-coordination.md)). Where neither applies, the AI Security Maintainer leads the PIR, as this plan's own assignment. The AI-specific review covers:
 
 1. Whether the existing AI threat model anticipated the vector and whether the threat model needs updating.
 2. Whether the eval suite would have detected the regression (and if not, what new evals to add).
@@ -154,6 +179,7 @@ The AI Security Maintainer leads a PIR within 5 business days for P1 and P2 even
 4. Whether the supplier's contractual obligations were met and whether contract terms need to change.
 5. Lessons for the agent permission framework, the MCP server register, and the training data governance procedure.
 6. Update to the AI Risk Register.
+7. Whether all notification obligations were met within required timeframes (as section 7.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) requires its PIR to address).
 
 ---
 
@@ -161,24 +187,29 @@ The AI Security Maintainer leads a PIR within 5 business days for P1 and P2 even
 
 | Stream | When it engages |
 | --- | --- |
-| Security incident response | Any P1 or P2 AI incident that also affects general IT security |
+| Security incident response | Any AI incident that is or may be a security incident, at any severity, including an AI system security event within the scope of section 1.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), and any personal data breach, which section 1.3 of [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md) treats as also a security incident |
 | Privacy breach response | Any AI incident where personal data is implicated |
 | Supplier incident management | Supplier-originated AI incidents |
 | Cross-domain incident coordination | When two or more streams are active |
 | AI Governance Council | All P1 events; AI Risk Register updates |
+| Competent authorities (EU AI Act) | For a high-risk AI system the organization deploys, any action a relevant competent authority takes in relation to that system to implement Regulation (EU) 2024/1689, in which the organization cooperates as Article 26(12) of that Regulation requires |
+
+Cross-stream coordination must be exercised at minimum annually, with exercises rotating through scenario classes that include AI plus security plus privacy, as the "Joint exercises" section of [`resilience/procedure-cross-domain-incident-coordination.md`](../resilience/procedure-cross-domain-incident-coordination.md) requires; each exercise produces an after-action report tracked in the resilience metrics register, and corrective actions feed the corrective action register.
 
 ---
 
 ## Evidence requirements
 
+Every AI incident, whether or not it meets the threshold for external reporting, must be recorded in the AI Incident Register maintained by the CISO, with its incident description, affected systems, timeline, response actions, root cause, and outcome (section 10.5 of [`ai/policy-ai-compliance.md`](policy-ai-compliance.md)).
+
 The AI Security Maintainer ensures that the following evidence is preserved for every P1 or P2 incident:
 
 | Evidence class | Detail |
 | --- | --- |
-| Prompt logs | Full session prompts with timestamps |
+| Prompt logs | Request hash and token count with timestamps, as `OBS-SEC-01` of the AI and Agentic Development Security Standard (section 20) sets out; full prompt content only under the `OBS-SEC-01` exception, the documented exception per section 8 of that standard for an explicitly authorized purpose such as security analysis, under which `SECRET-SEC-01` and `OBS-SEC-02` PII masking still apply and access follows the authorized-operator selective-unmasking of `OBS-SEC-03` |
 | Retrieved content | Documents and chunks retrieved during the relevant sessions |
 | Model output | Responses with safety-classifier annotations |
-| Tool invocation logs | Tool name, arguments, return value, confirmation status |
+| Tool invocation logs | The Tool invocation, Tool result and Human approval events, each with the fields that the section 20 log schema of the AI and Agentic Development Security Standard sets for it, including `parameter_hash` (not values) for a Tool invocation |
 | Action lineage and reversal record | For agent-performed production actions: the lineage from trigger to resulting data or configuration change (`AGENT-PROD-04`), and the reversal or compensating-transaction record where one was invoked |
 | Embeddings and vectors | Where relevant to retrieval leakage or membership inference |
 | Training data snapshot | Where poisoning is suspected |
@@ -186,6 +217,12 @@ The AI Security Maintainer ensures that the following evidence is preserved for 
 | Eval suite results | Pre-incident baseline and post-incident regression |
 | Cost and telemetry | Inference cost, token consumption, latency anomalies |
 | Communications | All coordination decisions and external messaging |
+
+For a security P1 or P2 incident, a timestamped log of all containment actions taken is preserved, as section 8.1 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) requires.
+
+Where [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) applies, all evidence collected during an incident is preserved as its section 8.1 requires: captured as close to the time of discovery as possible; stored in a tamper-evident location (WORM storage or write-protected media) separate from the affected systems; documented in an evidence index with item description, source, collection method, UTC timestamp of collection, and custodian identity; and retained for a minimum of 7 years, or longer if subject to litigation hold or regulatory request; where the AI incident records row of [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md) sets a later expiry for an AI system security event, the later expiry applies. Where the organization deploys a high-risk AI system, the logs that system generates automatically, insofar as the organization controls them, are kept as Article 26(6) of Regulation (EU) 2024/1689 (EU AI Act) requires.
+
+At every severity, for each Contained transition, the containment-authority grant (human or pre-approved policy) is recorded with the authorizing subject and scope, as the "Assurance requirements" section of [`ai/framework-agentic-response-state-model.md`](framework-agentic-response-state-model.md) sets out; the AI Security Maintainer ensures that it is recorded, as this plan's own assignment.
 
 ---
 
@@ -198,8 +235,8 @@ The AI Security Maintainer ensures that the following evidence is preserved for 
 | NIST AI RMF Generative AI Profile (NIST AI 600-1) | GOVERN 1.5 (GV-1.5-002, after-action reviews of incident response and disclosure); GOVERN 2.1 (GV-2.1-001, communicating incidents to AI actors and downstream stakeholders); MANAGE 2.3 (MG-2.3-001, incident response and recovery plans across the value chain); MANAGE 4.3 (MG-4.3-001, after-action assessments; MG-4.3-003, reporting in compliance with legal and regulatory requirements) | AI incident management, deepened to the generative-AI-profile action IDs |
 | NIST AI 100-2e2025 | Adversarial ML attack taxonomy (NISTAML.01 to NISTAML.05) | Incident-class taxonomy anchor (the crosswalk under AI incident classes) |
 | ISO/IEC TR 27563:2023 | Security and privacy in AI use cases (informative best practices) | Supporting reference for privacy-implicated incident paths (STRIDE and LINDDUN framing; re-identification and inference risks); the normative privacy-breach path is the privacy breach-response procedure |
-| ISO/IEC 42001:2023 | §9, §10 | AI management system performance and improvement |
-| EU AI Act | Articles 15, 17, 26 | Security, quality management, deployer obligations |
+| ISO/IEC 42001:2023 | §9, §10; Annex A control A.8.4 | AI management system performance and improvement |
+| EU AI Act | Articles 15, 17, 26, 73, 75(1a) (inserted by Regulation (EU) 2026/1744), 79(1) | Security, quality management, deployer obligations, reporting of serious incidents |
 | ISO/IEC 27035-3:2020 | Information security incident management, Part 3: Guidelines for ICT incident response operations | Underlying IR practice |
 | SANS CAISG v1.4 | Incident Response and Forensics for AI Systems | AI-specific audit-trail capture across the stack and a model-integrity baseline for IR evidence and detection |
 | OWASP AI Exchange | Monitor use | AI-specific monitoring and log traceability supporting incident reconstruction and evidence preservation |
@@ -209,7 +246,7 @@ The AI Security Maintainer ensures that the following evidence is preserved for 
 
 ## Limitations
 
-This plan is a CC BY-SA 4.0 baseline. Adopting organizations populate per-system AI incident playbooks, eval-suite specifics, supplier contact rosters, and regulatory-notification matrices. AI incident response is rapidly maturing; the plan is expected to evolve as new threat patterns emerge.
+This plan is a CC BY-SA 4.0 baseline. Adopting organizations populate per-system AI incident playbooks, eval-suite specifics, supplier contact rosters, regulatory-notification matrices, and their own arrangements under ISO/IEC 42001:2023 control A.8.4 (implementation guidance B.8.4). AI incident response is rapidly maturing; the plan is expected to evolve as new threat patterns emerge.
 
 ---
 
