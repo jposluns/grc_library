@@ -2,8 +2,8 @@
 
 **Document Title:** Compliance, Audit, and CAPA Management Policy\
 **Document Type:** Policy\
-**Version:** 1.0.40\
-**Date:** 2026-10-28\
+**Version:** 1.1.0\
+**Date:** 2026-12-17\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/standard-internal-audit.md`](standard-internal-audit.md), [`compliance/procedure-capa.md`](procedure-capa.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), [`compliance/register-global-regulatory-applicability.md`](register-global-regulatory-applicability.md)\
@@ -41,7 +41,7 @@ The policy aligns with **ISO 37301:2021** (Compliance Management Systems), **ISO
 3.1.2 The CEO ensures that resourcing and independence of audit functions are maintained.
 
 ### 3.2 Compliance function
-3.2.1 The Chief Compliance Officer (CCO) maintains the compliance management system (CMS) aligned with ISO 37301:2021 Clauses 5 to 10.
+3.2.1 The Chief Compliance Officer (CCO) maintains the compliance management system (CMS) aligned with ISO 37301:2021 Clauses 4 to 10.
 3.2.2 The CCO reports quarterly on compliance risk, breaches, and mitigation measures to the Executive Committee.
 
 ### 3.3 Internal audit function
@@ -67,7 +67,7 @@ The policy aligns with **ISO 37301:2021** (Compliance Management Systems), **ISO
 ### 4.1 Compliance management framework
 4.1.1 The organization must operate an ISO 37301:2021-compliant CMS integrating policies, procedures, registers, and monitoring plans. For claims of conformity involving clauses 4.1 and 4.2, account for ISO 37301:2021/Amd 1:2024 (Climate action changes): clause 4.1 requires the organization to determine whether climate change is a relevant issue; clause 4.2 adds a note that relevant interested parties can have requirements related to climate change.
 4.1.2 Compliance obligations must be maintained in a central repository with mapped laws, standards, and contract clauses.
-4.1.3 Compliance performance indicators must be reviewed quarterly and escalated where thresholds are breached.
+4.1.3 Compliance performance indicators must be reviewed quarterly by the Compliance Steering Group and escalated where thresholds are breached.
 
 ### 4.2 Audit planning and execution
 4.2.1 Annual audit plans must be risk-based, approved by the Audit Committee, and provide risk-prioritized coverage across the domains within the audit scope (the Internal Audit Standard, [`compliance/standard-internal-audit.md`](standard-internal-audit.md)), including trade-compliance audits where the organization's activities warrant them.

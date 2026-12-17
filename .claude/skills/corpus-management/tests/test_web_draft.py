@@ -19214,8 +19214,9 @@ class CorpusTextAndCommittedMapTests(unittest.TestCase):
         """In the earlier repository, the compliance matrix's Purpose described
         this project's website inside an adopter-facing document; the sentence
         is replaced by a neutral pointer to the cross-framework matrix, and the
-        Version carries two PATCH bumps (1.12.8 to 1.12.10) and one for each
-        later change to the matrix (1.12.11 to 1.12.21)."""
+        Version carries two PATCH bumps (1.12.8 to 1.12.10), one PATCH bump for
+        each later change to the matrix (1.12.11 to 1.12.21), then a MINOR bump
+        to 1.13.0."""
         text = (REPO_ROOT / "compliance" /
                 "matrix-grc-compliance-alignment.md"
                 ).read_text(encoding="utf-8")
@@ -19226,7 +19227,7 @@ class CorpusTextAndCommittedMapTests(unittest.TestCase):
                       "the [Cross-Framework Alignment Matrix]"
                       "(../governance/matrix-cross-framework-alignment.md).",
                       text)
-        self.assertIn("**Version:** 1.12.21\\\n", text)
+        self.assertIn("**Version:** 1.13.0\\\n", text)
 
     def test_quick_reference_purpose_matches_its_exception_rows(self):
         """In the earlier repository, the Purpose said "the absolute
@@ -19315,8 +19316,8 @@ class MatrixPurposeCorpusTextTests(unittest.TestCase):
         library documents (ai/framework-ai-assurance-evidence.md at the time)
         had no row; the Purpose now says it maps "the GRC library documents it
         lists". That fix carries a PATCH bump (1.12.10 to 1.12.11) with the
-        Date kept, and each later change to the matrix carries another; the
-        Version is 1.12.21 and the Date 2026-11-14."""
+        Date kept, and each later change to the matrix carries another until a
+        MINOR bump to 1.13.0; the Version is 1.13.0 and the Date 2026-12-17."""
         text = (REPO_ROOT / "compliance" /
                 "matrix-grc-compliance-alignment.md"
                 ).read_text(encoding="utf-8")
@@ -19325,8 +19326,8 @@ class MatrixPurposeCorpusTextTests(unittest.TestCase):
                       "to the control domains and section references of "
                       "ten compliance, security, assurance, and AI-control "
                       "frameworks, so a reader can trace", text)
-        self.assertIn("**Version:** 1.12.21\\\n", text)
-        self.assertIn("**Date:** 2026-11-14\\\n", text)
+        self.assertIn("**Version:** 1.13.0\\\n", text)
+        self.assertIn("**Date:** 2026-12-17\\\n", text)
 
 
 class BaselinePinGateTests(unittest.TestCase):

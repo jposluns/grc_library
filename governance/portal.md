@@ -8,7 +8,7 @@ Do not edit by hand. Regenerate with `python3 .claude/skills/corpus-management/t
 **Document Title:** Adopter Portal\
 **Document Type:** Guide\
 **Version:** 1.3.2\
-**Date:** 2026-12-16\
+**Date:** 2026-12-17\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](../README.md), [`.claude/skills/corpus-management/docs/adopter-guide.md`](../.claude/skills/corpus-management/docs/adopter-guide.md), [`governance/decision-tree.md`](decision-tree.md), [`governance/maturity-scorecard.md`](maturity-scorecard.md), [`governance/register-document-index-and-classification.md`](../governance/register-document-index-and-classification.md)\
@@ -281,7 +281,7 @@ The GRC programme leadership needs the controlled vocabulary, registers, matrice
 ### Policy
 
 - [BASC Information Security Policy](../compliance/logistics/policy-basc-information-security.md) (maturity: Mature)
-- [Compliance, Audit, and CAPA Management Policy](../compliance/policy-compliance-and-audit-management.md) (maturity: Baseline)
+- [Compliance, Audit, and CAPA Management Policy](../compliance/policy-compliance-and-audit-management.md) (maturity: Mature)
 - [Digital Twin and Simulation Governance Policy](../governance/policy-digital-twin-and-simulation-governance.md) (maturity: Baseline)
 - [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (maturity: Mature)
 - [Legal and Regulatory Compliance Policy](../compliance/policy-legal-and-regulatory-compliance.md) (maturity: Mature)
@@ -622,7 +622,7 @@ The Chief Compliance Officer needs the compliance and audit policies, the regula
 ### Policy
 
 - [BASC Information Security Policy](../compliance/logistics/policy-basc-information-security.md) (maturity: Mature)
-- [Compliance, Audit, and CAPA Management Policy](../compliance/policy-compliance-and-audit-management.md) (maturity: Baseline)
+- [Compliance, Audit, and CAPA Management Policy](../compliance/policy-compliance-and-audit-management.md) (maturity: Mature)
 - [Legal and Regulatory Compliance Policy](../compliance/policy-legal-and-regulatory-compliance.md) (maturity: Mature)
 
 ### Procedure
