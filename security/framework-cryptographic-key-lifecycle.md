@@ -2,8 +2,8 @@
 
 **Document Title:** Cryptographic Key Lifecycle Management Framework\
 **Document Type:** Framework\
-**Version:** 2.1.1\
-**Date:** 2026-12-09\
+**Version:** 2.2.0\
+**Date:** 2026-12-16\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`security/procedure-cryptographic-key-operations.md`](procedure-cryptographic-key-operations.md), [`security/roadmap-post-quantum-cryptography.md`](roadmap-post-quantum-cryptography.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`supply-chain/procedure-supplier-audit.md`](../supply-chain/procedure-supplier-audit.md), [`security/register-approved-key-agreement-protocols.md`](register-approved-key-agreement-protocols.md)\
@@ -46,7 +46,7 @@ Applies to all enterprise systems, databases, applications, network devices, and
 
 **Approved algorithms:**
 
-- Symmetric: AES-256 and ChaCha20-Poly1305; for a system bound by the Australian ISM (June 2025), only the selection that The quantum threat section of the roadmap sets for an ISM-bound adopter (AES-256). Where CNSSP 15 or NSA CNSA 2.0 requirements apply, the CNSA 2.0 applicability paragraph of the roadmap governs.
+- Symmetric: AES-256 and ChaCha20-Poly1305, and AES-128-GCM only as the TLS 1.3 interoperability carve-out in the Symmetric encryption row of the Encryption and Key Management Policy, section 6, permits; for a system bound by the Australian ISM (June 2025), only the selection that The quantum threat section of the roadmap sets for an ISM-bound adopter (AES-256). Where CNSSP 15 or NSA CNSA 2.0 requirements apply, the CNSA 2.0 applicability paragraph of the roadmap governs.
 - Asymmetric: RSA-4096, ECC P-384, ML-KEM and ML-DSA (PQC), standalone or in hybrid combination with a classical algorithm (the hybrid position and the parameter tiers are those of the Target PQC algorithms and Parameter sets and NIST security categories sections of the roadmap; see section 6), and SLH-DSA (NIST FIPS 205 (2024)) where a conservative hash-only signature assumption is required; X25519 only as the classical component of hybrid key exchange, as an organizational approval (Encryption and Key Management Policy, section 6). The X25519 specification is not held in the reference base; confirm X25519 against its specification before treating this reference as verified. <!-- ref-absence: X25519 --> For a system bound by the Australian ISM (June 2025), the roadmap's ISM applicability limits govern (section 6). Where CNSSP 15 or NSA CNSA 2.0 requirements apply, the CNSA 2.0 applicability paragraph of the roadmap governs.
 - Hashing: SHA-512 or BLAKE2b-512; for a system bound by the Australian ISM (June 2025), only the selection that The quantum threat section of the roadmap sets for an ISM-bound adopter (SHA-512). Where CNSSP 15 or NSA CNSA 2.0 requirements apply, the CNSA 2.0 applicability paragraph of the roadmap governs.
 
