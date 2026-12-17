@@ -2,8 +2,8 @@
 
 **Document Title:** Records Retention and Destruction Standard\
 **Document Type:** Standard\
-**Version:** 1.8.0\
-**Date:** 2026-10-15\
+**Version:** 1.9.0\
+**Date:** 2026-12-17\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md), [`security/standard-data-classification-and-handling.md`](../security/standard-data-classification-and-handling.md), [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md)\
@@ -70,18 +70,18 @@ The Records Retention Schedule (RRS) defines minimum retention periods based on:
 - Business or audit requirements.
 - Data protection laws including GDPR, PIPEDA, and LGPD.
 
-### 5.1 Domain-specific minimum retention periods
+### 5.1 Domain-specific retention floors
 
-The periods below are domain-level minimum floors; the authoritative record-specific periods live in the Records Retention Schedule register ([`register-data-retention-schedule.md`](register-data-retention-schedule.md)), which per the section-4 precedence note governs over the section-4 classification Default Retention, whether longer or shorter.
+The periods below are domain-level floors that apply where the schedule sets no record-specific period; the authoritative record-specific periods live in the Records Retention Schedule register ([`register-data-retention-schedule.md`](register-data-retention-schedule.md)), which per the section-4 precedence note governs over the section-4 classification Default Retention, whether longer or shorter, and also governs over the section 5.1 floors below, whether longer or shorter.
 
-| Domain | Minimum Retention |
+| Domain | Retention Floor |
 |---|---|
 | Corporate Governance | 7 years |
 | Financial | 7 years |
 | Human Resources | 7 years after separation |
-| IT / Security | Tiered by record class per [`register-data-retention-schedule.md`](register-data-retention-schedule.md) (authoritative; ranging from 90 days for minimized workforce network-monitoring and presence telemetry up to 7 years for security incident records, with lifecycle-based extensions where a record is tied to system decommission, e.g. access logs 1 year, AI decision and detection logs 7 years or 5 years after system decommission, whichever is longer) |
+| IT / Security | Schedule pointer: tiered by record class per [`register-data-retention-schedule.md`](register-data-retention-schedule.md) (authoritative; ranging from 90 days for minimized workforce network-monitoring and presence telemetry up to 7 years for security incident records, with lifecycle-based extensions where a record is tied to system decommission, e.g. access logs 1 year, AI decision and detection logs 7 years or 5 years after system decommission, whichever is longer) |
 | Legal and Compliance | 7 years |
-| Privacy / Data subject access request records | 3 years post-closure (per [`register-data-retention-schedule.md`](register-data-retention-schedule.md), Data subject access request records) |
+| Privacy / Data subject access request records | Schedule pointer: 3 years post-closure (per [`register-data-retention-schedule.md`](register-data-retention-schedule.md), Data subject access request records) |
 | AI Systems | 5 years post-decommission |
 
 Sector-specific retention categories (for example, trade and customs records under BASC, healthcare records under HIPAA, financial-services records under sector-specific regulation) apply where the organization participates in a covered programme; see [`compliance/`](../compliance/).

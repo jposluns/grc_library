@@ -2,8 +2,8 @@
 
 **Document Title:** GRC Library Compliance Alignment Matrix\
 **Document Type:** Matrix\
-**Version:** 1.12.21\
-**Date:** 2026-11-14\
+**Version:** 1.13.0\
+**Date:** 2026-12-17\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/policy-compliance-and-audit-management.md`](policy-compliance-and-audit-management.md), [`compliance/register-global-regulatory-applicability.md`](register-global-regulatory-applicability.md), [`compliance/logistics/register-basc-it-responsibilities.md`](logistics/register-basc-it-responsibilities.md), [`compliance/logistics/annex-aeo-united-kingdom-cybersecurity.md`](logistics/annex-aeo-united-kingdom-cybersecurity.md), [`governance/charter-governance-library.md`](../governance/charter-governance-library.md), [`governance/matrix-cross-framework-alignment.md`](../governance/matrix-cross-framework-alignment.md)\
@@ -114,7 +114,7 @@ This matrix is indicative only. It reflects the best available assessment of con
 | Compliance | Register: BASC IT and Information Security Responsibilities | [`compliance/logistics/register-basc-it-responsibilities.md`](logistics/register-basc-it-responsibilities.md) | GRC-01, GRC-02 | N/A | §5.3, §6.1, §9.1 | GV.RR | N/A | N/A | Norm §5.1; Norm §5.4; Norm §6.1; Norm §7.1.2; Norm §7.2; Norm §8.1; Norm §8.2; Norm §9.2 to §9.4; Sec Std §3.1 to §3.2; Sec Std §5.1 to §5.2 | Pillar II Standard 2 (Security); Annex IV F (Information Exchange, Access and Confidentiality) | N/A | N/A |
 | Compliance | Register: BASC IT Compliance Monitoring and KPIs | [`compliance/logistics/register-basc-it-compliance-kpis.md`](logistics/register-basc-it-compliance-kpis.md) | A&A-04, GRC-07 | N/A | §9.1 | GV.OV, ID.IM | N/A | N/A | Norm §8.1 | N/A | IT controls review and testing | N/A |
 | Compliance | Annex: AEO-S IT and Cybersecurity Requirements | [`compliance/logistics/annex-aeo-united-kingdom-cybersecurity.md`](logistics/annex-aeo-united-kingdom-cybersecurity.md) | IAM-01, SEF-01, DSP-01 | N/A | §5.3, §8.1, §9.1 | GV.OC, PR.AA, DE.CM | IT security requirements | IT security | Sec Std §5.2 | Pillar II Standard 2 (Security); Annex IV F (Information Exchange, Access and Confidentiality) | Access to IT systems; Information systems security; IT security incidents; Trade records retention | N/A |
-| Compliance | Policy: Legal and Regulatory Compliance | [`compliance/policy-legal-and-regulatory-compliance.md`](policy-legal-and-regulatory-compliance.md) | GRC-01, GRC-06, GRC-07 | N/A | §4.1, §4.2, §6.1 | N/A | N/A | N/A | N/A | Annex IV A (Demonstrated Compliance with Customs Requirements) | Customs compliance and AEO obligations | N/A |
+| Compliance | Policy: Legal and Regulatory Compliance | [`compliance/policy-legal-and-regulatory-compliance.md`](policy-legal-and-regulatory-compliance.md) | GRC-01, GRC-06, GRC-07 | N/A | §4.1, §4.2, §6.1 | N/A | N/A | N/A | Sec Std §1.1.1 | Annex IV A (Demonstrated Compliance with Customs Requirements) | Customs compliance and AEO obligations | N/A |
 | Compliance | Standard: Internal Audit | [`compliance/standard-internal-audit.md`](standard-internal-audit.md) | A&A-01, A&A-02, A&A-03 | N/A | §9.2 | ID.IM | N/A | N/A | Norm §8.2 | N/A | N/A | N/A |
 | Compliance | Procedure: Audit Planning | [`compliance/procedure-audit-planning.md`](procedure-audit-planning.md) | A&A-01, A&A-02 | N/A | §9.2 | ID.IM | N/A | N/A | Norm §8.2 | N/A | IT controls review and testing | N/A |
 | Compliance | Procedure: Corrective and Preventive Action (CAPA) | [`compliance/procedure-capa.md`](procedure-capa.md) | A&A-06 | N/A | §10.1, §10.2 | ID.IM | N/A | N/A | Norm §9.2 to §9.4 | N/A | N/A | N/A |

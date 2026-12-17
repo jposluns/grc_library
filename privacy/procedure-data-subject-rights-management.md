@@ -2,8 +2,8 @@
 
 **Document Title:** Data Subject Rights Management Procedure\
 **Document Type:** Procedure\
-**Version:** 1.6.51\
-**Date:** 2026-12-11\
+**Version:** 1.7.0\
+**Date:** 2026-12-17\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/charter-privacy-management-programme.md`](charter-privacy-management-programme.md), [`governance/standard-records-retention-and-destruction.md`](../governance/standard-records-retention-and-destruction.md)\
@@ -241,7 +241,7 @@ Per Article 12(5) sentence 3, the controller bears the burden of demonstrating t
 4. Written communication to the subject naming: the determination, the specific Article 12(5) ground invoked, the action taken (fee with amount and basis, OR refusal), and the subject's right to lodge a complaint with the supervisory authority and to seek judicial remedy per Articles 77 to 79.
 5. Entry in the DSR register linking the assessment, sign-offs, and subject communication.
 
-Records retained per the organization's privacy retention schedule; minimum **3 years** for fee/refusal evidence (or longer where the supervisory authority has indicated a longer retention requirement).
+Fee/refusal evidence is retained as set out in §9.2. For access requests, it is retained for 3 years post-closure, the period that the Data subject access request records row of the [Data Retention Schedule](../governance/register-data-retention-schedule.md) sets. For other request types, the record-specific retention period that the Data Retention Schedule specifies for the record type governs; where the schedule sets no record-specific period, the section-4 classification Default Retention and the section 5.1 floors of [`governance/standard-records-retention-and-destruction.md`](../governance/standard-records-retention-and-destruction.md) apply. In either case, it is retained longer where the supervisory authority has indicated a longer retention requirement.
 
 #### 7.2.6 Reasonable-fee calculation
 
@@ -321,7 +321,7 @@ The Data Protection Officer maintains the DSR register as a living record of all
 
 ### 9.2 Retention
 
-DSR records, including intake records, identity verification evidence, internal assessments, response copies, denial documentation, and DPO sign-off records, are retained for 3 years following the closure date of each request, consistent with the retention schedule in [`governance/standard-records-retention-and-destruction.md`](../governance/standard-records-retention-and-destruction.md) (Privacy / Data Subject Requests: 3 years post-closure).
+DSR records, including intake records, identity verification evidence, internal assessments, response copies, denial documentation, and DPO sign-off records, are retained as follows. For access requests, they are retained for 3 years post-closure, the period that the Data subject access request records row of the [Data Retention Schedule](../governance/register-data-retention-schedule.md) sets, which governs under section 5.1 of [`governance/standard-records-retention-and-destruction.md`](../governance/standard-records-retention-and-destruction.md). For other request types, the record-specific retention period that the Data Retention Schedule specifies for the record type governs; where the schedule sets no record-specific period, the section-4 classification Default Retention and the section 5.1 floors of that standard apply.
 
 Records subject to regulatory investigation, litigation hold, or supervisory authority inquiry are retained, regardless of the standard retention period, until Legal Counsel, in writing, formally releases the hold or narrows it so that it no longer covers them.
 
