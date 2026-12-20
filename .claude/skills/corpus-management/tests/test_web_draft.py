@@ -4567,28 +4567,40 @@ class DraftSiteRenderTests(unittest.TestCase):
                         self.assertNotRegex(text, pattern)
 
     def test_build_fails_when_inventory_domain_counts_cannot_be_computed(self):
-        with tempfile.TemporaryDirectory(prefix="grc-inventory-") as tmp:
-            checkout = Path(tmp) / "checkout"
-            shutil.copytree(
-                REPO_ROOT, checkout, symlinks=True,
-                ignore=shutil.ignore_patterns(".git", "__pycache__", "dist", Path(tmp).name),
-            )
-            taxonomy = checkout / self.mod.TAXONOMY.relative_to(REPO_ROOT)
-            text = taxonomy.read_text(encoding="utf-8")
-            # Without one document's domain, its contribution to the domain
-            # inventory cannot be assigned.
-            text, replacements = re.subn(r'(?m)^  domain: "[^"\n]+"\n', "", text, count=1)
-            self.assertEqual(replacements, 1)
-            taxonomy.write_text(text, encoding="utf-8")
+        # Runs on a fixture checkout, never on a copy of the live repository
+        # (owner ruling D-1127-3). The build reads the taxonomy and the README
+        # before anything else, so a byte copy of the generator beside a
+        # two-document taxonomy in the generated block shape and a stub README
+        # reaches the domain-count check.
+        entry = '- path: "{0}/{1}.md"\n  domain: "{0}"\n  type: "Policy"\n  title: "{1}"\n'
+        complete = "documents:\n" + entry.format("policies", "a") + entry.format("policies", "b")
+        message = "web-generator FAIL: 1 taxonomy entr(y/ies) missing a domain or type"
 
-            build = subprocess.run(
-                [sys.executable, ".web/build.py"], cwd=checkout,
-                capture_output=True, text=True, timeout=120,
-            )
+        def build(text):
+            with tempfile.TemporaryDirectory(prefix="grc-inventory-") as tmp:
+                checkout = Path(tmp) / "checkout"
+                (checkout / ".web").mkdir(parents=True)
+                shutil.copyfile(REPO_ROOT / ".web" / "build.py", checkout / ".web" / "build.py")
+                (checkout / "README.md").write_text("# Fixture\n", encoding="utf-8")
+                taxonomy = checkout / self.mod.TAXONOMY.relative_to(REPO_ROOT)
+                taxonomy.parent.mkdir(parents=True)
+                taxonomy.write_text(text, encoding="utf-8")
+                return subprocess.run(
+                    [sys.executable, ".web/build.py"], cwd=checkout,
+                    capture_output=True, text=True, timeout=120,
+                )
 
-        self.assertEqual(build.returncode, 1, build.stdout + build.stderr)
-        self.assertIn("web-generator FAIL: 1 taxonomy entr(y/ies) missing a domain or type",
-                      build.stderr)
+        # Without one document's domain, its contribution to the domain
+        # inventory cannot be assigned.
+        text, replacements = re.subn(r'(?m)^  domain: "[^"\n]+"\n', "", complete, count=1)
+        self.assertEqual(replacements, 1)
+        result = build(text)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(message, result.stderr)
+        # Control: with every domain present the check passes (the fixture
+        # build may still stop later for another reason).
+        result = build(complete)
+        self.assertNotIn("missing a domain or type", result.stdout + result.stderr)
 
     def test_rendered_pages_omit_overbroad_licence_and_inventory_claims(self):
         for rel, page in self.draft_html.items():

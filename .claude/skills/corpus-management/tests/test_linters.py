@@ -6908,17 +6908,31 @@ class VersionBumpRecencyTests(LinterTestCase):
     """.claude/skills/corpus-management/tools/lint-version-bump-recency.py"""
 
     def test_runs_clean_on_corpus_at_head(self) -> None:
-        # Smoke test: the linter is a git-history-aware corpus check;
-        # the first regression-level assertion is that it runs clean on
-        # the current HEAD.
-        result = run_linter(".claude/skills/corpus-management/tools/lint-version-bump-recency.py")
+        # Runs on a fixture history, never on the live repository (owner
+        # ruling D-1127-3): a finding in this repository's own documents must
+        # not fail the suite, and gate 40 still runs this linter on the real
+        # tree. doc.md changes its body and bumps its Version in one commit;
+        # single.md is added once with its Version. Both pass, so the history
+        # is clean and the linter must exit 0 over a multi-commit history.
+        root = self._recency_bom_repo([
+            {
+                "doc.md": "# Test Doc\n\n**Version:** 1.0.0\\\n**Date:** 2026-06-20\\\n\n## Body\n\nOriginal body content.\n",
+                "single.md": "# Single\n\n**Version:** 2.0.0\\\n**Date:** 2026-06-20\\\n\nBody.\n",
+            },
+            {
+                "doc.md": "# Test Doc\n\n**Version:** 1.0.1\\\n**Date:** 2026-06-21\\\n\n## Body\n\nModified body content.\n",
+            },
+        ])
+        result = self._run_recency_bom(root)
         self.assertEqual(
             result.returncode,
             0,
-            f"linter exited {result.returncode} on the corpus HEAD; "
-            f"all versioned documents should pass.\n"
+            f"linter exited {result.returncode} on a clean fixture history; "
+            f"both versioned documents should pass.\n"
             f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}",
         )
+        self.assertTrue(result.stdout.startswith("OK: 2 versioned document(s) scanned"), result.stdout)
+        self.assertNotRegex(result.stdout, r"(?m)^FAIL ")
 
     def test_stale_version_after_body_change_flagged(self) -> None:
         # Real failure-detection test (closing the gate-36 discipline
@@ -49349,7 +49363,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-cobit-iso31000-citations.py CWD F bdb88516b2a7be63c386f9d302b931d8ab6c070b3837e9ea6e619babad61eeff
         lint-cobit-title-text.py CWD F effc72d7b5320bdfb6371840aa67de751c55f1f9d34f358909ac82092bedfba9
         lint-collection-enumeration-consistency.py NO_FS F be222202b9df1a9c628e982cbcbd1f104bca12c2948f6661119359494ee0d37f
-        lint-cross-destination-loads.py OWN F 209ea96657656dfdd71f0d07890b66d784d89d29263285d864378c06df7360fa
+        lint-cross-destination-loads.py OWN F dfecb028cd346986b97e4105f5ed3104d919445a6a7a140bdd6ffdf100314967
         lint-cross-doc-numbers.py CWD F 1e52e0be3d4b626dbadcbb0dff30aaec11e63b6404ca5577ecf5f562ece2b94d
         lint-cross-file-section-names.py CWD F 6e20b7114ab82452d0d9711e80c85235882baae36e108bae7a8ab25eb5830283
         lint-cross-file-section-refs.py CWD F eeaf1d07db7c72f64660a0964614ccb4de1cbd648cfebf94ba96e940b0575c48
@@ -49930,20 +49944,50 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
                 helper.refreshed(source, REPO_ROOT, paths, type(self))
 
     def test_pin_refresher_cli_updates_only_pins_and_fails_without_writes(self):
+        # Runs on a fixture tree, never on a copy of the live repository
+        # (owner ruling D-1127-3). The tree holds a byte copy of the helper
+        # (the code under test) beside a generated inventory module that
+        # carries this class's own _rows, _surface and _pin source, so the CLI
+        # applies the real pin algorithm to fixture rows. The snapshot covers
+        # every file in the tree, including the helper and the module.
         import hashlib
+        import inspect
         helper_rel = '.claude/skills/corpus-management/tests/refresh_cli_inventory.py'
         target_rel = '.claude/skills/corpus-management/tests/test_linters.py'
         name = '.claude/skills/corpus-management/tools/README.md'
+        dependency = '.claude/hooks/block-unbumped-version-commit.py'
+        tool = name.rsplit('/', 1)[0] + '/sample.py'
+        files = {
+            helper_rel: (REPO_ROOT / helper_rel).read_bytes(),
+            name: b'# Tools\n\n**Date:** 2026-01-01\n',
+            tool: b'x = 1\n',
+            dependency: b'# dependency fixture\n',
+            'README.md': b'untouched\n',
+        }
+        readme_row = 'README.md DATA ' + ' '.join(self._pin('README.md', files[name]))
+        rows = (readme_row, 'sample.py OWN ' + ' '.join(self._pin('sample.py', files[tool])))
+        inventory = ''.join((
+            'from pathlib import Path\n\n',
+            'REPO_ROOT = Path(__file__).resolve().parents[4]\n\n\n',
+            'class ExplicitPathCliInventoryTests:\n',
+            '    INVENTORY = """\n', *('        ' + row + '\n' for row in rows), '    """\n\n',
+            '    DEPENDENCIES = """\n',
+            '        ' + dependency + ' ' + hashlib.sha256(files[dependency]).hexdigest() + '\n',
+            '    """\n\n',
+            *(inspect.getsource(member) + '\n' for member in (self._rows, self._surface, self._pin)),
+        ))
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            shutil.copytree(REPO_ROOT, root, dirs_exist_ok=True,
-                            ignore=shutil.ignore_patterns('.git', '__pycache__', 'tmp', 'node_modules'))
+            for rel, data in files.items():
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_bytes(data)
             target = root / target_rel
-            original = target.read_bytes().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')
+            original = inventory.encode().replace(b'\n', b'\r\n')
             target.write_bytes(original)
             (root / name).write_bytes(b'reviewed CLI fixture\n')
-            old = ('README.md ' + ' '.join(self._rows(self.INVENTORY, 4)['README.md'])).encode()
+            old = readme_row.encode()
             new = ('README.md DATA F ' + hashlib.sha256(b'reviewed CLI fixture\n').hexdigest()).encode()
+            self.assertEqual(original.count(old), 1)
 
             def snapshot():
                 return {str(p.relative_to(root)): p.read_bytes() for p in root.rglob('*')
@@ -49954,6 +49998,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
                                       capture_output=True, text=True, timeout=60)
 
             before = snapshot()
+            self.assertEqual(sorted(before), sorted([*files, target_rel]))
             result = run(name)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('Refreshed 1 reviewed inventory pin(s).', result.stdout)
@@ -89584,14 +89629,51 @@ class ToolingBacklogRefsTests(LinterTestCase):
         self.assertIn("'TODO section 3.99' points at 3.99", result.stdout)
 
     def test_live_repo_is_clean(self) -> None:
-        # Green on the real repo in both the maintainer environment and
-        # sibling-less public CI. The EXEMPT rows are pinned separately by
-        # test_exempt_rows_suppress_their_lines: both exempted ids collide
-        # with backlog ids live at adoption, so this run alone cannot prove
-        # the rows bind (it passes with or without them while those items
-        # stay open).
-        result = run_linter(self.GATE)
+        # Runs on fixture trees, never on the live repository (owner ruling
+        # D-1127-3): a finding in this repository's own tooling text must not
+        # fail the suite, and gate 107 still runs on the real tree. Every
+        # pointer in the fixture is live (3.50 in .working/TODO.md, 3.51 in the
+        # private P-TODO.md), so the gate is green with the private sibling
+        # (the maintainer environment), without it (sibling-less public CI,
+        # where only the private pointer is skipped), and through the
+        # default-root branch (no --root) that the live run took. The EXEMPT
+        # rows are pinned separately by test_exempt_rows_suppress_their_lines.
+        import contextlib
+
+        def fixture(private):
+            root = self.make_repo(
+                "# Adopter degradation shape (TODO 3.50) stays open.\n",
+                hook_text="# Hook provenance (TODO 3.50).\n",
+                private=private,
+            )
+            (root / self.TOOLS_REL / "notes.md").write_text(
+                "Private provenance (TODO 3.51) stays open.\n", encoding="utf-8")
+            return root
+
+        enforcing = fixture(self.PRIVATE_P_TODO)
+        result = self.check(enforcing)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("OK:", result.stdout)
+        self.assertNotIn("SKIPPED", result.stdout)
+
+        result = self.check(fixture(None))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("OK:", result.stdout)
+        self.assertIn("SKIPPED", result.stdout)
+        self.assertIn("'TODO 3.51'", result.stdout)
+        self.assertNotIn("'TODO 3.50'", result.stdout)
+
+        gate = load_linter_module(self.GATE, "tbr_default_root")
+        gate.REPO_ROOT = enforcing
+        sibling = enforcing.parent / gate.PRIVATE_SIBLING_DIR
+        self.assertTrue(sibling.is_dir())
+        gate.resolve_sibling = lambda name, *, strict=False: sibling if name == "private" else None
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = gate.main(["lint-tooling-backlog-refs.py"])
+        self.assertEqual(code, 0, out.getvalue())
+        self.assertIn("OK:", out.getvalue())
+        self.assertNotIn("SKIPPED", out.getvalue())
 
 
 class TableCellCountTests(LinterTestCase):
