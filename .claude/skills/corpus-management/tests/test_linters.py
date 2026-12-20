@@ -6908,8 +6908,8 @@ class VersionBumpRecencyTests(LinterTestCase):
     """.claude/skills/corpus-management/tools/lint-version-bump-recency.py"""
 
     def test_runs_clean_on_corpus_at_head(self) -> None:
-        # Runs on a fixture history, never on the live repository (owner
-        # ruling D-1127-3): a finding in this repository's own documents must
+        # Runs on a fixture history, never on the live repository: a
+        # finding in this repository's own documents must
         # not fail the suite, and gate 40 still runs this linter on the real
         # tree. doc.md changes its body and bumps its Version in one commit;
         # single.md is added once with its Version. Both pass, so the history
@@ -49944,8 +49944,8 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
                 helper.refreshed(source, REPO_ROOT, paths, type(self))
 
     def test_pin_refresher_cli_updates_only_pins_and_fails_without_writes(self):
-        # Runs on a fixture tree, never on a copy of the live repository
-        # (owner ruling D-1127-3). The tree holds a byte copy of the helper
+        # Runs on a fixture tree, never on a copy of the live repository.
+        # The tree holds a byte copy of the helper
         # (the code under test) beside a generated inventory module that
         # carries this class's own _rows, _surface and _pin source, so the CLI
         # applies the real pin algorithm to fixture rows. The snapshot covers
@@ -89629,8 +89629,8 @@ class ToolingBacklogRefsTests(LinterTestCase):
         self.assertIn("'TODO section 3.99' points at 3.99", result.stdout)
 
     def test_live_repo_is_clean(self) -> None:
-        # Runs on fixture trees, never on the live repository (owner ruling
-        # D-1127-3): a finding in this repository's own tooling text must not
+        # Runs on fixture trees, never on the live repository: a finding
+        # in this repository's own tooling text must not
         # fail the suite, and gate 107 still runs on the real tree. Every
         # pointer in the fixture is live (3.50 in .working/TODO.md, 3.51 in the
         # private P-TODO.md), so the gate is green with the private sibling

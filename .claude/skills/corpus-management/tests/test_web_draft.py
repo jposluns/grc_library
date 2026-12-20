@@ -4567,8 +4567,8 @@ class DraftSiteRenderTests(unittest.TestCase):
                         self.assertNotRegex(text, pattern)
 
     def test_build_fails_when_inventory_domain_counts_cannot_be_computed(self):
-        # Runs on a fixture checkout, never on a copy of the live repository
-        # (owner ruling D-1127-3). The build reads the taxonomy and the README
+        # Runs on a fixture checkout, never on a copy of the live repository.
+        # The build reads the taxonomy and the README
         # before anything else, so a byte copy of the generator beside a
         # two-document taxonomy in the generated block shape and a stub README
         # reaches the domain-count check.
