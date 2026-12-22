@@ -19,8 +19,8 @@
 # guard then runs gate 36 WHOLE, with the private store present, as six
 # parallel local shards (replacing an earlier store-dependent list); the fast
 # path leaves gate 36 to the local server run. The quality workflow runs
-# the CI subset of gates, informational collection detection, the web
-# generator health check and the delta gates
+# the CI subset of gates, informational collection detection and the
+# delta gates
 # on each pull request, in 1 job ("Lint markdown corpus"); the full suite,
 # gate 36 whole included, runs on the local server, which posts the
 # local-quality commit status that merge requires. The full guard runs,
@@ -115,7 +115,6 @@
 #   2. .claude/skills/corpus-management/tools/run-pr-time-checks.sh  - the per-PR D-numbered delta gates (D6 retired) plus
 #                                     the history-aware trio (gates 45/40/31) against
 #                                     the merge base.
-#   3. .web/build.py --check         - web-generator health (parse + render, no write).
 #
 # It then prints one ADVISORY that never blocks: build-reference-manifest.py --check
 # (reference-manifest drift against the grc_library_ref sibling).
@@ -297,8 +296,8 @@
 # or degrade where the store is absent have run here. A green fast path
 # covers less (see its residual below).
 #
-# Site-only fast path (accelerated pushes when the change is web site content,
-# not corpus or tooling).
+# Site-only fast path (accelerated pushes when the change touches only the
+# per-PR close-out surfaces below, not corpus or tooling).
 #
 #   Changed set: every record of the committed diff from the merge base of
 #   BASE_REF (origin/main by default, the base .claude/skills/corpus-management/tools/run-pr-time-checks.sh uses)
@@ -324,20 +323,14 @@
 #   parse. An invalid or unreadable roster, serial dispatcher or section 6
 #   inventory stops either path before any audit gate.
 #
-#   Site-only paths: anything under .web/ (the templates and the vendored
-#   .web/baseline/ files) except a .py file, anything under .web/site-card/ except
-#   a .py file, .claude/skills/corpus-management/tests/test_web_draft.py, and the per-PR close-out surfaces
-#   .working/CHANGELOG.md, README.md and NOTICE.md at the repository root. README.md and
-#   NOTICE.md belong: a site PR also bumps the README library version, and a
-#   site-template baseline or font-licence change also updates NOTICE.md; without
-#   these two files in the set, such a PR would leave the site-only paths and take
-#   the full guard. Both files are corpus-adjacent, so
-#   every gate that scans them still runs. A .py file under .web/ (the generator
-#   .web/build.py among them) or .web/site-card/ is tooling; the linter regression
-#   suite tests .web/build.py and the .web/site-card/ scripts, and the fast path
-#   does not run that suite, so a change to any such file takes the full guard.
+#   Site-only paths: the per-PR close-out surfaces .working/CHANGELOG.md,
+#   README.md and NOTICE.md at the repository root. The web site paths (.web/
+#   and .claude/skills/corpus-management/tests/test_web_draft.py) left this
+#   guard with the website generator's checks, so a change to any of them takes
+#   the full guard. The three files are corpus-adjacent, so every gate that
+#   scans them still runs.
 #   Any other path (a corpus document, .claude/skills/corpus-management/tools/,
-#   any other test, .claude/, .claude/skills/corpus-management/src/, .github/, a
+#   any test, .claude/, .claude/skills/corpus-management/src/, .github/, a
 #   generated registry) means the full guard.
 #
 #   The fast path runs, stopping on the first failure:
@@ -351,10 +344,6 @@
 #        runner shows for every gate nor the WARN and NOTE lines it shows for
 #        the gates that opt in), and the step stops at the first failing
 #        gate. The step ends with its elapsed time.
-#     3. The palette gate .web/site-card/check_palette.py, with the arguments
-#        .web/build.py passes it but without .web/build.py's pin check (step 4
-#        runs .web/build.py, which makes that check).
-#     4. .web/build.py --check and python3 -B .claude/skills/corpus-management/tests/test_web_draft.py.
 #   It prints one FAST PATH line naming the changed paths, then the reference
 #   manifest advisory, then a PASS line with the elapsed time.
 #
@@ -369,9 +358,8 @@
 #
 #   Skipped locally on the FAST PATH only, disclosed as left to the local-quality
 #   run: gate 36 (every .claude/skills/corpus-management/tests/test_*.py module
-#   and the completeness checks .claude/skills/corpus-management/tools/run-linter-regression.py makes; the
-#   fast path still runs .claude/skills/corpus-management/tests/test_web_draft.py
-#   directly as its own step). The guard prints its own summary.
+#   and the completeness checks .claude/skills/corpus-management/tools/run-linter-regression.py makes).
+#   The guard prints its own summary.
 #   The local server runs gate 36 whole for the pull request head, and merge
 #   requires the local-quality commit status it posts.
 #
@@ -385,8 +373,7 @@
 #   the push (the full path shows them, as the runner does).
 #
 # Scope boundary: this guard gates PUSHES (the full guard's two post-commit /
-# pre-push runners plus `.web/build.py --check` when .web/build.py is present,
-# or the fast path's steps, where the build check always runs). The commit-time
+# pre-push runners, or the fast path's steps). The commit-time
 # hygiene gate, `preflight-changelog.py`, gates COMMITS, because it judges
 # newly-added lines that are already committed by push time. In a clone
 # where .claude/skills/corpus-management/tools/install-git-hooks.sh has installed the pre-commit hook,
@@ -400,7 +387,7 @@
 #   git push -u origin <branch>
 #   BASE_REF=origin/develop .claude/skills/corpus-management/tools/pre-push-guard.sh   # non-default base
 #
-# Exit codes: 1 for an installed-hook check failure; 0 only if the gate steps, the local gate 36 shards and their reconcile, the extra suite when GRC_EXTRA_SUITE_ROOT is set, run-pr-time-checks.sh and the web check (when .web/build.py is present) pass, or on the fast path only if every fast-path check passes; 3 if the guard REFUSES to run
+# Exit codes: 1 for an installed-hook check failure; 0 only if the gate steps, the local gate 36 shards and their reconcile, the extra suite when GRC_EXTRA_SUITE_ROOT is set and run-pr-time-checks.sh pass, or on the fast path only if every fast-path check passes; 3 if the guard REFUSES to run
 # because stdout is piped (the pipe self-defence below, before any runner
 # starts); 2 for a roster validation failure; 4 on a maintainer push (origin naming jposluns/grc_library or
 # jposluns/grc_library_new; header, "Maintainer-sibling checks") when
@@ -1926,12 +1913,8 @@ site_only_path() {
     case "/${path}/" in
         *//* | */./* | */../*) return 1 ;;
     esac
-    # Python tooling, .web/build.py among it; * here also matches "/".
     case "${path}" in
-        .web/*.py | .web/site-card/*.py) return 1 ;;
-    esac
-    case "${path}" in
-        .web/?* | .web/site-card/?* | .claude/skills/corpus-management/tests/test_web_draft.py | .working/CHANGELOG.md | README.md | NOTICE.md) return 0 ;;
+        .working/CHANGELOG.md | README.md | NOTICE.md) return 0 ;;
     esac
     return 1
 }
@@ -2260,7 +2243,7 @@ run_gate36_shards() {
     trap 'shard_interrupted TERM 143' TERM
     trap 'shard_interrupted HUP 129' HUP
     echo ""
-    echo "=== pre-push guard 1b/3: linter regression suite (gate 36) whole, as ${count} parallel local shards, each in its own checkout of the commit being pushed ==="
+    echo "=== pre-push guard 1b/2: linter regression suite (gate 36) whole, as ${count} parallel local shards, each in its own checkout of the commit being pushed ==="
     started=${SECONDS}
     if ! commit="$(git rev-parse --verify --quiet 'HEAD^{commit}')" || [ -z "${commit}" ]; then
         shard_fail 2 "HEAD cannot be read, so the commit being pushed cannot be checked out"
@@ -2414,7 +2397,7 @@ run_gate36_shards() {
     # repository is then the shard checkout.
     if [ -n "${GRC_EXTRA_SUITE_ROOT+set}" ]; then
         echo ""
-        echo "=== pre-push guard 1c/3: the extra suite GRC_EXTRA_SUITE_ROOT names, as its own step (run-linter-regression.py --extra-suite), from the first shard's checkout of the commit being pushed ==="
+        echo "=== pre-push guard 1c/2: the extra suite GRC_EXTRA_SUITE_ROOT names, as its own step (run-linter-regression.py --extra-suite), from the first shard's checkout of the commit being pushed ==="
         # Every shard was waited for above; no shard pid is signalled from
         # here on, and a signal is handled as one during step 1c
         # (extra_step). While the extra suite is being started, INT, TERM
@@ -2564,10 +2547,6 @@ if [ "${fast_path}" -eq 1 ]; then
         audit_gate "pre-push guard fast path gate" "${key%%|*}" python3 "${gate_words[@]}"
     done
     echo "pre-push guard fast path: ${#fast_gates[@]} runner gates passed in $((SECONDS - gates_started))s."
-    fast_step "palette gate (.web/site-card/check_palette.py, with .web/build.py's arguments)" \
-        python3 -I .web/site-card/check_palette.py --site grclibrary --palettes .web/baseline/palettes.css
-    fast_step ".web/build.py --check (web-generator health, from HEAD)" python3 .web/build.py --check
-    fast_step ".claude/skills/corpus-management/tests/test_web_draft.py (web draft tests)" python3 -B .claude/skills/corpus-management/tests/test_web_draft.py
 else
     echo "pre-push-guard: running the full guard (${full_reason})."
 
@@ -2575,7 +2554,7 @@ else
     # name and command (the same reading the fast path uses), each with
     # the runner's advisory echo (audit_gate_echo, as run_gate echoes);
     # then gate 36 whole, as local shards (step 1b).
-    echo "=== pre-push guard 1/3: .claude/skills/corpus-management/tools/run_all_audits.sh gates (all but the linter regression suite, gate 36, which runs next as local shards) ==="
+    echo "=== pre-push guard 1/2: .claude/skills/corpus-management/tools/run_all_audits.sh gates (all but the linter regression suite, gate 36, which runs next as local shards) ==="
     gates_started=${SECONDS}
     for key in "${runner_gates[@]}"; do
         read -r -a gate_words <<< "${key#*|}"
@@ -2585,28 +2564,13 @@ else
     run_gate36_shards
 
     echo ""
-    echo "=== pre-push guard 2/3: run-pr-time-checks.sh (delta + history-aware gates) ==="
+    echo "=== pre-push guard 2/2: run-pr-time-checks.sh (delta + history-aware gates) ==="
     .claude/skills/corpus-management/tools/run-pr-time-checks.sh
     rc=$?
     if [ "${rc}" -ne 0 ]; then
         echo ""
         echo "pre-push guard FAILED at run-pr-time-checks.sh (rc=${rc}). Fix the artefact; do not push."
         exit "${rc}"
-    fi
-
-    if [ -f .web/build.py ]; then
-        echo ""
-        echo "=== pre-push guard 3/3: .web/build.py --check (web-generator health, from HEAD) ==="
-        python3 .web/build.py --check
-        rc=$?
-        if [ "${rc}" -ne 0 ]; then
-            echo ""
-            echo "pre-push guard FAILED at .web/build.py --check (rc=${rc}). Fix the generator or templates; do not push."
-            exit "${rc}"
-        fi
-    else
-        echo ""
-        echo "=== pre-push guard 3/3: .web/build.py --check SKIPPED (.web/build.py absent; not applicable here) ==="
     fi
 fi
 
@@ -2647,7 +2611,7 @@ fi
 
 echo ""
 if [ "${fast_path}" -eq 1 ]; then
-    echo "=== pre-push guard PASS (FAST PATH, site-only change, ${SECONDS}s): the site checks are green. Safe to push; the full suite runs on the local server before merge. ==="
+    echo "=== pre-push guard PASS (FAST PATH, site-only change, ${SECONDS}s): the fast path's checks are green. Safe to push; the full suite runs on the local server before merge. ==="
 else
     echo "=== pre-push guard PASS: all applicable checks green. Safe to push. ==="
 fi

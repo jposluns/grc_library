@@ -182,7 +182,7 @@ with open(os.environ['GITHUB_OUTPUT'], 'w') as output:
         parallel, results = self.parallel()
         self.assertEqual(serial.returncode, 0, serial.stderr)
         self.assertEqual(parallel.returncode, 0, parallel.stderr)
-        self.assertEqual(len(results), 105)
+        self.assertEqual(len(results), 103)
         self.assertEqual(self.calls.read_text().splitlines(), self.commands)
         actual = [Path(entry["output"]).read_text().splitlines()[0] for entry in results.values()]
         self.assertEqual(actual, self.commands)
@@ -193,7 +193,7 @@ with open(os.environ['GITHUB_OUTPUT'], 'w') as output:
         parallel, results = self.parallel()
         self.assertEqual((serial.returncode, parallel.returncode), (0, 0))
         passing = [line for line in serial.stdout.split("\n") if line.startswith(("[", "      "))]
-        self.assertEqual(sum(line.endswith(" ... OK") for line in passing), 105)
+        self.assertEqual(sum(line.endswith(" ... OK") for line in passing), 103)
         self.assertIn("      WARN fixture warning", passing)
         self.assertIn("      NOTE fixture note", passing)
         self.assertIn("      DUE-SOON fixture due line", passing)
@@ -222,7 +222,7 @@ with open(os.environ['GITHUB_OUTPUT'], 'w') as output:
                 self.assertTrue(output.is_absolute())
                 self.assertIn(f"Metadata audit{' ' * 44} ... FAIL (rc={status}) {output}", parallel.stdout)
                 self.assertIn("deliberate gate failure", output.read_text())
-                self.assertIn("1 of 105 audit gate(s) failed:", parallel.stdout)
+                self.assertIn("1 of 103 audit gate(s) failed:", parallel.stdout)
 
     def test_signal_death_keeps_shell_status_and_fails_run(self):
         process, results = self.parallel(KILL_GATE=METADATA)
@@ -341,7 +341,7 @@ scope["partition"] = lambda gates, count, parts: partition(
         self.assertEqual(process.returncode, 2, process.stdout + process.stderr)
         self.assertIn("dispatch count differs", process.stderr)
         self.assertNotIn("audit gates passed", process.stdout)
-        self.assertEqual(len(self.calls.read_text().splitlines()), 104)
+        self.assertEqual(len(self.calls.read_text().splitlines()), 102)
 
     def test_external_fixture_diagnostics_use_the_absolute_path(self):
         roster = self.root / ROSTER
@@ -360,7 +360,7 @@ scope["partition"] = lambda gates, count, parts: partition(
                                          GIT_COMMON_DIR=str(gitdir), GIT_PREFIX="other/")
         self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
         self.assertIn("in 2 shards", process.stdout)
-        self.assertIn("All 105 audit gates passed.", process.stdout)
+        self.assertIn("All 103 audit gates passed.", process.stdout)
         log = Path(results["36"]["output"])
         for part in (1, 2):
             self.assertIn(f"regression part {part}/2", log.with_name(f"regression-{part}.log").read_text())
@@ -408,6 +408,17 @@ scope["gate_timeout"] = lambda seconds, concurrency: 1
                 self.assertEqual(process.stdout.count(" ... FAIL "), 1)
                 self.assertIn("Stopping on first failure (freshness preflight or FAIL_FAST=1).", process.stdout)
                 self.assertNotIn("gate did not run", process.stdout)
+
+
+class AuditGateWeightsTests(unittest.TestCase):
+    def test_committed_weights_cover_exactly_the_spec_gate_numbers(self):
+        """The shipped weights file keys equal the gate numbers the parallel runner reads."""
+        runner = runpy.run_path(str(SKILL / PARALLEL.relative_to(TOOLS.parent)))
+        parity = runpy.run_path(str(SKILL / PARITY.relative_to(TOOLS.parent)))
+        numbers = {str(number) for number, _, _ in parity["validated_roster"](runner["ROOT"])}
+        weights_path = SKILL / ROSTER.with_name("audit-gate-weights.json").relative_to(TOOLS.parent)
+        weights = json.loads(weights_path.read_text(encoding="utf-8"))
+        self.assertEqual(sorted(weights, key=int), sorted(numbers, key=int))
 
 
 if __name__ == "__main__":

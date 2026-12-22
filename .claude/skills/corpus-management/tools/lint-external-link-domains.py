@@ -34,7 +34,7 @@ DEFAULT_PATHS = [str(REPO_ROOT)]
 
 # The one pinned, byte-identical licence text outside .web/baseline/ that
 # main() drops from discovery (root-anchored, resolved against REPO_ROOT):
-# the Inter card-font licence that .claude/skills/corpus-management/tools/lint-baseline-pin.py (gate 110) pins.
+# the Inter card-font licence that .claude/skills/corpus-management/tools/lint-baseline-pin.py (retired gate 110; no longer wired) pins.
 PINNED_LICENCE_TEXT = (REPO_ROOT / ".web" / "site-card" / "card-fonts" / "inter-LICENSE.txt").resolve()
 
 SCAN_SUFFIXES = {".md", ".py", ".yaml", ".yml", ".json", ".toml", ".txt", ".cff"}
@@ -232,7 +232,7 @@ def main(argv: list[str]) -> int:
         exempt_files=EXEMPT_FILES,
     )
     # Scoped exclusion: .web/baseline/ is a verbatim third-party template
-    # package, integrity-pinned by .claude/skills/corpus-management/tools/lint-baseline-pin.py (gate 110). Its
+    # package, integrity-pinned by .claude/skills/corpus-management/tools/lint-baseline-pin.py (retired gate 110; no longer wired). Its
     # files (the SIL OFL font licence texts among them) must stay byte-identical
     # to the published package, so their upstream URLs cannot be brought onto
     # the allow-list by editing them; the pinned tree is dropped from discovery
@@ -242,7 +242,7 @@ def main(argv: list[str]) -> int:
     targets = [t for t in targets if not t.is_relative_to(baseline_tree)]
     # The same route for the one pinned licence text outside that tree: the
     # SIL OFL licence of the Inter card fonts, which baseline 1.10.0 copies to
-    # .web/site-card/card-fonts/ beside the card builder and gate 110 pins byte for
+    # .web/site-card/card-fonts/ beside the card builder and retired gate 110 (no longer wired) pins byte for
     # byte (never served). Exactly that file and nothing wider: the rest of
     # .web/site-card/ and of card-fonts/ is still scanned, and so is a file of the
     # same name anywhere else, so no domain is added to ALLOW_LIST for it.

@@ -5,15 +5,15 @@ Reads the committed web corpus-link manifest (``.web/corpus-link-manifest.md``,
 a generated artefact like ``.claude/skills/corpus-management/data/taxonomy.yml`` / ``governance/portal.md``) and verifies
 that every corpus-relative target it lists resolves to a file inside the
 repository. It does NOT fetch any URL: it checks repository-internal targets
-only, so the local audit runner, the pre-commit hook and the nightly sweep
-run it with no network. It catches a corpus
+only. It was gate 75, now retired and no longer wired: no runner, hook or
+sweep runs it. It catches a corpus
 document renamed or deleted without the website (and its manifest) being
 regenerated, the class the taxonomy-derived page links and the curated
 ``llms.txt`` map both silently 404 on.
 
 Manifest freshness (the committed manifest matching a fresh build) is a
 separate concern, covered by ``.web/build.py --check`` and the website
-paired-surface discipline; this gate only checks that what the manifest lists
+paired-surface discipline; this retired check only checks that what the manifest lists
 still resolves to a file in the repo.
 
 Usage:

@@ -2,8 +2,8 @@
 
 **Document Title:** Linter regression tests\
 **Document Type:** Guide\
-**Version:** 0.0.3\
-**Date:** 2026-11-30\
+**Version:** 0.1.0\
+**Date:** 2026-12-22\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`CONTRIBUTING.md`](../../../../CONTRIBUTING.md)\
@@ -68,8 +68,8 @@ python3 -I .claude/skills/corpus-management/tests/test_portability.py
 ## Gate 36 and the pre-push fast path
 
 The pre-push guard's site-only fast path (see
-[`.claude/skills/corpus-management/tools/README.md`](../tools/README.md)) runs `.claude/skills/corpus-management/tests/test_web_draft.py` but no
-other part of gate 36; the local server runs gate 36 whole in the full suite behind
+[`.claude/skills/corpus-management/tools/README.md`](../tools/README.md)) runs no part of
+gate 36; the local server runs gate 36 whole in the full suite behind
 the `local-quality` commit status that merge requires, and the nightly sweep runs it
 on `main`; the GitHub pull-request job does not run it.
 A change to a `.py` file under `.web/` (`.web/build.py` among them) or

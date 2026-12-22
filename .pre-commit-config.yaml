@@ -472,12 +472,6 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
-      - id: lint-web-corpus-links
-        name: Web-to-corpus link-target integrity audit
-        entry: python3 .claude/skills/corpus-management/tools/lint-web-corpus-links.py
-        language: system
-        pass_filenames: false
-        always_run: true
       - id: lint-gate-citation-inventory
         name: Gate-name-citation inventory audit
         entry: python3 .claude/skills/corpus-management/tools/lint-gate-citation-inventory.py
@@ -639,12 +633,6 @@ repos:
       - id: lint-isolated-launch
         name: Isolated-launch import audit
         entry: python3 .claude/skills/corpus-management/tools/lint-isolated-launch.py
-        language: system
-        pass_filenames: false
-        always_run: true
-      - id: lint-baseline-pin
-        name: Baseline-pin integrity audit
-        entry: python3 .claude/skills/corpus-management/tools/lint-baseline-pin.py
         language: system
         pass_filenames: false
         always_run: true

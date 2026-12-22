@@ -139,7 +139,7 @@ step's own run value to its exact pinned command string
 the hook's entry only for ``--check``. The other two exclusion sets are
 pinned, not left uncovered: the setup steps by WORKFLOW_SETUP_STEP_SHAPES (exact keys,
 the uses action at a full commit SHA, the with values and the run command), and the
-web generator health check step and collection-candidate step (WORKFLOW_NON_GATE_CHECK_STEPS) to their keys and run
+collection-candidate step (WORKFLOW_NON_GATE_CHECK_STEPS) to its keys and run
 command, with no gate script. Nor does it cover runner shell code outside run_gate
 lines (the function
 body, a redefinition of python3 or run_gate, PATH or BASH_ENV, and whether bash
@@ -290,7 +290,7 @@ WORKFLOW_DELTA_GATE_STEPS = {
 }
 
 # Each delta-gate step's run value, pinned to its exact command string, the way
-# WORKFLOW_NON_GATE_CHECK_STEPS pins the web generator health check's. The
+# WORKFLOW_NON_GATE_CHECK_STEPS pins the collection-candidate step's. The
 # exclusion and delta-gate guards compare a step's whole run value with its pin
 # and take the step's script from the pin (_delta_pinned_script), never from the
 # run value, so any other run value (another interpreter or interpreter flag, a
@@ -321,17 +321,13 @@ def _delta_pinned_script(name: str) -> str:
     return WORKFLOW_DELTA_GATE_STEP_RUNS[name].removeprefix("python3 ")
 
 # Workflow steps that run a check that is not a section 6 gate and not a delta
-# gate: the web generator health check and advisory collection detection. Each is
+# gate: advisory collection detection. It is
 # pinned to its exact keys and run command (``_check_non_gate_check_step``), must
 # invoke no gate script, and is excluded from the gate list.
 WORKFLOW_NON_GATE_CHECK_STEPS = {
     "Detect collection candidates on pack PRs (informational)": {
         "keys": ("name", "run"),
         "run": "python3 .claude/skills/corpus-management/tools/detect-collection-candidates.py --on-pr",
-    },
-    "Web generator health check": {
-        "keys": ("name", "run"),
-        "run": "python3 .web/build.py --check",
     },
 }
 
@@ -557,11 +553,11 @@ GATE_ARGV: dict[int, tuple[str, ...]] = {
     34: ('--check',), 35: (), 36: (), 37: (), 38: (), 39: (), 40: (), 41: (), 45: (),
     47: (), 48: (), 49: (), 100: (), 52: (), 53: (), 54: (), 55: (), 56: (), 57: (),
     58: (), 59: (), 61: (), 62: (), 64: (), 65: (), 66: (), 67: (), 68: (), 69: (), 70: (),
-    71: (), 72: (), 73: (), 75: (), 77: (), 78: (), 79: (), 81: (), 82: (), 84: (),
+    71: (), 72: (), 73: (), 77: (), 78: (), 79: (), 81: (), 82: (), 84: (),
     85: ('--check',), 86: (), 87: (), 88: (), 89: (), 90: (), 91: ('--check',),
     92: ('--strict-owner',), 93: ('--check',), 94: ('--enforce',), 96: ('--strict',),
     97: (), 98: (), 99: ('--check', '--release-delta'), 101: (), 102: ('--check',),
-    104: (), 106: (), 107: (), 108: (), 109: (), 110: (), 111: (), 112: (), 113: ('--advisory',),
+    104: (), 106: (), 107: (), 108: (), 109: (), 111: (), 112: (), 113: ('--advisory',),
     114: (), 115: (), 116: (), 117: (), 118: (), 119: (), 120: (), 121: (),
 }
 

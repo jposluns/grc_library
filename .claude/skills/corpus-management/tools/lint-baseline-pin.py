@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Baseline-pin integrity audit (grc gate 110).
+"""Baseline-pin integrity audit (retired grc gate 110; no longer wired).
 
 The website baseline template package (the shared site template; the
 adopted version is the one ``.web/site-card/pin.toml`` records) is vendored
@@ -306,7 +306,7 @@ def key_problem(key: str) -> str | None:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        description="Baseline-pin integrity audit (gate 110)."
+        description="Baseline-pin integrity audit (retired gate 110; no longer wired)."
     )
     parser.add_argument(
         "--root",
