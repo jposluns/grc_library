@@ -1,12 +1,12 @@
 # Governance, Risk, and Compliance Documentation Library
 
-**Date:** 2026-12-15\
+**Date:** 2026-12-22\
 **Classification:** Public\
 **Confidentiality:** Public\
 **License:** CC BY-SA 4.0\
 **SPDX-License-Identifier:** CC-BY-SA-4.0\
-**Library Version:** 2026.12.35 (CalVer, library-wide; see [`governance/specification-master-project.md`](governance/specification-master-project.md) §4.5)\
-**README Version:** 1.11.1005 (semantic per-document version for this file)
+**Library Version:** 2026.12.36 (CalVer, library-wide; see [`governance/specification-master-project.md`](governance/specification-master-project.md) §4.5)\
+**README Version:** 1.12.0 (semantic per-document version for this file)
 
 ---
 
@@ -75,6 +75,13 @@ An adopter can engage with this repository at any of three levels:
 The third mode is an emergent use that has been adopted by developers in practice; it is supported alongside the primary fork-the-whole-repo path.
 
 **Python requirement.** The corpus documents are plain Markdown and need no Python. The audit gates and tooling (the corpus-management tools, the vendored AIQT tools, and CI) require Python 3.14 or newer.
+
+### Get the library
+
+1. **Clone or download the repository.** Clone it with `git clone https://github.com/jposluns/grc_library`, or download the main branch as a zip archive from https://github.com/jposluns/grc_library/archive/refs/heads/main.zip. Fork on GitHub if you intend to track upstream updates. Copy into a private repository if your organization cannot host a fork.
+2. **Start from the Day-1 floor.** Copy the six artefacts that [`governance/template-quickstart.md`](governance/template-quickstart.md) names, then map each role to a real person in your organization in a private overlay.
+3. **Validate applicability.** Validate that each document's scope, jurisdictional references, and control requirements match your operating environment, sector, and regulatory obligations before adoption.
+4. **AI-assisted maintenance.** If you forked the whole repo and will maintain it with an AI coding assistant, run the library's `/adopt` command once before editing (see the Quick start in [`.claude/skills/corpus-management/docs/adopter-guide.md`](.claude/skills/corpus-management/docs/adopter-guide.md)).
 
 ---
 
