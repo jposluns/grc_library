@@ -91,7 +91,7 @@ CORPUS_ONLY = frozenset({".claude/skills/corpus-management/tools/build-taxonomy.
 # Generators a sound derivation must find (when present in the tree): a readable
 # guard that yields a list without one of them was restructured past the parser,
 # so the helper reports [unknown] rather than a silently partial list.
-ANCHORS = (".claude/skills/corpus-management/tools/build-taxonomy.py", ".claude/skills/corpus-management/tools/build-portal.py", ".web/build.py")
+ANCHORS = (".claude/skills/corpus-management/tools/build-taxonomy.py", ".claude/skills/corpus-management/tools/build-portal.py")
 # Display only: the committed outputs a generator rewrites. A generator absent
 # from this map is still listed, with a generic note.
 OUTPUTS = {

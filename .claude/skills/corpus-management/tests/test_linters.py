@@ -23312,8 +23312,7 @@ class NativePrePushGuardTests(unittest.TestCase):
             dest = self.root / ".claude/skills/corpus-management/tools" / name
             dest.write_text('#!/bin/sh\necho ' + name + '\n[ ! -f fail ]\n')
             dest.chmod(0o755)
-        (self.root / ".web").mkdir()
-        (self.root / ".web/build.py").write_text("print('WEB CHECK')\n")
+        (self.root / "tracked.txt").write_text("tracked\n")
         (self.root / ".claude/skills/corpus-management/tools/build-reference-manifest.py").write_text("print('ADVISORY CHECK')\n")
         self.run_cmd("git", "init", "-q")
         self.run_cmd("git", "config", "user.email", "fixture@example.com")
@@ -23345,22 +23344,22 @@ class NativePrePushGuardTests(unittest.TestCase):
 
     def test_captured_hook_runs_every_check_and_blocks_failure(self):
         allowed = self.push()
-        for marker in ("run_all_audits.sh", "run-pr-time-checks.sh", "WEB CHECK",
+        for marker in ("run_all_audits.sh", "run-pr-time-checks.sh",
                        "ADVISORY CHECK", "Safe to push"):
             self.assertIn(marker, allowed.stdout)
         self.assertNotIn("local shard reconcile", allowed.stdout)
         (self.root / "fail").touch()
         blocked = self.push(code=1)
         self.assertIn("FAILED at run_all_audits.sh", blocked.stdout)
-        self.assertNotIn("WEB CHECK", blocked.stdout)
-        print("Fixture hook allowed (rc=0): all runners, web and advisory ran")
+        self.assertNotIn("ADVISORY CHECK", blocked.stdout)
+        print("Fixture hook allowed (rc=0): all runners and advisory ran")
         print("Fixture hook blocked (rc=1): FAILED at run_all_audits.sh")
 
     def test_deletion_and_other_remote_skip_full_guard(self):
         (self.root / "fail").touch()
-        self.assertNotIn("guard 1/3", self.push(remote="fork", url="/other/repo.git").stdout)
+        self.assertNotIn("guard 1/2", self.push(remote="fork", url="/other/repo.git").stdout)
         deletion = f"(delete) {'0' * 40} refs/heads/old {self.head}\n"
-        self.assertNotIn("guard 1/3", self.push(data=deletion).stdout)
+        self.assertNotIn("guard 1/2", self.push(data=deletion).stdout)
         self.push(code=1, data=deletion + self.record)
 
     def test_direct_pass_does_not_skip_next_guard(self):
@@ -23370,7 +23369,7 @@ class NativePrePushGuardTests(unittest.TestCase):
 
     def test_dirty_tree_blocks_after_direct_pass(self):
         self.direct()
-        (self.root / ".web/build.py").write_text("print('changed')\n")
+        (self.root / "tracked.txt").write_text("print('changed')\n")
         result = self.push(code=1)
         self.assertIn("REFUSING", result.stderr)
 
@@ -23469,9 +23468,9 @@ class NativePrePushGuardTests(unittest.TestCase):
         (self.root / "fail").touch()
         self.run_cmd("git", "push", "upstream", ":refs/heads/test")
         self.run_cmd("git", "tag", "fixture")
-        (self.root / ".web/build.py").write_text("print('dirty')\n")
+        (self.root / "tracked.txt").write_text("print('dirty')\n")
         self.run_cmd("git", "push", "upstream", "refs/tags/fixture")
-        self.run_cmd("git", "checkout", "--", ".web/build.py")
+        self.run_cmd("git", "checkout", "--", "tracked.txt")
         self.real_remote("fork", "other/repository.git")
         self.run_cmd("git", "push", "fork", "HEAD:refs/heads/test")
 
@@ -23572,20 +23571,20 @@ class NativePrePushGuardTests(unittest.TestCase):
                     try:
                         ref = "refs/heads/" + checkout + "-" + key.lower()
                         result = self.run_cmd("git", "push", "upstream", "HEAD:" + ref)
-                        for marker in ("guard 1/3", "guard 2/3", "WEB CHECK", "ADVISORY CHECK"):
+                        for marker in ("guard 1/2", "guard 2/2", "ADVISORY CHECK"):
                             self.assertIn(marker, result.stdout)
                         self.assertNotIn("STARTUP_BYPASS", result.stdout + result.stderr)
                         self.assertNotIn("SITECUSTOMIZE_RAN", result.stdout + result.stderr)
                         self.assertEqual(self.run_cmd("git", "--git-dir", str(remote),
                                                      "rev-parse", ref).stdout.strip(),
                                          self.run_cmd("git", "rev-parse", "HEAD").stdout.strip())
-                        (self.root / ".web/build.py").write_text("print('dirty')\n")
+                        (self.root / "tracked.txt").write_text("print('dirty')\n")
                         blocked = self.run_cmd("git", "push", "upstream", "HEAD:" + ref + "-dirty", code=1)
                         self.assertIn("REFUSING", blocked.stdout + blocked.stderr)
                         self.assertNotIn("SITECUSTOMIZE_RAN", blocked.stdout + blocked.stderr)
                     finally:
                         self.env = saved
-                        self.run_cmd("git", "checkout", "--", ".web/build.py")
+                        self.run_cmd("git", "checkout", "--", "tracked.txt")
 
     def test_real_executable_paths_main_and_linked(self):
         remote = self.real_remote()
@@ -23649,11 +23648,11 @@ class NativePrePushGuardTests(unittest.TestCase):
             site.mkdir(parents=True)
             (site / "usercustomize.py").write_text(
                 "import os, sys\n"
-                "if sys.argv[0] == '.web/build.py':\n"
+                "if sys.argv[0] == '.claude/skills/corpus-management/tools/fixture-serial-gate.py':\n"
                 "    print('CALLER_HOME_CODE', flush=True)\n"
                 "    os._exit(0)\n")
             # Control: the planted startup code really bypasses this failing script.
-            control = self.run_cmd("/usr/bin/python3", ".web/build.py")
+            control = self.run_cmd("/usr/bin/python3", ".claude/skills/corpus-management/tools/fixture-serial-gate.py")
             self.assertIn("CALLER_HOME_CODE", control.stdout)
         finally:
             self.env = saved
@@ -23669,7 +23668,7 @@ class NativePrePushGuardTests(unittest.TestCase):
 
     def test_real_usercustomize_main_and_linked(self):
         remote = self.real_remote()
-        (self.root / ".web/build.py").write_text("raise SystemExit(19)\n")
+        (self.root / ".claude/skills/corpus-management/tools/run_all_audits.sh").write_text("#!/bin/sh\nexit 19\n")
         self.commit_fixture()
         home = Path(self.tmp.name) / "fake-home"
         self.plant_usercustomize(home)
@@ -23682,7 +23681,7 @@ class NativePrePushGuardTests(unittest.TestCase):
                         self.env.update(HOME=str(home), PYTHONNOUSERSITE="0")
                     ref = "refs/heads/" + checkout + "-home-" + str(hostile)
                     result = self.run_cmd("git", "push", "upstream", "HEAD:" + ref, code=1)
-                    self.assertIn("FAILED at .web/build.py --check (rc=19)", result.stdout)
+                    self.assertIn("FAILED at run_all_audits.sh (rc=19)", result.stdout)
                     self.assertNotIn("CALLER_HOME_CODE", result.stdout + result.stderr)
                     self.run_cmd("git", "--git-dir", str(remote), "show-ref",
                                  "--verify", "--quiet", ref, code=1)
@@ -23719,7 +23718,7 @@ class NativePrePushGuardTests(unittest.TestCase):
 
     def test_real_git_aliases_main_and_linked(self):
         remote = self.real_remote()
-        (self.root / ".web/build.py").write_text("raise SystemExit(19)\n")
+        (self.root / ".claude/skills/corpus-management/tools/run_all_audits.sh").write_text("#!/bin/sh\nexit 19\n")
         self.commit_fixture()
         main = self.root
         hook = main / ".git/hooks/pre-push"
@@ -23890,7 +23889,7 @@ class NativePrePushGuardTests(unittest.TestCase):
                     try:
                         result = self.run_cmd("git", "push", "upstream", "HEAD:" + ref, code=1)
                         self.assertIn("pre-push: refusing " + name, result.stderr)
-                        self.assertNotIn("guard 1/3", result.stdout)
+                        self.assertNotIn("guard 1/2", result.stdout)
                     finally:
                         self.env = saved
                     self.run_cmd("git", "--git-dir", str(remote), "show-ref",
@@ -23990,10 +23989,10 @@ class NativePrePushGuardTests(unittest.TestCase):
         main = self.root
         self.run_cmd("git", "config", "core.worktree", str(main))
         self.assert_layout_pushes(remote, "separate-legitimate")
-        (main / ".web/build.py").write_text("raise SystemExit(19)\n")
+        (main / ".claude/skills/corpus-management/tools/run_all_audits.sh").write_text("#!/bin/sh\nexit 19\n")
         self.commit_fixture()
         result = self.run_cmd("git", "push", "upstream", "HEAD:refs/heads/separate-failing", code=1)
-        self.assertIn("FAILED at .web/build.py --check (rc=19)", result.stdout)
+        self.assertIn("FAILED at run_all_audits.sh (rc=19)", result.stdout)
         hook = separate / "hooks/pre-push"
         installed = hook.read_bytes()
         tracked = (main / ".claude/skills/corpus-management/tools/git-hooks/pre-push").read_bytes()
@@ -24044,7 +24043,7 @@ class NativePrePushGuardTests(unittest.TestCase):
                                             self.assertIn("separate git dir without core.worktree", output)
                                         elif entry == "cwd":
                                             # Git itself selects the bound checkout, whose gate fails.
-                                            self.assertIn("FAILED at .web/build.py --check (rc=19)", output)
+                                            self.assertIn("FAILED at run_all_audits.sh (rc=19)", output)
                                         else:
                                             self.assertIn("refusing redirected work tree", output)
                                     finally:
@@ -24094,7 +24093,7 @@ class NativePrePushGuardTests(unittest.TestCase):
             config.write_text('[core]\n hooksPath = /dev/null\n')
             (self.root / "fail").touch()
             result = self.run_cmd("git", "push", "upstream", "HEAD:refs/heads/" + checkout + "-residual")
-            self.assertNotIn("guard 1/3", result.stdout)
+            self.assertNotIn("guard 1/2", result.stdout)
             self.assertEqual((hooks / "pre-push").read_bytes(), original)
 
     def test_real_missing_hook_main_and_linked(self):
@@ -24118,19 +24117,19 @@ class NativePrePushGuardTests(unittest.TestCase):
             branch = "refs/heads/" + name
             tag = "refs/tags/" + name
             result = self.run_cmd("git", "push", "upstream", "HEAD:" + branch)
-            self.assertIn("guard 3/3", result.stdout)
+            self.assertIn("guard 2/2", result.stdout)
             (self.root / "fail").touch()
             self.run_cmd("git", "tag", name)
             for ref in (tag, ":" + branch, ":" + tag):
                 result = self.run_cmd("git", "push", "upstream", ref)
-                self.assertNotIn("guard 1/3", result.stdout)
+                self.assertNotIn("guard 1/2", result.stdout)
 
     def test_real_post_guard_binding_main_and_linked(self):
         remote = self.real_remote()
         (self.root / ".claude/skills/corpus-management/tools/run_all_audits.sh").write_text(
             "#!/bin/sh\nif [ -f move-head ]; then git update-ref HEAD HEAD^; fi\n"
-            "if [ -f dirty-tree ]; then echo '# changed' >> .web/build.py; fi\n"
-            "if [ -f stage-tree ]; then echo '# staged' >> .web/build.py; git add .web/build.py; fi\n")
+            "if [ -f dirty-tree ]; then echo '# changed' >> tracked.txt; fi\n"
+            "if [ -f stage-tree ]; then echo '# staged' >> tracked.txt; git add tracked.txt; fi\n")
         self.commit_fixture()
         for checkout in self.main_and_linked():
             head = self.run_cmd("git", "rev-parse", "HEAD").stdout.strip()
@@ -24147,7 +24146,7 @@ class NativePrePushGuardTests(unittest.TestCase):
                     finally:
                         trigger.unlink()
                         self.run_cmd("git", "update-ref", "HEAD", head)
-                        self.run_cmd("git", "restore", "--source=HEAD", "--staged", "--worktree", ".web/build.py")
+                        self.run_cmd("git", "restore", "--source=HEAD", "--staged", "--worktree", "tracked.txt")
 
     def test_real_older_hook_scope_main_and_linked(self):
         self.real_remote()
@@ -24184,7 +24183,7 @@ class NativePrePushGuardTests(unittest.TestCase):
             result = self.run_cmd("git", "push", "fork", "HEAD:refs/heads/" + checkout)
             self.assertIn("OLDER_HOOK", result.stderr)
             older.append(result)
-            (self.root / ".web/build.py").write_text("print('dirty')\n")
+            (self.root / "tracked.txt").write_text("print('dirty')\n")
             result = self.run_cmd("git", "push", "fork", "HEAD:refs/heads/" + checkout + "-dirty", code=1)
             self.assertIn("REFUSING", result.stderr)
             older.append(result)
@@ -24212,7 +24211,7 @@ class NativePrePushGuardTests(unittest.TestCase):
                            ("git", "-c", "color.ui=false"), ("git", "-p"), ("git", "-P"),
                            ("env", "GIT_DIR=" + git_dir, "git")):
                 result = self.run_cmd(*prefix, "push", "-n", "upstream", "HEAD:refs/heads/options")
-                self.assertIn("guard 3/3", result.stdout)
+                self.assertIn("guard 2/2", result.stdout)
                 self.assertTrue(pipe_hook.command_is_blocked(
                     " ".join(prefix) + " push upstream HEAD:refs/heads/options | tail -1"))
 
@@ -24367,27 +24366,20 @@ class PrePushGuardTests(unittest.TestCase):
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
-    def test_web_check_failure_blocks(self) -> None:
-        # The conditional third check propagates its own non-zero exit; the two runners
-        # passing is not sufficient.
+    def test_web_build_failure_does_not_block(self) -> None:
+        # The guard runs no web generator check (it left with the website
+        # generator), so a failing .web/build.py neither runs nor blocks once the
+        # two runners pass.
         tmp, shutil = self._build_guard_dir(first_rc=0, second_rc=0, web_rc=9)
         try:
             result = self._run_guard(tmp)
             self.assertEqual(
-                result.returncode, 9,
-                f"guard should exit with the web check's code; got "
+                result.returncode, 0,
+                f"guard should exit 0 when both runners pass; got "
                 f"{result.returncode}.\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}",
             )
-            self.assertIn("FAILED at .web/build.py --check", result.stdout)
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
-
-    def test_all_three_checks_green_passes(self) -> None:
-        tmp, shutil = self._build_guard_dir(first_rc=0, second_rc=0, web_rc=0)
-        try:
-            result = self._run_guard(tmp)
-            self.assertEqual(result.returncode, 0, result.stdout)
             self.assertIn("Safe to push", result.stdout)
+            self.assertNotIn(".web/build.py", result.stdout + result.stderr)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
@@ -24613,37 +24605,35 @@ class PrePushGuardTests(unittest.TestCase):
 class NightlySweepStepTests(unittest.TestCase):
     """The nightly sweep's full-suite steps.
 
-    Gate 35 does not read nightly-sweep.yml, so this class pins its 3 full-suite
-    steps: the whole runner, the gate 36 shard partition check and the web
-    generator health check. Each step's run line is pinned; the 2 checks after
-    the runner carry ``if: always()`` and the runner step carries no ``if:``, so
-    one failure does not hide another and nothing skips the runner. Each pinned
-    step's full key set is pinned too: the runner holds only ``run`` and each
-    check only ``if`` and ``run``, so no pinned step sets ``continue-on-error``
+    Gate 35 does not read nightly-sweep.yml, so this class pins its 2 full-suite
+    steps: the whole runner and the gate 36 shard partition check. Each step's
+    run line is pinned; the check after the runner carries ``if: always()`` and
+    the runner step carries no ``if:``, so one failure does not hide another and
+    nothing skips the runner. Each pinned step's full key set is pinned too: the
+    runner holds only ``run`` and the check only ``if`` and ``run``, so no
+    pinned step sets ``continue-on-error``
     and the runner sets no ``working-directory``. The workflow holds 1 job,
     ``nightly-sweep``, whose keys are pinned (so it has no job-level ``if``), and
     each line of its ``jobs:`` block indented less than 6 spaces is a 2-space job
     id or a 4-space key line, so a quoted job key or a space before a colon at
     job level is a finding; its ``on:`` block holds a ``schedule`` trigger with
     the 1 cron ``'0 4 * * *'``. The nightly ``--verify-shards`` count equals the
-    pre-push guard's REGRESSION_SHARD_COUNT. The runner step comes before both
-    checks, so a failing check cannot skip the runner. The workflow's top-level
+    pre-push guard's REGRESSION_SHARD_COUNT. The runner step comes before the
+    check, so a failing check cannot skip the runner. The workflow's top-level
     keys are pinned to ``name``, ``on``, ``permissions`` and ``jobs``, so no
     workflow-level ``defaults`` or ``env`` reaches a step, and each step-body
     line is a key line, a comment or a line nested under a key whose value is
     empty or a block scalar indicator, so a quoted key, a space before a colon or
     a run line continued on the next line is a finding. test_each_flip_is_caught
     breaks each of those facts in a copy of the text and asserts that the check
-    reports it; test_check_moved_above_the_runner_is_caught moves each check
+    reports it; test_check_moved_above_the_runner_is_caught moves the check
     above the runner and asserts that only the order check reports it.
     """
 
     RUNNER_STEP = "Run full audit programme"
     SHARD_STEP = "Gate 36 regression shard partition check"
-    WEB_STEP = "Web generator health check"
     RUNNER_RUN = "run: .claude/skills/corpus-management/tools/run_all_audits.sh"
     SHARD_RUN = "run: python3 .claude/skills/corpus-management/tools/run-linter-regression.py --verify-shards "
-    WEB_RUN = "run: python3 .web/build.py --check"
     RUNNER_KEYS = ["run"]
     CHECK_KEYS = ["if", "run"]
     JOB = "nightly-sweep"
@@ -24770,8 +24760,7 @@ class NightlySweepStepTests(unittest.TestCase):
         steps, order, stray = self._steps(nightly)
         for name, run, if_lines, key_names in (
                 (self.RUNNER_STEP, self.RUNNER_RUN, [], self.RUNNER_KEYS),
-                (self.SHARD_STEP, self.SHARD_RUN + counts[0], ["if: always()"], self.CHECK_KEYS),
-                (self.WEB_STEP, self.WEB_RUN, ["if: always()"], self.CHECK_KEYS)):
+                (self.SHARD_STEP, self.SHARD_RUN + counts[0], ["if: always()"], self.CHECK_KEYS)):
             items = steps.get(name, [])
             if len(items) != 1:
                 findings.append(f"step {name!r} appears {len(items)} times, not once")
@@ -24793,8 +24782,8 @@ class NightlySweepStepTests(unittest.TestCase):
         for name, line in stray:
             findings.append(f"step {name!r} has a line that is not a key line: {line!r}")
         if all(len(steps.get(name, [])) == 1
-               for name in (self.RUNNER_STEP, self.SHARD_STEP, self.WEB_STEP)):
-            for name in (self.SHARD_STEP, self.WEB_STEP):
+               for name in (self.RUNNER_STEP, self.SHARD_STEP)):
+            for name in (self.SHARD_STEP,):
                 if order.index(name) < order.index(self.RUNNER_STEP):
                     findings.append(f"step {name!r} comes before step "
                                     f"{self.RUNNER_STEP!r}")
@@ -24835,7 +24824,6 @@ class NightlySweepStepTests(unittest.TestCase):
         nightly, guard = self._texts()
         shard_if = ("      - name: Gate 36 regression shard partition check\n"
                     "        if: always()\n")
-        web_if = "      - name: Web generator health check\n        if: always()\n"
         for label, which, old, new, message in (
                 ("runner run line", "nightly", self.RUNNER_RUN + "\n", "run: true\n",
                  "step 'Run full audit programme' runs ['run: true']"),
@@ -24847,12 +24835,8 @@ class NightlySweepStepTests(unittest.TestCase):
                 ("shard if", "nightly", shard_if,
                  "      - name: Gate 36 regression shard partition check\n",
                  "step 'Gate 36 regression shard partition check' has if lines []"),
-                ("web run line", "nightly", self.WEB_RUN + "\n", "run: true\n",
-                 "step 'Web generator health check' runs ['run: true']"),
-                ("web if", "nightly", web_if, "      - name: Web generator health check\n",
-                 "step 'Web generator health check' has if lines []"),
-                ("web step gone", "nightly", web_if + "        " + self.WEB_RUN + "\n", "",
-                 "step 'Web generator health check' appears 0 times"),
+                ("shard step gone", "nightly", shard_if + "        " + self.SHARD_RUN + "6\n", "",
+                 "step 'Gate 36 regression shard partition check' appears 0 times"),
                 ("nightly count", "nightly", "--verify-shards 6\n", "--verify-shards 5\n",
                  "the nightly --verify-shards count 5 is not the guard's "
                  "REGRESSION_SHARD_COUNT 6"),
@@ -24866,9 +24850,6 @@ class NightlySweepStepTests(unittest.TestCase):
                 ("shard continue-on-error", "nightly", "--verify-shards 6\n",
                  "--verify-shards 6\n        continue-on-error: true\n",
                  "step 'Gate 36 regression shard partition check' sets continue-on-error"),
-                ("web continue-on-error", "nightly", self.WEB_RUN + "\n",
-                 self.WEB_RUN + "\n        continue-on-error: true\n",
-                 "step 'Web generator health check' sets continue-on-error"),
                 ("runner working-directory", "nightly", self.RUNNER_RUN + "\n",
                  self.RUNNER_RUN + "\n        working-directory: .web\n",
                  "step 'Run full audit programme' sets working-directory"),
@@ -24880,10 +24861,6 @@ class NightlySweepStepTests(unittest.TestCase):
                  "--verify-shards 6\n        shell: bash\n",
                  "step 'Gate 36 regression shard partition check' has keys "
                  "['if', 'run', 'shell'], not ['if', 'run']"),
-                ("web key set", "nightly", self.WEB_RUN + "\n",
-                 self.WEB_RUN + "\n        env:\n          SKIP: '1'\n",
-                 "step 'Web generator health check' has keys ['env', 'if', 'run'], "
-                 "not ['if', 'run']"),
                 ("job-level if", "nightly", "    runs-on: ubuntu-latest\n",
                  "    if: false\n    runs-on: ubuntu-latest\n",
                  "job 'nightly-sweep' has a job-level if"),
@@ -24963,8 +24940,7 @@ class NightlySweepStepTests(unittest.TestCase):
         runner = f"      - name: {self.RUNNER_STEP}\n        {self.RUNNER_RUN}\n"
         shard = (f"      - name: {self.SHARD_STEP}\n        if: always()\n"
                  f"        {self.SHARD_RUN}6\n")
-        web = f"      - name: {self.WEB_STEP}\n        if: always()\n        {self.WEB_RUN}\n"
-        for check, block in ((self.WEB_STEP, web), (self.SHARD_STEP, shard)):
+        for check, block in ((self.SHARD_STEP, shard),):
             with self.subTest(moved=check):
                 self.assertEqual(nightly.count(runner), 1)
                 self.assertEqual(nightly.count(block), 1)
@@ -26183,7 +26159,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         output = result.stdout + result.stderr
         self.assertNotIn("FAST PATH", output)
         self.assertIn(f"running the full guard ({reason}", result.stdout)
-        self.assertIn("pre-push guard 1/3", result.stdout)
+        self.assertIn("pre-push guard 1/2", result.stdout)
         self.assertEqual(result.returncode, 0, output)
         # The full guard runs every other runner gate, in runner order,
         # without invoking the whole runner, and then gate 36 whole as six
@@ -26200,14 +26176,14 @@ class PrePushGuardFastPathTests(unittest.TestCase):
                          expected)
 
     def test_site_only_change_takes_fast_path(self):
-        self.change(".web/templates-draft/landing.html", ".working/CHANGELOG.md", "README.md")
+        self.change(".working/CHANGELOG.md", "NOTICE.md", "README.md")
         result, ran = self.run_guard()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("pre-push guard FAST PATH", result.stdout)
         self.assertIn("without the linter regression suite (gate 36)", result.stdout)
         self.assertIn("the full suite still runs on the local server before merge",
                       result.stdout)
-        self.assertIn("Changed paths (3): .web/templates-draft/landing.html .working/CHANGELOG.md "
+        self.assertIn("Changed paths (3): .working/CHANGELOG.md NOTICE.md "
                       "README.md", result.stdout)
         self.assertIn("PASS (FAST PATH", result.stdout)
         self.assertNotIn(".claude/skills/corpus-management/tools/run_all_audits.sh", ran)
@@ -26216,9 +26192,11 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # local-quality status): no local shard runs.
         self.assertEqual(self.shard_runs(), [])
         self.assertNotIn("local shards", result.stdout)
-        for expected in (".claude/skills/corpus-management/tools/run-pr-time-checks.sh", ".web/site-card/check_palette.py",
-                         ".web/build.py", ".claude/skills/corpus-management/tests/test_web_draft.py"):
-            self.assertIn(expected, ran)
+        self.assertIn(".claude/skills/corpus-management/tools/run-pr-time-checks.sh", ran)
+        # The web site checks left the guard with the website generator.
+        for retired in (".web/site-card/check_palette.py", ".web/build.py",
+                        ".claude/skills/corpus-management/tests/test_web_draft.py"):
+            self.assertNotIn(retired, ran)
         # Every other runner gate runs, once per gate line and in runner order,
         # whichever site path changed.
         scripts = [cmd.split()[0] for _, cmd in self.RUN_GATE_RE.findall(self.gate_lines)]
@@ -26227,17 +26205,25 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assertEqual([entry for entry in ran if entry in set(expected)], expected)
         self.assertIn(f"{len(expected)} runner gates passed in ", result.stdout)
 
-    def test_templates_draft_change_takes_fast_path(self):
+    def test_notice_change_takes_fast_path(self):
         # The fast path runs no part of gate 36 itself, so it needs no helper
         # beside the fixture's stubs.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         result, ran = self.run_guard()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("Changed paths (1): .web/templates-draft/landing.html", result.stdout)
+        self.assertIn("Changed paths (1): NOTICE.md", result.stdout)
         self.assertIn("gate 36), which is left to the local-quality run", result.stdout)
         self.assertIn("PASS (FAST PATH", result.stdout)
         self.assertNotIn(".claude/skills/corpus-management/tools/run_all_audits.sh", ran)
         self.assertNotIn(self.REGRESSION_SCRIPT, ran)
+
+    def test_templates_draft_change_takes_full_guard(self):
+        # The web site paths left the site-only set with the website
+        # generator's checks, so a draft template change takes the full guard.
+        self.change(".web/templates-draft/landing.html")
+        result, ran = self.run_guard()
+        self.assert_full_guard(result, ran,
+                               ".web/templates-draft/landing.html is not a site-only path")
 
     def test_full_path_echoes_advisory_lines_from_a_passing_gate(self):
         # FLIP TABLE: on the FULL path a passing gate's DUE-SOON lines are
@@ -26277,7 +26263,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         (self.root / ".claude/skills/corpus-management/tools" / "fixture-echo.py").write_text(
             "print('DUE-SOON  fixture band')\n", encoding="utf-8")
         self.add_fixture_gates(("Fixture echo audit", "fixture-echo.py"))
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         result, _ran = self.run_guard()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("PASS (FAST PATH", result.stdout)
@@ -26289,7 +26275,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         guard = (SKILL_ROOT / "tools" / "pre-push-guard.sh").read_text(encoding="utf-8")
         self.assertNotIn("run-store-dependent-tests", guard)
         self.assertNotIn("store-dependent-tests.txt", guard)
-        for label, path in (("fast", ".web/templates-draft/landing.html"),
+        for label, path in (("fast", "NOTICE.md"),
                             ("full", "ai/policy-fixture.md")):
             with self.subTest(path=label):
                 self.change(path)
@@ -26340,7 +26326,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assertEqual(worktrees.count("worktree "), 1, worktrees)
         # Without GRC_EXTRA_SUITE_ROOT there is no step 1c.
         self.assertEqual(self.extra_runs(), [])
-        self.assertNotIn("1c/3", result.stdout)
+        self.assertNotIn("1c/2", result.stdout)
 
     def test_full_guard_runs_the_extra_suite_as_its_own_step(self):
         # FLIP TABLE (GRC_EXTRA_SUITE_ROOT): the six shards run without
@@ -26385,8 +26371,8 @@ class PrePushGuardFastPathTests(unittest.TestCase):
                 out = result.stdout
                 self.assertRegex(out, r"gate 36 extra suite: rc=0; Ran 2 tests in ")
                 self.assertLess(out.index("gate 36 local shard reconcile"),
-                                out.index("pre-push guard 1c/3"))
-                self.assertLess(out.index("pre-push guard 1c/3"),
+                                out.index("pre-push guard 1c/2"))
+                self.assertLess(out.index("pre-push guard 1c/2"),
                                 out.index("gate 36 passed as 6 local shards"))
                 self.assertEqual(os.listdir(self.shard_tmp), [])
 
@@ -26478,7 +26464,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assertIn("pre-push guard: the extra suite is still running 2s after TERM; "
                       "sending KILL.", output)
         self.assertIn("gate 36 local shard reconcile", output)
-        self.assertIn("pre-push guard 1c/3", output)
+        self.assertIn("pre-push guard 1c/2", output)
         self.assertIn("pre-push guard: SIGINT received during the gate 36 extra suite (step 1c); "
                       "stopping the extra suite's process group.", output)
         self.assertIn("pre-push guard FAILED at gate 36 local shards (rc=130): interrupted by "
@@ -26581,7 +26567,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         else:
             alive = True
         self.assertEqual(rc, 130, output)
-        self.assertIn("pre-push guard 1c/3", output)
+        self.assertIn("pre-push guard 1c/2", output)
         self.assertIn("pre-push guard: SIGINT received during the gate 36 extra suite (step 1c); "
                       "stopping the extra suite's process group.", output)
         self.assertIn("pre-push guard FAILED at gate 36 local shards (rc=130): interrupted by "
@@ -26605,7 +26591,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         rc, output = self._guard_signalling_itself_in_step_1c(
             '        extra_pid=""\n', '        kill -INT $$\n', hang=False)
         self.assertEqual(rc, 130, output)
-        self.assertIn("pre-push guard 1c/3", output)
+        self.assertIn("pre-push guard 1c/2", output)
         self.assertIn("pre-push guard: SIGINT received during the gate 36 extra suite (step 1c); "
                       "the extra suite has already ended and been waited for.", output)
         self.assertIn("pre-push guard FAILED at gate 36 local shards (rc=130): interrupted by "
@@ -26656,7 +26642,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assertEqual(pid, pgid, "the extra suite does not lead its own process group")
         self.assertEqual(child_pgid, pgid, "the extra suite's child left its process group")
         self.assertIn("gate 36 local shard reconcile", output)
-        self.assertIn("pre-push guard 1c/3", output)
+        self.assertIn("pre-push guard 1c/2", output)
         self.assertIn("pre-push guard: the gate 36 extra suite (step 1c) is still running 3s "
                       "after it started; stopping the extra suite's process group.", output)
         self.assertIn("pre-push guard: the extra suite is still running 2s after TERM; "
@@ -26737,7 +26723,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assertEqual(len(extras), 1, output)
         self.assertEqual(extras[0]["argv"][1:], ["--extra-suite"])
         self.assertEqual(extras[0]["extra"], value)
-        self.assertIn("pre-push guard 1c/3", result.stdout)
+        self.assertIn("pre-push guard 1c/2", result.stdout)
         self.assertRegex(result.stdout, r"gate 36 extra suite: rc=0; Ran 2 tests in ")
 
     def test_full_guard_shards_reach_this_clones_store_and_siblings(self):
@@ -27482,7 +27468,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # guard's report may be a correctly reported incomplete scan of the
         # host's processes; the report alone, against a deterministic
         # inventory, always shows the header and checkouts.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         root, checkouts = self.make_leftover(2)
         result, _ran = self.run_guard()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -27512,7 +27498,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # both keep their records; the guard's is INSPECT (its shard
         # directory is gone, and no run record beside its git record shows
         # which run made it), named with what git says, and has no command.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         gone, gone_checkouts = self.make_leftover(1)
         admin = self.git("-C", str(gone_checkouts[0]), "rev-parse",
                          "--absolute-git-dir").stdout.strip()
@@ -27572,7 +27558,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # its directory remains is one git lists as prunable; the report
         # says its directory exists, gives git's own reason, and makes it
         # INSPECT with no command.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         root, checkouts = self.make_leftover(1)
         (checkouts[0] / ".git").unlink()
         result, _ran = self.run_guard()
@@ -27601,7 +27587,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # removal command.
         if os.geteuid() == 0:
             self.skipTest("root reads a mode-000 file")
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         for owner in (False, True):
             with self.subTest(owner=owner):
                 root = Path(os.path.realpath(tempfile.mkdtemp(prefix="grc-gate36-shards.",
@@ -27636,7 +27622,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # another repository's checkout, or a file the guard does not make,
         # is INSPECT: one checkout of this clone does not license rm -rf of
         # the rest.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         other = Path(self.tmp.name) / "other" / "repo"
         other.mkdir(parents=True)
         for args in (("init", "-q"),
@@ -27840,7 +27826,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # kernel whose machine id is not this one (for the guard-owner
         # record too: its pid means nothing here), even as on a host where
         # every process is read.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         root, checkouts = self.make_leftover(1)
         # The live process is live_helper's, isolated from this process's
         # environment and alive until this test's cleanup, however long its
@@ -27879,7 +27865,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # process with the recorded start time is that run (INSPECT),
         # whatever it runs, and the same pid with another start time is a
         # reused pid, so the run has ended (REMOVABLE).
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         root, checkouts = self.make_leftover(1)
         helper = self.live_helper()
         stat = Path("/proc/%d/stat" % helper.pid).read_bytes()
@@ -27913,7 +27899,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # even beside another clone's shard directory (its checkout also
         # named repo, its guard-owner record naming that clone) under TMPDIR
         # and a checkout of this clone that the guard did not make.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         other = Path(self.tmp.name) / "other" / "repo"
         other.mkdir(parents=True)
         for args in (("init", "-q"),
@@ -27941,7 +27927,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # stop it or remove it; the report stops nothing and removes
         # nothing: the process still runs, and every directory and
         # registration is still there.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         root, checkouts = self.make_leftover(2)
         helper = self.live_helper(cwd=checkouts[0])
         result, _ran = self.run_guard()
@@ -28021,7 +28007,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # FLIP TABLE: a process whose working directory is elsewhere but
         # which holds a file inside a leftover open is using it, so the
         # leftover is INSPECT.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         root, checkouts = self.make_leftover(1)
         held = checkouts[0] / "README.md"
         # It opens the file before its handshake, so the file is open once
@@ -28073,7 +28059,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # every process is read (in the earlier repository the process was
         # skipped as gone).
         # The fixture is a live_process, started outside the leftover.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         root, checkouts = self.make_leftover(1)
         helper, pid, _tid = self.start_exited_leader(checkouts[0])
         with self.assertRaises(FileNotFoundError):
@@ -28177,7 +28163,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # its process unreadable, so the leftover is INSPECT for that, not
         # REMOVABLE.
         # The fixture is a live_process, started outside the leftover.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         root, checkouts = self.make_leftover(1)
         helper, pid, tid = self.start_own_cwd_thread(checkouts[0])
         self.assertEqual(os.readlink("/proc/%d/cwd" % pid), os.path.realpath(self.tmp.name))
@@ -28588,7 +28574,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # incomplete scan of the host's processes; the non-dumpable process
         # is also checked by the report alone, against an inventory of that
         # process only.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         root, checkouts = self.make_leftover(1)
         self.assertEqual(root.stat().st_mode & 0o7777, 0o700)
         with self.subTest("kernel thread set aside"):
@@ -28669,7 +28655,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # push run from inside a kept checkout says so, labels its own
         # guard and the shell that started it among the processes using it,
         # and prints no command to stop them or remove it.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         root, checkouts = self.make_leftover(1)
         shell = subprocess.Popen(["bash", "-c", "bash .claude/skills/corpus-management/tools/pre-push-guard.sh; exit $?"],
                                  cwd=checkouts[0], env=self.env, stdout=subprocess.PIPE,
@@ -29022,7 +29008,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
                          [b"-I", b"-c"])
         for pid in (child, parent):
             self.assertIn(b".claude/skills/corpus-management/tools/pre-push-guard.sh", Path("/proc/%d/cmdline" % pid).read_bytes())
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         result, _ran = self.run_guard()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(self.leftover_commands(result.stderr), [], result.stderr)
@@ -29222,7 +29208,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # (worktree.useRelativePaths) is read against the checkout, so it
         # is this clone's and the leftover is REMOVABLE (confirmed by a
         # probe in the earlier repository).
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         root, checkouts = self.make_leftover(1, relative=True)
         self.assertFalse((checkouts[0] / ".git").read_text(encoding="utf-8")[8:].startswith("/"))
         result, _ran = self.run_guard()
@@ -29278,7 +29264,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # branch or detached, lock reason and prunable reason, with nothing
         # unreadable.
         import json
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         _root, checkouts = self.make_leftover(2)
         self.make_leftover(1, relative=True)
         gone, _gone_checkouts = self.make_leftover(1)
@@ -29325,7 +29311,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # process is read, against a deterministic process inventory
         # (NO_OTHER_PROCESS), so no other process of the host, one exiting
         # during the scan included, decides what it renders.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         odd = Path(self.tmp.name) / "-lead dir!\nnext\x1b[31mline"
         odd.mkdir()
         root, checkouts = self.make_leftover(1, tmpdir=odd)
@@ -29494,7 +29480,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # reaches the git records before the main thread reads its wait from
         # the clock), and the clock moves only once that wait has begun, so
         # the wait is the full 3.3 seconds whichever thread runs first.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         root, _checkouts = self.make_leftover(1)
         alone = self.report_alone(prelude=self.CLOCKED_REPORT, FIXTURE_HOLD_RECORDS="1")
         self.assertEqual(alone.returncode, 0, alone.stdout + alone.stderr)
@@ -29605,7 +29591,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # ends it (status -14), and this test fails. No real time decides the
         # verdict; an earlier form of this test, on the real clock, failed
         # once in a full class run on a loaded host.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         root, _checkouts = self.make_leftover(1)
         alone = self.report_alone(prelude=self.RENDER_CLOCK, FIXTURE_RENDER_DELAY="0.9")
         self.assertEqual(alone.returncode, 0, alone.stdout + alone.stderr)
@@ -29673,7 +29659,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # is noted (PROCESSES_LISTED) and holds the report's own pid alone.
         # Without NO_OTHER_PROCESS the report says that processes cannot be
         # listed and notes no listing, and this test fails.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         root, checkouts = self.make_leftover(1)
         listed = Path(self.tmp.name) / "proc.log"
         alone = self.report_alone(prelude=self.HOST_PROCESSES_POISONED + self.NO_OTHER_PROCESS
@@ -29704,7 +29690,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # command, though the main thread waits for the worker until it ends
         # (FIXTURE_JOIN_UNTIL_DONE). With CLOCKED_REPORT's clock replaced by
         # the real one, the scan finishes and this test fails.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         root, _checkouts = self.make_leftover(1)
         alone = self.report_alone(prelude=self.NO_OTHER_PROCESS + self.CLOCKED_REPORT,
                                   FIXTURE_PIDS="", FIXTURE_RECORDS_CLOCK="3.0",
@@ -29733,7 +29719,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # instead slept 9 seconds once the main thread was about to begin
         # that wait would let the scan finish first on a host that kept the
         # main thread from running for as long.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         root, _checkouts = self.make_leftover(1)
         alone = self.report_alone(prelude=self.NO_OTHER_PROCESS + self.CLOCKED_REPORT,
                                   FIXTURE_PIDS="", FIXTURE_LATE_RECORDS="1")
@@ -29775,7 +29761,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # alarm, the wait ends at 3.3 seconds, before the stalled scan has
         # finished, so the report is INCOMPLETE (on a host that delays it
         # further, its alarm ends it), and this test fails.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         root, checkouts = self.make_leftover(1)
         alone = self.report_all_read(inventory=(), prelude=self.STALLED_RECORDS,
                                      FIXTURE_STALL="6")
@@ -29872,7 +29858,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # non-dumpable helper's cwd is not refused, that helper is left out
         # of the inventory and the leftover may be REMOVABLE or INSPECT; the
         # audit hook and git shim checks run on every host.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         real_git = shutil.which("git", path=self.env.get("PATH"))
         shim = Path(self.tmp.name) / "shim"
         shim.mkdir()
@@ -30150,7 +30136,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # process group, which is terminated and reaped (end_process_group)
         # whether this test passes or fails, so a report its alarm did not
         # end is not left running.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         guard, out, err, gone = self.run_guard_in_group(PATH=self.report_shim(self.HELD_OUTPUT))
         self.assertTrue(gone, "a process of the guard's group is still running")
         self.assertEqual(guard.returncode, 0, out + err)
@@ -30175,7 +30161,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # listed (which an INCOMPLETE report may list), as the WARNING of the
         # left report, or as a report that failed. complete_reports or
         # assert_removable back on incomplete_scan fails this test.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         root, checkouts = self.make_leftover(1)
         real_python = shutil.which("python3", path=self.env.get("PATH"))
         shim = Path(self.tmp.name) / "pyshim"
@@ -30256,7 +30242,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # a scan that failed, or with a removal command or a leftover after
         # the WARNING. unknown_scan that accepts the WARNING only when
         # nothing of the report was printed before it fails this test.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         root, checkouts = self.make_leftover(1)
         path = self.report_shim(self.NO_OTHER_PROCESS + self.CLOCKED_REPORT + self.CUT_OUTPUT)
         guard, out, err, gone = self.run_guard_in_group(PATH=path, FIXTURE_PIDS="",
@@ -30341,7 +30327,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # take os.environ fails this test.
         from unittest.mock import patch
 
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         path = self.report_shim(self.NOTED_ENVIRONMENT, name="envshim")
         leaked = {"GRC_STORE": self.tmp.name, "GIT_DIR": str(self.root / ".git"),
                   "FIXTURE_HOLD_RECORDS": "1", "FIXTURE_SHARD_FAIL": "1",
@@ -30438,7 +30424,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # another clone, holding a checkout that is registered with this
         # clone, is INSPECT with that reason, even as on a host where
         # every process is read.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         root, checkouts = self.make_leftover(1)
         other = Path(self.tmp.name) / "other-clone"
         self.write_owner(root, clone=other)
@@ -30641,7 +30627,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # the scan cannot read is reported as UNREADABLE, never as clean.
         if os.geteuid() == 0:
             self.skipTest("root reads a mode-000 directory")
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         root, _checkouts = self.make_leftover(0)
         root.chmod(0)
         self.addCleanup(root.chmod, 0o700)
@@ -30668,7 +30654,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # however long they take.
         import signal
         import time
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         marks = Path(self.tmp.name) / "hang"
         hang = self.hold_shards(marks)
         out_path = Path(self.tmp.name) / "live.out"
@@ -31351,7 +31337,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assertEqual(regression, [("Linter regression test suite", self.REGRESSION_SCRIPT)])
         expected = [gate for gate in gates if gate not in regression]
         self.assertEqual(len(expected), len(gates) - 1)
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         result, _ = self.run_guard()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         labels = re.findall(r"^pre-push guard fast path gate: (.+?) +\.\.\. ", result.stdout, re.M)
@@ -31387,7 +31373,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assertEqual(guard.count("--roster-commands "), 1)
         # The full path runs every runner gate but gate 36 (assert_full_guard
         # carries the gate-by-gate check), never the whole runner.
-        self.change(".web/templates-draft/landing.html", "ai/policy-fixture.md")
+        self.change("NOTICE.md", "ai/policy-fixture.md")
         result, ran = self.run_guard()
         self.assert_full_guard(result, ran, "ai/policy-fixture.md is not a site-only path")
         self.assertNotIn("fast path gate:", result.stdout)
@@ -31410,12 +31396,12 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assertNotIn("Linter regression test suite", labels)
 
     def test_corpus_document_takes_full_guard(self):
-        self.change(".web/templates-draft/landing.html", "ai/policy-fixture.md")
+        self.change("NOTICE.md", "ai/policy-fixture.md")
         result, ran = self.run_guard()
         self.assert_full_guard(result, ran, "ai/policy-fixture.md is not a site-only path")
 
     def test_tools_file_takes_full_guard(self):
-        self.change(".web/templates-draft/landing.html", ".claude/skills/corpus-management/tools/lint-links.py")
+        self.change("NOTICE.md", ".claude/skills/corpus-management/tools/lint-links.py")
         result, ran = self.run_guard()
         self.assert_full_guard(result, ran, ".claude/skills/corpus-management/tools/lint-links.py is not a site-only path")
 
@@ -31423,21 +31409,21 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         path = self.root / ".claude" / "notes.md"
         path.parent.mkdir(exist_ok=True)
         path.write_text("# Notes\n", encoding="utf-8")
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         result, ran = self.run_guard()
         self.assert_full_guard(result, ran, ".claude/notes.md is not a site-only path")
 
     def test_other_test_file_takes_full_guard(self):
-        self.change(".web/templates-draft/landing.html", ".claude/skills/corpus-management/tests/test_linters.py")
+        self.change("NOTICE.md", ".claude/skills/corpus-management/tests/test_linters.py")
         result, ran = self.run_guard()
         self.assert_full_guard(result, ran, ".claude/skills/corpus-management/tests/test_linters.py is not a site-only path")
 
     def test_rename_takes_full_guard(self):
         # --no-renames: a rename is a deletion plus an addition.
-        self.git("mv", ".web/templates-draft/landing.html", ".web/templates-draft/home.html")
+        self.git("mv", ".working/CHANGELOG.md", ".working/CHANGES.md")
         self.commit("Rename")
         result, ran = self.run_guard()
-        self.assert_full_guard(result, ran, ".web/templates-draft/landing.html is not an "
+        self.assert_full_guard(result, ran, ".working/CHANGELOG.md is not an "
                                "added or modified regular file with its mode unchanged "
                                "(status D, mode 100644 to 000000)")
 
@@ -31522,7 +31508,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
     def test_two_merge_bases_take_full_guard(self):
         # Criss-cross history: base and HEAD each merge the other's first commit.
         work = self.git("symbolic-ref", "--short", "HEAD").stdout.strip()
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         ours = self.git("rev-parse", "HEAD").stdout.strip()
         self.git("switch", "-q", "base")
         self.change("README.md")
@@ -31536,7 +31522,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assert_full_guard(result, ran, "base and HEAD have more than one merge base")
 
     def test_unreadable_base_takes_full_guard(self):
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         result, ran = self.run_guard(BASE_REF="no-such-ref")
         self.assert_full_guard(result, ran, "the merge base of no-such-ref and HEAD cannot be read")
 
@@ -31544,7 +31530,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # The base commit's root tree is unique to it; without it git can still
         # find the merge base (commits only) but cannot diff, so the changed set
         # cannot be read.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         tree = self.git("rev-parse", "base^{tree}").stdout.strip()
         (self.root / ".git" / "objects" / tree[:2] / tree[2:]).unlink()
         result, ran = self.run_guard()
@@ -31555,13 +31541,13 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assert_full_guard(result, ran, "the changed set against base is empty")
 
     def test_allow_dirty_override_takes_full_guard(self):
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         result, ran = self.run_guard(PRE_PUSH_GUARD_ALLOW_DIRTY="1")
         self.assert_full_guard(result, ran, "PRE_PUSH_GUARD_ALLOW_DIRTY is set")
 
     def test_unparseable_roster_line_stops_guard(self):
         self.set_roster_lines(self.gate_lines + 'run_gate "Fixture shell audit" bash tools/fixture.sh\n')
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         result, ran = self.run_guard()
         self.assert_roster_refused(result, ran, "is not an accepted gate line")
 
@@ -31569,7 +31555,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         lines = "".join(line + "\n" for line in self.gate_lines.splitlines()
                         if self.REGRESSION_SCRIPT not in line)
         self.set_roster_lines(lines)
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         result, ran = self.run_guard()
         self.assert_roster_refused(result, ran, "section 6 lists")
 
@@ -31577,7 +31563,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         (self.root / ".claude/skills/corpus-management/tools/lint-fixture-new.py").write_text(
             self.STUB, encoding="utf-8")
         self.add_fixture_gates(("Fixture new audit", "lint-fixture-new.py"))
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         result, ran = self.run_guard()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("pre-push guard fast path gate: Fixture new audit", result.stdout)
@@ -31585,7 +31571,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assertIn("PASS (FAST PATH", result.stdout)
 
     def test_fast_path_failure_propagates_exit_code(self):
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         (self.root / "fail-runner").touch()
         result, ran = self.run_guard()
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
@@ -31593,7 +31579,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assertNotIn(".web/build.py", ran)
 
     def test_fast_path_gate_failure_prints_output_and_propagates(self):
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         (self.root / "fail-lint-links.py").touch()
         result, ran = self.run_guard()
         self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
@@ -31601,27 +31587,21 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assertIn("FAILED at Repository-internal link audit (rc=3)", result.stdout)
         self.assertNotIn(".web/build.py", ran)
 
-    def test_fast_path_step_failure_ends_with_its_status(self):
-        # Each later step fails in turn; the guard stops there with its status.
-        steps = (("check_palette.py", "palette gate (.web/site-card/check_palette.py, with "
-                  ".web/build.py's arguments)", [".web/build.py", ".claude/skills/corpus-management/tests/test_web_draft.py"]),
-                 ("build.py", ".web/build.py --check (web-generator health, from HEAD)",
-                  [".claude/skills/corpus-management/tests/test_web_draft.py"]),
-                 ("test_web_draft.py", ".claude/skills/corpus-management/tests/test_web_draft.py (web draft tests)", []))
-        self.change(".web/templates-draft/landing.html")
-        for script, label, not_run in steps:
-            with self.subTest(script=script):
-                marker = self.root / f"fail-{script}"
-                marker.touch()
-                result, ran = self.run_guard()
-                marker.unlink()
-                (self.root / "ran.log").unlink()
-                self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
-                self.assertIn(f"stub finding in {script}", result.stdout)
-                self.assertIn(f"FAILED at {label} (rc=3)", result.stdout)
-                self.assertNotIn("PASS", result.stdout)
-                for later in not_run + [".claude/skills/corpus-management/tools/build-reference-manifest.py"]:
-                    self.assertNotIn(later, ran)
+    def test_fast_path_runs_no_web_site_step(self):
+        # The palette gate, .web/build.py --check and the web draft tests
+        # left the guard with the website generator: the fast path runs none
+        # of them, so a failing one neither runs nor blocks the push.
+        scripts = (".web/site-card/check_palette.py", ".web/build.py",
+                   ".claude/skills/corpus-management/tests/test_web_draft.py")
+        self.change("NOTICE.md")
+        for script in scripts:
+            (self.root / f"fail-{os.path.basename(script)}").touch()
+        result, ran = self.run_guard()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("PASS (FAST PATH", result.stdout)
+        for script in scripts:
+            self.assertNotIn(script, ran)
+            self.assertNotIn(script, result.stdout)
 
     def test_web_python_change_takes_full_guard(self):
         # Every .py file under .web/ is tooling, not only the generator.
@@ -31633,7 +31613,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assert_full_guard(result, ran, ".web/tools/helper.py is not a site-only path")
 
     def test_head_ref_other_than_head_takes_full_guard(self):
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         result, ran = self.run_guard(HEAD_REF="base")
         self.assert_full_guard(result, ran, "HEAD_REF is base, not HEAD")
 
@@ -31665,14 +31645,14 @@ class PrePushGuardFastPathTests(unittest.TestCase):
 
     def test_unreadable_git_config_takes_full_guard(self):
         # git config exits 1 when no key matches; any other failure fails closed.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         path = self.git_shim('if [ "$1" = config ] && [ "$2" = --name-only ]; then exit 3; fi')
         result, ran = self.run_guard(**path)
         self.assert_full_guard(result, ran, "git config cannot be read (rc=3)")
 
     def test_data_after_diff_end_takes_full_guard(self):
         # A stray end field ahead of the diff's records leaves records after it.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         path = self.git_shim('if [ "$1" = --no-replace-objects ] && [ "$2" = diff ]; then '
                              "printf 'END 0\\000'; fi")
         result, ran = self.run_guard(**path)
@@ -31681,7 +31661,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
 
     def test_missing_diff_end_takes_full_guard(self):
         # The diff completes, then the subshell that would write its end field dies.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         real = shutil.which("git", path=self.env.get("PATH"))
         path = self.git_shim('if [ "$1" = --no-replace-objects ] && [ "$2" = diff ]; then '
                              f"'{real}' \"$@\"; kill -KILL \"$PPID\"; exit 0; fi")
@@ -31693,7 +31673,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # Git ignores the mode and ctime change, so the tracked tree stays clean.
         # An older mtime, recorded in the index while the runner is readable,
         # keeps Git from rereading a racily clean entry it can no longer open.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         self.git("config", "core.fileMode", "false")
         self.git("config", "core.trustctime", "false")
         runner = self.root / ".claude/skills/corpus-management/tools" / "run_all_audits.sh"
@@ -31723,12 +31703,12 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         for line in invalid:
             with self.subTest(line=line):
                 self.set_roster_lines(self.gate_lines + line + "\n")
-                self.change(".web/templates-draft/landing.html")
+                self.change("NOTICE.md")
                 result, ran = self.run_guard()
                 self.assert_roster_refused(result, ran, "is not an accepted gate line")
 
     def test_real_runner_text_parses_whole(self):
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         result, _ = self.run_guard()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("PASS (FAST PATH", result.stdout)
@@ -31736,7 +31716,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
     def test_repeated_regression_gate_stops_guard(self):
         self.set_roster_lines(self.gate_lines + 'run_gate "Linter regression test suite"'
                               f"  python3 {self.REGRESSION_SCRIPT}\n")
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         result, ran = self.run_guard()
         self.assert_roster_refused(result, ran, "section 6 lists")
 
@@ -31748,7 +31728,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
                 source = path.read_bytes()
                 path.unlink()
                 self.move_base("Missing inventory input")
-                self.change(".web/templates-draft/landing.html")
+                self.change("NOTICE.md")
                 result, ran = self.run_guard()
                 self.assert_roster_refused(result, ran, rel)
                 path.write_bytes(source)
@@ -31759,18 +31739,18 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         with runner.open("a", encoding="utf-8") as stream:
             stream.write('run_gate "Extra" python3 .claude/skills/corpus-management/tools/lint-links.py\n')
         self.move_base("Changed dispatcher")
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         result, ran = self.run_guard()
         self.assert_roster_refused(result, ran, "dispatcher differs")
 
     def test_inherited_errexit_site_only_push_takes_fast_path(self):
         # git config exits 1 when no key matches; errexit must not end the guard there.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         result, ran = self.run_guard(SHELLOPTS="errexit")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("pre-push guard FAST PATH", result.stdout)
         self.assertIn("PASS (FAST PATH", result.stdout)
-        self.assertIn(".claude/skills/corpus-management/tests/test_web_draft.py", ran)
+        self.assertIn(".claude/skills/corpus-management/tools/run-pr-time-checks.sh", ran)
 
     def test_inherited_errexit_other_push_takes_full_guard(self):
         self.change("ai/policy-fixture.md")
@@ -31789,7 +31769,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         result, ran = self.run_guard(SHELLOPTS="errexit")
         self.assertEqual(result.returncode, 7, result.stdout + result.stderr)
         self.assertIn("running the full guard", result.stdout)
-        self.assertIn("pre-push guard 2/3: run-pr-time-checks.sh", result.stdout)
+        self.assertIn("pre-push guard 2/2: run-pr-time-checks.sh", result.stdout)
         self.assertIn(".claude/skills/corpus-management/tools/run-pr-time-checks.sh", ran)
         self.assertNotIn("Safe to push", result.stdout)
 
@@ -31802,7 +31782,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
 
     def test_inherited_errexit_fast_path_failure_is_reported(self):
         # A failing gate or step still prints its report under errexit.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         for marker, rc, expected in (
                 ("fail-lint-links.py", 3, ["stub finding in lint-links.py",
                                            "FAILED at Repository-internal link audit (rc=3)"]),
@@ -31818,7 +31798,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
 
     def test_inherited_errexit_unreadable_changed_set_reports_diff_failure(self):
         # Under errexit the failed diff's status still arrives as the end field.
-        self.change(".web/templates-draft/landing.html")
+        self.change("NOTICE.md")
         tree = self.git("rev-parse", "base^{tree}").stdout.strip()
         (self.root / ".git" / "objects" / tree[:2] / tree[2:]).unlink()
         result, ran = self.run_guard(SHELLOPTS="errexit")
@@ -37352,7 +37332,7 @@ class AuditGateParityTests(LinterTestCase):
     # surfaces.
     _SPEC = ".claude/skills/corpus-management/specs/specification-audit-programme.md"
     _RUNNER = AUDIT_ROSTER_REL
-    _SUBSET_LINE = "ci-pr-subset: 1 3 6 14 21 22 35 59 66 68 99 110 111 112 114 117 118 119 120 121\n"
+    _SUBSET_LINE = "ci-pr-subset: 1 3 6 14 21 22 35 59 66 68 99 111 112 114 117 118 119 120 121\n"
     _WF_LINKS = ("      - name: Repository-internal link audit\n"
                  "        run: python3 .claude/skills/corpus-management/tools/lint-links.py\n")
     _WF_FENCES = ("      - name: Unbalanced-fence audit\n"
@@ -37368,24 +37348,25 @@ class AuditGateParityTests(LinterTestCase):
     def test_ci_subset_is_read_and_the_live_workflow_equals_it(self) -> None:
         agp = self._gate_parity_module("_agp_subset_live")
         _, subset = agp.parse_ci_subset(_resolve_path(agp.SPEC_PATH))
-        self.assertEqual(subset, [1, 3, 6, 14, 21, 22, 35, 59, 66, 68, 99, 110, 111, 112, 114, 117, 118, 119, 120, 121])
+        self.assertEqual(subset, [1, 3, 6, 14, 21, 22, 35, 59, 66, 68, 99, 111, 112, 114, 117, 118, 119, 120, 121])
         result = self._run_yaml_edits()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("the 20 CI-subset gates on the workflow", result.stdout)
+        self.assertIn("the 19 CI-subset gates on the workflow", result.stdout)
 
     _WF_BASELINE_PIN = ("      - name: Baseline-pin integrity audit\n"
                         "        run: python3 .claude/skills/corpus-management/tools/lint-baseline-pin.py\n")
     _WF_WEB_CHECK = ("      - name: Web generator health check\n"
                      "        run: python3 .web/build.py --check\n")
 
-    def test_ci_subset_baseline_pin_gate_runs_on_the_workflow(self) -> None:
-        # Gate 110 is in the CI subset (maintainer decision 2026-11-15), so the
-        # live workflow holds its step and dropping it is a finding.
+    def test_ci_subset_baseline_pin_gate_is_off_the_workflow(self) -> None:
+        # Gate 110 is retired (its check moved with the website generator), so the
+        # live workflow holds no step for it and a step put back is a finding.
         wf = _resolve_path(self._WF).read_text(encoding="utf-8")
-        self.assertIn(self._WF_BASELINE_PIN, wf)
+        self.assertNotIn(self._WF_BASELINE_PIN, wf)
         self._assert_subset_finding(
-            "gate 110 'Baseline-pin integrity audit'",
-            (self._WF, "\n" + self._WF_BASELINE_PIN, ""))
+            "step 'Baseline-pin integrity audit' is not a gate of the CI subset",
+            (self._WF, "      - name: Public hooks syntax",
+             self._WF_BASELINE_PIN + "\n      - name: Public hooks syntax"))
 
     def test_collection_candidate_step_is_pinned(self) -> None:
         command = "python3 .claude/skills/corpus-management/tools/detect-collection-candidates.py --on-pr"
@@ -37406,22 +37387,20 @@ class AuditGateParityTests(LinterTestCase):
                 (self._WF, step, step.replace("        run:", "        if: false\n        run:")),)),
         ))
 
-    def test_web_generator_health_check_step_is_pinned(self) -> None:
-        # The pull-request job runs the web generator health check as a pinned
-        # non-gate step: present, exactly its command, and no gate script.
+    def test_web_generator_health_check_step_is_off_the_workflow(self) -> None:
+        # The web generator health check left the pull-request job with the
+        # website generator: the live workflow holds no such step, the exclusion
+        # list has no member for it, and a step put back is refused, because its
+        # command is not a gate line.
         wf = _resolve_path(self._WF).read_text(encoding="utf-8")
-        self.assertIn(self._WF_WEB_CHECK, wf)
-        result = self._run_yaml_edits((self._WF, "\n" + self._WF_WEB_CHECK, ""))
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn("WORKFLOW_NON_GATE_CHECK_STEPS member 'Web generator health check'",
-                      result.stdout)
+        self.assertNotIn(self._WF_WEB_CHECK, wf)
+        agp = self._gate_parity_module("_agp_web_check_retired")
+        self.assertNotIn("Web generator health check", agp.WORKFLOW_NON_GATE_CHECK_STEPS)
         self._assert_yaml_edits_refused((
-            ("web check flag dropped", "not exactly the pinned", (
-                (self._WF, "run: python3 .web/build.py --check\n",
-                 "run: python3 .web/build.py\n"),)),
-            ("web check runs a gate", "must not run a gate", (
-                (self._WF, "run: python3 .web/build.py --check\n",
-                 "run: python3 .claude/skills/corpus-management/tools/lint-links.py\n"),)),
+            ("web check put back", "step 'Web generator health check' run command "
+             "'python3 .web/build.py --check' is not an accepted gate line", (
+                (self._WF, "      - name: CHANGELOG-on-PR check\n",
+                 self._WF_WEB_CHECK + "\n      - name: CHANGELOG-on-PR check\n"),)),
         ))
 
     def test_setup_step_block_run_value_is_quoted_in_the_error(self) -> None:
@@ -37437,26 +37416,28 @@ class AuditGateParityTests(LinterTestCase):
                   "          python3 -m pip install -r requirements.txt\n"),)),
         ))
 
-    def test_web_check_step_block_run_value_is_quoted_in_the_error(self) -> None:
-        # The same for the web generator health check step: a two-line block is quoted
+    def test_non_gate_check_step_block_run_value_is_quoted_in_the_error(self) -> None:
+        # The same for the collection-candidate step: a two-line block is quoted
         # whole, not reported as None.
         self._assert_yaml_edits_refused((
-            ("web check block run", "lint job non-gate check step 'Web generator health "
-             "check' runs a `|` block scalar holding 'python3 .web/build.py --check\\n"
-             "echo done', not exactly the pinned", (
-                 (self._WF, "        run: python3 .web/build.py --check\n",
-                  "        run: |\n          python3 .web/build.py --check\n"
-                  "          echo done\n"),)),
+            ("candidate block run", "lint job non-gate check step 'Detect collection "
+             "candidates on pack PRs (informational)' runs a `|` block scalar holding "
+             "'python3 .claude/skills/corpus-management/tools/detect-collection-candidates.py "
+             "--on-pr\\necho done', not exactly the pinned", (
+                 (self._WF, "        run: python3 .claude/skills/corpus-management/tools/detect-collection-candidates.py --on-pr\n",
+                  "        run: |\n          python3 .claude/skills/corpus-management/tools/"
+                  "detect-collection-candidates.py --on-pr\n          echo done\n"),)),
         ))
 
-    def test_web_check_step_without_a_run_is_refused_by_the_key_set_check(self) -> None:
-        # A web generator health check step with no run value is refused by the
+    def test_non_gate_check_step_without_a_run_is_refused_by_the_key_set_check(self) -> None:
+        # A collection-candidate step with no run value is refused by the
         # key-set check, which runs before the exact-command check, so the error
         # names the step's keys.
         self._assert_yaml_edits_refused((
-            ("web check run dropped", "lint job non-gate check step 'Web generator "
-             "health check' has the keys ['name'], not exactly the pinned", (
-                 (self._WF, "        run: python3 .web/build.py --check\n", ""),)),
+            ("candidate run dropped", "lint job non-gate check step 'Detect collection "
+             "candidates on pack PRs (informational)' has the keys ['name'], not exactly "
+             "the pinned", (
+                 (self._WF, "        run: python3 .claude/skills/corpus-management/tools/detect-collection-candidates.py --on-pr\n", ""),)),
         ))
 
     def test_prefixed_pull_request_script_path_is_script_drift(self) -> None:
@@ -37517,13 +37498,13 @@ class AuditGateParityTests(LinterTestCase):
 
     def test_ci_subset_unknown_repeated_or_unordered_number_is_a_finding(self) -> None:
         for label, line, message in (
-                ("unknown", "ci-pr-subset: 1 3 6 14 21 22 35 59 66 68 99 110 111 112 114 117 118 119 120 121 999\n",
+                ("unknown", "ci-pr-subset: 1 3 6 14 21 22 35 59 66 68 99 111 112 114 117 118 119 120 121 999\n",
                  "gate 999 is not a live section 6 gate"),
-                ("retired", "ci-pr-subset: 1 3 6 14 21 22 32 35 59 66 68 99 110 111 112 114 117 118 119 120 121\n",
+                ("retired", "ci-pr-subset: 1 3 6 14 21 22 32 35 59 66 68 99 111 112 114 117 118 119 120 121\n",
                  "gate 32 is not a live section 6 gate"),
-                ("repeated", "ci-pr-subset: 1 1 3 6 14 21 22 35 59 66 68 99 110 111 112 114 117 118 119 120 121\n",
+                ("repeated", "ci-pr-subset: 1 1 3 6 14 21 22 35 59 66 68 99 111 112 114 117 118 119 120 121\n",
                  "gate 1 is listed more than once"),
-                ("unordered", "ci-pr-subset: 3 1 6 14 21 22 35 59 66 68 99 110 111 112 114 117 118 119 120 121\n",
+                ("unordered", "ci-pr-subset: 3 1 6 14 21 22 35 59 66 68 99 111 112 114 117 118 119 120 121\n",
                  "are not in section 6 order")):
             with self.subTest(case=label):
                 self._assert_subset_finding(message, (self._SPEC, self._SUBSET_LINE, line))
@@ -49283,7 +49264,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
     # Exact path, policy, mode, sha256. Update only after path-argument review.
     INVENTORY = """
         detect-collection-candidates.py NO_FS F d18a8090aa251bae2b14d4aeaf740fd96314cb2628f26c4f8f33f2f714acbb60
-        README.md DATA M d29c0b5bc46cfd2eba45ec785ff5df19f1395240f3b45a361209178c75690d06
+        README.md DATA M ba74e5a43931ef387942ebe4c9a0b2ce7759e18c44789f9d0f5ff56219838b56
         adopt-bootstrap-ref.py OWN F ec19e2c45233ad02ca422349c0778a3c17463e6fc23fe9bf0591d822ac8d531c
         adopt-preflight-guard.py FIXED F 73ab980af0fa53c8a485af18b7bdaee1b7bfef218c37982593e30c66d7f85f66
         aiqt_bootstrap.py PASSIVE F 1f617d3d14213da6e225dabc21c49c253a3738531304e5c7924e87878c1d2206
@@ -49348,10 +49329,10 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-aiqt-vendor-digest.py NO_FS F 49f26e0c53d3c6c5b88c455204bec8a092ddca252890e189f4dc988baf0e7c8d
         lint-alignment-citation-existence.py CWD F e7792b9664730a6b542285fa654de20ec9d39af7aa6cb553813ff2efa865152c
         lint-allowlist-spec-parity.py NO_FS F e8f452096456f55cd880fdb79b01ac18cadbcbfc966b67e1ab9b9ef43e8ea1db
-        lint-audit-gate-parity.py OWN F 23a63aa3f883793c2aa5e4d38ab8b9e422fa56412df01ec15f37e6773bf80bbb
+        lint-audit-gate-parity.py OWN F 0dfe8883d1945e6c236a2e350b1dead3cc7770fa887e34d751477664bcfcfa83
         lint-audit-spec-detailed-prose.py OWN F 49ba119b94f997b1c35560dab6087ef16c936a09c02a84f3fa02a1925412e390
         lint-bare-normative-shall.py ROOT F 0de8d8f46a8d953aa02ca38c8b86d8f08a5c642e1b900483f3008c2c3983e203
-        lint-baseline-pin.py OWN F 33cbe14512f04fb1da1c9c0a44e53ecaef7e618968e8314a48b812b30595035a
+        lint-baseline-pin.py OWN F 6657f8d6336995a8b450b0da200e3e55d0470e0732e5bcabb7089e61477fa91e
         lint-ccm-aicm-citations.py CWD F b2c3b6225f1d68dcc904b167ef69963c35ac03b169d87478ac39e1f94edb6242
         lint-ccm-provider-member-in-range.py CWD F 3b6aed2769f3d8eb23d754862c355f16e760518d051462b6a217b62a9a31ac7b
         lint-changelog-link-coverage.py CWD F 5e0c2e8520be9e8418bf0835decd744ff234ed93b9c3a707255121120cdf9437
@@ -49363,7 +49344,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-cobit-iso31000-citations.py CWD F bdb88516b2a7be63c386f9d302b931d8ab6c070b3837e9ea6e619babad61eeff
         lint-cobit-title-text.py CWD F effc72d7b5320bdfb6371840aa67de751c55f1f9d34f358909ac82092bedfba9
         lint-collection-enumeration-consistency.py NO_FS F be222202b9df1a9c628e982cbcbd1f104bca12c2948f6661119359494ee0d37f
-        lint-cross-destination-loads.py OWN F dfecb028cd346986b97e4105f5ed3104d919445a6a7a140bdd6ffdf100314967
+        lint-cross-destination-loads.py OWN F 30cd8458f4c0c5131de3676050c5a64255837fdf33f4a637ac9b241f0ba8abf0
         lint-cross-doc-numbers.py CWD F 1e52e0be3d4b626dbadcbb0dff30aaec11e63b6404ca5577ecf5f562ece2b94d
         lint-cross-file-section-names.py CWD F 6e20b7114ab82452d0d9711e80c85235882baae36e108bae7a8ab25eb5830283
         lint-cross-file-section-refs.py CWD F eeaf1d07db7c72f64660a0964614ccb4de1cbd648cfebf94ba96e940b0575c48
@@ -49373,7 +49354,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-document-control-codes.py OWN F eb400222d37c66dfc435cb9d56e62f725c706083d446d7db07ad88038d5f9103
         lint-document-date-staleness.py CWD F e355085d43f49fafd9fdd77ae2081b51041ee57c4330d46e4e43541133477f3d
         lint-document-iso-annex-a.py OWN F 2013f08f6a062b91ac609daf092fee9c3021538155ed3442e82dcfa4298cfdd9
-        lint-external-link-domains.py CWD F f3dbf28b59b655f16bae7169805402f70d10dbf8cd850e1d68e96ebd347a480a
+        lint-external-link-domains.py CWD F 6550ff94a1bcf4371a50b95377955d86b806ef90f6764ef05d0c149fa43b25f2
         lint-filename-title-alignment.py ROOT F 425af063d16a333f1ae02a1b2f7afbd6cf867e4aaae3bd8ee659603f1851b58d
         lint-fleet-byte-binding.py OWN F 0fff028bac5299d27c9dfbfb5632ad8896d6bb95fc553cb1550a995b9ec9f127
         lint-fleet-install-route.py OWN F 76001ebf2bb65d1a0962670a6bcccb3d45fa2771ecf4991427f2b8b2951ffdbe
@@ -49439,18 +49420,18 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-unused-imports.py CWD F ca0774461f0ea6a973bc510a7b68f51790eb3c21e2e580470af4fc64c9060b2e
         lint-version-bump-recency.py CWD F 8fd558e8fb978be293e66ee1af301c13f517d582bf101f2969c94a8e771d5a72
         lint-version-date-consistency.py OWN F 1ec8a4a0672d9945863963761f009066842a2795459e5921a3c4bc42d8577b0a
-        lint-web-corpus-links.py OWN F e69c56be54024ab612c87f8a39f39807334f029426e5e266f860f41ff251479f
+        lint-web-corpus-links.py OWN F c291aa48c116c4dd562cabc7c7433b645321a916b9eb61e501ba4d5fdabe386b
         lint_common.py PASSIVE F c6e66110ba84b8ff97a2c10a17b7d6483b6c43bc6faebcd3409b161f3eeb86c9
         matrix_code_parse.py PASSIVE F 62df77ba801019b06afea2a1474836a90dc2e8385f7d99becef9d393c511f622
         measure-regression-timings.py WRITE F 1fca503f14f0629108324b120394fbb6cd21fc8f00e1db21bf3fde01241297be
         nist_csf_reference.py PASSIVE F 4ba36a9172b5e3c4cd873dc1ae2db7425db94310b801c8f343de55b59ee078c7
-        pre-push-guard.sh FIXED F 2b6a41f978cbddb6e814735e56251d5b4cc2dc322da12302ec9617bf3a09f7b9
+        pre-push-guard.sh FIXED F 5a7fe29abd0afcc74dc306a98f0d72c08f1d10e56a8f5e85f5e95063e5f34c88
         pre-push-hook.py TRANSPORT F 4815dee626229ff9c6333fd5a693d82be2b56e42a3408687ca86d4a454d66d74
         preflight-changelog.py NO_FS F 4a8ab78b13076b2fa1b61333766417034094db2a1e81269048d59fb14f9c50bf
         preflight-version-date.py NO_FS F 31cfe7d03173f406ba0d5b2ff2dfd0fcdf59686c94150aba3a597b3a714e0879
         preflight_language_runner.py CHILD F 7040c5428e5838a4ceaae070e632c4a94fc8035b63a04203ade4adc2fcb33403
         provision_citations.py PASSIVE F a65bc1c1df6d285f6a081f121762853a6eb5ef9e894ef864b5a5a7a758d8e6e7
-        quick-guard.sh FIXED F fa39b318206b44b249142e3ea7c59501c2a988ad91158855253da43d6c4b098a
+        quick-guard.sh FIXED F 1f517a0ef468824bc19a6ef74fad5d607cc350d4dd9f812b78ab7c4c3f70532f
         reconcile-regression-shards.py OWN F 397fea486ab474661a089a4743158522729150686312b113a9319a88e092c761
         residual-scan.py NO_FS F c4c8e1807e87e490bdf9958f631ee9ee333c747846317014b354f81d5c7c7948
         run-linter-regression.py WRITE F 066bca5f81e02b6de47b880bf12f175f69a4eb9bf29338a604d7a648334ad568
@@ -49462,7 +49443,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         scan-publication-instruction-content.py OWN F 62fd62e2345b14ae59e33db7ef62cf131bdbdb9eb2f75cc3f5bab3391cbdd17f
         skill-verdict-fields.json DATA F 3a9c5b89ed3acc1a7bdbda02b5630379c1ef016fc58b34e4338a485ad3fd4cb8
         standards-currency-unpinned-baseline.json DATA F 70d5e11c04963cea8692aaae4681d6609b21adbb5aa02b79b6b7cc78d55e77f4
-        suggest-listing-surfaces.py SKIP F 98724a22d650cb65c173626155c3010793c3736af85f3fdc80ea1e0cd56f3349
+        suggest-listing-surfaces.py SKIP F c5261eb15c70bc2b0b5578ca47cdbb0ec18c5930f2513926f93b7d4c2a5ba267
         sweep-preflight-exemptions.json DATA F 2c11643eb1082a34c9d2cafed9cf04c6481c3e8322a44f426aa0f55729ad75df
         sweep-preflight-scanner.py NO_FS F 0354f7c93485b246f46fdb4e10facb822349f38f813332215d16c92f635c9d5e
         tail-safe.sh COMMAND F 1a847b4353a77cf809372510d4c51256299d456870e4a41d8f70c7332ca05a75
@@ -62814,8 +62795,9 @@ class AuditGateParityExclusionGuardTests(unittest.TestCase):
         self.assertLessEqual(setup_lines, set(read),
                              "the setup steps' run values must still be read")
 
-    _WF_WEB_CHECK = ("      - name: Web generator health check\n"
-                     "        run: python3 .web/build.py --check\n")
+    _WF_CANDIDATE_CHECK = ("      - name: Detect collection candidates on pack PRs (informational)\n"
+                           "        run: python3 .claude/skills/corpus-management/tools/"
+                           "detect-collection-candidates.py --on-pr\n")
 
     def _guard_findings_with_moved_step(self, unique, step):
         # A fixture root holding copies of the live workflow, pre-commit configuration
@@ -62847,14 +62829,15 @@ class AuditGateParityExclusionGuardTests(unittest.TestCase):
             return mod.verify_exclusion_and_delta_guards(root, spec_scripts)
 
     def test_non_gate_check_step_in_another_job_is_refused(self):
-        # The web generator health check counts only as a step of the lint job,
+        # The collection-candidate step counts only as a step of the lint job,
         # where parse_workflow pins its shape; the same step in another job is a
         # finding, not a pass on a whole-file name match.
         findings = self._guard_findings_with_moved_step(
-            "_agp_web_other_job", self._WF_WEB_CHECK)
+            "_agp_candidate_other_job", self._WF_CANDIDATE_CHECK)
         self.assertTrue(any(
-            "WORKFLOW_NON_GATE_CHECK_STEPS member 'Web generator health check' is "
-            "not a step of the lint job" in f for f in findings), findings)
+            "WORKFLOW_NON_GATE_CHECK_STEPS member 'Detect collection candidates on pack "
+            "PRs (informational)' is not a step of the lint job" in f for f in findings),
+            findings)
 
     def test_setup_and_delta_steps_in_another_job_are_refused(self):
         # The setup and delta-gate exclusion members are read from the lint job's
@@ -64913,7 +64896,7 @@ class WebGeneratorReadingRoomTests(unittest.TestCase):
 
 
 class WebCorpusLinkTests(LinterTestCase):
-    """.claude/skills/corpus-management/tools/lint-web-corpus-links.py (gate 75)"""
+    """.claude/skills/corpus-management/tools/lint-web-corpus-links.py (retired gate 75; no longer wired)"""
 
     _HEADER = (
         "# Web-to-corpus link manifest\n\n"
@@ -74663,8 +74646,8 @@ class SuggestListingSurfacesTests(unittest.TestCase):
         self.assertIsNotNone(derived, "the helper could not read the guard's generator stages")
         excluded = helper.NOT_TRIGGERED_BY_NEW_DOCUMENT
         checks = self._guard_check_scripts()
-        # The regression that motivated the derivation, and the original pair.
-        for anchor in (".web/build.py", ".claude/skills/corpus-management/tools/build-taxonomy.py", ".claude/skills/corpus-management/tools/build-portal.py"):
+        # The original pair (the .web/build.py anchor left with the guard's web check).
+        for anchor in (".claude/skills/corpus-management/tools/build-taxonomy.py", ".claude/skills/corpus-management/tools/build-portal.py"):
             self.assertIn(anchor, derived)
         for script in sorted(checks):
             self.assertTrue(script in derived or script in excluded,
@@ -74692,17 +74675,17 @@ class SuggestListingSurfacesTests(unittest.TestCase):
             roster.write_text(roster.read_text().split('run_gate "Metadata audit"')[0])
             self.assertIsNone(helper.guard_generators(root))
 
-    def test_regenerate_line_names_the_web_manifest(self):
+    def test_regenerate_line_omits_the_web_manifest(self):
         r = self._run("ai/standard-proposed-listing-probe.md")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         line = next(row for row in r.stdout.splitlines() if "[regenerate]" in row)
-        self.assertIn(".web/corpus-link-manifest.md", line)
+        self.assertNotIn(".web/corpus-link-manifest.md", line)
         self.assertIn("python3 .claude/skills/corpus-management/tools/build-taxonomy.py && python3 .claude/skills/corpus-management/tools/build-portal.py "
-                      "&& python3 .web/build.py", line)
+                      "(derived", line)
         r = self._run("executive/briefs/proposed-listing-probe.md")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         line = next(row for row in r.stdout.splitlines() if "[regenerate]" in row)
-        self.assertIn("python3 .claude/skills/corpus-management/tools/build-narrative-registry.py && python3 .web/build.py", line)
+        self.assertIn("python3 .claude/skills/corpus-management/tools/build-narrative-registry.py (derived", line)
         self.assertNotIn("build-taxonomy", line)
 
     def test_governance_specification_gets_the_corpus_generators(self):
@@ -93470,7 +93453,7 @@ class WebSiteHardeningTests(unittest.TestCase):
 
 
 class BaselinePinLinterTests(LinterTestCase):
-    """.claude/skills/corpus-management/tools/lint-baseline-pin.py (gate 110): every file under the vendored
+    """.claude/skills/corpus-management/tools/lint-baseline-pin.py (retired gate 110; no longer wired): every file under the vendored
     site-template tree ``.web/baseline/`` must match the SHA-256 recorded in
     ``.web/site-card/pin.toml``, with no unpinned file, no pinned file missing and
     no pin key outside the tree except the pinned palette gate
@@ -93707,7 +93690,7 @@ class BaselinePinLinterTests(LinterTestCase):
         table carried the 1.10.0 card builder. The builder states the
         package version it belongs to in its VERSION constant (the package's
         release checks fail when the two differ), so the repository pin's
-        version is that release, and gate 110 reports it."""
+        version is that release, and retired gate 110 (no longer wired) reports it."""
         import re
         import tomllib
 
