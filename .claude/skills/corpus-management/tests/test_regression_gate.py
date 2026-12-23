@@ -5840,9 +5840,14 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
         name is a chain of 10 links to an absent name. The test first
         asserts that the kernel's os.stat of each finds the file or
         reports it absent (no ELOOP). The check returns no refusal, and
-        no file is created or changed. A walk that raises ELOOP after
-        its fortieth final link without inspecting the target reached
-        through it refuses both 40-link chains and fails the test."""
+        no file is created or changed. The kernel's own ELOOP, from that
+        os.stat or inside the check, can be transient under load, so a
+        case that meets it is tried up to 10 times in all, and one that
+        meets it every time fails. The check's own ELOOP (its text in
+        lowercase) and any other refusal are never retried. A walk that
+        raises ELOOP after its fortieth final link without inspecting
+        the target reached through it refuses both 40-link chains and
+        fails the test."""
         self._require_linux_link_limit()
         refusal = self._runner()["results_record_output_refusal"]
         root = self._tmp_repo({})
@@ -5859,16 +5864,35 @@ class RegressionGateResultsRecordTests(unittest.TestCase):
                   deep / self._link_chain(out, "mixed", 10,
                                           out / "mixed.txt").name,
                   False))
+        kernel_limit = os.strerror(errno.ELOOP)
         for name, github_output, exists in cases:
             with self.subTest(case=name):
-                if exists:
-                    self.assertTrue(os.path.isfile(github_output))
-                else:
-                    with self.assertRaises(FileNotFoundError):
-                        os.stat(github_output)
+                expected = "found" if exists else "absent"
                 env = self._env(GITHUB_OUTPUT=str(github_output))
-                with mock.patch.dict(os.environ, env, clear=True):
-                    self.assertIsNone(refusal(str(out / "results.json")))
+                for _attempt in range(10):
+                    try:
+                        info = os.stat(github_output)
+                    except FileNotFoundError:
+                        outcome = "absent"
+                    except OSError as exc:
+                        if exc.errno != errno.ELOOP:
+                            raise
+                        outcome = "limit"
+                    else:
+                        self.assertTrue(
+                            os.path.samestat(info, os.stat(existing)))
+                        outcome = "found"
+                    if outcome != "limit":
+                        self.assertEqual(outcome, expected)
+                    with mock.patch.dict(os.environ, env, clear=True):
+                        message = refusal(str(out / "results.json"))
+                    if message is not None:
+                        # Only the kernel's ELOOP text earns a retry.
+                        self.assertIn(kernel_limit, message)
+                    elif outcome != "limit":
+                        break
+                self.assertEqual(outcome, expected)
+                self.assertIsNone(message)
         for end in ("results.json", "gone.txt", "mixed.txt"):
             self.assertFalse(os.path.lexists(out / end), end)
         self.assertEqual(existing.read_text(), "earlier_step=1\n")
