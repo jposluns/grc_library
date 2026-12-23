@@ -266,8 +266,10 @@ always starts on its own line. Passing output: stdout carries the
 module list ("Running test modules:" and one indented module name per
 line); stderr carries, for each module in turn, unittest's own output
 unchanged (progress, any failure detail, "Ran N tests" and "OK"), then
-the whole run's own "Ran N tests" and "OK" or "FAILED", followed by the
-sentinel as its last line. The ready and result lines are not shown.
+the whole run's own "Ran N tests" and "OK" or "FAILED", with the counts
+unittest prints in brackets (failures, errors, skipped and so on) summed
+over the modules, followed by the sentinel as its last line. The ready
+and result lines are not shown.
 
 Exit code is otherwise forwarded from unittest: 0 if all tests pass,
 non-zero on failure (1 when unittest reports a failure or an error).
@@ -678,6 +680,17 @@ def is_count(value, least=0):
     return type(value) is int and value >= least
 
 
+# What unittest's summary line counts in brackets, in the order it prints
+# them; a module's result carries one tally, a list of these counts.
+TALLY_NAMES = ("failures", "errors", "skipped", "expected failures",
+               "unexpected successes")
+
+
+def is_tally(value):
+    return (type(value) is list and len(value) == len(TALLY_NAMES)
+            and all(is_count(count) for count in value))
+
+
 def read_nonce():
     # The run nonce, then stdin rebound to os.devnull (closing the pipe).
     nonce = sys.stdin.readline().strip()
@@ -817,7 +830,8 @@ class ModuleProcess:
         if fields is None or not (
                 type(fields.get("wasSuccessful")) is bool
                 and is_count(fields.get("testsRun"))
-                and is_count(fields.get("notStarted"))):
+                and is_count(fields.get("notStarted"))
+                and is_tally(fields.get("tally"))):
             self.refuse("its process (exit status %d) gave %s module result, "
                         "the sentinel that its run completed"
                         % (status, "no" if not payloads else "an invalid"))
@@ -880,11 +894,16 @@ def dismiss(members):
         member.end()
 
 
-def say_total(ran, seconds, successful):
-    # The whole run's own summary, after the modules' unittest reports.
-    say("\\nRan %d test%s in %.3fs\\n\\n%s"
+def say_total(ran, seconds, successful, tallies):
+    # The whole run's own summary, after the modules' unittest reports, with
+    # unittest's bracket: every count above zero, summed over the modules.
+    totals = [sum(counts) for counts in zip(*tallies)]
+    bracket = ", ".join("%s=%d" % (label, total)
+                        for label, total in zip(TALLY_NAMES, totals) if total)
+    say("\\nRan %d test%s in %.3fs\\n\\n%s%s"
         % (ran, "" if ran == 1 else "s", seconds,
-           "OK" if successful else "FAILED"))
+           "OK" if successful else "FAILED",
+           " (%s)" % bracket if bracket else ""))
 """
 
 # The part both module drivers share. FIRST read the load nonce from stdin,
@@ -962,6 +981,12 @@ def report(marker, nonce, **fields):
           file=sys.stderr, flush=True)
 
 
+def tally(result):
+    # The counts in unittest's own summary line, in TALLY_NAMES order.
+    return [len(result.failures), len(result.errors), len(result.skipped),
+            len(result.expectedFailures), len(result.unexpectedSuccesses)]
+
+
 def wait_for_go(**ready):
     # Tell the supervisor the module is loaded, then wait for its turn. A
     # closed pipe means no turn: end without a test, and never with a
@@ -1034,7 +1059,8 @@ loader = unittest.defaultTestLoader
 # the file) a module with no credited start. Then report the result:
 # testsRun, notStarted (loaded occurrences a SkipTest in setUpClass kept
 # from reaching startTest, counted per occurrence via the skip records'
-# setUpClass holders), wasSuccessful and the loaded tests that never started.
+# setUpClass holders), wasSuccessful, the tally of unittest's summary counts
+# and the loaded tests that never started.
 _MODULE_DRIVER = _MODULE_COMMON + """\
 loaded_count = loader.loadTestsFromName(name).countTestCases()
 if loaded_count < 1:
@@ -1229,7 +1255,8 @@ for case, count in appearances.values():
 # notStarted against the loaded count fails and refuses it.
 report("REGRESSION-MODULE-RESULT", go["nonce"],
        wasSuccessful=result.wasSuccessful(), testsRun=result.testsRun,
-       notStarted=result.not_started, unstarted=unstarted)
+       notStarted=result.not_started, tally=tally(result),
+       unstarted=unstarted)
 sys.exit(0 if result.wasSuccessful() else 1)
 """
 
@@ -1256,6 +1283,7 @@ waiting = load_modules(modules, MODULE_DRIVER)
 counts = {member.name: member.ready["loaded"] for member in waiting}
 refused = failed = False
 tests_run = not_started = 0
+tallies = []
 begun = time.monotonic()
 for member in waiting:
     fields = member.run()
@@ -1264,6 +1292,7 @@ for member in waiting:
         continue
     tests_run += fields["testsRun"]
     not_started += fields["notStarted"]
+    tallies.append(fields["tally"])
     if not fields["wasSuccessful"]:
         # A setUpModule or setUpClass that raised starts no test, so the
         # counts of a failed module are not judged.
@@ -1281,7 +1310,7 @@ for member in waiting:
         refused = True
 if refused:
     sys.exit(2)
-say_total(tests_run, time.monotonic() - begun, not failed)
+say_total(tests_run, time.monotonic() - begun, not failed, tallies)
 say("REGRESSION-GATE-RESULT %s testsRun=%d notStarted=%d "
     "wasSuccessful=%s %s"
     % (nonce, tests_run, not_started, not failed,
@@ -2017,7 +2046,8 @@ if go["record"]:
         sys.exit(2)
 report("REGRESSION-MODULE-RESULT", go["nonce"],
        wasSuccessful=result.wasSuccessful(), testsRun=result.testsRun,
-       notStarted=result.not_started, credited=credited, cases=recorded)
+       notStarted=result.not_started, tally=tally(result),
+       credited=credited, cases=recorded)
 sys.exit(0 if result.wasSuccessful() else 1)
 """
 
@@ -2175,6 +2205,7 @@ credited_by_module = dict.fromkeys(modules, 0)
 cases_by_unit = {}
 refused = failed = False
 tests_run = not_started = 0
+tallies = []
 begun = time.monotonic()
 for member in waiting:
     keys = chosen[member.name]
@@ -2200,6 +2231,7 @@ for member in waiting:
         cases_by_unit.update(fields["cases"])
     tests_run += fields["testsRun"]
     not_started += fields["notStarted"]
+    tallies.append(fields["tally"])
     credited_by_module[member.name] = credited
     if not fields["wasSuccessful"]:
         failed = True
@@ -2223,7 +2255,7 @@ if record_path is not None:
     if message is not None:
         say("REFUSED: %s" % message)
         sys.exit(2)
-say_total(tests_run, time.monotonic() - begun, not failed)
+say_total(tests_run, time.monotonic() - begun, not failed, tallies)
 say("REGRESSION-SHARD-RESULT %s shard=%d/%d testsRun=%d notStarted=%d "
     "wasSuccessful=%s selected=%d units=%d unitset=%s selection=%s "
     "credited=%d %s"

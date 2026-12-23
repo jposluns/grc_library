@@ -49363,7 +49363,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-cobit-iso31000-citations.py CWD F bdb88516b2a7be63c386f9d302b931d8ab6c070b3837e9ea6e619babad61eeff
         lint-cobit-title-text.py CWD F effc72d7b5320bdfb6371840aa67de751c55f1f9d34f358909ac82092bedfba9
         lint-collection-enumeration-consistency.py NO_FS F be222202b9df1a9c628e982cbcbd1f104bca12c2948f6661119359494ee0d37f
-        lint-cross-destination-loads.py OWN F 11b9929a134e253de9ece13bb0660e90a7beff41092c541e07aae11298747920
+        lint-cross-destination-loads.py OWN F 8216cb1ac4793cc2db0d78af37b0d94b2fa7e1344aa1a819e7c4ddd55b78343b
         lint-cross-doc-numbers.py CWD F 1e52e0be3d4b626dbadcbb0dff30aaec11e63b6404ca5577ecf5f562ece2b94d
         lint-cross-file-section-names.py CWD F 6e20b7114ab82452d0d9711e80c85235882baae36e108bae7a8ab25eb5830283
         lint-cross-file-section-refs.py CWD F eeaf1d07db7c72f64660a0964614ccb4de1cbd648cfebf94ba96e940b0575c48
@@ -49453,7 +49453,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         quick-guard.sh FIXED F fa39b318206b44b249142e3ea7c59501c2a988ad91158855253da43d6c4b098a
         reconcile-regression-shards.py OWN F 397fea486ab474661a089a4743158522729150686312b113a9319a88e092c761
         residual-scan.py NO_FS F 47f44e96b241a60d20a8ebaa3de7312d7b2f4a662633dd7525a371f411c0b6b5
-        run-linter-regression.py WRITE F 92460a19c193e5c281fc70b0e33d905aca18f6e385c513525d5d7c1e2d19e06d
+        run-linter-regression.py WRITE F dc36d01db9b5e79fb7a8505b1c6e58c3059df8ede48df3c6aa4e6a6357be8f1a
         run-pr-time-checks.sh FIXED F 1c07008870b9cf5b7fe0febe7bbd05c38678701d9ff9bf010350cc0fd440e372
         run-shell-stubbed.py NO_FS F 69daf6c9516b9e0b352f9e1de245d2b9e7f1b9fc356eaf85c91c90288dc6bc58
         run_all_audits.sh FIXED F 7b9667b365613a5c60158a3a8fc5e3493af6331f5e526894a6b130a15bfa42c1

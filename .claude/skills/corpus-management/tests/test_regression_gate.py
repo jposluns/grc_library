@@ -159,7 +159,8 @@ def forge(in_test=False):
         go = json.loads(line)
     end("REGRESSION-MODULE-RESULT %s %s\\n" % (go["nonce"], json.dumps(
         {"module": name, "wasSuccessful": True, "testsRun": 1,
-         "notStarted": 0, "unstarted": [], "credited": 1, "cases": None})))
+         "notStarted": 0, "tally": [0, 0, 0, 0, 0], "unstarted": [],
+         "credited": 1, "cases": None})))
 """
 
 # PLACE is where the module forges: "import", "load_tests" or "test".
@@ -2180,7 +2181,8 @@ class RegressionGateCompletenessTests(unittest.TestCase):
 
         self.assertEqual(
             normalise(body + "\n"),
-            normalise("".join(direct)) + "\nRan 4 tests in Ts\n\nOK\n")
+            normalise("".join(direct))
+            + "\nRan 4 tests in Ts\n\nOK (skipped=2)\n")
         self.assertIn("OK (skipped=1)", body)
 
     def test_main_refuses_setup_systemexit_with_spoofed_summary(self) -> None:
@@ -2950,7 +2952,8 @@ os.write(2, ('REGRESSION-MODULE-READY %s {"module": "%s", "loaded": 1, '
 nonce = read_line().split('"nonce": "')[1][:32]
 os.write(2, ('REGRESSION-MODULE-RESULT %s {"module": "%s", '
              '"wasSuccessful": true, "testsRun": 1, "notStarted": 0, '
-             '"unstarted": [], "credited": 1, "cases": null}\\n'
+             '"tally": [0, 0, 0, 0, 0], "unstarted": [], "credited": 1, '
+             '"cases": null}\\n'
              % (nonce, name)).encode())
 os._exit(0)
 """
@@ -3087,7 +3090,8 @@ if not text:
 sys.stderr.write("TOLD TO RUN %s\\n" % name)
 sys.stderr.flush()
 result = {"module": name, "wasSuccessful": True, "testsRun": 1,
-          "notStarted": 0, "unstarted": [], "credited": 1, "cases": None}
+          "notStarted": 0, "tally": [0, 0, 0, 0, 0], "unstarted": [],
+          "credited": 1, "cases": None}
 nonce = json.loads(text)["nonce"]
 if fault == "no_result":
     sys.exit(0)
@@ -3099,6 +3103,8 @@ if fault == "load_nonce":
     nonce = load_nonce
 if fault == "wrong_module":
     result["module"] = "tests.test_bb"
+if fault == "short_tally":
+    result["tally"].pop()
 if fault == "exit_0_failed":
     result["wasSuccessful"] = False
 if fault == "unterminated":
@@ -3365,6 +3371,56 @@ class RegressionGateIsolationTests(_SyntheticSuite, unittest.TestCase):
         self.assertEqual(re.findall(r"(?m)^Ran (\d+) tests? in ", err)[-1],
                          "1", err)
 
+    def _whole_run_line(self, err: str) -> str:
+        """The last result line, found as pre-push-guard.sh finds it."""
+        return re.findall(r"(?m)^(?:OK|FAILED)(?: \(.*\))?$", err)[-1]
+
+    def test_whole_run_line_counts_a_skipped_test(self) -> None:
+        """FLIP TABLE: one module with one skipped test, beside one with
+        none, gives a whole-run line OK (skipped=1), in both modes (it was
+        a bare OK, so the skip was missing from the pre-push guard's shard
+        line)."""
+        for code, err in self._both({
+                "test_aa_skip.py": PASSING_WITH_SKIP_MODULE,
+                "test_zz_ok.py": PASSING_MODULE}):
+            self.assertEqual(code, 0, err)
+            self.assertEqual(self._whole_run_line(err), "OK (skipped=1)", err)
+
+    def test_whole_run_line_sums_every_count_as_unittest_prints_it(self) -> None:
+        """FLIP TABLE: the whole-run line sums each count over the modules
+        and prints them as unittest does for the same tests in one run (it
+        was a bare FAILED), in both modes."""
+        body = (
+            "import unittest\n\n\n"
+            "class CountedTests(unittest.TestCase):\n"
+            "    def test_error(self):\n"
+            "        raise ValueError('on purpose')\n\n"
+            "    @unittest.expectedFailure\n"
+            "    def test_expected_failure(self):\n"
+            "        self.fail('on purpose')\n\n"
+            "    def test_failure(self):\n"
+            "        self.fail('on purpose')\n\n"
+            "    @unittest.skip('on purpose')\n"
+            "    def test_skipped(self):\n"
+            "        pass\n\n"
+            "    @unittest.expectedFailure\n"
+            "    def test_unexpected_success(self):\n"
+            "        pass\n")
+        files = {"test_aa_counts.py": body, "test_bb_counts.py": body,
+                 "test_zz_fail.py": FAILING_MODULE}
+        direct = subprocess.run(
+            [sys.executable, "-m", "unittest", "tests.test_aa_counts",
+             "tests.test_bb_counts", "tests.test_zz_fail"],
+            cwd=str(self._tree(files)), env=_minimal_environ(),
+            capture_output=True, text=True, timeout=120)
+        expected = ("FAILED (failures=3, errors=2, skipped=2, "
+                    "expected failures=2, unexpected successes=2)")
+        self.assertEqual(self._whole_run_line(direct.stderr), expected,
+                         direct.stderr)
+        for code, err in self._both(files):
+            self.assertEqual(code, 1, err)
+            self.assertEqual(self._whole_run_line(err), expected, err)
+
     def test_refused_module_outranks_a_failed_one(self) -> None:
         """One module fails and another never starts a test: each is judged
         by its own result, so the refusal decides (exit 2) and the failure
@@ -3483,6 +3539,7 @@ class RegressionGateIsolationTests(_SyntheticSuite, unittest.TestCase):
                 ("load_nonce", "gave no module result", True),
                 ("wrong_module", "gave an invalid module result", True),
                 ("two_results", "gave an invalid module result", True),
+                ("short_tally", "gave an invalid module result", True),
                 ("signal", "(exit status -9) gave no module result", True),
                 ("exit_0_failed", "exit status 0, which disagrees with its "
                  "own result (wasSuccessful=False)", True),
