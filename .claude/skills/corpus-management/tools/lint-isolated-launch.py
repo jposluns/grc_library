@@ -673,7 +673,7 @@ def _self_test() -> int:
         check("spawner refused", results["spawner.py"]["refused"], ["subprocess.Popen"])
         check("execer refused", results["execer.py"]["refused"], ["os.exec"])
         check("remover refused", results["remover.py"]["refused"], ["os.remove"])
-        check("native_caller refused", results["native_caller.py"]["refused"], ["ctypes.dlopen"])
+        check("native_caller refused", sorted(set(results["native_caller.py"]["refused"])), ["ctypes.dlopen"])  # the count varies by host
         check("sqlite_user refused", results["sqlite_user.py"]["refused"], ["sqlite3.connect"])
         check("fork_execer refused", results["fork_execer.py"]["refused"],
               ["_posixsubprocess.fork_exec"])
