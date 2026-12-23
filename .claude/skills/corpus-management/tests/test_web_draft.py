@@ -21490,7 +21490,11 @@ class ProgrammeClaimsTests(unittest.TestCase):
     ANPD_COOKIES = ("frameworks/Brazil-ANPD/Brazil-ANPD-Guia-Orientativo-"
                     "Cookies-e-Protecao-de-Dados-Pessoais-v1-2022--"
                     "full-text.md")
-    HELD_LGPD = "legislation/Brazil/Brazil-LGPD-Lei-13709-2018--full-text.md"
+    HELD_LGPD = ("legislation/Brazil/Brazil-LGPD-Lei-13709-2018-compilado-"
+                 "2026-11-25--full-text.md")
+    # The retired extract, still held, cited for superseded wordings only.
+    HELD_LGPD_RETIRED = (".superseded/legislation/Brazil/Brazil-LGPD-Lei-"
+                         "13709-2018--full-text.md")
     MARCO_CIVIL = ("legislation/Brazil/Brazil-Marco-Civil-da-Internet-Lei-"
                    "12965-2014--full-text.md")
     DC_200 = ("frameworks/AICPA/AICPA-DC-200-2018-SOC2-Description-"
@@ -22090,12 +22094,12 @@ class ProgrammeClaimsTests(unittest.TestCase):
     # title page names the "Autoridade Nacional de Proteção de Dados"
     # (lines 46 to 47). The held LGPD (legislation/Brazil/) creates the
     # ANPD in Article 55-A. Its superseded wordings name the Autoridade
-    # Nacional de Proteção de Dados (lines 1879 to 1880, 2019, and line
-    # 1941, 2022); the Medida Provisória nº 1.317, de 2025 wording (lines
-    # 1970 to 1981) and the current wording, "(Redação dada pela Lei nº
-    # 15.452, de 2026)" (lines 1984 to 2045), both read "Fica criada a
-    # Agência Nacional de Proteção de Dados", the current one "(ANPD)"
-    # (line 1985).
+    # Nacional de Proteção de Dados (HELD_LGPD_RETIRED, lines 1879 to 1880,
+    # 2019, and line 1941, 2022); the Medida Provisória nº 1.317, de 2025
+    # wording (HELD_LGPD_RETIRED, lines 1970 to 1981) and the current
+    # wording, "(Redação dada pela Lei nº 15.352, de 2026)" (HELD_LGPD,
+    # lines 1649 to 1685), both read "Fica criada a Agência Nacional de
+    # Proteção de Dados", the current one "(ANPD)" (line 1649).
     _LGPD_ROW = (
         "| **LGPD** | Lei Geral de Proteção de Dados Pessoais, Lei nº "
         "13.709/2018 (Brazilian general data protection law), as the ANPD's "
@@ -22446,8 +22450,8 @@ class ProgrammeClaimsTests(unittest.TestCase):
         for text in ("\n".join(lines), build):
             self.assertNotIn("Operator (Security and", text)
 
-    # The held LGPD (legislation/Brazil/), line 15 "LEI Nº 13.709, DE 14 DE
-    # AGOSTO DE 2018" and line 25 "Lei Geral de Proteção de Dados Pessoais
+    # The held LGPD (legislation/Brazil/), line 21 "LEI Nº 13.709, DE 14 DE
+    # AGOSTO DE 2018" and line 27 "Lei Geral de Proteção de Dados Pessoais
     # (LGPD)."
     def test_canonical_citations_lgpd_gives_the_full_title(self):
         """In the earlier repository, the Canonical Citations Register's
@@ -25689,16 +25693,19 @@ class ProgrammeClaimsTests(unittest.TestCase):
         (ANPD_COOKIES, 128, "Lei nº"),
         (ANPD_COOKIES, 129, "13.709, de 14 de agosto de 2018"),
         (ANPD_COOKIES, 130, "soais (lgpd)"),
-        (HELD_LGPD, 15, "LEI Nº 13.709, DE 14 DE AGOSTO DE 2018"),
-        (HELD_LGPD, 25, "Lei Geral de Proteção de Dados Pessoais (LGPD)."),
-        (HELD_LGPD, 1879, "Art. 55-A."),
-        (HELD_LGPD, 1880, "Autoridade Nacional de Proteção de Dados (ANPD)"),
-        (HELD_LGPD, 1941, "Art. 55-A. Fica criada a Autoridade Nacional"),
-        (HELD_LGPD, 1970, "Fica criada a Agência Nacional de"),
-        (HELD_LGPD, 1981, "pela Medida Provisória nº 1.317, de 2025)"),
-        (HELD_LGPD, 1984, "Art. 55-A. Fica criada a Agência Nacional de"),
-        (HELD_LGPD, 1985, "Proteção de Dados (ANPD)"),
-        (HELD_LGPD, 2045, "pela Lei nº 15.452, de 2026)"),
+        (HELD_LGPD, 21, "LEI Nº 13.709, DE 14 DE AGOSTO DE 2018"),
+        (HELD_LGPD, 27, "Lei Geral de Proteção de Dados Pessoais (LGPD)."),
+        (HELD_LGPD_RETIRED, 1879, "Art. 55-A."),
+        (HELD_LGPD_RETIRED, 1880, "Autoridade Nacional de Proteção de Dados "
+                                  "(ANPD)"),
+        (HELD_LGPD_RETIRED, 1941, "Art. 55-A. Fica criada a Autoridade "
+                                  "Nacional"),
+        (HELD_LGPD_RETIRED, 1970, "Fica criada a Agência Nacional de"),
+        (HELD_LGPD_RETIRED, 1981, "pela Medida Provisória nº 1.317, de "
+                                  "2025)"),
+        (HELD_LGPD, 1649, "Art. 55-A. Fica criada a Agência Nacional de"),
+        (HELD_LGPD, 1649, "Proteção de Dados (ANPD)"),
+        (HELD_LGPD, 1685, "pela Lei nº 15.352, de 2026)"),
         (MARCO_CIVIL, 26, "Art. 1º Esta Lei estabelece princípios, "
                           "garantias, direitos e deveres"),
         (DC_200, 116, "There are two types of SOC 2 examinations (type 1 "
