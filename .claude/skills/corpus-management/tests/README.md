@@ -2,8 +2,8 @@
 
 **Document Title:** Linter regression tests\
 **Document Type:** Guide\
-**Version:** 0.0.3\
-**Date:** 2026-11-30\
+**Version:** 0.0.4\
+**Date:** 2026-12-23\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`CONTRIBUTING.md`](../../../../CONTRIBUTING.md)\
@@ -84,8 +84,12 @@ The complete regression command (audit-programme gate 36) is:
 python3 .claude/skills/corpus-management/tools/run-linter-regression.py
 ```
 
-It discovers and runs every top-level `.claude/skills/corpus-management/tests/test_*.py` module in one
-`unittest` invocation. It refuses (exit 2, naming the offender) each
+It discovers every top-level `.claude/skills/corpus-management/tests/test_*.py` module and runs each
+in a process of its own, under one child of the runner, the
+supervisor. Every module loads first (the load phase); then the
+modules run one after another (the run phase), so a test body cannot
+change what a sibling module has imported. The runner refuses (exit 2,
+naming the offender) each
 of the following, never softening one to green:
 
 - a run list that does not match an independent `os.walk` enumeration
@@ -99,7 +103,36 @@ of the following, never softening one to green:
 - a module that cannot be imported (any `BaseException`, so an
   import-time `SystemExit(0)` cannot pass as green);
 - a module that contributes zero test cases;
-- a module with no credited start, on a run unittest reports green,
+- a test that `load_tests` dropped: `load_tests` may add, repeat or
+  reorder tests, but never drop one the module would load without it.
+  A test missing from the loaded suite is refused, naming the file and
+  the tests, with the error the loader recorded when `load_tests`
+  raised. So a partially hollowed module (a `load_tests` that returns
+  some but not all of a module's tests) is refused, in a plain run and
+  in a shard. The expected tests come from the module itself, straight
+  after its import, so there is no manifest to update;
+- a loaded test that never started, on a module unittest reports green
+  in a plain run: every loaded test object must start as many times as
+  the loaded suite holds it, an occurrence counted as `notStarted`
+  (below) being one start. So a suite that drops or substitutes a test,
+  and a test object that runs inner cases but never starts itself, are
+  refused. A shard checks the starts of each unit instead;
+- a test file changed while modules load (or added, removed or
+  unreadable), naming the file and the module that loaded last: the
+  supervisor records every `tests/*.py` file's sha256 before the first
+  module loads and checks them until the last has loaded. This check
+  covers the load phase only, so editing such a file in the same tree
+  in the first seconds of a run refuses the run, an edit after that
+  does not, and files in subdirectories are not included;
+- a missing or invalid ready line or module result: each module's
+  process prints a ready line once it has loaded and one result line
+  when it has run, each carrying a nonce of its own, and the supervisor
+  does not pass either on;
+- an exit status that disagrees with the module's own result (only exit
+  0 with success and exit 1 with failure are runs);
+- an invalid unit list from a module in shard mode (empty, a key that
+  is not the module's own, a key listed twice, or a size below 1);
+- a module with no credited start, when unittest reports that module green,
   refused as `.claude/skills/corpus-management/tests/X.py: N loaded, 0 credited starts`. This
   per-module rule is separate from the sentinel's `notStarted` count
   below. A credited start is a test from this module's loaded suite
@@ -116,9 +149,12 @@ of the following, never softening one to green:
   before it reads the class flag. So a module whose every loaded test
   is skipped at class level, by either means, is refused. The refusal
   states the loaded count and that no start was credited, not a
-  cause. A run unittest reports as failed (including an error, not a
+  cause. A module unittest reports as failed (including an error, not a
   skip, raised by `setUpModule` or `setUpClass`) is not turned into
-  this refusal: it keeps unittest's failure report and exit 1.
+  this refusal: it keeps unittest's failure report and counts as
+  failed. Each module is judged by its own result, and the run exits 2
+  when any module was refused, even beside one that failed, otherwise 1
+  when any failed, otherwise 0.
   Accepted residuals: a module that only imports and loads another
   module's `TestCase` classes earns credit for their started tests
   (borrowing; no current module does this; the gate checks that each
@@ -133,29 +169,21 @@ of the following, never softening one to green:
   the next pending occurrence in unittest's run order, so a test that
   itself starts another loaded case object (outside the suite's own
   iteration) can move the match (test code controlling the run is the
-  in-process residual below); a suite that reorders, drops or
-  substitutes cases, in its own `run` or its `__iter__`, and a test
-  object that is not a suite but runs inner cases, are outside what
-  the gate can account for, because crediting and the `setUpClass`
+  own-result residual below); and a suite that reorders its cases, in
+  its own `run` or its `__iter__`, passes the start rule but is outside
+  what crediting can account for, because crediting and the `setUpClass`
   skip reconciliation both assume a suite runs its cases in its
-  flattened order (observed effects: a module whose reordering suite
-  holds a `setUpClass`-skipped class can be falsely refused, and a
-  dropping suite can produce a false pass without a shared case
-  object; no current module uses such a suite or test object); and
-  test code can forge the result in-process (the `__main__.nonce`
-  residual below);
+  flattened order (observed effect: a module whose reordering suite
+  holds a `setUpClass`-skipped class can be falsely refused; no current
+  module uses such a suite);
 - a load whose started tests cannot be paired with the handed
-  modules: `unittest.main` must load exactly one suite per handed
-  module, each with the case count the driver's own load found for
+  modules: `unittest.main` must load exactly one suite for each handed
+  module, with the case count the driver's own load found for
   that module (a `load_tests` that returns a different case count on
   a second load fails this; one that returns different cases in the
   same number does not, see the residuals above), so started tests
   are never credited by guesswork; the refusal names the mismatch;
-- a test case object in the loaded suites of more than one module
-  (for example a helper's module-level case loaded by two modules),
-  refused before the run, naming the modules: its starts cannot be
-  credited to one module;
-- a green child exit whose output lacks unittest's own `Ran N tests`
+- a green child exit whose output lacks a `Ran N tests`
   line with N at least 1; and
 - a green child exit whose LAST stderr line is not the child driver's
   completion sentinel: a per-run nonce from the parent plus
@@ -189,33 +217,56 @@ of the following, never softening one to green:
   reconciliation), the per-module test counts (naming exactly the
   handed modules, each at least 1, with `testsRun` plus `notStarted`
   summing to their total and `testsRun` at least 1) and
-  `wasSuccessful=True`. Completion is established from the executed
-  suite's own result, so a premature `SystemExit` from `load_tests`,
+  `wasSuccessful=True`. Completion is established from each module's
+  own executed suite, so a premature `SystemExit` from `load_tests`,
   `setUpClass` or `setUpModule`, or a stray summary line written by a
   grandchild that inherits stderr, is refused.
 
-The nonce travels over the child's stdin (the parent writes it to a
-pipe; the driver consumes it and rebinds its stdin to `/dev/null`,
-closing the pipe, before importing any test module), never on argv and
+Each module's unittest report appears unchanged, in turn. After the last
+one the supervisor prints the whole run's own `Ran N tests` and `OK` or
+`FAILED`, then the sentinel as the last line.
+
+The run nonce travels over the child's stdin (the parent writes it to a
+pipe; the supervisor consumes it and rebinds its stdin to `/dev/null`,
+closing the pipe, before it starts any module process), never on argv and
 never in the environment, so it never appears in `sys.argv`,
-`os.environ` or `/proc/<pid>/cmdline`. What the nonce and sentinel
-defend against: accidental early exits (a premature `SystemExit`
-before the sentinel), grandchild or stray output standing in for the
-summary or the sentinel, dropped modules, and zero-test modules (a
-module hollowed to zero tests). What they do NOT defend against: test
-code in the child process that deliberately reads the driver's state.
-The driver is a `python -c` script, so the nonce is a module-level
-global of `__main__`; one line of test code (`import __main__`)
-recovers it and can forge a complete sentinel. This is a documented
-accepted residual, pinned by
-`test_main_accepts_main_nonce_forgery_residual` in
-`.claude/skills/corpus-management/tests/test_regression_gate.py`, so a change that closes the channel
-must update that test and this paragraph together. They also do not
-defend against a partially hollowed module (a `load_tests` that
-returns some but not all of a module's tests), because the loaded
-suite is the gate's only ground truth. Such code can equally
-monkeypatch `unittest` or the driver's globals; no in-process scheme
-is proof against deliberately adversarial in-process code.
+`os.environ` or `/proc/<pid>/cmdline`. The supervisor imports no test
+module, so `import __main__` in a test module finds only that module's own
+process. What the nonces and the sentinel
+defend against: accidental early exits (a premature `SystemExit`),
+grandchild or stray output standing in for the
+summary, a result or the sentinel, dropped modules, zero-test modules and
+partially hollowed ones, and a module that forges a sibling's result
+through `__main__`.
+
+What they do NOT defend against is known and open, not accepted. Tests in
+`.claude/skills/corpus-management/tests/test_regression_gate.py` pin it (their names hold
+`known_residual`), so a change that closes one of these must update its
+test and this list together:
+
+- A module can forge its own result, but can no longer forge a sibling's
+  through `__main__`. This includes patching `unittest` itself at import
+  time, which can hide that module's own tests from the completeness
+  rule, reporting a start for a test that did not run, and a `load_tests`
+  that replaces a test's body: the completeness rule compares type and
+  method name, not the code.
+- A module that is being imported can change what a later sibling loads.
+  The test file check refuses a changed `tests/*.py` file. It does not see
+  a file outside `tests/`, a bytecode cache, a file in a `tests/`
+  subdirectory, or a change made and undone between two checks. Each
+  module loads in its own process, so a helper that a module imports and
+  then rewrites during its own import is loaded rewritten by the modules
+  after it. Once all modules are loaded, a test body cannot change what a
+  sibling has already imported; a file that a sibling's test imports or
+  reads only while it runs can still be changed.
+- Deliberately hostile code running as the same user can also attack other
+  processes directly: the supervisor, a sibling waiting for its turn, or,
+  from a background process it leaves behind, a later sibling while it
+  runs. Each result nonce is created only at that module's turn, which
+  limits this but does not close it.
+- The completeness rule does not see a test class that is deleted, renamed
+  over, or moved off `TestCase` in the module's source. Those show in the
+  diff. A class that `load_tests` removes at run time is caught.
 
 An optional second suite, supplied from outside this repository, runs
 in the same gate when the environment variable `GRC_EXTRA_SUITE_ROOT`
