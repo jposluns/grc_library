@@ -309,11 +309,8 @@ class CommitMetadataTests(unittest.TestCase):
                 self.assertEqual(CHECK.main(["--pre-commit"]), 0)
 
     def _isolated_copy(self, source, dest, env):
-        """Copy the working tree at source to dest with a repository of its own: a
-        no-checkout clone of source, its index read from HEAD, then the working files
-        copied over it without the top-level .git entry. No fixture creates a commit.
-        A copied .git is a gitdir pointer file when source is a linked worktree, and
-        git in the copy would then stage into that worktree's own index."""
+        """Give dest its own repository (a no-checkout clone of source, index read from HEAD,
+        no commit made) and source's tracked working files, never the .git entry of source."""
         result = subprocess.run(["bash", "-c", shlex.join([
             "git", "-C", str(source), "clone", "--quiet", "--no-hardlinks",
             "--no-checkout", str(source), str(dest)])],
@@ -325,9 +322,12 @@ class CommitMetadataTests(unittest.TestCase):
                                   env=env, capture_output=True, check=True, timeout=30).stdout
 
         git("read-tree", "HEAD")
-        top = os.fspath(source)
-        shutil.copytree(source, dest, symlinks=True, dirs_exist_ok=True,
-                        ignore=lambda directory, names: [".git"] if directory == top else [])
+        listed = subprocess.run(["bash", "-c", shlex.join(["git", "-C", str(source), "ls-files", "-z"])],
+                                env=env, capture_output=True, check=True, timeout=30).stdout
+        for name in map(os.fsdecode, filter(None, listed.split(b"\0"))):
+            if os.path.lexists(source / name):
+                (dest / name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source / name, dest / name, follow_symlinks=False)
         # Fail closed before any git add: git in the copy must use the copy's own .git.
         gitdir = os.fsdecode(git("rev-parse", "--absolute-git-dir")).rstrip("\n")
         self.assertEqual(Path(gitdir).resolve(), (dest / ".git").resolve())
@@ -473,7 +473,7 @@ class LinkedWorktreeSubprocessTests(unittest.TestCase):
             skill = TOOLS.parent.relative_to(ROOT)
             tests = linked / skill / "tests"
             shutil.rmtree(tests)
-            shutil.copytree(ROOT / skill / "tests", tests, symlinks=True)
+            shutil.copytree(ROOT / skill / "tests", tests, symlinks=True, ignore=shutil.ignore_patterns("__pycache__"))
             out_path = Path(tmp) / "child-stdout"
             err_path = Path(tmp) / "child-stderr"
             timed_out = False

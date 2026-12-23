@@ -3357,8 +3357,7 @@ class StandardsCurrencyTests(LinterTestCase):
         and base_doc as ai/doc.md; None leaves a file out of the base. The tree's own
         files are then written over it, uncommitted. git=False gives a plain directory
         with no repository."""
-        root = Path(tempfile.mkdtemp(prefix="currency-ratchet-", dir=FIXTURE_DIR))
-        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        root = self._fixture_base("currency-ratchet-")
         if git:
             if base_baseline is self.SAME:
                 base_baseline = baseline if isinstance(baseline, dict) else {}
@@ -3644,6 +3643,8 @@ class StandardsCurrencyTests(LinterTestCase):
             self.assertIn(why, result.stderr)
 
         refused(self._ratchet_root(doc, counts, git=False), why="not the top level")
+        nested = shutil.copytree(self._ratchet_root(doc, counts, git=False), self._ratchet_root(doc, counts) / "nested")
+        refused(nested, why=f"(git reports {nested.parent.resolve()})")
         no_origin = self._ratchet_root(doc, counts)
         self._fixture_git(no_origin, "update-ref", "-d", "refs/remotes/origin/main")
         refused(no_origin, why="origin/main")
@@ -4491,8 +4492,7 @@ class StandardsCurrencyTests(LinterTestCase):
         # the tree (an out-of-root path, as given or through a symlink inside the root; a
         # directory symlink as a scan root or a descendant; an entry that is neither a file nor
         # a directory) and coverage_report's scanned file that is not UTF-8.
-        outside = Path(tempfile.mkdtemp(prefix="currency-outside-", dir=FIXTURE_DIR))
-        self.addCleanup(shutil.rmtree, outside, ignore_errors=True)
+        outside = self._fixture_base("currency-outside-")
         (outside / "x.md").write_text("ISO/IEC 27001 applies.\n", encoding="utf-8")
 
         def link_out(root):
@@ -8656,7 +8656,7 @@ class PreflightVersionDateTests(LinterTestCase):
         tmp, sp, shutilx = self._repo()
         toolcopy = Path(tempfile.mkdtemp(prefix="preflight-vd-tools-"))
         try:
-            sh.copytree(SKILL_ROOT / "tools", toolcopy / ".claude/skills/corpus-management/tools")
+            sh.copytree(SKILL_ROOT / "tools", toolcopy / ".claude/skills/corpus-management/tools", ignore=sh.ignore_patterns("__pycache__"))
             sh.copytree(REPO_ROOT / ".claude" / "aiqt", toolcopy / ".claude" / "aiqt", symlinks=True)
             (toolcopy / ".claude/skills/corpus-management/tools" / "check-date-cobump-on-pr.py").unlink()  # remove D4
             doc = self._doc_path(tmp)
@@ -8710,7 +8710,7 @@ class PreflightVersionDateTests(LinterTestCase):
         tmp, sp, shutilx = self._repo()
         toolcopy = Path(tempfile.mkdtemp(prefix="preflight-vd-syn-"))
         try:
-            sh.copytree(SKILL_ROOT / "tools", toolcopy / ".claude/skills/corpus-management/tools")
+            sh.copytree(SKILL_ROOT / "tools", toolcopy / ".claude/skills/corpus-management/tools", ignore=sh.ignore_patterns("__pycache__"))
             sh.copytree(REPO_ROOT / ".claude" / "aiqt", toolcopy / ".claude" / "aiqt", symlinks=True)
             lc = toolcopy / ".claude/skills/corpus-management/tools" / "lint_common.py"
             lc.write_text(lc.read_text(encoding="utf-8") + "\n<<<<<<< HEAD\n_x =\n=======\n",
@@ -8740,7 +8740,7 @@ class PreflightVersionDateTests(LinterTestCase):
             tmp, sp, shutilx = self._repo()
             toolcopy = Path(tempfile.mkdtemp(prefix="preflight-vd-pyc-"))
             try:
-                sh.copytree(SKILL_ROOT / "tools", toolcopy / ".claude/skills/corpus-management/tools")
+                sh.copytree(SKILL_ROOT / "tools", toolcopy / ".claude/skills/corpus-management/tools", ignore=sh.ignore_patterns("__pycache__"))
                 sh.copytree(REPO_ROOT / ".claude" / "aiqt", toolcopy / ".claude" / "aiqt", symlinks=True)
                 lc = toolcopy / ".claude/skills/corpus-management/tools" / "lint_common.py"
                 lc.write_text(lc.read_text(encoding="utf-8") + f"\nraise {exc_name}('corrupt cache')\n",
@@ -36896,8 +36896,8 @@ class AuditGateParityTests(LinterTestCase):
                           "made unreadable by its mode")
         for surface in self._ISOLATED_SURFACES:
             with self.subTest(surface=surface):
-                root = Path(tempfile.mkdtemp(prefix="synthetic-parity-unreadable-",
-                                             dir=FIXTURE_DIR))
+                root = self._fixture_base(
+                    "synthetic-parity-unreadable-")
                 target = root / surface
                 try:
                     for name in self._ISOLATED_SURFACES:
@@ -49193,10 +49193,10 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
 
     HARD CHECK: exact tools-relative paths cover every Python source, shell script,
     library and data file, independent of AST detection. Missing, extra, duplicate
-    and symlinked entries fail; traversal errors propagate. Only non-executable
-    CPython cache files with the current magic and a corresponding source file
-    (the cache name before the current cache tag, plus .py) are excluded. Python source
-    inside __pycache__ is not excluded. There are no basename exemptions.
+    and symlinked entries fail; traversal errors propagate. Only non-executable CPython cache
+    files with a corresponding source file (the cache name before the current cache tag, plus
+    .py) are excluded: finished ones with the current magic, and unfinished .pyc.<digits> ones,
+    never read. Python source inside __pycache__ is not excluded. There are no basename exemptions.
 
     Policies describe reviewed behaviour, not proof that every argument is safe:
     ROOT/CWD use lint_common's corresponding explicit-path guard for document
@@ -49513,19 +49513,19 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         def walk_error(error):
             raise error
 
-        paths = []
-        for directory, dirs, names in os.walk(root, onerror=walk_error, followlinks=False):
-            paths.extend(Path(directory) / name for name in dirs + names)
-        # A cache name is <source stem>.<cache tag>[.opt-N].pyc, and a stem may hold dots
-        # (module.x.py caches as module.x.<tag>.pyc), so the source is named by what
-        # precedes the current cache tag, never by the text before the first dot.
+        paths = [Path(directory) / name for directory, dirs, names in os.walk(
+            root, onerror=walk_error, followlinks=False) for name in dirs + names]
+        # A cache name is <source stem>.<cache tag>[.opt-N].pyc, plus .<digits> until it is finished.
+        # A stem may hold dots, so the source is named by what precedes the current cache tag.
         tag = sys.implementation.cache_tag
-        cache_name = re.compile(r"(.+)\." + re.escape(tag) + r"(?:\.opt-[0-9]+)?\.pyc") if tag else None
+        cache_name = re.compile(r"(.+)\." + re.escape(tag) + r"(?:\.opt-[0-9]+)?\.pyc(?:\.[0-9]+)?") if tag else None
         files = {}
         for path in sorted(paths):
             rel = path.relative_to(root).as_posix()
             assert not path.is_symlink(), f"symlink requires review: {rel}"
-            if path.is_dir():
+            if path.is_dir() or (path.parent.name == "__pycache__" and path.suffix != ".pyc" and not os.access(path, os.X_OK)
+                    and cache_name is not None and (part := cache_name.fullmatch(path.name)) is not None
+                    and (path.parent.parent / (part.group(1) + ".py")).is_file()):
                 continue
             assert path.is_file(), f"not a regular tool file: {rel}"
             data = path.read_bytes()
@@ -50443,22 +50443,22 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
                 self._files(root)
 
     def test_cache_file_maps_to_the_source_named_before_the_cache_tag(self):
-        # A cache file is excluded only when the source it caches exists. A source stem may
-        # hold dots, so the stem is the name before the interpreter's cache tag, never the
-        # name before the first dot: module.x.<tag>.pyc caches module.x.py, not module.py.
+        # A cache file, finished or not, is excluded only if its source (the name before the cache tag, dots included) exists.
         import importlib.util
         tag = sys.implementation.cache_tag
         with tempfile.TemporaryDirectory(prefix="inventory-") as directory:
             root = Path(directory)
             (root / "__pycache__").mkdir()
             (root / "module.py").write_bytes(b"x = 1\n")
-            for name in (f"module.{tag}.pyc", f"module.{tag}.opt-1.pyc", f"module.x.{tag}.pyc"):
-                cache = root / "__pycache__" / name
-                cache.write_bytes(importlib.util.MAGIC_NUMBER + bytes(12))
-                cache.chmod(0o644)
-            self.assertEqual(set(self._files(root)), {"module.py", f"__pycache__/module.x.{tag}.pyc"})
+            orphans = {f"__pycache__/module.x.{tag}.pyc", f"__pycache__/module.x.{tag}.pyc.1"}
+            for name in (f"__pycache__/module.{tag}.pyc", f"__pycache__/module.{tag}.opt-1.pyc", *orphans, f"__pycache__/module.{tag}.pyc.1"):
+                (root / name).write_bytes(importlib.util.MAGIC_NUMBER + bytes(12))
+                (root / name).chmod(0o644)
+            self.assertEqual(set(self._files(root)), {"module.py", *orphans})
             (root / "module.x.py").write_bytes(b"x = 2\n")
             self.assertEqual(set(self._files(root)), {"module.py", "module.x.py"})
+            (root / name).chmod(0o755)  # an executable file is never taken for an unfinished cache
+            self.assertEqual(set(self._files(root)), {"module.py", "module.x.py", name})
 
     def test_unrelated_and_mutated_parsers(self):
         for source in (
@@ -50791,19 +50791,19 @@ class QuickGuardSeparatorTests(LinterTestCase):
 
     def test_dash_named_file_is_a_path_after_the_separator(self) -> None:
         # quick-guard's CHANGED paths are repo-relative, so only a ROOT-level file's argument begins
-        # with '-'; create one briefly (removed in cleanup). The tools resolve a relative argument
-        # against the REPO_ROOT computed from their own __file__ (guard_explicit_paths, never the
-        # subprocess working directory), so a private root cannot be substituted here: the probe
-        # must live at the real repository root. A unique per-run basename (still leading '-')
-        # keeps concurrent runs from colliding on a fixed name. Stated residual: while this test
-        # runs, the root-level probe file IS visible to a concurrent repository scan; cleanup is
-        # registered BEFORE the write so a partial-write failure still leaves nothing behind.
-        dash = _resolve_path(f"-qg-dash-3b50b2c-{os.urandom(8).hex()}.md")
-        self.addCleanup(dash.unlink, missing_ok=True)
-        dash.write_text("# Title\n\nPlain text.\n", encoding="utf-8")
-        rel = dash.name
+        # with '-'. The tools resolve a relative argument against the root they compute from their
+        # own __file__ (guard_explicit_paths, never the subprocess working directory), so copies of
+        # them, made here from the live files, run in a private root that holds the probe file. At
+        # the real repository root, a concurrent repository scan would see it.
+        base = self._fixture_base("qg-dash-")
+        tools = ".claude/skills/corpus-management/tools"
+        for rel in (tools, ".claude/skills/corpus-management/src/tools", ".claude/aiqt"):
+            shutil.copytree(REPO_ROOT / rel, base / rel, ignore=shutil.ignore_patterns("__pycache__"))
+        dash = "-qg-dash-3b50b2c.md"
+        (base / dash).write_text("# Title\n\nPlain text.\n", encoding="utf-8")
         for tool in ("lint-unbalanced-fences.py", "lint-nested-markdown-links.py"):
-            r = run_linter(f".claude/skills/corpus-management/tools/{tool}", "--", rel)
+            r = subprocess.run([sys.executable, str(base / tools / tool), "--", dash],
+                               cwd=base, capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, (tool, r.stdout, r.stderr))
 
 
@@ -66732,7 +66732,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
         # P-TODO pair and passed with the not-checked line. It now fails with exit 2 naming
         # the path.
         root = Path(tempfile.mkdtemp(prefix="bij-priv000-", dir=FIXTURE_DIR))
-        priv = Path(tempfile.mkdtemp(prefix="bij-priv000-priv-", dir=FIXTURE_DIR))
+        priv = self._fixture_base("bij-priv000-priv-")
         (root / ".working").mkdir(parents=True, exist_ok=True)
         (root / ".working/TODO.md").write_text(self.IDX, encoding="utf-8")
         (root / "TODO-REFERENCE.md").write_text(self.REF, encoding="utf-8")
@@ -66758,7 +66758,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
             for locked in rels:
                 with self.subTest(files=rels, locked=locked):
                     root = Path(tempfile.mkdtemp(prefix="bij-pfile000-", dir=FIXTURE_DIR))
-                    priv = Path(tempfile.mkdtemp(prefix="bij-pfile000-priv-", dir=FIXTURE_DIR))
+                    priv = self._fixture_base("bij-pfile000-priv-")
                     (root / ".working").mkdir(parents=True, exist_ok=True)
                     (root / ".working/TODO.md").write_text(self.IDX, encoding="utf-8")
                     (priv / "TODO-REFERENCE.md").write_text(self.REF, encoding="utf-8")
@@ -88554,9 +88554,9 @@ class ToolingBacklogRefsTests(LinterTestCase):
     def make_repo(self, tool_text: str, *, private: dict[str, str] | None = None,
                   hook_text: str = "", todo: str | None = None) -> Path:
         """A fixture repo root (.working/TODO.md, .claude/skills/corpus-management/tools/, .claude/hooks/) with an optional
-        grc_library_private sibling next to it, matching the gate's --root layout."""
-        base = Path(tempfile.mkdtemp(prefix="tbr-", dir=FIXTURE_DIR))
-        self.addCleanup(shutil.rmtree, base, ignore_errors=True)
+        grc_library_private sibling next to it, matching the gate's --root layout. It lies
+        outside the checkout, since some tests strip an entry's mode."""
+        base = self._fixture_base("tbr-")
         root = base / "repo"
         (root / self.TOOLS_REL).mkdir(parents=True)
         (root / ".claude" / "hooks").mkdir(parents=True)
@@ -91947,18 +91947,11 @@ class GitReadFailsClosedTests(unittest.TestCase):
             self.assertEqual([x for x in err.splitlines() if x.startswith("ERROR: ")], [line], err)
 
     def test_library_version_monotonicity_walk_visits_the_rglob_document_set(self) -> None:
-        # In the earlier repository the walk used Path.rglob("*.md"); it now uses os.walk so
-        # a directory it cannot list is reported. On an intact tree it must visit exactly the
-        # documents the rglob walk did, with the same filters: the real corpus, and a fixture
-        # with a symlinked directory (not descended), a directory and symlinks named *.md,
-        # hidden names and exempt trees. The expected set for the real corpus applies the walk's
-        # own exemption rule, lint_common in_exempt_dir, which admits the project documents
-        # under .claude and .working (PROJECT_DOCUMENT_DIRS and PROJECT_DOCUMENT_FILES).
-        # The fixture's expected set is written out, so it does not depend on that rule. The
-        # expected set for the real corpus calls no production exemption predicate either. The
-        # rule is written out below: the exempt directory names, the exempt source root, and the
-        # project documents admitted below .claude and .working. The fixture checks that rule
-        # too.
+        # The walk uses os.walk, so a directory it cannot list is reported. On an intact tree it
+        # must visit exactly the documents Path.rglob("*.md") finds outside the exempt trees. It
+        # runs on two private trees, never on the live checkout, where other tests write: empty
+        # files at the paths git tracks here, and a fixture with symlinks, *.md directories and
+        # hidden names. Neither expected set calls the production exemption rule, in_exempt_dir.
         from unittest import mock
 
         mono = load_linter_module(".claude/skills/corpus-management/tools/lint-library-version-monotonicity.py", "mono_walk")
@@ -92014,8 +92007,15 @@ class GitReadFailsClosedTests(unittest.TestCase):
             "g/linkdir.md", "g/linkfile.md", "sub/CHANGELOG.md",
         }
         self.assertEqual(rglob_set(fixture), fixture_expected)
-        for root in (REPO_ROOT, fixture):
-            expected = rglob_set(root) if root == REPO_ROOT else fixture_expected
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        listed = subprocess.run(["git", "ls-files", "-z", "--", "*.md"], cwd=REPO_ROOT, env=env,
+                                capture_output=True, check=True).stdout
+        corpus = self.tmp / "corpus"
+        for rel in map(os.fsdecode, filter(None, listed.split(b"\0"))):
+            (corpus / rel).parent.mkdir(parents=True, exist_ok=True)
+            (corpus / rel).touch()
+        for root in (corpus, fixture):
+            expected = rglob_set(root) if root == corpus else fixture_expected
             self.assertTrue(expected, root)
             problems = []
             with mock.patch.object(mono, "REPO_ROOT", root):
@@ -94230,7 +94230,7 @@ class InternalWorkRefsLinterTests(LinterTestCase):
     entry the gate cannot read refuses (exit 2, never a pass).
 
     Each fixture builds a synthetic repository root in a unique mkdtemp
-    directory under ``tests/tmp/``, stages its files in a fresh git index
+    directory outside the checkout, stages its files in a fresh git index
     there (git init and git add, no commit), since the gate counts only the
     files git tracks, and points the gate at it with ``--root`` (and
     ``--floor``), so the gate never scans the real repository here. Every
@@ -94366,10 +94366,10 @@ class InternalWorkRefsLinterTests(LinterTestCase):
               claude_file: bool = True) -> Path:
         """A fixture tree; unless ``claude_file`` is False it also holds a clean
         tracked file under ``.claude/``, since the gate refuses a listing with
-        no tracked file there."""
-        FIXTURE_DIR.mkdir(parents=True, exist_ok=True)
-        root = Path(tempfile.mkdtemp(prefix="internal-work-refs-", dir=FIXTURE_DIR))
-        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        no tracked file there. It lies outside the checkout, since some tests
+        strip an entry's mode, and ``_fixture_base`` removes it even when a
+        test fails before it restores the mode."""
+        root = self._fixture_base("internal-work-refs-")
         (root / ".claude").mkdir()
         if claude_file:
             files = {".claude/clean.md": "clean\n", **files}
