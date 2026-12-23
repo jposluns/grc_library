@@ -49283,7 +49283,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
     # Exact path, policy, mode, sha256. Update only after path-argument review.
     INVENTORY = """
         detect-collection-candidates.py NO_FS F d18a8090aa251bae2b14d4aeaf740fd96314cb2628f26c4f8f33f2f714acbb60
-        README.md DATA M eb607fad95411b6f80464feb3e138ee15a1f681c8ace847c454918ff1b8e2ca4
+        README.md DATA M d594aad2daf1a040f1feebda83a65c37550cdb6efb854b44928be8d432a27e0a
         adopt-bootstrap-ref.py OWN F ec19e2c45233ad02ca422349c0778a3c17463e6fc23fe9bf0591d822ac8d531c
         adopt-preflight-guard.py FIXED F 73ab980af0fa53c8a485af18b7bdaee1b7bfef218c37982593e30c66d7f85f66
         aiqt_bootstrap.py PASSIVE F 1f617d3d14213da6e225dabc21c49c253a3738531304e5c7924e87878c1d2206
@@ -49363,7 +49363,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-cobit-iso31000-citations.py CWD F bdb88516b2a7be63c386f9d302b931d8ab6c070b3837e9ea6e619babad61eeff
         lint-cobit-title-text.py CWD F effc72d7b5320bdfb6371840aa67de751c55f1f9d34f358909ac82092bedfba9
         lint-collection-enumeration-consistency.py NO_FS F be222202b9df1a9c628e982cbcbd1f104bca12c2948f6661119359494ee0d37f
-        lint-cross-destination-loads.py OWN F 52a82550eceb861f69f58448a388f7b2552e0c824f4e078253d410773f0a4eab
+        lint-cross-destination-loads.py OWN F 11b9929a134e253de9ece13bb0660e90a7beff41092c541e07aae11298747920
         lint-cross-doc-numbers.py CWD F 1e52e0be3d4b626dbadcbb0dff30aaec11e63b6404ca5577ecf5f562ece2b94d
         lint-cross-file-section-names.py CWD F 6e20b7114ab82452d0d9711e80c85235882baae36e108bae7a8ab25eb5830283
         lint-cross-file-section-refs.py CWD F eeaf1d07db7c72f64660a0964614ccb4de1cbd648cfebf94ba96e940b0575c48
@@ -49453,7 +49453,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         quick-guard.sh FIXED F fa39b318206b44b249142e3ea7c59501c2a988ad91158855253da43d6c4b098a
         reconcile-regression-shards.py OWN F 397fea486ab474661a089a4743158522729150686312b113a9319a88e092c761
         residual-scan.py NO_FS F 47f44e96b241a60d20a8ebaa3de7312d7b2f4a662633dd7525a371f411c0b6b5
-        run-linter-regression.py WRITE F 066bca5f81e02b6de47b880bf12f175f69a4eb9bf29338a604d7a648334ad568
+        run-linter-regression.py WRITE F 92460a19c193e5c281fc70b0e33d905aca18f6e385c513525d5d7c1e2d19e06d
         run-pr-time-checks.sh FIXED F 1c07008870b9cf5b7fe0febe7bbd05c38678701d9ff9bf010350cc0fd440e372
         run-shell-stubbed.py NO_FS F 69daf6c9516b9e0b352f9e1de245d2b9e7f1b9fc356eaf85c91c90288dc6bc58
         run_all_audits.sh FIXED F 7b9667b365613a5c60158a3a8fc5e3493af6331f5e526894a6b130a15bfa42c1

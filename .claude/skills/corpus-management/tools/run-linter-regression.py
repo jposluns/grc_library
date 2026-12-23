@@ -12,8 +12,8 @@ that the gate-name parity linter expects.
 
 Discovers every top-level ``.claude/skills/corpus-management/tests/test_*.py`` file itself (sorted by
 module name), prints the module list it runs, and runs all of the
-modules in ONE ``unittest`` invocation, so a new test file is in the
-gate by existing rather than by a hand-maintained module list or a
+modules under one child, the supervisor, one process per module, so a
+new test file is in the gate by existing, not by a hand-maintained list or a
 per-class re-export in ``.claude/skills/corpus-management/tests/test_linters.py`` (in the earlier
 repository, the hand-maintained list ran two modules and covered the
 other test files only through such re-exports, which a new file or
@@ -35,57 +35,119 @@ Refusals never soften to green:
   walk uses an ``onerror`` handler and refuses a subdirectory it
   cannot inspect, a symlinked subdirectory, and a ``test_*`` package
   directory, so no test file can hide behind an unwalkable entry.
-* The child driver repeats the enumeration itself against its OWN
-  ``sys.argv`` and refuses (exit 2) when the two differ, so a filter
-  applied to the child's argv, or inside the driver, cannot drop a
-  module (in the earlier repository, the parent validated only its own
-  module list, not what the child ran).
+* The child driver (the supervisor) repeats the enumeration itself
+  against its OWN ``sys.argv`` and refuses (exit 2) when the two
+  differ, so a filter applied to the child's argv, or inside the
+  driver, cannot drop a module (in the earlier repository, the parent
+  validated only its own module list, not what the child ran).
 * A discovered file whose import raises ANYTHING, ``BaseException``
   included (an import-time ``SystemExit(0)`` must not become a green
   run), is a refusal: exit 2, naming the file.
+* Every module loads before any test runs. In the LOAD PHASE the
+  supervisor starts one process per module, one at a time in argv
+  order; each imports and loads its module, makes every check that
+  comes before a run, prints a ready line and waits. A refused module
+  does not stop the others from loading, so every bad module is named,
+  and then no test runs. In the RUN PHASE the supervisor sends each
+  waiting process a go line in turn and waits for it to end before the
+  next. So a test body cannot change what a sibling has imported.
+* TEST FILE CHECK, load phase only: the supervisor records the name
+  and sha256 of every ``tests/*.py`` file before the first module
+  process starts, and checks them before each later one and after the
+  last is loaded. A test file changed while modules load (or added,
+  removed or unreadable) is a refusal, exit 2, naming the file and the
+  module that loaded last. So editing one in the same tree in the
+  first seconds of a run refuses the run; an edit after the load phase
+  does not. Subdirectories of ``tests/`` are not included.
 * The driver loads each module's suite and refuses (exit 2, naming
   the file) a module that contributes zero test cases, so an empty
   ``load_tests`` or a class moved off ``TestCase`` cannot hollow a
-  module out to ZERO tests silently. A PARTIALLY hollowed module (a
-  ``load_tests`` that returns some but not all of a module's tests)
-  is NOT detected: the loaded suite is the gate's only ground truth,
-  so the sentinel's per-module counts match what was loaded, not what
-  the file defines.
-* Completion is established from the child's own executed suite, not
-  from summary text: the driver runs with ``exit=False`` and emits a
-  final sentinel line carrying a per-run nonce from this parent plus
-  ``testsRun``, ``notStarted`` (see below), the per-module test counts
-  and ``wasSuccessful``. A green child exit is believed only when that
+  module out to ZERO tests silently.
+* COMPLETENESS RULE: ``load_tests`` may add, repeat or reorder tests,
+  but never drop one the module would load without it. Straight after
+  the import, a fresh ``unittest.TestLoader`` lists the tests of every
+  ``TestCase`` class in the module's namespace, and one missing from
+  the loaded suite is a refusal (exit 2, naming the file and the
+  tests, with the error the loader recorded when ``load_tests``
+  raised). So a partially hollowed module (a ``load_tests`` that
+  returns some but not all of a module's tests) is refused, in a plain
+  run and in a shard. No manifest is kept: a new or removed test is
+  picked up from the module itself.
+* START RULE, plain run: on a module unittest reports green, every
+  loaded test object must start as many times as the loaded suite
+  holds it, an occurrence counted as ``notStarted`` (below) being one
+  start. A loaded test that never started is a refusal (exit 2, naming
+  the file and the tests), so a suite that drops or substitutes a
+  test, and a test object that runs inner cases but never starts
+  itself, are refused. A shard builds its own suite and checks the
+  starts of each unit.
+* Completion is established from each module's own executed suite, not
+  from summary text. A module process ends with one result line that
+  carries a second nonce, created only at that module's turn, with
+  ``wasSuccessful``, ``testsRun`` and ``notStarted`` (see below). The
+  supervisor refuses (exit 2, naming the file) a missing or invalid
+  ready line or module result, an exit status that disagrees with the
+  module's own result (only exit 0 with ``wasSuccessful`` true and
+  exit 1 with false are runs), and a green module whose ``testsRun``
+  plus ``notStarted`` is not its loaded count. It then prints the
+  whole run's ``Ran N tests`` and a final sentinel line carrying a
+  per-run nonce from this parent plus the summed ``testsRun`` and
+  ``notStarted``, the per-module test counts and ``wasSuccessful``. A
+  green child exit is believed only when that
   sentinel is the LAST stderr line, the nonce matches, the per-module
   counts name exactly the handed modules with at least one test each,
   ``testsRun`` plus ``notStarted`` equals their sum (with ``testsRun``
   at least 1), and ``wasSuccessful`` is True; otherwise the run is
   refused with exit 2. A premature ``SystemExit`` from ``load_tests``,
-  ``setUpClass`` or ``setUpModule`` ends the child before the sentinel
-  and is therefore refused, and a stray ``Ran N tests`` line written
-  by a grandchild that inherits stderr cannot stand in for it.
-* The nonce travels over the child's STDIN (this parent writes it to
-  a pipe; the driver reads it and rebinds its stdin to ``os.devnull``,
-  closing the pipe, before importing any test module), never on argv
-  and never in the environment, so it never appears in ``sys.argv``,
-  ``os.environ`` or ``/proc/<pid>/cmdline`` (in the earlier
-  repository, with the nonce on argv, a ``load_tests`` could read it
-  and forge the sentinel). What the nonce and sentinel defend against:
-  accidental early exits (a premature ``SystemExit`` before the
-  sentinel), grandchild or stray output standing in for the summary
-  or the sentinel, dropped modules, and zero-test modules. What they
-  do NOT defend against: test code in the child process that
-  deliberately reads the driver's state and forges a complete
-  sentinel. The driver is a ``python -c`` script, so the nonce it
-  reads is a module-level global of ``__main__`` for the life of the
-  child, and one line of test code (``import __main__`` and then
-  ``__main__.nonce``) recovers it; this is a documented accepted
-  residual, pinned by a test in ``.claude/skills/corpus-management/tests/test_regression_gate.py``
-  (such code could equally monkeypatch ``unittest``, patch the
-  driver's globals, or replace the result object; no in-process
-  scheme is proof against deliberately adversarial in-process code).
-  Nor do they defend against a partially hollowed module (see the
-  zero-test bullet above).
+  ``setUpClass`` or ``setUpModule`` ends the module's process before its
+  result and is therefore refused, and a stray ``Ran N tests`` line
+  written by a grandchild that inherits stderr cannot stand in for it.
+* The combined exit is 2 when any module was refused, even beside one
+  that failed; otherwise 1 when any module failed; otherwise 0. So a
+  run in which one module fails and another never starts a test exits
+  2: each module is judged by its own result.
+* The run nonce travels over the child's STDIN (this parent writes it
+  to a pipe; the supervisor reads it and rebinds its stdin to
+  ``os.devnull``, closing the pipe, before any module process starts),
+  never on argv and never in the environment, so it never appears in
+  ``sys.argv``, ``os.environ`` or ``/proc/<pid>/cmdline``. The
+  supervisor imports no test module and drops the suite root from its
+  own import path, so test code never runs in the process that holds
+  the nonce, and ``import __main__`` in a test module finds only that
+  module's own process. What the nonces and the sentinel defend
+  against: accidental early exits (a premature ``SystemExit``),
+  grandchild or stray output standing in for the summary, a result or
+  the sentinel, dropped modules, zero-test and partially hollowed
+  modules, and a module that forges a sibling's result through
+  ``__main__``. What they do NOT defend against is known and open, not
+  accepted, and pinned in
+  ``.claude/skills/corpus-management/tests/test_regression_gate.py``:
+
+  - A module can forge its own result, but can no longer forge a
+    sibling's through ``__main__``. This includes patching ``unittest``
+    itself at import time, which can hide that module's own tests from
+    the completeness rule, reporting a start for a test that did not
+    run, and a ``load_tests`` that replaces a test's body: the
+    completeness rule compares type and method name, not the code.
+  - A module that is being imported can change what a later sibling
+    loads. The test file check refuses a changed ``tests/*.py`` file.
+    It does not see a file outside ``tests/``, a bytecode cache, a file
+    in a ``tests/`` subdirectory, or a change made and undone between
+    two checks. A module that imports a helper and then rewrites it,
+    during its own import, leaves the rewritten copy for later modules,
+    each of which loads it in its own process. Once all modules are
+    loaded, a test body cannot change what a sibling has already
+    imported; a file that a sibling's test imports or reads only while
+    it runs can still be changed.
+  - Deliberately hostile code running as the same user can also attack
+    other processes directly: the supervisor, a sibling waiting for its
+    turn, or, from a background process it leaves behind, a later
+    sibling while it runs. Creating each result nonce only at its
+    module's turn limits this but does not close it.
+  - The completeness rule does not see a test class that is deleted,
+    renamed over, or moved off ``TestCase`` in the module's source.
+    Those show in the diff. A class that ``load_tests`` removes at run
+    time is caught.
 * A ``SkipTest`` raised in ``setUpClass`` bypasses ``startTest`` for
   every test of that class, so ``testsRun`` legitimately undercounts
   the loaded suite. The driver counts those tests from the loaded
@@ -138,24 +200,19 @@ Refusals never soften to green:
   OCCURRENCE, not per case object: the driver lists every occurrence
   in flattened suite order (holding each case alive until the run
   ends, so no id or identity is reused) and matches each start, by
-  identity, to the next pending occurrence of that object. Before the
-  run, a case object that appears in more than one handed module's
-  flattened suite is refused (exit 2, naming the modules): with one
-  object in two modules' suites, forward matching plus a
-  ``setUpClass``-skipped class between the occurrences credited the
-  wrong module in the earlier repository, giving a false pass or a
-  false refusal, so every occurrence a start can match lies in one
-  module's suite. The gate checks that each module's suite starts
+  identity, to the next pending occurrence of that object. Each module
+  runs in its own process, so two modules never share a case object.
+  The gate checks that each module's suite starts
   something, not who wrote the test's code (in the earlier repository,
   two successive designs credited the module defining the code, and
   every variant refused legitimate modules or credited crafted ones).
   Before crediting, the driver checks the pairing: ``unittest.main``
-  must load exactly one suite per handed module, each with the case
-  count the driver's own load found for that module; otherwise it
+  must load exactly one suite for the module, with the case
+  count the driver's own load found for it; otherwise it
   refuses (exit 2, naming the mismatch) rather than guess (a
   ``load_tests`` that returns a different case count on a second load
   fails this; one that returns different cases in the same number does
-  not, see the residuals below). When unittest itself reports the run
+  not, see the residuals below). When unittest itself reports the module
   green, the driver refuses (exit 2, naming the file) a module with no
   credited start, as ".claude/skills/corpus-management/tests/X.py: N loaded, 0 credited starts" plus
   the definition above; the refusal names no cause. Skips: a test that
@@ -176,32 +233,30 @@ Refusals never soften to green:
   pending occurrence in unittest's run order, so a test that itself
   starts another loaded case object (outside the suite's own
   iteration) can move the match (test code controlling the run is the
-  in-process residual below); a suite that reorders, drops or
-  substitutes cases, in its own ``run`` or its ``__iter__``, and a
-  test object that is not a suite but runs inner cases, are outside
-  what the gate can account for, because crediting and the
+  own-result residual above); a suite that reorders its cases, in its
+  own ``run`` or its ``__iter__``, passes the start rule but is outside
+  what crediting can account for, because crediting and the
   ``setUpClass`` skip reconciliation both assume a suite runs its
-  cases in its flattened order (observed effects: a module whose
+  cases in its flattened order (observed effect: a module whose
   reordering suite holds a ``setUpClass``-skipped class can be falsely
-  refused, and a dropping suite can produce a false pass without a
-  shared case object; no current module uses such a suite or test
-  object); a module that only imports and loads another module's
+  refused; no current module uses such a suite); a module that only
+  imports and loads another module's
   ``TestCase`` classes earns credit for their started tests
   (borrowing; no current module does this; the gate checks that each
-  module's suite starts something, not who wrote it); a test skipped
+  module's suite starts something, not who wrote it); and a test skipped
   individually (a skip decorator on the test method, or
   ``self.skipTest`` inside the test or its ``setUp``) is a credited
   start, so a module whose every test is skipped individually is not
-  refused; and test code can forge the result in-process (the
-  ``__main__.nonce`` residual above).
-* A run unittest itself reports as failed (``wasSuccessful()`` False,
+  refused.
+* A module unittest itself reports as failed (``wasSuccessful()`` False,
   including an error, not a skip, raised by ``setUpModule`` or
-  ``setUpClass``) is never turned into that zero-started refusal: the
-  driver exits 1 with unittest's own failure report, and this script
+  ``setUpClass``) is never turned into that zero-started refusal: its
+  process exits 1 with unittest's own failure report, and, when no other
+  module was refused, this script
   forwards the 1 (in the earlier repository, such a run printed a
   refusal naming a ``SkipTest`` cause it did not have and exited 2).
-* A green child exit additionally needs unittest's own ``Ran N
-  tests`` line with N at least 1 somewhere in its stderr.
+* A green child exit additionally needs a ``Ran N tests`` line with N
+  at least 1 somewhere in its stderr.
 
 The child's stderr is streamed to this process's stderr line by line
 as it arrives (and accumulated for the checks above); stdout is
@@ -209,9 +264,10 @@ flushed before the child starts, so the module list precedes the
 child's output even when stdout is a pipe, and a refusal message
 always starts on its own line. Passing output: stdout carries the
 module list ("Running test modules:" and one indented module name per
-line); stderr carries unittest's own output unchanged (progress, any
-failure detail, "Ran N tests" and "OK"), followed by the sentinel as
-its one extra, last line.
+line); stderr carries, for each module in turn, unittest's own output
+unchanged (progress, any failure detail, "Ran N tests" and "OK"), then
+the whole run's own "Ran N tests" and "OK" or "FAILED", followed by the
+sentinel as its last line. The ready and result lines are not shown.
 
 Exit code is otherwise forwarded from unittest: 0 if all tests pass,
 non-zero on failure (1 when unittest reports a failure or an error).
@@ -230,19 +286,27 @@ the measured weights in ``.claude/skills/corpus-management/tests/regression-shar
 (largest weight first, ties by unit key, each unit to the least-loaded
 shard, ties to the lowest shard number); a unit the weights file does
 not name gets a small default weight, so the weights only move units
-between shards and never decide whether one runs. Every shard child
+between shards and never decide whether one runs. The shard child is a
+supervisor too, with the same load phase, test file check and
+completeness rule: each module's process lists its unit keys and sizes
+in its ready line, and an invalid unit list (empty, a key that is not
+the module's own, a key listed twice, or a size below 1) is a refusal
+naming the module. Every shard child
 recomputes the WHOLE selection and refuses (exit 2) unless it is an
 exact partition of the units its own suite load found: a unit no shard
 selects, a unit two shards select, a selected unit the suites do not
 hold, and an empty shard are each a refusal, so a selection defect
-fails every shard loudly rather than dropping a test silently. The
+fails every shard loudly rather than dropping a test silently. It then
+sends each waiting process its own selected units with the go line; a
+module with none is closed without running. The
 shard child keeps the plain run's refusal posture: its argv module
 list must match the on-disk .claude/skills/corpus-management/tests/test_*.py files, an import that
 raises anything (BaseException included) is a refusal, a zero-case
-module is a refusal, a case object in two modules' suites is a
-refusal, an unreadable or malformed weights file is a refusal, the
+module is a refusal, an unreadable or malformed weights file is a
+refusal, the
 nonce travels over the child's stdin, and a green exit is believed
-only with unittest's own ``Ran N tests`` line and a nonce-carrying
+only with a ``Ran N tests`` line, the shard's own total, and a
+nonce-carrying
 sentinel as the last stderr line whose ``testsRun`` plus ``notStarted``
 equals the selected occurrence count, reconciled per unit (every
 selected occurrence reached ``startTest`` or is accounted by a
@@ -446,9 +510,10 @@ fail-safe over-refusal; other filesystem-level equivalences of absent names
 (Unicode normalization, for example) are not detected; and the result
 holds only at the moment of the check, so a pathname change between it
 and the driver's create or the parent's append is not seen
-(_same_file_entry). The driver reads the token
-before importing any test module and removes it from its own
-``os.environ``, so the subprocesses a test starts do not inherit it.
+(_same_file_entry). The supervisor reads the token
+and removes it from its own ``os.environ`` before it starts any module
+process, so neither a test module nor a subprocess a test starts
+inherits it.
 The record is one JSON object: ``schema`` 1, ``token``, ``shard`` (the
 ``I/K`` spec), ``units_total`` (every unit key of the whole load,
 sorted) and ``units``, one entry per selected unit in suite order with
@@ -484,10 +549,12 @@ failed (exit 1). The parent's sentinel and ``GITHUB_OUTPUT`` checks
 still run after the record is written, so a record on disk does not by
 itself mean the shard was accepted; the exit status decides. FILE is
 made absolute against the caller's working directory, without
-resolving symlinks or collapsing ``..`` components. Residual: the token is in the driver's own process
-(in its environment at start and in a module-level global of
-``__main__``), so test code in the child can read it and forge a
-record, as it can forge the sentinel (the in-process residual above).
+resolving symlinks or collapsing ``..`` components. Residual, known and
+open: the record token is no longer in the module process's own
+environment or ``__main__``, but same-user test code can still read it
+from an ancestor's ``/proc/<pid>/environ`` and use it to forge a record.
+Closing this needs a different way for the caller to hand over the
+token.
 
 Stdlib-only Python 3.14.
 """
@@ -552,66 +619,360 @@ RESULTS_RECORD_OUTCOMES = ("passed", "failed", "error", "skipped",
                            "expected_failure", "unexpected_success",
                            "not_started")
 
-# Child driver: FIRST consume the per-run nonce from stdin and rebind
-# stdin to os.devnull (closing the pipe), before any test module is
-# imported; the nonce is never on argv or in the environment (a
-# load_tests reading sys.argv or /proc/<pid>/cmdline finds only module
-# names). The nonce binding below is a module-level global of __main__
-# (this driver runs as a python -c script), so test code in this process
-# CAN recover it via "import __main__" and forge the sentinel: a
-# documented accepted residual, pinned by .claude/skills/corpus-management/tests/test_regression_gate.py
-# and stated in the module docstring above. Then refuse
-# (exit 2) when the argv module list differs from the driver's own
-# enumeration of top-level .claude/skills/corpus-management/tests/test_*.py files, so a filtered child
-# argv (or a filter inside this driver) cannot drop a module. Then
-# import every module, refusing loud (exit 2, naming the file) when one
-# cannot be imported; the import check catches BaseException, not Exception:
-# a module raising SystemExit(0) at import time would otherwise end the
-# child with exit 0 before any test runs. Then load each module's suite and
-# refuse (exit 2, naming the file) a module contributing zero test cases.
-# Run with exit=False,
-# refusing (exit 2) when unittest.main's suites do not pair one-to-one
-# with the handed modules and their loaded counts, or when one case
-# object is in more than one module's suite (naming them), recording per module
-# its credited starts (occurrences in its loaded suite that reach
-# startTest outside a skip-decorated class), and, when
-# unittest reports the run green, refuse (exit 2, naming the file) a
-# module with none. Then emit the sentinel line the parent requires as
-# the last stderr line: the nonce, testsRun, notStarted (loaded
-# occurrences a SkipTest in setUpClass kept from reaching startTest,
-# counted per occurrence via the skip records' setUpClass holders),
-# wasSuccessful and the per-module test counts.
-_DRIVER = """\
-import importlib
+# The child of main() and of the shard parent is a SUPERVISOR: it reads the
+# per-run nonce from stdin, never imports a test module, and gives each
+# module a process of its own, so test code cannot reach the nonce through
+# its own __main__. It works in two phases. In the LOAD phase it starts the
+# module processes one at a time, in argv order; each imports and loads its
+# module, makes every check that comes before a run, prints a ready line and
+# waits. In the RUN phase it sends each waiting process a go line in turn
+# and reads its result line. No test runs before every module is loaded, so
+# a test body cannot change what a sibling imports.
+#
+# The first statements of both supervisors. python -c puts the working
+# directory (the suite root) first on sys.path, and a file a test planted
+# there would otherwise be imported by the process that holds the run nonce.
+# os and sys are already loaded when -c code starts, so nothing is looked up
+# on the path before the entry is dropped.
+_SUPERVISOR_PATH = """\
 import os
 import sys
-import unittest
 
-nonce = sys.stdin.readline().strip()
+sys.path[:] = [entry for entry in sys.path if entry not in ("", os.getcwd())]
+"""
+
+# The part both supervisors share: imports and definitions only, so a test
+# can execute it alone and call the test file check directly.
+_SUPERVISOR = """\
+import hashlib
+import json
+import os
+import secrets
+import subprocess
+import sys
+import time
+
+at_line_start = True
+
+
+def relay(data):
+    # A module process's stderr, passed on unchanged.
+    global at_line_start
+    if data:
+        sys.stderr.buffer.write(data)
+        sys.stderr.buffer.flush()
+        at_line_start = data.endswith(b"\\n")
+
+
+def say(text):
+    # The supervisor's own text always starts on its own line.
+    relay((("" if at_line_start else "\\n") + text + "\\n").encode(
+        "utf-8", "backslashreplace"))
+
+
+def file_of(name):
+    return ".claude/skills/corpus-management/tests/%s.py" % name.partition(".")[2]
+
+
+def is_count(value, least=0):
+    return type(value) is int and value >= least
+
+
+def read_nonce():
+    # The run nonce, then stdin rebound to os.devnull (closing the pipe).
+    nonce = sys.stdin.readline().strip()
+    devnull = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(devnull, 0)
+    os.close(devnull)
+    return nonce
+
+
+def modules_on_disk():
+    return sorted(
+        "tests." + entry.name[:-3]
+        for entry in os.scandir("tests")
+        if entry.is_file(follow_symlinks=False)
+        and entry.name.startswith("test_") and entry.name.endswith(".py"))
+
+
+def test_file_digests():
+    # Every tests/*.py file (dot files, which no import names, aside) with
+    # its sha256, or None for one that cannot be read. Subdirectories are
+    # not included.
+    digests = {}
+    for file_name in sorted(os.listdir("tests")):
+        if file_name.endswith(".py") and not file_name.startswith("."):
+            try:
+                with open(os.path.join("tests", file_name), "rb") as stream:
+                    digests[file_name] = hashlib.sha256(stream.read()).hexdigest()
+            except OSError:
+                digests[file_name] = None
+    return digests
+
+
+def test_file_changes(before):
+    # What differs from the record taken before the first module process.
+    now = test_file_digests()
+    changes = []
+    for file_name in sorted(set(before) | set(now)):
+        if file_name not in now:
+            changes.append((file_name, "removed"))
+        elif now[file_name] is None:
+            changes.append((file_name, "unreadable"))
+        elif file_name not in before:
+            changes.append((file_name, "added"))
+        elif now[file_name] != before[file_name]:
+            changes.append((file_name, "changed"))
+    return changes
+
+
+class ModuleProcess:
+    # One module's process. Its stdin is a pipe that carries a load nonce
+    # now and the go line, with a second fresh nonce, only at its turn.
+    def __init__(self, name, source, extra):
+        self.name = name
+        self.refused = False  # it printed a refusal of its own
+        self.nonce = secrets.token_hex(16)
+        self.process = subprocess.Popen(
+            [sys.executable, "-c", source, name, *extra],
+            stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.send(self.nonce)
+
+    def send(self, text):
+        try:
+            self.process.stdin.write((text + "\\n").encode("ascii"))
+            self.process.stdin.flush()
+        except BrokenPipeError:
+            pass  # it has ended; the missing line is what gets refused
+
+    def close(self):
+        try:
+            self.process.stdin.close()
+        except BrokenPipeError:
+            pass
+
+    def listen(self, marker):
+        # Relay its stderr until a line carries the marker and the current
+        # nonce, even after unterminated text; the rest of that line, or
+        # None at the end of the stream.
+        wanted = ("%s %s " % (marker, self.nonce)).encode("ascii")
+        for line in iter(self.process.stderr.readline, b""):
+            head, found, tail = line.partition(wanted)
+            if at_line_start and head.startswith(b"REFUSED: "):
+                self.refused = True
+            relay(head)
+            if found:
+                return tail
+        return None
+
+    def parse(self, payload):
+        # The line's JSON object, or None unless it names this module.
+        try:
+            fields = json.loads(payload)
+        except (ValueError, RecursionError):
+            return None
+        if type(fields) is not dict or fields.get("module") != self.name:
+            return None
+        return fields
+
+    def refuse(self, message):
+        say("REFUSED: %s: %s" % (file_of(self.name), message))
+
+    def end(self):
+        # Close its pipe, relay what it still writes, and wait for it. A
+        # waiting process whose pipe closes exits without running a test.
+        self.close()
+        while self.listen("REGRESSION-MODULE-RESULT") is not None:
+            pass
+        return self.process.wait()
+
+    def load(self):
+        # True once the module is loaded and waiting; else it is refused.
+        payload = self.listen("REGRESSION-MODULE-READY")
+        fields = None if payload is None else self.parse(payload)
+        if fields is not None and is_count(fields.get("loaded"), 1):
+            self.ready = fields
+            return True
+        status = self.end()
+        if not (status == 2 and self.refused):
+            self.refuse("its process (exit status %d) gave %s ready line, the "
+                        "sentinel that its load completed"
+                        % (status, "no" if payload is None else "an invalid"))
+        return False
+
+    def run(self, **selection):
+        # Send the go line, wait for the process to end, and return its
+        # result, or None when it is refused. Exit 0 must come with
+        # wasSuccessful true and exit 1 with false; nothing else is a run.
+        self.nonce = secrets.token_hex(16)
+        self.send(json.dumps(dict(selection, nonce=self.nonce)))
+        self.close()
+        payloads = []
+        while (payload := self.listen("REGRESSION-MODULE-RESULT")) is not None:
+            payloads.append(payload)
+        status = self.process.wait()
+        if status == 2 and self.refused:
+            return None
+        fields = self.parse(payloads[0]) if len(payloads) == 1 else None
+        if fields is None or not (
+                type(fields.get("wasSuccessful")) is bool
+                and is_count(fields.get("testsRun"))
+                and is_count(fields.get("notStarted"))):
+            self.refuse("its process (exit status %d) gave %s module result, "
+                        "the sentinel that its run completed"
+                        % (status, "no" if not payloads else "an invalid"))
+            return None
+        if (status, fields["wasSuccessful"]) not in ((0, True), (1, False)):
+            self.refuse("its process ended with exit status %d, which "
+                        "disagrees with its own result (wasSuccessful=%s)"
+                        % (status, fields["wasSuccessful"]))
+            return None
+        return fields
+
+    def count_refused(self, fields, expected):
+        # A green module must account for every test it was to run.
+        ran, not_started = fields["testsRun"], fields["notStarted"]
+        if ran + not_started == expected:
+            return False
+        self.refuse("testsRun=%d plus notStarted=%d (loaded tests of classes "
+                    "whose setUpClass raised SkipTest; tests a setUpModule "
+                    "SkipTest kept from starting are not counted) does not "
+                    "equal the per-module total %d (with at least one test run)"
+                    % (ran, not_started, expected))
+        return True
+
+
+def load_modules(modules, source, extra=()):
+    # The load phase. A refused module does not stop the others from
+    # loading, so every bad module is named; a changed test file does.
+    before = test_file_digests()
+    unreadable = [name for name in before if before[name] is None]
+    if unreadable:
+        say("REFUSED: cannot read .claude/skills/corpus-management/tests/ file(s) %s"
+            % ", ".join(unreadable))
+        sys.exit(2)
+    waiting = []
+    refused = False
+    for name in modules:
+        member = ModuleProcess(name, source, extra)
+        if member.load():
+            waiting.append(member)
+        else:
+            refused = True
+        changes = test_file_changes(before)
+        if changes:
+            say("REFUSED: test file changed while modules load: %s; the module "
+                "that loaded last is %s"
+                % (", ".join(".claude/skills/corpus-management/tests/%s (%s)" % change for change in changes),
+                   file_of(name)))
+            refused = True
+            break
+    if refused:
+        dismiss(waiting)
+        sys.exit(2)
+    return waiting
+
+
+def dismiss(members):
+    for member in members:
+        member.close()
+    for member in members:
+        member.end()
+
+
+def say_total(ran, seconds, successful):
+    # The whole run's own summary, after the modules' unittest reports.
+    say("\\nRan %d test%s in %.3fs\\n\\n%s"
+        % (ran, "" if ran == 1 else "s", seconds,
+           "OK" if successful else "FAILED"))
+"""
+
+# The part both module drivers share. FIRST read the load nonce from stdin,
+# keep a private, non-inheritable copy of that pipe and rebind stdin to
+# os.devnull. Then import the module, refusing loud (exit 2, naming the
+# file) when it cannot be imported; the check catches BaseException, not
+# Exception: a module raising SystemExit(0) at import time must be named.
+# Then, before the first loadTestsFromName, record what the module would
+# load without its load_tests (the completeness rule): a fresh TestLoader,
+# never unittest.defaultTestLoader, which load_tests receives and can
+# change, and types, not case.id(), which a __class__ property can alter.
+# This process is also a python -c script, so the module's code CAN reach
+# these globals and forge the module's OWN result: a known residual, open,
+# stated in the module docstring above and pinned by .claude/skills/corpus-management/tests/test_regression_gate.py.
+# It holds nothing that could stand in for another module's result.
+#
+# python -c puts the suite root first on sys.path here too, so a file an
+# earlier module planted there as it was imported (json.py, say) could run in
+# this process before the driver and forge a failing sibling's result. The
+# root is therefore off the path for the driver's own imports, and back for
+# the test module's. After that, StandardModules still keeps it out of the
+# search for any standard library name, because more are looked up later:
+# unittest.main imports locale and shutil, and the shard driver's tool file
+# imports hashlib and others. A standard name this platform lacks (msvcrt)
+# is an import error, never a file in the suite root.
+_MODULE_COMMON = """\
+import os
+import sys
+
+suite_path = sys.path[:]
+standard_path = [entry for entry in suite_path if entry not in ("", os.getcwd())]
+sys.path[:] = standard_path
+import importlib
+import json
+import unittest
+from importlib.machinery import PathFinder
+
+
+class StandardModules:
+    @staticmethod
+    def find_spec(fullname, path=None, target=None):
+        if path is not None or fullname not in sys.stdlib_module_names:
+            return None
+        spec = PathFinder.find_spec(fullname, standard_path, target)
+        if spec is None:
+            raise ModuleNotFoundError("No module named %r" % fullname,
+                                      name=fullname)
+        return spec
+
+
+sys.meta_path.insert(sys.meta_path.index(PathFinder), StandardModules)
+sys.path[:] = suite_path
+
+name = sys.argv[1]
+test_file = ".claude/skills/corpus-management/tests/%s.py" % name.partition(".")[2]
+go_pipe = os.dup(0)
 devnull = os.open(os.devnull, os.O_RDONLY)
 os.dup2(devnull, 0)
 os.close(devnull)
-modules = sys.argv[1:]
-on_disk = sorted(
-    "tests." + entry.name[:-3]
-    for entry in os.scandir("tests")
-    if entry.is_file(follow_symlinks=False)
-    and entry.name.startswith("test_") and entry.name.endswith(".py"))
-if sorted(modules) != on_disk:
-    print("REFUSED: driver argv modules %s do not match on-disk "
-          ".claude/skills/corpus-management/tests/test_*.py files %s" % (sorted(modules), on_disk),
-          file=sys.stderr)
-    sys.exit(2)
-failed = False
-for name in modules:
-    try:
-        importlib.import_module(name)
-    except BaseException as exc:
-        print("REFUSED: cannot import .claude/skills/corpus-management/tests/%s.py: %r"
-              % (name.partition(".")[2], exc), file=sys.stderr)
-        failed = True
-if failed:
-    sys.exit(2)
+
+
+def read_line():
+    # One line from the supervisor, or None once it has closed the pipe.
+    data = b""
+    while not data.endswith(b"\\n"):
+        chunk = os.read(go_pipe, 65536)
+        if not chunk:
+            return None
+        data += chunk
+    return data.decode("ascii").strip()
+
+
+def report(marker, nonce, **fields):
+    print("%s %s %s" % (marker, nonce, json.dumps(dict(fields, module=name))),
+          file=sys.stderr, flush=True)
+
+
+def wait_for_go(**ready):
+    # Tell the supervisor the module is loaded, then wait for its turn. A
+    # closed pipe means no turn: end without a test, and never with a
+    # status a run can have.
+    report("REGRESSION-MODULE-READY", load_nonce, **ready)
+    line = read_line()
+    if line is None:
+        sys.exit(3)
+    return json.loads(line)
+
+
 def flatten(suite):
     for item in suite:
         if isinstance(item, unittest.suite.BaseTestSuite):
@@ -619,37 +980,81 @@ def flatten(suite):
         else:
             yield item
 
-loader = unittest.defaultTestLoader
-counts = {}
-for name in modules:
-    suite = loader.loadTestsFromName(name)
-    counts[name] = suite.countTestCases()
-    if counts[name] < 1:
-        print("REFUSED: .claude/skills/corpus-management/tests/%s.py contributes zero test cases"
-              % name.partition(".")[2], file=sys.stderr)
-        failed = True
-if failed:
+
+def listed(names):
+    names = list(names)
+    more = len(names) - 20
+    return ", ".join(names[:20]) + (" and %d more" % more if more > 0 else "")
+
+
+def refuse_missing_tests(cases):
+    # Exit 2 when load_tests dropped a test the module would load without
+    # it. When the loader recorded an error (a load_tests that raised), it
+    # is printed: it is the cause, and unittest will not get to report it.
+    loaded = {(type(case), getattr(case, "_testMethodName", None))
+              for case in cases}
+    missing = [pair for pair in expected_tests if pair not in loaded]
+    if missing:
+        print("REFUSED: %s: test(s) missing from the loaded suite, which "
+              "load_tests may add to or reorder but never drop from: %s"
+              % (test_file, listed("%s.%s" % (kind.__qualname__, method)
+                                   for kind, method in missing)),
+              file=sys.stderr)
+        if loader.errors:
+            print("The loader recorded this error:\\n%s" % loader.errors[-1],
+                  file=sys.stderr)
+        sys.exit(2)
+
+
+load_nonce = read_line()
+try:
+    module = importlib.import_module(name)
+except BaseException as exc:
+    print("REFUSED: cannot import %s: %r" % (test_file, exc), file=sys.stderr)
     sys.exit(2)
-# Record, per handed module, its credited starts: how many occurrences
-# in its own loaded suite reach startTest. A started test is credited to
-# the handed module whose suite (as unittest.main loads it, one per
-# module in argv order) contains it; the gate checks that each module's
-# suite starts something, not who wrote the test's code, so a module
-# that loads another module's TestCase class earns credit for it (an
-# accepted residual). Before crediting, the pairing is checked: one
-# suite per handed module, each with that module's loaded count, or the
-# run is refused rather than credited by guesswork. A test whose class
-# is skip-marked (unittest.skip, or skipIf/skipUnless taking effect, on
-# the class or a base) reaches startTest before unittest reads the
-# class flag (from test.__class__, read the same way here), but is not
+expected_tests = []
+for attribute in dir(module):
+    kind = getattr(module, attribute, None)
+    if (isinstance(kind, type) and issubclass(kind, unittest.TestCase)
+            and kind not in (unittest.TestCase, unittest.FunctionTestCase)):
+        expected_tests.extend(
+            (type(case), case._testMethodName)
+            for case in unittest.TestLoader().loadTestsFromTestCase(kind))
+loader = unittest.defaultTestLoader
+"""
+
+# The plain run's module driver, after the common part: load the module's
+# suite and refuse (exit 2, naming the file) one with zero test cases. Run
+# with exit=False, refusing (exit 2) when unittest.main's suite does not
+# pair with the module's loaded count or lacks a test the completeness rule
+# expects, and only then report ready and wait for the go line. Record the
+# module's credited starts (occurrences in its loaded suite that reach
+# startTest outside a skip-decorated class) and the starts of every loaded
+# object, and, when unittest reports the run green, refuse (exit 2, naming
+# the file) a module with no credited start. Then report the result:
+# testsRun, notStarted (loaded occurrences a SkipTest in setUpClass kept
+# from reaching startTest, counted per occurrence via the skip records'
+# setUpClass holders), wasSuccessful and the loaded tests that never started.
+_MODULE_DRIVER = _MODULE_COMMON + """\
+loaded_count = loader.loadTestsFromName(name).countTestCases()
+if loaded_count < 1:
+    print("REFUSED: %s contributes zero test cases" % test_file, file=sys.stderr)
+    sys.exit(2)
+# Record the module's credited starts: how many occurrences in its loaded
+# suite reach startTest. The gate checks that the module's suite starts
+# something, not who wrote the test's code, so a module that loads another
+# module's TestCase class earns credit for it (an accepted residual).
+# Before crediting, the pairing is checked: one suite with the loaded
+# count, or the run is refused rather than credited by guesswork. A test
+# whose class is skip-marked (unittest.skip, or skipIf/skipUnless taking
+# effect, on the class or a base) reaches startTest before unittest reads
+# the class flag (from test.__class__, read the same way here), but is not
 # credited. Credit is per suite occurrence, not per case object: every
-# occurrence is listed as (case, module) in flattened suite order, and a
-# start is matched to the next pending occurrence of that same object
-# (identity, not equality). A case object in more than one module's
-# suite is refused before the run, so a match never crosses modules;
-# a suite that reorders, drops or substitutes cases (in its run or its
-# __iter__), or a non-suite test object running inner cases, is a
-# documented residual.
+# occurrence is listed in flattened suite order, and a start is matched to
+# the next pending occurrence of that same object (identity, not equality).
+# A suite that reorders its cases is a documented residual; one that drops
+# or substitutes a case, or a non-suite test object that runs inner cases
+# but never starts itself, is caught by the start rule (starts below).
 # The list holds every case alive until the run ends
 # (unittest's suites drop each case or sub-suite once run, which frees
 # it), so matching by identity never meets a reused id. Occurrences a
@@ -660,7 +1065,13 @@ if failed:
 # per run; a run's further records under the same holder, from a class
 # cleanup that skips after setUpClass skipped, are discarded on arrival).
 occurrences = []
-started = dict.fromkeys(modules, 0)
+starts = {}
+credited = 0
+go = None
+def count_start(case):
+    # Per object, not per matched position, so a suite that only reorders
+    # its tests passes the start rule.
+    starts[id(case)] = starts.get(id(case), 0) + 1
 class StartRecordingResult(unittest.TextTestResult):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -678,7 +1089,7 @@ class StartRecordingResult(unittest.TextTestResult):
         # notStarted.
         previous = None
         covered = False
-        for case, _name in occurrences[self.next_occurrence:upto]:
+        for case in occurrences[self.next_occurrence:upto]:
             if case.__class__ is not previous:
                 holder = unittest.util.strclass(case.__class__)
                 covered = self.class_skips.get(holder, 0) > 0
@@ -687,6 +1098,7 @@ class StartRecordingResult(unittest.TextTestResult):
                 previous = case.__class__
             if covered:
                 self.not_started += 1
+                count_start(case)
         self.next_occurrence = upto
         self.class_skips.clear()
     def addSkip(self, test, reason):
@@ -735,61 +1147,42 @@ class StartRecordingResult(unittest.TextTestResult):
         # A start ends "back to back": a later run of the same class
         # after the same previous class is a new run (pinned by
         # test_main_green_with_cleanup_skips_around_starts).
+        global credited
         self.last_record = None
+        count_start(test)
         for index in range(self.next_occurrence, len(occurrences)):
-            case, name = occurrences[index]
-            if case is test:
+            if occurrences[index] is test:
                 self.settle(index)
                 self.next_occurrence = index + 1
                 if not getattr(test.__class__, "__unittest_skip__", False):
-                    started[name] += 1
+                    credited += 1
                 break
         super().startTest(test)
 class StartRecordingRunner(unittest.TextTestRunner):
     resultclass = StartRecordingResult
     def run(self, test):
-        # unittest.main loads one suite per handed module, in argv order;
-        # refuse, naming the mismatch, when this load does not pair up
-        # with the counts loaded above.
+        # unittest.main loads one suite for the one module; refuse, naming
+        # the mismatch, when this load does not pair up with the count
+        # loaded above.
+        global go
         suites = list(test)
-        if len(suites) != len(modules):
-            print("REFUSED: unittest.main loaded %d suites for %d handed "
-                  "modules; started tests cannot be paired with modules"
-                  % (len(suites), len(modules)), file=sys.stderr)
+        if len(suites) != 1:
+            print("REFUSED: unittest.main loaded %d suites for %s; started "
+                  "tests cannot be paired with modules"
+                  % (len(suites), test_file), file=sys.stderr)
             sys.exit(2)
-        for loaded_by, suite in zip(modules, suites):
-            if suite.countTestCases() != counts[loaded_by]:
-                print("REFUSED: .claude/skills/corpus-management/tests/%s.py: unittest.main loaded %d test "
-                      "cases, the driver's own load %d; started tests "
-                      "cannot be paired with this module"
-                      % (loaded_by.partition(".")[2], suite.countTestCases(),
-                         counts[loaded_by]), file=sys.stderr)
-                sys.exit(2)
-            for case in flatten([suite]):
-                occurrences.append((case, loaded_by))
-        # Refuse, naming the modules, a case object in more than one
-        # handed module's suite: its starts cannot be credited to one
-        # module (every occurrence is held alive, so ids are not reused).
-        # Keyed by identity, with the module names in a set of their own:
-        # a case is never compared with a string (its __eq__ could say
-        # equal).
-        loaded_in = {}
-        for case, loaded_by in occurrences:
-            loaded_in.setdefault(id(case), (case, set()))[1].add(loaded_by)
-        shared = False
-        for case, loaded_by in loaded_in.values():
-            names = sorted(loaded_by)
-            if len(names) > 1:
-                print("REFUSED: test case object %r is in the loaded suites "
-                      "of more than one module (%s); its starts cannot be "
-                      "credited to one module"
-                      % (case, ", ".join(".claude/skills/corpus-management/tests/%s.py" % name.partition(".")[2]
-                                         for name in names)), file=sys.stderr)
-                shared = True
-        if shared:
+        if suites[0].countTestCases() != loaded_count:
+            print("REFUSED: %s: unittest.main loaded %d test "
+                  "cases, the driver's own load %d; started tests "
+                  "cannot be paired with this module"
+                  % (test_file, suites[0].countTestCases(), loaded_count),
+                  file=sys.stderr)
             sys.exit(2)
+        occurrences.extend(flatten(suites))
+        refuse_missing_tests(occurrences)
+        go = wait_for_go(loaded=loaded_count)
         return super().run(test)
-program = unittest.main(module=None, argv=["unittest"] + modules,
+program = unittest.main(module=None, argv=["unittest", name],
                         testRunner=StartRecordingRunner, exit=False)
 result = program.result
 result.settle(len(occurrences))
@@ -802,40 +1195,99 @@ result.settle(len(occurrences))
 # is a credited start. A run that already failed keeps unittest's exit 1
 # and its own error report (a setUpModule or setUpClass that raised, not
 # skipped, also starts no test).
-if result.wasSuccessful():
-    for name in modules:
-        if started[name] < 1:
-            print("REFUSED: .claude/skills/corpus-management/tests/%s.py: %d loaded, 0 credited starts (a "
-                  "credited start is a test from this module's loaded "
-                  "suite that reached startTest outside a skip-decorated "
-                  "class)"
-                  % (name.partition(".")[2], counts[name]),
-                  file=sys.stderr)
-            failed = True
-if failed:
+if result.wasSuccessful() and credited < 1:
+    print("REFUSED: %s: %d loaded, 0 credited starts (a "
+          "credited start is a test from this module's loaded "
+          "suite that reached startTest outside a skip-decorated "
+          "class)" % (test_file, loaded_count), file=sys.stderr)
     sys.exit(2)
+# The start rule: every loaded object starts as many times as the suite
+# holds it, an occurrence settle() counted as notStarted being one start.
+appearances = {}
+for case in occurrences:
+    appearances.setdefault(id(case), [case, 0])[1] += 1
+unstarted = []
+for case, count in appearances.values():
+    if starts.get(id(case), 0) < count:
+        try:
+            unstarted.append(str(case.id()))
+        except Exception:
+            unstarted.append(object.__repr__(case))
 # A SkipTest from setUpClass is recorded as a skip on a holder named
 # "setUpClass (<module>.<Class>)" and none of the class's tests reaches
 # startTest; a class cleanup that then raises SkipTest adds a further
 # record under the same holder, and one run contributes at most one
 # counted record. StartRecordingResult counts those occurrences (once
-# each, however often the class is loaded or set up) so the parent can
-# reconcile testsRun against the loaded total. Any other holder counts
+# each, however often the class is loaded or set up) so the supervisor can
+# reconcile testsRun against the loaded count. Any other holder counts
 # 0, so a mismatch stays a refusal (fail closed). A "setUpModule
-# (<module>)" holder is deliberately not counted. When that module is a
+# (<module>)" holder is deliberately not counted. When that module is the
 # handed one, it usually has no credited start and is refused above;
-# when it is a helper outside the run list (whose class a handed module
+# when it is a helper outside the run list (whose class this module
 # loaded) or a handed module whose suite also holds another module's
-# started class, the run reaches the parent, whose reconciliation of testsRun plus
-# notStarted against the loaded total fails and refuses it.
-print("REGRESSION-GATE-RESULT %s testsRun=%d notStarted=%d "
-      "wasSuccessful=%s %s"
-      % (nonce, result.testsRun, result.not_started, result.wasSuccessful(),
-         " ".join("%s=%d" % (name, counts[name])
-                  for name in sorted(counts))),
-      file=sys.stderr)
+# started class, the supervisor's reconciliation of testsRun plus
+# notStarted against the loaded count fails and refuses it.
+report("REGRESSION-MODULE-RESULT", go["nonce"],
+       wasSuccessful=result.wasSuccessful(), testsRun=result.testsRun,
+       notStarted=result.not_started, unstarted=unstarted)
 sys.exit(0 if result.wasSuccessful() else 1)
 """
+
+# The plain run's supervisor. It refuses (exit 2) when the argv module list
+# differs from its own enumeration of top-level .claude/skills/corpus-management/tests/test_*.py files, so
+# a filtered child argv (or a filter inside this driver) cannot drop a
+# module, then loads every module and runs each in turn. The combined exit
+# is 2 when any module was refused (even beside one that failed), else 1
+# when any failed, else 0. When nothing was refused it prints the total and
+# then the sentinel line the parent requires as the last stderr line: the
+# run nonce, testsRun, notStarted, wasSuccessful and the per-module counts.
+# The module driver's source is embedded as a literal, so this driver needs
+# only the module names on argv.
+_DRIVER = (_SUPERVISOR_PATH + _SUPERVISOR
+           + "MODULE_DRIVER = %r\n" % _MODULE_DRIVER + """\
+nonce = read_nonce()
+modules = sys.argv[1:]
+on_disk = modules_on_disk()
+if sorted(modules) != on_disk:
+    say("REFUSED: driver argv modules %s do not match on-disk "
+        ".claude/skills/corpus-management/tests/test_*.py files %s" % (sorted(modules), on_disk))
+    sys.exit(2)
+waiting = load_modules(modules, MODULE_DRIVER)
+counts = {member.name: member.ready["loaded"] for member in waiting}
+refused = failed = False
+tests_run = not_started = 0
+begun = time.monotonic()
+for member in waiting:
+    fields = member.run()
+    if fields is None:
+        refused = True
+        continue
+    tests_run += fields["testsRun"]
+    not_started += fields["notStarted"]
+    if not fields["wasSuccessful"]:
+        # A setUpModule or setUpClass that raised starts no test, so the
+        # counts of a failed module are not judged.
+        failed = True
+        continue
+    if fields["testsRun"] < 1:
+        member.refuse("its result reports success with no test run")
+        refused = True
+    elif member.count_refused(fields, counts[member.name]):
+        refused = True
+    elif fields.get("unstarted") != []:
+        member.refuse("loaded test(s) never started, or started fewer times "
+                      "than the suite holds them: %s"
+                      % (fields.get("unstarted"),))
+        refused = True
+if refused:
+    sys.exit(2)
+say_total(tests_run, time.monotonic() - begun, not failed)
+say("REGRESSION-GATE-RESULT %s testsRun=%d notStarted=%d "
+    "wasSuccessful=%s %s"
+    % (nonce, tests_run, not_started, not failed,
+       " ".join("%s=%d" % (name, counts[name]) for name in sorted(counts))))
+sys.exit(1 if failed else 0)
+""")
 
 # unittest's summary: "Ran 1 test in 0.001s", "Ran 3310 tests in 786.1s"
 # (the count grows as tests are added; only N at least 1 is checked here).
@@ -969,11 +1421,10 @@ def main(repo_root: Path = SUITE_ROOT, popen=subprocess.Popen,
     )
     # The nonce travels over the child's stdin, never on argv or in the
     # environment, so it never appears in /proc/<pid>/cmdline; the
-    # driver consumes it before importing any test module. Test code
-    # inside the child can still recover it from __main__.nonce and
-    # forge the sentinel (the documented accepted residual; see the
-    # module docstring). 33 bytes fit the pipe buffer, so this cannot
-    # deadlock against the stderr read.
+    # supervisor consumes it before it starts any module process and
+    # imports no test module, so no test module's __main__ holds it (what
+    # stays open is in the module docstring). 33 bytes fit the pipe
+    # buffer, so this cannot deadlock against the stderr read.
     proc.stdin.write((nonce + "\n").encode("ascii"))
     proc.stdin.close()
     # Stream the child's stderr through as it arrives (a hang or an
@@ -1165,8 +1616,8 @@ def results_record_refusal(path: str) -> str | None:
 
     FILE must be nonempty and the per-shard record token must be set,
     nonempty, in ``RESULTS_RECORD_TOKEN_ENV``. The parent checks this
-    before any test runs; the driver checks the token again before it
-    imports any test module. The token itself is never printed.
+    before any test runs; the supervisor checks the token again before it
+    starts any module process. The token itself is never printed.
     """
     if not path:
         return "--results-record needs a nonempty FILE"
@@ -1378,177 +1829,38 @@ def parse_shard_spec(text: str) -> tuple[int, int]:
     return index, count
 
 
-# Shard child driver. It repeats the plain driver's refusal posture (see
-# _DRIVER: nonce over stdin, argv-vs-disk module check, import and
-# zero-case refusals, the shared-case refusal), loads THIS file by the
-# path handed on argv to compute the selection with the same functions
-# the parent and the tests use, refuses unless that selection exactly
-# partitions the units its own suite load found, and then either reports
-# the selection (verify mode) or runs its own shard's occurrences with
-# per-unit accounting: every selected occurrence must reach startTest or
-# be accounted by a setUpClass SkipTest record (grouped into runs by the
-# same rules as the plain driver), and the shard must earn at least one
-# credited start (a start outside a skip-decorated class). The sentinel
-# additionally carries the shard's credited total and one credited-start
-# count per handed module (zero allowed), credited to the module whose
-# loaded suite holds the started occurrence, as in the plain driver, and
-# the digests of the total and selected unit lists; the parent reconciles
-# those counts and, when GITHUB_OUTPUT is set, publishes them as the
-# ``credited`` output for the cross-shard per-module check, beside the
-# digests. With ``--results-record F`` on its argv the driver also records
-# one outcome per selected occurrence and, once its own accounting holds,
-# writes the results record to F (write_results_record) before the
-# sentinel; it reads the record token from RESULTS_RECORD_TOKEN_ENV before
-# importing any test module.
-_SHARD_DRIVER = """\
-import importlib
+# The shard run's module driver, after the common part (_MODULE_COMMON). It
+# loads THIS file by the path handed on argv for compute_units, repeats the
+# zero-case and completeness refusals, and reports the module's unit keys
+# and sizes in its ready line. Its go line carries the unit keys this shard
+# selected from it (a module with none has its pipe closed instead, and ends
+# without a test). It runs those units' occurrences with per-unit
+# accounting: every selected occurrence must reach startTest or be accounted
+# by a setUpClass SkipTest record (grouped into runs by the same rules as
+# the plain driver). Its result carries the counts, the credited starts and,
+# when a results record was asked for, one outcome per selected occurrence.
+_SHARD_MODULE_DRIVER = _MODULE_COMMON + """\
 import importlib.util
-import os
-import sys
-import unittest
 
-nonce = sys.stdin.readline().strip()
-devnull = os.open(os.devnull, os.O_RDONLY)
-os.dup2(devnull, 0)
-os.close(devnull)
-argv = sys.argv[1:]
-if argv.count("--shard-spec") != 1:
-    print("REFUSED: the shard driver needs exactly one --shard-spec",
-          file=sys.stderr)
-    sys.exit(2)
-split = argv.index("--shard-spec")
-modules = argv[:split]
-tail = argv[split + 1:]
-record_path = None
-if len(tail) == 7 and tail[5] == "--results-record":
-    record_path = tail[6]
-    tail = tail[:5]
-if len(tail) != 5 or tail[1] != "--tool" or tail[3] != "--weights":
-    print("REFUSED: the shard driver's argv tail is not "
-          "--shard-spec S --tool T --weights W", file=sys.stderr)
-    sys.exit(2)
-spec_text, tool_path, weights_path = tail[0], tail[2], tail[4]
-on_disk = sorted(
-    "tests." + entry.name[:-3]
-    for entry in os.scandir("tests")
-    if entry.is_file(follow_symlinks=False)
-    and entry.name.startswith("test_") and entry.name.endswith(".py"))
-if sorted(modules) != on_disk:
-    print("REFUSED: shard driver argv modules %s do not match on-disk "
-          ".claude/skills/corpus-management/tests/test_*.py files %s" % (sorted(modules), on_disk),
-          file=sys.stderr)
-    sys.exit(2)
 tool_spec = importlib.util.spec_from_file_location("regression_shard_tool",
-                                                   tool_path)
+                                                   sys.argv[2])
 tool = importlib.util.module_from_spec(tool_spec)
 tool_spec.loader.exec_module(tool)
-verify_only = spec_text.startswith("verify/")
-try:
-    if verify_only:
-        shard_index = 0
-        shard_count = tool.parse_shard_count(spec_text[len("verify/"):])
-    else:
-        shard_index, shard_count = tool.parse_shard_spec(spec_text)
-    weights = tool.load_shard_weights(weights_path)
-except ValueError as exc:
-    print("REFUSED: %s" % exc, file=sys.stderr)
+cases = list(flatten([loader.loadTestsFromName(name)]))
+if len(cases) < 1:
+    print("REFUSED: %s contributes zero test cases" % test_file, file=sys.stderr)
     sys.exit(2)
-# A results record needs the per-shard token. It is read here, before any
-# test module is imported, and removed from os.environ so the subprocesses
-# a test starts do not inherit it (test code in this process can still
-# read record_token: the documented in-process residual).
-record_token = None
-if record_path is not None:
-    record_token = os.environ.pop(tool.RESULTS_RECORD_TOKEN_ENV, "")
-    if verify_only or not record_token or not os.path.isabs(record_path):
-        print("REFUSED: a results record needs a shard run, an absolute "
-              "record path and a nonempty %s" % tool.RESULTS_RECORD_TOKEN_ENV,
-              file=sys.stderr)
-        sys.exit(2)
-failed = False
-for name in modules:
-    try:
-        importlib.import_module(name)
-    except BaseException as exc:
-        print("REFUSED: cannot import .claude/skills/corpus-management/tests/%s.py: %r"
-              % (name.partition(".")[2], exc), file=sys.stderr)
-        failed = True
-if failed:
-    sys.exit(2)
-def flatten(suite):
-    for item in suite:
-        if isinstance(item, unittest.suite.BaseTestSuite):
-            yield from flatten(item)
-        else:
-            yield item
-
-loader = unittest.defaultTestLoader
-occurrences = []
-unit_of_occurrence = []
-unit_keys = []
-unit_sizes = {}
-for name in modules:
-    suite = loader.loadTestsFromName(name)
-    cases = list(flatten([suite]))
-    if len(cases) < 1:
-        print("REFUSED: .claude/skills/corpus-management/tests/%s.py contributes zero test cases"
-              % name.partition(".")[2], file=sys.stderr)
-        failed = True
-        continue
-    for key, first, last in tool.compute_units(name, cases):
-        if key in unit_sizes:
-            print("REFUSED: unit key %s computed twice" % key, file=sys.stderr)
-            failed = True
-        unit_keys.append(key)
-        unit_sizes[key] = last - first + 1
-        for position in range(first, last + 1):
-            occurrences.append((cases[position], name))
-            unit_of_occurrence.append(key)
-if failed:
-    sys.exit(2)
-loaded_in = {}
-for case, loaded_by in occurrences:
-    loaded_in.setdefault(id(case), (case, set()))[1].add(loaded_by)
-for case, loaded_by in loaded_in.values():
-    names = sorted(loaded_by)
-    if len(names) > 1:
-        print("REFUSED: test case object %r is in the loaded suites of more "
-              "than one module (%s); its starts cannot be credited to one "
-              "module" % (case, ", ".join(".claude/skills/corpus-management/tests/%s.py" % n.partition(".")[2]
-                                          for n in names)), file=sys.stderr)
-        failed = True
-if failed:
-    sys.exit(2)
-selection = tool.shard_selection(unit_keys, weights, shard_count)
-refusal = tool.partition_refusal(selection, unit_keys, shard_count)
-if refusal is not None:
-    print("REFUSED: %s" % refusal, file=sys.stderr)
-    sys.exit(2)
-if verify_only:
-    for number in range(1, shard_count + 1):
-        keys = selection[number]
-        print("shard %d/%d: %d units, %d occurrences, estimated %.1f s"
-              % (number, shard_count, len(keys),
-                 sum(unit_sizes[key] for key in keys),
-                 sum(tool.effective_weight(weights, key) for key in keys)),
-              file=sys.stderr)
-    print("REGRESSION-SHARD-SELECTION %s shards=%d units=%d occurrences=%d"
-          % (nonce, shard_count, len(unit_keys), len(occurrences)),
-          file=sys.stderr)
-    sys.exit(0)
-selected = set(selection[shard_index])
-shard_occurrences = []
-for position, (case, name) in enumerate(occurrences):
-    key = unit_of_occurrence[position]
-    if key in selected:
-        shard_occurrences.append((case, key, name))
+refuse_missing_tests(cases)
+units = {key: cases[first:last + 1]
+         for key, first, last in tool.compute_units(name, cases)}
+unit_list = [(key, last - first + 1)
+             for key, first, last in tool.compute_units(name, cases)]
+go = wait_for_go(loaded=len(cases), units=unit_list)
+selected = go["units"]
+shard_occurrences = [(case, key) for key in selected for case in units[key]]
 started_any = dict.fromkeys(selected, 0)
 not_started_by_unit = dict.fromkeys(selected, 0)
 credited = 0
-# Per-module credited starts, over EVERY handed module (zero stays zero for
-# a module none of this shard's units came from), so the sentinel reports a
-# complete per-module row the reconcile step can sum across shards.
-credited_by_module = dict.fromkeys(modules, 0)
 # Outcomes for the results record, by position in shard_occurrences:
 # (outcome, reason) for an occurrence that started, and the setUpClass
 # skip reason for one that settle() counts as not started. An outcome is
@@ -1584,7 +1896,7 @@ class ShardResult(unittest.TextTestResult):
         previous = None
         covered = False
         for position in range(self.next_occurrence, upto):
-            case, key, _name = shard_occurrences[position]
+            case, key = shard_occurrences[position]
             if case.__class__ is not previous:
                 holder = unittest.util.strclass(case.__class__)
                 covered = self.class_skips.get(holder, 0) > 0
@@ -1629,7 +1941,7 @@ class ShardResult(unittest.TextTestResult):
         self.last_record = None
         self.current = None
         for position in range(self.next_occurrence, len(shard_occurrences)):
-            case, key, name = shard_occurrences[position]
+            case, key = shard_occurrences[position]
             if case is test:
                 self.settle(position)
                 self.next_occurrence = position + 1
@@ -1637,7 +1949,6 @@ class ShardResult(unittest.TextTestResult):
                 self.current = position
                 if not getattr(test.__class__, "__unittest_skip__", False):
                     credited += 1
-                    credited_by_module[name] += 1
                 break
         super().startTest(test)
     def addSuccess(self, test):
@@ -1663,13 +1974,14 @@ class ShardResult(unittest.TextTestResult):
             else:
                 note_outcome(self, test, "error")
         super().addSubTest(test, subtest, err)
-suite = unittest.TestSuite(case for case, _key, _name in shard_occurrences)
+suite = unittest.TestSuite(case for case, _key in shard_occurrences)
 runner = unittest.TextTestRunner(resultclass=ShardResult)
 result = runner.run(suite)
 result.settle(len(shard_occurrences))
+failed = False
 if result.wasSuccessful():
-    for key in selection[shard_index]:
-        expected = unit_sizes[key]
+    for key in selected:
+        expected = len(units[key])
         if started_any[key] + not_started_by_unit[key] != expected:
             print("REFUSED: unit %s: %d occurrences loaded, %d reached "
                   "startTest and %d are accounted by setUpClass skips; a "
@@ -1677,17 +1989,13 @@ if result.wasSuccessful():
                   started_any[key], not_started_by_unit[key]),
                   file=sys.stderr)
             failed = True
-    if not failed and credited < 1:
-        print("REFUSED: shard %d/%d ran zero credited tests (no start outside "
-              "a skip-decorated class)" % (shard_index, shard_count),
-              file=sys.stderr)
-        failed = True
 if failed:
     sys.exit(2)
-if record_path is not None:
-    cases_by_unit = {key: [] for key in selection[shard_index]}
+recorded = None
+if go["record"]:
+    recorded = {key: [] for key in selected}
     try:
-        for position, (case, key, _name) in enumerate(shard_occurrences):
+        for position, (case, key) in enumerate(shard_occurrences):
             if position in outcomes:
                 outcome, reason = outcomes[position]
             elif position in not_started_reasons:
@@ -1700,36 +2008,233 @@ if record_path is not None:
                 # refuses this), or it started and reported nothing. It is
                 # recorded as error, never as passed.
                 outcome, reason = "error", ""
-            cases_by_unit[key].append({"index": len(cases_by_unit[key]),
-                                       "id": str(case.id()),
-                                       "outcome": outcome, "reason": reason})
+            recorded[key].append({"index": len(recorded[key]),
+                                  "id": str(case.id()),
+                                  "outcome": outcome, "reason": reason})
     except Exception as exc:
         print("REFUSED: cannot build the results record: %r" % (exc,),
               file=sys.stderr)
         sys.exit(2)
+report("REGRESSION-MODULE-RESULT", go["nonce"],
+       wasSuccessful=result.wasSuccessful(), testsRun=result.testsRun,
+       notStarted=result.not_started, credited=credited, cases=recorded)
+sys.exit(0 if result.wasSuccessful() else 1)
+"""
+
+# Shard supervisor. It repeats the plain supervisor's posture (nonce over
+# stdin, argv-vs-disk module check, one process per module, a load phase
+# before any test), loads THIS file by the path handed on argv to compute
+# the selection with the same functions the parent and the tests use, refuses
+# unless that selection exactly partitions the units the module processes
+# listed, and then either reports the selection (verify mode) or sends each
+# waiting process its own selected units. The shard must earn at least one
+# credited start (a start outside a skip-decorated class), judged over the
+# whole shard: it may hold only a skipped class from one module. The sentinel
+# additionally carries the shard's credited total and one credited-start
+# count per handed module (zero allowed), credited to the module whose
+# loaded suite holds the started occurrence, as in the plain driver, and
+# the digests of the total and selected unit lists; the parent reconciles
+# those counts and, when GITHUB_OUTPUT is set, publishes them as the
+# ``credited`` output for the cross-shard per-module check, beside the
+# digests. With ``--results-record F`` on its argv the supervisor also asks
+# each module process for one outcome per selected occurrence and, once every
+# account holds, writes the results record to F (write_results_record) before
+# the sentinel; it takes the record token from RESULTS_RECORD_TOKEN_ENV out of
+# its environment before it starts any module process.
+_SHARD_DRIVER = (_SUPERVISOR_PATH + _SUPERVISOR
+                 + "MODULE_DRIVER = %r\n" % _SHARD_MODULE_DRIVER + """\
+import importlib.util
+
+nonce = read_nonce()
+argv = sys.argv[1:]
+if argv.count("--shard-spec") != 1:
+    say("REFUSED: the shard driver needs exactly one --shard-spec")
+    sys.exit(2)
+split = argv.index("--shard-spec")
+modules = argv[:split]
+tail = argv[split + 1:]
+record_path = None
+if len(tail) == 7 and tail[5] == "--results-record":
+    record_path = tail[6]
+    tail = tail[:5]
+if len(tail) != 5 or tail[1] != "--tool" or tail[3] != "--weights":
+    say("REFUSED: the shard driver's argv tail is not "
+        "--shard-spec S --tool T --weights W")
+    sys.exit(2)
+spec_text, tool_path, weights_path = tail[0], tail[2], tail[4]
+on_disk = modules_on_disk()
+if sorted(modules) != on_disk:
+    say("REFUSED: shard driver argv modules %s do not match on-disk "
+        ".claude/skills/corpus-management/tests/test_*.py files %s" % (sorted(modules), on_disk))
+    sys.exit(2)
+tool_spec = importlib.util.spec_from_file_location("regression_shard_tool",
+                                                   tool_path)
+tool = importlib.util.module_from_spec(tool_spec)
+tool_spec.loader.exec_module(tool)
+verify_only = spec_text.startswith("verify/")
+try:
+    if verify_only:
+        shard_index = 0
+        shard_count = tool.parse_shard_count(spec_text[len("verify/"):])
+    else:
+        shard_index, shard_count = tool.parse_shard_spec(spec_text)
+    weights = tool.load_shard_weights(weights_path)
+except ValueError as exc:
+    say("REFUSED: %s" % exc)
+    sys.exit(2)
+# A results record needs the per-shard token. It is read here and removed
+# from os.environ before any module process starts, so it is in no module
+# process's environment or __main__ (test code can still read it from an
+# ancestor's /proc/<pid>/environ: a known residual, open).
+record_token = None
+if record_path is not None:
+    record_token = os.environ.pop(tool.RESULTS_RECORD_TOKEN_ENV, "")
+    if verify_only or not record_token or not os.path.isabs(record_path):
+        say("REFUSED: a results record needs a shard run, an absolute "
+            "record path and a nonempty %s" % tool.RESULTS_RECORD_TOKEN_ENV)
+        sys.exit(2)
+
+
+def unit_list_problem(member):
+    # Why a module's unit list cannot be used, or None. shard_selection
+    # raises on a duplicate key, so the list is checked before it.
+    units = member.ready.get("units")
+    if type(units) is not list or not units:
+        return "it is empty or not a list"
+    seen = set()
+    for unit in units:
+        if type(unit) is not list or len(unit) != 2 or type(unit[0]) is not str:
+            return "%r is not a unit key and its size" % (unit,)
+        key, size = unit
+        if not key.startswith(member.name + ":"):
+            return "unit %s is not this module's" % key
+        if key in seen:
+            return "unit %s is listed twice" % key
+        if not is_count(size, 1):
+            return "unit %s has size %r" % (key, size)
+        seen.add(key)
+    return None
+
+
+def cases_problem(recorded, keys):
+    # Why a module's outcomes cannot go into the results record, or None.
+    if type(recorded) is not dict or sorted(recorded) != sorted(keys):
+        return "they do not name exactly the selected units"
+    for key in keys:
+        cases = recorded[key]
+        if type(cases) is not list or len(cases) != unit_sizes[key]:
+            return "unit %s does not have one per occurrence" % key
+        for index, case in enumerate(cases):
+            if (type(case) is not dict
+                    or sorted(case) != ["id", "index", "outcome", "reason"]
+                    or case["index"] != index or type(case["id"]) is not str
+                    or case["outcome"] not in tool.RESULTS_RECORD_OUTCOMES
+                    or type(case["reason"]) is not str):
+                return "unit %s has a malformed one" % key
+    return None
+
+
+waiting = load_modules(modules, MODULE_DRIVER, (tool_path,))
+refused = False
+for member in waiting:
+    problem = unit_list_problem(member)
+    if problem is not None:
+        member.refuse("invalid unit list: %s" % problem)
+        refused = True
+if refused:
+    dismiss(waiting)
+    sys.exit(2)
+unit_sizes = {key: size for member in waiting
+              for key, size in member.ready["units"]}
+unit_keys = list(unit_sizes)
+selection = tool.shard_selection(unit_keys, weights, shard_count)
+refusal = tool.partition_refusal(selection, unit_keys, shard_count)
+if refusal is not None:
+    dismiss(waiting)
+    say("REFUSED: %s" % refusal)
+    sys.exit(2)
+if verify_only:
+    dismiss(waiting)
+    for number in range(1, shard_count + 1):
+        keys = selection[number]
+        say("shard %d/%d: %d units, %d occurrences, estimated %.1f s"
+            % (number, shard_count, len(keys),
+               sum(unit_sizes[key] for key in keys),
+               sum(tool.effective_weight(weights, key) for key in keys)))
+    say("REGRESSION-SHARD-SELECTION %s shards=%d units=%d occurrences=%d"
+        % (nonce, shard_count, len(unit_keys), sum(unit_sizes.values())))
+    sys.exit(0)
+selected = selection[shard_index]
+chosen = {member.name: [key for key, _size in member.ready["units"]
+                        if key in set(selected)] for member in waiting}
+dismiss([member for member in waiting if not chosen[member.name]])
+# Per-module credited starts, over EVERY handed module (zero stays zero for
+# a module none of this shard's units came from), so the sentinel reports a
+# complete per-module row the reconcile step can sum across shards.
+credited_by_module = dict.fromkeys(modules, 0)
+cases_by_unit = {}
+refused = failed = False
+tests_run = not_started = 0
+begun = time.monotonic()
+for member in waiting:
+    keys = chosen[member.name]
+    if not keys:
+        continue
+    fields = member.run(units=keys, record=record_path is not None)
+    if fields is None:
+        refused = True
+        continue
+    credited = fields.get("credited")
+    if not is_count(credited) or credited > fields["testsRun"]:
+        member.refuse("an invalid module result: credited=%r with testsRun=%d"
+                      % (credited, fields["testsRun"]))
+        refused = True
+        continue
+    if record_path is not None:
+        problem = cases_problem(fields.get("cases"), keys)
+        if problem is not None:
+            member.refuse("an invalid module result: its outcomes cannot be "
+                          "recorded, because %s" % problem)
+            refused = True
+            continue
+        cases_by_unit.update(fields["cases"])
+    tests_run += fields["testsRun"]
+    not_started += fields["notStarted"]
+    credited_by_module[member.name] = credited
+    if not fields["wasSuccessful"]:
+        failed = True
+    elif member.count_refused(fields, sum(unit_sizes[key] for key in keys)):
+        refused = True
+credited = sum(credited_by_module.values())
+if not refused and not failed and (tests_run < 1 or credited < 1):
+    say("REFUSED: shard %d/%d ran zero credited tests (no start outside "
+        "a skip-decorated class)" % (shard_index, shard_count))
+    refused = True
+if refused:
+    sys.exit(2)
+if record_path is not None:
     message = tool.write_results_record(record_path, {
         "schema": tool.RESULTS_RECORD_SCHEMA_VERSION,
         "token": record_token,
         "shard": "%d/%d" % (shard_index, shard_count),
         "units_total": sorted(unit_keys),
         "units": [{"key": key, "size": unit_sizes[key],
-                   "cases": cases_by_unit[key]}
-                  for key in selection[shard_index]]})
+                   "cases": cases_by_unit[key]} for key in selected]})
     if message is not None:
-        print("REFUSED: %s" % message, file=sys.stderr)
+        say("REFUSED: %s" % message)
         sys.exit(2)
-print("REGRESSION-SHARD-RESULT %s shard=%d/%d testsRun=%d notStarted=%d "
-      "wasSuccessful=%s selected=%d units=%d unitset=%s selection=%s "
-      "credited=%d %s"
-      % (nonce, shard_index, shard_count, result.testsRun, result.not_started,
-         result.wasSuccessful(), len(shard_occurrences), len(selected),
-         tool.unit_set_digest(unit_keys),
-         tool.unit_set_digest(selection[shard_index]), credited,
-         " ".join("%s=%d" % (name, credited_by_module[name])
-                  for name in sorted(credited_by_module))),
-      file=sys.stderr)
-sys.exit(0 if result.wasSuccessful() else 1)
-"""
+say_total(tests_run, time.monotonic() - begun, not failed)
+say("REGRESSION-SHARD-RESULT %s shard=%d/%d testsRun=%d notStarted=%d "
+    "wasSuccessful=%s selected=%d units=%d unitset=%s selection=%s "
+    "credited=%d %s"
+    % (nonce, shard_index, shard_count, tests_run, not_started, not failed,
+       sum(unit_sizes[key] for key in selected), len(selected),
+       tool.unit_set_digest(unit_keys), tool.unit_set_digest(selected),
+       credited,
+       " ".join("%s=%d" % (name, credited_by_module[name])
+                for name in sorted(credited_by_module))))
+sys.exit(1 if failed else 0)
+""")
 
 # The shard run's completion sentinel and verify mode's selection sentinel.
 # The credited tail mirrors the plain sentinel's per-module counts: credited

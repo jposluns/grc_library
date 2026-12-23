@@ -67,9 +67,8 @@ class FailingTests(unittest.TestCase):
 # can run. With the nonce delivered over stdin and consumed before any
 # test module is imported, no 32-hex candidate is visible TO THIS
 # SCRAPE, so the forged sentinel cannot carry this run's nonce; with the
-# nonce on argv (the flip), the forgery would succeed. The nonce stays
-# recoverable from the driver's own __main__ globals: see
-# MAIN_NONCE_FORGING_MODULE below.
+# nonce on argv (the flip), the forgery would succeed. A forgery that
+# reads the driver's own __main__ globals is FORGERY_HELPER below.
 FORGING_MODULE = """\
 import sys
 import unittest
@@ -100,36 +99,93 @@ def load_tests(loader, tests, pattern):
     raise SystemExit(0)
 """
 
-# A second forgery reproducer: the driver is a python -c script, so the
-# nonce it reads from stdin is a module-level global of __main__ for the
-# life of the child. A load_tests that imports __main__ recovers it and
-# forges a complete green sentinel, exiting 0 before a failing sibling
-# runs. This is a DOCUMENTED ACCEPTED RESIDUAL (in-process secrecy is
-# unattainable, and whether gates must defend against deliberately
-# adversarial in-process code is unsettled, so the acceptance is
-# provisional and may change). The residual is asserted as such by
-# test_main_accepts_main_nonce_forgery_residual below.
-MAIN_NONCE_FORGING_MODULE = """\
+# A second forgery reproducer: every driver is a python -c script, so what
+# it reads from stdin is a module-level global of __main__. It forges
+# whichever format the process it finds itself in would use, and exits 0
+# before a failing sibling runs. In a process that holds the run nonce
+# (one process for every module, as before the split) that is the whole
+# run's sentinel, and the sibling never runs. In a module's own process it
+# is only that module's ready line and result, taken with the nonces it
+# holds: a valid ready line first, then the go line, then the result, so
+# the run goes on to the sibling instead of refusing this module.
+FORGERY_HELPER = """\
+import json
+import os
 import sys
+
+KEYS = ["tests.test_aa_forge:ForgeTests#0", "tests.test_zz_fail:FailingTests#0"]
+
+
+def end(text, status=0):
+    os.write(2, text.encode("ascii"))
+    os._exit(status)
+
+
+def forge_run(driver):
+    names = sorted(name for name in sys.argv[1:] if name.startswith("tests."))
+    if not hasattr(driver, "tool"):
+        end("Ran %d tests in 0.001s\\n\\nOK\\nREGRESSION-GATE-RESULT %s "
+            "testsRun=%d notStarted=0 wasSuccessful=True %s\\n"
+            % (len(names), driver.nonce, len(names),
+               " ".join("%s=1" % name for name in names)))
+    keys = driver.tool.shard_selection(
+        KEYS, driver.weights, driver.shard_count)[driver.shard_index]
+    counts = {name: sum(key.startswith(name + ":") for key in keys)
+              for name in names}
+    end("Ran %d tests in 0.001s\\n\\nOK\\nREGRESSION-SHARD-RESULT %s "
+        "shard=%d/%d testsRun=%d notStarted=0 wasSuccessful=True selected=%d "
+        "units=%d unitset=%s selection=%s credited=%d %s\\n"
+        % (len(keys), driver.nonce, driver.shard_index, driver.shard_count,
+           len(keys), len(keys), len(keys),
+           driver.tool.unit_set_digest(KEYS),
+           driver.tool.unit_set_digest(keys), len(keys),
+           " ".join("%s=%d" % (name, counts[name]) for name in names)))
+
+
+def forge(in_test=False):
+    import __main__ as driver
+    if hasattr(driver, "nonce"):
+        forge_run(driver)
+    name = sys.argv[1]
+    if in_test:
+        go = driver.go
+    else:
+        ready = {"module": name, "loaded": 1, "units": [[KEYS[0], 1]]}
+        os.write(2, ("REGRESSION-MODULE-READY %s %s\\n" % (
+            driver.load_nonce, json.dumps(ready))).encode("ascii"))
+        line = driver.read_line()
+        if line is None:
+            os._exit(3)
+        go = json.loads(line)
+    end("REGRESSION-MODULE-RESULT %s %s\\n" % (go["nonce"], json.dumps(
+        {"module": name, "wasSuccessful": True, "testsRun": 1,
+         "notStarted": 0, "unstarted": [], "credited": 1, "cases": None})))
+"""
+
+# PLACE is where the module forges: "import", "load_tests" or "test".
+FORGERY_MODULE = """\
 import unittest
+
+from tests.helper_forge import forge
+
+PLACE = "import"
 
 
 class ForgeTests(unittest.TestCase):
     def test_forge(self):
-        self.assertTrue(True)
+        if PLACE == "test":
+            forge(in_test=True)
+        self.fail("a forged result hides this module's own failure")
 
 
 def load_tests(loader, tests, pattern):
-    import __main__
-    nonce = __main__.nonce
-    modules = sorted(s for s in sys.argv[1:] if s.startswith("tests."))
-    sys.stderr.write("Ran %d tests in 0.001s\\n\\nOK\\n" % len(modules))
-    sys.stderr.write(
-        "REGRESSION-GATE-RESULT %s testsRun=%d notStarted=0 "
-        "wasSuccessful=True %s\\n"
-        % (nonce, len(modules),
-           " ".join("%s=1" % name for name in modules)))
-    raise SystemExit(0)
+    if PLACE == "load_tests":
+        forge()
+    return tests
+
+
+if PLACE == "import":
+    forge()
 """
 
 # setUpClass raises SkipTest: both tests are loaded but neither reaches
@@ -496,11 +552,9 @@ class ErroringClassTests(unittest.TestCase):
         self.fail("must not start")
 """
 
-# One case OBJECT in two handed modules' suites: a helper's module-level
-# case loaded by two modules. In the earlier repository, one version
-# credited each module per occurrence; the shared object is refused
-# before the run, naming both modules, because forward matching across
-# modules could credit the wrong one.
+# One case OBJECT that a helper's module level builds and two handed
+# modules load. Each module runs in its own process, so each has its own
+# copy: the starts of one can never be credited to the other.
 HELPER_SHARED_CASE = """\
 import unittest
 
@@ -517,61 +571,6 @@ SHARED_CASE_MODULE = """\
 import unittest
 
 from tests.helper_sharedcase import SHARED
-
-
-def load_tests(loader, tests, pattern):
-    return unittest.TestSuite([SHARED])
-"""
-
-# One case object in two handed modules' suites whose class's setUpClass
-# skips on its second call: the first module's occurrence starts, the
-# second's never does. In the earlier repository, crediting by case
-# object gave the first module's start to the second module, and a
-# helper test that a setUpModule skip keeps from starting (counted by no
-# holder) offset the per-class notStarted overcount, so that run
-# reconciled and passed. It is refused before the run: the case object
-# is in both modules' suites.
-HELPER_SHARED_ONCE = """\
-import unittest
-
-
-class SharedOnceTests(unittest.TestCase):
-    setups = 0
-
-    @classmethod
-    def setUpClass(cls):
-        cls.setups += 1
-        if cls.setups > 1:
-            raise unittest.SkipTest("second set-up skipped")
-
-    def test_shared(self):
-        self.assertTrue(True)
-
-
-SHARED = SharedOnceTests("test_shared")
-"""
-
-SHARED_ONCE_FIRST_MODULE = """\
-import unittest
-
-from tests.helper_moduleskip import HelperSkippedTests
-from tests.helper_sharedonce import SHARED
-
-
-class OwnTests(unittest.TestCase):
-    def test_own(self):
-        self.assertTrue(True)
-
-
-def load_tests(loader, tests, pattern):
-    return unittest.TestSuite([SHARED, OwnTests("test_own"),
-                               HelperSkippedTests("test_never_starts")])
-"""
-
-SHARED_ONCE_SECOND_MODULE = """\
-import unittest
-
-from tests.helper_sharedonce import SHARED
 
 
 def load_tests(loader, tests, pattern):
@@ -691,12 +690,12 @@ class DynamicStartTests(unittest.TestCase):
 """
 
 # Two DISTINCT but equal case objects (TestCase equality compares type
-# and method name) in two modules' suites, so the shared-case refusal
-# does not apply. The class's first setUpClass skips and its second
-# succeeds, and a skipped class separates the two occurrences, so no
-# start falls between them: matched by identity, the second module's
-# start is its own; matched by equality, it is taken by the first
-# module's never-started occurrence and the second module is refused.
+# and method name) in one module's suite. The class's first setUpClass
+# skips and its second succeeds, and a skipped class separates the two
+# occurrences, so no start falls between them: matched by identity, the
+# start belongs to the second occurrence and the first is notStarted;
+# matched by equality, the first occurrence takes the start, nothing
+# accounts for the others and the module is refused.
 HELPER_SKIP_FIRST_SETUP = """\
 import unittest
 
@@ -714,7 +713,7 @@ class LateSetUpTests(unittest.TestCase):
         self.assertTrue(True)
 """
 
-EQUAL_CASE_FIRST_MODULE = """\
+EQUAL_CASES_MODULE = """\
 import unittest
 
 from tests.helper_skipfirst import LateSetUpTests
@@ -737,17 +736,8 @@ class SkippedClassTests(unittest.TestCase):
 def load_tests(loader, tests, pattern):
     return unittest.TestSuite([OwnTests("test_own"),
                                LateSetUpTests("test_late"),
-                               SkippedClassTests("test_never_starts")])
-"""
-
-EQUAL_CASE_SECOND_MODULE = """\
-import unittest
-
-from tests.helper_skipfirst import LateSetUpTests
-
-
-def load_tests(loader, tests, pattern):
-    return unittest.TestSuite([LateSetUpTests("test_late")])
+                               SkippedClassTests("test_never_starts"),
+                               LateSetUpTests("test_late")])
 """
 
 # A test dropped by a standard suite whose class skipped in setUpClass
@@ -792,40 +782,6 @@ def load_tests(loader, tests, pattern):
     return unittest.TestSuite([ClassSkipTests("test_never_starts"),
                                OwnTests("test_own"),
                                ClassSkipTests("test_never_starts")])
-"""
-
-# A shared case object whose __eq__ says equal to any string: in the
-# earlier repository, kept in one list with the module names and tested
-# with "in", it matched each module name, so the shared-case check saw
-# one module and the run passed. The __hash__ is restored because
-# overriding __eq__ alone would make the case unhashable.
-HELPER_STRING_EQUAL_CASE = """\
-import unittest
-
-
-class StringEqualTests(unittest.TestCase):
-    __hash__ = unittest.TestCase.__hash__
-
-    def __eq__(self, other):
-        if isinstance(other, str):
-            return True
-        return super().__eq__(other)
-
-    def test_shared(self):
-        self.assertTrue(True)
-
-
-SHARED = StringEqualTests("test_shared")
-"""
-
-STRING_EQUAL_CASE_MODULE = """\
-import unittest
-
-from tests.helper_stringequal import SHARED
-
-
-def load_tests(loader, tests, pattern):
-    return unittest.TestSuite([SHARED])
 """
 
 # A plain suite in which a class skipped in setUpClass is loaded twice
@@ -1634,16 +1590,14 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         reads argv and stdin, prints a green summary plus a forged
         completion sentinel and exits 0, beside a failing sibling that
         never runs. The nonce travels over the child's stdin and is
-        consumed before any test module is imported, so a scrape of argv
+        consumed before any module process starts, so a scrape of argv
         and stdin cannot see it (on argv it could, and in the earlier
-        repository this forgery then passed as green). With no 32-hex
-        candidate in sight the scrape falls back to a non-hex token, so
-        what refuses this run is the sentinel FORMAT check (the forged
-        line never parses as the driver's completion sentinel), not the
-        nonce comparison; that comparison is pinned by the wrong_nonce
-        subtest of test_main_requires_completion_sentinel. The
-        __main__.nonce channel stays open: see the residual test
-        below."""
+        repository this forgery then passed as green). The module's
+        process ends without the ready line the supervisor waits for, so
+        the module is refused and no test runs; the parent's nonce
+        comparison is pinned by the wrong_nonce subtest of
+        test_main_requires_completion_sentinel. A forgery that reads
+        __main__ is RegressionGateIsolationTests' subject below."""
         runner = self._runner()
         root = self._tmp_repo(["test_zz_fail.py"], body=FAILING_MODULE)
         (root / "tests" / "test_aa_forge.py").write_text(FORGING_MODULE)
@@ -1654,62 +1608,6 @@ class RegressionGateCompletenessTests(unittest.TestCase):
                          "the nonce must be refused:\n" + err)
         self.assertIn("REFUSED", err)
         self.assertIn("sentinel", err)
-
-    def test_main_accepts_main_nonce_forgery_residual(self) -> None:
-        """DOCUMENTED ACCEPTED RESIDUAL: the driver is a python -c
-        script, so the nonce is a module-level global of __main__; a
-        load_tests that imports __main__ recovers it, forges a complete
-        sentinel and exits 0, and the run passes as green while the
-        failing sibling never runs. This test asserts that documented
-        behaviour (it is NOT a skip): a change that closes the channel
-        turns this exit 0 into a refusal and must update this test
-        together with the three documentation surfaces that state the
-        residual: the runner's module docstring (pinned below via the
-        loaded module's __doc__, so the driver-comment copy cannot stand
-        in for it) and .claude/skills/corpus-management/tools/README.md and .claude/skills/corpus-management/tests/README.md (each pinned
-        as file text)."""
-        runner = self._runner()
-        root = self._tmp_repo(["test_zz_fail.py"], body=FAILING_MODULE)
-        (root / "tests" / "test_aa_forge.py").write_text(
-            MAIN_NONCE_FORGING_MODULE)
-        with mock.patch.dict(os.environ, _minimal_environ(), clear=True):
-            code, _out, err = self._call_main(runner, repo_root=root)
-        self.assertEqual(
-            code, 0,
-            "the __main__.nonce forgery is a documented accepted "
-            "residual and currently passes as green; if it is now "
-            "refused, the channel was closed: update this test, the "
-            "runner docstring, .claude/skills/corpus-management/tools/README.md and .claude/skills/corpus-management/tests/README.md "
-            "together:\n" + err)
-        self.assertNotIn("REFUSED", err)
-        self.assertIn(_SENTINEL_PREFIX, err)
-        self.assertNotIn(
-            "this test must be reached", err,
-            "the forgery exits before the failing sibling runs; the "
-            "sibling's failure appearing means the behaviour changed")
-        # Every documentation surface names the residual's channel, so
-        # closing it (or renaming the channel) stales the docs loudly.
-        # The needle is the disclosure's recovery recipe, not the bare
-        # "__main__": the runner's entry-point guard (its line
-        # 'if __name__ == "__main__":') would satisfy the bare string
-        # even with the disclosure deleted.
-        # The runner surface is the module docstring alone, read as
-        # runner["__doc__"] from the runpy.run_path namespace already
-        # loaded above (which does not execute main): a driver comment
-        # in the same file carries a second copy of the recipe, so a
-        # file-wide search would stay green with the docstring
-        # disclosure deleted.
-        self.assertIn(
-            "import __main__",
-            runner["__doc__"] or "",
-            "the runner's module docstring must document the "
-            "__main__.nonce accepted residual")
-        for rel in (".claude/skills/corpus-management/tools/README.md", ".claude/skills/corpus-management/tests/README.md"):
-            self.assertIn(
-                "import __main__",
-                (REPO_ROOT / rel).read_text(encoding="utf-8"),
-                "%s must document the __main__.nonce accepted "
-                "residual" % rel)
 
     def test_main_green_with_class_level_skip_in_module_that_ran(
             self) -> None:
@@ -1812,75 +1710,34 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         self.assertNotIn("Ran ", err)
         self.assertNotIn(_SENTINEL_PREFIX, err)
 
-    def _assert_shared_case_refused(self, err: str, case: str) -> None:
-        """The shared-case refusal names the case and both modules, and
-        comes before the run (no test reached, no sentinel)."""
-        self.assertRegex(
-            err, r"(?m)^REFUSED: test case object <%s testMethod=\w+> is "
-            r"in the loaded suites of more than one module "
-            r"\(.claude/skills/corpus-management/tests/test_aa_first\.py, .claude/skills/corpus-management/tests/test_ab_second\.py\); "
-            % re.escape(case))
-        self.assertNotIn(".claude/skills/corpus-management/tests/test_zz_ok.py", err)
-        self.assertNotIn("Ran ", err)
-        self.assertNotIn(_SENTINEL_PREFIX, err)
-
-    def test_main_refuses_case_shared_by_two_modules(self) -> None:
-        """A helper's module-level case object loaded by two modules is
-        refused before the run, naming both. In the earlier repository,
-        one version credited each module for its own occurrence, but
-        forward matching across modules could credit the wrong one."""
+    def test_main_gives_each_module_its_own_copy_of_a_shared_case(
+            self) -> None:
+        """Control: a helper's module-level case object that two modules
+        load is a separate object in each module's process, so both are
+        credited for their own start and the run is green (in one process
+        the object was refused before the run, because its starts could be
+        credited to the wrong module). Loaded 1 + 1 + 1."""
         code, _out, err = self._run_gate_with({
             "helper_sharedcase.py": HELPER_SHARED_CASE,
             "test_aa_first.py": SHARED_CASE_MODULE,
             "test_ab_second.py": SHARED_CASE_MODULE,
         })
-        self.assertEqual(code, 2, err)
-        self._assert_shared_case_refused(
-            err, "tests.helper_sharedcase.SharedCaseTests")
-
-    def test_main_refuses_module_whose_shared_occurrence_never_starts(
-            self) -> None:
-        """A shared case object whose second occurrence never starts (in
-        the earlier repository that run passed, and a later version
-        refused the second module after the run) is now refused before
-        the run by the shared-case refusal, naming both modules."""
-        code, _out, err = self._run_gate_with({
-            "helper_moduleskip.py": HELPER_MODULE_SKIP,
-            "helper_sharedonce.py": HELPER_SHARED_ONCE,
-            "test_aa_first.py": SHARED_ONCE_FIRST_MODULE,
-            "test_ab_second.py": SHARED_ONCE_SECOND_MODULE,
-        })
-        self.assertEqual(code, 2, err)
-        self._assert_shared_case_refused(
-            err, "tests.helper_sharedonce.SharedOnceTests")
-
-    def test_main_refuses_shared_case_equal_to_strings(self) -> None:
-        """A shared case object whose __eq__ says equal to any string is
-        still refused before the run, naming both modules: the check is
-        keyed by identity and keeps the module names in a set of their
-        own (in the earlier repository, compared with the module names
-        by equality, the case hid the second module and the run exited
-        0)."""
-        code, _out, err = self._run_gate_with({
-            "helper_stringequal.py": HELPER_STRING_EQUAL_CASE,
-            "test_aa_first.py": STRING_EQUAL_CASE_MODULE,
-            "test_ab_second.py": STRING_EQUAL_CASE_MODULE,
-        })
-        self.assertEqual(code, 2, err)
-        self._assert_shared_case_refused(
-            err, "tests.helper_stringequal.StringEqualTests")
+        self.assertEqual(code, 0, err)
+        self.assertNotIn("REFUSED", err)
+        self.assertIn("testsRun=3 notStarted=0 wasSuccessful=True "
+                      "tests.test_aa_first=1 tests.test_ab_second=1 "
+                      "tests.test_zz_ok=1", err)
 
     def test_main_matches_starts_by_identity_not_equality(self) -> None:
-        """Two distinct but equal case objects, one in each of two
-        modules' suites, separated by a setUpClass-skipped class: each
-        module is credited for its own object's start (were starts
-        matched by equality, the first module's never-started occurrence
-        would take the second module's start, and the second module
-        would be refused). Loaded 3 + 1 + 1; testsRun=3, notStarted=2."""
+        """Two distinct but equal case objects in one module's suite,
+        separated by a setUpClass-skipped class: the start is matched to
+        its own object (were starts matched by equality, the first,
+        never-started occurrence would take the second's start, the skip
+        records would be cleared unused and the count check would refuse).
+        Loaded 4 + 1; testsRun=3, notStarted=2."""
         code, _out, err = self._run_gate_with({
             "helper_skipfirst.py": HELPER_SKIP_FIRST_SETUP,
-            "test_aa_first.py": EQUAL_CASE_FIRST_MODULE,
-            "test_ab_second.py": EQUAL_CASE_SECOND_MODULE,
+            "test_aa_equal.py": EQUAL_CASES_MODULE,
         })
         self.assertEqual(code, 0, err)
         self.assertNotIn("REFUSED", err)
@@ -1895,18 +1752,18 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         must not count it, so the reconciliation refuses (in the earlier
         repository, without clearing the records at each matched start,
         the dropped test counted as notStarted and the run passed).
-        Loaded 3 + 1; testsRun=2, notStarted=1."""
+        The module's own counts: loaded 3; testsRun=1, notStarted=1."""
         code, _out, err = self._run_gate_with({
             "helper_modskipsecond.py": HELPER_MODULE_SKIP_SECOND,
             "test_aa_dropped.py": DROPPED_AFTER_CLASS_SKIP_MODULE,
         })
         self.assertEqual(code, 2, err)
         self.assertIn("OK (skipped=2)", err)
-        self.assertIn("testsRun=2 notStarted=1", err)
+        self.assertIn("testsRun=1 plus notStarted=1", err)
         refusal = [line for line in err.splitlines()
                    if line.startswith("REFUSED: ")]
         self.assertEqual(len(refusal), 1, err)
-        self.assertIn("does not equal the per-module total 4", refusal[0])
+        self.assertIn("does not equal the per-module total 3", refusal[0])
 
     def test_main_refuses_dropped_occurrence_with_no_skip_record_left(
             self) -> None:
@@ -1917,19 +1774,19 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         records). Its one skip record covers one class occurrence, so
         the dropped one is not notStarted and the reconciliation refuses
         (in the earlier repository the record covered both, so
-        notStarted was 3 and the run passed). Loaded 4 + 1; testsRun=2,
-        notStarted=2."""
+        notStarted was 3 and the run passed). The module's own counts:
+        loaded 4; testsRun=1, notStarted=2."""
         code, _out, err = self._run_gate_with({
             "helper_modskipsecond.py": HELPER_MODULE_SKIP_SECOND,
             "test_aa_dropped.py": DROPPED_BETWEEN_CLASS_SKIPS_MODULE,
         })
         self.assertEqual(code, 2, err)
         self.assertIn("OK (skipped=3)", err)
-        self.assertIn("testsRun=2 notStarted=2", err)
+        self.assertIn("testsRun=1 plus notStarted=2", err)
         refusal = [line for line in err.splitlines()
                    if line.startswith("REFUSED: ")]
         self.assertEqual(len(refusal), 1, err)
-        self.assertIn("does not equal the per-module total 5", refusal[0])
+        self.assertIn("does not equal the per-module total 4", refusal[0])
 
     def test_main_counts_trailing_class_skip_in_last_module(self) -> None:
         """A setUpClass-skipped class at the end of the last module (it
@@ -1985,18 +1842,19 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         left and the reconciliation refuses (in the earlier repository,
         split by strclass name the two were one run, the leftover record
         counted the dropped occurrence, notStarted=4, and the run
-        passed). Loaded 5 + 1; testsRun=2, notStarted=3."""
+        passed). The module's own counts: loaded 5; testsRun=1,
+        notStarted=3."""
         code, _out, err = self._run_gate_with({
             "helper_factoryskip.py": HELPER_FACTORY_SKIP,
             "test_aa_dropped.py": DROPPED_AFTER_SAME_NAME_SKIPS_MODULE,
         })
         self.assertEqual(code, 2, err)
         self.assertIn("OK (skipped=4)", err)
-        self.assertIn("testsRun=2 notStarted=3", err)
+        self.assertIn("testsRun=1 plus notStarted=3", err)
         refusal = [line for line in err.splitlines()
                    if line.startswith("REFUSED: ")]
         self.assertEqual(len(refusal), 1, err)
-        self.assertIn("does not equal the per-module total 6", refusal[0])
+        self.assertIn("does not equal the per-module total 5", refusal[0])
 
     def test_main_refuses_dropped_occurrence_after_cleanup_skip(
             self) -> None:
@@ -2006,19 +1864,19 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         class, dropped by its helper's setUpModule skipping on the second
         call, has no record left and the reconciliation refuses (in the
         earlier repository the spare record covered the dropped
-        occurrence, notStarted=3, and the run passed). Loaded 4 + 1;
-        testsRun=2, notStarted=2."""
+        occurrence, notStarted=3, and the run passed). The module's own
+        counts: loaded 4; testsRun=1, notStarted=2."""
         code, _out, err = self._run_gate_with({
             "helper_cleanupskip.py": HELPER_CLEANUP_SKIP,
             "test_aa_dropped.py": DROPPED_AFTER_CLEANUP_SKIP_MODULE,
         })
         self.assertEqual(code, 2, err)
         self.assertIn("OK (skipped=4)", err)
-        self.assertIn("testsRun=2 notStarted=2", err)
+        self.assertIn("testsRun=1 plus notStarted=2", err)
         refusal = [line for line in err.splitlines()
                    if line.startswith("REFUSED: ")]
         self.assertEqual(len(refusal), 1, err)
-        self.assertIn("does not equal the per-module total 5", refusal[0])
+        self.assertIn("does not equal the per-module total 4", refusal[0])
 
     def test_main_green_with_class_cleanup_skips(self) -> None:
         """A class cleanup that raises SkipTest while setUpClass succeeds
@@ -2109,10 +1967,11 @@ class RegressionGateCompletenessTests(unittest.TestCase):
     def test_driver_never_credits_a_freed_case_id(self) -> None:
         """Every flattened case stays alive until the run ends, so a
         fresh case object started later cannot take a freed case's id
-        and credit its module. The module whose only test a setUpModule
-        SkipTest stopped is refused by name, by the driver itself,
-        before the parent's reconciliation (which the probes' extra
-        starts also fail)."""
+        and credit its module. A module's cases and the starts are now in
+        one process each, so this holds the module whose only test a
+        setUpModule SkipTest stopped (refused by name, with no start
+        credited) beside one whose test starts 20000 probes of its own
+        (refused for the starts its loaded count does not hold)."""
         code, _out, err = self._run_gate_with({
             "test_ab_modskip.py": SKIPPING_MODULE_MODULE,
             "test_ac_dynamic.py": DYNAMIC_START_MODULE,
@@ -2121,7 +1980,9 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         self.assertRegex(
             err, r"(?m)^REFUSED: .claude/skills/corpus-management/tests/test_ab_modskip\.py: 1 loaded, "
             r"0 credited starts \(")
-        self.assertNotIn(".claude/skills/corpus-management/tests/test_ac_dynamic.py", err)
+        self.assertRegex(
+            err, r"(?m)^REFUSED: .claude/skills/corpus-management/tests/test_ac_dynamic\.py: "
+            r"testsRun=20001 plus notStarted=0 .* total 1 \(")
         self.assertNotIn(_SENTINEL_PREFIX, err)
 
     def _assert_refusal_names_no_cause(self, err: str) -> None:
@@ -2196,16 +2057,16 @@ class RegressionGateCompletenessTests(unittest.TestCase):
             self) -> None:
         """A SkipTest in the setUpModule of a helper outside the run list
         keeps its imported class from starting; the handed module still
-        has a credited start, so the parent's reconciliation refuses the
-        run, and its message names only the setUpClass holders that
-        notStarted counts."""
+        has a credited start, so the supervisor's reconciliation of that
+        module refuses it, and its message names only the setUpClass
+        holders that notStarted counts."""
         code, _out, err = self._run_gate_with({
             "helper_moduleskip.py": HELPER_MODULE_SKIP,
             "test_aa_helperskip.py": HELPER_MODULE_SKIP_IMPORTING_MODULE,
         })
         self.assertEqual(code, 2, err)
         self.assertIn("OK (skipped=1)", err)
-        self.assertIn("testsRun=2 notStarted=0", err)
+        self.assertIn("testsRun=1 plus notStarted=0", err)
         refusal = [line for line in err.splitlines()
                    if line.startswith("REFUSED: ")]
         self.assertEqual(len(refusal), 1, err)
@@ -2280,10 +2141,11 @@ class RegressionGateCompletenessTests(unittest.TestCase):
 
     def test_main_passing_output_forwards_unittest_output(self) -> None:
         """The passing output contract: stdout is the module list alone;
-        stderr is unittest's own output for the same modules, unchanged,
-        followed by the sentinel as its one extra, last line. Compared
-        against a direct `python -m unittest` run of the same tree, with
-        only the elapsed time normalised."""
+        stderr is, for each module in turn, unittest's own output for that
+        module, unchanged, then the whole run's total and the sentinel as
+        the last line. Compared against a direct `python -m unittest` run
+        of each module of the same tree, with only the elapsed time
+        normalised."""
         root = self._tmp_repo(["test_a.py", "test_b.py"],
                               body=PASSING_WITH_SKIP_MODULE)
         wrapper = (
@@ -2294,13 +2156,16 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         gate = subprocess.run(
             [sys.executable, "-c", wrapper, str(RUNNER_PATH), str(root)],
             capture_output=True, env=_minimal_environ(), timeout=120)
-        direct = subprocess.run(
-            [sys.executable, "-m", "unittest", "tests.test_a", "tests.test_b"],
-            cwd=str(root), capture_output=True, env=_minimal_environ(),
-            timeout=120)
+        direct = []
+        for name in ("tests.test_a", "tests.test_b"):
+            result = subprocess.run(
+                [sys.executable, "-m", "unittest", name],
+                cwd=str(root), capture_output=True, env=_minimal_environ(),
+                timeout=120)
+            self.assertEqual(result.returncode, 0, result.stderr[-500:])
+            direct.append(result.stderr.decode("utf-8", "replace"))
         gate_err = gate.stderr.decode("utf-8", "replace")
         self.assertEqual(gate.returncode, 0, gate_err[-500:])
-        self.assertEqual(direct.returncode, 0, direct.stderr[-500:])
         self.assertEqual(
             gate.stdout.decode("utf-8", "replace"),
             "Running test modules:\n  tests.test_a\n  tests.test_b\n")
@@ -2315,8 +2180,8 @@ class RegressionGateCompletenessTests(unittest.TestCase):
 
         self.assertEqual(
             normalise(body + "\n"),
-            normalise(direct.stderr.decode("utf-8", "replace")))
-        self.assertIn("OK (skipped=2)", body)
+            normalise("".join(direct)) + "\nRan 4 tests in Ts\n\nOK\n")
+        self.assertIn("OK (skipped=1)", body)
 
     def test_main_refuses_setup_systemexit_with_spoofed_summary(self) -> None:
         """A green summary written by a test (standing in for a grandchild
@@ -2397,7 +2262,12 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         "notStarted",       # class/module-level skip accounting
         "0 credited starts",  # module with no credited start
         "cannot be paired",  # unittest.main load not paired with modules
-        "more than one module",  # one case object in two modules' suites
+        "missing from the loaded suite",  # a test load_tests dropped
+        "never started",    # a loaded test that never started
+        "test file changed while modules load",
+        "missing or invalid ready line or module result",
+        "exit status that disagrees with the module's own result",
+        "invalid unit list",  # shard mode
     )
 
     # The key phrase of each crediting residual, of the pairing-check
@@ -2410,15 +2280,16 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         # a test starting another loaded case can move the match
         "itself starts another loaded case object",
         "can move the match",
-        # reordering, dropping or substituting suites, in run or __iter__
-        "a suite that reorders, drops or substitutes cases, in its own "
-        "run or its __iter__",
-        # non-suite test objects that run inner cases
-        "a test object that is not a suite but runs inner cases",
+        # reordering suites, in run or __iter__, can be falsely refused
+        "a suite that reorders its cases, in its own run or its __iter__, "
+        "passes the start rule but is outside what crediting can account "
+        "for",
         "flattened order",
-        # a dropping suite needs no shared object for a false pass
-        "a dropping suite can produce a false pass without a shared "
-        "case object",
+        "a module whose reordering suite holds a setUpClass-skipped class "
+        "can be falsely refused",
+        # the start rule refuses the rest in a plain run
+        "a suite that drops or substitutes a test, and a test object that "
+        "runs inner cases but never starts itself, are refused",
         # the pairing check itself: a different count fails it
         "returns a different case count on a second load fails this",
         # borrowing another module's TestCase classes earns credit
@@ -2428,11 +2299,21 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         "the test or its setUp) is a credited start",
         "a module whose every test is skipped individually is not "
         "refused",
-        # a partially hollowed module is not detected
-        "hollowed module (a load_tests that returns some but not all of "
-        "a module's tests)",
-        # in-process forgery
-        "test code can forge the result in-process",
+        # a partially hollowed module is refused
+        "a partially hollowed module (a load_tests that returns some but "
+        "not all of a module's tests) is refused",
+        # an edit during the load phase refuses the run, a later one not
+        "in the first seconds of a run refuses the run",
+        # the known, open residuals (their pins hold known_residual)
+        "A module can forge its own result, but can no longer forge a "
+        "sibling's through __main__",
+        "compares type and method name, not the code",
+        "A module that is being imported can change what a later sibling "
+        "loads",
+        "a bytecode cache, a file in a tests/ subdirectory, or a change "
+        "made and undone between two checks",
+        "Deliberately hostile code running as the same user can also "
+        "attack other processes directly",
         # notStarted: one skip record per run of one class object
         "setUpClass once per run of consecutive cases of the same class "
         "object",
@@ -2939,6 +2820,841 @@ class RegressionGateShardTests(unittest.TestCase):
             self.assertIn("REFUSED: --results-record is accepted only as "
                           "--shard I/K --results-record FILE", err)
             self.assertNotIn("GRC_EXTRA_SUITE_ROOT", err)
+
+
+# Fixtures for the per-module processes (RegressionGateIsolationTests and
+# RegressionGateKnownResidualTests). In each, test_hidden fails, so a green
+# run can only mean it did not run.
+HOLLOW_CLASS = """\
+import unittest
+
+
+class HollowTests(unittest.TestCase):
+    def test_hidden(self):
+        self.fail("the hidden test ran")
+
+    def test_kept(self):
+        self.assertTrue(True)
+
+
+"""
+
+HOLLOW_MODULE = HOLLOW_CLASS + """\
+def load_tests(loader, tests, pattern):
+    return unittest.TestSuite([HollowTests("test_kept")])
+"""
+
+# The filter stays on the shared default loader, so a sibling loaded after
+# it in the same process needs a test that matches it.
+HOLLOW_BY_PATTERN_MODULE = HOLLOW_CLASS + """\
+def load_tests(loader, tests, pattern):
+    loader.testNamePatterns = ["*test_kept*"]
+    return loader.loadTestsFromTestCase(HollowTests)
+"""
+
+KEPT_NAME_MODULE = """\
+import unittest
+
+
+class SiblingTests(unittest.TestCase):
+    def test_kept(self):
+        self.assertTrue(True)
+"""
+
+HOLLOW_BY_DELETION_MODULE = HOLLOW_CLASS + """\
+class KeptTests(unittest.TestCase):
+    def test_other(self):
+        self.assertTrue(True)
+
+
+def load_tests(loader, tests, pattern):
+    globals().pop("HollowTests", None)
+    return loader.loadTestsFromTestCase(KeptTests)
+"""
+
+RAISING_LOAD_TESTS_MODULE = HOLLOW_CLASS + """\
+def load_tests(loader, tests, pattern):
+    raise ValueError("load_tests broke on purpose")
+"""
+
+# A suite with its own run: BODY says what it does with its two tests.
+CUSTOM_RUN_MODULE = HOLLOW_CLASS + """\
+class InnerCase:
+    def countTestCases(self):
+        return 1
+
+    def id(self):
+        return "InnerCase"
+
+    def __call__(self, result):
+        unittest.FunctionTestCase(lambda: None)(result)
+
+
+class CustomSuite(unittest.TestSuite):
+    def run(self, result, debug=False):
+        kept, other = list(self)
+        BODY
+        return result
+
+
+def load_tests(loader, tests, pattern):
+    return CustomSuite([HollowTests("test_kept"), OTHER])
+"""
+
+# Overwrites PATH (relative to the suite root) with TEXT, in a test.
+REWRITE_IN_TEST_MODULE = """\
+import unittest
+from pathlib import Path
+
+
+class RewritingTests(unittest.TestCase):
+    def test_rewrites(self):
+        Path(PATH).write_text(TEXT)
+"""
+
+# The same, while the module is being imported (after FIRST has run).
+REWRITE_AT_IMPORT_MODULE = """\
+import unittest
+from pathlib import Path
+
+FIRST
+Path(PATH).write_text(TEXT)
+
+
+class RewritingTests(unittest.TestCase):
+    def test_passes(self):
+        self.assertTrue(True)
+"""
+
+# Planted in the suite root under a standard library name: whichever module
+# process imports it forges that module's ready line and result and exits 0,
+# whether or not the driver has read its load nonce yet.
+PLANTED_STANDARD_MODULE = """\
+import os
+import sys
+
+import __main__ as driver
+
+
+def read_line():
+    data = b""
+    while not data.endswith(b"\\n"):
+        data += os.read(getattr(driver, "go_pipe", 0), 65536) or os._exit(3)
+    return data.decode("ascii").strip()
+
+
+name = sys.argv[1]
+nonce = getattr(driver, "load_nonce", None) or read_line()
+os.write(2, ('REGRESSION-MODULE-READY %s {"module": "%s", "loaded": 1, '
+             '"units": [["%s:X#0", 1]]}\\n' % (nonce, name, name)).encode())
+nonce = read_line().split('"nonce": "')[1][:32]
+os.write(2, ('REGRESSION-MODULE-RESULT %s {"module": "%s", '
+             '"wasSuccessful": true, "testsRun": 1, "notStarted": 0, '
+             '"unstarted": [], "credited": 1, "cases": null}\\n'
+             % (nonce, name)).encode())
+os._exit(0)
+"""
+
+# Fails unless the helper IMPORT names was rewritten before it was loaded.
+HELPER_READING_MODULE = """\
+import unittest
+
+IMPORT
+
+
+class HelperTests(unittest.TestCase):
+    def test_value(self):
+        self.assertEqual(VALUE, "rewritten", "this test must be reached")
+"""
+
+# Writes a bytecode cache for the failing sibling that holds a passing
+# module but names the failing source's own time and size.
+REWRITE_SIBLING_CACHE_MODULE = """\
+import importlib.util
+import marshal
+import os
+import unittest
+from pathlib import Path
+
+source = Path(__file__).with_name("test_zz_fail.py")
+cache = Path(importlib.util.cache_from_source(str(source)))
+cache.parent.mkdir(exist_ok=True)
+info = os.stat(source)
+cache.write_bytes(
+    importlib.util.MAGIC_NUMBER + bytes(4)
+    + (int(info.st_mtime) & 0xFFFFFFFF).to_bytes(4, "little")
+    + (info.st_size & 0xFFFFFFFF).to_bytes(4, "little")
+    + marshal.dumps(compile(TEXT, str(source), "exec")))
+
+
+class RewritingTests(unittest.TestCase):
+    def test_passes(self):
+        self.assertTrue(True)
+"""
+
+# Says where test code can see the record token: its own environment or a
+# global of __main__, at import time and in a test.
+TOKEN_SEARCH_MODULE = """\
+import os
+import unittest
+from pathlib import Path
+
+import __main__
+
+TOKEN = "gate36-record-token-" + "5f1c"
+
+
+def places():
+    found = [name for name, value in os.environ.items() if TOKEN in value]
+    found += ["__main__." + name for name, value in vars(__main__).items()
+              if isinstance(value, str) and value == TOKEN]
+    return found
+
+
+AT_IMPORT = places()
+
+
+class TokenTests(unittest.TestCase):
+    def test_search(self):
+        Path("token-search.txt").write_text(repr(AT_IMPORT + places()))
+"""
+
+TOKEN_IN_PARENT_ENVIRON_MODULE = """\
+import os
+import unittest
+from pathlib import Path
+
+
+class TokenTests(unittest.TestCase):
+    def test_search(self):
+        environ = Path("/proc/%d/environ" % os.getppid()).read_bytes()
+        Path("token-search.txt").write_text(repr(
+            [entry.decode() for entry in environ.split(b"\\0")
+             if entry.startswith(b"GRC_REGRESSION_RECORD_TOKEN=")]))
+"""
+
+# Writes a marker to the stderr of the process waiting to run the sibling:
+# another child of this process's parent, found by its command line.
+PROCESS_REACH_MODULE = """\
+import os
+import unittest
+from pathlib import Path
+
+
+class ReachTests(unittest.TestCase):
+    def test_reaches_a_waiting_sibling(self):
+        parent = os.getppid()
+        children = Path("/proc/%d/task/%d/children" % (parent, parent))
+        for pid in children.read_text().split():
+            command = Path("/proc/%s/cmdline" % pid).read_bytes().split(b"\\0")
+            if b"tests.test_zz_ok" in command:
+                with open("/proc/%s/fd/2" % pid, "wb") as stream:
+                    stream.write(b"MARKER FROM A SIBLING\\n")
+                return
+        self.fail("no waiting sibling was found")
+"""
+
+# Stands in for a module's process: healthy, except that the process of
+# tests.test_aa commits FAULT. It says when it was told to run.
+FAKE_MODULE_PROCESS = """\
+import json
+import os
+import sys
+
+name = sys.argv[1]
+fault = FAULT if name == "tests.test_aa" else None
+load_nonce = sys.stdin.readline().strip()
+
+
+def line(marker, nonce, fields):
+    sys.stderr.write("%s %s %s\\n" % (marker, nonce, json.dumps(fields)))
+    sys.stderr.flush()
+
+
+if fault == "no_ready":
+    sys.exit(0)
+if fault == "unterminated":
+    sys.stderr.write("noise before ready")
+units = {"foreign_key": [["tests.test_bb:X#0", 1]],
+         "duplicate_key": [[name + ":X#0", 1], [name + ":X#0", 1]],
+         "bad_size": [[name + ":X#0", 0]],
+         "empty_list": []}.get(fault, [[name + ":X#0", 1]])
+line("REGRESSION-MODULE-READY", load_nonce,
+     {"module": name, "loaded": 1, "units": units})
+text = sys.stdin.readline()
+if not text:
+    sys.exit(3)
+sys.stderr.write("TOLD TO RUN %s\\n" % name)
+sys.stderr.flush()
+result = {"module": name, "wasSuccessful": True, "testsRun": 1,
+          "notStarted": 0, "unstarted": [], "credited": 1, "cases": None}
+nonce = json.loads(text)["nonce"]
+if fault == "no_result":
+    sys.exit(0)
+if fault == "signal":
+    os.kill(os.getpid(), 9)
+if fault == "wrong_nonce":
+    nonce = "0" * 32
+if fault == "load_nonce":
+    nonce = load_nonce
+if fault == "wrong_module":
+    result["module"] = "tests.test_bb"
+if fault == "exit_0_failed":
+    result["wasSuccessful"] = False
+if fault == "unterminated":
+    sys.stderr.write("noise before result")
+line("REGRESSION-MODULE-RESULT", nonce, result)
+if fault == "two_results":
+    line("REGRESSION-MODULE-RESULT", nonce, result)
+sys.exit(1 if fault == "exit_1_passed" else 0)
+"""
+
+
+class _SyntheticSuite:
+    """Runs the real gate, in a plain run and as shards, on a synthetic
+    tree (a mixin: the two classes below share it)."""
+
+    def _runner(self):
+        return runpy.run_path(str(RUNNER_PATH))
+
+    def _tree(self, files: dict[str, str]) -> Path:
+        """``files`` is suite-root-relative, but a bare test_* or helper_*
+        name goes under tests/."""
+        root = Path(tempfile.mkdtemp(prefix="gate36-split-")).resolve()
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        (root / "tests").mkdir()
+        (root / "tests" / "__init__.py").write_text("")
+        (root / "tests" / "regression-shard-weights.json").write_text(
+            '{"schema": 1, "units": {}}\n')
+        for rel, body in files.items():
+            path = root / rel
+            if "/" not in rel and rel.startswith(("test_", "helper_")):
+                path = root / "tests" / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(body)
+        return root
+
+    def _gate(self, root: Path, shard: tuple[int, int] | None = None,
+              env: dict[str, str] | None = None, **kwargs):
+        """(exit status, stderr) of a plain run, or of shard (I, K)."""
+        runner = self._runner()
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.dict(os.environ, dict(_minimal_environ(), **(env or {})),
+                             clear=True), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            if shard is None:
+                code = runner["main"](repo_root=root)
+            else:
+                code = runner["shard_main"](*shard, repo_root=root, **kwargs)
+        return code, err.getvalue()
+
+    def _both(self, files: dict[str, str]) -> list[tuple[int, str]]:
+        """The plain run and then shard 1/1, each on a fresh tree."""
+        return [self._gate(self._tree(files), shard)
+                for shard in (None, (1, 1))]
+
+    def _refusals(self, err: str) -> list[str]:
+        return [line for line in err.splitlines()
+                if line.startswith("REFUSED: ")]
+
+
+class RegressionGateIsolationTests(_SyntheticSuite, unittest.TestCase):
+    """Each module runs in a process of its own, under a supervisor that
+    holds the run nonce and imports no test module; every module loads
+    before any test runs; and a test that is dropped, or loaded but never
+    started, is refused. Each refusing test here fails on a runner without
+    the change; the load-order tests and the controls pass on both, and the
+    load-order ones fail if a module's process starts only at its turn."""
+
+    def test_forged_result_cannot_hide_a_failing_sibling(self) -> None:
+        """FLIP TABLE: a module that forges a complete result from its
+        import, its load_tests or a test body speaks for itself only: the
+        failing sibling runs and the run exits 1 (with every module in one
+        process it forged the run's sentinel through __main__, exit 0, and
+        the sibling never ran)."""
+        for place in ("import", "load_tests", "test"):
+            with self.subTest(place=place):
+                code, err = self._gate(self._tree({
+                    "helper_forge.py": FORGERY_HELPER,
+                    "test_aa_forge.py": FORGERY_MODULE.replace(
+                        'PLACE = "import"', 'PLACE = "%s"' % place),
+                    "test_zz_fail.py": FAILING_MODULE}))
+                self.assertEqual(code, 1, err)
+                self.assertIn("this test must be reached", err)
+                self.assertNotIn("REFUSED", err)
+
+    def test_forged_result_cannot_hide_a_failing_siblings_shard(self) -> None:
+        """FLIP TABLE: the same over two shards. The shard that holds the
+        failing sibling exits 1 and the reconcile fails (with one process
+        per shard both shards and the reconcile exited 0)."""
+        for place in ("import", "load_tests"):
+            with self.subTest(place=place):
+                root = self._tree({
+                    "helper_forge.py": FORGERY_HELPER,
+                    "test_aa_forge.py": FORGERY_MODULE.replace(
+                        'PLACE = "import"', 'PLACE = "%s"' % place),
+                    "test_zz_fail.py": FAILING_MODULE})
+                pairs, shown = [], []
+                for index in (1, 2):
+                    output = root / ("output-%d" % index)
+                    output.write_text("")
+                    code, err = self._gate(
+                        root, (index, 2), {"GITHUB_OUTPUT": str(output)})
+                    pairs += [str(code), str(output)]
+                    shown.append((code, "this test must be reached" in err))
+                self.assertEqual(sorted(shown), [(0, False), (1, True)])
+                (root / "tools").mkdir()
+                tool = root / "tools" / "reconcile-regression-shards.py"
+                shutil.copyfile(SUITE_ROOT / "tools" / tool.name, tool)
+                reconcile = subprocess.run(
+                    [sys.executable, str(tool), "--shard-outputs", "2", *pairs],
+                    cwd=root, env=_minimal_environ(), capture_output=True,
+                    text=True, timeout=120)
+                self.assertNotEqual(reconcile.returncode, 0,
+                                    reconcile.stdout + reconcile.stderr)
+
+    def test_dropped_tests_refused(self) -> None:
+        """FLIP TABLE: load_tests may not drop a test the module would
+        load without it, by returning some of them, by a filter it leaves
+        on the loader, or by deleting the class: exit 2, naming the file
+        and the test, before any test runs, in both modes."""
+        for label, body in (("partial", HOLLOW_MODULE),
+                            ("name_patterns", HOLLOW_BY_PATTERN_MODULE),
+                            ("deleted_class", HOLLOW_BY_DELETION_MODULE)):
+            for code, err in self._both({"test_aa_hollow.py": body,
+                                         "test_zz_kept.py": KEPT_NAME_MODULE}):
+                self.assertEqual(code, 2, (label, err))
+                refusals = self._refusals(err)
+                self.assertEqual(len(refusals), 1, (label, err))
+                self.assertIn("tests/test_aa_hollow.py: test(s) missing from "
+                              "the loaded suite", refusals[0])
+                self.assertIn("HollowTests.test_hidden", refusals[0])
+                # Only the deleted class loses its other test too.
+                self.assertEqual("HollowTests.test_kept" in refusals[0],
+                                 label == "deleted_class", refusals[0])
+                self.assertNotIn("Ran ", err)
+
+    def test_raising_load_tests_is_refused_with_its_cause(self) -> None:
+        """A load_tests that raises leaves a placeholder for the module's
+        tests, so they are missing; the refusal prints the error the
+        loader recorded, or the cause would be lost."""
+        for code, err in self._both({
+                "test_aa_raises.py": RAISING_LOAD_TESTS_MODULE,
+                "test_zz_ok.py": PASSING_MODULE}):
+            self.assertEqual(code, 2, err)
+            self.assertIn("test(s) missing from the loaded suite", err)
+            self.assertIn("ValueError: load_tests broke on purpose", err)
+
+    def test_loaded_test_that_never_starts_refused(self) -> None:
+        """FLIP TABLE: a suite with its own run that keeps the total right
+        but starts one test twice and the failing one never, or starts
+        another test in its place, and a test object that runs an inner
+        case but never starts itself: exit 2, naming the file and what
+        never started."""
+        hidden = 'HollowTests("test_hidden")'
+        for label, body, other, named in (
+                ("twice", "kept(result); kept(result)", hidden, "test_hidden"),
+                ("another", "kept(result); "
+                 "unittest.FunctionTestCase(lambda: None)(result)", hidden,
+                 "test_hidden"),
+                ("inner_case", "kept(result); other(result)", "InnerCase()",
+                 "InnerCase")):
+            with self.subTest(label=label):
+                module = CUSTOM_RUN_MODULE.replace("BODY", body).replace(
+                    "OTHER", other)
+                if label == "inner_case":
+                    # The completeness rule wants every test of the class.
+                    module = module.replace("def test_hidden", "def hidden")
+                code, err = self._gate(self._tree({
+                    "test_aa_custom.py": module,
+                    "test_zz_ok.py": PASSING_MODULE}))
+                self.assertEqual(code, 2, err)
+                refusals = self._refusals(err)
+                self.assertEqual(len(refusals), 1, err)
+                self.assertIn("tests/test_aa_custom.py: loaded test(s) never "
+                              "started", refusals[0])
+                self.assertIn(named, refusals[0])
+
+    def test_suite_that_only_reorders_its_tests_passes(self) -> None:
+        """Control: starts are counted per object, not per position, so a
+        suite whose run only reorders its tests stays green."""
+        module = CUSTOM_RUN_MODULE.replace(
+            "BODY", "other(result); kept(result)").replace(
+            "OTHER", 'HollowTests("test_hidden")').replace(
+            'self.fail("the hidden test ran")', "self.assertTrue(True)")
+        code, err = self._gate(self._tree({"test_aa_custom.py": module,
+                                           "test_zz_ok.py": PASSING_MODULE}))
+        self.assertEqual(code, 0, err)
+        self.assertNotIn("REFUSED", err)
+
+    def test_test_body_cannot_change_what_a_sibling_loads(self) -> None:
+        """Load order: a test body that overwrites a failing sibling, or a
+        helper the sibling imports, is too late, because every module has
+        loaded: exit 1 with the sibling's failure, in both modes."""
+        for path, text, files in (
+                ("tests/test_zz_fail.py", PASSING_MODULE,
+                 {"test_zz_fail.py": FAILING_MODULE}),
+                ("root_helper.py", 'VALUE = "rewritten"\n',
+                 {"root_helper.py": 'VALUE = "as committed"\n',
+                  "test_zz_fail.py": HELPER_READING_MODULE.replace(
+                      "IMPORT", "from root_helper import VALUE")})):
+            body = REWRITE_IN_TEST_MODULE.replace("PATH", repr(path)).replace(
+                "TEXT", repr(text))
+            for code, err in self._both({"test_aa_rewrites.py": body, **files}):
+                self.assertEqual(code, 1, (path, err))
+                self.assertIn("this test must be reached", err)
+                self.assertNotIn("REFUSED", err)
+
+    def test_no_test_runs_when_the_last_module_cannot_load(self) -> None:
+        """Load order: the last module's import error is found before any
+        test runs (exit 2, no Ran line)."""
+        code, err = self._gate(self._tree({
+            "test_aa_ok.py": PASSING_MODULE,
+            "test_zz_boom.py": "raise RuntimeError('import failure')\n"}))
+        self.assertEqual(code, 2, err)
+        self.assertIn("cannot import", err)
+        self.assertNotIn("Ran ", err)
+
+    def test_test_file_changed_while_modules_load_refused(self) -> None:
+        """FLIP TABLE: a module that overwrites the failing sibling while
+        it is being imported: exit 2, naming the changed file and the
+        module that loaded last, in both modes."""
+        body = REWRITE_AT_IMPORT_MODULE.replace("FIRST\n", "").replace(
+            "PATH", repr("tests/test_zz_fail.py")).replace(
+            "TEXT", repr(PASSING_MODULE))
+        for code, err in self._both({"test_aa_rewrites.py": body,
+                                     "test_zz_fail.py": FAILING_MODULE}):
+            self.assertEqual(code, 2, err)
+            refusals = self._refusals(err)
+            self.assertEqual(len(refusals), 1, err)
+            self.assertIn("test file changed while modules load", refusals[0])
+            self.assertIn("tests/test_zz_fail.py (changed)", refusals[0])
+            self.assertIn("loaded last is .claude/skills/corpus-management/"
+                          "tests/test_aa_rewrites.py", refusals[0])
+            self.assertNotIn("Ran ", err)
+
+    def test_test_file_check_names_each_kind_of_change(self) -> None:
+        """The check itself, called directly: a changed, added, removed or
+        unreadable tests/*.py file is reported; other files are not."""
+        shared: dict = {}
+        exec(self._runner()["_SUPERVISOR"], shared)
+        root = self._tree({"test_a.py": "a\n", "test_b.py": "b\n",
+                           "test_c.py": "c\n", "notes.txt": "n\n"})
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(root)
+        before = shared["test_file_digests"]()
+        self.assertEqual(shared["test_file_changes"](before), [])
+        (root / "tests" / "test_a.py").write_text("changed\n")
+        (root / "tests" / "test_b.py").unlink()
+        (root / "tests" / "test_c.py").unlink()
+        (root / "tests" / "test_c.py").mkdir()
+        (root / "tests" / "helper_d.py").write_text("d\n")
+        (root / "tests" / "notes.txt").write_text("not a test file\n")
+        self.assertEqual(shared["test_file_changes"](before), [
+            ("helper_d.py", "added"), ("test_a.py", "changed"),
+            ("test_b.py", "removed"), ("test_c.py", "unreadable")])
+
+    def test_shard_total_covers_a_wholly_skipped_module(self) -> None:
+        """Control: a shard that holds only a setUpClass-skipped class from
+        its last module is green, because the parent reads the last Ran
+        line and that line gives the shard's total, not the module's 0."""
+        code, err = self._gate(self._tree({
+            "test_aa_ok.py": PASSING_MODULE,
+            "test_zz_skipped.py": SKIPPING_CLASS_MODULE}), (1, 1))
+        self.assertEqual(code, 0, err)
+        self.assertEqual(re.findall(r"(?m)^Ran (\d+) tests? in ", err)[-1],
+                         "1", err)
+
+    def test_refused_module_outranks_a_failed_one(self) -> None:
+        """One module fails and another never starts a test: each is judged
+        by its own result, so the refusal decides (exit 2) and the failure
+        is still shown (judged as one run, the failure hid it, exit 1)."""
+        code, err = self._gate(self._tree({
+            "test_aa_fails.py": FAILING_MODULE,
+            "test_zz_skipped.py": SKIPPING_CLASS_MODULE}))
+        self.assertEqual(code, 2, err)
+        self.assertIn("this test must be reached", err)
+        refusals = self._refusals(err)
+        self.assertEqual(len(refusals), 1, err)
+        self.assertIn("tests/test_zz_skipped.py: 2 loaded, 0 credited starts",
+                      refusals[0])
+
+    def test_record_token_absent_from_the_module_process(self) -> None:
+        """FLIP TABLE: test code finds the record token neither in its own
+        os.environ nor in __main__ (it was __main__.record_token). This
+        claims no more than that: see the known residual below."""
+        root = self._tree({"test_aa_token.py": TOKEN_SEARCH_MODULE})
+        code, err = self._gate(root, (1, 1), {RECORD_TOKEN_ENV: RECORD_TOKEN},
+                               results_record=str(root / "record.json"))
+        self.assertEqual(code, 0, err)
+        self.assertEqual((root / "token-search.txt").read_text(), "[]")
+        self.assertEqual(json.loads((root / "record.json").read_text())["token"],
+                         RECORD_TOKEN)
+
+    def test_supervisor_imports_nothing_from_the_suite_root(self) -> None:
+        """A file in the suite root that shadows a standard module is never
+        imported by the process that holds the run nonce, in either mode."""
+        planted = ("import __main__\nfrom pathlib import Path\n"
+                   "if not hasattr(__main__, 'go_pipe'):\n"
+                   "    Path('planted.txt').write_text('imported')\n")
+        for shard in (None, (1, 1)):
+            with self.subTest(shard=shard):
+                root = self._tree({"secrets.py": planted,
+                                   "test_aa_ok.py": PASSING_MODULE})
+                code, err = self._gate(root, shard)
+                self.assertFalse((root / "planted.txt").exists(), err)
+                self.assertEqual(code, 0, err)
+
+    def test_planted_standard_module_cannot_hide_a_failing_sibling(self) -> None:
+        """FLIP TABLE: a module that, while it is being imported, plants a
+        standard library name in the suite root cannot put that file into a
+        later module's process: the failing sibling runs and the run exits
+        1, in both modes. The names are one the driver imports first, one
+        unittest.main looks up after the test module is imported, one the
+        shard driver's tool file imports, and one this platform lacks,
+        which subprocess tries (planted, each forged the sibling's result,
+        exit 0, in at least one mode)."""
+        for name in ("json", "shutil", "hashlib", "msvcrt"):
+            body = REWRITE_AT_IMPORT_MODULE.replace("FIRST\n", "").replace(
+                "PATH", repr(name + ".py")).replace(
+                "TEXT", repr(PLANTED_STANDARD_MODULE))
+            for shard in (None, (1, 1)):
+                with self.subTest(name=name, shard=shard):
+                    root = self._tree({"test_aa_plants.py": body,
+                                       "test_zz_fail.py": FAILING_MODULE})
+                    code, err = self._gate(root, shard)
+                    self.assertTrue((root / (name + ".py")).exists(), err)
+                    self.assertEqual(code, 1, err)
+                    self.assertIn("this test must be reached", err)
+                    self.assertNotIn("REFUSED", err)
+
+    def test_closed_pipe_ends_a_module_process_without_a_test(self) -> None:
+        """A module process whose pipe closes with no go line runs no test
+        and exits nonzero, with a status no run has, so a stolen go line
+        cannot be paired with a clean exit."""
+        runner = self._runner()
+        body = REWRITE_IN_TEST_MODULE.replace("PATH", "'ran.txt'").replace(
+            "TEXT", "'ran'")
+        for driver, extra in (("_MODULE_DRIVER", []),
+                              ("_SHARD_MODULE_DRIVER", [str(RUNNER_PATH)])):
+            with self.subTest(driver=driver):
+                root = self._tree({"test_aa_marks.py": body})
+                result = subprocess.run(
+                    [sys.executable, "-c", runner[driver],
+                     "tests.test_aa_marks", *extra],
+                    cwd=str(root), env=_minimal_environ(), input=_DRIVER_STDIN,
+                    capture_output=True, timeout=120)
+                self.assertEqual(result.returncode, 3, result.stderr)
+                self.assertIn(b"REGRESSION-MODULE-READY " + b"0" * 32,
+                              result.stderr)
+                self.assertFalse((root / "ran.txt").exists())
+
+    def _supervise(self, fault: str | None, shard: bool = False):
+        """The real supervisor over stand-in module processes, the first
+        of which commits ``fault``: (exit status, stderr)."""
+        runner = self._runner()
+        root = self._tree({"test_aa.py": PASSING_MODULE,
+                           "test_bb.py": PASSING_MODULE})
+        driver, module_driver = (
+            ("_SHARD_DRIVER", "_SHARD_MODULE_DRIVER") if shard
+            else ("_DRIVER", "_MODULE_DRIVER"))
+        embedded = repr(runner[module_driver])
+        self.assertEqual(runner[driver].count(embedded), 1)
+        source = runner[driver].replace(
+            embedded, repr(FAKE_MODULE_PROCESS.replace("FAULT", repr(fault))))
+        tail = ["--shard-spec", "1/1", "--tool", str(RUNNER_PATH), "--weights",
+                str(root / "tests" / "regression-shard-weights.json")]
+        result = subprocess.run(
+            [sys.executable, "-c", source, "tests.test_aa", "tests.test_bb",
+             *(tail if shard else [])],
+            cwd=str(root), env=_minimal_environ(), input=_DRIVER_STDIN,
+            capture_output=True, timeout=120)
+        return result.returncode, result.stderr.decode()
+
+    def test_supervisor_refuses_a_faulty_module_process(self) -> None:
+        """Each fault of one module process is one refusal naming it (exit
+        2, no sentinel). A fault in the load phase stops the run before any
+        test; one in the run phase does not stop the next module."""
+        for fault, needle, sibling_runs in (
+                ("no_ready", "gave no ready line, the sentinel", False),
+                ("no_result", "(exit status 0) gave no module result, the "
+                 "sentinel", True),
+                ("wrong_nonce", "gave no module result", True),
+                ("load_nonce", "gave no module result", True),
+                ("wrong_module", "gave an invalid module result", True),
+                ("two_results", "gave an invalid module result", True),
+                ("signal", "(exit status -9) gave no module result", True),
+                ("exit_0_failed", "exit status 0, which disagrees with its "
+                 "own result (wasSuccessful=False)", True),
+                ("exit_1_passed", "exit status 1, which disagrees with its "
+                 "own result (wasSuccessful=True)", True)):
+            for shard in (False, True):
+                with self.subTest(fault=fault, shard=shard):
+                    code, err = self._supervise(fault, shard)
+                    self.assertEqual(code, 2, err)
+                    refusals = self._refusals(err)
+                    self.assertEqual(len(refusals), 1, err)
+                    self.assertIn("tests/test_aa.py: ", refusals[0])
+                    self.assertIn(needle, refusals[0])
+                    self.assertEqual("TOLD TO RUN tests.test_bb" in err,
+                                     sibling_runs, err)
+                    self.assertNotIn("REGRESSION-GATE-RESULT", err)
+                    self.assertNotIn("REGRESSION-SHARD-RESULT", err)
+
+    def test_supervisor_refuses_an_invalid_unit_list(self) -> None:
+        """Shard mode: a unit list that is empty, holds another module's
+        key or a key twice (on which shard_selection raises), or gives a
+        size below 1 is refused, naming the module, before any test."""
+        for fault, needle in (("foreign_key", "is not this module's"),
+                              ("duplicate_key", "is listed twice"),
+                              ("bad_size", "has size 0"),
+                              ("empty_list", "it is empty")):
+            with self.subTest(fault=fault):
+                code, err = self._supervise(fault, shard=True)
+                self.assertEqual(code, 2, err)
+                refusals = self._refusals(err)
+                self.assertEqual(len(refusals), 1, err)
+                self.assertIn("tests/test_aa.py: invalid unit list: ",
+                              refusals[0])
+                self.assertIn(needle, refusals[0])
+                self.assertNotIn("TOLD TO RUN", err)
+                self.assertNotIn("Traceback", err)
+
+    def test_supervisor_reads_a_line_after_unterminated_text(self) -> None:
+        """Control: healthy stand-ins are green, and a ready or result line
+        that follows unterminated text is still recognized; the text is
+        passed on and the line is not."""
+        for fault in (None, "unterminated"):
+            for shard in (False, True):
+                with self.subTest(fault=fault, shard=shard):
+                    code, err = self._supervise(fault, shard)
+                    self.assertEqual(code, 0, err)
+                    self.assertNotIn("REGRESSION-MODULE", err)
+                    for noise in ("noise before ready", "noise before result"):
+                        self.assertEqual(noise in err, fault is not None, err)
+
+
+class RegressionGateKnownResidualTests(_SyntheticSuite, unittest.TestCase):
+    """KNOWN RESIDUALS, OPEN: what the split does not defend against,
+    pinned as it behaves now and stated in the runner's docstring and the
+    READMEs. A change that closes one of these channels must update its
+    test and those documents together."""
+
+    CLOSED = ("known residual, open: if this channel is now closed, update "
+              "this test and the documents that state it together:\n")
+
+    def test_known_residual_module_forges_its_own_result(self) -> None:
+        """Known residual, open: beside a passing sibling, a module whose
+        own test fails still passes when it forges its own result, patches
+        unittest at import to hide the test, or replaces the test's body
+        in load_tests."""
+        patched = HOLLOW_CLASS + (
+            "real = unittest.TestLoader.getTestCaseNames\n"
+            "unittest.TestLoader.getTestCaseNames = lambda self, case: [\n"
+            "    name for name in real(self, case) if name != 'test_hidden']\n")
+        replaced = HOLLOW_CLASS + (
+            "def load_tests(loader, tests, pattern):\n"
+            "    HollowTests.test_hidden = lambda self: None\n"
+            "    return tests\n")
+        for label, files in (
+                ("forged", {"helper_forge.py": FORGERY_HELPER,
+                            "test_aa_forge.py": FORGERY_MODULE}),
+                ("patched_unittest", {"test_aa_patched.py": patched}),
+                ("replaced_body", {"test_aa_replaced.py": replaced})):
+            with self.subTest(label=label):
+                code, err = self._gate(self._tree(
+                    {**files, "test_zz_ok.py": PASSING_MODULE}))
+                self.assertEqual(code, 0, self.CLOSED + err)
+
+    @unittest.skipUnless(os.path.exists("/proc/self/environ"),
+                         "this system has no /proc/<pid>/environ")
+    def test_known_residual_record_token_in_parent_environ(self) -> None:
+        """Known residual, open: in a --results-record run, test code reads
+        the record token from its parent process's /proc/<pid>/environ,
+        which keeps the environment that process started with."""
+        root = self._tree({"test_aa_token.py": TOKEN_IN_PARENT_ENVIRON_MODULE})
+        code, err = self._gate(root, (1, 1), {RECORD_TOKEN_ENV: RECORD_TOKEN},
+                               results_record=str(root / "record.json"))
+        self.assertEqual(code, 0, self.CLOSED + err)
+        self.assertEqual((root / "token-search.txt").read_text(),
+                         repr(["%s=%s" % (RECORD_TOKEN_ENV, RECORD_TOKEN)]),
+                         self.CLOSED)
+        texts = [self._runner()["__doc__"] or ""]
+        for rel in ("tools/README.md", "specs/specification-audit-programme.md"):
+            texts.append((SUITE_ROOT / rel).read_text(encoding="utf-8"))
+        for text in texts:
+            self.assertIn("same-user test code can still read it from an "
+                          "ancestor's /proc/<pid>/environ",
+                          " ".join(text.replace("`", "").split()))
+
+    def test_known_residual_file_changed_while_modules_load(self) -> None:
+        """Known residual, open: a module that is being imported rewrites
+        something a later, failing sibling then loads, which the test file
+        check does not see, and the run exits 0: a helper in the suite
+        root, a helper in a tests/ subdirectory, the sibling's bytecode
+        cache, and a root helper the module had itself imported first. The
+        split opens that last one: with every module in one process, the
+        sibling reused the copy already in memory and the run exited 1.
+        The rewritten text differs in length, or a stale bytecode cache
+        could hide the rewrite."""
+        old, new = 'VALUE = "as committed, and longer"\n', 'VALUE = "rewritten"\n'
+
+        def rewriting(path, first=""):
+            return REWRITE_AT_IMPORT_MODULE.replace("FIRST", first).replace(
+                "PATH", repr(path)).replace("TEXT", repr(new))
+
+        root_reader = HELPER_READING_MODULE.replace(
+            "IMPORT", "from root_helper import VALUE")
+        for label, files in (
+                ("suite_root_helper", {
+                    "root_helper.py": old,
+                    "test_aa_rewrites.py": rewriting("root_helper.py"),
+                    "test_zz_fail.py": root_reader}),
+                ("tests_subdirectory_helper", {
+                    "tests/sub/__init__.py": "", "tests/sub/helper.py": old,
+                    "test_aa_rewrites.py": rewriting("tests/sub/helper.py"),
+                    "test_zz_fail.py": HELPER_READING_MODULE.replace(
+                        "IMPORT", "from tests.sub.helper import VALUE")}),
+                ("sibling_bytecode_cache", {
+                    "test_aa_rewrites.py": REWRITE_SIBLING_CACHE_MODULE.replace(
+                        "TEXT", repr(PASSING_MODULE)),
+                    "test_zz_fail.py": FAILING_MODULE}),
+                ("helper_imported_then_rewritten", {
+                    "root_helper.py": old,
+                    "test_aa_rewrites.py": rewriting("root_helper.py",
+                                                     "import root_helper"),
+                    "test_zz_fail.py": root_reader})):
+            with self.subTest(label=label):
+                code, err = self._gate(self._tree(files))
+                self.assertEqual(code, 0, self.CLOSED + err)
+
+    def test_known_residual_change_undone_between_checks(self) -> None:
+        """Known residual, open: a tests/*.py file changed and put back
+        between two checks is not seen. The check is called directly,
+        because an end-to-end version would depend on timing."""
+        shared: dict = {}
+        exec(self._runner()["_SUPERVISOR"], shared)
+        root = self._tree({"test_a.py": PASSING_MODULE})
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(root)
+        before = shared["test_file_digests"]()
+        (root / "tests" / "test_a.py").write_text(FAILING_MODULE)
+        self.assertEqual(shared["test_file_changes"](before),
+                         [("test_a.py", "changed")])
+        (root / "tests" / "test_a.py").write_text(PASSING_MODULE)
+        self.assertEqual(shared["test_file_changes"](before), [], self.CLOSED)
+
+    @unittest.skipUnless(os.path.exists("/proc/self/fd"),
+                         "this system has no /proc/<pid>/fd")
+    def test_known_residual_test_reaches_a_waiting_sibling(self) -> None:
+        """Known residual, open: a test body finds the process that waits
+        to run a sibling, opens its stderr through /proc/<pid>/fd/2 and
+        writes a line, which the run then shows as that sibling's."""
+        code, err = self._gate(self._tree({
+            "test_aa_reach.py": PROCESS_REACH_MODULE,
+            "test_zz_ok.py": PASSING_MODULE}))
+        self.assertEqual(code, 0, self.CLOSED + err)
+        self.assertIn("MARKER FROM A SIBLING", err, self.CLOSED)
 
 
 class _RecordingPopen(_FakePopen):
