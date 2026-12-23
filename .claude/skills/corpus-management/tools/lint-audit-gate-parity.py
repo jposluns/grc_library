@@ -507,7 +507,7 @@ FRESHNESS_GATES = (31, 40)
 
 # Pin the shell source, including its control flow around the literal dispatch.
 # After reviewing changes to that flow, refresh this with sha256sum of the runner.
-SERIAL_RUNNER_SHA256 = "7b9667b365613a5c60158a3a8fc5e3493af6331f5e526894a6b130a15bfa42c1"
+SERIAL_RUNNER_SHA256 = "ffe131d347509ed40a7b8a97a035a56988e27fd737b9cf3383284c022eeedd22"
 WORKFLOW_GATE_STEP_KEYS = ("name", "run")
 PRECOMMIT_GATE_HOOK_KEYS = frozenset({"id", "name", "entry", "language", "pass_filenames",
                                       "always_run", "types", "types_or", "files", "verbose"})

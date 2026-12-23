@@ -295,6 +295,20 @@ def run_shard(shard, index, parts, log_dir, stop):
     return results, part
 
 
+def skip_report(parts) -> tuple[str, ...]:
+    """Gate 36's skip total over its shards, then each shard's own skip lines, as ASCII."""
+    start, total, reporting, lines = "NOTE: skipped tests: ", 0, 0, []
+    for part in parts:
+        text = Path(part.output).read_bytes().decode("ascii", errors="backslashreplace")
+        shown = [line for line in text.split("\n") if line.startswith("NOTE: skipped test")]
+        counts = [line.removeprefix(start).partition(" (shard ")[0]
+                  for line in shown if line.startswith(start)]
+        if counts and counts[-1].isdigit() and len(counts[-1]) < 10:
+            total, reporting = total + int(counts[-1]), reporting + 1
+        lines += shown
+    return (f"{start}{total} (gate 36, {reporting} of {len(parts)} shards reporting)", *lines)
+
+
 def reconcile_regression(gate, parts, log_dir, stop) -> Result:
     steps = [part for part in parts if part is not None]
     if len(steps) == len(parts) and all(p.status == 0 and not p.problem for p in steps):
@@ -323,7 +337,8 @@ def reconcile_regression(gate, parts, log_dir, stop) -> Result:
         status = None
     else:
         status = 2 if 2 in statuses else next((rc for rc in statuses if rc != 0), 0)
-    return Result(status, max(step.seconds for step in steps), str(output), problem)
+    return Result(status, max(step.seconds for step in steps), str(output), problem,
+                  skip_report(parts) if status == 0 else ())
 
 
 def print_gate(gate: Gate, result: Result) -> None:

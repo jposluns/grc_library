@@ -48,6 +48,9 @@
 #      Each shard runs in its own process group with stdin from /dev/null;
 #      its output goes to its own log file, its step outputs to its own
 #      GITHUB_OUTPUT file, and its exit status is read directly from wait.
+#      Each shard's skipped-test lines (a count, then each test's name and
+#      reason) are printed from its log, with the total over the shards,
+#      before the logs are removed.
 #      When every shard exits 0, each shard's GITHUB_OUTPUT file must be
 #      present and non-empty, or the step fails (exit 2) without running
 #      the reconcile. .claude/skills/corpus-management/tools/reconcile-regression-shards.py --shard-outputs
@@ -103,7 +106,8 @@
 #      until extra_pid is set, then acted on, and one that arrives after
 #      it has ended is still reported as arriving during step 1c), and its
 #      output in extra-suite.log in the
-#      shard directory. Its failure (a bad or empty value included, which
+#      shard directory; its skipped-test lines are printed from that log
+#      before it is removed. Its failure (a bad or empty value included, which
 #      the runner refuses, exit 2) fails the push with its own exit
 #      status, keeping every checkout and log. It has a time limit
 #      (REGRESSION_EXTRA_SUITE_TIMEOUT, 3600 seconds): an extra suite
@@ -2277,7 +2281,7 @@ run_gate36_shards() {
     local count="${REGRESSION_SHARD_COUNT}" commit parent store i dir tree rc started
     local sibling ran verdict first_rc=0 failed="" reconcile_rc no_output="" out shown left
     local list_rc root_shown then_run remove_rc extra_deadline
-    local extra_signal="" extra_signal_rc=""
+    local extra_signal="" extra_signal_rc="" skipped skip_total=0 skip_shards=0
     local identity owner_start owner_ns owner_boot owner_machine admin
     local -a statuses=() pairs=() unremoved=()
     trap 'shard_interrupted INT 130' INT
@@ -2391,6 +2395,13 @@ run_gate36_shards() {
         ran="$(grep -E '^Ran [0-9]+ tests? in ' "${shard_dirs[i]}/shard.log" | tail -n 1 || true)"
         verdict="$(grep -E '^(OK|FAILED)( \(.*\))?$' "${shard_dirs[i]}/shard.log" | tail -n 1 || true)"
         echo "gate 36 local shard ${i}/${count}: rc=${rc}; ${ran:-no Ran line}; ${verdict:-no result line} (log ${shard_dirs[i]}/shard.log)"
+        # The skipped-test lines are a report: they decide no exit status.
+        grep -a '^NOTE: skipped test' "${shard_dirs[i]}/shard.log" | sed 's/^/      /' || true
+        skipped="$(sed -n -E 's/^NOTE: skipped tests: ([0-9]{1,9}) \(shard .*/\1/p' "${shard_dirs[i]}/shard.log" | tail -n 1 || true)"
+        if [ -n "${skipped}" ]; then
+            skip_total=$((skip_total + 10#${skipped}))
+            skip_shards=$((skip_shards + 1))
+        fi
         if [ "${rc}" -ne 0 ]; then
             failed="${failed:+${failed}, }${i}"
             [ "${first_rc}" -ne 0 ] || first_rc="${rc}"
@@ -2399,6 +2410,7 @@ run_gate36_shards() {
         fi
     done
     shard_pids=()
+    echo "gate 36 skipped tests: ${skip_total} (${skip_shards} of ${count} shards reporting)"
     for ((i = 1; i <= count; i++)); do
         if [ "${statuses[i]}" -ne 0 ]; then
             echo ""
@@ -2491,6 +2503,7 @@ run_gate36_shards() {
         ran="$(grep -E '^Ran [0-9]+ tests? in ' "${shard_root}/extra-suite.log" | tail -n 1 || true)"
         verdict="$(grep -E '^(OK|FAILED)( \(.*\))?$' "${shard_root}/extra-suite.log" | tail -n 1 || true)"
         echo "gate 36 extra suite: rc=${rc}; ${ran:-no Ran line}; ${verdict:-no result line} (log ${shard_root}/extra-suite.log)"
+        grep -a '^NOTE: skipped test' "${shard_root}/extra-suite.log" | sed 's/^/      /' || true
         if [ "${rc}" -ne 0 ]; then
             echo ""
             echo "--- gate 36 extra suite failed (rc=${rc}); the last 60 lines of ${shard_root}/extra-suite.log:"

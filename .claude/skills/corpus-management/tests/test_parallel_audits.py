@@ -522,6 +522,32 @@ scope["gate_timeout"] = lambda seconds, concurrency: 1
                         self.assertEqual([found for found in text.split("\n") if "NO-STORE:" in found],
                                          expected)
 
+    def test_sharded_gate_36_shows_every_skip(self):
+        # Each part's skip lines are shown and kept in results.json under one total, as ASCII;
+        # a failed gate 36 shows its log's path instead, as before.
+        self.regression_fixture()
+        stub = self.root / REGRESSION
+        text = stub.read_text(encoding="utf-8")
+        line = "print('regression part', sys.argv[-1])\n"
+        self.assertEqual(text.count(line), 1)
+        stub.write_text(text.replace(line, line + r"""
+print('NOTE: skipped tests: %d (shard %s)' % (1 + first, sys.argv[-1]))
+for number in range(1 + first):
+    print('NOTE: skipped test tests.test_fixture.F.test_%d: part %s caf\u00e9' % (number, sys.argv[-1]))
+"""), encoding="utf-8")
+        process, results = self.parallel(2, GRC_STORE="../host-store")
+        self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
+        named = "NOTE: skipped test tests.test_fixture.F.test_%d: part %d/2 caf\\xc3\\xa9"
+        expected = ["NOTE: skipped tests: 3 (gate 36, 2 of 2 shards reporting)",
+                    "NOTE: skipped tests: 2 (shard 1/2)", named % (0, 1), named % (1, 1),
+                    "NOTE: skipped tests: 1 (shard 2/2)", named % (0, 2)]
+        self.assertEqual(results["36"]["advisory"], expected)
+        self.assertIn(" ... OK\n" + "".join(f"      {note}\n" for note in expected), process.stdout)
+        process, results = self.parallel(2, GRC_STORE="../host-store", PART_STATUS="7")
+        self.assertEqual(process.returncode, 1, process.stdout + process.stderr)
+        self.assertEqual(results["36"]["status"], 7)
+        self.assertEqual(results["36"]["advisory"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

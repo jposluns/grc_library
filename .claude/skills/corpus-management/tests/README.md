@@ -2,7 +2,7 @@
 
 **Document Title:** Linter regression tests\
 **Document Type:** Guide\
-**Version:** 0.0.4\
+**Version:** 0.1.0\
 **Date:** 2026-12-23\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -224,7 +224,13 @@ of the following, never softening one to green:
 
 Each module's unittest report appears unchanged, in turn. After the last
 one the supervisor prints the whole run's own `Ran N tests` and `OK` or
-`FAILED`, then the sentinel as the last line.
+`FAILED`, then the skipped-test lines, then the sentinel as the last
+line. The skipped-test lines are one count line, `NOTE: skipped tests: N`
+with the suite or shard, and one `NOTE: skipped test` line for each skip,
+with its test id and reason. The count is unittest's own: it counts skip
+records, so a skipped `setUpClass` is one record that names the class, and
+a test with two skipped subtests counts twice. No exit status reads these
+lines.
 
 The run nonce travels over the child's stdin (the parent writes it to a
 pipe; the supervisor consumes it and rebinds its stdin to `/dev/null`,
