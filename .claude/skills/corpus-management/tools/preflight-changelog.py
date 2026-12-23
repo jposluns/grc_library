@@ -253,7 +253,7 @@ if _TOOLS_DIR not in sys.path:
 import aiqt_bootstrap  # noqa: E402,F401  # single shim: AIQT pack .claude/skills/corpus-management/tools/ on sys.path
 from aiqt_corpus import CODE_SPAN_RE  # noqa: E402  # generic core (behaviour-identical to lint_common)
 from lint_common import (  # noqa: E402  # grc-config/store, stays local
-    REPO_ROOT, _SIBLING_REPO_DIRS, InaccessiblePath, _store_dir, _strict_is_dir, resolve_working)
+    REPO_ROOT, _SIBLING_REPO_DIRS, InaccessiblePath, _store_dir, _strict_is_dir, resolve_working, print_no_store)
 # The added-line diff, its parser and the repository-selection and link checks are shared with
 # the D3 and D7 delta gates; the foreign environment keeps its earlier private name here. The aid
 # reads added lines with their numbers, for the whole-file dash check.
@@ -947,27 +947,36 @@ class SiblingInaccessible(RuntimeError):
 
 
 def _inaccessible_reason(exc: InaccessiblePath) -> str:
-    """Why a strict lookup refused a path, without claiming it exists: only ENOTDIR and a
-    store directory that is "present but not searchable" say what is there; ENOENT (a
-    missing or dangling component, which lint_common's message names) says only that it
-    cannot be used; any other error (a parent this account cannot search, for example)
-    leaves the path's existence unknown."""
+    """Why a strict lookup refused a path, without claiming it exists: only ENOTDIR, a store
+    directory that is "present but not searchable" or "present but not readable", and a store
+    whose marker cannot be used ("its marker ...") say what is there; ENOENT (a missing or
+    dangling component, which lint_common's message names) says only that it cannot be used;
+    any other error (a parent this account cannot search, for example) leaves the path's
+    existence unknown. The text is read before the error number, since a marker refusal carries
+    the marker's own (ENOENT for a dangling marker), which says nothing about the store."""
+    why = exc.strerror or ""
+    if why.startswith("its marker"):
+        return f"exists but its marker cannot be used ({why})"
+    if why.startswith("present but not readable"):
+        return f"exists but this account cannot list it ({why})"
+    if why.startswith("present but not searchable"):
+        return f"exists but this account cannot search it ({why})"
     if exc.errno == errno.ENOTDIR:
         return f"is not a directory, or a path above it is not one ({exc.strerror})"
     if exc.errno == errno.ENOENT:
         return f"cannot be used ({exc.strerror})"
-    if (exc.strerror or "").startswith("present but not searchable"):
-        return f"exists but this account cannot search it ({exc.strerror})"
     return f"may exist but this account cannot examine it ({exc.strerror})"
 
 
 def _operational_store(root: Path) -> Path | None:
     """The operational store for ``root`` (``lint_common._store_dir`` in its strict mode), or None
     when there is none. A store path that may exist but cannot be examined (a parent this account
-    cannot search) or is not a directory, or a store directory this account cannot search or read,
-    raises :class:`StoreInaccessible`: in the earlier repository, the default lookup read such a
-    store as absent, so a staged store-mirror addition passed with "OK: 0 added" before this
-    strict lookup."""
+    cannot search), a ``GRC_STORE`` path that is not a directory, a store directory this account
+    cannot search or read, or a by-name store whose marker cannot be used raises
+    :class:`StoreInaccessible`: in the earlier repository, the default lookup read such a store as
+    absent, so a staged store-mirror addition passed with "OK: 0 added" before this strict lookup.
+    A by-name entry that is not a folder, or a folder with no marker, is no store
+    (:func:`_print_unused_entry` names the first)."""
     try:
         store = _store_dir(root, strict=True)
     except InaccessiblePath as exc:
@@ -980,6 +989,16 @@ def _operational_store(root: Path) -> Path | None:
             f"the operational store {store} exists but this account cannot search or read it, so "
             "its CHANGELOG mirror cannot be checked")
     return store
+
+
+def _print_unused_entry(root: Path) -> None:
+    """Print one NOTE line when the by-name store path holds something that is not a folder (a
+    file, a dangling link): it counts as no store, so without the line an "OK: 0 added" would not
+    say that no store mirror was read. main() calls it once the lookup has not refused."""
+    entry = root.parent / "private"
+    if not os.environ.get("GRC_STORE") and os.path.lexists(entry) and not os.path.isdir(entry):
+        print(f"NOTE: {entry} is not a folder, so it counts as no operational store and no store "
+              "mirror was checked; set GRC_STORE to the store's path if you have one.")
 
 
 def _private_sibling(root: Path) -> Path | None:
@@ -1215,6 +1234,7 @@ def main(argv: list[str]) -> int:
               "link targets and the full-mirror scan still read the working tree."),
     )
     args = parser.parse_args(argv[1:])
+    print_no_store("preflight-changelog")
 
     try:
         _load_d7()
@@ -1245,6 +1265,7 @@ def main(argv: list[str]) -> int:
         print(f"ERROR: {exc}; unset GIT_DIR, GIT_WORK_TREE or core.worktree and rerun.",
               file=sys.stderr)
         return 2
+    _print_unused_entry(REPO_ROOT.resolve())
     try:
         spelling = spelling_findings(lines)
     except LanguageEngineUnavailable:

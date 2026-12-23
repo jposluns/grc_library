@@ -1163,6 +1163,7 @@ load = [
   { source = ".claude/skills/corpus-management/tests/test_linters.py", target = ".claude/skills/corpus-management/tools/preflight-version-date.py", route = "D->P" },
   { source = ".claude/skills/corpus-management/tests/test_linters.py", target = ".claude/skills/corpus-management/tools/preflight_language_runner.py", route = "D->P" },
   { source = ".claude/skills/corpus-management/tests/test_linters.py", target = ".claude/skills/corpus-management/tools/provision_citations.py", route = "D->P" },
+  { source = ".claude/skills/corpus-management/tests/test_linters.py", target = ".claude/skills/corpus-management/tools/residual-scan.py", route = "D->P" },
   { source = ".claude/skills/corpus-management/tests/test_linters.py", target = ".claude/skills/corpus-management/tools/run-linter-regression.py", route = "D->P" },
   { source = ".claude/skills/corpus-management/tests/test_linters.py", target = ".claude/skills/corpus-management/tools/run-shell-stubbed.py", route = "D->P" },
   { source = ".claude/skills/corpus-management/tests/test_linters.py", target = ".claude/skills/corpus-management/tools/safe_fs.py", route = "D->P" },

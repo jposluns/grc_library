@@ -123,31 +123,39 @@
 # Maintainer-sibling checks (exit 4, on both paths, before the gates): on a
 # push from the maintainer's own clone (identity below), the guard refuses when
 # grc_library_private is absent or empty (1.19.8); when GRC_STORE is unset or
-# empty and the sibling store <repo-parent>/private is not a directory, or is
-# a directory this account cannot enter, and
+# empty and the sibling store <repo-parent>/private is not a directory, is a
+# directory this account cannot enter or list, holds no valid marker file
+# (.grc-ops-store.json) or resolves inside this repository; when GRC_STORE is
+# none, which says there is no store; and
 # when GRC_STORE is set but does not name an existing directory outside this
 # repository (a missing path, a path that is not a directory, a directory this
 # account cannot enter, or a directory whose real path is the repository root
 # or inside it; a relative value is read against the repository root, as
-# lint_common reads it) (the store rule: with GRC_STORE set, lint_common
-# takes GRC_STORE alone as the store and never consults <repo-parent>/private;
-# with GRC_STORE unset or empty, the store is <repo-parent>/private by name;
-# in every refused case the gates would not read the live operational store:
-# a default reader of lint_common.resolve_working (strict=False) looks up a
-# file in grc_library_private/.working/, a transitional tree that may be
-# stale, then in the repository's own .working/, when the store is absent,
-# not a directory, inside the repository, or a directory this account cannot
+# lint_common reads it) (the store rule: with GRC_STORE set to a path,
+# lint_common takes GRC_STORE alone as the store and never consults
+# <repo-parent>/private; with GRC_STORE unset or empty, the store is
+# <repo-parent>/private only when that folder holds its marker; in every
+# refused case the gates would not read the live operational store. With
+# GRC_STORE unset or empty, every reader of lint_common.resolve_working looks
+# up a file in grc_library_private/.working/, a transitional tree that may be
+# stale, then in the repository's own .working/, when <repo-parent>/private
+# is absent, not a directory, without a marker or inside the repository, and
+# refuses a folder this account cannot enter or list or whose marker cannot
+# be used. With GRC_STORE naming a path, a default reader (strict=False)
+# falls through the same way when that path is absent, not a directory,
+# inside the repository, or a directory this account cannot
 # enter (which it still takes as the store, finding no file in it; on Python
 # 3.11, whose pathlib exists() raises PermissionError on EACCES, that file
 # lookup raises instead of falling through), and a directory lookup
 # (resolve_working_dir) returns such an unenterable store itself; a strict
-# reader (strict=True) refuses a store path that is present but not a
-# directory, a directory it cannot search, or a GRC_STORE path behind a
+# reader (strict=True) refuses a GRC_STORE path that is present but not a
+# directory, a directory it cannot search, or a path behind a
 # missing intermediate component, and falls through like a default reader
 # only for an absent store or a directory inside the repository that it can
 # search; the remedy is to set GRC_STORE to the operational store's path or,
-# with GRC_STORE unset, to provide the sibling store as a directory this
-# account can enter); and when the grc_library_ref sibling is not a directory
+# with GRC_STORE unset, to provide the sibling store, with its marker, as a
+# directory this account can enter and
+# list); and when the grc_library_ref sibling is not a directory
 # (the reference rule: the reference-manifest advisory above and the gate
 # 36 shards read it, and without it a push passed with only the advisory's
 # could-not-run line). No other store location is derived: the only documented
@@ -172,9 +180,9 @@
 # jposluns/grc_library_new destination does not run this guard at all until
 # pre-push-hook.py accepts the same set (a direct run of this guard takes the
 # checks); a present store without a file resolve_working looks up still falls
-# through to grc_library_private/.working/; with GRC_STORE unset, a
-# <repo-parent>/private that resolves inside the repository passes the store
-# rule, though lint_common does not take it as the store;
+# through to grc_library_private/.working/; a marker only has to hold a
+# non-empty schema and store_id, so another project's marked store at
+# <repo-parent>/private passes the store rule;
 # an origin that is a relative path naming the owner first, such as
 # jposluns/grc_library_new (no "/" or ":" before the owner), matches no
 # identity entry above, so that clone takes none of these checks;
@@ -400,13 +408,14 @@
 #   git push -u origin <branch>
 #   BASE_REF=origin/develop .claude/skills/corpus-management/tools/pre-push-guard.sh   # non-default base
 #
-# Exit codes: 1 for an installed-hook check failure; 0 only if the gate steps, the local gate 36 shards and their reconcile, the extra suite when GRC_EXTRA_SUITE_ROOT is set, run-pr-time-checks.sh and the web check (when .web/build.py is present) pass, or on the fast path only if every fast-path check passes; 3 if the guard REFUSES to run
+# Exit codes: 1 for an installed-hook check failure, 2 when that check cannot look up the private store (a by-name store, or its marker, that is there but cannot be used); 0 only if the gate steps, the local gate 36 shards and their reconcile, the extra suite when GRC_EXTRA_SUITE_ROOT is set, run-pr-time-checks.sh and the web check (when .web/build.py is present) pass, or on the fast path only if every fast-path check passes; 3 if the guard REFUSES to run
 # because stdout is piped (the pipe self-defence below, before any runner
 # starts); 2 for a roster validation failure; 4 on a maintainer push (origin naming jposluns/grc_library or
 # jposluns/grc_library_new; header, "Maintainer-sibling checks") when
 # grc_library_private is absent or
 # empty, when GRC_STORE is unset or empty and <repo-parent>/private is not a
-# directory or is a directory this account cannot enter, when GRC_STORE is set
+# directory, is a directory this account cannot enter or list, or holds no
+# usable marker, when GRC_STORE is none, when GRC_STORE is set
 # but does not name an existing directory outside this repository that this
 # account can enter, or when grc_library_ref
 # is not a directory; 5 if
@@ -477,33 +486,48 @@ case "${_origin}" in
       exit 4
     fi
     # Store rule (header, "Maintainer-sibling checks"): with GRC_STORE unset or empty
-    # the store is <repo-parent>/private by name. When it is absent or not a directory (a
-    # regular file, a dangling link), default readers of lint_common.resolve_working look up
-    # a file in grc_library_private/.working/, a transitional tree that may be stale, then in
-    # the repository's own .working/, in place of the live operational store; strict readers
-    # do the same for an absent sibling store and refuse one that is present but not a
-    # directory. A sibling store this account cannot enter default readers still take as the
-    # store: a file lookup finds nothing in it and falls through to the same trees (on Python
-    # 3.11, whose pathlib exists() raises PermissionError on EACCES, it raises instead; CI
-    # (.github/workflows/quality.yml) runs 3.14, where it falls through), and a directory
-    # lookup (resolve_working_dir) returns the unenterable store itself; strict readers
-    # (strict=True) refuse it as present but not searchable. Refuse in every case rather than
-    # let the transitional tree stand in, a gate read an unenterable store or a strict gate
+    # the store is <repo-parent>/private when that folder holds its marker. When it is absent
+    # or not a directory (a regular file, a dangling link), every reader of
+    # lint_common.resolve_working looks up a file in grc_library_private/.working/, a
+    # transitional tree that may be stale, then in the repository's own .working/, in place
+    # of the live operational store. A folder with no marker is no store either, and every
+    # reader refuses a folder this account cannot enter or list, or one whose marker cannot
+    # be used. Refuse in every case rather than let the transitional tree stand in or a gate
     # fail. No other location is derived.
     if [ -z "${GRC_STORE:-}" ] && [ ! -d "${REPO_ROOT}/../private" ]; then
-      echo "pre-push-guard: REFUSING to push (store-required): origin is the maintainer repo, GRC_STORE is unset (or empty) and the sibling store ${REPO_ROOT}/../private is absent or is not a directory, so the gates that read the store by default would look up each file in grc_library_private/.working/ (a transitional tree that may be stale), then in this clone's .working/, in place of the live operational store, while the gates that read it strictly would do the same for an absent sibling store and refuse a sibling store that is present but not a directory (a regular file, a dangling link). Set GRC_STORE to the operational store's path, or provide the sibling store at ../private as a directory this account can enter, then retry. An adopter clone is exempt." >&2
+      echo "pre-push-guard: REFUSING to push (store-required): origin is the maintainer repo, GRC_STORE is unset (or empty) and the sibling store ${REPO_ROOT}/../private is absent or is not a directory (a regular file or a dangling link there counts as an absent store), so the gates would look up each file in grc_library_private/.working/ (a transitional tree that may be stale), then in this clone's .working/, in place of the live operational store. Set GRC_STORE to the operational store's path, or provide the sibling store at ../private, holding its .grc-ops-store.json marker, as a directory this account can enter, then retry. An adopter clone is exempt." >&2
       exit 4
     fi
     # A sibling store this account cannot enter: the same cd -P test as the GRC_STORE-set
-    # branch below.
+    # branch below. Every reader refuses it; the test stands here to name the permission.
     if [ -z "${GRC_STORE:-}" ]; then
       if ! _sibling_real="$(cd -P -- "${REPO_ROOT}/../private" 2>/dev/null && pwd -P)" || [ -z "${_sibling_real}" ]; then
-        echo "pre-push-guard: REFUSING to push (store-required): origin is the maintainer repo, GRC_STORE is unset (or empty) and the sibling store ${REPO_ROOT}/../private is a directory this account cannot enter. The gates that read the store by default still take it as the store: a file lookup finds nothing in it and falls through to grc_library_private/.working/ (a transitional tree that may be stale), then this clone's .working/, in place of the live operational store (on Python 3.11, whose pathlib raises PermissionError there, it fails instead), and a directory lookup returns the unenterable store itself; the gates that read it strictly would refuse it as present but not searchable. Give this account search (execute) permission on the sibling store, or set GRC_STORE to the operational store's path, then retry. An adopter clone is exempt." >&2
+        echo "pre-push-guard: REFUSING to push (store-required): origin is the maintainer repo, GRC_STORE is unset (or empty) and the sibling store ${REPO_ROOT}/../private is a directory this account cannot enter. Every gate that reads the store refuses it as present but not searchable, rather than read grc_library_private/.working/ (a transitional tree that may be stale) in its place. Give this account search (execute) permission, and read permission, on the sibling store, or set GRC_STORE to the operational store's path, then retry. An adopter clone is exempt." >&2
+        exit 4
+      fi
+      # The marker rule, asked of lint_common itself so that it has one implementation: a
+      # folder with no marker, one that resolves inside the repository, one this account
+      # cannot list and one whose marker cannot be used are each not the store.
+      if ! _store_why="$(python3 -c 'import sys; sys.path.insert(0, sys.argv[1])
+from lint_common import REPO_ROOT, STORE_MARKER, InaccessiblePath, _store_dir
+try:
+    store = _store_dir(REPO_ROOT, strict=True)
+except InaccessiblePath as exc:
+    sys.exit(str(exc))
+if store is None:
+    sys.exit(f"it holds no {STORE_MARKER} marker, or its real path is inside this repository")' "${SCRIPT_DIR}" 2>&1)"; then
+        echo "pre-push-guard: REFUSING to push (store-required): origin is the maintainer repo, GRC_STORE is unset (or empty) and the sibling store ${REPO_ROOT}/../private is not a usable operational store: ${_store_why}. The gates would read grc_library_private/.working/ (a transitional tree that may be stale) in its place, or refuse to run. Set GRC_STORE to the operational store's path, or give the sibling store its marker and this account read and search permission on it, then retry. An adopter clone is exempt." >&2
         exit 4
       fi
     fi
-    # Store rule, GRC_STORE set: lint_common takes GRC_STORE alone as the store (a
-    # relative value read against the repository root) and never consults
+    # GRC_STORE=none says there is no operational store. It is not a path, so it is tested
+    # before one is built from it.
+    if [ "${GRC_STORE:-}" = none ]; then
+      echo "pre-push-guard: REFUSING to push (store-required): origin is the maintainer repo and GRC_STORE is set to none, which says there is no operational store, but a maintainer push needs the real store. Set GRC_STORE to the operational store's path, or unset it and provide the sibling store at ../private with its .grc-ops-store.json marker, then retry. An adopter clone is exempt." >&2
+      exit 4
+    fi
+    # Store rule, GRC_STORE set to a path: lint_common takes GRC_STORE alone as the store (a
+    # relative value read against the repository root), marker or not, and never consults
     # <repo-parent>/private while it is set. Unless GRC_STORE names an existing directory this
     # account can enter whose real path is outside the repository, the gates do not read the
     # live operational store: default readers look up a file in grc_library_private/.working/,
@@ -2293,8 +2317,9 @@ run_gate36_shards() {
     fi
     # A relative GRC_STORE is read against the repository root, so it is made
     # absolute here to keep naming this clone's store from a shard checkout.
+    # The value none is not a path (it says there is no store), so it is kept.
     store="${GRC_STORE:-}"
-    if [ -n "${store}" ] && [ "${store#/}" = "${store}" ]; then
+    if [ -n "${store}" ] && [ "${store}" != none ] && [ "${store#/}" = "${store}" ]; then
         store="${REPO_ROOT}/${store}"
     fi
     for ((i = 1; i <= count; i++)); do

@@ -42,6 +42,8 @@ Scope notes:
 - ``print_degraded`` prints the ``DEGRADED:`` line of a gate that skips a
   check because the private store is absent, plus a GitHub Actions warning
   annotation when ``GITHUB_ACTIONS`` is ``true``.
+- ``print_no_store`` prints the ``NO-STORE:`` line of a tool run with
+  ``GRC_STORE=none``, the value that says there is no operational store.
 """
 
 from __future__ import annotations
@@ -612,8 +614,9 @@ def resolve_sibling(name: str, *, strict: bool = False) -> Path | None:
 
 
 # The maintainer working-state subtree (`.working/`) moved out of the public repo
-# into the operational store (`$GRC_STORE` or `<repo-parent>/private`; privacy:
-# it carried account identifiers and operational records adopters never need).
+# into the operational store (`$GRC_STORE`, or `<repo-parent>/private` when that folder
+# holds its marker; privacy: it carried account identifiers and operational records
+# adopters never need).
 # `resolve_working` is the single access point: it prefers that store, then the
 # transitional private sibling's `.working/` tree, then the in-repo `.working/` (so
 # migration states still work), and returns None when none is present (public CI /
@@ -625,9 +628,16 @@ WORKING_SUBDIR = ".working"
 # the transitional private sibling's `.working/` location. It is PREFERRED over both
 # the private sibling's `.working/` and the in-repo `.working/`, so a seeded store wins
 # while an absent one falls through untouched (fallback-safe during the migration). Env
-# `GRC_STORE` overrides the default `<repo-parent>/private`.
+# `GRC_STORE` overrides the default `<repo-parent>/private`, which counts as the store only
+# when it holds its marker file (`STORE_MARKER`); `GRC_STORE=none` (`NO_STORE`) says there
+# is no operational store.
 def _store_root(root: "Path") -> "Path":
+    """The path the store setting names, whether or not a store is there: ``GRC_STORE``, or
+    ``<repo-parent>/private`` when it is unset or empty. ``GRC_STORE=none`` names no path, so it
+    raises ``ValueError``: a caller asks :func:`no_store_selected` first."""
     import os
+    if no_store_selected():
+        raise ValueError(f"GRC_STORE={NO_STORE} says there is no operational store, so it names no path")
     env = os.environ.get("GRC_STORE")
     if env:
         p = Path(env)
@@ -637,15 +647,94 @@ def _store_root(root: "Path") -> "Path":
     return root.parent / "private"
 
 
+# The file that marks `<repo-parent>/private` as the operational store, and the value of
+# `GRC_STORE` that says there is no store. The shell scripts and the parallel audit runner,
+# which do not import this module for them, repeat the two texts; a regression test holds
+# them equal.
+STORE_MARKER = ".grc-ops-store.json"
+NO_STORE = "none"
+
+
+def no_store_selected() -> bool:
+    """True when ``GRC_STORE`` is exactly ``none`` (:data:`NO_STORE`): there is no operational
+    store, whatever sits beside the repository. The raw text is compared, never a path, so
+    ``./none`` still names a folder, and so does another letter case (``None``)."""
+    return os.environ.get("GRC_STORE") == NO_STORE
+
+
+def _store_is_marked(store: "Path") -> bool:
+    """True when the folder ``store`` holds a valid marker: a regular file named
+    :data:`STORE_MARKER` holding a JSON object with a non-empty ``schema`` and ``store_id``.
+    False when it holds no entry of that name. Any other marker (one that cannot be examined or
+    read, a dangling link, a folder or FIFO, or text that is not that object) raises
+    :class:`InaccessiblePath` whose message starts with "its marker"; the entry is probed before
+    it is opened, so a FIFO is never opened.
+
+    Limit: the two values are only required to be non-empty, not compared with an expected
+    store, so another project's marked store beside this repository is accepted as this one's."""
+    marker = os.path.join(store, STORE_MARKER)
+    try:
+        kind = strict_kind(marker)
+    except InaccessiblePath as exc:
+        raise InaccessiblePath(exc.errno, f"its marker cannot be examined ({exc.strerror})",
+                               marker) from exc
+    if kind is None:
+        return False
+    if kind != "file":
+        raise InaccessiblePath(errno.EINVAL, "its marker is not a regular file", marker)
+    try:
+        with open(marker, encoding="utf-8") as stream:
+            held = json.load(stream)
+    except OSError as exc:
+        raise InaccessiblePath(exc.errno, f"its marker cannot be read ({exc.strerror})",
+                               marker) from exc
+    except (ValueError, RecursionError) as exc:  # not UTF-8, not JSON, or nested too deeply
+        raise InaccessiblePath(errno.EINVAL, f"its marker is not valid JSON ({type(exc).__name__})",
+                               marker) from exc
+    if not isinstance(held, dict) or not held.get("schema") or not held.get("store_id"):
+        raise InaccessiblePath(errno.EINVAL, "its marker is not a JSON object with a non-empty "
+                               "schema and store_id", marker)
+    return True
+
+
+def _named_store_present(store: "Path") -> bool:
+    """Whether ``store``, the by-name ``<repo-parent>/private``, is the operational store: True
+    for a folder with a valid marker (:func:`_store_is_marked`); False when nothing is there, when
+    the entry is not a folder (a file, a dangling or looping link) and for a folder with no
+    marker. A folder this account cannot enter or list, an entry it cannot examine and a marker it
+    cannot use raise :class:`InaccessiblePath`, naming the folder and both remedies."""
+    try:
+        try:
+            kind = strict_kind(store)
+        except InaccessiblePath as exc:
+            if exc.errno in (errno.ENOENT, errno.ELOOP, errno.ENOTDIR):
+                return False
+            raise
+        if kind != "dir":
+            return False
+        if not os.access(store, os.R_OK | os.X_OK):
+            missing = "readable" if os.access(store, os.X_OK) else "searchable"
+            raise InaccessiblePath(errno.EACCES, f"present but not {missing} (this account cannot "
+                                   "enter or list it)", os.fspath(store))
+        return _store_is_marked(store)
+    except InaccessiblePath as exc:
+        raise InaccessiblePath(
+            exc.errno, f"{exc.strerror}; with GRC_STORE unset, <repo-parent>/private is the store "
+            f"only when its marker {STORE_MARKER} can be read; set GRC_STORE to the real store's "
+            f"path, or, if you have no store, set GRC_STORE={NO_STORE}",
+            os.fspath(store)) from exc
+
+
 def private_store_roots(root: "Path | None" = None) -> "list[Path]":
     """The recognized PRIVATE maintainer-store roots a private-required file may live under.
 
-    Both the operational store (``<repo-parent>/private`` or ``$GRC_STORE``) and the private
-    sibling are private (maintainer-owned, not a public or adopter checkout), so a
+    Both the operational store (``$GRC_STORE``, or a marked ``<repo-parent>/private``) and the
+    private sibling are private (maintainer-owned, not a public or adopter checkout), so a
     private-required write guarded as "must be under a private store" accepts EITHER. Returns
     only the roots that actually exist, resolved. Order: store first, then the sibling. Used by
     the private-write accountability guards (e.g. a maintainer audit's state update) so they
-    accept the store as a valid private location."""
+    accept the store as a valid private location. A by-name store that :func:`_store_dir`
+    refuses raises :class:`InaccessiblePath` here too."""
     r = (root or REPO_ROOT).resolve()
     roots = []
     store = _store_dir(r)
@@ -665,44 +754,45 @@ def _store_dir(root: "Path", *, strict: bool = False) -> "Path | None":
     is never written into the public checkout. Callers then fall back to the private sibling /
     in-repo ``.working/`` (reads) or refuse (private writes).
 
-    ``strict=True`` keeps both fallbacks (an ABSENT store and an in-repo store return None)
-    but raises :class:`InaccessiblePath` for a store path that cannot be examined, is not a
-    directory, or is a directory this account cannot search (``os.access(store, os.X_OK)``; its
-    message is "present but not searchable"). The default reads the first two as absent
-    but returns an unsearchable directory as the store: a file lookup in it then finds nothing and
-    falls through (Python 3.11 raises PermissionError instead); a directory lookup returns it. Both
-    modes also catch the RuntimeError that Python 3.11's ``resolve()`` raises on a relative
-    ``GRC_STORE`` symlink loop (in the earlier repository, it escaped as a traceback, since
-    ``_store_root`` ran outside the ``try``).
+    ``GRC_STORE=none`` (:func:`no_store_selected`) returns None before any path is built. It turns
+    off the operational store only: the transitional private sibling is still looked up.
 
-    With ``GRC_STORE`` unset the store is identified by its NAME alone (``<repo-parent>/private``):
-    no marker file or other signal is consulted, so under ``strict=True`` any present but unusable
-    entry of that name refuses, whoever put it there. An error from probing that entry itself (any
-    of the shapes above) then names that convention and the ``GRC_STORE`` override; a store
-    directory that passes is returned, and an error from an entry beneath it (raised by a caller
-    such as :func:`resolve_working`) names only that entry."""
+    With ``GRC_STORE`` unset or empty, ``<repo-parent>/private`` is the store only when it holds a
+    valid marker file (:func:`_store_is_marked`), so an unrelated folder of that name is neither
+    read nor written. The two modes agree there (:func:`_named_store_present`): an absent entry, a
+    file or other non-folder, a dangling or looping link and a folder with no marker return None; a
+    folder this account cannot enter or list, an entry it cannot examine and a marker it cannot use
+    raise :class:`InaccessiblePath`, whose message names the two remedies (``GRC_STORE`` set to the
+    real store, or to ``none``). An error from an entry beneath a store that passes (raised by a
+    caller such as :func:`resolve_working`) names only that entry.
+
+    With ``GRC_STORE`` naming a path, no marker is needed. ``strict=True`` keeps both fallbacks (an
+    ABSENT store and an in-repo store return None) but raises :class:`InaccessiblePath` for a store
+    path that cannot be examined, is not a directory, or is a directory this account cannot search
+    (``os.access(store, os.X_OK)``; its message is "present but not searchable"). The default reads
+    the first two as absent but returns an unsearchable directory as the store: a file lookup in it
+    then finds nothing and falls through (Python 3.11 raises PermissionError instead); a directory
+    lookup returns it. Both modes also catch the RuntimeError that Python 3.11's ``resolve()``
+    raises on a relative ``GRC_STORE`` symlink loop (in the earlier repository, it escaped as a
+    traceback, since ``_store_root`` ran outside the ``try``)."""
+    if no_store_selected():
+        return None
     try:
-        if strict:
+        env = os.environ.get("GRC_STORE")
+        if not env:
+            store = _store_root(root)
+            present = _named_store_present(store)
+        elif strict:
             # Probe the configured store AS GIVEN (a relative GRC_STORE joined to the root, not yet
             # resolved) BEFORE _store_root resolves it, so a relative and an absolute spelling of
             # the same path get the same verdict and no "missing/.." or dangling link is normalized
             # away first. Only a store that is a real directory is resolved.
-            env = os.environ.get("GRC_STORE")
-            given = (Path(env) if Path(env).is_absolute() else root / env) if env else root.parent / "private"
-            try:
-                usable = _strict_is_dir(given)
-                # An unsearchable store directory refuses here, with the convention
-                # text below, not later from resolve_working's probe of a file inside it.
-                if usable and not os.access(given, os.X_OK):
-                    raise InaccessiblePath(errno.EACCES, "present but not searchable", os.fspath(given))
-            except InaccessiblePath as exc:
-                if env:
-                    raise
-                raise InaccessiblePath(
-                    exc.errno, f"{exc.strerror}; with GRC_STORE unset, <repo-parent>/private is "
-                    "the operational store by name, whatever the entry holds: make it a usable "
-                    "store directory, remove it, or set GRC_STORE to select the store",
-                    exc.filename) from exc
+            given = Path(env) if Path(env).is_absolute() else root / env
+            usable = _strict_is_dir(given)
+            # An unsearchable store directory refuses here, not later from resolve_working's
+            # probe of a file inside it.
+            if usable and not os.access(given, os.X_OK):
+                raise InaccessiblePath(errno.EACCES, "present but not searchable", os.fspath(given))
             if not usable:
                 return None
             store = _store_root(root)
@@ -724,13 +814,15 @@ def _store_dir(root: "Path", *, strict: bool = False) -> "Path | None":
 
 
 def resolve_working(relpath: str, *, repo_root: Path | None = None, strict: bool = False) -> Path | None:
-    """Locate a `.working/`-tree file, preferring the operational store (`$GRC_STORE` or `<repo-parent>/private`); the private sibling's `.working/` is a transitional fallback.
+    """Locate a `.working/`-tree file, preferring the operational store (`$GRC_STORE`, or a marked `<repo-parent>/private`); the private sibling's `.working/` is a transitional fallback.
 
     `relpath` is POSIX-relative to the `.working/` root (e.g.
     ``"validate-pr/history.md"``). Resolution order:
-      1. ``<store>/<relpath>`` where ``<store>`` is ``$GRC_STORE`` or ``<repo-parent>/private``
-         (the operational store), if the store dir is present AND the file exists there (NO
-         ``.working`` subdir at the store);
+      1. ``<store>/<relpath>`` where ``<store>`` is ``$GRC_STORE``, or ``<repo-parent>/private``
+         when it holds its marker (the operational store, :func:`_store_dir`), if the store dir is
+         present AND the file exists there (NO ``.working`` subdir at the store). A by-name store
+         that cannot be read, or whose marker cannot, raises :class:`InaccessiblePath` in both
+         modes;
       2. the private sibling's ``.working/<relpath>`` (the transitional location), if present there;
       3. ``<repo>/.working/<relpath>`` (the pre-migration in-repo location), if present;
       4. ``None`` when none is available (public CI / adopter clone). A reader that
@@ -822,7 +914,9 @@ def resolve_working_for_write(relpath: str, *, repo_root: Path | None = None) ->
     the operational store when it exists, else the private sibling's ``.working/``, else the in-repo tree), else
     the private sibling's ``.working/<relpath>`` as the eventual home when no `.working/`
     tree exists anywhere (or the in-repo path when no private sibling repo is present). The
-    caller creates the parent directory as needed. Never ``None``.
+    caller creates the parent directory as needed. Never ``None``. A ``<repo-parent>/private``
+    without its marker is not the store, so it is never written to; one that cannot be read, or
+    whose marker cannot, raises :class:`InaccessiblePath`.
 
     RESIDUE (migration): a NEW file lands in the current `.working/` tree that
     resolve_working_dir selects (the operational store, else the private sibling, else
@@ -859,8 +953,8 @@ def resolve_working_for_write_private(relpath: str, *, repo_root: Path | None = 
     reference-audit state): the account-identifier and operational content the migration
     exists to keep private. Resolution:
       1. the already-resolved existing file (:func:`resolve_working`), if present; else
-      2. the store (``$GRC_STORE`` / ``<repo-parent>/private``) when it exists, else the
-         private sibling's ``.working/<relpath>`` when present (both are private); else
+      2. the store (``$GRC_STORE``, or a marked ``<repo-parent>/private``) when it exists, else
+         the private sibling's ``.working/<relpath>`` when present (both are private); else
       3. ``None``, so the caller REFUSES the write rather than recreating a public
          ``<repo>/.working/`` tree.
 
@@ -869,7 +963,8 @@ def resolve_working_for_write_private(relpath: str, *, repo_root: Path | None = 
     public tree. Returning ``None`` makes the caller fail loud instead. Adopter/public
     tools that legitimately keep an in-repo ``.working/`` use
     :func:`resolve_working_for_write` (never-None) rather than this helper. The caller
-    creates the parent directory as needed.
+    creates the parent directory as needed. A ``<repo-parent>/private`` that cannot be read, or
+    whose marker cannot, raises :class:`InaccessiblePath`.
     """
     root = (repo_root or REPO_ROOT).resolve()
     existing = resolve_working(relpath, repo_root=root)
@@ -908,6 +1003,14 @@ def print_degraded(gate: str, text: str) -> None:
     if os.environ.get("GITHUB_ACTIONS") == "true":
         print(f"::warning title={_workflow_escape(gate + ' degraded', prop=True)}::"
               f"{_workflow_escape(line)}")
+
+
+def print_no_store(gate: str) -> None:
+    """Print one ``NO-STORE:`` line on stdout when ``GRC_STORE=none`` (:func:`no_store_selected`),
+    otherwise nothing. Every reader calls it on its default lookup, so a run told there is no store
+    says so; the resolvers do not, since a caller may capture their stdout."""
+    if no_store_selected():
+        print(f"NO-STORE: GRC_STORE={NO_STORE}, so {gate} reads no operational store.")
 
 
 # Canonical list of audited-not-exempt directories: the twelve domain

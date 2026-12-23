@@ -197,6 +197,23 @@ def copy_regression_input(source: Path, target: Path) -> None:
     shutil.copytree(source, target, ignore=ignore_git, dirs_exist_ok=True)
 
 
+# The operational store's marker file and the GRC_STORE value that says there is no store: the
+# texts of lint_common's STORE_MARKER and NO_STORE, which a regression test holds equal to these.
+STORE_MARKER = ".grc-ops-store.json"
+NO_STORE = "none"
+
+
+def copies_store(folder: Path) -> bool:
+    """Whether the by-name store ``private`` is copied beside a regression checkout: only a folder
+    this account can list and enter that holds a readable marker file, and never when GRC_STORE
+    says there is no store. Anything else counts as absent here, so an unrelated file, link or
+    folder of that name cannot stop gate 36; the gates that read the store refuse an unreadable
+    one in the same run."""
+    marker = folder / STORE_MARKER
+    return (os.environ.get("GRC_STORE") != NO_STORE and os.access(folder, os.R_OK | os.X_OK)
+            and os.path.isfile(marker) and os.access(marker, os.R_OK))
+
+
 def regression_checkout(directory: Path) -> Path:
     """Copy working files and Git state into a checkout private to the shard."""
     checkout = directory / "checkout"
@@ -219,6 +236,8 @@ def regression_checkout(directory: Path) -> Path:
                 shutil.copy2(source, target)
     for name in REGRESSION_SIBLINGS:
         sibling = ROOT.parent / name
+        if name == "private" and not copies_store(sibling):
+            continue
         if sibling.exists() and not sibling.samefile(ROOT):
             copy_regression_input(sibling, directory / name)
     return checkout
@@ -246,7 +265,7 @@ def run_regression_part(gate, here, index, count, log_dir, stop) -> Result:
         checkout = regression_checkout(here)
         env = regression_environment()
         env["GITHUB_OUTPUT"] = str(log_dir / f"regression-{index}.outputs")
-        if env.get("GRC_STORE"):
+        if env.get("GRC_STORE") and env["GRC_STORE"] != NO_STORE:
             source = (ROOT / env["GRC_STORE"]).resolve()
             if source.is_relative_to(ROOT):
                 store = checkout / source.relative_to(ROOT)
@@ -410,6 +429,10 @@ def main():
             parser.error("more shards than gates after freshness preflight")
         log_dir = Path(tempfile.mkdtemp(prefix="grc-audits-")).resolve()
         print(f"Audit logs: {log_dir}", flush=True)
+        if os.environ.get("GRC_STORE") == NO_STORE:
+            # Said here because a passing gate's own NO-STORE: line stays hidden.
+            print(f"NO-STORE: GRC_STORE={NO_STORE}, so the gates of this run read no "
+                  "operational store.", flush=True)
         return run(gates, args.shards, log_dir, stop)
     except (OSError, ValueError, StopIteration) as exc:
         print(f"Cannot run full audit programme: {exc}", file=sys.stderr)

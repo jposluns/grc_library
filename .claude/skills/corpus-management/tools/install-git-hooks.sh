@@ -26,7 +26,17 @@ set -eu
 # Check mode is read-only and store-dependent, like the local QA gates.
 case "${1:-}" in
   --check)
-    present="$(python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); from lint_common import private_store_roots; print(int(bool(private_store_roots())))' "$(dirname "$0")")"
+    # A by-name store that cannot be read, or whose marker cannot, is not an absent one: its
+    # refusal goes to stderr and the check exits 2, since it could not be made.
+    present="$(python3 -c 'import sys; sys.path.insert(0, sys.argv[1])
+from lint_common import InaccessiblePath, private_store_roots
+try:
+    print(int(bool(private_store_roots())))
+except InaccessiblePath as exc:
+    sys.exit(f"install-git-hooks: cannot look up the private store ({exc}).")' "$(dirname "$0")")" || exit 2
+    if [ "${GRC_STORE:-}" = none ]; then
+      echo "NO-STORE: GRC_STORE=none, so install-git-hooks reads no operational store."
+    fi
     if [ "$present" = 0 ]; then
       echo "install-git-hooks: check SKIP (no private store)."
       exit 0

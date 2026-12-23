@@ -145,5 +145,6 @@ gitignored `.claude/hooks/.state/`. Register local additions in the untracked
   home; the backlog and changelog gates read them.
 - Operational records you do not want in the public tree (decision logs, review history,
   drafts) belong in a private store outside this repository. Run `/adopt` to set one up;
-  `.claude/skills/corpus-management/adopter-config.json` holds the configuration. The public
-  gates degrade gracefully when no store is configured.
+  `.claude/skills/corpus-management/adopter-config.json` holds the configuration. A store
+  beside the clone in `private` counts only with its `.grc-ops-store.json` marker; name any
+  other in `GRC_STORE`. The public gates degrade gracefully when no store is configured.

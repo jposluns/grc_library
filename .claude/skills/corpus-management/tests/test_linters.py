@@ -1449,10 +1449,10 @@ class ChangelogLanguageTests(unittest.TestCase):
         from contextlib import redirect_stdout, redirect_stderr
         from unittest.mock import patch
         mod = self.load_tool("preflight-changelog")
-        # Inherited repository-local GIT_* variables (a hook's GIT_INDEX_FILE)
-        # or global/system git config must not redirect this fixture's git
-        # commands or the preflight's own diffs.
-        env_guard = patch.dict(os.environ, fixture_git_environment(), clear=True)
+        # Inherited repository-local GIT_* variables (a hook's GIT_INDEX_FILE),
+        # global/system git config or the host's store folder must not redirect
+        # this fixture's git commands or the preflight's own diffs and lookups.
+        env_guard = patch.dict(os.environ, {**fixture_git_environment(), "GRC_STORE": "none"}, clear=True)
         env_guard.start()
         self.addCleanup(env_guard.stop)
         with tempfile.TemporaryDirectory() as td:
@@ -2418,13 +2418,13 @@ class ChangelogLanguageTests(unittest.TestCase):
                                 " [[['ise', 1]] for _ in request['texts']]}))\n"),
             "marked but nonzero exit": echo + "import sys\nsys.exit(3)\n",
         }
-        with tempfile.TemporaryDirectory() as td:
+        with tempfile.TemporaryDirectory() as td, patch.dict(os.environ, {"GRC_STORE": "none"}):
             stub = Path(td) / "runner.py"
             with patch.object(mod, "_LANGUAGE_RUNNER", stub), \
                  patch.object(mod, "added_lines", return_value=lines), \
                  patch.object(mod, "unresolved_links_in_mirror", return_value=[]):
-                # Control: a well-formed marked empty result is accepted (exit 0),
-                # so each refusal below is the malformation's, not the stub's.
+                # Control: a well-formed marked empty result is accepted (exit 0), so each
+                # refusal below is the malformation's, not the stub's or the host store's.
                 stub.write_text(echo, encoding="utf-8")
                 with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                     self.assertEqual(mod.main(["preflight", "--staged"]), 0)
@@ -24989,23 +24989,23 @@ class PrePushGuardMaintainerSiblingTests(unittest.TestCase):
     does not run the guard until that hook accepts the same set; a direct guard run takes the
     checks. On a push from a maintainer clone:
 
-    1. Store rule: with GRC_STORE unset or empty and no <repo-parent>/private directory, or
-       one this account cannot enter, the guard refuses (exit 4) before any runner starts,
-       naming that condition and the remedy (set GRC_STORE, or provide the sibling store as a
-       directory this account can enter (search permission)). With GRC_STORE unset the store
-       is <repo-parent>/private by name: when it is absent or not a directory, default readers
-       of lint_common.resolve_working (strict=False) look up a file in
-       grc_library_private/.working/, a transitional tree that may be stale, then in the
-       repository's own .working/, in place of the live operational store; one this account
-       cannot enter they still take as the store, so a file lookup finds nothing in it and
-       falls through the same way (on Python 3.11, whose pathlib exists() raises
-       PermissionError on EACCES, it raises instead) and a directory lookup
-       (resolve_working_dir) returns the unenterable store itself. Strict readers
-       (strict=True) refuse a store path that is present but not a directory, a directory
-       they cannot search, or a GRC_STORE path behind a missing intermediate component, and
-       fall through like default readers only for an absent store or a directory inside the
-       repository that they can search. No other location is derived: the only documented
-       default store is <repo-parent>/private itself. With GRC_STORE set, the guard refuses
+    1. Store rule: with GRC_STORE unset or empty and no <repo-parent>/private directory, one
+       this account cannot enter or list, or one without a usable marker (.grc-ops-store.json),
+       the guard refuses (exit 4) before any runner starts, naming that condition and the
+       remedy (set GRC_STORE, or provide the sibling store, marked, as a directory this account
+       can enter (search permission)). With GRC_STORE unset the store is <repo-parent>/private
+       only when it holds its marker: when it is absent, not a directory (a file or a dangling
+       link is an absent store) or unmarked, every reader of lint_common.resolve_working looks
+       up a file in grc_library_private/.working/, a transitional tree that may be stale, then
+       in the repository's own .working/, in place of the live operational store; every reader
+       refuses one this account cannot enter or list, or whose marker cannot be used. With
+       GRC_STORE set to a path, default readers (strict=False) still take a directory this
+       account cannot enter as the store, and strict readers (strict=True) refuse a path that
+       is present but not a directory, a directory they cannot search, or a path behind a
+       missing intermediate component, and fall through like default readers only for an absent
+       store or a directory inside the repository that they can search. No other location is
+       derived: the only documented default store is <repo-parent>/private itself. With
+       GRC_STORE set (to none, which says there is no store, included), the guard refuses
        (exit 4) before any runner starts, naming GRC_STORE and the condition, unless it names
        an existing directory outside the repository: a missing path, a path that is not a
        directory, a directory this account cannot enter, and a directory whose real path is the
@@ -25026,9 +25026,9 @@ class PrePushGuardMaintainerSiblingTests(unittest.TestCase):
     .claude/skills/corpus-management/tools/pre-push-hook.py, so a push to the maintainer
     repository from a clone whose origin names another URL takes none of these checks; a
     present store that lacks a file resolve_working looks up still falls through to
-    grc_library_private/.working/; with GRC_STORE unset, a <repo-parent>/private that resolves
-    inside the repository passes the store rule, though lint_common does not take it as the
-    store; an origin that is a relative path naming the owner first, such as
+    grc_library_private/.working/; a marker only has to hold a non-empty schema and store_id,
+    so another project's marked store at <repo-parent>/private passes the store
+    rule; an origin that is a relative path naming the owner first, such as
     jposluns/grc_library_new (no "/" or ":" before the owner), matches no identity entry, so
     that clone takes none of these checks; an empty or partial grc_library_ref passes the
     reference rule; and no test builds a repository whose real path is /, so the store rule's
@@ -25060,7 +25060,7 @@ class PrePushGuardMaintainerSiblingTests(unittest.TestCase):
 
     def _fixture(self, *, maintainer=True, store=None, ref=True, private=True):
         """The fixture repository, its environment and its origin. store is None (no store),
-        "sibling" (a <repo-parent>/private directory) or "env" (a directory GRC_STORE names);
+        "sibling" (a marked <repo-parent>/private) or "env" (a directory GRC_STORE names);
         grc_library_private/.working/ is present, holding a stale entry, unless private is
         False (no grc_library_private at all)."""
         holder_dir = tempfile.TemporaryDirectory(prefix="guard-sibling-")
@@ -25091,7 +25091,7 @@ class PrePushGuardMaintainerSiblingTests(unittest.TestCase):
             (working / "pending-decisions.md").write_text("- stale transitional entry\n",
                                                           encoding="utf-8")
         if store == "sibling":
-            (holder / "private").mkdir()
+            mark_store(holder / "private")
             (holder / "private" / "pending-decisions.md").write_text("- live store entry\n",
                                                                      encoding="utf-8")
         elif store == "env":
@@ -25316,11 +25316,11 @@ class PrePushGuardMaintainerSiblingTests(unittest.TestCase):
     def test_maintainer_push_with_unenterable_sibling_store_refused(self):
         """Store rule, GRC_STORE unset: a sibling store <repo-parent>/private at mode 0 or 600,
         which this account cannot enter, refuses (exit 4) before any runner, naming the
-        condition, since default readers of lint_common.resolve_working still take it as the
-        store but find no file in it, so a file lookup falls through to
-        grc_library_private/.working/ in its place (on Python 3.11 it raises PermissionError
-        instead) and a directory lookup returns the unenterable store itself, while strict
-        readers (strict=True) refuse it as present but not searchable; the push through the
+        condition: every reader of lint_common.resolve_working, default or strict, refuses it
+        as present but not searchable, so without this rule each gate that reads the store
+        would fail one by one; the message says that grc_library_private/.working/, a
+        transitional tree that may be stale, is not read in its place, and names the
+        permission this account needs on the folder. The push through the
         installed hook does not land. Skipped as root, which can enter it."""
         if os.geteuid() == 0:
             self.skipTest("root can enter a directory at mode 0 or 600")
@@ -25346,9 +25346,9 @@ class PrePushGuardMaintainerSiblingTests(unittest.TestCase):
     def test_maintainer_push_with_non_directory_sibling_store_refused(self):
         """Store rule, GRC_STORE unset: a sibling store <repo-parent>/private that is a regular
         file refuses (exit 4) before any runner, saying the sibling store is absent or is not a
-        directory, since default readers of lint_common.resolve_working then look up each file
-        in grc_library_private/.working/ in its place and strict readers refuse it as present
-        but not a directory. The same push through the installed hook is refused and does not
+        directory, since every reader of lint_common.resolve_working takes a file there as an
+        absent store and looks up each file in grc_library_private/.working/ in its
+        place. The same push through the installed hook is refused and does not
         land."""
         with self.subTest(sibling="regular file"):
             repo, env, origin = self._fixture()
@@ -25359,7 +25359,7 @@ class PrePushGuardMaintainerSiblingTests(unittest.TestCase):
                            "GRC_STORE is unset",
                            "/private is absent or is not a directory",
                            "grc_library_private/.working/",
-                           "refuse a sibling store that is present but not a directory"):
+                           "a regular file or a dangling link there counts as an absent store"):
                 self.assertIn(needle, out)
             self.assertNotIn("STUB RUNNER RAN", out)
             code, output, _head, landed = self._push(repo, env, origin)
@@ -25412,13 +25412,13 @@ class PrePushGuardMaintainerSiblingTests(unittest.TestCase):
 
     def test_adopter_push_with_unenterable_or_repository_root_store_unaffected(self):
         """The store rule stays inside the maintainer case: an adopter clone (origin
-        other/grc_library.git) with GRC_STORE unset and the sibling store <repo-parent>/private
-        at mode 0 or 600, with GRC_STORE naming a directory outside the repository at mode 0 or
-        600, or with GRC_STORE=. passes the guard run directly (exit 0, Safe to push) with no
-        REFUSING, since the store rule applies only to a maintainer push. The mode cases are
-        skipped as root, which can enter such a directory."""
-        for case, mode in (("sibling", 0o000), ("sibling", 0o600), ("env", 0o000),
-                           ("env", 0o600), ("dot", None)):
+        other/grc_library.git) with GRC_STORE naming a directory outside the repository at mode
+        0 or 600, or with GRC_STORE=. passes the guard run directly (exit 0, Safe to push) with
+        no REFUSING, since the store rule applies only to a maintainer push. An unreadable
+        sibling store with GRC_STORE unset stops an adopter's run at the hook check instead
+        (NamedStoreGuardTests). The mode cases are skipped as root, which can enter it."""
+        for case, mode in (("env", 0o000), ("env", 0o600),
+                           ("dot", None)):
             with self.subTest(case=case, mode=None if mode is None else oct(mode)):
                 if mode is not None and os.geteuid() == 0:
                     self.skipTest("root can enter a directory at mode 0 or 600")
@@ -25427,16 +25427,16 @@ class PrePushGuardMaintainerSiblingTests(unittest.TestCase):
                 if case == "dot":
                     env["GRC_STORE"] = "."
                 else:
-                    if case == "sibling":
-                        target = repo.parent / "private"
-                    else:
-                        target = Path(env["GRC_STORE"])
+                    target = Path(env["GRC_STORE"])
                     target.chmod(mode)
                     self.addCleanup(target.chmod, 0o700)
                 rc, out = self._guard(repo, env)
                 self.assertEqual(rc, 0, out)
                 self.assertIn("Safe to push", out)
                 self.assertNotIn("REFUSING", out)
+                # The store rule's own words, and the by-name refusal, are both absent.
+                self.assertNotIn("store-required", out)
+                self.assertNotIn("cannot look up the private store", out)
 
     # The six grc_library_new origin forms the guard takes as the maintainer's.
     NEW_MAINTAINER_ORIGINS = (
@@ -32521,8 +32521,8 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         """The checkout's root CHANGELOG against the real detailed mirror, through an explicit
         --root, or None when no mirror is present.
 
-        The mirror is the one the linter's default run reads (resolve_working: GRC_STORE,
-        <repo-parent>/private, the private sibling, the in-repo .working), so the weekly-range
+        The mirror is the one resolve_working finds; its caller sets GRC_STORE=none, so that is
+        the private sibling's or the in-repo .working's, never the store's, and the weekly-range
         coverage of the checkout's root against it is checked. The root is the weekly public
         record (maintainer-directed 2026-11-13); a range is compared only for a period the
         mirror holds, so no bound on the mirror is needed."""
@@ -32652,12 +32652,12 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertIn("sit in the public weekly record", out)
 
     def test_runs_clean_on_corpus_at_head(self) -> None:
-        # Smoke test: every weekly or monthly range of the checkout's root that the detailed
-        # mirror holds the period of covers exactly the mirror's PRs for it, and the mirror passes
-        # its own checks. The test asserts the exit code only: when the mirror holds none of the
-        # root's periods the gate compares no range, exits 0 and prints a DEGRADED line, and this
-        # test still passes, since it does not check for that line.
-        result = self._head_range_result()
+        # Smoke test of the checkout's root against a detailed mirror in the private sibling or the
+        # in-repo .working, by exit code only (a mirror with none of the root's periods passes). The
+        # host's store is not read (GRC_STORE=none): gate 59's own run compares the store's mirror.
+        from unittest import mock
+        with mock.patch.dict(os.environ, {"GRC_STORE": "none"}):
+            result = self._head_range_result()
         if result is None:
             self.skipTest(
                 "no detailed CHANGELOG mirror is present (no store supplies "
@@ -45078,14 +45078,14 @@ class TodoStalenessTests(LinterTestCase):
     """.claude/skills/corpus-management/tools/lint-todo-staleness.py"""
 
     def test_runs_clean_on_corpus_at_head(self) -> None:
-        # Smoke test: .working/TODO.md at HEAD has no stale patterns.
-        result = run_linter(".claude/skills/corpus-management/tools/lint-todo-staleness.py")
+        # Smoke test: .working/TODO.md at HEAD has no stale patterns. The host's store is not read.
+        from unittest import mock
+        with mock.patch.dict(os.environ, {"GRC_STORE": "none"}):
+            result = run_linter(".claude/skills/corpus-management/tools/lint-todo-staleness.py")
         self.assertEqual(
             result.returncode, 0,
-            f"linter exited {result.returncode} on HEAD; "
-            f".working/TODO.md should have no stale patterns.\n"
-            f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}",
-        )
+            f"linter exited {result.returncode} on HEAD; .working/TODO.md should have no stale "
+            f"patterns.\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}")
 
     def _load_module(self):
         # Hyphenated filename; load via importlib.
@@ -49283,7 +49283,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
     # Exact path, policy, mode, sha256. Update only after path-argument review.
     INVENTORY = """
         detect-collection-candidates.py NO_FS F d18a8090aa251bae2b14d4aeaf740fd96314cb2628f26c4f8f33f2f714acbb60
-        README.md DATA M d29c0b5bc46cfd2eba45ec785ff5df19f1395240f3b45a361209178c75690d06
+        README.md DATA M eb607fad95411b6f80464feb3e138ee15a1f681c8ace847c454918ff1b8e2ca4
         adopt-bootstrap-ref.py OWN F ec19e2c45233ad02ca422349c0778a3c17463e6fc23fe9bf0591d822ac8d531c
         adopt-preflight-guard.py FIXED F 73ab980af0fa53c8a485af18b7bdaee1b7bfef218c37982593e30c66d7f85f66
         aiqt_bootstrap.py PASSIVE F 1f617d3d14213da6e225dabc21c49c253a3738531304e5c7924e87878c1d2206
@@ -49310,7 +49310,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         check-changelog-dash-on-pr.py NO_FS F 02f7a615c905ca17326fbfcf9a7181f2f1d36092124ee0d3fe65b3b2d60c0f22
         check-changelog-length-on-pr.py NO_FS F e1a3cffc6031c81d63233a67f4bfba4f77f1f4b99715175eea013268cb5c1d28
         check-changelog-on-pr.py NO_FS F ee66330940fa8c41c22d18d7a22a21daf1fb3865ad62556b482d7a96e1faf32d
-        check-changelog-preflight-commit.py NO_FS F df66aa7c4b8771828fbd54010dba3c0b24ee3a40ef7aa9ec326f10a4074bd7a7
+        check-changelog-preflight-commit.py NO_FS F bd5231f41262a9e08e0aa9cc053326315a4ee527ff4fd699809415b98d64f93f
         check-class-completeness.py NO_FS F dd060e4b9474d3ad7d65d720224294fae4efff2310d49b75384c821c021ccd00
         check-claude-md-size.py NO_FS F 3bfd6751e841ef19f398ed3bf3ce6223c3ac91383494728a4e3330c7dd872fd4
         check-clause-preservation.py OWN F 96d156bb17eb92ea45d096dae64345313ba8962de62b38a413a988aa7f8c8737
@@ -49341,21 +49341,21 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         git-hooks/pre-commit FIXED F 2e0764cdda683815ee41c7cc762d6834137ff6fc21c7e03e6a18cef65960a1ce
         git-hooks/pre-push TRANSPORT F a7e4da49d2f18e10ab2f88f31bf5264485486bd206f77aed0ed68c63bbb59a33
         historical_citation_register.py PASSIVE F ffa6d49a55cae8e0945fb64c79fc8318f10630064311772ee367d2a0e6c2cb66
-        install-git-hooks.sh FIXED F f6c4b03215c645b8123f143e50de0e02a93b0eb84d62358a07191da919d46a85
+        install-git-hooks.sh FIXED F 0a6850dd06fd92b8230fab31e0e70a5289f5dd1dcca6d593d2c8845ffbf44ede
         iso27001_reference.py PASSIVE F 01119eacf328d0bfe36ae40f9800a6c7fe37ef895bca70b219341ac07aec53e3
         iso_27001_reference.py PASSIVE F e8789346ac57b557de2f5c93c7fc2b31651b49be25bc8180e8bdc84310b21418
         lint-acronym-consistency.py CWD F b5ef8c043946b895b5b8be67a58e7067ce0a4ce36737174266511ca504353055
         lint-aiqt-vendor-digest.py NO_FS F 49f26e0c53d3c6c5b88c455204bec8a092ddca252890e189f4dc988baf0e7c8d
         lint-alignment-citation-existence.py CWD F e7792b9664730a6b542285fa654de20ec9d39af7aa6cb553813ff2efa865152c
         lint-allowlist-spec-parity.py NO_FS F e8f452096456f55cd880fdb79b01ac18cadbcbfc966b67e1ab9b9ef43e8ea1db
-        lint-audit-gate-parity.py OWN F 23a63aa3f883793c2aa5e4d38ab8b9e422fa56412df01ec15f37e6773bf80bbb
+        lint-audit-gate-parity.py OWN F de405c75af4e5ebc04b0d9e7fdeb618f0e84f693c2ddb1dd9c35f74e3ad588eb
         lint-audit-spec-detailed-prose.py OWN F 49ba119b94f997b1c35560dab6087ef16c936a09c02a84f3fa02a1925412e390
         lint-bare-normative-shall.py ROOT F 0de8d8f46a8d953aa02ca38c8b86d8f08a5c642e1b900483f3008c2c3983e203
         lint-baseline-pin.py OWN F 33cbe14512f04fb1da1c9c0a44e53ecaef7e618968e8314a48b812b30595035a
         lint-ccm-aicm-citations.py CWD F b2c3b6225f1d68dcc904b167ef69963c35ac03b169d87478ac39e1f94edb6242
         lint-ccm-provider-member-in-range.py CWD F 3b6aed2769f3d8eb23d754862c355f16e760518d051462b6a217b62a9a31ac7b
         lint-changelog-link-coverage.py CWD F 5e0c2e8520be9e8418bf0835decd744ff234ed93b9c3a707255121120cdf9437
-        lint-changelog-mirror-header-parity.py OWN F c07fdbd08b4486832c02bf4d2c340dcc9e32cd09b2246c8f3c7c19caf27f5dc3
+        lint-changelog-mirror-header-parity.py OWN F 465ac1443a08c0f332cdebe87cb45fe35675d2c675933ec0c5289c94c45e3afc
         lint-citation-currency-cadence.py NO_FS F 01bc84108f08b8d88711e0e8a9bb7bd5aec5b27b24e67594697dbd4d2ddbc7eb
         lint-citation-verification-freshness.py OWN F 79cb0052bf58680bc98f3d8ca9efd21ea06d2eedecee4ca500df567ffd0a6d0d
         lint-citations.py ROOT F 223b54a1983967480c8ae2b80e3d59c98c2921d9bf7c411913470505a7f9b060
@@ -49430,8 +49430,8 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-todo-index-reference-parity.py OWN F 46ffb499a50fa6b5d64ac594776e5a26ad4e3c696fc48d8b5e4fc8b4646a2b22
         lint-todo-list-tag.py OWN F 10ee5371268378b28c9097a588515231d625ab63b5e5b1b9f3533f4d85db9b2d
         lint-todo-marked-done.py ROOT F 9d5f28f83917e26a4cd0bffde756fded4a2bf4259b809472bc1757a6dbc1b212
-        lint-todo-number-permanence.py OWN F 66f3f6271cc0d360515f081795ccec7e0ebd0c26a0f0170bb7e7d13958c0e362
-        lint-todo-staleness.py NO_FS F 6a89123607678239f036cab7bf02e0a0885216f55ba0b23fb53799e30c40cffb
+        lint-todo-number-permanence.py OWN F 9b67c2b62b09ef83bcc68abfecbd6858c3635191ff20856b919992262ae17201
+        lint-todo-staleness.py NO_FS F 5ee229ad620312fa2ec0b6b4d4e01cf9c1d1fdeab4b1608380f4328d2ca216ec
         lint-tooling-backlog-refs.py OWN F be54fcdef171bc30e7d0393ca2c097904f464cad7bde9a233f7ee663edd741a5
         lint-tooling-provenance-freshness.py OWN F 4c53c0103875c75fcdd7159a58cd0b5f4288d7e42ce28d0b1880b7a56390781b
         lint-unbalanced-fences.py ROOT F be18adf8de595de46e7d2149a9e6c0053288f41fdecc3b8748c3a609f94ff294
@@ -49440,24 +49440,24 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-version-bump-recency.py CWD F 8fd558e8fb978be293e66ee1af301c13f517d582bf101f2969c94a8e771d5a72
         lint-version-date-consistency.py OWN F 1ec8a4a0672d9945863963761f009066842a2795459e5921a3c4bc42d8577b0a
         lint-web-corpus-links.py OWN F e69c56be54024ab612c87f8a39f39807334f029426e5e266f860f41ff251479f
-        lint_common.py PASSIVE F c6e66110ba84b8ff97a2c10a17b7d6483b6c43bc6faebcd3409b161f3eeb86c9
+        lint_common.py PASSIVE F b7ef36815880ffe14bb1f4c2aa0b9adef710692977178677e34b0d96ac469802
         matrix_code_parse.py PASSIVE F 62df77ba801019b06afea2a1474836a90dc2e8385f7d99becef9d393c511f622
         measure-regression-timings.py WRITE F 1fca503f14f0629108324b120394fbb6cd21fc8f00e1db21bf3fde01241297be
         nist_csf_reference.py PASSIVE F 4ba36a9172b5e3c4cd873dc1ae2db7425db94310b801c8f343de55b59ee078c7
-        pre-push-guard.sh FIXED F 2b6a41f978cbddb6e814735e56251d5b4cc2dc322da12302ec9617bf3a09f7b9
+        pre-push-guard.sh FIXED F f47271d06521eb5c3ec085b29f208873edf8ff9c91e47fa9678d15b38d59afd1
         pre-push-hook.py TRANSPORT F 4815dee626229ff9c6333fd5a693d82be2b56e42a3408687ca86d4a454d66d74
-        preflight-changelog.py NO_FS F 4a8ab78b13076b2fa1b61333766417034094db2a1e81269048d59fb14f9c50bf
+        preflight-changelog.py NO_FS F 07b47955e0d7d26afdbe5e93eedc8c48d59d1e9f4a0fa2373da2f3bf94ef8503
         preflight-version-date.py NO_FS F 31cfe7d03173f406ba0d5b2ff2dfd0fcdf59686c94150aba3a597b3a714e0879
         preflight_language_runner.py CHILD F 7040c5428e5838a4ceaae070e632c4a94fc8035b63a04203ade4adc2fcb33403
         provision_citations.py PASSIVE F a65bc1c1df6d285f6a081f121762853a6eb5ef9e894ef864b5a5a7a758d8e6e7
         quick-guard.sh FIXED F fa39b318206b44b249142e3ea7c59501c2a988ad91158855253da43d6c4b098a
         reconcile-regression-shards.py OWN F 397fea486ab474661a089a4743158522729150686312b113a9319a88e092c761
-        residual-scan.py NO_FS F c4c8e1807e87e490bdf9958f631ee9ee333c747846317014b354f81d5c7c7948
+        residual-scan.py NO_FS F 47f44e96b241a60d20a8ebaa3de7312d7b2f4a662633dd7525a371f411c0b6b5
         run-linter-regression.py WRITE F 066bca5f81e02b6de47b880bf12f175f69a4eb9bf29338a604d7a648334ad568
         run-pr-time-checks.sh FIXED F 1c07008870b9cf5b7fe0febe7bbd05c38678701d9ff9bf010350cc0fd440e372
         run-shell-stubbed.py NO_FS F 69daf6c9516b9e0b352f9e1de245d2b9e7f1b9fc356eaf85c91c90288dc6bc58
-        run_all_audits.sh FIXED F bd9be5a631d13d52dad04596acd32ffb9fe5289f5fe3d81b3f75c2f8942226f5
-        run_all_audits_parallel.py NO_FS F 3178285ae6c4337f53a9a192fc5a8c6ef13e90866786bbb1a5ab811fb9d517f8
+        run_all_audits.sh FIXED F 7b9667b365613a5c60158a3a8fc5e3493af6331f5e526894a6b130a15bfa42c1
+        run_all_audits_parallel.py NO_FS F 057c2497b44db717097cfa6341073f67666860acd1e892ec73c87acc64e7bc44
         safe_fs.py PASSIVE F 13c29f1625ffc04ba289a42a2ba241e2d68a77c9420b114f2a96e58c4b5ad35a
         scan-publication-instruction-content.py OWN F 62fd62e2345b14ae59e33db7ef62cf131bdbdb9eb2f75cc3f5bab3391cbdd17f
         skill-verdict-fields.json DATA F 3a9c5b89ed3acc1a7bdbda02b5630379c1ef016fc58b34e4338a485ad3fd4cb8
@@ -56535,7 +56535,7 @@ class StrictKindAbsenceTests(unittest.TestCase):
         self.assertIn("directory not searchable", str(ctx.exception))
 
     # A store directory this account cannot search refuses in _store_dir itself, so the by-name
-    # store's error names the convention and the GRC_STORE override; in the earlier repository it
+    # store's error names the marker rule and both GRC_STORE remedies; in the earlier repository it
     # was returned and refused later, by resolve_working, without that text.
     @unittest.skipIf(os.geteuid() == 0, "root searches a mode-000 directory")
     def test_unsearchable_store_directory_refuses_in_store_dir(self) -> None:
@@ -56549,13 +56549,13 @@ class StrictKindAbsenceTests(unittest.TestCase):
             with self.assertRaises(self.lc.InaccessiblePath) as ctx:
                 call()
             self.assertIn("present but not searchable", str(ctx.exception))
-            self.assertIn("<repo-parent>/private is the operational store by name", str(ctx.exception))
+            self.assertIn("<repo-parent>/private is the store only when its marker", str(ctx.exception))
             self.assertEqual(ctx.exception.filename, str(store))
         os.environ["GRC_STORE"] = str(store)
         with self.assertRaises(self.lc.InaccessiblePath) as ctx:
             self.lc._store_dir(self.repo, strict=True)
         self.assertIn("present but not searchable", str(ctx.exception))
-        self.assertNotIn("operational store by name", str(ctx.exception))
+        self.assertNotIn("the store only when its marker", str(ctx.exception))
         # The default (non-strict) lookup is unchanged.
         self.assertEqual(self.lc._store_dir(self.repo), store)
 
@@ -56926,10 +56926,10 @@ class BrokenSiblingCallerTests(unittest.TestCase):
         self.assertIn("not found", err)
         self.assertNotIn(self.UNUSABLE, err)
 
-    # With GRC_STORE unset, <repo-parent>/private is the operational store by name alone
-    # (lint_common._store_root), so an unrelated `private` entry beside a clone with no sibling is
-    # the store and gate 78 still refuses it; the error names that convention and the override.
-    STORE_CONVENTION = "<repo-parent>/private is the operational store by name"
+    # With GRC_STORE unset, <repo-parent>/private is the operational store only when it holds its
+    # marker (lint_common._store_dir), so an unrelated `private` file or link is no store, and
+    # gate 78 refuses only a folder or marker it cannot read, naming that rule and the remedies.
+    STORE_CONVENTION = "<repo-parent>/private is the store only when its marker"
 
     def _assert_store_refused(self, rc: int, out: str, err: str, store: Path, *, by_name: bool) -> None:
         self.assertEqual(rc, 2, out + err)
@@ -56943,16 +56943,16 @@ class BrokenSiblingCallerTests(unittest.TestCase):
         else:
             self.assertNotIn(self.STORE_CONVENTION, err)
 
-    def test_gate78_unrelated_private_file_beside_clone_names_convention(self) -> None:
-        store = self.base / "private"
-        store.write_text("an adopter's unrelated file\n", encoding="utf-8")
+    def test_gate78_unrelated_private_file_beside_clone_is_no_store(self) -> None:
+        (self.base / "private").write_text("an adopter's unrelated file\n", encoding="utf-8")
         self.assertFalse((self.base / "grc_library_private").exists())
-        self._assert_store_refused(*self._call("gate78"), store, by_name=True)
+        rc, out, err = self._call("gate78")
+        self.assertEqual((rc, "DONE.md not present" in out), (0, True), out + err)
 
-    def test_gate78_dangling_private_link_beside_clone_names_convention(self) -> None:
-        store = self.base / "private"
-        store.symlink_to(self.base / "no-such-store")
-        self._assert_store_refused(*self._call("gate78"), store, by_name=True)
+    def test_gate78_dangling_private_link_beside_clone_is_no_store(self) -> None:
+        (self.base / "private").symlink_to(self.base / "no-such-store")
+        rc, out, err = self._call("gate78")
+        self.assertEqual((rc, "DONE.md not present" in out), (0, True), out + err)
 
     def test_gate78_grc_store_elsewhere_leaves_unrelated_private_file(self) -> None:
         # The override the error names: GRC_STORE selects the store, so an absent selected store
@@ -56977,7 +56977,7 @@ class BrokenSiblingCallerTests(unittest.TestCase):
         # A usable default store whose DONE.md is a dangling link is a genuine store that is
         # unusable: gate 78 refuses with exit 2 naming the ledger.
         store = self.base / "private"
-        store.mkdir()
+        mark_store(store)
         done = store / "DONE.md"
         done.symlink_to(self.base / "no-such-ledger")
         self._assert_ledger_refused(*self._call("gate78"), done)
@@ -57279,7 +57279,7 @@ class ResolveSiblingTests(unittest.TestCase):
             try:
                 lc.REPO_ROOT = root
                 store = Path(td) / "private"          # <repo-parent>/private
-                store.mkdir()
+                mark_store(store)
                 (store / "x.md").write_text("store", encoding="utf-8")
                 # store wins over both fallbacks
                 (root / ".working").mkdir()
@@ -57336,7 +57336,7 @@ class ResolveSiblingTests(unittest.TestCase):
             orig = lc.REPO_ROOT
             try:
                 lc.REPO_ROOT = root
-                store = Path(td) / "private"; store.mkdir()
+                store = Path(td) / "private"; mark_store(store)
                 priv = Path(td) / "grc_library_private"; (priv / ".working").mkdir(parents=True)
                 roots = lc.private_store_roots(root)
                 self.assertEqual(roots[0], store.resolve())
@@ -103296,6 +103296,508 @@ class FleetOwnerReportGateTests(LinterTestCase):
         hashes.rename(moved)
         hashes.symlink_to(moved.name)
         self._exits_2(root, f"{self.HASHES}: symbolic link refused")
+
+
+
+def mark_store(store) -> None:
+    """Make ``store`` a marked operational store: the folder and its valid marker file."""
+    store = Path(store)
+    store.mkdir(parents=True, exist_ok=True)
+    (store / _lint_common.STORE_MARKER).write_text('{"schema": 1, "store_id": "fixture"}\n',
+                                                   encoding="utf-8")
+
+
+class NamedStoreStateTests(unittest.TestCase):
+    """The six states of the by-name operational store <repo-parent>/private, each met by the
+    seven callers that look the store up by default: lint_common._store_dir (both modes), gates
+    45, 59 and 78, the CHANGELOG preflight, the residual scan and the hook check. With GRC_STORE
+    unset or empty the folder is the store only when it holds its marker; an unrelated folder,
+    file or link is no store; a folder or marker that cannot be read refuses (exit 2) and names
+    both remedies; and GRC_STORE=none says there is no store and prints a line that says so.
+
+    One fixture repository, a git repository holding copies of the skill's tools and the vendored
+    pack, serves the class; each test builds what sits beside it and removes it. The callers run
+    as processes of their own, so the real resolvers read the fixture's neighbours and nothing
+    beside this repository. They only read the fixture, so the seven run side by side."""
+
+    TOOLS = Path(".claude/skills/corpus-management/tools")
+    RESIDUAL = ".claude/skills/corpus-management/tools/residual-scan.py"
+    # Built in two parts, so that the scan does not find it in a copy of this file.
+    TOKEN = "store-state" + "-probe-token"
+    GATES = {"gate45": "lint-todo-staleness.py",
+             "gate59": "lint-changelog-mirror-header-parity.py",
+             "gate78": "lint-todo-number-permanence.py",
+             "preflight": "preflight-changelog.py"}
+    CALLERS = ("store_dir", *GATES, "residual", "hooks")
+    # Prints _store_dir's answer in the default and the strict mode, or the refusal (exit 2).
+    PROBE = ("import sys; sys.path.insert(0, sys.argv[1])\n"
+             "import lint_common as lc\n"
+             "found, refused = [], []\n"
+             "for strict in (False, True):\n"
+             "    try:\n"
+             "        found.append(str(lc._store_dir(lc.REPO_ROOT, strict=strict)))\n"
+             "    except lc.InaccessiblePath as exc:\n"
+             "        refused.append(str(exc))\n"
+             "print('found', found)\n"
+             "for text in refused:\n"
+             "    print('refused', text, file=sys.stderr)\n"
+             "sys.exit(2 if len(refused) == 2 else 1 if refused else 0)\n")
+    REMEDIES = ("set GRC_STORE to the real store's path", "set GRC_STORE=none",
+                "<repo-parent>/private is the store only when its marker .grc-ops-store.json")
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.tmp = tempfile.TemporaryDirectory(prefix="store-states-")
+        cls.addClassCleanup(cls.tmp.cleanup)
+        cls.base = Path(cls.tmp.name).resolve()
+        cls.repo = cls.base / "grc_library"
+        skill = cls.repo / ".claude/skills/corpus-management"
+        ignore = shutil.ignore_patterns("__pycache__")
+        for part in ("tools", "src", "data"):
+            shutil.copytree(SKILL_ROOT / part, skill / part, ignore=ignore)
+        shutil.copytree(REPO_ROOT / ".claude/aiqt", cls.repo / ".claude/aiqt", ignore=ignore)
+        shutil.copytree(REPO_ROOT / ".working", cls.repo / ".working")
+        (cls.base / "home").mkdir()
+        (cls.base / "scratch").mkdir()
+        cls.env = hermetic_environment(cls.base / "home", cls.base / "scratch",
+                                       PYTHONDONTWRITEBYTECODE="1")
+        for args in (("init", "-q", "-b", "feature"), ("config", "user.email", "fixture@example.com"),
+                     ("config", "user.name", "Store fixture"), ("add", "-A"),
+                     ("commit", "-qm", "Fixture")):
+            subprocess.run(["git", *args], cwd=cls.repo, env=cls.env, check=True,
+                           capture_output=True, text=True, timeout=60)
+
+    def setUp(self) -> None:
+        self.store = self.base / "private"
+        self.addCleanup(self._clear)
+
+    def _clear(self) -> None:
+        for path in (self.store, self.repo / "none", self.base / "outside"):
+            if path.is_symlink() or path.is_file():
+                path.unlink()
+            elif os.path.lexists(path):
+                _force_rmtree(path)
+
+    def _command(self, caller):
+        tools = self.repo / self.TOOLS
+        if caller == "store_dir":
+            return [sys.executable, "-c", self.PROBE, str(tools)]
+        if caller == "residual":
+            return [sys.executable, str(self.repo / self.RESIDUAL), self.TOKEN]
+        if caller == "hooks":
+            return ["sh", str(tools / "install-git-hooks.sh"), "--check"]
+        return [sys.executable, str(tools / self.GATES[caller])]
+
+    def _run_all(self, grc_store=None):
+        """Every caller's (exit code, stdout, stderr), with GRC_STORE unset when None."""
+        from concurrent.futures import ThreadPoolExecutor
+        env = dict(self.env) if grc_store is None else dict(self.env, GRC_STORE=grc_store)
+
+        def run(caller):
+            done = subprocess.run(self._command(caller), cwd=self.repo, env=env,
+                                  stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                                  timeout=120)
+            return done.returncode, done.stdout, done.stderr
+
+        with ThreadPoolExecutor(len(self.CALLERS)) as pool:
+            return dict(zip(self.CALLERS, pool.map(run, self.CALLERS)))
+
+    def _fill(self, folder) -> None:
+        """What makes each caller behave differently when it takes ``folder`` as the store."""
+        for rel, text in {
+            "validate-sweeps/history.md": "| 2026-01-02 | 9 iter 1 | x |\n",
+            "session-handoff.md": "- **Last validation sweep**: Sweep 8 iteration 1.\n",
+            "changelog-details/CHANGELOG-detailed.md":
+                "# Detailed\n\n" + "## 2026-11-10, Library Version 2026.11.67, PR #5\n\ntext\n\n" * 2,
+            "DONE.md": "# Done\n",
+            "notes.md": f"a line with {self.TOKEN} in it\n",
+        }.items():
+            path = folder / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+
+    def _assert_no_store(self, results, *, line=False) -> None:
+        """Every caller took the store as absent; the NO-STORE: line is there only when ``line``."""
+        for caller, (rc, out, err) in results.items():
+            with self.subTest(caller=caller):
+                self.assertEqual(rc, 0, out + err)
+                self.assertNotIn("Traceback", err)
+                lines = [ln for ln in out.splitlines() if ln.startswith("NO-STORE: ")]
+                # _store_dir is a resolver: it prints nothing, since a caller may capture stdout.
+                self.assertEqual(len(lines), int(line and caller != "store_dir"), out)
+                for found in lines:
+                    self.assertTrue(found.startswith("NO-STORE: GRC_STORE=none, so "), found)
+                    self.assertTrue(found.endswith(" reads no operational store."), found)
+        self.assertIn("found ['None', 'None']", results["store_dir"][1])
+        for caller, needles in {
+            "gate45": ("session-handoff.md not present", "DEGRADED: gate 45 skipped"),
+            "gate59": ("mirror is not present", "DEGRADED: gate 59 skipped"),
+            "gate78": ("DONE.md not present", "DEGRADED: gate 78 skipped"),
+            "preflight": ("OK: 0 added CHANGELOG line(s)",),
+            "residual": ("residual-scan: 0 LIVE",),
+            "hooks": ("check SKIP (no private store)",),
+        }.items():
+            for needle in needles:
+                self.assertIn(needle, results[caller][1], caller)
+        degraded = [ln for ln in results["gate78"][1].splitlines() if ln.startswith("DEGRADED:")]
+        self.assertIn("recycled-number", degraded[0])
+        self.assertNotIn("sweep-cursor-stale", results["gate45"][2])
+        self.assertNotIn(self.TOKEN, results["residual"][1])
+
+    def _assert_refused(self, results, cause) -> None:
+        for caller, (rc, out, err) in results.items():
+            with self.subTest(caller=caller):
+                self.assertEqual(rc, 2, out + err)
+                self.assertNotIn("Traceback", err)
+                for needle in (*self.REMEDIES, str(self.store), cause):
+                    self.assertIn(needle, err)
+                self.assertNotIn("DEGRADED:", out)
+                self.assertNotIn("SKIP", out)
+                self.assertNotIn("OK:", out)
+        self.assertIn("found []", results["store_dir"][1])
+        self.assertNotIn("may exist", results["preflight"][2])
+
+    def test_state_1_no_folder_is_degraded(self) -> None:
+        for value in (None, ""):
+            with self.subTest(grc_store=value):
+                self._assert_no_store(self._run_all(value))
+
+    def test_state_2_marked_folder_is_the_store(self) -> None:
+        mark_store(self.store)
+        self._fill(self.store)
+        for value in (None, ""):
+            with self.subTest(grc_store=value):
+                results = self._run_all(value)
+                self.assertIn(f"found {[str(self.store)] * 2}", results["store_dir"][1])
+                # Each caller reads the planted files, so each reports what they hold.
+                self.assertEqual({caller: rc for caller, (rc, _out, _err) in results.items()},
+                                 {"store_dir": 0, "gate45": 1, "gate59": 1, "gate78": 0,
+                                  "preflight": 2, "residual": 1, "hooks": 1},
+                                 results)
+                self.assertIn("sweep-cursor-stale", results["gate45"][2])
+                self.assertNotIn("mirror is not present", results["gate59"][1])
+                self.assertNotIn("DONE.md not present", results["gate78"][1])
+                self.assertIn("not a git repository", results["preflight"][2])
+                self.assertIn(self.TOKEN, results["residual"][1])
+                self.assertIn("check FAIL", results["hooks"][2])
+
+    def test_state_3_unmarked_folder_is_no_store(self) -> None:
+        self._fill(self.store)
+        for value in (None, ""):
+            with self.subTest(grc_store=value):
+                self._assert_no_store(self._run_all(value))
+
+    @unittest.skipIf(os.geteuid() == 0, "root reads a folder whatever its mode")
+    def test_state_4_unreadable_folder_is_refused(self) -> None:
+        mark_store(self.store)
+        self._fill(self.store)
+        for mode, cause in ((0o000, "present but not searchable"),
+                            (0o444, "present but not searchable"),
+                            (0o311, "present but not readable")):
+            with self.subTest(mode=oct(mode)):
+                self.store.chmod(mode)
+                try:
+                    results = self._run_all()
+                finally:
+                    self.store.chmod(0o700)
+                self._assert_refused(results, cause)
+                for _rc, _out, err in results.values():
+                    self.assertIn("this account cannot enter or list it", err)
+
+    def test_state_5_unusable_marker_is_refused(self) -> None:
+        self._fill(self.store)
+        marker = self.store / _lint_common.STORE_MARKER
+        shapes = {"empty": b"", "not JSON": b"store\n", "not UTF-8": b'{"schema": "\xff\xfe"}',
+                  "a list": b'["schema", "store_id"]', "no store_id": b'{"schema": 1}',
+                  "empty schema": b'{"schema": "", "store_id": "x"}',
+                  "nested too deep": b"[" * 200000, "a directory": None, "a dangling link": None}
+        if os.geteuid() != 0:
+            shapes["mode 000"] = b'{"schema": 1, "store_id": "x"}'
+        for shape, data in shapes.items():
+            with self.subTest(marker=shape):
+                if shape == "a directory":
+                    marker.mkdir()
+                elif shape == "a dangling link":
+                    marker.symlink_to(self.base / "no-such-marker")
+                else:
+                    marker.write_bytes(data)
+                    if shape == "mode 000":
+                        marker.chmod(0)
+                try:
+                    results = self._run_all()
+                finally:
+                    if shape == "a directory":
+                        marker.rmdir()
+                    else:
+                        marker.unlink()
+                self._assert_refused(results, "its marker ")
+                self.assertIn("exists but its marker cannot be used", results["preflight"][2])
+
+    def test_state_6_none_says_there_is_no_store(self) -> None:
+        with self.subTest(beside="no folder"):
+            self._assert_no_store(self._run_all("none"), line=True)
+        with self.subTest(beside="<repo>/none linked to a store outside"):
+            mark_store(self.base / "outside")
+            self._fill(self.base / "outside")
+            (self.repo / "none").symlink_to(self.base / "outside")
+            self._assert_no_store(self._run_all("none"), line=True)
+            # Another spelling is a path: ./none names that folder, which needs no marker.
+            results = self._run_all("./none")
+            self.assertIn(f"found {[str(self.base / 'outside')] * 2}", results["store_dir"][1])
+            self.assertNotIn("NO-STORE:", results["gate45"][1])
+            (self.repo / "none").unlink()
+        if os.geteuid() == 0:
+            self.skipTest("root reads a folder whatever its mode")
+        with self.subTest(beside="an unreadable folder"):
+            mark_store(self.store)
+            self.store.chmod(0)
+            try:
+                results = self._run_all("none")
+            finally:
+                self.store.chmod(0o700)
+            self._assert_no_store(results, line=True)
+
+    def test_file_or_dangling_link_is_no_store_and_the_preflight_says_so(self) -> None:
+        for shape in ("a file", "a dangling link"):
+            with self.subTest(private=shape):
+                if shape == "a file":
+                    self.store.write_text("unrelated\n", encoding="utf-8")
+                else:
+                    self.store.symlink_to(self.base / "no-such-store")
+                try:
+                    results = self._run_all()
+                finally:
+                    self.store.unlink()
+                self._assert_no_store(results)
+                self.assertIn(f"NOTE: {self.store} is not a folder, so it counts as no operational "
+                              "store", results["preflight"][1])
+
+
+class NamedStoreResolverTests(unittest.TestCase):
+    """lint_common's resolvers on the by-name store, in process: what a write reaches, what
+    GRC_STORE=none does to _store_root, the preflight's wording, and the copies of the two
+    texts that other files keep."""
+
+    def setUp(self) -> None:
+        from unittest import mock
+        scratch = tempfile.TemporaryDirectory(prefix="store-resolvers-")
+        self.addCleanup(scratch.cleanup)
+        self.base = Path(scratch.name).resolve()
+        self.repo = self.base / "grc_library"
+        self.repo.mkdir()
+        self.store = self.base / "private"
+        self.lc = _lint_common
+        env = mock.patch.dict(os.environ)
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop("GRC_STORE", None)
+
+    def _writes(self, rel="new.md"):
+        """The two write resolvers' destinations for a new file."""
+        return (self.lc.resolve_working_for_write(rel, repo_root=self.repo),
+                self.lc.resolve_working_for_write_private(rel, repo_root=self.repo))
+
+    def _set(self, value) -> None:
+        if value is None:
+            os.environ.pop("GRC_STORE", None)
+        else:
+            os.environ["GRC_STORE"] = value
+
+    def test_no_write_reaches_an_unmarked_folder_found_by_name(self) -> None:
+        self.store.mkdir()
+        (self.store / "new.md").write_text("another project's\n", encoding="utf-8")
+        for value in (None, "", "none"):
+            with self.subTest(grc_store=value):
+                self._set(value)
+                self.assertEqual(self._writes(), (self.repo / ".working" / "new.md", None))
+        sibling = self.base / "grc_library_private"
+        sibling.mkdir()
+        for value in (None, "", "none"):
+            with self.subTest(grc_store=value, sibling=True):
+                self._set(value)
+                self.assertEqual(self._writes(), (sibling / ".working" / "new.md",) * 2)
+
+    def test_a_marked_folder_accepts_writes(self) -> None:
+        mark_store(self.store)
+        for value in (None, ""):
+            with self.subTest(grc_store=value):
+                self._set(value)
+                self.assertEqual(self._writes(), (self.store / "new.md",) * 2)
+
+    def _assert_writes_refused(self) -> None:
+        for resolver in (self.lc.resolve_working_for_write,
+                         self.lc.resolve_working_for_write_private):
+            with self.subTest(resolver=resolver.__name__):
+                with self.assertRaises(self.lc.InaccessiblePath) as ctx:
+                    resolver("new.md", repo_root=self.repo)
+                self.assertEqual(ctx.exception.filename, str(self.store))
+                self.assertIn("set GRC_STORE=none", str(ctx.exception))
+
+    @unittest.skipIf(os.geteuid() == 0, "root reads a folder whatever its mode")
+    def test_a_write_beside_an_unreadable_folder_is_refused(self) -> None:
+        mark_store(self.store)
+        self.addCleanup(self.store.chmod, 0o700)
+        for mode in (0o000, 0o444, 0o311):
+            with self.subTest(mode=oct(mode)):
+                self.store.chmod(mode)
+                self._assert_writes_refused()
+
+    def test_a_write_beside_a_bad_marker_is_refused(self) -> None:
+        self.store.mkdir()
+        (self.store / self.lc.STORE_MARKER).write_text("{}\n", encoding="utf-8")
+        self._assert_writes_refused()
+
+    def test_a_store_named_by_grc_store_needs_no_marker(self) -> None:
+        named = self.base / "elsewhere"
+        named.mkdir()
+        (named / "held.md").write_text("held\n", encoding="utf-8")
+        os.environ["GRC_STORE"] = str(named)
+        for strict in (False, True):
+            self.assertEqual(self.lc._store_dir(self.repo, strict=strict), named)
+            self.assertEqual(self.lc.resolve_working("held.md", repo_root=self.repo, strict=strict),
+                             named / "held.md")
+        self.assertEqual(self._writes(), (named / "new.md",) * 2)
+
+    def test_a_marked_folder_inside_the_repository_is_no_store(self) -> None:
+        mark_store(self.repo / "inside")
+        self.store.symlink_to(self.repo / "inside")
+        for strict in (False, True):
+            self.assertIsNone(self.lc._store_dir(self.repo, strict=strict))
+
+    def test_store_root_refuses_none_and_keeps_other_spellings_as_paths(self) -> None:
+        os.environ["GRC_STORE"] = "none"
+        self.assertTrue(self.lc.no_store_selected())
+        with self.assertRaises(ValueError):
+            self.lc._store_root(self.repo)
+        for value in ("./none", "None", "NONE", "none/"):
+            with self.subTest(grc_store=value):
+                os.environ["GRC_STORE"] = value
+                self.assertFalse(self.lc.no_store_selected())
+                self.assertEqual(self.lc._store_root(self.repo), (self.repo / value).resolve())
+
+    def test_preflight_reasons_say_what_is_there(self) -> None:
+        import errno
+        mod = load_linter_module(".claude/skills/corpus-management/tools/preflight-changelog.py",
+                                 "_named_store_preflight")
+        for code, text, expected in (
+                (errno.EACCES, "present but not readable (x)", "exists but this account cannot list it"),
+                (errno.EACCES, "present but not searchable (x)",
+                 "exists but this account cannot search it"),
+                (errno.EACCES, "its marker cannot be read (x)", "exists but its marker cannot be used"),
+                (errno.ENOENT, "its marker cannot be examined (dangling symbolic link)",
+                 "exists but its marker cannot be used"),
+                (errno.ENOTDIR, "its marker cannot be examined (x)",
+                 "exists but its marker cannot be used"),
+                (errno.EACCES, "Permission denied", "may exist but this account cannot examine it"),
+                (errno.ENOTDIR, "present but not a directory", "is not a directory"),
+                (errno.ENOENT, "dangling symbolic link", "cannot be used")):
+            with self.subTest(errno=code, text=text):
+                reason = mod._inaccessible_reason(self.lc.InaccessiblePath(code, text, "/x"))
+                self.assertTrue(reason.startswith(expected), reason)
+
+    def test_copies_of_the_two_texts_match_lint_common(self) -> None:
+        tools = SKILL_ROOT / "tools"
+        guard = (tools / "pre-push-guard.sh").read_text(encoding="utf-8")
+        installer = (tools / "install-git-hooks.sh").read_text(encoding="utf-8")
+        runner = (tools / "run_all_audits_parallel.py").read_text(encoding="utf-8")
+        serial = (tools / "run_all_audits.sh").read_text(encoding="utf-8")
+        value = re.escape(self.lc.NO_STORE)
+        self.assertRegex(serial, r'if \[ "\$\{GRC_STORE:-\}" = %s \]; then' % value)
+        self.assertIn(f"NO-STORE: GRC_STORE={self.lc.NO_STORE}, so ", serial)
+        self.assertRegex(guard, r'if \[ "\$\{GRC_STORE:-\}" = %s \]; then' % value)
+        self.assertRegex(guard, r'\[ "\$\{store\}" != %s \]' % value)
+        self.assertRegex(installer, r'if \[ "\$\{GRC_STORE:-\}" = %s \]; then' % value)
+        self.assertIn(f"NO-STORE: GRC_STORE={self.lc.NO_STORE}, so ", installer)
+        self.assertRegex(runner, r'(?m)^NO_STORE = "%s"$' % value)
+        self.assertRegex(runner, r'(?m)^STORE_MARKER = "%s"$' % re.escape(self.lc.STORE_MARKER))
+        self.assertIn(self.lc.STORE_MARKER, guard)
+
+
+class NamedStoreGuardTests(unittest.TestCase):
+    """The pre-push guard on the by-name store, with PrePushGuardMaintainerSiblingTests'
+    fixture: a maintainer push needs a marked store and refuses GRC_STORE=none (exit 4), and an
+    adopter's guard run stops at the hook check beside a folder that cannot be read (exit 2)."""
+
+    TOOLS = PrePushGuardMaintainerSiblingTests.TOOLS
+    COPIED = PrePushGuardMaintainerSiblingTests.COPIED
+    _run = PrePushGuardMaintainerSiblingTests._run
+    _git = PrePushGuardMaintainerSiblingTests._git
+    _fixture = PrePushGuardMaintainerSiblingTests._fixture
+    _guard = PrePushGuardMaintainerSiblingTests._guard
+
+    def _assert_maintainer_refused(self, repo, env, *needles) -> None:
+        rc, out = self._guard(repo, env)
+        self.assertEqual(rc, 4, out)
+        for needle in ("REFUSING to push (store-required):", "Set GRC_STORE", *needles):
+            self.assertIn(needle, out)
+        self.assertNotIn("STUB RUNNER RAN", out)
+
+    def test_maintainer_beside_an_unmarked_folder_refused(self) -> None:
+        for value in (None, ""):
+            with self.subTest(grc_store=value):
+                repo, env, _origin = self._fixture()
+                (repo.parent / "private").mkdir()
+                if value is not None:
+                    env["GRC_STORE"] = value
+                self._assert_maintainer_refused(
+                    repo, env, "GRC_STORE is unset", "it holds no .grc-ops-store.json marker")
+
+    def test_maintainer_beside_a_marked_store_inside_the_repository_refused(self) -> None:
+        repo, env, _origin = self._fixture()
+        mark_store(repo / "inside")
+        (repo.parent / "private").symlink_to(repo / "inside")
+        self._assert_maintainer_refused(repo, env, "its real path is inside this repository")
+
+    def test_maintainer_beside_an_unusable_marker_refused(self) -> None:
+        repo, env, _origin = self._fixture(store="sibling")
+        (repo.parent / "private" / _lint_common.STORE_MARKER).write_text("{}\n", encoding="utf-8")
+        self._assert_maintainer_refused(repo, env, "its marker is not a JSON object",
+                                        "set GRC_STORE to the real store's path")
+
+    def test_maintainer_with_none_refused(self) -> None:
+        repo, env, _origin = self._fixture(store="sibling")
+        mark_store(repo.parent / "outside")
+        (repo / "none").symlink_to(repo.parent / "outside")
+        env["GRC_STORE"] = "none"
+        self._assert_maintainer_refused(repo, env, "GRC_STORE is set to none",
+                                        "a maintainer push needs the real store")
+
+    @unittest.skipIf(os.geteuid() == 0, "root reads a folder whatever its mode")
+    def test_adopter_beside_an_unreadable_folder(self) -> None:
+        repo, env, _origin = self._fixture(maintainer=False, store="sibling")
+        store = repo.parent / "private"
+        store.chmod(0)
+        self.addCleanup(store.chmod, 0o700)
+        rc, out = self._guard(repo, env)
+        self.assertEqual(rc, 2, out)
+        self.assertIn("install-git-hooks: cannot look up the private store", out)
+        self.assertIn("set GRC_STORE=none", out)
+        self.assertNotIn("STUB RUNNER RAN", out)
+        env["GRC_STORE"] = "none"
+        rc, out = self._guard(repo, env)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("NO-STORE: GRC_STORE=none, so install-git-hooks reads no operational store.",
+                      out)
+        self.assertIn("Safe to push", out)
+
+
+class NoStoreGuardShardTests(unittest.TestCase):
+    """The full guard's local gate 36 shards and extra suite receive GRC_STORE=none as it is,
+    never as a path under the repository. The fixture is PrePushGuardFastPathTests'."""
+
+    def test_shards_and_extra_suite_receive_none(self) -> None:
+        fixture = PrePushGuardFastPathTests()
+        self.addCleanup(fixture.doCleanups)
+        fixture.setUp()
+        extra = Path(fixture.tmp.name) / "extra"
+        extra.mkdir()
+        fixture.change("ai/policy-fixture.md")
+        result, _ran = fixture.run_guard(GRC_STORE="none", GRC_EXTRA_SUITE_ROOT=str(extra))
+        output = result.stdout + result.stderr
+        self.assertEqual(result.returncode, 0, output)
+        self.assertEqual([run["store"] for run in fixture.shard_runs()], ["none"] * 6, output)
+        self.assertEqual([run["store"] for run in fixture.extra_runs()], ["none"], output)
+        self.assertIn("NO-STORE: GRC_STORE=none, so install-git-hooks", output)
 
 
 if __name__ == "__main__":

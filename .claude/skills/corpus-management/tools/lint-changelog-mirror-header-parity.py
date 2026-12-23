@@ -311,7 +311,8 @@ Exit codes:
         canonical line ends at a line boundary other than LF, a canonical line's
         summary tail holds a CalVer library version (root) or names another PR's
         record (mirror), or the root or mirror file cannot be read as UTF-8 text
-    2   an explicit --root is not a directory holding both inputs
+    2   an explicit --root is not a directory holding both inputs, or, on the default
+        lookup, the by-name operational store or its marker is there but cannot be used
 """
 
 from __future__ import annotations
@@ -325,7 +326,7 @@ from pathlib import Path
 
 import aiqt_bootstrap  # noqa: E402,F401  # single shim: AIQT pack .claude/skills/corpus-management/tools/ on sys.path
 from aiqt_corpus import read_text_safe  # noqa: E402  # generic core (behaviour-identical to lint_common)
-from lint_common import REPO_ROOT, changelog_entry_boundary, changelog_header_prs, print_degraded, require_dir, resolve_working  # noqa: E402  # grc-config/store, stays local
+from lint_common import REPO_ROOT, changelog_entry_boundary, changelog_header_prs, print_degraded, require_dir, resolve_working, InaccessiblePath, print_no_store  # noqa: E402  # grc-config/store, stays local
 from changelog_diff import DATED_LINE_RE, MONTHLY_HEADER_RE, WEEKLY_HEADER_RE, period_range  # noqa: E402  # the public weekly-record shapes D1 and D7 share
 
 # Paths of the two surfaces, relative to the repository root.
@@ -1498,7 +1499,13 @@ def main(argv: list[str]) -> int:
         root_changelog = REPO_ROOT / ROOT_CHANGELOG_REL
         # The store holds the .working/ tree's files at its root, so the lookup takes the
         # mirror's path below .working/ from the one constant --root also reads.
-        resolved = resolve_working(DETAILED_MIRROR_REL[len(".working/"):])
+        try:
+            resolved = resolve_working(DETAILED_MIRROR_REL[len(".working/"):])
+        except InaccessiblePath as exc:
+            print(f"ERROR: cannot look up the detailed mirror in the private store ({exc}).",
+                  file=sys.stderr)
+            return 2
+        print_no_store("gate 59")
         if resolved is None:
             # The detailed mirror is maintainer-only working state, absent in public CI and
             # adopter clones; on the maintainer's machine the operational store (or the

@@ -39,7 +39,7 @@ Behaviour:
     quote old values; a hit in a line this PR ADDS is still live in substance).
     FROZEN-RECORD hits are suppressed unless --all is given; LEDGER hits are
     always shown because the tool cannot tell an old entry from a new one.
-  - Exit code 1 when any LIVE hit is found, else 0, so the scan chains as a
+  - Exit code 2 when the default store cannot be used, 1 when any LIVE hit is found, else 0, so the scan chains as a
     completion check: fix, then `python3 .claude/skills/corpus-management/tools/residual-scan.py "old token"`
     must exit 0 (after the LEDGER hits are read and judged historical).
 
@@ -60,7 +60,7 @@ from pathlib import Path
 _TOOLS_DIR = str(Path(__file__).resolve().parent)
 if _TOOLS_DIR not in sys.path:
     sys.path.insert(0, _TOOLS_DIR)
-from lint_common import REPO_ROOT, resolve_working_dir  # noqa: E402
+from lint_common import REPO_ROOT, resolve_working_dir, InaccessiblePath, print_no_store  # noqa: E402
 
 TEXT_SUFFIXES = {".md", ".py", ".sh", ".yml", ".yaml", ".cff", ".toml", ".txt", ".json"}
 
@@ -152,8 +152,15 @@ def main() -> int:
 
     patterns = build_patterns(args.tokens, args.substring, args.regex)
     counts = {"LIVE": 0, "LEDGER": 0, "FROZEN-RECORD": 0}
+    print_no_store("residual-scan")
+    # A store that cannot be read is not scanned, so the scan cannot say "no hit": exit 2, not 1.
+    try:
+        files = iter_files()
+    except InaccessiblePath as exc:
+        print(f"residual-scan: cannot look up the private store ({exc})", file=sys.stderr)
+        return 2
 
-    for path in iter_files():
+    for path in files:
         rel = _rel_for(path)  # logical key for classify()
         # Display the PHYSICAL location, not the synthetic .working/ classify-key
         # (the operational store has no working/ subdir; the prefix is a
