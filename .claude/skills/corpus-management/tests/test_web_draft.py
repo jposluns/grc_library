@@ -3087,9 +3087,9 @@ class DraftSiteRenderTests(unittest.TestCase):
         in any decoded built file escapes the count. Assembling such a link
         requires script, and inline script bodies are banned below.
         """
-        # Keep the separately written repository manifest under the same
-        # temporary root so the count covers every file the build writes.
-        with tempfile.TemporaryDirectory(dir=REPO_ROOT) as tmp:
+        # The manifest goes under the same root, so the count covers every file.
+        (REPO_ROOT / "tests" / "tmp").mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=REPO_ROOT / "tests" / "tmp") as tmp:
             output = Path(tmp)
             manifest = output / ".web" / "corpus-link-manifest.md"
             manifest.parent.mkdir()
@@ -21413,8 +21413,8 @@ class ProgrammeClaimsTests(unittest.TestCase):
     render) and are written to fail when their fix is reverted. The
     exact-row pins (_OEA_ROW, _NEEC_GLOSSARY, _BASC_ANNEX_CLAIM and the like)
     are editorial snapshots: they catch reverted wording, not a wrong
-    reading. The class-wide negative guards over every .md line catch a
-    removed claim wherever it comes back.
+    reading. The class-wide negative guards over every tracked .md line
+    catch a removed claim wherever it comes back.
 
     The self-checks are the tests in _SELF_CHECKS. They read no corpus file
     or held extract: six hold the class-wide guards' matchers to planted
@@ -22646,10 +22646,10 @@ class ProgrammeClaimsTests(unittest.TestCase):
 
     @staticmethod
     def _md_lines():
-        """Every (path, line number, line) of every .md file in the
-        repository outside .git: the whole corpus, not only the taxonomy
-        documents."""
-        for path in sorted(REPO_ROOT.rglob("*.md")):
+        """Every (path, line number, line) of every tracked .md file in
+        the repository outside .git: the whole corpus, not only the
+        taxonomy documents."""
+        for path in _tracked_files("*.md"):
             rel = path.relative_to(REPO_ROOT)
             if rel.parts[0] == ".git" or not path.is_file():
                 continue
@@ -22659,11 +22659,11 @@ class ProgrammeClaimsTests(unittest.TestCase):
 
     @staticmethod
     def _md_paragraphs():
-        """Every (path, first line number, unit) of every .md file in the
-        repository outside .git, where a unit is a table row or a prose
-        paragraph assembled from its wrapped lines
+        """Every (path, first line number, unit) of every tracked .md file
+        in the repository outside .git, where a unit is a table row or a
+        prose paragraph assembled from its wrapped lines
         (HmrcHandbookClaimsTests._paragraphs)."""
-        for path in sorted(REPO_ROOT.rglob("*.md")):
+        for path in _tracked_files("*.md"):
             rel = path.relative_to(REPO_ROOT)
             if rel.parts[0] == ".git" or not path.is_file():
                 continue
@@ -22785,7 +22785,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
                            for start, end in spans)]
 
     def test_no_md_line_settles_a_border_force_role(self):
-        """Class-wide: every mention of Border Force in every .md file
+        """Class-wide: every mention of Border Force in every tracked .md file
         either is the subject of a denial in its own clause (That Border
         Force administers the programme is not confirmed by a held source)
         or names the Australian Border Force (the reference manifest's
@@ -22913,8 +22913,8 @@ class ProgrammeClaimsTests(unittest.TestCase):
         """In the earlier repository, the master specification gave
         Brazil's programme as "Operador Económico Autorizado", the Spanish
         form. It now gives the Portuguese form, and the Spanish or
-        unaccented form appears in no .md line except the glossary's OEA
-        row, where it is labelled Spanish."""
+        unaccented form appears in no tracked .md line except the glossary's
+        OEA row, where it is labelled Spanish."""
         lines = self._lines(self.MASTER_SPEC)
         self.assertEqual(
             lines.count("- OEA: Operador Econômico Autorizado (Brazil)"), 1)
@@ -23407,8 +23407,8 @@ class ProgrammeClaimsTests(unittest.TestCase):
         CYB-6 row attached "including reporting to law enforcement or
         senior management" to the reporting and recording item. Held
         section 11.12 attaches it to the action to be taken (lines 121 and
-        122); each row now names that item, as the supply chain matrix
-        does, and no .md line attaches the phrase to the recording item."""
+        122); each row now names that item, as the supply chain matrix does,
+        and no tracked .md line attaches the phrase to the recording item."""
         found = [f"{rel}:{number}" for rel, number, line in self._md_lines()
                  if self._REPORTING_ON_THE_RECORDING_ITEM.search(line)]
         self.assertEqual(found, [])
@@ -24857,7 +24857,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         return not cls._CITES_SECTION_12_4.search(line[match.end():])
 
     def test_no_md_line_attributes_an_unheld_hmrc_duty(self):
-        """Class-wide: no line of any .md file keeps one of the removed
+        """Class-wide: no line of any tracked .md file keeps one of the removed
         forms of a duty no held HMRC section holds: an HMRC submission
         deadline, window, requirements or guidance, a periodic
         self-assessment against the HMRC criteria, or AEO-S specifically
@@ -25392,8 +25392,8 @@ class ProgrammeClaimsTests(unittest.TestCase):
         the MSC register and the supply chain matrix cited it as an
         incident-reporting provision without that scope, and the matrix
         marked Incident Reporting to Authority Not confirmed for AEO-S.
-        Every .md line that cites section 11.12 now names cargo units and
-        both recipients. The scope and the recipients counted anywhere
+        Every tracked .md line that cites section 11.12 now names cargo units
+        and both recipients. The scope and the recipients counted anywhere
         on the line; each citation must now carry them in its own clause
         (_unscoped_11_12_citations): within the clause, in the citation's
         own comma segment or parenthetical, or between it and the previous
@@ -25808,8 +25808,8 @@ class ProgrammeClaimsTests(unittest.TestCase):
         incident reporting provision, though section 11.8 (held line 79)
         also asks "how security incidents are reported and dealt with" (line
         84), not limited to cargo units and with no recipient named. Every
-        .md line citing section 11.12 now gives section 11.8 too, except
-        the matrix's Incident Reporting to Authority row, whose cell is
+        tracked .md line citing section 11.12 now gives section 11.8 too,
+        except the matrix's Incident Reporting to Authority row, whose cell is
         about reporting to a named recipient and keeps its cargo-unit scope.
         Section 11.8 counted anywhere on the line, so another table cell
         or another sentence could supply it; it must now be in the citing
@@ -26212,6 +26212,23 @@ class ProgrammeClaimsTests(unittest.TestCase):
                         getattr(self, name)()
 
 
+def _tracked_files(pattern):
+    """Every file git tracks in this checkout that matches pattern, sorted.
+    An untracked file, such as a fixture another test class writes while
+    this one runs, is not listed. An empty listing (git exits 0 with one in
+    an untracked export inside another repository) is an error, so a guard
+    that asserts nothing was found cannot pass on nothing."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    listed = subprocess.run(["git", "ls-files", "-z", "--", pattern],
+                            cwd=REPO_ROOT, env=env, capture_output=True,
+                            check=True).stdout
+    files = sorted(REPO_ROOT / os.fsdecode(name)
+                   for name in listed.split(b"\0") if name)
+    if not files:
+        raise AssertionError(f"git tracks no {pattern} file in {REPO_ROOT}")
+    return files
+
+
 class MscRegisterClaimsAndStatusTests(unittest.TestCase):
     """The CTPAT MSC controls register remediation: the earlier coverage
     and AEO-S table fixes carried onto the programme-claims wording, the
@@ -26244,6 +26261,20 @@ class MscRegisterClaimsAndStatusTests(unittest.TestCase):
     def _cells(line):
         return [cell.strip() for cell in line.strip().strip("|").split("|")]
 
+    def test_an_empty_tracked_listing_is_an_error(self):
+        """In an untracked export inside another repository git lists nothing
+        and exits 0; _tracked_files must fail there, not return no files."""
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run(["git", "init", "-q", tmp], env=env,
+                           capture_output=True, check=True)
+            export = Path(tmp) / "export"
+            export.mkdir()
+            (export / "page.md").write_text("# Page\n", encoding="utf-8")
+            with mock.patch.object(sys.modules[__name__], "REPO_ROOT", export):
+                with self.assertRaisesRegex(AssertionError, "git tracks no"):
+                    _tracked_files("*.md")
+
     def test_msc_register_title_names_no_full_criteria(self):
         """In the earlier repository, the register's heading and Document Title
         said "Full Minimum Security Criteria", which no held source supports
@@ -26251,14 +26282,14 @@ class MscRegisterClaimsAndStatusTests(unittest.TestCase):
         Brokers). The register, the
         document index, the compliance and logistics READMEs, the compliance
         alignment matrix and the generated taxonomy, portal and scorecard now
-        carry the new title, and no .md or .yml file in the repository keeps
-        the old one."""
+        carry the new title, and no tracked .md or .yml file in the repository
+        keeps the old one."""
         lines = self._lines(self.MSC_REGISTER)
         self.assertEqual(lines[0], f"# {self.TITLE}")
         self.assertEqual(lines[2], f"**Document Title:** {self.TITLE}\\")
         found = []
         for pattern in ("*.md", "*.yml"):
-            for path in sorted(REPO_ROOT.rglob(pattern)):
+            for path in _tracked_files(pattern):
                 rel = path.relative_to(REPO_ROOT)
                 if rel.parts[0] == ".git" or not path.is_file():
                     continue
