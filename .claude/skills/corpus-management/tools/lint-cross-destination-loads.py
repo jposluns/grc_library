@@ -547,7 +547,7 @@ DECLARATIONS = frozenset({DESTINATIONS_PATH, LOAD_MAP_PATH, FORK_PATH})
 # repository's load map and the digest allowlist_digest gives for it. The
 # docstring's "The allowlist pin" says when it is checked and how to update it.
 ALLOWLIST_SIZE = 131
-ALLOWLIST_SHA256 = "667bd6a0ada2c5ec7f5ddbf1c1d3c461c133d31831bf1d39dd35bbf6df30ead3"
+ALLOWLIST_SHA256 = "22e2d631de20b4d8efd23f7e99b74e6c29ca0602f0e03925475a2f6314064da3"
 # The Claude Code configuration folders an adopter area may name.
 ADOPTER_AREAS = (".claude/rules/", ".claude/skills/", ".claude/commands/",
                  ".claude/agents/", ".claude/hooks/")

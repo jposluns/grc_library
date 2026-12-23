@@ -2143,10 +2143,10 @@ class RegressionGateCompletenessTests(unittest.TestCase):
     def test_main_passing_output_forwards_unittest_output(self) -> None:
         """The passing output contract: stdout is the module list alone;
         stderr is, for each module in turn, unittest's own output for that
-        module, unchanged, then the whole run's total and the sentinel as
-        the last line. Compared against a direct `python -m unittest` run
-        of each module of the same tree, with only the elapsed time
-        normalised."""
+        module, unchanged, then the whole run's total, the skipped-test lines
+        (SkipReportTests) and the sentinel as the last line. Compared, up to
+        those lines, against a direct `python -m unittest` run of each module
+        of the same tree, with only the elapsed time normalised."""
         root = self._tmp_repo(["test_a.py", "test_b.py"],
                               body=PASSING_WITH_SKIP_MODULE)
         wrapper = (
@@ -2180,7 +2180,7 @@ class RegressionGateCompletenessTests(unittest.TestCase):
             return re.sub(r" in \d+\.\d+s", " in Ts", text)
 
         self.assertEqual(
-            normalise(body + "\n"),
+            normalise(body.partition("\nNOTE: skipped tests: 2 (suite ")[0] + "\n"),
             normalise("".join(direct))
             + "\nRan 4 tests in Ts\n\nOK (skipped=2)\n")
         self.assertIn("OK (skipped=1)", body)
@@ -7271,6 +7271,133 @@ class RepositoryRootMarkerTests(unittest.TestCase):
             sys.modules.pop(name, None)
         self.assert_marker(module.REPO_ROOT, "lint_common.REPO_ROOT")
         self.assertEqual(module.REPO_ROOT, MARKER_ROOT)
+
+
+# One skip of each kind: a class whose setUpClass raises SkipTest, a decorator,
+# a skip inside a test and one inside a subtest. One reason holds a line that
+# would read as a report line of its own; another text is not ASCII.
+SKIP_REPORT_MODULE = """\
+import unittest
+
+
+class HeldTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        raise unittest.SkipTest("set-up reason")
+
+    def test_never_starts(self):
+        self.fail("must not start")
+
+
+class SkipTests(unittest.TestCase):
+    @unittest.skip("decorator reason")
+    def test_decorated(self):
+        self.fail("must not run")
+
+    def test_in_body(self):
+        self.skipTest("first line\\nNOTE: skipped tests: 99 (shard 1/1)")
+
+    def test_in_subtest(self):
+        with self.subTest(part="caf\\u00e9"):
+            self.skipTest("subtest reason \\u00e9")
+
+    def test_runs(self):
+        self.assertTrue(True)
+"""
+
+
+class SkipReportTests(_SyntheticSuite, unittest.TestCase):
+    """After the whole run's result line the gate prints how many tests
+    skipped, then one line for each skip with its reason. The lines are a
+    report: no exit status reads them."""
+
+    _supervise = RegressionGateIsolationTests._supervise
+
+    def _notes(self, err: str) -> list[str]:
+        """The report lines, which must sit directly before the sentinel."""
+        before, sentinel, _ = err.partition("\nREGRESSION-")
+        self.assertTrue(sentinel, err)
+        lines = before.split("\n")
+        notes = [line for line in lines if line.startswith("NOTE: ")]
+        self.assertEqual(lines[len(lines) - len(notes):], notes, err)
+        return notes
+
+    def test_every_skip_is_named_with_its_reason(self) -> None:
+        """Every kind of skip is one ASCII line with the test's id and its
+        reason, in a plain run and in a shard."""
+        for shard in (None, (1, 1)):
+            with self.subTest(shard=shard):
+                root = self._tree({"test_skips.py": SKIP_REPORT_MODULE})
+                code, err = self._gate(root, shard)
+                self.assertEqual(code, 0, err)
+                self.assertIn("\nOK (skipped=4)\nNOTE: ", err)
+                run = "suite " + root.name if shard is None else "shard 1/1"
+                case = "NOTE: skipped test tests.test_skips.SkipTests."
+                self.assertEqual(self._notes(err), [
+                    "NOTE: skipped tests: 4 (%s); a skipped setUpClass kept "
+                    "1 from starting" % run,
+                    "NOTE: skipped test setUpClass "
+                    "(tests.test_skips.HeldTests): set-up reason",
+                    case + "test_decorated: decorator reason",
+                    case + "test_in_body: first line\\n"
+                    "NOTE: skipped tests: 99 (shard 1/1)",
+                    case + "test_in_subtest (part='caf\\xe9'): "
+                    "subtest reason \\xe9"])
+
+    def test_unnamed_skips_change_no_exit_status(self) -> None:
+        """A module result whose skip list is missing, or does not fit its
+        skip count, is said to be so, and the run stays green."""
+        result = '"cases": None}'
+        self.assertEqual(FAKE_MODULE_PROCESS.count(result), 1)
+        for skips in ("", ', "skips": []', ', "skips": "x"',
+                      ', "skips": [["a", 1]]',
+                      ', "skips": [["a", "b"], ["c", "d"]]'):
+            stand_in = FAKE_MODULE_PROCESS.replace(
+                "[0, 0, 0, 0, 0]", "[0, 0, 1, 0, 0]").replace(
+                result, result[:-1] + skips + "}")
+            for shard in (False, True):
+                with self.subTest(skips=skips, shard=shard), \
+                        mock.patch.dict(globals(),
+                                        FAKE_MODULE_PROCESS=stand_in):
+                    code, err = self._supervise(None, shard)
+                    self.assertEqual(code, 0, err)
+                    notes = self._notes(err)
+                    self.assertEqual(len(notes), 3, err)
+                    self.assertRegex(
+                        notes[0], r"^NOTE: skipped tests: 2 \((suite|shard) ")
+                    self.assertEqual(notes[1:], [
+                        "NOTE: skipped tests not named: 1 of tests.test_aa",
+                        "NOTE: skipped tests not named: 1 of tests.test_bb"])
+
+    def test_echo_marker_and_token(self) -> None:
+        """The no-argument run prints the audit runner's echo marker once
+        when it is given a token, and no test process inherits the token.
+        test_linters.py holds the marker equal to the audit runner's."""
+        runner = self._runner()
+        self.assertTrue("RUNNER_ECHO_MARKER" in runner, "no echo marker")
+        name = runner["RUNNER_ECHO_TOKEN_ENV"]
+        for token in ("0f1e2d3c", "", None):
+            with self.subTest(token=token):
+                seen = []
+
+                def stub(**_kwargs):
+                    seen.append(os.environ.get(name))
+                    return 0
+
+                env = _minimal_environ()
+                if token is not None:
+                    env[name] = token
+                out = io.StringIO()
+                with mock.patch.dict(os.environ, env, clear=True), \
+                        mock.patch.dict(runner["cli"].__globals__,
+                                        {"main": stub}), \
+                        contextlib.redirect_stdout(out):
+                    self.assertEqual(runner["cli"]([]), 0)
+                self.assertEqual(seen, [None])
+                self.assertEqual(
+                    out.getvalue(),
+                    runner["RUNNER_ECHO_MARKER"] + " " + token + "\n"
+                    if token else "")
 
 
 if __name__ == "__main__":

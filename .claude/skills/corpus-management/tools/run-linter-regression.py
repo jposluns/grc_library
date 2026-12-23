@@ -268,8 +268,14 @@ line); stderr carries, for each module in turn, unittest's own output
 unchanged (progress, any failure detail, "Ran N tests" and "OK"), then
 the whole run's own "Ran N tests" and "OK" or "FAILED", with the counts
 unittest prints in brackets (failures, errors, skipped and so on) summed
-over the modules, followed by the sentinel as its last line. The ready
-and result lines are not shown.
+over the modules, then the skipped-test lines, followed by the sentinel as
+its last line. The skipped-test lines are one count line ("NOTE: skipped
+tests: N" and the suite or shard) and one line for each skip, with its test
+id and reason; they are a report, and no exit status reads them. When
+``run_all_audits.sh`` runs the gate it passes a token in
+``GRC_RUNNER_ECHO_TOKEN``, and stdout then starts with that runner's echo
+marker, so it shows these lines on a pass. The ready and result lines are
+not shown.
 
 Exit code is otherwise forwarded from unittest: 0 if all tests pass,
 non-zero on failure (1 when unittest reports a failure or an error).
@@ -612,6 +618,13 @@ PUBLIC_CHECKOUT_ENV = "GRC_PUBLIC_CHECKOUT"
 # either.
 GUARD_CLONE_ENV = "GRC_GUARD_CLONE_ROOT"
 
+# run_all_audits.sh hides a passing gate's WARN and NOTE lines unless the
+# gate prints this line followed by the run's token.
+RUNNER_ECHO_MARKER = (
+    "runner-echo: .claude/skills/corpus-management/tools/run_all_audits.sh shows this gate's advisory lines on a pass"
+)
+RUNNER_ECHO_TOKEN_ENV = "GRC_RUNNER_ECHO_TOKEN"
+
 # Results-record constants (see the docstring's results-record section).
 # This runner defines the environment variable that carries the per-shard
 # record token to ``--shard I/K --results-record FILE``.
@@ -904,6 +917,39 @@ def say_total(ran, seconds, successful, tallies):
         % (ran, "" if ran == 1 else "s", seconds,
            "OK" if successful else "FAILED",
            " (%s)" % bracket if bracket else ""))
+
+
+def one_line(text):
+    # Printable ASCII, the rest escaped: a line break in a name or reason
+    # must not start a line, and every reader's locale can print the text.
+    return "".join(char if " " <= char <= "~" else ascii(char)[1:-1]
+                   for char in text)
+
+
+def is_skip_list(value, count):
+    return (type(value) is list and len(value) == count
+            and all(type(entry) is list and len(entry) == 2
+                    and all(type(part) is str for part in entry)
+                    for entry in value))
+
+
+def say_skips(run, results, not_started):
+    # A report only: a list that does not fit its count is said to be so,
+    # never refused.
+    position = TALLY_NAMES.index("skipped")
+    say("NOTE: skipped tests: %d (%s)%s"
+        % (sum(fields["tally"][position] for fields in results), one_line(run),
+           "; a skipped setUpClass kept %d from starting" % not_started
+           if not_started else ""))
+    for fields in results:
+        count = fields["tally"][position]
+        skips = fields.get("skips", [])
+        if not is_skip_list(skips, count):
+            say("NOTE: skipped tests not named: %d of %s"
+                % (count, one_line(fields["module"])))
+            continue
+        for name, reason in skips:
+            say("NOTE: skipped test %s: %s" % (one_line(name), one_line(reason)))
 """
 
 # The part both module drivers share. FIRST read the load nonce from stdin,
@@ -985,6 +1031,17 @@ def tally(result):
     # The counts in unittest's own summary line, in TALLY_NAMES order.
     return [len(result.failures), len(result.errors), len(result.skipped),
             len(result.expectedFailures), len(result.unexpectedSuccesses)]
+
+
+def skips(result):
+    # The id and reason of each skip the tally counts; it never ends the run.
+    named = []
+    for test, reason in result.skipped:
+        try:
+            named.append([str(test.id()), str(reason)])
+        except Exception:
+            named.append([object.__repr__(test), "its id or reason cannot be read"])
+    return named
 
 
 def wait_for_go(**ready):
@@ -1256,6 +1313,7 @@ for case, count in appearances.values():
 report("REGRESSION-MODULE-RESULT", go["nonce"],
        wasSuccessful=result.wasSuccessful(), testsRun=result.testsRun,
        notStarted=result.not_started, tally=tally(result),
+       skips=skips(result),
        unstarted=unstarted)
 sys.exit(0 if result.wasSuccessful() else 1)
 """
@@ -1284,6 +1342,7 @@ counts = {member.name: member.ready["loaded"] for member in waiting}
 refused = failed = False
 tests_run = not_started = 0
 tallies = []
+results = []
 begun = time.monotonic()
 for member in waiting:
     fields = member.run()
@@ -1293,6 +1352,7 @@ for member in waiting:
     tests_run += fields["testsRun"]
     not_started += fields["notStarted"]
     tallies.append(fields["tally"])
+    results.append(fields)
     if not fields["wasSuccessful"]:
         # A setUpModule or setUpClass that raised starts no test, so the
         # counts of a failed module are not judged.
@@ -1311,6 +1371,7 @@ for member in waiting:
 if refused:
     sys.exit(2)
 say_total(tests_run, time.monotonic() - begun, not failed, tallies)
+say_skips("suite %s" % os.path.basename(os.getcwd()), results, not_started)
 say("REGRESSION-GATE-RESULT %s testsRun=%d notStarted=%d "
     "wasSuccessful=%s %s"
     % (nonce, tests_run, not_started, not failed,
@@ -2047,6 +2108,7 @@ if go["record"]:
 report("REGRESSION-MODULE-RESULT", go["nonce"],
        wasSuccessful=result.wasSuccessful(), testsRun=result.testsRun,
        notStarted=result.not_started, tally=tally(result),
+       skips=skips(result),
        credited=credited, cases=recorded)
 sys.exit(0 if result.wasSuccessful() else 1)
 """
@@ -2206,6 +2268,7 @@ cases_by_unit = {}
 refused = failed = False
 tests_run = not_started = 0
 tallies = []
+results = []
 begun = time.monotonic()
 for member in waiting:
     keys = chosen[member.name]
@@ -2232,6 +2295,7 @@ for member in waiting:
     tests_run += fields["testsRun"]
     not_started += fields["notStarted"]
     tallies.append(fields["tally"])
+    results.append(fields)
     credited_by_module[member.name] = credited
     if not fields["wasSuccessful"]:
         failed = True
@@ -2256,6 +2320,7 @@ if record_path is not None:
         say("REFUSED: %s" % message)
         sys.exit(2)
 say_total(tests_run, time.monotonic() - begun, not failed, tallies)
+say_skips("shard %d/%d" % (shard_index, shard_count), results, not_started)
 say("REGRESSION-SHARD-RESULT %s shard=%d/%d testsRun=%d notStarted=%d "
     "wasSuccessful=%s selected=%d units=%d unitset=%s selection=%s "
     "credited=%d %s"
@@ -3122,6 +3187,10 @@ def cli(argv: list[str] | None = None, popen=subprocess.Popen) -> int:
         print("REFUSED: " + extra_refusal, file=sys.stderr)
         return 2
     if not argv:
+        # Taken out of the environment, so no test inherits this run's token.
+        token = os.environ.pop(RUNNER_ECHO_TOKEN_ENV, "")
+        if token:
+            print(RUNNER_ECHO_MARKER + " " + token)
         if extra_root is None:
             return main(popen=popen)
         return _run_with_extra_suite(extra_root, popen)
