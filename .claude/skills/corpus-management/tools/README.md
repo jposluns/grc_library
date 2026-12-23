@@ -1,7 +1,7 @@
 # Repository tooling
 
-**Version:** 0.0.13\
-**Date:** 2026-12-06
+**Version:** 0.0.14\
+**Date:** 2026-12-23
 
 The Corpus-Management compiler (`build-corpus-management.py`) generates two full always-loaded
 prose rules, a compact rule index in the corpus-management skill directory (read when the skill
@@ -56,7 +56,7 @@ This runs every gate in the order defined in [`.claude/skills/corpus-management/
 
 For a concurrent local run, use `python3 -I .claude/skills/corpus-management/tools/run_all_audits_parallel.py`, with `--shards N` to override the available CPU count capped at eight.
 The serial runner, the parallel runner and the pre-push guard all validate [the roster](../data/audit-gates.txt) against §6 and the canonical gate arguments before dispatch. An invalid roster, inventory or serial dispatcher stops the run with exit 2. When editing the serial runner, review its dispatch and refresh the source pin in `lint-audit-gate-parity.py`.
-The parallel runner prints each gate in roster order, with its passing advisory lines, and keeps full per-gate logs under the printed path. Its regression shards copy the current index, tracked and nonignored working files, and their own sibling and store inputs with independent Git metadata for repository inputs. When `GRC_EXTRA_SUITE_ROOT` is set, runs with multiple shards run gate 36 whole before the concurrent gates, since its fixtures under `tests/tmp/` could otherwise appear in their scans. `FAIL_FAST=1` runs gates in serial order so nothing starts after a failure. Aggregated gate failures exit 1 and runner errors or missing gates exit 2. Timeouts allow for contention at the requested shard count. All weights are scheduling estimates in seconds. Gate 36 has a 6,000-second planning weight.
+The parallel runner prints each gate in roster order, with its passing advisory lines, and keeps full per-gate logs under the printed path. Its regression shards copy the current index, tracked and nonignored working files, and their own sibling and store inputs with independent Git metadata for repository inputs. A folder named `private` beside the repository is copied only when it is a readable store with a readable `.grc-ops-store.json` marker, and never under `GRC_STORE=none`; anything else of that name counts as absent there. When `GRC_EXTRA_SUITE_ROOT` is set, runs with multiple shards run gate 36 whole before the concurrent gates, since its fixtures under `tests/tmp/` could otherwise appear in their scans. `FAIL_FAST=1` runs gates in serial order so nothing starts after a failure. Aggregated gate failures exit 1 and runner errors or missing gates exit 2. Timeouts allow for contention at the requested shard count. All weights are scheduling estimates in seconds. Gate 36 has a 6,000-second planning weight.
 
 Individual scripts also run standalone:
 
@@ -154,7 +154,9 @@ Deletion-only pushes and other repositories skip it. The dirty-tree backstop
 still receives every original ref record.
 
 `.claude/skills/corpus-management/tools/install-git-hooks.sh --check` compares the shared pre-push shim byte for
-byte and rejects any `core.hooksPath` setting; without a private store it skips.
+byte and rejects any `core.hooksPath` setting; without a private store it skips. When
+`private` beside the repository is a folder that cannot be read, or its marker cannot, the
+check names both remedies below and exits 2, which stops a guard run too.
 Install once per clone; linked worktrees share the persistent shim, which resolves
 the active checkout. Older hooks are refused for guarded destinations (including
 tags and deletions), with a message to rebase; other destinations run the older
@@ -170,7 +172,16 @@ status preserved. The guard environment allows only `LANG`, `LC_*`,
 `TMPDIR`, `TERM`, `GRC_STORE`, `GRC_EXTRA_SUITE_ROOT`, `SSH_AUTH_SOCK` and the
 lowercase and uppercase
 `http_proxy`, `https_proxy`, `ftp_proxy`, `all_proxy` and `no_proxy` variables.
-`GRC_STORE` is a deliberate caller-controlled store selection.
+`GRC_STORE` is a deliberate caller-controlled store selection. Unset or empty, the store is
+the folder `private` beside the repository, and only when it holds the marker file
+`.grc-ops-store.json`, a JSON object with a non-empty `schema` and `store_id`: a folder
+without the marker, a file or a dangling link is no store and is neither read nor written,
+while a folder or marker that cannot be read is refused (exit 2). `GRC_STORE=none` says
+there is no store, whatever a folder `private` beside the repository holds, and each tool that
+would read one, and each full audit run at its start, prints a line beginning `NO-STORE:`.
+Any other value is a path, read against the repository
+root when relative (`./none` for a folder of that name), and needs no marker. A maintainer
+push refuses an unmarked `private` and `GRC_STORE=none`.
 `GRC_EXTRA_SUITE_ROOT` passes through so that a push through the hook runs the
 guard's step 1c (the extra suite) as a direct guard run does; unset, there is
 no step 1c. Askpass settings

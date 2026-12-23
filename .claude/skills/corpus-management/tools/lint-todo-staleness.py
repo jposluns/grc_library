@@ -39,7 +39,7 @@ these two sources, .working/TODO.md required and the private detail optional.
 Exit codes:
     0 - All checked patterns are current.
     1 - At least one stale pattern detected.
-    2 - Invocation or environment error (git, file read failure).
+    2 - Invocation or environment error (git, file read failure, an unusable default store).
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from lint_common import REPO_ROOT, print_degraded, resolve_working, resolve_todo_reference
+from lint_common import REPO_ROOT, print_degraded, resolve_working, resolve_todo_reference, InaccessiblePath, print_no_store
 
 SWEEP_HISTORY_PATH = "validate-sweeps/history.md"
 # The sweep cursor lives in the session-handoff file (the canonical resume
@@ -190,7 +190,14 @@ def main() -> int:
     except subprocess.CalledProcessError:
         return 2
 
-    history_path = resolve_working("validate-sweeps/history.md")
+    # A by-name store that cannot be read, or whose marker cannot, is not an absent one: refuse.
+    try:
+        history_path = resolve_working("validate-sweeps/history.md")
+        cursor_path = resolve_working(SWEEP_CURSOR_FILE)
+    except InaccessiblePath as exc:
+        print(f"ERROR: cannot look up the private store ({exc}).", file=sys.stderr)
+        return 2
+    print_no_store("gate 45")
     latest = latest_sweep_iteration(history_path)
 
     all_findings: dict[str, list[str]] = {}
@@ -217,7 +224,6 @@ def main() -> int:
     else:
         degraded.append("the TODO-REFERENCE.md queued-PR check")
     # Sweep-cursor check scans the session-handoff file (the resume cursor's home).
-    cursor_path = resolve_working("session-handoff.md")
     if cursor_path is None:
         # The sweep cursor lives in the maintainer-only session-handoff file.
         # Once `.working/` moves to the operational store it is absent in public

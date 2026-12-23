@@ -102,6 +102,10 @@ run_gate() {
 }
 
 echo "Running full audit programme (${REPO_ROOT})"
+# Said here because a passing gate's own NO-STORE: line stays hidden.
+if [ "${GRC_STORE:-}" = none ]; then
+    echo "NO-STORE: GRC_STORE=none, so the gates of this run read no operational store."
+fi
 echo ""
 
 # Read and validate every command before either freshness gate runs.

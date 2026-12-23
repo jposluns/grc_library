@@ -1,12 +1,12 @@
 # Governance, Risk, and Compliance Documentation Library
 
-**Date:** 2026-12-22\
+**Date:** 2026-12-23\
 **Classification:** Public\
 **Confidentiality:** Public\
 **License:** CC BY-SA 4.0\
 **SPDX-License-Identifier:** CC-BY-SA-4.0\
-**Library Version:** 2026.12.36 (CalVer, library-wide; see [`governance/specification-master-project.md`](governance/specification-master-project.md) §4.5)\
-**README Version:** 1.12.0 (semantic per-document version for this file)
+**Library Version:** 2026.12.37 (CalVer, library-wide; see [`governance/specification-master-project.md`](governance/specification-master-project.md) §4.5)\
+**README Version:** 1.12.1 (semantic per-document version for this file)
 
 ---
 
@@ -195,9 +195,13 @@ Repository infrastructure directories (not used for governance artefacts):
                 change record. An adopter keeps its own entries here from a clean baseline.
 (private store) Optional. An adopter may keep operational records
                 (QA histories, per-run audit records, per-item backlog detail) in a
-                private store outside this repository. Every public gate degrades
-                gracefully when no private store is present; nothing outside this
-                repository is required to use the library or run the gates.
+                private store outside this repository. A folder named private beside
+                the clone counts as that store only when it holds the marker file
+                .grc-ops-store.json (a JSON object with a non-empty schema and
+                store_id). The GRC_STORE environment variable names a store kept
+                elsewhere, and GRC_STORE=none says there is no store. Every public
+                gate degrades gracefully when no private store is present; nothing
+                outside this repository is required to use the library or run the gates.
 ```
 
 Documents use lowercase filenames, single hyphen separators, and a document type prefix.

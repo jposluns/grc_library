@@ -169,6 +169,7 @@ with open(os.environ['GITHUB_OUTPUT'], 'w') as output:
         private = self.base / "private"
         private.mkdir()
         (private / "data").write_text("original", encoding="utf-8")
+        self.mark(private)
         self.commit_fixture(private)
         store = self.base / "host-store"
         self.git("worktree", "add", "--detach", str(store), cwd=private)
@@ -176,6 +177,42 @@ with open(os.environ['GITHUB_OUTPUT'], 'w') as output:
             (folder / "data").write_text("staged", encoding="utf-8")
             self.git("add", "--", "data", cwd=folder)
             (folder / "data").write_text("source", encoding="utf-8")
+
+    @staticmethod
+    def mark(folder):
+        (folder / ".grc-ops-store.json").write_text('{"schema": 1, "store_id": "fixture"}\n',
+                                                    encoding="utf-8")
+
+    def store_fixture(self):
+        """regression_fixture with nothing beside the repository but what the test puts there, and
+        a regression stub that prints its GRC_STORE and what ../private holds (None when absent)."""
+        self.regression_fixture()
+        shutil.rmtree(self.base / "private")
+        shutil.rmtree(self.base / "host-store")
+        (self.root / REGRESSION).write_text("""
+from pathlib import Path
+import os
+import sys
+
+first = sys.argv[-1] == '1/2'
+private = Path('../private')
+store = os.environ.get('GRC_STORE')
+held = sorted(path.name for path in private.iterdir()) if os.path.lexists(private) else None
+named = sorted(path.name for path in Path(store).iterdir()) if store and Path(store).is_dir() else None
+print('saw', store, held, named)
+with open(os.environ['GITHUB_OUTPUT'], 'w') as output:
+    output.write(f"units_sha256={'a' * 64}\\nselected_sha256={int(first):064x}\\n"
+                 f"credited<<END\\ntests.test_fixture: {int(first)}\\nEND\\n")
+""", encoding="utf-8")
+        return self.base / "private"
+
+    def assert_regression_saw(self, expected, **extra):
+        process, results = self.parallel(2, **extra)
+        self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
+        self.assertEqual(results["36"]["status"], 0)
+        for part in (1, 2):
+            log = Path(results["36"]["output"]).with_name(f"regression-{part}.log").read_text()
+            self.assertRegex(log, r"(?m)^saw " + expected + r"$")
 
     def test_same_gate_set_and_arguments_as_serial(self):
         serial = self.serial()
@@ -408,6 +445,82 @@ scope["gate_timeout"] = lambda seconds, concurrency: 1
                 self.assertEqual(process.stdout.count(" ... FAIL "), 1)
                 self.assertIn("Stopping on first failure (freshness preflight or FAIL_FAST=1).", process.stdout)
                 self.assertNotIn("gate did not run", process.stdout)
+
+    def test_marked_store_beside_the_repository_is_copied(self):
+        private = self.store_fixture()
+        private.mkdir()
+        self.mark(private)
+        for value in ({}, {"GRC_STORE": ""}):
+            with self.subTest(extra=value):
+                self.assert_regression_saw(rf"{value.get('GRC_STORE')} \['\.grc-ops-store\.json'\] None",
+                                           **value)
+
+    def test_no_store_value_is_passed_as_it_is_and_nothing_is_copied(self):
+        private = self.store_fixture()
+        private.mkdir()
+        self.mark(private)
+        self.assert_regression_saw("none None None", GRC_STORE="none")
+        if os.geteuid() == 0:
+            self.skipTest("root reads a folder whatever its mode")
+        private.chmod(0)
+        self.addCleanup(private.chmod, 0o700)
+        self.assert_regression_saw("none None None", GRC_STORE="none")
+
+    def test_unrelated_private_entry_counts_as_absent(self):
+        private = self.store_fixture()
+        shapes = ["a regular file", "a dangling link", "a plain folder", "a folder with a dangling link"]
+        if os.geteuid() != 0:
+            shapes.append("a folder with an unreadable file")
+        for shape in shapes:
+            with self.subTest(private=shape):
+                if shape == "a regular file":
+                    private.write_text("unrelated", encoding="utf-8")
+                elif shape == "a dangling link":
+                    private.symlink_to(self.base / "no-such-store")
+                else:
+                    private.mkdir()
+                    (private / "notes").write_text("unrelated", encoding="utf-8")
+                    if shape == "a folder with a dangling link":
+                        (private / "link").symlink_to(self.base / "no-such-file")
+                    elif shape == "a folder with an unreadable file":
+                        (private / "notes").chmod(0)
+                self.assert_regression_saw("None None None")
+                if private.is_symlink() or private.is_file():
+                    private.unlink()
+                else:
+                    shutil.rmtree(private)
+
+    @unittest.skipIf(os.geteuid() == 0, "root reads a folder whatever its mode")
+    def test_named_store_is_copied_beside_an_unreadable_private_folder(self):
+        private = self.store_fixture()
+        private.mkdir()
+        self.mark(private)
+        self.addCleanup(private.chmod, 0o700)
+        named = self.base / "named-store"
+        named.mkdir()
+        (named / "data").write_text("named", encoding="utf-8")
+        for mode in (0o000, 0o444, 0o311):
+            with self.subTest(mode=oct(mode)):
+                private.chmod(mode)
+                self.assert_regression_saw(r"\S+/configured-store None \['data'\]",
+                                           GRC_STORE="../named-store")
+
+    def test_both_runners_say_once_at_the_start_that_there_is_no_store(self):
+        # A passing gate's own NO-STORE: line stays hidden, so the run prints one itself.
+        line = "NO-STORE: GRC_STORE=none, so the gates of this run read no operational store."
+        for value, extra, status in (("none", {}, 0), ("none", {"FAIL_GATE": FRESHNESS}, 7),
+                                     (None, {}, 0), ("", {}, 0), ("./none", {}, 0)):
+            store = {} if value is None else {"GRC_STORE": value}
+            for name, process in (("serial", self.serial(**store, **extra)),
+                                  ("parallel", self.parallel(**store, **extra)[0])):
+                with self.subTest(runner=name, grc_store=value, status=status):
+                    self.assertEqual(process.returncode, status, process.stdout + process.stderr)
+                    self.assertEqual("All 105 audit gates passed." in process.stdout, status == 0)
+                    before, _, _ = process.stdout.partition("\n[")
+                    expected = [line] if value == "none" else []
+                    for text in (process.stdout, before):
+                        self.assertEqual([found for found in text.split("\n") if "NO-STORE:" in found],
+                                         expected)
 
 
 if __name__ == "__main__":

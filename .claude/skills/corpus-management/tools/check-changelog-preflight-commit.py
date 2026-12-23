@@ -445,10 +445,10 @@ def _integration_self_test():
         store_mirror = store / "changelog-details" / "CHANGELOG-detailed.md"
         store_mirror.parent.mkdir(parents=True)
         store_mirror.write_text("# Detailed\n\n", encoding="utf-8")
+        (store / ".grc-ops-store.json").write_text('{"schema": 1, "store_id": "self-test"}\n', encoding="utf-8")
         must(["git", "init", "-q", "-b", "store"], cwd=store)
-        must(["git", "config", "commit.gpgsign", "false"], cwd=store)
         must(["git", "add", "-A"], cwd=store)
-        must(["git", "commit", "-q", "-m", "store"], cwd=store)
+        must(["git", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "store"], cwd=store)
         append("a store entry \u2014 staged\n", store_mirror)
         must(["git", "add", "-A"], cwd=store)
         append(clean)

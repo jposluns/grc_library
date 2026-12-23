@@ -239,8 +239,12 @@ Exit codes:
       that meets a store, sibling, ``.working`` directory or ledger that is
       present but cannot be examined (a dangling link, an unsearchable
       directory), a ``GRC_STORE`` path with a missing intermediate component
-      (its message names the component), or a ledger that is not a regular
-      file. A private list, ``DONE.md`` or ``.working/TODO.md`` that is not
+      (its message names the component), a by-name store
+      (``<repo-parent>/private``) that cannot be read or whose marker
+      cannot, or a ledger that is not a regular file. A by-name entry that is
+      not a folder, or a folder with no marker, is no store at all, and
+      ``GRC_STORE=none`` says there is none (a ``NO-STORE:`` line says so).
+      A private list, ``DONE.md`` or ``.working/TODO.md`` that is not
       valid UTF-8 exits 2 naming it. Only a sibling, private list or ledger
       that is genuinely absent (no entry at the path) is skipped. The lookups
       probe with ``os.lstat``/``os.stat``, so the verdict is the same on
@@ -263,7 +267,7 @@ import sys
 from datetime import date as _date
 from pathlib import Path
 
-from lint_common import InaccessiblePath, print_degraded, resolve_working, resolve_sibling, require_dir, strict_kind
+from lint_common import InaccessiblePath, print_degraded, resolve_working, resolve_sibling, require_dir, strict_kind, print_no_store
 # The one index-row and item-heading grammar the audit tool and the decision-log hook read.
 from todo_index_rows import ITEM_HEADING_RE, index_rows, item_headings
 
@@ -931,6 +935,7 @@ def main(argv: list[str]) -> int:
             print(f"ERROR: cannot look up DONE.md in the private store ({exc}); "
                   f"refusing the skip an absent ledger takes.", file=sys.stderr)
             return 2
+        print_no_store("gate 78")
         if done_path is not None and done_kind != "file":
             print(f"ERROR: the private store holding DONE.md is present but unusable: {done_path} "
                   f"is present but is not a regular file.", file=sys.stderr)
