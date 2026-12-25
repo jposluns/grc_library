@@ -2,8 +2,8 @@
 
 **Document Title:** Canonical Citations Register\
 **Document Type:** Register\
-**Version:** 1.12.0\
-**Date:** 2026-12-16\
+**Version:** 1.13.0\
+**Date:** 2026-12-25\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/register-glossary.md`](register-glossary.md), [`governance/register-document-index-and-classification.md`](register-document-index-and-classification.md), [`governance/charter-governance-library.md`](charter-governance-library.md), [`governance/specification-citation-verification.md`](specification-citation-verification.md), [`.claude/skills/corpus-management/tools/lint-standards-currency.py`](../.claude/skills/corpus-management/tools/lint-standards-currency.py)\
@@ -318,8 +318,8 @@ When citing a standard in library content, use the **Standard ID** plus the **Cu
 
 | Standard ID | Current version | Publication date | Topic | Superseded versions | Upstream check location | Last verified (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| SANS Critical AI Security Guidelines | v1.4 | 2026-03 | SANS Institute consensus guidance for securing AI systems, aligned with the OWASP AI Exchange (informative; living document with numbered editions) | v1.3, v1.2, v1.1, v1.0 | https://www.sans.org/mlp/critical-ai-security-guidelines | 2026-09-24 |
-| Google SAIF | 2.0 | 2025-10 | Google Secure AI Framework: AI security risk and control framework, extended in 2.0 to agent security (informative; single-vendor authorship) | 2023 | https://saif.google/ | 2026-09-24 |
+| SANS Critical AI Security Guidelines | v1.4 | 2026-03 | SANS Institute guidance for securing AI systems, aligned with the OWASP AI Exchange (informative; living document with numbered editions; the version and date stand on the title page of the document offered at the address) | v1.3, v1.2, v1.1, v1.0 | https://www.sans.org/mlp/critical-ai-security-guidelines | 2026-12-25 |
+| Google SAIF | 2.0 | 2025-10 | Google Secure AI Framework: AI security risk and control framework, extended in 2.0 to agent security (informative; single-vendor authorship; 2.0 is named in Google's announcement of 6 October 2025, read at blog.google on 2026-12-25; the framework site, saif.google, shows no edition number on the nine pages read that day) | 2023 | - | needs-reconfirm |
 | CA/Browser Forum S/MIME Baseline Requirements | 1.0.15 | 2026-07 | Baseline Requirements for the Issuance and Management of Publicly-Trusted S/MIME Certificates (CA/Browser Forum; Version 1.0.15 of July 30, 2026, which permits pure ML-DSA with parameter sets ML-DSA-44, ML-DSA-65, and ML-DSA-87, HashML-DSA not permitted, and pure ML-KEM with parameter sets ML-KEM-512, ML-KEM-768, and ML-KEM-1024 for certificates whose only key usage is keyEncipherment; its revision table gives August 22, 2025 as the publication date of version 1.0.11) | - | - | needs-reconfirm |
 | CA/Browser Forum TLS Baseline Requirements | 2.3.2 | 2026-12 | Baseline Requirements for the Issuance and Management of Publicly-Trusted TLS Server Certificates (CA/Browser Forum; Version 2.3.2, ballot SC105, effective 2026-12-03; section 6.1.5 permits RSA and ECDSA key pairs only) | - | https://cabforum.org/working-groups/server/baseline-requirements/requirements/ | 2026-12-08 |
 | EU PQC Coordinated Implementation Roadmap | Part 1, Version 1.1 | 2025-06 | A Coordinated Implementation Roadmap for the Transition to Post-Quantum Cryptography, Part 1, Version 1.1 (EU PQC Workstream; the EU's coordinated roadmap for Member States, not a binding regulation; dated 11.06.2025; the European Commission's landing page, which is not held in the reference base <!-- ref-absence: European Commission landing page for the EU PQC roadmap -->, states Publication 23 June 2025; milestones by December 31, 2026, December 31, 2030, and December 31, 2035) | - | - | needs-reconfirm |
