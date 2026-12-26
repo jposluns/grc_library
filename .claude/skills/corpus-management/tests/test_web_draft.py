@@ -16930,9 +16930,9 @@ class DraftSiteRenderTests(unittest.TestCase):
         "indirect relation to the cargo)":
             "BASC International Security Standard 6.0.2 (2022, companies "
             "with indirect relation to the cargo)",
-        "WP248 rev.01 (Article 29 Working Party Guidelines on Data "
+        "WP248 (Article 29 Working Party Guidelines on Data "
         "Protection Impact Assessment)":
-            "WP248 rev.01 (Article 29 Working Party Guidelines on Data "
+            "WP248 (Article 29 Working Party Guidelines on Data "
             "Protection Impact Assessment)",
         "Australia National AI Plan 2025": "Australia National AI Plan 2025",
         "Resolution CD/ANPD No. 15/2024": "Resolution CD/ANPD No. 15/2024",
@@ -16948,21 +16948,21 @@ class DraftSiteRenderTests(unittest.TestCase):
     # Literal expected Current version lines (the rows whose recorded
     # identifiers the earlier repository's repeated-leading-word, year, and
     # 40-character rules dropped, plus a short marker, a "continuous" row,
-    # and the version those rules joined into the heading; two rows whose
+    # and the version those rules joined into the heading; one row whose
     # version sits inside the ID text, so a substring check of the heading
     # could never catch a dropped line), keyed by Standard ID. The rendered
     # line appends a closing period where the cell carries none; the cell
     # itself is never dropped or shortened.
     _STANDARDS_LITERAL_VERSION_LINES = {
         "Resolution CD/ANPD No. 15/2024": "Current version: 2024.",
-        "WP248 rev.01 (Article 29 Working Party Guidelines on Data "
+        "WP248 (Article 29 Working Party Guidelines on Data "
         "Protection Impact Assessment)": "Current version: rev.01.",
         "EU NIS 2 Directive": "Current version: Directive 2022/2555.",
         "EU NIS 2 Implementing Regulation":
             "Current version: Commission Implementing Regulation (EU) "
             "2024/2690.",
         "China Cross-Border Data Provisions (2024)":
-            "Current version: 2024-03-22 (immediate effect).",
+            "Current version: 2024 (CAC Order No. 16).",
         "CAN/DGSI 101:2025": "Current version: 2nd edition, 2025.",
         "LINDDUN":
             "Current version: v240118 (knowledge release; methods GO / PRO "
@@ -17151,7 +17151,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         version other than "-" must show its whole Current version line
         (terminal period included, "continuous" spelled out), so a version
         that merely sits inside the ID text (the ANPD resolutions, the BASC
-        rows, WP248 rev.01) fails if its line is dropped. A "-" cell shows
+        rows) fails if its line is dropped. A "-" cell shows
         nothing."""
         html = self.draft_html["standards/index.html"]
         sections = self._register_sections()
