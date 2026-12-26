@@ -2,8 +2,8 @@
 
 **Document Title:** Information Security Policy\
 **Document Type:** Policy\
-**Version:** 1.4.0\
-**Date:** 2026-12-16\
+**Version:** 1.5.0\
+**Date:** 2026-12-26\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/standard-logging-and-monitoring.md`](standard-logging-and-monitoring.md), [`security/policy-identity-and-access-management.md`](policy-identity-and-access-management.md), [`security/standard-data-classification-and-handling.md`](standard-data-classification-and-handling.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md), [`compliance/public-sector/annex-canada-public-sector-requirements.md`](../compliance/public-sector/annex-canada-public-sector-requirements.md)\
@@ -105,7 +105,7 @@ Where the organization participates in a sector-specific security programme (for
 ### 4.7 Information handling and data protection
 
 4.7.1 Data classification and labelling must follow the Data Classification Standard.
-4.7.2 Data at rest and in transit must be encrypted using approved algorithms (the Symmetric encryption row of the Encryption and Key Management Policy, section 6).
+4.7.2 Data in transit must be encrypted, whatever its classification; where section 9 of the [Data Classification and Handling Standard](standard-data-classification-and-handling.md) asks for less, this rule governs. Data at rest must be encrypted wherever it is stored, for every classification of that standard except Public; for Controlled and Internal data this rule asks for more than section 9 of that standard, and this rule governs. Data at rest of any classification must also be encrypted where section 4 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md) asks for it, for example AI and model data; where another page of this library asks for more, for example for records or a device, that applies too. Only the algorithms, keys, and cryptographic modules that sections 4 to 6 of the Encryption and Key Management Policy approve for the use (section 4 names the uses) may be used, and the organization makes and uses each of its keys only in such a module; for cloud storage, section 7.1 of that policy applies as well. An exception needs approval under section 11 of that policy; its absolute prohibitions (sections 5.1 and 5.3) allow none. A system bound by the Australian ISM (June 2025) uses only AES-256 for symmetric encryption, as the section "The quantum threat" of the [Post-Quantum Cryptography Readiness Roadmap](roadmap-post-quantum-cryptography.md) requires.
 4.7.3 Backups must be performed daily and stored securely in geographically diverse locations. Restore testing must follow the criticality-tiered baseline in [`resilience/procedure-backup-and-recovery.md`](../resilience/procedure-backup-and-recovery.md) Section 4: at least weekly for production and other high-criticality systems, and at least monthly for all other systems.
 
 ### 4.8 AI model and system security
