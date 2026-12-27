@@ -17131,7 +17131,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertIn(line, entries[heading],
                               f"{sid}: the register's cell, verbatim, on "
                               "the entry's Current version line")
-        self.assertIn("Current version: 1996 (with HITECH",
+        self.assertIn("Current version: 1996 (amended, among others, by HITECH",
                       entries["US HIPAA"],
                       "a long legal version renders in full")
         for heading in self._STANDARDS_NO_VERSION_LINE:

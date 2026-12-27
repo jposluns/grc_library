@@ -10247,8 +10247,8 @@ FOR_AI_DESCRIPTIONS = {
 # three For-AI templates at d6b7c37a: "United States, Colorado, AI Act (SB24-205) and
 # its automated-decision-making re-enactment (SB26-189)." names the Colorado AI Act
 # row, and "Australia, Privacy Act automated-decision transparency amendments
-# (commencing 2026) and the Voluntary AI Safety Standard." names two rows; the label
-# must be the whole name and its item must list that instrument text, one of its forms
+# (in force since 10 December 2026) and the Voluntary AI Safety Standard." names two
+# rows; the label must be the whole name and its item must list that instrument text, one of its forms
 # in ``FOR_AI_LABEL_INSTRUMENTS``. A mapped
 # Standard ID that is no register row stops the check (``BuildError``); if the register
 # renames a row, update this mapping. These are not curated aliases, so gate D15 does
@@ -10299,8 +10299,8 @@ FOR_AI_LABEL_INSTRUMENTS = {
         "sectoral instruments.",
     }),
     "Australia": frozenset({
-        ", Privacy Act automated-decision transparency amendments (commencing 2026) and the "
-        "Voluntary AI Safety Standard.",
+        ", Privacy Act automated-decision transparency amendments (in force since 10 December "
+        "2026) and the Voluntary AI Safety Standard.",
     }),
     "Singapore": frozenset({
         ", Model AI Governance Framework for Generative AI (advisory, not legislation).",
@@ -10315,7 +10315,8 @@ FOR_AI_LABEL_INSTRUMENTS = {
         "regulators).",
     }),
     "South Korea": frozenset({
-        ", Framework Act on AI (AI Basic Act, Law No. 20676, in force 22 January 2026).",
+        ", Framework Act on AI (AI Basic Act, Law No. 20676 as amended by Law No. 21311, most "
+        "of it in force since 22 January 2026 and all of it since 21 July 2026).",
     }),
     "United States, Illinois": frozenset({
         ", AI in employment (HB 3773 / Public Act 103-0804), effective 1 January 2026.",
@@ -10480,13 +10481,15 @@ _YEAR_RE = re.compile(r"(?:19|20)\d\d")
 # of the row's "opening" forms, and each later part, after one space, one of its
 # "clauses" forms, each form at most once. Anything else fails closed, and the failure
 # says to update this allowlist when the register text changed legitimately.
-# Sources, governance/register-canonical-citations.md as of 2026-10-18:
-# * Australia Privacy Act (Current version): "1988, as amended by the Privacy and Other
-#   Legislation Amendment Act 2024 (Cth) No. 128, 2024 (Royal Assent 10 December 2024);
-#   the automated-decision transparency obligation (Australian Privacy Principles 1.7
-#   to 1.9, Schedule 1 Part 15) commences 10 December 2026".
-# * India DPDPA (Current version): "2023 (Act enacted 2023-08-11); Act brought into force
-#   by G.S.R. 843(E) of 13 November 2025 on a staged schedule under s. 1(2) (...; core
+# Sources, governance/register-canonical-citations.md:
+# * Australia Privacy Act (Current version, as of 2026-12-27): "1988, as amended, among
+#   others, by the Privacy and Other Legislation Amendment Act 2024 (Cth) No. 128, 2024
+#   (Royal Assent 10 December 2024); Compilation No. 105 of 10 December 2026; the
+#   automated-decision transparency obligation (Australian Privacy Principles 1.7 to 1.9,
+#   Schedule 1 Part 15 of the 2024 act) is in force since 10 December 2026, for decisions
+#   made after its commencement".
+# * India DPDPA (Current version, as of 2026-10-18): "2023 (Act enacted 2023-08-11); Act
+#   brought into force by G.S.R. 843(E) of 13 November 2025 on a staged schedule under s. 1(2) (...; core
 #   substantive regime and the Board's principal inquiry-and-penalty functions at 18
 #   months, around 13 May 2027); Digital Personal Data Protection Rules 2025 (G.S.R.
 #   846(E)) notified the same day commence on a matching rule 1(2)-(4) schedule". The
@@ -10495,11 +10498,14 @@ _YEAR_RE = re.compile(r"(?:19|20)\d\d")
 STATUTE_NOTE_FORMS = {
     "Australia Privacy Act": {
         "opening": (
-            ", as amended by {amending_act} (Cth) No. {number}, {year} (Royal Assent {date})",
+            ", as amended, among others, by {amending_act} (Cth) No. {number}, {year} (Royal Assent "
+            "{date})",
         ),
         "clauses": (
+            "Compilation No. {number} of {date}",
             "the automated-decision transparency obligation (Australian Privacy Principles 1.7 "
-            "to 1.9, Schedule 1 Part 15) commences {date}",
+            "to 1.9, Schedule 1 Part 15 of the 2024 act) is in force since {date}, for "
+            "decisions made after its commencement",
         ),
     },
     "India DPDPA": {
@@ -11306,7 +11312,7 @@ _STATUTE_TOPIC_RE = re.compile(r"as amended (?P<year>(?:19|20)\d\d)", re.ASCII)
 def statute_topic_recognised(row, edition, topic, current):
     """Whether ``topic`` is the amendment topic of the statute row ``row``
     (``STATUTE_YEAR_ROWS``) listed with the year ``edition``: "as amended {year}", where
-    the Current version is that year followed by ", as amended by" an amending Act of
+    the Current version is that year followed by ", as amended, among others, by" an Act of
     ``STATUTE_AMENDING_ACTS`` whose name ends with the topic's year. So "as amended 2026"
     against the register's 2024 Act, "as amended 2024 (repealed)", and the topic on any
     other row (India DPDPA, whose Current version names no amending Act) fail."""
@@ -11316,7 +11322,7 @@ def statute_topic_recognised(row, edition, topic, current):
     if not current.startswith(edition):
         return False
     opening = _clauses(current[len(edition):])[0]
-    return any(opening.startswith(f", as amended by {act} ") and act.endswith(f" {m['year']}")
+    return any(opening.startswith(f", as amended, among others, by {act} ") and act.endswith(f" {m['year']}")
                for act in STATUTE_AMENDING_ACTS)
 
 

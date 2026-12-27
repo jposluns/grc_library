@@ -52165,12 +52165,13 @@ class WebGeneratorStandardEditionTests(unittest.TestCase):
         self.assertFalse(match("Regulation (EU) 2024/1689", "Regulation 2024/1689 as amended by Regulation (EU) 2026/1744"))
 
     AU_AMENDMENT_NOTE = (
-        "1988, as amended by the Privacy and Other Legislation Amendment Act 2024 (Cth) No. 128, "
-        "2024 (Royal Assent 10 December 2024)"
+        "1988, as amended, among others, by the Privacy and Other Legislation Amendment Act 2024 "
+        "(Cth) No. 128, 2024 (Royal Assent 10 December 2024)"
     )
     AU_REGISTER_CURRENT = AU_AMENDMENT_NOTE + (
-        "; the automated-decision transparency obligation "
-        "(Australian Privacy Principles 1.7 to 1.9, Schedule 1 Part 15) commences 10 December 2026"
+        "; Compilation No. 105 of 10 December 2026; the automated-decision transparency obligation "
+        "(Australian Privacy Principles 1.7 to 1.9, Schedule 1 Part 15 of the 2024 act) is in force "
+        "since 10 December 2026, for decisions made after its commencement"
     )
 
     def test_statute_year_rule_accepts_only_amendment_and_commencement_notes(self):
@@ -52788,7 +52789,7 @@ class WebGeneratorStandardEditionTests(unittest.TestCase):
             ("2023", "2023", india),
             ("1988", au_current.replace("No. 128, 2024 (Royal Assent 10 December 2024)",
                                         "No. 129, 2024 (Royal Assent 11 December 2024)"), au),
-            ("1988", au_current.replace("commences 10 December 2026", "commences 1 July 2027"), au),
+            ("1988", au_current.replace("in force since 10 December 2026", "in force since 1 July 2027"), au),
             ("2023", india_current.replace("around 13 May 2027", "around 14 May 2027"), india),
         ):
             self.assertTrue(match(listed, current, row), current)
@@ -52812,18 +52813,17 @@ class WebGeneratorStandardEditionTests(unittest.TestCase):
         for current in (
             # A form repeated, or a form of the other row.
             au_current + "; the automated-decision transparency obligation (Australian Privacy "
-            "Principles 1.7 to 1.9, Schedule 1 Part 15) commences 10 December 2027",
+            "Principles 1.7 to 1.9, Schedule 1 Part 15 of the 2024 act) is in force since 10 December "
+            "2027, for decisions made after its commencement",
+            au_current + "; Compilation No. 106 of 1 January 2027",
             "1988 (Act enacted 1988-12-14)",
             # A slot filled with the wrong shape or with succession wording.
-            "1988, as amended by the Successor Amendment Act 2026 (Cth) No. 1, 2026 "
+            "1988, as amended, among others, by the Successor Amendment Act 2026 (Cth) No. 1, 2026 "
             "(Royal Assent 1 January 2026)",
-            "1988, as amended by the Privacy Act 2026 (Cth) No. 1, 2026 (Royal Assent 1 January 2026)",
-            "1988, as amended by the Privacy and Other Legislation Amendment Act 2024 (Cth) No. 128, "
-            "2024 (Royal Assent 10 December 2024);the automated-decision transparency obligation "
-            "(Australian Privacy Principles 1.7 to 1.9, Schedule 1 Part 15) commences 10 December 2026",
-            "1988, as amended by the Privacy and Other Legislation Amendment Act 2024 (Cth) No. 128, "
-            "2024 (Royal Assent 10 December 2024); the automated-decision transparency obligation "
-            "(Australian Privacy Principles 1.7 to 1.9, Schedule 1 Part 15) commences soon",
+            "1988, as amended, among others, by the Privacy Act 2026 (Cth) No. 1, 2026 "
+            "(Royal Assent 1 January 2026)",
+            au_current.replace("; the automated", ";the automated"),
+            au_current.replace("since 10 December 2026", "since recently"),
         ):
             self.assertFalse(match("1988", current, au), current)
         self.assertFalse(match("2023", "2023 (Act enacted 2023-08-11); Rules 2025 commence 2025-11-13; "
@@ -52958,12 +52958,12 @@ class WebGeneratorStandardEditionTests(unittest.TestCase):
         match, au = self.mod.edition_matches, "Australia Privacy Act"
         for act in ("the Privacy Act Sunset Amendment Act 2026", "the Privacy Abrogation Amendment Act 2026",
                     "the Privacy Sunsetting Amendment Act 2026", "the Privacy Abrogated Amendment Act 2026"):
-            current = f"1988, as amended by {act} (Cth) No. 1, 2026 (Royal Assent 1 January 2026)"
+            current = f"1988, as amended, among others, by {act} (Cth) No. 1, 2026 (Royal Assent 1 January 2026)"
             self.assertFalse(match("1988", current, au), current)
             self.assertFalse(self.mod.statute_note_recognised(au, current[len("1988"):]), current)
         # The amending Act slot is an allowlist, so an unlisted name fails too.
-        self.assertFalse(match("1988", "1988, as amended by the Privacy Amendment Act 2026 (Cth) No. 1, "
-                               "2026 (Royal Assent 1 January 2026)", au))
+        self.assertFalse(match("1988", "1988, as amended, among others, by the Privacy Amendment Act 2026 (Cth) "
+                               "No. 1, 2026 (Royal Assent 1 January 2026)", au))
 
     def test_statute_slots_take_ascii_digits_only(self):
         # Arabic-Indic digits do not fill a digit slot.
@@ -53047,7 +53047,7 @@ class WebGeneratorStandardEditionTests(unittest.TestCase):
         for word in self.ENDING_ACT_WORDS:
             for act in (f"the Privacy {word} Amendment Act 2026", f"the Privacy and Other Legislation "
                         f"{word} Amendment Act 2024"):
-                note = f", as amended by {act} (Cth) No. 1, 2026 (Royal Assent 1 January 2026)"
+                note = f", as amended, among others, by {act} (Cth) No. 1, 2026 (Royal Assent 1 January 2026)"
                 self.assertFalse(match("1988", "1988" + note, au), act)
                 self.assertFalse(self.mod.statute_note_recognised(au, note), act)
         old = "| Australia Privacy Act | " + self.AU_REGISTER_CURRENT + " |"
