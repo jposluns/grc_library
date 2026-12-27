@@ -2,8 +2,8 @@
 
 **Document Title:** Adopter Decision Tree\
 **Document Type:** Guide\
-**Version:** 1.0.40\
-**Date:** 2026-12-03\
+**Version:** 1.0.41\
+**Date:** 2026-12-27\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`.claude/skills/corpus-management/docs/adopter-guide.md`](../.claude/skills/corpus-management/docs/adopter-guide.md), [`governance/register-document-index-and-classification.md`](../governance/register-document-index-and-classification.md), [`README.md`](../README.md), [`governance/worked-example.md`](worked-example.md)\
@@ -78,19 +78,19 @@ These bands select reading paths in this document. They are a different axis fro
 
 ### 1.4 Regulated activities (select all that apply)
 
-- Process personal data of EU residents (GDPR)
-- Process personal data of UK residents (UK GDPR)
+- Process personal data through an establishment in the EU, or of people in the EU to whom you offer goods or services or whose behaviour there you monitor (GDPR)
+- Process personal data through an establishment in the UK, or of people in the UK to whom you offer goods or services or whose behaviour there you monitor (UK GDPR)
 - Process personal data of California residents (CCPA/CPRA)
 - Process personal data in the course of commercial activity in Canada, or employee and applicant data in connection with the operation of a federal work, undertaking, or business (PIPEDA s. 4(1)), or process personal data in the course of carrying on an enterprise (Quebec Law 25)
-- Operate as a financial-services entity in the EU (DORA in scope)
-- Publicly-traded in the US (SOX in scope)
+- Operate as a financial-services entity in the EU, or provide ICT services to one, meaning ongoing digital and data services through ICT systems, hardware as a service and certain other hardware services included; DORA Article 3(21) has the full definition (DORA in scope)
+- Publicly-traded in the US, or required to file reports with the US securities regulator (SOX in scope)
 - Provide cloud services to US federal agencies (FedRAMP in scope)
-- Operate as a healthcare provider/payer in the US (HIPAA in scope)
-- Designated essential or important entity in EU (NIS 2 in scope)
-- Rely on the EU Digital Identity Wallet or provide trust services in the EU (eIDAS in scope)
+- Operate in the US as a health plan, a healthcare clearinghouse, or a healthcare provider that transmits health information electronically in connection with a covered transaction, such as a claim (45 CFR 160.102(a)(3)), or handle protected health information for one of these as a business associate or its subcontractor (HIPAA in scope)
+- Essential or important entity in the EU, by type and size or because a Member State identifies you, or provider of domain name registration services there (NIS 2 in scope)
+- Provide, rely on, or have to accept the EU Digital Identity Wallet, or provide trust services in the EU (eIDAS in scope)
 - Participate in a trusted-trader programme (BASC, CTPAT, AEO, PIP)
-- Develop, deploy, or procure AI systems (EU AI Act, ISO/IEC 42001:2023 in scope)
-- Hold, use, issue, or service crypto-assets, or operate blockchain platforms (EU MiCA in scope; crypto-asset governance)
+- Develop, deploy, or procure AI systems (ISO/IEC 42001:2023 in scope; EU AI Act where it applies)
+- Hold, use, issue, or service crypto-assets, or operate blockchain platforms (EU MiCA where it applies; crypto-asset governance)
 
 ### 1.5 Technology footprint
 
@@ -156,7 +156,7 @@ These documents apply regardless of size, sector, or jurisdiction. Read in this 
 
 ## 3. Sector-conditional content
 
-Read the sub-section matching your sector. Skip the others.
+Read the sub-section matching your sector. Skip the others, except the entry for a law or programme in Section 1.4 that applies to you: trusted-trader programmes (3.1), DORA and SOX (3.2), HIPAA (3.3), FedRAMP and eIDAS (3.6).
 
 ### 3.1 If logistics
 
@@ -175,8 +175,8 @@ Read the sector-overview annex first, then the programme overlays for programmes
 
 1. [`compliance/financial-services/README.md`](../compliance/financial-services/README.md): sector index.
 2. [`compliance/financial-services/annex-financial-services-sector-requirements.md`](../compliance/financial-services/annex-financial-services-sector-requirements.md): sector overview.
-3. If EU-regulated: [`compliance/financial-services/annex-dora-implementation.md`](../compliance/financial-services/annex-dora-implementation.md): DORA implementation.
-4. If US publicly-traded: [`compliance/financial-services/annex-sox-itgc.md`](../compliance/financial-services/annex-sox-itgc.md): SOX IT general controls.
+3. If a financial entity in the EU, or a provider of ICT services (Section 1.4) to one: [`compliance/financial-services/annex-dora-implementation.md`](../compliance/financial-services/annex-dora-implementation.md): DORA implementation.
+4. If US publicly-traded, or required to file reports with the US securities regulator: [`compliance/financial-services/annex-sox-itgc.md`](../compliance/financial-services/annex-sox-itgc.md): SOX IT general controls.
 
 ### 3.3 If healthcare
 
@@ -199,27 +199,27 @@ Read the sector-overview annex first, then the programme overlays for programmes
 1. [`compliance/public-sector/README.md`](../compliance/public-sector/README.md): sector index.
 2. [`compliance/public-sector/annex-public-sector-requirements.md`](../compliance/public-sector/annex-public-sector-requirements.md): sector overview.
 3. If providing cloud services to US federal agencies: [`compliance/public-sector/annex-fedramp-requirements.md`](../compliance/public-sector/annex-fedramp-requirements.md): FedRAMP.
-4. If relying on the EU Digital Identity Wallet or providing trust services in the EU: [`compliance/public-sector/annex-eidas-requirements.md`](../compliance/public-sector/annex-eidas-requirements.md): eIDAS.
+4. If providing, relying on, or having to accept the EU Digital Identity Wallet, or providing trust services in the EU: [`compliance/public-sector/annex-eidas-requirements.md`](../compliance/public-sector/annex-eidas-requirements.md): eIDAS.
 
 ### 3.7 If "Other / general technology": no sector overlay
 
-Skip Section 3. The universal baseline (Section 2) plus jurisdiction-conditional (Section 4) and capability-conditional (Section 5) reading will suffice.
+Skip Section 3, except an entry for a law or programme in Section 1.4 that applies to you. Read the universal baseline (Section 2) and the jurisdiction-conditional (Section 4) and capability-conditional (Section 5) content; the library has no page of its own on two EU acts that may bind you too. The Cyber Resilience Act (Regulation (EU) 2024/2847) covers, with some exceptions, software or hardware made available on the EU market whose intended or reasonably foreseeable use includes a direct or indirect data connection to a device or network. It applies in full from 11 December 2027, but the reporting duties of its Article 14 have applied since 11 September 2026 (Article 71). The Data Act (Regulation (EU) 2023/2854) applies, among others, to manufacturers of connected products placed on the EU market, providers of related services, and providers of data processing services to customers in the EU.
 
 ---
 
 ## 4. Jurisdiction-conditional content
 
-Layer the privacy jurisdiction annexes for every jurisdiction in which you process personal data.
+Layer the privacy jurisdiction annexes for every jurisdiction in which you operate, in which you process personal data, or in which your data subjects are. Some laws in Section 5.1 also reach decisions made without AI: check the conditions of its items 12, 16 to 18, 20, and 21 even if you use no AI.
 
 ### 4.1 Privacy jurisdictions (per Section 1.3)
 
 Each is found in [`privacy/jurisdictions/`](../privacy/jurisdictions/). The directory carries jurisdiction annexes for every region the library covers (currently 30 jurisdictions, including the Anglosphere examples listed below and additional non-Anglosphere jurisdictions across Asia-Pacific, Latin America, Middle East, Africa, and Europe). For the complete list, see the [jurisdiction index](../privacy/annex-privacy-jurisdiction-index.md).
 
-Common Anglosphere selections (representative, not exhaustive):
+Common selections, the EU and Anglosphere examples (representative, not exhaustive):
 
-- EU residents: [`privacy/jurisdictions/annex-privacy-european-union.md`](../privacy/jurisdictions/annex-privacy-european-union.md)
-- UK residents: [`privacy/jurisdictions/annex-privacy-united-kingdom.md`](../privacy/jurisdictions/annex-privacy-united-kingdom.md)
-- US residents (CCPA): [`privacy/jurisdictions/annex-privacy-united-states.md`](../privacy/jurisdictions/annex-privacy-united-states.md)
+- EU (an establishment there, or data of people there): [`privacy/jurisdictions/annex-privacy-european-union.md`](../privacy/jurisdictions/annex-privacy-european-union.md)
+- UK (an establishment there, or data of people there): [`privacy/jurisdictions/annex-privacy-united-kingdom.md`](../privacy/jurisdictions/annex-privacy-united-kingdom.md)
+- United States (federal and state laws, among them the CCPA): [`privacy/jurisdictions/annex-privacy-united-states.md`](../privacy/jurisdictions/annex-privacy-united-states.md)
 - Canada: [`privacy/jurisdictions/annex-privacy-canada.md`](../privacy/jurisdictions/annex-privacy-canada.md)
 
 For other jurisdictions (Australia, Singapore, India, Brazil, Japan, South Korea, China, and others), consult the [jurisdiction index](../privacy/annex-privacy-jurisdiction-index.md) above for the full list of available annexes.
@@ -228,7 +228,7 @@ For other jurisdictions (Australia, Singapore, India, Brazil, Japan, South Korea
 
 If in scope:
 
-- EU NIS 2 (essential or important entities): [`compliance/annex-nis-2-implementation.md`](../compliance/annex-nis-2-implementation.md)
+- EU NIS 2 (essential or important entities, and providers of domain name registration services): [`compliance/annex-nis-2-implementation.md`](../compliance/annex-nis-2-implementation.md)
 
 ### 4.3 Trusted-trader jurisdictions
 
@@ -256,15 +256,15 @@ If you build agentic AI:
 9. [`ai/standard-ai-access-and-agent-permissions.md`](../ai/standard-ai-access-and-agent-permissions.md)
 10. [`ai/register-mcp-server.md`](../ai/register-mcp-server.md)
 
-If you place AI systems on the EU market, put them into service in the EU, or your AI system's output is used in the EU:
+If you place AI systems or general-purpose AI models on the EU market, put AI systems into service, import, or distribute them there, represent a provider from outside the EU, are established or located in the EU and use AI systems, or your AI system's output is used in the EU:
 
 11. [`ai/jurisdictions/annex-ai-european-union.md`](../ai/jurisdictions/annex-ai-european-union.md): EU AI Act (Regulation (EU) 2024/1689) per-regime consolidated view (operator roles, risk tiers, obligation chains, timeline, penalties).
 
-If you develop or deploy AI that makes consequential decisions affecting Colorado residents:
+If you develop, supply, or deploy AI or other automated decision-making technology that makes, or materially influences, consequential decisions affecting Colorado residents or other people's opportunities in Colorado:
 
 12. [`ai/jurisdictions/annex-ai-us-colorado.md`](../ai/jurisdictions/annex-ai-us-colorado.md): Colorado AI statute (SB 24-205, re-enacted by SB 26-189) two-regime per-regime view (developer and deployer duties, consumer rights, meaningful human review, enforcement, transition timeline).
 
-If you are a US federal agency, or you sell AI systems or services (including large language models) to one:
+If you are a US federal agency, or you sell AI systems or services (including large language models) to one, or develop or use AI on its behalf:
 
 13. [`ai/jurisdictions/annex-ai-us-federal.md`](../ai/jurisdictions/annex-ai-us-federal.md): US federal executive-branch AI policy (OMB M-25-21 agency use of AI, M-25-22 acquisition contract terms, M-26-04 Unbiased AI Principles for procured LLMs) and Executive Order 14365 on state AI laws.
 
@@ -276,9 +276,9 @@ If you promote, advertise, or conduct business in Texas, produce a product or se
 
 15. [`ai/jurisdictions/annex-ai-us-texas.md`](../ai/jurisdictions/annex-ai-us-texas.md): Texas Responsible Artificial Intelligence Governance Act (TRAIGA, HB 149, effective 1 January 2026), Texas's comprehensive state AI statute.
 
-If you use AI in employment decisions about employees in Illinois (such as recruitment, hiring, promotion, discharge, or discipline); whether job applicants are covered is unresolved (see the annex):
+If you use AI, or zip codes as a proxy for protected classes, in employment decisions about jobs or employees in Illinois (such as recruitment, hiring, promotion, discharge, or discipline); whether job applicants are covered is unresolved (see the annex):
 
-16. [`ai/jurisdictions/annex-ai-us-illinois.md`](../ai/jurisdictions/annex-ai-us-illinois.md): Illinois HB 3773 (Public Act 103-0804, effective 1 January 2026), which amends the Illinois Human Rights Act to make discriminatory employer use of AI a civil-rights violation.
+16. [`ai/jurisdictions/annex-ai-us-illinois.md`](../ai/jurisdictions/annex-ai-us-illinois.md): Illinois HB 3773 (Public Act 103-0804, effective 1 January 2026), which amends the Illinois Human Rights Act to make discriminatory employer use of AI, the use of zip codes as a proxy for protected classes, and failure to notify employees of AI use civil-rights violations.
 
 If you are an employer or employment agency using an automated employment decision tool to screen candidates or employees for hiring or promotion to a position in New York City:
 
@@ -288,17 +288,17 @@ If your business uses automated decisionmaking technology to make significant de
 
 18. [`ai/jurisdictions/annex-ai-us-california.md`](../ai/jurisdictions/annex-ai-us-california.md): California CCPA Automated Decisionmaking Technology (ADMT) regulations: binding regulations effective 1 January 2026, with ADMT compliance required no later than 1 January 2027.
 
-If your AI system or service reaches the Korean market or Korean users:
+If you develop, provide, or use AI in South Korea, or what you do abroad with AI affects the Korean market or users in Korea:
 
-19. [`ai/jurisdictions/annex-ai-south-korea.md`](../ai/jurisdictions/annex-ai-south-korea.md): South Korea's AI Basic Act (Law No. 20676, in force since 22 January 2026), a comprehensive national AI statute.
+19. [`ai/jurisdictions/annex-ai-south-korea.md`](../ai/jurisdictions/annex-ai-south-korea.md): South Korea's AI Basic Act (Law No. 20676, last amended by Law No. 21311, most of it in force since 22 January 2026 and all of it since 21 July 2026), a comprehensive national AI statute.
 
-If you develop or deploy AI in Canada:
+If you develop, deploy, or use AI in Canada, or as an employer use it anywhere to screen, assess, or select applicants for a job to be performed in Ontario, or if, with or without AI, you are a federal institution that uses an automated decision system or a federally regulated financial institution that uses models:
 
-20. [`ai/jurisdictions/annex-ai-canada.md`](../ai/jurisdictions/annex-ai-canada.md): Canada's AI governance patchwork: no in-force comprehensive AI statute (the proposed Artificial Intelligence and Data Act lapsed), but the Treasury Board Directive on Automated Decision-Making binds federal institutions subject to the Policy on Service and Digital (Directive section 8.1), Ontario's EDSTA AI provisions apply to the Ontario public sector (in force since 29 January 2025), and OSFI Guideline E-23 applies to federally regulated financial institutions (effective 1 May 2027).
+20. [`ai/jurisdictions/annex-ai-canada.md`](../ai/jurisdictions/annex-ai-canada.md): Canada's AI governance patchwork: no in-force comprehensive AI statute (the proposed Artificial Intelligence and Data Act lapsed), but the Treasury Board Directive on Automated Decision-Making binds federal institutions subject to the Policy on Service and Digital (Directive section 8.1), Ontario's EDSTA AI provisions apply to the Ontario public sector as the regulations prescribe (in force since 29 January 2025), and OSFI Guideline E-23 applies to federally regulated financial institutions (effective 1 May 2027). Also, with some exceptions, such as employment within the legislative jurisdiction of the Parliament of Canada, an employer with 25 or more employees must disclose in a public posting for a job to be performed in Ontario that it uses AI to screen, assess, or select applicants (Employment Standards Act, 2000, sections 3 and 8.4; O. Reg. 476/24; in force since 1 January 2026). See also [`ai/policy-ai-compliance.md`](../ai/policy-ai-compliance.md), Section 7.2, on this duty.
 
-If you develop or deploy AI in Australia:
+If you are established, operate, or do business in Australia, and you develop or deploy AI or use computer programs to make, or help to make, decisions about people:
 
-21. [`ai/jurisdictions/annex-ai-australia.md`](../ai/jurisdictions/annex-ai-australia.md): Australia's voluntary and principles-based approach built on existing law (no comprehensive AI statute), plus one binding Privacy Act automated-decision transparency obligation that commences on 10 December 2026.
+21. [`ai/jurisdictions/annex-ai-australia.md`](../ai/jurisdictions/annex-ai-australia.md): Australia's voluntary and principles-based approach built on existing law (no comprehensive AI statute), plus the one binding AI-adjacent obligation that the annex carries: the Privacy Act automated-decision transparency obligation, in force since 10 December 2026, which covers computer programs whether or not they use AI.
 
 If you adopt generative or agentic AI and want Singapore's voluntary governance frameworks (in Singapore or as a benchmark elsewhere):
 
@@ -385,7 +385,7 @@ Universal baseline (Section 2), then `compliance/financial-services/` (3.2), the
 
 **"I'm a 200-person third-party logistics provider (3PL) operating in the US, Canada, and Mexico. What do I read first?"**
 
-Universal baseline (Section 2), then `compliance/logistics/` (3.1), then the CTPAT and PIP overlays (3.1 sub-bullets), then [`privacy/jurisdictions/annex-privacy-united-states.md`](../privacy/jurisdictions/annex-privacy-united-states.md) and [`annex-privacy-canada.md`](../privacy/jurisdictions/annex-privacy-canada.md). Mexico's NEEC/OEA programme is not yet covered (TODO backlog: logistics country / programme expansion); use the BASC programme overview as a structural reference until added.
+Universal baseline (Section 2), then `compliance/logistics/` (3.1), then the CTPAT and PIP overlays (3.1 sub-bullets), then [`privacy/jurisdictions/annex-privacy-united-states.md`](../privacy/jurisdictions/annex-privacy-united-states.md), [`annex-privacy-canada.md`](../privacy/jurisdictions/annex-privacy-canada.md), and [`annex-privacy-mexico.md`](../privacy/jurisdictions/annex-privacy-mexico.md). Mexico's NEEC/OEA programme has no overlay yet (TODO backlog: logistics country / programme expansion); use the BASC programme overview as a structural reference until added.
 
 **"I'm a 5-person early-stage SaaS in the UK with no specific sector. What do I read first?"**
 
