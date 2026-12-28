@@ -2,8 +2,8 @@
 
 **Document Title:** United States HIPAA Sector Requirements Annex\
 **Document Type:** Annex\
-**Version:** 0.0.5\
-**Date:** 2026-11-14\
+**Version:** 0.0.6\
+**Date:** 2026-12-28\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/README.md`](../README.md), [`compliance/healthcare/README.md`](README.md), [`compliance/healthcare/annex-healthcare-sector-requirements.md`](annex-healthcare-sector-requirements.md), [`compliance/healthcare/procedure-hipaa-operational-compliance.md`](procedure-hipaa-operational-compliance.md), [`privacy/jurisdictions/annex-privacy-united-states.md`](../../privacy/jurisdictions/annex-privacy-united-states.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../policy-legal-and-regulatory-compliance.md), [`security/policy-information-security.md`](../../security/policy-information-security.md), [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md)\
@@ -49,8 +49,8 @@ The obligations that attach to an organization depend on its HIPAA role, so role
 
 | Role | Test | Principal obligations |
 | --- | --- | --- |
-| Covered entity | Health plan, clearinghouse, or provider transmitting health information electronically for a HIPAA transaction | The Privacy Rule (45 CFR 164 Subpart E), the Security Rule (Subpart C), and the Breach Notification Rule (Subpart D) in full; execute business associate agreements with each business associate |
-| Business associate | Creates, receives, maintains, or transmits PHI for a covered entity | The Security Rule in full; the Breach Notification Rule obligation to notify the covered entity (164.410); the applicable use-and-disclosure limits carried through the business associate agreement (164.314(a), 164.504(e)) |
+| Covered entity | Health plan, clearinghouse, or provider transmitting health information electronically for a HIPAA transaction | The Privacy Rule (45 CFR 164 Subpart E), the Security Rule (Subpart C), and the Breach Notification Rule (Subpart D) in full; execute business associate agreements with each business associate. A clearinghouse that acts as a business associate of another covered entity has only the Privacy Rule duties that 164.500(b)(1) lists |
+| Business associate | Creates, receives, maintains, or transmits PHI for a covered entity | The Security Rule in full; the Breach Notification Rule obligation to notify the covered entity (164.410); the Privacy Rule duties that apply to it directly, among them the limits on use and disclosure, the required disclosures, and minimum necessary (164.502(a)(3) and (4), 164.502(b)); and the terms of the business associate agreement (164.314(a), 164.504(e)) |
 | Subcontractor | Handles PHI on a business associate's behalf | The same business-associate obligations, bound through the flow-down agreement the business associate must obtain (164.308(b), 164.314(a)) |
 
 A single organization can hold more than one role for different data flows (for example, a covered entity for its own members and a business associate for another covered entity's members); role determination is per data flow, not per organization.
@@ -75,15 +75,30 @@ The safeguards fall in three families plus an organizational and a documentation
 | Organizational requirements | 164.314 | Business associate contract content and group-health-plan provisions |
 | Policies, procedures, and documentation | 164.316 | Reasonable and appropriate policies and procedures, with documentation retained for six years from creation or last-effective date, whichever is later |
 
-The currently-in-force Security Rule is the 2003 rule as amended by HITECH (2009) and the Omnibus Rule (2013). A Notice of Proposed Rulemaking to strengthen the Security Rule (HHS OCR) was published in the Federal Register on 6 January 2025 and, as of this annex's date, remains proposed and not finalized; if finalized it would materially change the safeguard obligations (proposed mandatory encryption and multi-factor authentication among them). The proposal is described in the [healthcare sector annex](annex-healthcare-sector-requirements.md); adopters track its status and do not implement to a proposed rule as though it were in force.
+The currently-in-force Security Rule is the 2003 rule as amended by HITECH (2009) and the Omnibus Rule (2013). A Notice of Proposed Rulemaking to strengthen the Security Rule (HHS OCR) was published in the Federal Register on 6 January 2025. The evidence on its status goes up to 19 November 2026; on that day it was still proposed and not finalized. If finalized it would materially change the safeguard obligations (proposed mandatory encryption and multi-factor authentication among them). The proposal is described in the [healthcare sector annex](annex-healthcare-sector-requirements.md); adopters track its status and do not implement to a proposed rule as though it were in force.
 
 ### Privacy Rule (45 CFR 164 Subpart E)
 
-The Privacy Rule governs the use and disclosure of PHI in all forms. Its operational core, treated here and framed for privacy law in the [US privacy jurisdiction annex](../../privacy/jurisdictions/annex-privacy-united-states.md), comprises: the permitted uses and disclosures and the minimum-necessary standard (164.502, 164.514); the treatment, payment, and health-care-operations uses (164.506); authorizations for other uses (164.508); the Notice of Privacy Practices (164.520); the individual rights of access, amendment, and an accounting of disclosures (164.524, 164.526, 164.528); and the administrative requirements including the six-year retention of privacy documentation (164.530). The response clocks and content requirements for these rights are executed in the [HIPAA Operational Compliance Procedure](procedure-hipaa-operational-compliance.md).
+The Privacy Rule governs the use and disclosure of PHI in all forms. Its operational core, treated here and framed for privacy law in the [US privacy jurisdiction annex](../../privacy/jurisdictions/annex-privacy-united-states.md), comprises: the permitted uses and disclosures and the minimum-necessary standard (164.502, 164.514); the treatment, payment, and health-care-operations uses (164.506); authorizations for other uses (164.508); the Notice of Privacy Practices (164.520); the individual rights of access, amendment, and an accounting of disclosures (164.524, 164.526, 164.528), and the rights to request a restriction of uses and disclosures and to request confidential communications (164.522); and the administrative requirements including the six-year retention of privacy documentation (164.530). The response clocks and content requirements for these rights are executed in the [HIPAA Operational Compliance Procedure](procedure-hipaa-operational-compliance.md).
+
+The final rule of 19 November 2026 (91 FR 74848) amends the Privacy Rule. It takes effect on 19 January 2027, and compliance is mandatory from 19 July 2027. An organization may comply early. The main changes are:
+
+| Subject | Until the change | Amended rule |
+| --- | --- | --- |
+| Access requests (164.524) | Act within 30 days, with one extension of no more than 30 days | Act as soon as practicable and within 15 calendar days, with one extension of no more than 30 calendar days |
+| Copy sent to a person the individual designates (164.524(d)) | A signed written request; a 2020 court decision limits the right to an electronic copy of PHI in an electronic health record | A clear, conspicuous, and specific request; the rule itself states the same limit |
+| Fees for access (164.524(c)(4)) | A reasonable, cost-based fee for copies; inspection is free | The same principle with fewer permitted costs, and no fee for internet-based access; inspection stays free |
+| Fee schedule (164.525) | No duty | A covered entity that charges fees for copies posts a fee schedule and makes it available |
+| Requests and identity checks (164.524(b)(1), 164.514(h)(2)(v)) | A written request may be required; identity is verified | The same, but without measures that impede access when a less burdensome one is practicable |
+| Notice of Privacy Practices (164.520) | Present header and content; inmates are excepted | New header, rights statements, and contact details; the exception for inmates is removed |
+| Acknowledgment of the notice (164.520(c)(2)(ii)) | A provider with a direct treatment relationship makes a good faith effort to obtain it, until 18 January 2027 | No duty from 19 January 2027; the duty to provide the notice remains |
+| Existing business associate agreements (164.532(e)) | Present contract requirements | Agreements that meet the conditions count as compliant until 18 January 2028 at the latest |
+
+The rule also states or widens some permissions. They cover disclosure to social services agencies and similar organizations for the care coordination and case management of one individual (164.506(c)(6)), Uniformed Services personnel (164.512(k)(1)), and telecommunications relay services (164.512(m) and the business associate definition in 160.103). The minimum-necessary standard (164.502(b)) is not changed.
 
 ### Breach Notification Rule (45 CFR 164 Subpart D)
 
-A breach is an acquisition, access, use, or disclosure of PHI not permitted under the Privacy Rule that compromises the security or privacy of the PHI, unless a four-factor risk assessment shows a low probability that the PHI was compromised (164.402). PHI that is rendered unusable, unreadable, or indecipherable through a technology or methodology the Secretary has specified is **unsecured** only if it is not so rendered; securing PHI to that standard removes the notification obligation (the encryption safe harbour). A breach is treated as discovered on the first day it is known, or by reasonable diligence would have been known, to the organization.
+A breach is an acquisition, access, use, or disclosure of PHI not permitted under the Privacy Rule that compromises the security or privacy of the PHI. An event that the Privacy Rule does not permit is presumed to be a breach unless one of the three exclusions in the definition applies, or a risk assessment of at least four factors shows a low probability that the PHI was compromised (164.402). The notification obligation covers only **unsecured** PHI. PHI is unsecured if it has not been made unusable, unreadable, or indecipherable to unauthorized persons through a technology or methodology the Secretary has specified; securing PHI to that standard removes the notification obligation (the encryption safe harbour). A breach is treated as discovered on the first day it is known, or by reasonable diligence would have been known, to the organization, including any workforce member or agent other than the person who committed it (164.404(a)(2), 164.410(a)(2)).
 
 | Notification | Recipient | Timing |
 | --- | --- | --- |
@@ -92,7 +107,7 @@ A breach is an acquisition, access, use, or disclosure of PHI not permitted unde
 | Secretary notice (164.408) | HHS, via the HHS website | For 500 or more individuals, contemporaneously with the individual notice (164.408(b)); for fewer than 500, logged and reported not later than 60 days after the end of each calendar year, for breaches discovered during the preceding calendar year (164.408(c)); both subject to the law-enforcement delay below |
 | Business associate notice (164.410) | The covered entity | Without unreasonable delay and in no case later than 60 calendar days after discovery, subject to the law-enforcement delay below |
 
-A law enforcement official's statement that a notification, notice, or posting would impede a criminal investigation or cause damage to national security delays every timing in the table (164.412). A written statement that specifies the time for which a delay is required delays it for the period the official specifies. An oral statement must be documented, including the identity of the official making it, and delays it temporarily and no longer than 30 days from the date of the oral statement, unless a written statement as described above is submitted during that time. The organization carries the burden of proof to show that the required notifications were made, or that the use or disclosure did not constitute a breach (164.414). The step-by-step application of the four-factor determination test that decides whether the notification clock starts is in the [HIPAA Operational Compliance Procedure](procedure-hipaa-operational-compliance.md).
+A law enforcement official's statement that a notification, notice, or posting would impede a criminal investigation or cause damage to national security delays every timing in the table (164.412). A written statement that specifies the time for which a delay is required delays it for the period the official specifies. An oral statement must be documented, including the identity of the official making it, and delays it temporarily and no longer than 30 days from the date of the oral statement, unless a written statement as described above is submitted during that time. The organization carries the burden of proof to show that the required notifications were made, or that the use or disclosure did not constitute a breach (164.414). The step-by-step application of the four-factor determination test that decides whether notification is required is in the [HIPAA Operational Compliance Procedure](procedure-hipaa-operational-compliance.md).
 
 ---
 
@@ -113,8 +128,9 @@ Obligations the adopter meets outside the library:
 1. **The organization's HIPAA risk analysis and risk management** (164.308(a)(1)). The library's risk-assessment methodology is the input; the HIPAA-specific analysis, and its documentation, are the organization's own artefact.
 2. **The business associate agreement** (164.314(a), 164.504(e)). A per-relationship contract; the library does not ship a BAA template.
 3. **The HHS OCR breach-portal submission** (164.408). An external process on the HHS website.
-4. **The Notice of Privacy Practices** (164.520). A published, organization-specific notice.
+4. **The Notice of Privacy Practices** (164.520). A published, organization-specific notice. A version that meets the amended rule is in effect no later than 19 July 2027.
 5. **Six-year documentation retention** (164.316(b), 164.530(j)). The library's records-retention standard is the mechanism; the HIPAA-specific retention schedule is applied on top.
+6. **The fee schedule** (164.525). No later than 19 July 2027, for a covered entity that charges fees for copies of PHI.
 
 ---
 
@@ -129,7 +145,7 @@ HHS OCR enforces HIPAA. Civil money penalties are set on a four-tier culpability
 | 3 | The violation was due to willful neglect but was corrected within the 30-day period beginning when the organization knew or should have known of it |
 | 4 | The violation was due to willful neglect and was not corrected within that 30-day period |
 
-Under 45 CFR 102.3, regulatory calendar-year caps for identical violations are the same across all four tiers; the 2019 enforcement-discretion annual caps rise by tier. See the [US privacy annex HIPAA section](../../privacy/jurisdictions/annex-privacy-united-states.md#hipaa) for amounts and the distinction between base and adjusted values. In determining an amount, the Secretary weighs the factors at 160.408 (the nature and extent of the violation and of the resulting harm, the organization's compliance history, its financial condition, and other matters justice may require). An affirmative defense is available where the violation was not due to willful neglect and was corrected within the 30-day period (160.410).
+Under 45 CFR 102.3, regulatory calendar-year caps for identical violations are the same across all four tiers; the 2019 enforcement-discretion annual caps rise by tier. See the [US privacy annex HIPAA section](../../privacy/jurisdictions/annex-privacy-united-states.md#hipaa) for amounts and the distinction between base and adjusted values. In determining an amount, the Secretary weighs the factors at 160.408 (the nature and extent of the violation and of the resulting harm, the organization's compliance history, its financial condition, and other matters justice may require). An affirmative defense is available where the violation was not due to willful neglect and was corrected within the 30-day period, or within an additional period that the Secretary determines to be appropriate (160.410(c)).
 
 ---
 
@@ -141,6 +157,7 @@ Under 45 CFR 102.3, regulatory calendar-year caps for identical violations are t
 4. The incident-response process recognizes the HIPAA breach-determination test and the 60-day and 500-individual notification thresholds, and the 164.412 law-enforcement delay, layered on the library's incident lifecycle.
 5. HIPAA documentation is retained for six years from creation or last-effective date, whichever is later (164.316(b), 164.530(j)).
 6. The organization tracks the status of the proposed Security Rule revision and does not implement to it as though it were in force until it is finalized.
+7. The organization changes over to the amended Privacy Rule (91 FR 74848) no later than 19 July 2027, as the [HIPAA Operational Compliance Procedure](procedure-hipaa-operational-compliance.md) sets out.
 
 ---
 
