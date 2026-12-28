@@ -2,8 +2,8 @@
 
 **Document Title:** Developer Security Domain README\
 **Document Type:** Register\
-**Version:** 1.4.19\
-**Date:** 2026-11-12\
+**Version:** 1.4.20\
+**Date:** 2026-12-28\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](../README.md), [`governance/register-document-index-and-classification.md`](../governance/register-document-index-and-classification.md), [`security/policy-information-security.md`](../security/policy-information-security.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md)\
@@ -94,9 +94,9 @@ This domain draws on and references the following external projects. These refer
 - **Google SAIF**: Secure AI Framework for secure development, deployment, and monitoring: `https://saif.google/`
 
 ### AI coding assistant rule repositories
-- **Wiz Secure Rules Files**: Baseline security rules compatible with Claude Code, Cursor, and Copilot; organized by language and framework: `https://github.com/wiz-sec-public/secure-rules-files`
-- **Kariedo Claude Code Security Rules**: Modular rules for Claude Code using `@`-syntax import system: `https://github.com/kariedo/claude-code-security-rules`
-- **TikiTribe**: Open-source rule sets for AI coding assistants; covers AI, agent, MCP, and RAG security; aligns to OWASP LLM Top 10, OWASP MCP Top 10, MITRE ATLAS, and NIST AI RMF: `https://github.com/TikiTribe/claude-secure-coding-rules`
+- **Wiz Secure Rules Files**: Baseline security rules compatible with Claude Code, Cursor, and Copilot; organized by language and framework. Licence CC BY-NC-ND 4.0: no commercial use and no sharing of adapted text; a shared copy must keep the creator's name, the notices, and the source link supplied with it, and state the licence with its text or a link (all attribution conditions: section 3(a)(1) of that licence; see also Notes for adopters bringing in external content in [`NOTICE.md`](../NOTICE.md)): `https://github.com/wiz-sec-public/secure-rules-files`
+- **Kariedo Claude Code Security Rules**: Modular rules for Claude Code using `@`-syntax import system. Licence MIT: keep its copyright and licence notice with every copy. The rules were converted from `matank001/cursor-security-rules`; check the licence of that source too: `https://github.com/kariedo/claude-code-security-rules`
+- **TikiTribe**: Open-source rule sets for Claude Code; covers AI, agent, MCP, and RAG security; aligns to OWASP LLM Top 10, OWASP MCP Top 10, MITRE ATLAS, and NIST AI RMF. Licence MIT: keep its copyright and licence notice with every copy: `https://github.com/TikiTribe/claude-secure-coding-rules`
 
 ### DevSecOps references
 - **NIST SP 800-218 Version 1.1**: Secure Software Development Framework (SSDF); its practices reference NIST CSF Version 1.1 (2018) Subcategories, and it provides secure development practices: `https://csrc.nist.gov/pubs/sp/800/218/final`
