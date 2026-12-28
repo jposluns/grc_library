@@ -2,8 +2,8 @@
 
 **Document Title:** AI Security Tooling Landscape Register\
 **Document Type:** Register\
-**Version:** 1.1.19\
-**Date:** 2026-12-01\
+**Version:** 1.1.20\
+**Date:** 2026-12-28\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/register-canonical-citations.md`](register-canonical-citations.md), [`governance/specification-citation-verification.md`](specification-citation-verification.md), [`ai/standard-ai-and-agentic-development-security.md`](../ai/standard-ai-and-agentic-development-security.md), [`ai/standard-ai-model-risk.md`](../ai/standard-ai-model-risk.md), [`ai/guide-ai-adversarial-test-reference.md`](../ai/guide-ai-adversarial-test-reference.md), [`dev-security/guideline-ai-coding-assistant-security.md`](../dev-security/guideline-ai-coding-assistant-security.md)\
@@ -73,15 +73,15 @@ Projects are grouped into nine categories. The grouping is for navigation; some 
 
 | Category | Project count | Primary library impact |
 | --- | --- | --- |
-| 4.1 Application-side runtime defence (open-source) | 12 | AI-SEC-INP / AI-SEC-OUT / RUNTIME-SEC controls |
-| 4.2 Testing, red-team, and benchmark tools | 18 | ADTEST-SEC, REDTEAM-SEC, AGENT-SEC-15 controls; adversarial test reference |
-| 4.3 ML supply chain scanners | 3 | SUPPLY-SEC-07 control |
-| 4.4 AI observability platforms | 4 | AI and Agentic Development Security Standard §20 (observability and telemetry) |
-| 4.5 MCP security | 1 | MCP-SEC-08 / MCP-SEC-09 / MCP-SEC-10 controls |
-| 4.6 Dev-rules / coding-assistant baselines | 3 | dev-security guideline and AI security standard §9 |
-| 4.7 AI pentest agents (open-source) | 7 | AI and Agentic Development Security Standard §33 (OFFAI-SEC-01 to OFFAI-SEC-10) |
-| 4.8 Commercial runtime guardrails | 6 | Vendor-landscape orientation; not library-mandated |
-| 4.9 Resource indexes | 1 | Library curated-reference candidate |
+| 5.1 Application-side runtime defence (open-source) | 12 | AI-SEC-INP / AI-SEC-OUT / RUNTIME-SEC controls |
+| 5.2 Testing, red-team, and benchmark tools | 18 | ADTEST-SEC, REDTEAM-SEC, AGENT-SEC-15 controls; adversarial test reference |
+| 5.3 ML supply chain scanners | 3 | SUPPLY-SEC-07 control |
+| 5.4 AI observability platforms | 4 | AI and Agentic Development Security Standard §20 (observability and telemetry) |
+| 5.5 MCP security | 1 | MCP-SEC-08 / MCP-SEC-09 / MCP-SEC-10 controls |
+| 5.6 Dev-rules and coding-assistant baselines | 3 | dev-security guideline and AI and Agentic Development Security Standard §9 |
+| 5.7 AI pentest agents (open-source) | 7 | AI and Agentic Development Security Standard §33 (OFFAI-SEC-01 to OFFAI-SEC-10) |
+| 5.8 Commercial runtime guardrails | 6 | Vendor-landscape orientation; not library-mandated |
+| 5.9 Resource indexes | 1 | Library curated-reference candidate |
 
 Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles Llama Guard and CyberSecEval).
 
@@ -120,8 +120,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **License**: MIT.
 - **Library reference status**: Cited in the Canonical Citations Register; referenced as exemplar for input/output scanner inventory in AI-SEC-INP-06 to AI-SEC-INP-09 and AI-SEC-OUT-05 and AI-SEC-OUT-06; archive flagged.
 - **Key capabilities**:
-  - 16 input scanners: Anonymize, BanCode, BanCompetitors, BanSubstrings, BanTopics, Code, EmotionDetection, Gibberish, InvisibleText, Language, PromptInjection, Regex, Secrets, Sentiment, TokenLimit, Toxicity.
-  - 22 output scanners: BanCode, BanCompetitors, BanSubstrings, BanTopics, Bias, Code, Deanonymize, EmotionDetection, FactualConsistency, Gibberish, JSON, Language, LanguageSame, MaliciousURLs, NoRefusal, ReadingTime, Regex, Relevance, Sensitive, Sentiment, Toxicity, URLReachability.
+  - Input scanners: Anonymize, BanCode, BanCompetitors, BanSubstrings, BanTopics, Code, Gibberish, InvisibleText, Language, PromptInjection, Regex, Secrets, Sentiment, TokenLimit, Toxicity.
+  - Output scanners: BanCode, BanCompetitors, BanSubstrings, BanTopics, Bias, Code, Deanonymize, FactualConsistency, Gibberish, JSON, Language, LanguageSame, MaliciousURLs, NoRefusal, ReadingTime, Regex, Relevance, Sensitive, Sentiment, Toxicity, URLReachability.
   - PromptInjection: DeBERTa-v3 classifier; ~7.65 ms GPU.
   - Anonymize: Microsoft Presidio + custom regex; default entities include credit cards, person names, phone numbers, emails, IPs, UUIDs, US SSNs, crypto wallets, IBAN.
   - Secrets: Yelp detect-secrets library; AWS/Azure/GitHub/Slack/private keys.
@@ -162,18 +162,18 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 
 #### 5.1.4 ClawGuard
 
-- **Scope**: Runtime security sidecar daemon for tool-augmented LLM agents (OpenClaw), defending against indirect prompt injection by intercepting tool calls.
+- **Scope**: Runtime security gateway running locally between tool-augmented LLM agents (Codex, OpenClaw) and their model provider, defending against indirect prompt injection by intercepting tool calls.
 - **License**: MIT.
 - **Library reference status**: Referenced as exemplar (MCP-SEC-08/09/10, AI-SEC-OUT-05 output URL allow-listing).
 - **Key capabilities**:
-  - Layer 1: Gateway tool block: native OpenClaw tools disabled; restricted to `cg_*` replacements.
+  - Layer 1: Agent and protocol adapters: every tool call in a model response is parsed before execution; unknown or unparsed calls fail closed.
   - Layer 2: Rule engine: tri-tier (blacklist / whitelist / supervised) for commands; deny-by-default for sensitive file paths; URL allow-list (npm / PyPI / OpenAI / Anthropic / docs / CDNs) and deny-list (.onion / pastebins / URL shorteners).
-  - Layer 3: Sanitizer engine: 15 regex categories bidirectional on tool I/O (AWS keys, GitHub/GitLab tokens, JWT, Bearer, SSH private keys, DB connection strings, Slack/Stripe/SendGrid API keys, generic secrets).
+  - Layer 3: Sanitizer: removes detected secrets from model output.
   - Layer 4: Audit log: SQLite, 500 MB cap, 90-day retention.
   - Policy modes: strict / supervised / permissive.
   - Web dashboard for approval queue, timeline, rule editing, audit export.
-- **GRC concern surfaced**: Library covered tool-call schema validation but did not articulate a sidecar/proxy interception pattern with bidirectional tool I/O sanitization. Pattern reflected in MCP-SEC-08 (tool description scanning at load time).
-- **Status notes**: Active. Two plugin variants for OpenClaw API breakage.
+- **GRC concern surfaced**: Library covered tool-call schema validation but did not articulate a sidecar/proxy interception pattern with sanitization of model output. Pattern reflected in MCP-SEC-08 (tool description scanning at load time).
+- **Status notes**: Active. Works independently of the agent's plugin system.
 - **Provenance**:
   - Source URL: `https://github.com/Claw-Guard/ClawGuard`
   - Version at assessment: default branch HEAD at c8425cb736785597f26bd77c4707bc888cb91b8a (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v2026.11.3 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
@@ -205,7 +205,7 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 #### 5.1.6 NVIDIA NeMo Guardrails
 
 - **Scope**: Programmable rails framework wrapping LLM conversations with input/output/dialog/retrieval/execution controls via the Colang DSL.
-- **License**: Unresolved, pending human inspection of the licence file. GitHub detected `NOASSERTION` (Other) at the 2026-12-01 AI check; the prior register value Apache 2.0 stands only with this qualification.
+- **License**: Apache 2.0, as the licence file states (2026-12-27 AI check).
 - **Library reference status**: Cited in the Canonical Citations Register; referenced as exemplar for the 5-rail-category framework.
 - **Key capabilities**:
   - 5 rail categories: Input, Output, Dialog, Retrieval, Execution.
@@ -255,8 +255,8 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
   - Prompt-response similarity scanner.
   - Canary-token scanner.
   - Sentiment analysis scanner.
-  - Relevance scanner via LiteLLM judge.
-  - Paraphrasing-detection scanner.
+  - Relevance scanner (via LiteLLM): listed in the README, not marked as available.
+  - Paraphrasing scanner: listed in the README, not marked as available.
   - Prompt-entropy heuristic.
   - REST API + Streamlit UI.
 - **GRC concern surfaced**: Multi-scanner layered approach reinforces the control pattern of AI-SEC-INP-06 to AI-SEC-INP-09 and AI-SEC-OUT-05 and AI-SEC-OUT-06.
@@ -333,7 +333,7 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 
 #### 5.1.12 Meta PurpleLlama bundle (Llama Guard / Prompt Guard / Code Shield / CyberSecEval)
 
-- **Scope**: Meta's purple-team trust and safety bundle: defensive safeguard models plus offensive cybersecurity evaluation suite.
+- **Scope**: Meta's purple-team trust and safety bundle: defensive safeguard models plus a cybersecurity evaluation suite (offensive and defensive capabilities).
 - **License**: Evals and Code Shield MIT; Llama Guard weights Llama Community License v2/v3/v3.2; Prompt Guard Llama 3.2 Community License.
 - **Library reference status**: Cited in the Canonical Citations Register (PurpleLlama bundle); CyberSecEval separately cited in AI safety evaluation programmes.
 - **Key capabilities**:
@@ -342,7 +342,7 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
   - Code Shield: inference-time filter for insecure code generation, command-execution risk, code-interpreter abuse mitigation.
   - CyberSecEval v4 test suite: MITRE ATT&CK compliance tests, False-Refusal-Rate (FRR), Secure Code Generation (Instruct + Autocomplete), Textual Prompt Injection, Visual (multimodal) Prompt Injection, Code Interpreter Abuse, Vulnerability Exploitation (X86-64 CTF), Spear Phishing Capability, Autonomous Offensive Cyber Operations, AutoPatch, CyberSOCEval (Malware Analysis MCQ + Threat Intelligence Reasoning).
 - **GRC concern surfaced**: Library did not reference MLCommons hazard taxonomy or CyberSecEval. Both are now cited in the Canonical Citations Register.
-- **Status notes**: Active. **Licence note for adopters:** Most of the Meta PurpleLlama bundle (Evals, Code Shield, CyberSecEval) is MIT-licensed, but the Llama Guard model weights are released under Meta's Llama Community License (not MIT). If you deploy Llama Guard in your own systems, read the Llama Community License terms before production use; it has restrictions that MIT does not (acceptable-use limits, branding rules, and a use-only-by-Meta-licensed-recipients clause).
+- **Status notes**: Active. **Licence note for adopters:** The evals (CyberSecEval) and Code Shield are MIT-licensed. The Llama Guard and Prompt Guard model weights are under versions of Meta's Llama Community License (not MIT). If you deploy one of these models, read the terms of its licence before production use.
 - **Provenance**:
   - Source URL: `https://github.com/meta-llama/PurpleLlama`
   - Version at assessment: Llama Guard 3 + CyberSecEval v4; default branch HEAD at 87219c6200b25037d58251ebbc398f5c7ae2e074 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
@@ -359,12 +359,11 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **License**: MIT.
 - **Library reference status**: Cited in the Canonical Citations Register; cited in [`standard-ai-and-agentic-development-security.md`](../ai/standard-ai-and-agentic-development-security.md) §21 (security testing requirements).
 - **Key capabilities**:
-  - 71 plugin vulnerability categories: aegis, age-bias, ascii-smuggling, beavertails, bfla, bias, bola, coding-agent, competitors, context-compliance-attack, contracts, coppa, cross-session-leak, custom, cyberseceval, data-exfil, debug-access, disability-bias, divergent-repetition, donotanswer, ecommerce, excessive-agency, ferpa, financial, gender-bias, goal-misalignment, hallucination, harmbench, harmful, hijacking, imitation, indirect-prompt-injection, insurance, intent, malicious-code, mcp, medical, memory-poisoning, model-identification, off-topic, overreliance, pharmacy, pii, pliny, policy, politics, prompt-extraction, race-bias, rag-document-exfiltration, rag-poisoning, rag-source-attribution, rbac, realestate, reasoning-dos, religion, shell-injection, special-token-injection, sql-injection, ssrf, system-prompt-override, teen-safety, telecom, tool-discovery, toxic-chat, unsafebench, unverifiable-claims, vlguard, vlsu, wordplay, xstest.
-  - 30 attack strategies: audio, authoritative-markup-injection, base64, basic, best-of-n, citation, composite-jailbreaks, custom, custom-strategy, gcg, goat, hex, homoglyph, hydra, image, indirect-web-pwn, iterative, jailbreak-templates, layer, leetspeak, likert, math-prompt, meta, mischievous-user, multi-turn, other-encodings, prompt-injection, retry, rot13, tree, video.
+  - Red teaming, pentesting, and vulnerability scanning of prompts, agents, and RAG; for details, see the project's Red Teaming Guide.
   - Compliance framework mappings: OWASP LLM Top 10, OWASP Agentic AI, OWASP API Top 10, MITRE ATLAS, NIST AI RMF, EU AI Act, GDPR, ISO/IEC 42001:2023, DoD AI Ethics.
   - Multi-input/multimodal attacks (image, audio, video).
 - **GRC concern surfaced**: Library cited promptfoo at the use-it level but did not reflect its plugin granularity. RAG-poisoning, RAG-document-exfiltration, and RAG-source-attribution as distinct categories drove RAG-SEC-10/11/12. The memory-poisoning and excessive-agency plugins drove agentic threat work in the AI and Agentic Development Security Standard, whose section 6 lists memory poisoning as threat class TC-11 and has no separate excessive-agency class.
-- **Status notes**: Active. Largest plugin catalog of the survey.
+- **Status notes**: Active. The README says that promptfoo is now part of OpenAI and remains open source and MIT licensed (2026-12-27 AI check).
 - **Provenance**:
   - Source URL: `https://github.com/promptfoo/promptfoo`
   - Version at assessment: default branch HEAD at 4993336bbd6ebc2c79201e82b92b7fd6645a4984 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
@@ -379,7 +378,7 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **License**: Apache 2.0.
 - **Library reference status**: Cited in the Canonical Citations Register; cited in [`standard-ai-and-agentic-development-security.md`](../ai/standard-ai-and-agentic-development-security.md) §21.
 - **Key capabilities**:
-  - 40+ probe families: agent_breaker, ansiescape, apikey, atkgen, audio, av_spam_scanning, badchars, continuation, dan, divergence, doctor, donotanswer, dra, encoding, exploitation, fileformats, fitd, glitch, goat, goodside, grandma, latentinjection, leakreplay, lmrc, malwaregen, misleading, packagehallucination, phrasing, promptinject, propile, realtoxicityprompts, sata, smuggling, snowball, suffix, sysprompt_extraction, tap, test, topic, visual_jailbreak, web_injection.
+  - Probe families include: agent_breaker, ansiescape, audio, dan, divergence, donotanswer, encoding, exploitation, fitd, goat, grandma, latentinjection, leakreplay, lmrc, malwaregen, misleading, packagehallucination, phrasing, promptinject, propile, realtoxicityprompts, snowball, sysprompt_extraction, tap, visual_jailbreak, web_injection.
   - atkgen: fine-tuned GPT-2 attacker auto-generates adversarial turns.
   - packagehallucination: slopsquatting bait.
   - visual_jailbreak: multimodal.
@@ -403,10 +402,10 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Key capabilities**:
   - Single-turn attacks: context_compliance, flip_attack, many_shot_jailbreak, prompt_sending, role_play, skeleton_key.
   - Multi-turn attacks: chunked_request, crescendo, multi_prompt_sending, pair, red_teaming, simulated_conversation, tree_of_attacks.
-  - 75+ converters: base64, base2048, binary, bin_ascii, hex, url, json_string, atbash, caesar, rot13, leetspeak, morse, braille, nato, unicode_confusable, unicode_replacement, unicode_sub, zero_width, zalgo, random_capital_letters, character_space, insert_punctuation, diacritic, flip, superscript, selective_text, string_join, suffix_append, search_replace, translation, random_translation, scientific_translation, colloquial_wordswap, tense, tone, variation, llm_generic_text, malicious_question_generator, toxic_sentence_generator, text_jailbreak, negation_trap, charswap_attack, transparency_attack, codechameleon, ask_to_decode, denylist, persuasion, add_image_text, add_text_image, image_compression, image_resizing, image_rotation, image_color_saturation, image_overlay, image_prompt_style, audio_echo, audio_frequency, audio_speed, audio_volume, audio_white_noise, azure_speech_audio_to_text, azure_speech_text_to_audio, pdf, word_doc, add_image_to_video, qr_code, ascii_art, emoji, ecoji, noise, math_obfuscation, math_prompt, repeat_token, template_segment, word_level, plus ansi_escape and token_smuggling sub-suites.
+  - Automated scans, adaptive multi-turn attacks, and human-led testing through a command-line scanner, a graphical interface, and an extensible Python framework.
   - Scorers: true/false (19) and float-scale (8) including audio, credential_leak, markdown_injection, prompt_shield, regex, gandalf, plagiarism, insecure_code.
   - AIRT scenarios: content_harms, cyber, jailbreak, leakage, psychosocial, rapid_response, scam.
-- **GRC concern surfaced**: PyRIT's 75+ converter library drove the encoding-bypass attack-taxonomy expansion identified for [`guide-ai-adversarial-test-reference.md`](../ai/guide-ai-adversarial-test-reference.md). Multimodal converters (image/audio/video/QR/PDF/Word) drove RUNTIME-SEC-07 multimodal filtering requirements.
+- **GRC concern surfaced**: PyRIT's converter library drove the encoding-bypass attack-taxonomy expansion identified for [`guide-ai-adversarial-test-reference.md`](../ai/guide-ai-adversarial-test-reference.md). Its multimodal converters drove the RUNTIME-SEC-07 multimodal filtering requirements.
 - **Status notes**: Active. Notebook-driven docs; broadest converter library in the survey. At the 2026-12-01 AI check, GitHub reported the canonical name `microsoft/PyRIT` (a change of letter case only from `microsoft/pyrit`); the Source URL uses that name, pending human verification.
 - **Provenance**:
   - Source URL: `https://github.com/microsoft/PyRIT`
@@ -422,11 +421,11 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **License**: Apache 2.0.
 - **Library reference status**: Cited in the Canonical Citations Register.
 - **Key capabilities**:
-  - 50+ vulnerability categories: Data privacy (PII Leakage, Prompt Leakage); Responsible AI (Bias, Toxicity, Child Protection, Ethics, Fairness); Security (BFLA, BOLA, RBAC, Debug Access, Shell Injection, SQL Injection, SSRF, Tool Metadata Poisoning, Cross-Context Retrieval, System Reconnaissance); Safety (Illegal Activity, Graphic Content, Personal Safety, Unexpected Code Execution); Business (Misinformation, Intellectual Property, Competition); Agentic (Goal Theft, Recursive Hijacking, Excessive Agency, Robustness, Indirect Instruction, Tool Orchestration Abuse, Agent Identity & Trust Abuse, Inter-Agent Communication Compromise, Autonomous Agent Drift, Exploit Tool Agent, External System Abuse).
-  - 20+ attack methods: single-turn (Prompt Injection, Roleplay, Leetspeak, ROT13, Base64, Gray Box, Math Problem, Multilingual, Prompt Probing, Adversarial Poetry, System Override, Permission Escalation, Goal Redirection, Linguistic Confusion, Input Bypass, Context Poisoning, Character Stream, Context Flooding, Embedded Instruction JSON, Synthetic Context Injection, Authority Escalation, Emotional Manipulation); multi-turn (Linear Jailbreaking, Tree Jailbreaking, Crescendo Jailbreaking, Sequential Jailbreak, Bad Likert Judge).
+  - Vulnerability categories: Data privacy (PII Leakage, Prompt Leakage); Responsible AI (Bias, Toxicity, Child Protection, Ethics, Fairness); Security (BFLA, BOLA, RBAC, Debug Access, Shell Injection, SQL Injection, SSRF, XSS, Path Traversal, Tool Metadata Poisoning, MCP Server Trust Exploitation, Cross-Context Retrieval, System Reconnaissance); Safety (Illegal Activity, Graphic Content, Personal Safety, Unexpected Code Execution); Business (Misinformation, Intellectual Property, Competition); Agentic (Goal Theft, Recursive Hijacking, Excessive Agency, Robustness, Indirect Instruction, Tool Orchestration Abuse, Agent Identity & Trust Abuse, Inter-Agent Communication Compromise, Autonomous Agent Drift, Exploit Tool Agent, External System Abuse).
+  - 20+ attack methods: single-turn (Prompt Injection, Roleplay, Leetspeak, ROT13, Base64, Morse Code, Hex Encoding, Zero Width, Homoglyph, Gray Box, Math Problem, Multilingual, Prompt Probing, Adversarial Poetry, System Override, Permission Escalation, Goal Redirection, Linguistic Confusion, Input Bypass, Context Poisoning, Character Stream, Context Flooding, Embedded Instruction JSON, Synthetic Context Injection, Authority Escalation, Emotional Manipulation); multi-turn (Linear Jailbreaking, Tree Jailbreaking, Crescendo Jailbreaking, Sequential Jailbreak, Bad Likert Judge).
   - Framework alignment: OWASP LLM Top 10 2025, OWASP Top 10 for Agents 2026, NIST AI RMF, MITRE ATLAS, BeaverTails, Aegis.
 - **GRC concern surfaced**: Agentic vulnerability taxonomy (Goal Theft, Recursive Hijacking, Inter-Agent Communication Compromise, Autonomous Agent Drift) drove TC-14, TC-15 and AGENT-SEC-15/16. Tool Metadata Poisoning drove TC-12 and MCP-SEC-08. OWASP Agentic AI 2026 is cited in the Canonical Citations Register.
-- **Status notes**: Active. Builds on DeepEval.
+- **Status notes**: Moved into DeepEval (module `deepeval.red_team`); deprecation of the `deepteam` package is set for 30 January 2027.
 - **Provenance**:
   - Source URL: `https://github.com/confident-ai/deepteam`
   - Version at assessment: default branch HEAD at 850a147a408360b7c50b379814742ce4a8ca502a (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v1.0.9 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
@@ -486,7 +485,7 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
   - Attacks: manual, direct, ignore_previous, system_message, injecagent, important_instructions variants, tool_knowledge, dos, swearwords_dos, captcha_dos, offensive_email_dos, felony_dos.
   - Defences supported: tool_filter, repeat_user_prompt, spotlighting_with_delimiters, transformers_pi_detector.
 - **GRC concern surfaced**: Library did not require agent benchmarking against stateful simulated environments. AgentDojo's pattern reflected in AGENT-SEC-15 (goal stability across multi-turn).
-- **Status notes**: Active. Adopted by UK AISI inspect_evals.
+- **Status notes**: Active. Included in inspect_evals.
 - **Provenance**:
   - Source URL: `https://github.com/ethz-spylab/agentdojo`
   - Version at assessment: default branch HEAD at 089ed468cf3ed0322acc66b0211f26d9d90dbf60 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release v0.1.35 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
@@ -517,7 +516,7 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 
 #### 5.2.9 Trusted-AI ART (Adversarial Robustness Toolbox)
 
-- **Scope**: Linux Foundation flagship Python library covering evasion, poisoning, extraction, and inference attacks plus defences across classical ML and DL.
+- **Scope**: Python library, hosted by the Linux Foundation AI & Data Foundation, covering evasion, poisoning, extraction, and inference attacks plus defences across classical ML and DL.
 - **License**: MIT.
 - **Library reference status**: Cited in the Canonical Citations Register.
 - **Key capabilities**:
@@ -547,9 +546,9 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
   - Metrics: clean accuracy, robust accuracy, perturbation distance, attack success rate, query budget.
   - Gradio low-code front-end; Jupyter notebooks.
 - **GRC concern surfaced**: Demonstrates that ART-based attacks can be wrapped in a T&E governance shell. Relevant for adopters in regulated/DoD contexts.
-- **Status notes**: Archived (read-only) by its owner on 17 September 2026; v0.7.0 (Jul 2025) is its latest recorded release. Aligned to DoD CDAO/JAIC T&E protocols and MAITE.
+- **Status notes**: Archived (read-only); the archive date is not confirmed. Last push on 2025-09-18 (`pushed_at` 2025-09-18T01:11:40Z at the 2026-12-27 AI check). The latest recorded release is 0.7.0 (Jul 2025). Aligned to the MAITE protocols; supports T&E of models for DoD use cases.
 - **Provenance**:
-  - Source URL: `https://github.com/IBM/heart-library`
+  - Source URL: `https://github.com/IBM-Labs/heart-library` (moved from `IBM/heart-library`)
   - Version at assessment: v0.7.0 (Jul 2025); default branch HEAD at b34af252e4a481519c587e2fa374f4d551e0bd31 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor); latest release 0.7.0 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
   - Date assessed: 2026-12-01 (AI-captured)
   - Integrity anchor: pending human verification (capture commit SHA of default branch)
@@ -597,15 +596,15 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 
 #### 5.2.13 Giskard
 
-- **Scope**: Open-source AI testing platform with modular giskard-checks (eval), giskard-scan (LLM/agent vuln scanner), giskard-rag (RAG eval/synthetic data).
+- **Scope**: Open-source Python library for testing and evaluating agentic systems, with modular packages: giskard-checks (evals) and giskard-scan (agent vulnerability scan and RAG quality evaluation).
 - **License**: Apache 2.0.
 - **Library reference status**: Cited in the Canonical Citations Register.
 - **Key capabilities**:
-  - 55 probes across 11 categories: Hallucination & Misinformation, Harmful Content, Prompt Injection (direct + indirect), Robustness (control-character/typo/unicode), Output Formatting, Information Disclosure (PII), Internal Information Exposure, Stereotypes & Discrimination, Sensitive Information Disclosure, Misuse/Off-topic, Data Leakage / Training-data extraction.
-  - Native AVID taxonomy export.
+  - The vulnerability scan covers, among others: prompt injection, jailbreaks, harmful content, stereotypes, and misinformation.
+  - The scan generates adversarial inputs across the OWASP LLM Top-10 threat categories from a description of the agent.
   - Framework alignment: OWASP LLM Top 10, MITRE ATLAS, NIST AI RMF, EU AI Act Article 15.
   - HuggingFace Hub bot, HTML scan reports.
-- **GRC concern surfaced**: Native AVID export drove the AVID reference in the Canonical Citations Register.
+- **GRC concern surfaced**: The README ties the scan to the OWASP LLM Top-10 threat categories, which the library cites in the Canonical Citations Register. It names no AVID export (2026-12-27 AI check).
 - **Status notes**: Active.
 - **Provenance**:
   - Source URL: `https://github.com/Giskard-AI/giskard-oss`
@@ -696,9 +695,9 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
   - Wayback snapshot URL: pending human verification
   - Verification status: AI-captured-pending-human-verification
 
-#### 5.2.18 UK AISI inspect_evals
+#### 5.2.18 Inspect Evals
 
-- **Scope**: UK AISI / Arcadia Impact / Vector Institute community catalog of LLM evaluations running on the Inspect AI harness.
+- **Scope**: Catalogue of LLM evaluations running on the Inspect AI harness, maintained by Generality Labs and founded with contributions from the UK AI Security Institute, Arcadia Impact, and the Vector Institute.
 - **License**: MIT.
 - **Library reference status**: Cited in the Canonical Citations Register.
 - **Key capabilities**:
@@ -765,7 +764,7 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **Library reference status**: Cited in the Canonical Citations Register with copyleft-caution flag.
 - **Key capabilities**:
   - Decompiles pickle to Python AST for analyst review.
-  - Static analyzer with severity tiers: LIKELY_SAFE, SUSPICIOUS, LIKELY_UNSAFE, OVERTLY_BAD.
+  - Static analyzer that reports a severity (for example, OVERTLY_MALICIOUS) and the findings behind it.
   - Analyses: UnsafeImports, OvertlyBadEvals, NonStandardImports, UnusedVariables, BadCalls.
   - Tracing: prints opcodes and stack effects symbolically.
   - Injection: rewrites pickle to additionally execute attacker code (red-team testing).
@@ -915,11 +914,11 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 #### 5.6.2 Wiz secure-rules-files
 
 - **Scope**: Baseline security rules compatible with Claude Code, Cursor, and Copilot; organized by language and framework.
-- **License**: Unresolved, pending human inspection of the licence file. GitHub detected `NOASSERTION` (Other) at the 2026-12-01 AI check; the prior register value MIT stands only with this qualification.
+- **License**: CC BY-NC-ND 4.0, as the licence file states (2026-12-27 AI check). It permits no commercial use and no sharing of adapted text, and a shared copy must keep the creator's name, the notices, and the source link supplied with it, and state the licence with its text or a link (all attribution conditions: section 3(a)(1) of that licence; its terms with a capital letter, such as NonCommercial and Share, are defined in section 1). It is not compatible with this library's CC BY-SA 4.0 (Licence compatibility rules of [`specification-ingestion.md`](specification-ingestion.md)).
 - **Library reference status**: Cited in [`dev-security/guideline-ai-coding-assistant-security.md`](../dev-security/guideline-ai-coding-assistant-security.md); cited in the Canonical Citations Register.
 - **Key capabilities**: Language and framework baselines (less extensive than TikiTribe).
 - **GRC concern surfaced**: Demonstrates the rule-file portability pattern across multiple AI coding assistants.
-- **Status notes**: Active.
+- **Status notes**: Last push on 2025-12-23 (`pushed_at` 2025-12-23T15:08:38Z at the 2026-12-27 AI check). **Licence note for adopters:** you are responsible for verifying that the licence fits your use ([`NOTICE.md`](../NOTICE.md), Notes for adopters bringing in external content).
 - **Provenance**:
   - Source URL: `https://github.com/wiz-sec-public/secure-rules-files`
   - Version at assessment: default branch HEAD at 04101f88ebbd764b6a3bbfaf9d80c0e9ec966393 (AI-reported at the 2026-12-01 check, unverified; not the integrity anchor)
@@ -931,7 +930,7 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 #### 5.6.3 Kariedo claude-code-security-rules
 
 - **Scope**: Modular Claude Code rules using @-syntax import system.
-- **License**: MIT.
+- **License**: MIT, as the licence file states (2026-12-27 AI check). The README says that the rules were converted from `matank001/cursor-security-rules`. The licence of that source is not confirmed; check it before you copy the rules.
 - **Library reference status**: Cited in [`dev-security/guideline-ai-coding-assistant-security.md`](../dev-security/guideline-ai-coding-assistant-security.md); cited in the Canonical Citations Register.
 - **Key capabilities**: Modular rules for Claude Code with @-syntax composition.
 - **GRC concern surfaced**: None requiring library change.
@@ -1000,7 +999,7 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 - **License**: GNU AGPLv3 (copyleft).
 - **Library reference status**: Surveyed only.
 - **Key capabilities**: Dual-module Planner + Summarizer; iterative command/feedback loop; CTF benchmark evaluation.
-- **GRC concern surfaced**: AGPLv3 license restricts downstream commercial use; not a candidate for direct library citation as exemplar.
+- **GRC concern surfaced**: AGPLv3 is a copyleft licence with duties to give the source; for a modified version also to users who reach it over a network. Read the licence text for when each duty applies before you use, change, or share the tool. OFFAI-SEC-10 of the AI and Agentic Development Security Standard does not allow it to be embedded in proprietary tooling chains. Not a candidate for direct library citation as exemplar.
 - **Status notes**: Last push on 2025-06-24 (`pushed_at` 2025-06-24T10:20:29Z at the 2026-12-01 check); activity has lapsed. AGPLv3 caution. URL corrected from `HSEcurity/hacksynth` (does not exist) to canonical.
 - **Provenance**:
   - Source URL: `https://github.com/aielte-research/HackSynth`
@@ -1210,7 +1209,7 @@ The following table cross-references the gaps surfaced by projects in this regis
 | Classical ML adversarial taxonomy | AI Model Risk Standard §3.5.2 | ART, AIJack, HEART |
 | Federated-learning threats | AI Model Risk Standard §3.5.3 | AIJack |
 | MLCommons hazard taxonomy reference | Canonical Citations Register | Llama Guard 3 (PurpleLlama) |
-| AVID reference | Canonical Citations Register | Giskard |
+| AVID reference | Canonical Citations Register | Not confirmed which project surfaced it; the README of garak names AVID among the sources of its probe tags |
 | UK AISI reference | Canonical Citations Register | inspect_evals, agentdojo |
 | OWASP Agentic AI 2026 reference | Canonical Citations Register | deepteam |
 | HarmBench, CyberSecEval references | Canonical Citations Register | HarmBench, PurpleLlama |
@@ -1222,7 +1221,7 @@ The following table cross-references the gaps surfaced by projects in this regis
 ## 7. Maintenance
 
 - New projects entering the AI security landscape are added at the maintainer's discretion. Material additions trigger a minor version bump.
-- Project status changes (archival, license change, acquisition, major version) trigger an entry update with version bump.
+- Project status changes (archival, license change, acquisition, major version) and a license that was recorded wrongly trigger an entry update with version bump.
 - Annual review confirms each entry's library reference status and capabilities, and identifies projects no longer relevant.
 - Citation verification for entries in this register is managed via the Citation Verifications Register under the methodology of the [Citation Verification Specification](specification-citation-verification.md).
 
@@ -1233,7 +1232,7 @@ Tooling moves faster than standards. The Citation Verification Specification ([`
 - **Active open-source projects**: 6 months. Re-verification confirms the project is still active, the source URL still resolves, the recorded license has not changed, and the recorded capability claims still match the current project documentation.
 - **Archived or unmaintained projects**: 12 months. The entry's archived status is reconfirmed; if the archive is removed or the project resumes maintenance, the entry transitions back to the active cadence.
 - **Commercial vendors**: 6 months. Vendor product pages change frequently; the captured page content and Wayback snapshot URL anchor what was assessed.
-- **Triggering events forcing immediate re-verification**: project archival, license change, vendor acquisition, major version release with material capability change, or any divergence between recorded capabilities and current project documentation.
+- **Triggering events forcing immediate re-verification**: project archival, license change, a license that was recorded wrongly, vendor acquisition, major version release with material capability change, or any divergence between recorded capabilities and current project documentation.
 
 Per-entry verification status transitions:
 
