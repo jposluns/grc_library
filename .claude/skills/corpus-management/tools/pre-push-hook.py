@@ -29,7 +29,7 @@ def guarded_destination(url):
 def clean_environment():
     env = {k: v for k, v in os.environ.items()
            if k in ("LANG", "TMPDIR", "TERM", "GRC_STORE", "GRC_EXTRA_SUITE_ROOT",
-                    "SSH_AUTH_SOCK",
+                    "GRC_PASSED_RUN", "SSH_AUTH_SOCK",
                     "http_proxy", "https_proxy", "ftp_proxy", "all_proxy", "no_proxy",
                     "HTTP_PROXY", "HTTPS_PROXY", "FTP_PROXY", "ALL_PROXY", "NO_PROXY")
            or k.startswith("LC_")}

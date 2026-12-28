@@ -1263,7 +1263,7 @@ load = [
   { source = ".claude/skills/corpus-management/tests/test_linters.py", target = ".claude/skills/corpus-management/tools/check-clean-language-upstream.py", route = "D->X" },
   { source = ".claude/skills/corpus-management/tests/test_linters.py", target = ".claude/skills/corpus-management/tools/lint-aiqt-vendor-digest.py", route = "D->X" },
   { source = ".claude/skills/corpus-management/tests/test_linters.py", target = ".claude/skills/corpus-management/tools/lint-claude-rules-sync.py", route = "D->X" },
-  # V->P (55 load(s)): maintainer-only files that launch or name plugin files
+  # V->P (56 load(s)): maintainer-only files that launch or name plugin files
   { source = ".claude/skills/corpus-management/tests/test_web_draft.py", target = ".claude/skills/corpus-management/docs/adopter-guide.md", route = "V->P" },
   { source = ".claude/skills/corpus-management/tests/test_web_draft.py", target = ".claude/skills/corpus-management/src/tools/gate_lint_metadata.py", route = "V->P" },
   { source = ".claude/skills/corpus-management/tests/test_web_draft.py", target = ".claude/skills/corpus-management/tools/build-portal.py", route = "V->P" },
@@ -1283,6 +1283,7 @@ load = [
   { source = ".claude/skills/corpus-management/tools/pre-push-guard.sh", target = ".claude/skills/corpus-management/tools/check-changelog-preflight-commit.py", route = "V->P" },
   { source = ".claude/skills/corpus-management/tools/pre-push-guard.sh", target = ".claude/skills/corpus-management/tools/preflight-changelog.py", route = "V->P" },
   { source = ".claude/skills/corpus-management/tools/pre-push-guard.sh", target = ".claude/skills/corpus-management/tools/run-linter-regression.py", route = "V->P" },
+  { source = ".claude/skills/corpus-management/tools/pre-push-guard.sh", target = ".claude/skills/corpus-management/tools/run_all_audits_parallel.py", route = "V->P" },
   { source = ".claude/skills/corpus-management/tools/pre-push-guard.sh", target = ".claude/skills/corpus-management/tools/tail-safe.sh", route = "V->P" },
   { source = ".claude/skills/corpus-management/tools/quick-guard.sh", target = ".claude/skills/corpus-management/tools/README.md", route = "V->P" },
   { source = ".claude/skills/corpus-management/tools/quick-guard.sh", target = ".claude/skills/corpus-management/tools/check-review-cadence.py", route = "V->P" },

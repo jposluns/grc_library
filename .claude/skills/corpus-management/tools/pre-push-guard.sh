@@ -12,13 +12,16 @@
 # Hook output streams through a regular file; direct pipes retain the pipe refusal.
 # Git --no-verify and core.hooksPath can bypass hooks; see .claude/skills/corpus-management/tools/README.md.
 #
-# A push whose every changed path is site-only, and that clears every check
-# below that would send it to the full guard, takes the FAST PATH described
-# below; any other push runs the full guard. Both paths run every runner gate
-# except the linter regression test suite (gate 36) gate by gate. The FULL
+# A push whose every changed path is site-only, or that is pages-only, and that
+# clears every check below that would send it to the full guard, takes the FAST
+# PATH described below; any other push runs the full guard. Unless a pass of the
+# test machine is accepted (GRC_PASSED_RUN, below), both paths run every runner
+# gate except the linter regression test suite (gate 36) gate by gate, and the
+# FULL
 # guard then runs gate 36 WHOLE, with the private store present, as six
 # parallel local shards (replacing an earlier store-dependent list); the fast
-# path leaves gate 36 to the local server run. The quality workflow runs
+# path leaves gate 36 to the local server run (a pages-only push runs the
+# classes of it that a page can change). The quality workflow runs
 # the CI subset of gates, informational collection detection, the web
 # generator health check and the delta gates
 # on each pull request, in 1 job ("Lint markdown corpus"); the full suite,
@@ -116,6 +119,14 @@
 #      push fails with exit 124, naming the timeout and keeping every
 #      checkout and log. Unset, this step does not
 #      run and step 1b is unchanged. The fast path runs neither step.
+#   1d. Only after an accepted pass (GRC_PASSED_RUN, below): the classes of
+#      .claude/skills/corpus-management/tests/test_web_draft.py that need the
+#      reference library (REFERENCE_TEST_CLASSES), which the test machine may
+#      not have. The library is GRC_REF_PATH or, when that is unset or empty,
+#      ../grc_library_ref beside this checkout. A failure fails the push with
+#      its own status; no library, or a skipped test, refuses the push (exit
+#      4). A pages-only push runs this step too, in place of its listed classes;
+#      a site-only push runs that whole file as its own step instead.
 #   2. .claude/skills/corpus-management/tools/run-pr-time-checks.sh  - the per-PR D-numbered delta gates (D6 retired) plus
 #                                     the history-aware trio (gates 45/40/31) against
 #                                     the merge base.
@@ -285,9 +296,10 @@
 # child whose parent pid or start time changed once its parent was read,
 # ends it as uncertain); a process whose start time or parents cannot be
 # read consistently is said to be uncertain, not labelled. A run writes a
-# run record only from its gate 36 step on (step 1b, once its shard
-# directory exists), and a passing run removes it with that directory
-# before steps 2 and 3; a fast-path run, a roster validation failure and a full
+# run record only from its gate 36 step on (step 1b or a pages-only
+# push's test classes, once its shard directory exists), and a passing run
+# removes it with that directory (before steps 2 and 3); a site-only run, a pages-only
+# run with an accepted pass, a roster validation failure and a full
 # run before step 1b write none, so only the guards the report identified
 # are labelled. A git record an older guard left with no run record also gets a
 # manual inspection procedure, marked as not proved. A leftover a process
@@ -304,7 +316,8 @@
 # is reported, and the push continues either way.
 # .claude/skills/corpus-management/tools/README.md gives the rules in full.
 #
-# Coverage: a green full guard has run every runner gate, gate 36 included
+# Coverage: a green full guard that accepted no pass of the test machine
+# (GRC_PASSED_RUN, below) has run every runner gate, gate 36 included
 # (whole, sharded, with the private store present), so its tests that skip
 # or degrade where the store is absent have run here. A green fast path
 # covers less (see its residual below).
@@ -348,9 +361,9 @@
 #   .web/build.py among them) or .web/site-card/ is tooling; the linter regression
 #   suite tests .web/build.py and the .web/site-card/ scripts, and the fast path
 #   does not run that suite, so a change to any such file takes the full guard.
-#   Any other path (a corpus document, .claude/skills/corpus-management/tools/,
-#   any other test, .claude/, .claude/skills/corpus-management/src/, .github/, a
-#   generated registry) means the full guard.
+#   Any other path (.claude/skills/corpus-management/tools/, any other test,
+#   .claude/, .claude/skills/corpus-management/src/, .github/) means the full
+#   guard, unless the push is pages-only (below).
 #
 #   The fast path runs, stopping on the first failure:
 #     1. .claude/skills/corpus-management/tools/run-pr-time-checks.sh (unchanged; every delta gate, D3 included).
@@ -367,12 +380,14 @@
 #        .web/build.py passes it but without .web/build.py's pin check (step 4
 #        runs .web/build.py, which makes that check).
 #     4. .web/build.py --check and python3 -B .claude/skills/corpus-management/tests/test_web_draft.py.
-#   It prints one FAST PATH line naming the changed paths, then the reference
-#   manifest advisory, then a PASS line with the elapsed time.
+#   It prints one FAST PATH line naming the changed paths, one line for each
+#   other step it leaves out, then the reference manifest advisory, then a PASS
+#   line with the elapsed time.
 #
-#   The skip lives here alone: the guard lists the runner's gates itself and runs
-#   each gate except 36, one at a time, on BOTH paths, then, on the full path
-#   only, gate 36 as local shards, so .claude/skills/corpus-management/tools/run_all_audits.sh
+#   The skip lives here alone: the guard lists the runner's gates itself and,
+#   unless a pass is accepted (below), runs each gate except 36, one at a time,
+#   on BOTH paths, then, on the full path only, gate 36 as local shards, so
+#   .claude/skills/corpus-management/tools/run_all_audits.sh
 #   takes no skip option or variable and still runs gate 36 whole when invoked
 #   directly (as the nightly sweep does). .github/workflows/quality.yml runs only
 #   the CI subset that section 4 of the audit programme specification names (gate
@@ -387,14 +402,75 @@
 #   The local server runs gate 36 whole for the pull request head, and merge
 #   requires the local-quality commit status it posts.
 #
+#   Pages-only: a push that is not site-only takes the fast path too when every
+#   changed path is a .md file (mode 100644) in one of the 13 page folders, a
+#   file generated from the pages (page_only_path names them), or README.md with
+#   only the numbers of its version and date lines changed and every line in its
+#   place. In a page folder, a CLAUDE.md, CLAUDE.local.md, AGENTS.md or GEMINI.md
+#   and any path with a part that begins with a dot is no page. It
+#   runs steps 1 and 2, .web/build.py --check, and the gate 36 test classes that
+#   .claude/skills/corpus-management/data/page-test-classes.txt lists, as at most
+#   REGRESSION_SHARD_COUNT parallel groups, each in its own checkout as in step
+#   1b (same logs, signals and cleanup; no reconcile). A group passes only with
+#   status 0, unittest's Ran line, a last line OK, and in each class at least one
+#   test that ran and was not skipped (a skip inside a subTest counts for its
+#   test). After an accepted pass (below) the listed
+#   classes do not run, since the pass covers the whole of gate 36; step 1d runs
+#   in their place. A missing or malformed list means the full guard.
+#
 #   Residual (what is lost on the fast path): local detection, before the push,
-#   of a gate 36 failure a site-only change causes; that failure first shows in
+#   of a gate 36 failure a site-only change causes, or a pages-only change in a
+#   class the list lacks; that failure first shows in
 #   the local server run, and a failed or missing local-quality status still
 #   blocks the merge. A gate 36 test that needs the private store skips or
 #   degrades where it is absent, so it runs before merge only where the store
 #   is present, such as a full-path push from a clone that has it. On the fast
 #   path a passing gate's DUE-SOON, WARN and NOTE lines are not shown before
 #   the push (the full path shows them, as the runner does).
+#
+# Accepted pass of the test machine (GRC_PASSED_RUN=<run id>): what has passed
+# there and has not changed is not checked again here. The guard asks the
+# program PASSED_RUN_PROGRAM itself ("result RUN" and "verdict RUN", within
+# PASSED_RUN_TIMEOUT seconds together) and reads only the part "== summary.txt"
+# and the DETAIL and RUNQ-VERDICT lines, never the log after "== suite.log",
+# which the tested code writes. select_passed_run (PASSED_RUN_PY) accepts only
+# when all of this holds, each field being there exactly once:
+#   - "result" ends with status 0, and "verdict" with 0 and outcome=pass in its
+#     RUNQ-VERDICT line, or with 11 when that line ends with exactly
+#     "outcome=noresult reason=legacy-run"
+#     (the queue does not judge such a run itself; the lines below must hold);
+#   - the run id has the form <date>T<time>-<12 hex>-<4 hex>, its 12 hex begin
+#     the tested sha, and the verdict names the same run, sha and origin_main;
+#   - summary: profile grc, exit 0, the full command of the parallel runner with
+#     nothing added, and "All N audit gates passed." with N the number of gates
+#     in this checkout's own roster;
+#   - DETAIL: state=done log=complete failed=- missing=- infra=no class=merge;
+#   - the tree of the tested sha is the tree of HEAD (the commit may differ);
+#   - origin_main is refs/remotes/origin/main, is what the remote itself answers
+#     for refs/heads/main now, and is the only merge base with HEAD (replaced
+#     objects and grafts not read);
+#   - origin pushes to the address it fetches from, and to no other;
+#   - end= is not in the future and at most PASSED_RUN_MAX_AGE seconds old.
+# Anything else, an unset variable, PRE_PUSH_GUARD_ALLOW_DIRTY and a HEAD_REF
+# other than HEAD included, prints one line with the reason, and every gate
+# runs as without the variable; the check itself never fails or passes a push.
+# After an accepted pass the audit gates, gate 36 among them (and with it the
+# listed test classes of a pages-only push), do not run, on either path, except
+# those PASSED_RUN_RERUN_GATES names: their result depends on more than the tree. They read the day (6, 10, 27, 28, 31, 72), commits,
+# commit messages or refs (6, 13, 31, 40, 45, 99), the operational store or
+# another sibling, which the test machine may not have (45, 59, 78, 81, 90, 107),
+# or the origin URL (113), or run self-tests that read the clock and git (111).
+# Every other step still runs: the checks before the gates, the leftover
+# report, the fetch, step 1c when GRC_EXTRA_SUITE_ROOT is set (full path only,
+# from one checkout), step 1d (full path and pages-only), steps 2 and 3, the
+# fast path's other steps and the advisory.
+# The guard names the gates that did not run and the run that is the proof.
+# Residual: a gate 36 test outside test_web_draft.py that skips on the test
+# machine for want of a sibling (its log names them) runs neither there nor
+# here. The installed hook
+# (.claude/skills/corpus-management/tools/pre-push-hook.py) passes GRC_PASSED_RUN
+# to this guard but not GRC_PASSED_RUN_PROGRAM, so only a direct run of this guard
+# can ask another program than PASSED_RUN_PROGRAM.
 #
 # Scope boundary: this guard gates PUSHES (the full guard's two post-commit /
 # pre-push runners plus `.web/build.py --check` when .web/build.py is present,
@@ -412,7 +488,7 @@
 #   git push -u origin <branch>
 #   BASE_REF=origin/develop .claude/skills/corpus-management/tools/pre-push-guard.sh   # non-default base
 #
-# Exit codes: 1 for an installed-hook check failure, 2 when that check cannot look up the private store (a by-name store, or its marker, that is there but cannot be used); 0 only if the gate steps, the local gate 36 shards and their reconcile, the extra suite when GRC_EXTRA_SUITE_ROOT is set, run-pr-time-checks.sh and the web check (when .web/build.py is present) pass, or on the fast path only if every fast-path check passes; 3 if the guard REFUSES to run
+# Exit codes: 1 for an installed-hook check failure, 2 when that check cannot look up the private store (a by-name store, or its marker, that is there but cannot be used); 0 only if the gate steps, the local gate 36 shards and their reconcile (after an accepted pass, the gates that still run and step 1d instead), the extra suite when GRC_EXTRA_SUITE_ROOT is set, run-pr-time-checks.sh and the web check (when .web/build.py is present) pass, or on the fast path only if every fast-path check passes; 3 if the guard REFUSES to run
 # because stdout is piped (the pipe self-defence below, before any runner
 # starts); 2 for a roster validation failure; 4 on a maintainer push (origin naming jposluns/grc_library or
 # jposluns/grc_library_new; header, "Maintainer-sibling checks") when
@@ -422,7 +498,8 @@
 # usable marker, when GRC_STORE is none, when GRC_STORE is set
 # but does not name an existing directory outside this repository that this
 # account can enter, or when grc_library_ref
-# is not a directory; 5 if
+# is not a directory, and at step 1d on any push when there is no reference
+# library or a test was skipped; 5 if
 # the tracked working tree is dirty or
 # its state cannot be read (the attestation-soundness check below). At the
 # local gate 36 shards (step 1b): the first failing shard's own exit status, in
@@ -432,7 +509,9 @@
 # otherwise, when GRC_EXTRA_SUITE_ROOT is set, the extra suite's own status
 # when it fails (step 1c), or 124 when step 1c's time limit
 # (REGRESSION_EXTRA_SUITE_TIMEOUT) stops the extra suite; 130, 143 or 129
-# when SIGINT, SIGTERM or SIGHUP interrupts either step. Otherwise the
+# when SIGINT, SIGTERM or SIGHUP interrupts either step. A group of page test
+# classes that exits 0 without the result the header asks for counts as a shard
+# that failed with 2. Otherwise the
 # first failing blocking check's non-zero rc (that check's own diagnostics are
 # printed above).
 
@@ -1939,6 +2018,8 @@ REGRESSION_SHARD_STOP_GRACE=10
 # process group and fails the push (exit 124).
 REGRESSION_EXTRA_SUITE_TIMEOUT=3600
 fast_path=0
+fast_kind=site
+PAGE_TESTS_LIST=.claude/skills/corpus-management/data/page-test-classes.txt
 full_reason=""
 changed_paths=()
 fast_gates=()
@@ -1964,13 +2045,143 @@ site_only_path() {
     return 1
 }
 
+# True when a changed path goes with a pages-only change (see the header).
+# governance/portal.md and governance/maturity-scorecard.md are .md files of a
+# page folder; the three named files are generated from the pages.
+page_only_path() {
+    local path="$1" line hunk="" old="" new=""
+    local -r number_re='^[-+](\*\*(Date|Library Version|README Version):\*\* )[0-9]+([.-][0-9]+)*([^0-9.-].*)?$'
+    local -r place_re='^@@ -([0-9,]+) \+([0-9,]+) @@'
+    case "${path}" in
+        "" | *[!ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._/+@-]*) return 1 ;;
+    esac
+    case "/${path}/" in
+        *//* | */./* | */../*) return 1 ;;
+    esac
+    # An agent reads these as instructions or settings, in any folder. A path whose
+    # first part begins with a dot passes only as one of the files named below.
+    case "${path}" in
+        */CLAUDE.md | */CLAUDE.local.md | */AGENTS.md | */GEMINI.md | */.*) return 1 ;;
+    esac
+    case "${path}" in
+        ai/?*.md | architecture/?*.md | compliance/?*.md | crypto/?*.md | dev-security/?*.md \
+            | executive/?*.md | governance/?*.md | operations/?*.md | privacy/?*.md \
+            | resilience/?*.md | risk/?*.md | security/?*.md | supply-chain/?*.md) return 0 ;;
+        .claude/skills/corpus-management/data/taxonomy.yml \
+            | .claude/skills/corpus-management/data/narrative.yml \
+            | .web/corpus-link-manifest.md) return 0 ;;
+        README.md) ;;
+        *) return 1 ;;
+    esac
+    # README.md: only the numbers of its version and date lines. With those numbers
+    # left out, the removed and the added lines must be the same, and each hunk must
+    # have one place and length on both sides, so that no line moves. The file header
+    # ends at the first @@ line; a failed diff gives no line.
+    while IFS= read -r line; do
+        case "${line}" in
+            @@*)
+                [[ "${line}" =~ ${place_re} && "${BASH_REMATCH[1]}" = "${BASH_REMATCH[2]}" ]] || return 1
+                hunk=1
+                continue
+                ;;
+            [-+]*) [ -n "${hunk}" ] || continue ;;
+            *) continue ;;
+        esac
+        [[ "${line}" =~ ${number_re} ]] || return 1
+        case "${line}" in
+            -*) old+="${BASH_REMATCH[1]}${BASH_REMATCH[4]}"$'\n' ;;
+            *) new+="${BASH_REMATCH[1]}${BASH_REMATCH[4]}"$'\n' ;;
+        esac
+    done < <(git --no-replace-objects diff --no-ext-diff --no-textconv --no-color -U0 --inter-hunk-context=0 "$2" HEAD -- README.md)
+    [ -n "${old}" ] && [ "${old}" = "${new}" ]
+}
+
+# Splits the listed test classes into page_groups (indexed from 1), at most
+# REGRESSION_SHARD_COUNT: the slowest class first, each to the group with the
+# least measured time so far. False when the list or the times cannot be read,
+# or the list is empty or malformed.
+page_groups=()
+load_page_tests() {
+    local groups
+    [ ! -L "${PAGE_TESTS_LIST}" ] || return 1
+    groups="$(python3 -I -c '
+import json, re, sys
+names = [x for x in open(sys.argv[1], encoding="utf-8").read().splitlines() if x and x[0] != "#"]
+units = json.load(open(sys.argv[2], encoding="utf-8"))["units"]
+if not names or not all(re.fullmatch(r"test_[a-z_]+\.[A-Za-z0-9_]+", x) for x in names):
+    sys.exit(1)
+cost = {x: 0.1 + units.get("tests.%s:%s#0" % tuple(x.split(".")), 0) for x in names}
+groups = [[0] for _ in range(min(int(sys.argv[3]), len(cost)))]
+for x in sorted(cost, key=cost.get, reverse=True):
+    group = min(groups, key=lambda g: g[0])
+    group[0] += cost[x]
+    group.append("tests." + x)
+for group in groups:
+    print(*group[1:])
+' "${PAGE_TESTS_LIST}" .claude/skills/corpus-management/tests/regression-shard-weights.json \
+        "${REGRESSION_SHARD_COUNT}" 2>/dev/null)" && [ -n "${groups}" ] || return 1
+    mapfile -t -O 1 page_groups <<< "${groups}"
+}
+
+# Runs one group of page test classes as python3 -m unittest does, then writes to
+# the file of its first argument each class and how many of its tests ran and were
+# not skipped. A group that ends early or fails leaves that file empty.
+PAGE_TESTS_PY='
+import os, sys, unittest
+sys.path[0] = os.getcwd()
+ran = set()
+
+class Result(unittest.TextTestResult):
+    def startTest(self, test):
+        super().startTest(test)
+        ran.add(test.id())
+
+    def addSkip(self, test, reason):
+        super().addSkip(test, reason)
+        # A skip inside a subTest gives the subTest, which names its test.
+        ran.discard(getattr(test, "test_case", test).id())
+
+class Runner(unittest.TextTestRunner):
+    resultclass = Result
+
+result = unittest.main(None, argv=["unittest", *sys.argv[2:]], testRunner=Runner, exit=False).result
+if result.wasSuccessful():
+    with open(sys.argv[1], "w", encoding="utf-8") as report:
+        for name in sys.argv[2:]:
+            print(name, sum(test.rpartition(".")[0] == name for test in ran), file=report)
+sys.exit(not result.wasSuccessful())
+'
+
+# Why a group that ended with status 0 (its directory is $1) did not pass; prints
+# nothing when it did. Its log must hold unittest's Ran line and end with its OK
+# line (skipped tests allowed), and every class must have run a test that was not
+# skipped. No listed class is exempt: each has such a test without any sibling.
+page_group_fault() {
+    local last name tests idle=""
+    last="$(tail -n 1 "$1/shard.log")"
+    if ! grep -aqE '^Ran [0-9]+ tests? in ' "$1/shard.log" || ! [[ "${last}" =~ ^OK(\ \([a-z0-9=,\ ]+\))?$ ]] \
+            || [ ! -s "$1/github-output" ]; then
+        echo "it ended with status 0 but without unittest's Ran line and a last line OK"
+        return
+    fi
+    while read -r name tests; do
+        [ "${tests}" != 0 ] || idle+=" ${name}"
+    done < "$1/github-output"
+    [ -z "${idle}" ] || echo "no test ran, or every test was skipped, in:${idle}"
+}
+
 # Read the same numbered commands as the serial runner, then reserve gate 36
 # for the full guard's shard step.
 runner_gates=()
+runner_numbers=()
+roster_total=0
 if gate_commands="$(python3 -I .claude/skills/corpus-management/tools/lint-audit-gate-parity.py --roster-commands .claude/skills/corpus-management/tools/run_all_audits.sh)" \
     && [ -n "${gate_commands}" ]; then
     while IFS='|' read -r number name command; do
-        [ "${number}" = 36 ] || runner_gates+=("${name}|${command#python3 }")
+        roster_total=$((roster_total + 1))
+        [ "${number}" != 36 ] || continue
+        runner_gates+=("${name}|${command#python3 }")
+        runner_numbers+=("${number}")
     done <<< "${gate_commands}"
 else
     echo "pre-push-guard: audit roster validation failed." >&2
@@ -1980,7 +2191,7 @@ fi
 # Sets fast_path to 1 when the push qualifies, filling changed_paths and
 # fast_gates; otherwise returns with the reason in full_reason.
 select_fast_path() {
-    local hiding rc merge_base record_re header path shown ended=0
+    local hiding rc merge_base record_re header path shown ended=0 mode site_no="" page_no=""
     if [ -n "${HEAD_REF:-}" ] && [ "${HEAD_REF}" != "HEAD" ]; then
         full_reason="HEAD_REF is ${HEAD_REF}, not HEAD, so the changed set would not describe the tree the gates read"
         return
@@ -2046,8 +2257,15 @@ select_fast_path() {
                 return
                 ;;
         esac
-        if ! site_only_path "${path}"; then
-            full_reason="${shown} is not a site-only path"
+        mode="${BASH_REMATCH[2]}"
+        if [ -z "${site_no}" ] && ! site_only_path "${path}"; then
+            site_no="${shown} is not a site-only path"
+        fi
+        if [ -z "${page_no}" ] && { [ "${mode}" != 100644 ] || ! page_only_path "${path}" "${merge_base}"; }; then
+            page_no="${shown} is not a pages-only change"
+        fi
+        if [ -n "${site_no}" ] && [ -n "${page_no}" ]; then
+            full_reason="${site_no}, and ${page_no}"
             return
         fi
         changed_paths+=("${path}")
@@ -2066,10 +2284,208 @@ select_fast_path() {
         return
     fi
 
+    if [ -n "${site_no}" ]; then
+        if ! load_page_tests; then
+            full_reason="${site_no}, and ${PAGE_TESTS_LIST} cannot be used (missing, empty or malformed)"
+            return
+        fi
+        fast_kind=pages
+    fi
     fast_gates=("${runner_gates[@]}")
     fast_path=1
 }
 select_fast_path
+
+# The accepted pass of the test machine (header, "Accepted pass of the test
+# machine"). The program's path, the seconds its answers may take together and
+# the greatest age of a run in seconds. GRC_PASSED_RUN_PROGRAM replaces the path
+# in tests only.
+PASSED_RUN_PROGRAM=/opt/lab_infra/tmp/ag03-runq/ag03-submit
+PASSED_RUN_TIMEOUT=60
+PASSED_RUN_MAX_AGE=86400
+# The gates that run although a pass was accepted (the header gives each
+# one's reason). A gate that reads the day, git history, the store or a sibling
+# belongs here. A regression test looks for such reads in each gate's own script
+# only, so it does not find those of 99 and 111, which are in files they run.
+PASSED_RUN_RERUN_GATES=(6 10 13 27 28 31 40 45 59 72 78 81 90 99 107 111 113)
+# The classes of test_web_draft.py that need the reference library (step 1d).
+REFERENCE_TEST_CLASSES=(MscRegisterClaimPinTests HmrcHandbookClaimsTests ProgrammeClaimsTests MscRegisterClaimsAndStatusTests)
+passed_run=""
+passed_skipped=0
+gates_shown=""
+
+# Prints "ACCEPTED <run id>" and exits 0, or prints the reason and exits 1. The
+# arguments are the run id, the program, the roster's gate count, the time limit
+# and the greatest age. It changes nothing.
+PASSED_RUN_PY='
+import datetime, os, re, signal, subprocess, sys, time
+run, program = sys.argv[1:3]
+gates, bound, max_age = map(int, sys.argv[3:6])
+deadline = time.monotonic() + bound
+COMMAND = "python3 .claude/skills/corpus-management/tools/run_all_audits_parallel.py --shards 64"
+OID = "([0-9a-f]{40}|[0-9a-f]{64})"
+WORD = "([^\\s\"=]+)"
+TEXT = "\"([^\"]*)\""
+SUMMARY = (("orch", WORD), ("profile", WORD), ("repo", "([^\"=]+)"), ("sha", OID), ("origin_main", OID),
+           ("command", TEXT), ("start", TEXT), ("end", TEXT), ("wall_s", "([0-9]+)"), ("exit", "([0-9]+)"),
+           ("result", TEXT), ("host", WORD), ("via", WORD))
+DETAIL = {"state": "done", "log": "complete", "failed": "-", "missing": "-", "infra": "no", "class": "merge"}
+# The status and the end of the verdict on a good run the queue does not judge.
+LEGACY_STATUS, LEGACY_END = 11, b" outcome=noresult reason=legacy-run\n"
+# The hours from UTC of the time zones the test machine prints.
+ZONES = {"EST": -5, "EDT": -4, "UTC": 0}
+
+def refuse(reason):
+    print(reason)
+    sys.exit(1)
+
+def call(command, what, failed="exited %d", legacy=False):
+    # The command leads its own process group, which is stopped whole at the
+    # limit, so a child that holds the pipe cannot hold the push.
+    global status
+    try:
+        child = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                 stderr=subprocess.DEVNULL, start_new_session=True)
+    except OSError as exc:
+        refuse("%s cannot be run (%s)" % (what, exc.strerror or type(exc).__name__))
+    try:
+        out = child.communicate(timeout=max(0, deadline - time.monotonic()))[0]
+    except subprocess.TimeoutExpired:
+        refuse("%s gave no answer within the limit of %d seconds" % (what, bound))
+    finally:
+        if child.returncode is None:
+            try:
+                os.killpg(child.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            child.wait()
+    status = child.returncode
+    if status and not (legacy and status == LEGACY_STATUS and out.endswith(LEGACY_END)):
+        refuse(what + " " + failed % status)
+    # Only LF ends a line: the tested code chooses some of these bytes.
+    return out.decode("ascii", "backslashreplace").split("\n")
+
+def git(what, *args):
+    lines = call(["git", "--no-replace-objects", *args], what, "cannot be read (git exited %d)")
+    if len(lines) != 2 or lines[1] or not re.fullmatch(OID, lines[0].split("\t")[0]):
+        refuse("%s is not one object" % what)
+    return lines[0].split("\t")[0]
+
+def fields(line, start, form, what):
+    bare = re.sub("\"[^\"]*\"", "\"\"", line)
+    for name, _ in form:
+        found = len(re.findall("(?<![^ ])" + name + "=", bare))
+        if found != 1:
+            refuse("the %s has the field %s %d times, not once" % (what, name, found))
+    match = re.fullmatch(start + " ".join(name + "=" + value for name, value in form), line)
+    if match is None:
+        refuse("the %s has another form" % what)
+    return dict(zip((name for name, _ in form), match.groups()))
+
+def need(what, got, expected):
+    if got != expected:
+        refuse("%s is %s, not %s" % (what, ascii(got), ascii(expected)))
+
+if not re.fullmatch("[0-9]{8}T[0-9]{6}-[0-9a-f]{12}-[0-9a-f]{4}", run):
+    refuse("the run id %s has another form" % ascii(run))
+if not os.path.isabs(program) or not os.path.isfile(program):
+    refuse("the program %s is missing" % ascii(program))
+
+lines = call([program, "result", run], "the program (result)")
+if len(lines) < 3 or lines[0] != "== summary.txt" or lines[2] != "== suite.log":
+    refuse("the result has another form")
+summary = fields(lines[1], "", SUMMARY, "summary")
+need("the profile", summary["profile"], "grc")
+need("the exit status", summary["exit"], "0")
+need("the result", summary["result"], "All %d audit gates passed." % gates)
+need("the command", summary["command"], COMMAND)
+sha = summary["sha"]
+need("the start of the tested sha", sha[:12], run.split("-")[1])
+
+lines = call([program, "verdict", run], "the program (verdict)", legacy=True)
+if len(lines) != 4 or lines[3] or not lines[0].startswith("LAST-LINE ") \
+        or not lines[1].startswith("DETAIL ") or not lines[2].startswith("RUNQ-VERDICT v1 "):
+    refuse("the verdict has another form")
+detail = fields(lines[1], "DETAIL ", tuple((name, "([^ ]+)") for name in DETAIL), "DETAIL line")
+for name, value in DETAIL.items():
+    need("the verdict field " + name, detail[name], value)
+words = lines[2].split(" ")
+for name, value in (("run", run), ("sha", sha), ("main", summary["origin_main"])):
+    need("the %s the verdict names" % name, [w for w in words if w.startswith(name + "=")], [name + "=" + value])
+need("the outcome of the verdict", [w for w in words if "outcome=" in w],
+     ["outcome=noresult" if status else "outcome=pass"])
+
+try:
+    stamp, zone = summary["end"].rsplit(" ", 1)
+    if not re.fullmatch("[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}", stamp):
+        raise ValueError
+    end = datetime.datetime.strptime(stamp, "%Y-%m-%d %H:%M:%S").replace(
+        tzinfo=datetime.timezone(datetime.timedelta(hours=ZONES[zone])))
+except (KeyError, ValueError, OverflowError):
+    refuse("the end time %s cannot be read" % ascii(summary["end"]))
+age = (datetime.datetime.now(datetime.timezone.utc) - end).total_seconds()
+if age < 0:
+    refuse("the end time %s is in the future" % ascii(summary["end"]))
+if age > max_age:
+    refuse("the run ended %d seconds ago, more than %d" % (age, max_age))
+
+# --no-replace-objects leaves grafts on; an empty graft file switches them off.
+os.environ["GIT_GRAFT_FILE"] = "/dev/null"
+# The addresses are not printed: one can hold a password.
+fetches, pushes = (call(["git", "remote", "get-url", *args, "origin"], "the address of origin",
+                        "cannot be read (git exited %d)") for args in ((), ("--push", "--all")))
+if pushes != fetches:
+    refuse("origin pushes to another address than the one it fetches from")
+head = git("HEAD", "rev-parse", "--verify", "HEAD^{commit}")
+main = git("refs/remotes/origin/main", "rev-parse", "--verify", "refs/remotes/origin/main^{commit}")
+need("the origin/main the run was tested on", summary["origin_main"], main)
+need("the origin/main the remote answers now",
+     git("main at the remote", "ls-remote", "origin", "refs/heads/main"), main)
+need("the merge base of origin/main and HEAD", git("the merge base", "merge-base", "--all", main, head), main)
+need("the tree of the tested commit", git("the tree of the tested commit", "rev-parse", "--verify", sha + "^{tree}"),
+     git("the tree of HEAD", "rev-parse", "--verify", head + "^{tree}"))
+print("ACCEPTED " + run)
+'
+
+# Sets passed_run when the pass of the run GRC_PASSED_RUN names is accepted, and
+# then leaves in runner_gates and fast_gates only the gates that still run.
+# Otherwise it prints one line with the reason and changes nothing. Its status
+# is captured inside an `if`, so an inherited errexit cannot end the guard.
+select_passed_run() {
+    local answer i number kept_numbers="" skipped_numbers=""
+    local -a kept=()
+    if [ -z "${GRC_PASSED_RUN:-}" ]; then
+        answer="GRC_PASSED_RUN is not set"
+    elif [ -n "${PRE_PUSH_GUARD_ALLOW_DIRTY:-}" ]; then
+        answer="PRE_PUSH_GUARD_ALLOW_DIRTY is set, so the working tree may differ from the tested one"
+    elif [ -n "${HEAD_REF:-}" ] && [ "${HEAD_REF}" != "HEAD" ]; then
+        answer="HEAD_REF is not HEAD"
+    elif answer="$(python3 -I -c "${PASSED_RUN_PY}" "${GRC_PASSED_RUN}" "${GRC_PASSED_RUN_PROGRAM:-${PASSED_RUN_PROGRAM}}" \
+                "${roster_total}" "${PASSED_RUN_TIMEOUT}" "${PASSED_RUN_MAX_AGE}" 2>/dev/null)" \
+            && [ "${answer}" = "ACCEPTED ${GRC_PASSED_RUN}" ]; then
+        for i in "${!runner_gates[@]}"; do
+            number="${runner_numbers[i]}"
+            case " ${PASSED_RUN_RERUN_GATES[*]} " in
+                *" ${number} "*) kept+=("${runner_gates[i]}"); kept_numbers+=" ${number}" ;;
+                *) skipped_numbers+=" ${number}" ;;
+            esac
+        done
+        if [ "${#kept[@]}" -eq "${#PASSED_RUN_RERUN_GATES[@]}" ]; then
+            passed_run="${GRC_PASSED_RUN}"
+            passed_skipped=$((roster_total - ${#kept[@]}))
+            gates_shown="only those that run after an accepted pass"
+            runner_gates=("${kept[@]}")
+            [ "${fast_path}" -ne 1 ] || fast_gates=("${kept[@]}")
+            echo "pre-push guard: PASSED RUN ACCEPTED: run ${passed_run} passed all ${roster_total} audit gates on this tree and this origin/main."
+            echo "pre-push guard: gates that do not run here (${passed_skipped}):${skipped_numbers} 36"
+            echo "pre-push guard: gates that run here all the same (${#kept[@]}):${kept_numbers}"
+            return 0
+        fi
+        answer="PASSED_RUN_RERUN_GATES names a gate this checkout's roster does not have"
+    fi
+    answer="${answer//$'\n'/ }"
+    echo "pre-push guard: no passed run is accepted (${answer:-the check of the run failed}); every gate of this path runs here."
+}
 
 # One fast-path step: run it and, on a non-zero status, report it and exit with
 # that status. The status is captured inside an `if` that keeps it (not the
@@ -2277,18 +2693,42 @@ extra_suite_timed_out() {
     shard_fail 124 "the extra suite (GRC_EXTRA_SUITE_ROOT) timed out: it was still running ${REGRESSION_EXTRA_SUITE_TIMEOUT}s after it started (step 1c time limit); the extra suite's process group was stopped and waited for"
 }
 
+# With the argument pages it runs the test classes of page_groups instead, one
+# group in each checkout, without the reconcile and step 1c.
 run_gate36_shards() {
+    local kind="${1:-whole}"
+    local -a group=()
     local count="${REGRESSION_SHARD_COUNT}" commit parent store i dir tree rc started
     local sibling ran verdict first_rc=0 failed="" reconcile_rc no_output="" out shown left
     local list_rc root_shown then_run remove_rc extra_deadline
     local extra_signal="" extra_signal_rc="" skipped skip_total=0 skip_shards=0
     local identity owner_start owner_ns owner_boot owner_machine admin
-    local -a statuses=() pairs=() unremoved=()
+    local -a statuses=() faults=() pairs=() unremoved=()
+    local shards="${count}" done_as="gate 36 passed as ${count} local shards"
+    if [ -n "${passed_run}" ]; then
+        # An accepted pass (select_passed_run), full path only: no shard runs. Step 1c is not
+        # one of the audit gates, so it still runs when it is set, from one
+        # checkout of the commit being pushed.
+        echo ""
+        echo "=== pre-push guard 1b/3: gate 36 NOT RUN here; run ${passed_run} is the proof ==="
+        [ -n "${GRC_EXTRA_SUITE_ROOT+set}" ] || return 0
+        count=1
+        shards=0
+        done_as="the extra suite passed (gate 36 itself did not run here)"
+    fi
     trap 'shard_interrupted INT 130' INT
     trap 'shard_interrupted TERM 143' TERM
     trap 'shard_interrupted HUP 129' HUP
-    echo ""
-    echo "=== pre-push guard 1b/3: linter regression suite (gate 36) whole, as ${count} parallel local shards, each in its own checkout of the commit being pushed ==="
+    if [ "${kind}" = pages ]; then
+        count="${#page_groups[@]}"
+        shards="${count}"
+        done_as="the gate 36 test classes for pages passed as ${count} local shards"
+        echo ""
+        echo "=== pre-push guard fast path: the gate 36 test classes for pages, as ${count} parallel local shards, each in its own checkout of the commit being pushed ==="
+    elif [ "${shards}" -gt 0 ]; then
+        echo ""
+        echo "=== pre-push guard 1b/3: linter regression suite (gate 36) whole, as ${count} parallel local shards, each in its own checkout of the commit being pushed ==="
+    fi
     started=${SECONDS}
     if ! commit="$(git rev-parse --verify --quiet 'HEAD^{commit}')" || [ -z "${commit}" ]; then
         shard_fail 2 "HEAD cannot be read, so the commit being pushed cannot be checked out"
@@ -2370,7 +2810,7 @@ run_gate36_shards() {
     # each shard (a subshell that execs the runner) leads its own process
     # group, which the signal trap stops whole.
     set -m
-    for ((i = 1; i <= count; i++)); do
+    for ((i = 1; i <= shards; i++)); do
         (
             cd "${shard_dirs[i]}/${REPO_NAME}" || exit 2
             unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_PREFIX
@@ -2381,6 +2821,12 @@ run_gate36_shards() {
             if [ -n "${store}" ]; then
                 export GRC_STORE="${store}"
             fi
+            if [ "${kind}" = pages ]; then
+                cd .claude/skills/corpus-management || exit 2
+                read -r -a group <<< "${page_groups[i]}"
+                # -u keeps what a test prints before unittest's last line.
+                exec python3 -u -B -c "${PAGE_TESTS_PY}" "${shard_dirs[i]}/github-output" "${group[@]}"
+            fi
             export GITHUB_OUTPUT="${shard_dirs[i]}/github-output"
             exec python3 .claude/skills/corpus-management/tools/run-linter-regression.py --shard "${i}/${count}"
         ) < /dev/null > "${shard_dirs[i]}/shard.log" 2>&1 &
@@ -2389,8 +2835,13 @@ run_gate36_shards() {
     set +m
     # Each exit status is read directly from wait, inside an `if` that keeps
     # it, so an inherited errexit cannot end the guard before the report.
-    for ((i = 1; i <= count; i++)); do
+    for ((i = 1; i <= shards; i++)); do
         if wait "${shard_pids[i]}"; then rc=0; else rc=$?; fi
+        faults[i]=""
+        if [ "${kind}" = pages ] && [ "${rc}" -eq 0 ]; then
+            faults[i]="$(page_group_fault "${shard_dirs[i]}")"
+            [ -z "${faults[i]}" ] || rc=2
+        fi
         statuses[i]="${rc}"
         ran="$(grep -E '^Ran [0-9]+ tests? in ' "${shard_dirs[i]}/shard.log" | tail -n 1 || true)"
         verdict="$(grep -E '^(OK|FAILED)( \(.*\))?$' "${shard_dirs[i]}/shard.log" | tail -n 1 || true)"
@@ -2405,17 +2856,22 @@ run_gate36_shards() {
         if [ "${rc}" -ne 0 ]; then
             failed="${failed:+${failed}, }${i}"
             [ "${first_rc}" -ne 0 ] || first_rc="${rc}"
-        elif [ ! -s "${shard_dirs[i]}/github-output" ]; then
+        elif [ "${kind}" = whole ] && [ ! -s "${shard_dirs[i]}/github-output" ]; then
             no_output="${no_output:+${no_output}, }${i}"
         fi
     done
     shard_pids=()
-    echo "gate 36 skipped tests: ${skip_total} (${skip_shards} of ${count} shards reporting)"
-    for ((i = 1; i <= count; i++)); do
+    [ "${kind}" = pages ] || [ "${shards}" -eq 0 ] || echo "gate 36 skipped tests: ${skip_total} (${skip_shards} of ${count} shards reporting)"
+    for ((i = 1; i <= shards; i++)); do
         if [ "${statuses[i]}" -ne 0 ]; then
             echo ""
             echo "--- gate 36 local shard ${i}/${count} failed (rc=${statuses[i]}); the last 60 lines of ${shard_dirs[i]}/shard.log:"
             tail -n 60 "${shard_dirs[i]}/shard.log"
+            if [ "${kind}" = pages ]; then
+                echo "--- its classes: ${page_groups[i]}; its failures:"
+                [ -z "${faults[i]}" ] || { echo "${faults[i]}"; continue; }
+                grep -aE '^(FAIL|ERROR): ' "${shard_dirs[i]}/shard.log" || echo "(none reported: the run ended early)"
+            fi
         fi
         pairs+=("${statuses[i]}" "${shard_dirs[i]}/github-output")
     done
@@ -2424,23 +2880,28 @@ run_gate36_shards() {
     if [ -z "${failed}" ] && [ -n "${no_output}" ]; then
         shard_fail 2 "shard(s) ${no_output} of ${count} exited 0 but wrote no step outputs (GITHUB_OUTPUT file missing or empty), so the reconcile was not run"
     fi
-    # The reconcile reads .claude/skills/corpus-management/tests/ from the first shard's checkout (the commit
-    # being pushed), with that checkout's own tool.
-    echo ""
-    echo "gate 36 local shard reconcile (.claude/skills/corpus-management/tools/reconcile-regression-shards.py --shard-outputs ${count}):"
-    if (cd "${shard_dirs[1]}/${REPO_NAME}" \
-            && exec python3 .claude/skills/corpus-management/tools/reconcile-regression-shards.py --shard-outputs "${count}" "${pairs[@]}") \
-            > "${shard_root}/reconcile.log" 2>&1; then
-        reconcile_rc=0
-    else
-        reconcile_rc=$?
+    if [ "${kind}" = pages ] && [ -n "${failed}" ]; then
+        shard_fail "${first_rc}" "shard(s) ${failed} of ${count} failed; the failing test classes are named above"
     fi
-    sed 's/^/      /' "${shard_root}/reconcile.log"
-    if [ -n "${failed}" ]; then
-        shard_fail "${first_rc}" "shard(s) ${failed} of ${count} failed (reconcile rc=${reconcile_rc})"
-    fi
-    if [ "${reconcile_rc}" -ne 0 ]; then
-        shard_fail "${reconcile_rc}" "the shard reconcile failed (rc=${reconcile_rc})"
+    if [ "${kind}" = whole ] && [ "${shards}" -gt 0 ]; then
+        # The reconcile reads .claude/skills/corpus-management/tests/ from the first shard's checkout (the commit
+        # being pushed), with that checkout's own tool.
+        echo ""
+        echo "gate 36 local shard reconcile (.claude/skills/corpus-management/tools/reconcile-regression-shards.py --shard-outputs ${count}):"
+        if (cd "${shard_dirs[1]}/${REPO_NAME}" \
+                && exec python3 .claude/skills/corpus-management/tools/reconcile-regression-shards.py --shard-outputs "${count}" "${pairs[@]}") \
+                > "${shard_root}/reconcile.log" 2>&1; then
+            reconcile_rc=0
+        else
+            reconcile_rc=$?
+        fi
+        sed 's/^/      /' "${shard_root}/reconcile.log"
+        if [ -n "${failed}" ]; then
+            shard_fail "${first_rc}" "shard(s) ${failed} of ${count} failed (reconcile rc=${reconcile_rc})"
+        fi
+        if [ "${reconcile_rc}" -ne 0 ]; then
+            shard_fail "${reconcile_rc}" "the shard reconcile failed (rc=${reconcile_rc})"
+        fi
     fi
     # Step 1c (header): the optional extra suite, once the shards and their
     # reconcile passed, as its own step, from the first shard's checkout
@@ -2449,7 +2910,7 @@ run_gate36_shards() {
     # still runs it, so the runner's refusal of that value fails the push.
     # GRC_GUARD_CLONE_ROOT names this clone, since the runner's own
     # repository is then the shard checkout.
-    if [ -n "${GRC_EXTRA_SUITE_ROOT+set}" ]; then
+    if [ "${kind}" = whole ] && [ -n "${GRC_EXTRA_SUITE_ROOT+set}" ]; then
         echo ""
         echo "=== pre-push guard 1c/3: the extra suite GRC_EXTRA_SUITE_ROOT names, as its own step (run-linter-regression.py --extra-suite), from the first shard's checkout of the commit being pushed ==="
         # Every shard was waited for above; no shard pid is signalled from
@@ -2583,17 +3044,57 @@ run_gate36_shards() {
                 echo "pre-push guard: WARNING: the shard checkout ${tree} was not removed by git worktree remove; ${left} and its registration is no longer listed by git worktree list." >&2
             fi
         done
-        echo "pre-push guard: gate 36 passed as ${count} local shards in $((SECONDS - started))s; ${#unremoved[@]} of ${count} shard checkouts could not be removed by git worktree remove."
+        echo "pre-push guard: ${done_as} in $((SECONDS - started))s; ${#unremoved[@]} of ${count} shard checkouts could not be removed by git worktree remove."
         return 0
     fi
-    echo "pre-push guard: gate 36 passed as ${count} local shards in $((SECONDS - started))s; the shard checkouts were removed."
+    echo "pre-push guard: ${done_as} in $((SECONDS - started))s; the shard checkouts were removed."
 }
 
+# Step 1d (header). A run in which no test was skipped ends with a plain "OK";
+# unittest adds the number of skipped tests to that line.
+run_reference_tests() {
+    local ref="${GRC_REF_PATH:-${REPO_ROOT}/../grc_library_ref}" out rc
+    echo ""
+    echo "=== pre-push guard 1d/3: the tests of test_web_draft.py that need the reference library ==="
+    if [ ! -d "${ref}" ]; then
+        echo "pre-push guard: REFUSING to push: there is no reference library at ${ref}, so the tests that need it cannot run; set GRC_REF_PATH or check grc_library_ref out beside this checkout."
+        exit 4
+    fi
+    if out="$(GRC_REF_PATH="${ref}" python3 -B .claude/skills/corpus-management/tests/test_web_draft.py \
+                "${REFERENCE_TEST_CLASSES[@]}" 2>&1)"; then rc=0; else rc=$?; fi
+    if [ "${rc}" -ne 0 ]; then
+        printf '%s\n' "${out}"
+        echo ""
+        echo "pre-push guard FAILED at the reference library tests (rc=${rc}). Fix the artefact; do not push."
+        exit "${rc}"
+    fi
+    if [ "${out##*$'\n'}" != OK ]; then
+        echo "pre-push guard: REFUSING to push: not every test that needs the reference library ran and passed (last line: ${out##*$'\n'})."
+        exit 4
+    fi
+    echo "pre-push guard: the reference library tests passed, none skipped."
+}
+
+select_passed_run
+# No later step, gate or test sees them.
+unset GRC_PASSED_RUN GRC_PASSED_RUN_PROGRAM
 if [ "${fast_path}" -eq 1 ]; then
-    echo "=== pre-push guard FAST PATH: every changed path is site-only, so .claude/skills/corpus-management/tools/run_all_audits.sh runs here without the linter regression suite (gate 36), which is left to the local-quality run; the full suite still runs on the local server before merge. Changed paths (${#changed_paths[@]}): ${changed_paths[*]} ==="
+    if [ "${fast_kind}" = pages ] && [ -n "${passed_run}" ]; then
+        echo "=== pre-push guard FAST PATH: pages-only change, and run ${passed_run} is the proof of the linter regression suite (gate 36), so the test classes in ${PAGE_TESTS_LIST} do not run here; of that suite only the tests that need the reference library (step 1d) run. Changed paths (${#changed_paths[@]}): ${changed_paths[*]} ==="
+    elif [ "${fast_kind}" = pages ]; then
+        echo "=== pre-push guard FAST PATH: pages-only change, so of the linter regression suite (gate 36) only the test classes in ${PAGE_TESTS_LIST} run here; the full suite still runs on the local server before merge. Changed paths (${#changed_paths[@]}): ${changed_paths[*]} ==="
+    else
+        echo "=== pre-push guard FAST PATH: every changed path is site-only, so .claude/skills/corpus-management/tools/run_all_audits.sh runs here without the linter regression suite (gate 36), which is left to the local-quality run; the full suite still runs on the local server before merge. Changed paths (${#changed_paths[@]}): ${changed_paths[*]} ==="
+    fi
+    # One line for each other step this path leaves out.
+    if [ -n "${passed_run}" ]; then
+        echo "pre-push guard fast path: step 1, ${passed_skipped} of ${roster_total} audit gates NOT RUN here (gate 36 among them, numbers above); run ${passed_run} is the proof."
+        [ "${fast_kind}" = pages ] || echo "pre-push guard fast path: step 1d NOT RUN here; test_web_draft.py runs whole instead, and its tests that need the reference library may skip."
+    fi
+    [ -z "${GRC_EXTRA_SUITE_ROOT+set}" ] || echo "pre-push guard fast path: step 1c NOT RUN here; the extra suite GRC_EXTRA_SUITE_ROOT names runs on the full path only."
     fast_step "run-pr-time-checks.sh (delta + history-aware gates)" .claude/skills/corpus-management/tools/run-pr-time-checks.sh
     echo ""
-    echo "=== pre-push guard fast path: ${#fast_gates[@]} .claude/skills/corpus-management/tools/run_all_audits.sh gates (all but gate 36) ==="
+    echo "=== pre-push guard fast path: ${#fast_gates[@]} .claude/skills/corpus-management/tools/run_all_audits.sh gates (${gates_shown:-all but gate 36}) ==="
     gates_started=${SECONDS}
     for key in "${fast_gates[@]}"; do
         # The command's plain tokens split into an array at single spaces, with
@@ -2602,10 +3103,19 @@ if [ "${fast_path}" -eq 1 ]; then
         audit_gate "pre-push guard fast path gate" "${key%%|*}" python3 "${gate_words[@]}"
     done
     echo "pre-push guard fast path: ${#fast_gates[@]} runner gates passed in $((SECONDS - gates_started))s."
-    fast_step "palette gate (.web/site-card/check_palette.py, with .web/build.py's arguments)" \
-        python3 -I .web/site-card/check_palette.py --site grclibrary --palettes .web/baseline/palettes.css
+    if [ "${fast_kind}" = site ]; then
+        fast_step "palette gate (.web/site-card/check_palette.py, with .web/build.py's arguments)" \
+            python3 -I .web/site-card/check_palette.py --site grclibrary --palettes .web/baseline/palettes.css
+    fi
     fast_step ".web/build.py --check (web-generator health, from HEAD)" python3 .web/build.py --check
-    fast_step ".claude/skills/corpus-management/tests/test_web_draft.py (web draft tests)" python3 -B .claude/skills/corpus-management/tests/test_web_draft.py
+    if [ "${fast_kind}" = pages ] && [ -n "${passed_run}" ]; then
+        # The pass covers the whole of gate 36, the listed classes included.
+        run_reference_tests
+    elif [ "${fast_kind}" = pages ]; then
+        run_gate36_shards pages
+    else
+        fast_step ".claude/skills/corpus-management/tests/test_web_draft.py (web draft tests)" python3 -B .claude/skills/corpus-management/tests/test_web_draft.py
+    fi
 else
     echo "pre-push-guard: running the full guard (${full_reason})."
 
@@ -2613,7 +3123,7 @@ else
     # name and command (the same reading the fast path uses), each with
     # the runner's advisory echo (audit_gate_echo, as run_gate echoes);
     # then gate 36 whole, as local shards (step 1b).
-    echo "=== pre-push guard 1/3: .claude/skills/corpus-management/tools/run_all_audits.sh gates (all but the linter regression suite, gate 36, which runs next as local shards) ==="
+    echo "=== pre-push guard 1/3: .claude/skills/corpus-management/tools/run_all_audits.sh gates (${gates_shown:-all but the linter regression suite, gate 36, which runs next as local shards}) ==="
     gates_started=${SECONDS}
     for key in "${runner_gates[@]}"; do
         read -r -a gate_words <<< "${key#*|}"
@@ -2621,6 +3131,7 @@ else
     done
     echo "pre-push guard: ${#runner_gates[@]} runner gates passed in $((SECONDS - gates_started))s."
     run_gate36_shards
+    [ -z "${passed_run}" ] || run_reference_tests
 
     echo ""
     echo "=== pre-push guard 2/3: run-pr-time-checks.sh (delta + history-aware gates) ==="
@@ -2684,8 +3195,11 @@ elif [ "${rc}" -ne 0 ]; then
 fi
 
 echo ""
+if [ -n "${passed_run}" ]; then
+    echo "pre-push guard: ${passed_skipped} of ${roster_total} audit gates did not run here; the proof of their pass is run ${passed_run}."
+fi
 if [ "${fast_path}" -eq 1 ]; then
-    echo "=== pre-push guard PASS (FAST PATH, site-only change, ${SECONDS}s): the site checks are green. Safe to push; the full suite runs on the local server before merge. ==="
+    echo "=== pre-push guard PASS (FAST PATH, ${fast_kind}-only change, ${SECONDS}s): the ${fast_kind} checks are green. Safe to push; the full suite runs on the local server before merge. ==="
 else
     echo "=== pre-push guard PASS: all applicable checks green. Safe to push. ==="
 fi
