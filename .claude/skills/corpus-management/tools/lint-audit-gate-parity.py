@@ -117,9 +117,9 @@ Every line is blank, a comment, an unquoted ``key:`` or ``key: value``
 line or a plain ``- word`` list item, apart from the text lines of an excluded step's
 ``run: |`` block scalar; no value begins with a quote or another YAML indicator, apart
 from the exact pre-commit ``types:`` and ``types_or:`` lists the hooks use and the one
-pinned quoted value, the workflow's ``python-version: "3.14"`` (exactly that text, quote
+pinned quoted value, the workflow's ``python-version: "3.14.11"`` (exactly that text, quote
 opened and closed on the line with nothing after it, kept quoted because YAML reads an
-unquoted ``3.10`` as the number 3.1; WORKFLOW_PINNED_QUOTED_VALUES), so no quote or flow
+unquoted two-part ``3.10`` as the number 3.1; WORKFLOW_PINNED_QUOTED_VALUES), so no quote or flow
 collection stays open across lines and a comment line is never inside a value;
 a nested value sits exactly two columns deeper than its key; no mapping repeats a key;
 and each level holds only the keys of the file's fixed skeleton (WORKFLOW_SKELETON,
@@ -260,7 +260,7 @@ WORKFLOW_SETUP_STEP_SHAPES = {
         "keys": ("name", "uses", "with"),
         "uses": re.compile(r"actions/setup-python@[0-9a-f]{40}"
                            + _USES_COMMENT),
-        "with": {"python-version": '"3.14"'},
+        "with": {"python-version": '"3.14.11"'},
     },
     "Install pinned dependencies": {
         "keys": ("name", "run"),
@@ -924,15 +924,15 @@ YAML_VALUE_INDICATORS = ("'", '"', "[", "]", "{", "}", "&", "*", "!", "|", ">", 
 # YAML reads each word as a string; yes, null and the other YAML specials are not in them.
 PRECOMMIT_FLOW_LISTS = {"types": frozenset({"[markdown]"}),
                         "types_or": frozenset({"[markdown, python, shell]"})}
-# The only quoted value, keyed by key name: the workflow's `python-version: "3.14"`. It stays
-# quoted because YAML reads an unquoted version as a number (`3.10` loads as the float 3.1),
-# a trap for any later version ending in zero. The value must be exactly this text after
-# trailing spaces and tabs are dropped: a double quote opened and closed on the same line,
-# with no quote, `#` or anything else after it. So the comment-line guarantee holds: the
+# The only quoted value, keyed by key name: the workflow's `python-version: "3.14.11"`, the full
+# number. It stays quoted because YAML reads an unquoted two-part version as a number (`3.10`
+# loads as the float 3.1), a trap if the pin is ever shortened. The value must be exactly this
+# text after trailing spaces and tabs are dropped: a double quote opened and closed on the same
+# line, with no quote, `#` or anything else after it. So the comment-line guarantee holds: the
 # quote never stays open past its own line, and a later comment line is never inside it.
-# `"3.12"`, `'3.14'`, `"3.14" # x`, an open `"3.14` and a quoted value of any other key stay
-# refused.
-WORKFLOW_PINNED_QUOTED_VALUES = {"python-version": '"3.14"'}
+# `"3.14"`, `"3.12"`, `'3.14.11'`, `"3.14.11" # x`, an open `"3.14.11` and a quoted value of any
+# other key stay refused.
+WORKFLOW_PINNED_QUOTED_VALUES = {"python-version": '"3.14.11"'}
 # The value that opens a literal block scalar (an excluded step's `run: |`).
 YAML_BLOCK_SCALAR = "|"
 YAML_STRUCTURE = ("a gate YAML surface is accepted only in the fixed structure of the current "
@@ -940,7 +940,7 @@ YAML_STRUCTURE = ("a gate YAML surface is accepted only in the fixed structure o
                   "plain `- word` items, each nested value exactly two columns deeper than its "
                   "key, no key repeated in a mapping, no value beginning with a quote or other "
                   "YAML indicator (apart from the exact pre-commit types: and types_or: lists, "
-                  "the workflow's one pinned quoted value `python-version: \"3.14\"` and an "
+                  "the workflow's one pinned quoted value `python-version: \"3.14.11\"` and an "
                   "excluded step's `run: |`), and at each level only the keys of "
                   "WORKFLOW_SKELETON or PRECOMMIT_SKELETON in .claude/skills/corpus-management/tools/lint-audit-gate-parity.py")
 # Characters YAML (1.1, as PyYAML reads it) takes as a line break besides LF.
@@ -1213,8 +1213,8 @@ def _yaml_value_problem(key: str, value: str, flow_lists: dict[str, frozenset[st
         if key in pinned_quoted and value == pinned_quoted[key]:
             return None
         return (f"has a {key} value that begins with a quote; no value is quoted apart from "
-                f"the workflow's python-version: \"3.14\" exactly, so a quote never stays open "
-                f"across lines")
+                f"the workflow's python-version: \"3.14.11\" exactly, so a quote never stays "
+                f"open across lines")
     if key in flow_lists and value.startswith("["):
         if value in flow_lists[key]:
             return None

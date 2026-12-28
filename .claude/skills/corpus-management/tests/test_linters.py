@@ -36286,7 +36286,7 @@ class AuditGateParityTests(LinterTestCase):
                          "          fetch-depth: 0\n")
     _WF_SETUP_PYTHON_STEP = ("      - name: Set up Python\n        uses: actions/setup-python@"
                              "0123456789abcdef0123456789abcdef01234567 # v1\n        with:\n"
-                             '          python-version: "3.14"\n')
+                             '          python-version: "3.14.11"\n')
     _WF_INSTALL_STEP = ("      - name: Install pinned dependencies\n"
                         "        run: python3 -m pip install -r requirements.txt\n")
     _WORKFLOW_HEAD = (_WORKFLOW_JOB_HEAD + _WF_CHECKOUT_STEP + _WF_SETUP_PYTHON_STEP
@@ -37055,7 +37055,7 @@ class AuditGateParityTests(LinterTestCase):
                 + "      - name: Set up Python\n"
                 "        uses: actions/setup-python@0123456789abcdef0123456789abcdef01234567"
                 " # v1\n        with:\n"
-                "          python-version: \"3.14\"\n\n      # A comment between steps.\n"
+                "          python-version: \"3.14.11\"\n\n      # A comment between steps.\n"
                 + self._WF_INSTALL_STEP +
                 "      - name: A\n        run: python3 .claude/skills/corpus-management/tools/a.py\n"
                 "      - name: Alignment-citation register check\n"
@@ -37123,7 +37123,7 @@ class AuditGateParityTests(LinterTestCase):
         # In the earlier repository, with the line-shape reader, a quoted value left open
         # was closed on a later comment line, which gate 35 skipped, so YAML read the gate
         # steps or hooks between as part of the value. No value may begin with a quote now,
-        # apart from the one pinned python-version: "3.14"
+        # apart from the one pinned python-version: "3.14.11"
         # (test_python_version_is_one_pinned_quoted_value).
         cases = []
         for quote in ('"', "'"):
@@ -37142,7 +37142,7 @@ class AuditGateParityTests(LinterTestCase):
     # every quoted value, so the workflow's python-version was unquoted, and YAML reads an
     # unquoted `3.10` as the float 3.1. The line is quoted again and allowed as one exact
     # pinned value, keyed by key name.
-    _WF_PYTHON = '          python-version: "3.14"\n'
+    _WF_PYTHON = '          python-version: "3.14.11"\n'
 
     def test_python_version_is_one_pinned_quoted_value(self) -> None:
         # Failed in the earlier repository under the first fixed-skeleton version of the
@@ -37171,27 +37171,27 @@ class AuditGateParityTests(LinterTestCase):
         self.assertEqual(set(versions), {self._WF_PYTHON})
         result = self._run_yaml_edits()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(agp.WORKFLOW_PINNED_QUOTED_VALUES, {"python-version": '"3.14"'})
+        self.assertEqual(agp.WORKFLOW_PINNED_QUOTED_VALUES, {"python-version": '"3.14.11"'})
 
     def test_other_quoted_python_versions_are_refused(self) -> None:
-        # Only the exact text "3.14", opened and closed on its line with nothing after it, is
-        # allowed; another version, single quotes, a trailing comment and an unclosed quote
-        # (which would leave a later comment line inside the value) are refused, and so is
-        # the same text under another key.
+        # Only the exact text "3.14.11", quoted, opened and closed on its line with nothing
+        # after it, is allowed; a shortened number, another version, single quotes, a trailing
+        # comment, an unclosed quote (which would leave a later comment line inside the value)
+        # and an unquoted number are refused, and so is the same text under another key.
         quote = "value that begins with a quote"
+        unquoted = "has a with mapping other than the pinned"
+        key = "          python-version: "
         self._assert_yaml_edits_refused(tuple(
-            (label, quote, ((surface, old, new),))
-            for label, surface, old, new in (
-                ('"3.12"', self._WF, self._WF_PYTHON, '          python-version: "3.12"\n'),
-                ("'3.14'", self._WF, self._WF_PYTHON, "          python-version: '3.14'\n"),
-                ('"3.14" # x', self._WF, self._WF_PYTHON,
-                 '          python-version: "3.14" # x\n'),
-                ('"3.14 left open', self._WF, self._WF_PYTHON,
-                 '          python-version: "3.14\n'),
-                ('fetch-depth "3.14"', self._WF, "          fetch-depth: 0\n",
-                 '          fetch-depth: "3.14"\n'),
-                ('pre-commit "3.14"', self._PC, self._PC_LANGUAGE_FILES,
-                 '        files: "3.14"\n'))))
+            (value, message, ((self._WF, self._WF_PYTHON, key + value + "\n"),))
+            for message, values in (
+                (quote, ('"3.14"', '"3.14.1"', '"3.12"', "'3.14.11'", '"3.14.11" # x', '"3.14.11')),
+                (unquoted, ("3.14.11", "3.14")))
+            for value in values))
+        self._assert_yaml_edits_refused((
+            ('fetch-depth "3.14.11"', quote, ((
+                self._WF, "          fetch-depth: 0\n", '          fetch-depth: "3.14.11"\n'),)),
+            ('pre-commit "3.14.11"', quote, ((
+                self._PC, self._PC_LANGUAGE_FILES, '        files: "3.14.11"\n'),))))
 
     def test_step_or_hook_outside_its_list_is_refused(self) -> None:
         # In the earlier repository a `- name:` or `- id:` line was read as a step or hook
@@ -49283,7 +49283,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
     # Exact path, policy, mode, sha256. Update only after path-argument review.
     INVENTORY = """
         detect-collection-candidates.py NO_FS F d18a8090aa251bae2b14d4aeaf740fd96314cb2628f26c4f8f33f2f714acbb60
-        README.md DATA M 792dc43c6f9b9db61b458088573611d2ea1b6af7f0af66de768da1769f1bc6c0
+        README.md DATA M 70c8bf1d0cdf300043413b7f434ca95978cfa9b76502151cede62f6f1ddc41bf
         adopt-bootstrap-ref.py OWN F ec19e2c45233ad02ca422349c0778a3c17463e6fc23fe9bf0591d822ac8d531c
         adopt-preflight-guard.py FIXED F 73ab980af0fa53c8a485af18b7bdaee1b7bfef218c37982593e30c66d7f85f66
         aiqt_bootstrap.py PASSIVE F 1f617d3d14213da6e225dabc21c49c253a3738531304e5c7924e87878c1d2206
@@ -49348,7 +49348,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-aiqt-vendor-digest.py NO_FS F 49f26e0c53d3c6c5b88c455204bec8a092ddca252890e189f4dc988baf0e7c8d
         lint-alignment-citation-existence.py CWD F e7792b9664730a6b542285fa654de20ec9d39af7aa6cb553813ff2efa865152c
         lint-allowlist-spec-parity.py NO_FS F e8f452096456f55cd880fdb79b01ac18cadbcbfc966b67e1ab9b9ef43e8ea1db
-        lint-audit-gate-parity.py OWN F 310554da1c651e5e51a241e022384a35a664e0ed20524b875880b69e8ff100e7
+        lint-audit-gate-parity.py OWN F a16cf48ade098b690b9b59e86281811e812485e44f8fdd66d237e18f9d829764
         lint-audit-spec-detailed-prose.py OWN F 49ba119b94f997b1c35560dab6087ef16c936a09c02a84f3fa02a1925412e390
         lint-bare-normative-shall.py ROOT F 0de8d8f46a8d953aa02ca38c8b86d8f08a5c642e1b900483f3008c2c3983e203
         lint-baseline-pin.py OWN F 33cbe14512f04fb1da1c9c0a44e53ecaef7e618968e8314a48b812b30595035a
