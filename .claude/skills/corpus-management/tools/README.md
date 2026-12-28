@@ -1,6 +1,6 @@
 # Repository tooling
 
-**Version:** 0.1.1\
+**Version:** 0.1.2\
 **Date:** 2026-12-28
 
 The Corpus-Management compiler (`build-corpus-management.py`) generates two full always-loaded
@@ -179,7 +179,7 @@ Direct `.claude/skills/corpus-management/tools/pre-push-guard.sh` runs remain av
 Every guarded push reruns the guard, even after a direct pass or transport
 failure. Output streams through a regular temporary file with the guard's exit
 status preserved. The guard environment allows only `LANG`, `LC_*`,
-`TMPDIR`, `TERM`, `GRC_STORE`, `GRC_EXTRA_SUITE_ROOT`, `SSH_AUTH_SOCK` and the
+`TMPDIR`, `TERM`, `GRC_STORE`, `GRC_EXTRA_SUITE_ROOT`, `GRC_PASSED_RUN`, `SSH_AUTH_SOCK` and the
 lowercase and uppercase
 `http_proxy`, `https_proxy`, `ftp_proxy`, `all_proxy` and `no_proxy` variables.
 `GRC_STORE` is a deliberate caller-controlled store selection. Unset or empty, the store is
@@ -194,7 +194,12 @@ root when relative (`./none` for a folder of that name), and needs no marker. A 
 push refuses an unmarked `private` and `GRC_STORE=none`.
 `GRC_EXTRA_SUITE_ROOT` passes through so that a push through the hook runs the
 guard's step 1c (the extra suite) as a direct guard run does; unset, there is
-no step 1c. Askpass settings
+no step 1c. `GRC_PASSED_RUN` names a run of the test machine whose pass the guard may
+accept in place of most audit gates, on the conditions in its header ("Accepted pass of the
+test machine"); the full path and a pages-only push then run the tests that need
+`grc_library_ref` as step 1d, the pages-only push in place of its listed classes,
+and the guard refuses the push without that library. `GRC_PASSED_RUN_PROGRAM`, which names
+another program to ask and is for the guard's tests, does not pass through. Askpass settings
 and global Git credential helpers, URL rewrites and SSH command settings are
 not preserved. Helpers outside the fixed PATH are unavailable; a failed fetch
 prints a warning that delta gates may use a stale local base.
@@ -234,7 +239,7 @@ generator `.web/build.py` among them) or `.web/site-card/` takes the full guard:
 Python there is tooling, and the linter regression suite tests `.web/build.py`
 and the `.web/site-card/` scripts. A
 deletion, rename, type or mode change, gitlink, symlink, path with a character
-outside `A-Z a-z 0-9 . _ / + @ -`, or any other path means the full guard, as
+outside `A-Z a-z 0-9 . _ / + @ -`, or any other path (pages apart, below) means the full guard, as
 do an unreadable or empty diff, more than one merge base, a git config setting
 that can hide changes (`diff.ignoreSubmodules`, `diff.relative`, any
 submodule's `ignore` key), `HEAD_REF` other than HEAD, or
@@ -250,12 +255,30 @@ full. The FULL guard path shows them as the runner does: each gate runs with
 a per-gate `GRC_RUNNER_ECHO_TOKEN`, a passing gate's `DUE-SOON` lines are
 always echoed, and its `WARN` and `NOTE` lines are echoed when the gate
 printed the runner-echo marker with that token (gates 6, 72, 106 and 113).
-It prints a `FAST PATH` line naming the changed paths. The guard filters
+It prints a `FAST PATH` line naming the changed paths.
+
+Pages-only fast path: a push that is not site-only also takes the fast path
+when every changed path is a `.md` file (mode 100644) in one of the 13 page
+folders, a file generated from the pages (`taxonomy.yml`, `narrative.yml`,
+`.web/corpus-link-manifest.md`), or `README.md` with only the numbers of its
+version and date lines changed. A `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md` or `GEMINI.md`, any part of a path that begins with a dot, and anything under
+a `.claude` folder in a page folder is not a page. In place of the palette gate and `test_web_draft.py` it runs
+the gate 36 test classes that
+[`page-test-classes.txt`](../data/page-test-classes.txt) lists, in at most six
+parallel checkouts made and removed as those of the full guard are. A failing
+class fails the push, and so does a group that ends without unittest's `Ran`
+line and a last line `OK`, or a listed class in which no test ran or every test
+was skipped. After an accepted pass (`GRC_PASSED_RUN`, above) these classes do
+not run, because the pass covers the whole of gate 36. The nightly run of the whole suite finds what the list
+lacks.
+
+On both paths the guard filters
 gate 36 from the validated roster, and `run_all_audits.sh` has no skip option. Skipped locally on
 the fast path only, and left to the local server run behind the
 `local-quality` commit status: gate 36 (every
 regression test except `.claude/skills/corpus-management/tests/test_web_draft.py`, and the completeness checks
-of `run-linter-regression.py`). The FULL guard runs gate 36 whole, with the
+of `run-linter-regression.py`). Unless a pass is accepted (`GRC_PASSED_RUN`,
+above), the FULL guard runs gate 36 whole, with the
 private store present (maintainer decision 2026-11-05), after the other
 gates: six parallel `run-linter-regression.py --shard i/6` runs, each in its
 own temporary detached checkout of the commit being pushed (`git worktree add
@@ -492,7 +515,7 @@ directory: the `guard-owner` record there, then one beside the git record
 of each checkout. It is known from then until a passing step 1b removes
 its shard directory and checkouts (and, with them, those records), or for
 as long as a failed or interrupted run lasts.
-A fast-path run or a roster validation failure never writes one; a full run has none before step 1b (step 1, every runner gate but gate 36, and
+A pages-only run writes one when its test classes start (none after an accepted pass). A site-only run or a roster validation failure never writes one; a full run has none before step 1b (step 1, every runner gate but gate 36, and
 step 1b until its `guard-owner` record is written) or after a passing step
 1b (steps 2 and 3); and the scan does not read the records of another
 clone's run whose shard directory is under another `TMPDIR`. A process of
@@ -530,7 +553,8 @@ pull request head, which posts the `local-quality` commit status that
 merge requires; the GitHub Actions job runs the CI subset, informational
 collection detection, the web generator health check and the delta gates.
 Residual: a failure in a
-regression test that a site-only change causes is first seen in that
+regression test that a site-only change causes, or a pages-only change in
+a class the list lacks, is first seen in that
 local server run, not before the push. The guard's header gives the
 exact rules.
 

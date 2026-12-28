@@ -25741,7 +25741,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
             ".working/CHANGELOG.md": "# Changelog\n",
             "README.md": "# Library\n",
             "NOTICE.md": "# Notice\n",
-            "ai/policy-fixture.md": "# Policy\n",
+            "docs/policy-fixture.md": "# Policy\n",
             ".claude/skills/corpus-management/tests/test_linters.py": "# Fixture test module\n",
         }.items():
             path = self.root / rel
@@ -26262,7 +26262,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
             "print('WARN unopted warn line')\n", encoding="utf-8")
         self.add_fixture_gates(("Fixture echo audit", "fixture-echo.py"),
                                ("Fixture silent audit", "fixture-silent.py"))
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         result, _ran = self.run_guard()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("      DUE-SOON  fixture band", result.stdout)
@@ -26290,7 +26290,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assertNotIn("run-store-dependent-tests", guard)
         self.assertNotIn("store-dependent-tests.txt", guard)
         for label, path in (("fast", ".web/templates-draft/landing.html"),
-                            ("full", "ai/policy-fixture.md")):
+                            ("full", "docs/policy-fixture.md")):
             with self.subTest(path=label):
                 self.change(path)
                 result, ran = self.run_guard()
@@ -26305,7 +26305,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # fixtures are never seen by another; two shards sharing a working
         # tree (or running in this clone's) fail here. A passing run
         # removes every checkout and the shard directory.
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         head = self.git("rev-parse", "HEAD").stdout.strip()
         result, _ran = self.run_guard()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -26352,7 +26352,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # being pushed, with the variable and the store; the run passes
         # and removes every checkout. A set but empty value still reaches
         # that step, whose runner refuses it.
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         extra_log = Path(str(self.shards_log) + ".extra")
         for value in (str(Path(self.tmp.name) / "extra-suite"), ""):
             with self.subTest(value=value):
@@ -26396,7 +26396,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # keeps every checkout and log, its own log among them; the
         # leftover report does not call that log something this guard
         # does not make.
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         result, _ran = self.run_guard(
             GRC_EXTRA_SUITE_ROOT=str(Path(self.tmp.name) / "extra-suite"),
             FIXTURE_EXTRA_RC="5")
@@ -26439,7 +26439,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         import time
         self.set_guard_constant("REGRESSION_SHARD_STOP_GRACE", 2)
         self.move_base("Shorter stop grace")
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         marks = Path(self.tmp.name) / "hang-extra"
         hang = self.hold_shards(marks)
         out_path = Path(self.tmp.name) / "guard.out"
@@ -26521,7 +26521,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
                               encoding="utf-8")
         self.set_guard_constant("REGRESSION_SHARD_STOP_GRACE", 2)
         self.move_base("Guard signals itself in step 1c")
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         env = dict(self.env, GRC_EXTRA_SUITE_ROOT=str(Path(self.tmp.name) / "extra-suite"))
         if hang:
             marks = Path(self.tmp.name) / "hang-extra"
@@ -26632,7 +26632,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.set_guard_constant("REGRESSION_EXTRA_SUITE_TIMEOUT", 3)
         self.set_guard_constant("REGRESSION_SHARD_STOP_GRACE", 2)
         self.move_base("Shorter step 1c limits")
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         marks = Path(self.tmp.name) / "hang-extra"
         hang = self.hold_shards(marks)
         out_path = Path(self.tmp.name) / "guard.out"
@@ -26715,9 +26715,9 @@ class PrePushGuardFastPathTests(unittest.TestCase):
                        check=True, capture_output=True, text=True, timeout=30)
         subprocess.run([sys.executable, "-I",
                         ".claude/skills/corpus-management/tools/check-staged-paths.py",
-                        "--declare", "--", "ai/policy-fixture.md"], cwd=self.root, env=self.env,
+                        "--declare", "--", "docs/policy-fixture.md"], cwd=self.root, env=self.env,
                        check=True, capture_output=True, text=True, timeout=30)
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         head = self.git("rev-parse", "HEAD").stdout.strip()
         value = str(Path(self.tmp.name) / "extra-suite")
         result = subprocess.run(
@@ -26777,9 +26777,9 @@ class PrePushGuardFastPathTests(unittest.TestCase):
             (parent / name / "nested" / "keep.md").write_text(name + "\n", encoding="utf-8")
         subprocess.run([sys.executable, "-I",
                         ".claude/skills/corpus-management/tools/check-staged-paths.py",
-                        "--declare", "--", "ai/policy-fixture.md"], cwd=self.root, env=self.env,
+                        "--declare", "--", "docs/policy-fixture.md"], cwd=self.root, env=self.env,
                        check=True, capture_output=True, text=True, timeout=30)
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         result, _ran = self.run_guard(GRC_STORE="../private")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         runs = self.shard_runs()
@@ -26885,7 +26885,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # fixture's built environment (Python may add LC_CTYPE, PEP 538).
         import signal
         import time
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         marks = Path(self.tmp.name) / "hang"
         hang = self.hold_shards(marks)
         release = hang["FIXTURE_SHARD_RELEASE"]
@@ -29954,7 +29954,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # directory; for "scan", what earlier runs left. A python3 shim
         # fails the report in one mode (exit 3, or ended by SIGALRM as at
         # the 5-second bound) and runs everything else.
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         real_python = shutil.which("python3", path=self.env.get("PATH"))
         shim = Path(self.tmp.name) / "pyshim"
         shim.mkdir()
@@ -30002,7 +30002,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # another directory, the WARNING of the scan-mode report, the
         # WARNING of a report that failed, or a removal command after it.
         # assert_left_report back on incomplete_scan alone fails this test.
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         real_python = shutil.which("python3", path=self.env.get("PATH"))
         shim = Path(self.tmp.name) / "pyshim"
         shim.mkdir()
@@ -30471,7 +30471,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # worktree remove -- <checkout>, which removes only that record (an
         # unrelated stale record stays), and never git worktree prune.
         # Otherwise the record is INSPECT, saying what was not proved.
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         failed, _ran = self.run_guard(FIXTURE_SHARD_FAIL="3")
         self.assertEqual(failed.returncode, 7, failed.stdout + failed.stderr)
         kept = sorted(re.findall(r"^  shard \d: \S+ \(checkout (\S+), log \S+\)$",
@@ -30804,7 +30804,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # never claims the checkouts were removed. Shard 2 deletes its
         # checkout's .git file, so git refuses to remove it; the printed
         # command then removes its registration.
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         result, _ran = self.run_guard(FIXTURE_SHARD_BREAK_CHECKOUT="2")
         output = result.stdout + result.stderr
         self.assertEqual(result.returncode, 0, output)
@@ -30842,7 +30842,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         shutil.rmtree(other.parent)
         before = self.git("worktree", "list", "--porcelain").stdout
         self.assertIn("worktree %s\n" % other, before)
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         result, _ran = self.run_guard(FIXTURE_SHARD_BREAK_CHECKOUT="2")
         output = result.stdout + result.stderr
         self.assertEqual(result.returncode, 0, output)
@@ -30873,7 +30873,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # directory is gone; run then, that command removes its
         # registration.
         import shlex
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         result, _ran = self.run_guard(FIXTURE_SHARD_BREAK_CHECKOUT="2",
                                       FIXTURE_SHARD_KEEP_CHECKOUT="2")
         output = result.stdout + result.stderr
@@ -30919,7 +30919,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # and its registration is absent from git worktree list afterwards.
         # The guard says so, with no command for that checkout (there is
         # nothing left to remove), and runs no git worktree prune.
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         result, _ran = self.run_guard(FIXTURE_SHARD_UNREGISTER_CHECKOUT="2")
         output = result.stdout + result.stderr
         self.assertEqual(result.returncode, 0, output)
@@ -30954,7 +30954,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # uses it, and prints no git worktree remove command for that
         # checkout (there is no registration to remove).
         import shlex
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         result, _ran = self.run_guard(FIXTURE_SHARD_KEEP_CHECKOUT="2")
         output = result.stdout + result.stderr
         broken = [run["cwd"] for run in self.shard_runs() if run["argv"][2] == "2/6"]
@@ -31009,7 +31009,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # exception type and message, naming the shard directory bash-quoted
         # with printf %q, as bash_quoted gives it) before its WARNING, never
         # as a Python traceback.
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         result, _ran = self.run_guard(FIXTURE_SHARD_KEEP_CHECKOUT="2")
         output = result.stdout + result.stderr
         broken = [run["cwd"] for run in self.shard_runs() if run["argv"][2] == "2/6"]
@@ -31054,7 +31054,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         (shim / "python3").chmod(0o755)
         odd = Path(self.tmp.name) / "shard tmp\tdir\r\nnext"
         odd.mkdir()
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         result, _ran = self.run_guard(TMPDIR=str(odd),
                                       PATH=str(shim) + os.pathsep + self.env.get("PATH", ""))
         output = result.stdout + result.stderr
@@ -31096,7 +31096,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
             "        printf '%%s\\n' 'first removal message' 'second removal message' >&2\n"
             '        exit 3 ;;\nesac\nexec %s "$@"\n' % shlex.quote(real), encoding="utf-8")
         (shim / "python3").chmod(0o755)
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         result, _ran = self.run_guard(PATH=str(shim) + os.pathsep + self.env.get("PATH", ""))
         output = result.stdout + result.stderr
         self.assertEqual(result.returncode, 0, output)
@@ -31129,7 +31129,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # printed, removes the registration that is in fact still there.
         path = self.git_shim('if [ -n "${FIXTURE_GIT_WORKTREE_LIST_FAIL}" ] '
                              '&& [ "$1" = worktree ] && [ "$2" = list ]; then exit 3; fi')
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         result, _ran = self.run_guard(FIXTURE_SHARD_BREAK_CHECKOUT="2",
                                       FIXTURE_GIT_WORKTREE_LIST_FAIL="1", **path)
         output = result.stdout + result.stderr
@@ -31171,7 +31171,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         other = Path(self.tmp.name) / "other checkout"
         self.git("worktree", "add", "--detach", str(other), "HEAD")
         other = os.path.realpath(other)
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         result, _ran = self.run_guard(FIXTURE_SHARD_BREAK_CHECKOUT="2", TMPDIR=str(odd))
         output = result.stdout + result.stderr
         self.assertEqual(result.returncode, 0, output)
@@ -31204,7 +31204,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # FLIP TABLE: a failing shard fails the push with that shard's own
         # exit status (7 here), read directly; the later steps do not run,
         # and every checkout and log is kept, its path printed.
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         result, ran = self.run_guard(FIXTURE_SHARD_FAIL="3")
         self.assertEqual(result.returncode, 7, result.stdout + result.stderr)
         self.assertIn("gate 36 local shard 3/6: rc=7", result.stdout)
@@ -31242,7 +31242,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # before the reconcile runs, keeping the checkouts. A reconcile
         # refusal (malformed outputs) and a reconcile failure (another unit
         # set) each fail the push with the reconcile's status.
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         for env, rc, expected in (
                 ({"FIXTURE_SHARD_NO_OUTPUT": "5"}, 2,
                  ["pre-push guard FAILED at gate 36 local shards (rc=2): shard(s) 5 of 6 "
@@ -31310,7 +31310,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         stub = self.root / self.REGRESSION_SCRIPT
         stub.write_text(stub.read_text(encoding="utf-8").replace(
             "    sys.exit(7)\n", "    sys.exit(5 if index == '4' else 7)\n"), encoding="utf-8")
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         for failing, rc in (("4,6", 5), ("2,4", 7)):
             with self.subTest(failing=failing):
                 result, _ran = self.run_guard(FIXTURE_SHARD_FAIL=failing)
@@ -31387,19 +31387,19 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assertEqual(guard.count("--roster-commands "), 1)
         # The full path runs every runner gate but gate 36 (assert_full_guard
         # carries the gate-by-gate check), never the whole runner.
-        self.change(".web/templates-draft/landing.html", "ai/policy-fixture.md")
+        self.change(".web/templates-draft/landing.html", "docs/policy-fixture.md")
         result, ran = self.run_guard()
-        self.assert_full_guard(result, ran, "ai/policy-fixture.md is not a site-only path")
+        self.assert_full_guard(result, ran, "docs/policy-fixture.md is not a site-only path")
         self.assertNotIn("fast path gate:", result.stdout)
 
     def test_full_guard_runs_every_gate_but_36(self):
         # FLIP TABLE: the guard no longer runs gate 36 and still runs the
         # rest, on the full path too, by the runner's own gate names in
         # runner order.
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         result, ran = self.run_guard()
         self.assert_full_guard(result, ran,
-                               "ai/policy-fixture.md is not a site-only path")
+                               "docs/policy-fixture.md is not a site-only path")
         gates = [(name, " ".join(cmd.split()))
                  for name, cmd in self.RUN_GATE_RE.findall(self.gate_lines)]
         expected = [name for name, cmd in gates if cmd != self.REGRESSION_SCRIPT]
@@ -31410,9 +31410,9 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assertNotIn("Linter regression test suite", labels)
 
     def test_corpus_document_takes_full_guard(self):
-        self.change(".web/templates-draft/landing.html", "ai/policy-fixture.md")
+        self.change(".web/templates-draft/landing.html", "docs/policy-fixture.md")
         result, ran = self.run_guard()
-        self.assert_full_guard(result, ran, "ai/policy-fixture.md is not a site-only path")
+        self.assert_full_guard(result, ran, "docs/policy-fixture.md is not a site-only path")
 
     def test_tools_file_takes_full_guard(self):
         self.change(".web/templates-draft/landing.html", ".claude/skills/corpus-management/tools/lint-links.py")
@@ -31619,7 +31619,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
                 self.assertIn(f"stub finding in {script}", result.stdout)
                 self.assertIn(f"FAILED at {label} (rc=3)", result.stdout)
-                self.assertNotIn("PASS", result.stdout)
+                self.assertNotIn("guard PASS", result.stdout)
                 for later in not_run + [".claude/skills/corpus-management/tools/build-reference-manifest.py"]:
                     self.assertNotIn(later, ran)
 
@@ -31773,9 +31773,9 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assertIn(".claude/skills/corpus-management/tests/test_web_draft.py", ran)
 
     def test_inherited_errexit_other_push_takes_full_guard(self):
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         result, ran = self.run_guard(SHELLOPTS="errexit")
-        self.assert_full_guard(result, ran, "ai/policy-fixture.md is not a site-only path")
+        self.assert_full_guard(result, ran, "docs/policy-fixture.md is not a site-only path")
         self.assertIn("Safe to push", result.stdout)
 
     def test_inherited_errexit_full_guard_delta_failure_keeps_its_status(self):
@@ -31785,13 +31785,196 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         with delta.open("a", encoding="utf-8") as stream:
             stream.write("exit 7\n")
         self.move_base("Failing delta runner")
-        self.change("ai/policy-fixture.md")
+        self.change("docs/policy-fixture.md")
         result, ran = self.run_guard(SHELLOPTS="errexit")
         self.assertEqual(result.returncode, 7, result.stdout + result.stderr)
         self.assertIn("running the full guard", result.stdout)
         self.assertIn("pre-push guard 2/3: run-pr-time-checks.sh", result.stdout)
         self.assertIn(".claude/skills/corpus-management/tools/run-pr-time-checks.sh", ran)
         self.assertNotIn("Safe to push", result.stdout)
+
+    PAGE_LIST = ".claude/skills/corpus-management/data/page-test-classes.txt"
+
+    def pages_base(self):
+        """A base with pages, the files generated from them, and eight listed test
+        classes, of which PageTests reads the pages. Returns its commit."""
+        tests = ".claude/skills/corpus-management/tests/"
+        for rel, body in {
+                "ai/policy.md": "good\n", "governance/portal.md": "good\n",
+                "governance/maturity-scorecard.md": "good\n",
+                ".claude/skills/corpus-management/data/taxonomy.yml": "good\n",
+                ".claude/skills/corpus-management/data/narrative.yml": "good\n",
+                ".web/corpus-link-manifest.md": "good\n",
+                "README.md": "# Library\n\n**Date:** 2026-12-01\\\nText\n\n-- old\n",
+                self.PAGE_LIST: "# A comment\ntest_page_fixture.PageTests\n" + "".join(
+                    "test_page_fixture.Quiet%dTests\n" % n for n in range(7)),
+                tests + "regression-shard-weights.json": '{"units": {}}\n',
+                tests + "test_page_fixture.py":
+                    "import unittest\nfrom pathlib import Path\n"
+                    "ROOT = Path(__file__).resolve().parents[4]\n"
+                    "class PageTests(unittest.TestCase):\n"
+                    "    def test_no_planted_fault(self):\n"
+                    "        for path in ROOT.glob('ai/*.md'):\n"
+                    "            self.assertNotIn('PLANTED', path.read_text(), str(path))\n"
+                    + "".join("class Quiet%dTests(unittest.TestCase):\n"
+                              "    def test_nothing(self):\n        pass\n" % n for n in range(7)),
+        }.items():
+            (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / rel).write_text(body, encoding="utf-8")
+        self.move_base("Pages base")
+        return self.git("rev-parse", "HEAD").stdout.strip()
+
+    def test_pages_only_change_runs_the_listed_classes(self):
+        self.pages_base()
+        for rel in ("ai/policy.md", "governance/portal.md", "governance/maturity-scorecard.md",
+                    ".claude/skills/corpus-management/data/taxonomy.yml",
+                    ".claude/skills/corpus-management/data/narrative.yml",
+                    ".web/corpus-link-manifest.md"):
+            (self.root / rel).write_text("changed\n", encoding="utf-8")
+        (self.root / "ai/new.md").write_text("new\n", encoding="utf-8")
+        readme = self.root / "README.md"
+        readme.write_text(readme.read_text(encoding="utf-8").replace("12-01", "12-02"), encoding="utf-8")
+        self.commit("Pages")
+        result, ran = self.run_guard()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("FAST PATH: pages-only change", result.stdout)
+        self.assertIn(".web/build.py", ran)
+        self.assertEqual(self.shard_runs(), [])
+        # Six processes for the eight classes, and each class ran once.
+        self.assertIn("passed as 6 local shards", result.stdout)
+        self.assertEqual(sum(map(int, re.findall(r"rc=0; Ran (\d+) tests? in", result.stdout))), 8)
+        self.assertEqual(list(self.shard_tmp.glob("grc-gate36-shards.*")), [])
+
+    def test_pages_only_change_with_a_planted_fault_fails_with_the_class_name(self):
+        self.pages_base()
+        (self.root / "ai/policy.md").write_text("PLANTED\n", encoding="utf-8")
+        self.commit("Fault")
+        result, _ran = self.run_guard()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("FAST PATH: pages-only change", result.stdout)
+        self.assertRegex(result.stdout, r"(?m)^FAIL: test_no_planted_fault \(tests\.test_page_fixture\.PageTests\b")
+        self.assertNotIn("Safe to push", result.stdout)
+
+    def test_pages_with_anything_else_take_the_full_guard(self):
+        # The first gate fails, so each full guard ends soon after it says why it runs.
+        first = self.RUN_GATE_RE.findall(self.gate_lines)[0][1].split()[0]
+        (self.root / first).write_text("raise SystemExit(9)\n", encoding="utf-8")
+        good = self.pages_base()
+        # This setting joins hunks, which would hide that a line of README.md moved.
+        self.git("config", "diff.interHunkContext", "9")
+        tools = ".claude/skills/corpus-management/tools/"
+
+        def write(rel, text="# edit\n"):
+            (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
+            with (self.root / rel).open("a", encoding="utf-8") as stream:
+                stream.write(text)
+
+        def readme(old, new):
+            path = self.root / "README.md"
+            body = path.read_text(encoding="utf-8").replace("12-01", "12-02")
+            self.assertIn(old, body)
+            path.write_text(body.replace(old, new), encoding="utf-8")
+
+        page, regular = "%s is not a pages-only change", "%s is not an added or modified regular file"
+        portal = self.root / "governance/portal.md"
+        # Each case: the path the reason must name, the reason and the change.
+        cases = {name: (rel, page, lambda rel=rel: write(rel)) for name, rel in {
+            "tool": tools + "lint-links.py", "guard": tools + "pre-push-guard.sh",
+            "test": ".claude/skills/corpus-management/tests/test_linters.py",
+            "setting": ".claude/settings.json", "list": self.PAGE_LIST,
+            "unknown path": "elsewhere/page.md", "not a page": "ai/data.json",
+            "site file": ".web/templates-draft/landing.html",
+            "agent instructions": "ai/CLAUDE.md", "other agent instructions": "ai/deep/AGENTS.md",
+            "agent settings": "ai/.claude/skills/x/SKILL.md",
+            "local agent instructions": "ai/CLAUDE.local.md", "third agent instructions": "ai/deep/GEMINI.md",
+            "folder with a dot": "ai/.agents/skills/x/SKILL.md", "file with a dot": "ai/.page.md"}.items()}
+        cases.update({"readme " + name: ("README.md", page, lambda edit=edit: readme(*edit)) for name, edit in {
+            "other text": ("Text", "Other text"), "added line like a header": ("Text\n", "Text\n++ smuggled line\n"),
+            "removed line like a header": ("-- old\n", ""),
+            "date with a tail": ("12-02\\", "12-02 [x](http://e.example)\\"),
+            "second date line": ("Text\n", "Text\n**Date:** 2026-12-02\\\n"),
+            "date line at the end": ("**Date:** 2026-12-02\\\nText\n\n-- old\n",
+                                     "Text\n\n-- old\n**Date:** 2026-12-02\\\n")}.items()})
+        cases["deletion"] = ("governance/portal.md", regular, portal.unlink)
+        cases["rename"] = ("governance/portal.md", regular, lambda: portal.rename(self.root / "ai/portal.md"))
+        cases["link"] = ("ai/link.md", regular, lambda: (self.root / "ai/link.md").symlink_to("policy.md"))
+        cases["mode"] = ("governance/portal.md", regular, lambda: portal.chmod(0o755))
+        cases["new file with another mode"] = (
+            "ai/run.md", page, lambda: (write("ai/run.md"), (self.root / "ai/run.md").chmod(0o755)))
+        for name, (rel, reason, act) in cases.items():
+            with self.subTest(case=name):
+                # Without the clean, a file an earlier guard run left would decide the case.
+                self.git("reset", "-q", "--hard", good)
+                self.git("clean", "-qfd")
+                write("ai/policy.md")
+                act()
+                self.commit(name)
+                result, _ran = self.run_guard()
+                self.assertIn("running the full guard (", result.stdout, result.stderr)
+                self.assertIn(reason % rel, result.stdout)
+                self.assertNotIn("FAST PATH", result.stdout)
+        for text in ("", "# Only a comment\n", "test_page_fixture\n", "test_page_fixture.PageTests; true\n"):
+            with self.subTest(listing=text):
+                self.git("reset", "-q", "--hard", good)
+                self.git("clean", "-qfd")
+                (self.root / self.PAGE_LIST).write_text(text, encoding="utf-8")
+                self.move_base("List")
+                self.change("ai/policy.md")
+                result, _ran = self.run_guard()
+                self.assertIn("page-test-classes.txt cannot be used", result.stdout, result.stderr)
+                self.assertNotIn("FAST PATH", result.stdout)
+
+    def test_page_classes_without_a_whole_result_fail(self):
+        # Quiet5Tests runs in one group after PageTests, which passes.
+        good = self.pages_base()
+        module = self.root / ".claude/skills/corpus-management/tests/test_page_fixture.py"
+        ended = "it ended with status 0 but without unittest's Ran line and a last line OK\n"
+        idle = "no test ran, or every test was skipped, in: tests.test_page_fixture.Quiet5Tests\n"
+        skip, nothing = "    @unittest.skip('x')\n", "    def test_nothing(self):\n        pass\n"
+        for name, body, reason in (
+                ("early end", "    def test_a(self):\n        self.fail()\n"
+                              "    def test_b(self):\n        import os\n        os._exit(0)\n", ended),
+                ("output after the result", "    def test_a(self):\n        import atexit\n"
+                                            "        atexit.register(print, 'late')\n", ended),
+                ("failure hidden at the exit", "    def test_a(self):\n        import atexit, os\n"
+                    "        atexit.register(lambda: (print('OK', flush=True), os._exit(0)))\n"
+                    "        self.fail()\n", ended),
+                ("every test skipped", skip + nothing, idle),
+                ("every subTest skipped", "    def test_a(self):\n        for n in range(2):\n"
+                                          "            with self.subTest(n=n):\n"
+                                          "                self.skipTest('x')\n", idle),
+                ("class skipped at its start", "    @classmethod\n    def setUpClass(cls):\n"
+                                               "        raise unittest.SkipTest('x')\n" + nothing, idle),
+                ("no test", "    x = 1\n", idle),
+                ("one test skipped", nothing + skip + "    def test_other(self):\n        pass\n", None)):
+            with self.subTest(name):
+                self.git("reset", "-q", "--hard", good)
+                self.git("clean", "-qfd")
+                old = "class Quiet5Tests(unittest.TestCase):\n"
+                source = module.read_text(encoding="utf-8")
+                self.assertEqual(source.count(old + nothing), 1)
+                module.write_text(source.replace(old + nothing, old + body), encoding="utf-8")
+                self.move_base("Class")
+                self.change("ai/policy.md")
+                result, _ran = self.run_guard()
+                self.assertIn("FAST PATH: pages-only change", result.stdout, result.stderr)
+                if reason is None:
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertIn("; OK (skipped=1) (log ", result.stdout)
+                    continue
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertIn(reason, result.stdout)
+                self.assertNotIn("Safe to push", result.stdout)
+
+    def test_page_test_list_is_sorted_and_every_class_exists(self):
+        lines = (REPO_ROOT / self.PAGE_LIST).read_text(encoding="utf-8").splitlines()
+        listed = [line for line in lines if not line.startswith("#")]
+        self.assertTrue(listed)
+        self.assertEqual(listed, sorted(set(listed)))
+        existing = {"%s.%s" % (path.stem, name)
+                    for path in (SKILL_ROOT / "tests").glob("test_*.py")
+                    for name in re.findall(r"(?m)^class (\w+)\(", path.read_text(encoding="utf-8"))}
+        self.assertEqual(set(listed) - existing, set())
 
     def test_hook_docstring_defers_to_guard_header(self):
         # The fast path needs more than site-only paths; the guard's header says what.
@@ -49283,7 +49466,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
     # Exact path, policy, mode, sha256. Update only after path-argument review.
     INVENTORY = """
         detect-collection-candidates.py NO_FS F d18a8090aa251bae2b14d4aeaf740fd96314cb2628f26c4f8f33f2f714acbb60
-        README.md DATA M 70c8bf1d0cdf300043413b7f434ca95978cfa9b76502151cede62f6f1ddc41bf
+        README.md DATA M 8ce26b89ff8f885e65ffb5e50e99dff76bac6e6fdbb7dbb8de103c46edbc6f50
         adopt-bootstrap-ref.py OWN F ec19e2c45233ad02ca422349c0778a3c17463e6fc23fe9bf0591d822ac8d531c
         adopt-preflight-guard.py FIXED F 73ab980af0fa53c8a485af18b7bdaee1b7bfef218c37982593e30c66d7f85f66
         aiqt_bootstrap.py PASSIVE F 1f617d3d14213da6e225dabc21c49c253a3738531304e5c7924e87878c1d2206
@@ -49444,8 +49627,8 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         matrix_code_parse.py PASSIVE F 62df77ba801019b06afea2a1474836a90dc2e8385f7d99becef9d393c511f622
         measure-regression-timings.py WRITE F 1fca503f14f0629108324b120394fbb6cd21fc8f00e1db21bf3fde01241297be
         nist_csf_reference.py PASSIVE F 4ba36a9172b5e3c4cd873dc1ae2db7425db94310b801c8f343de55b59ee078c7
-        pre-push-guard.sh FIXED F 54ffe1d5363ab56d0810ca627eab95b4d2d8047cb69d4f44900263abf21db5c9
-        pre-push-hook.py TRANSPORT F 4815dee626229ff9c6333fd5a693d82be2b56e42a3408687ca86d4a454d66d74
+        pre-push-guard.sh FIXED F e49d66194d83e36c364933112db8bdeb784b3e2c9264243f582f785d924f1011
+        pre-push-hook.py TRANSPORT F eb8396b1b42fb5d4f2f4e2d2b36ec54879dabad6a7816619ee7a93317fb3fba0
         preflight-changelog.py NO_FS F 07b47955e0d7d26afdbe5e93eedc8c48d59d1e9f4a0fa2373da2f3bf94ef8503
         preflight-version-date.py NO_FS F 31cfe7d03173f406ba0d5b2ff2dfd0fcdf59686c94150aba3a597b3a714e0879
         preflight_language_runner.py CHILD F 7040c5428e5838a4ceaae070e632c4a94fc8035b63a04203ade4adc2fcb33403
@@ -103791,7 +103974,7 @@ class NoStoreGuardShardTests(unittest.TestCase):
         fixture.setUp()
         extra = Path(fixture.tmp.name) / "extra"
         extra.mkdir()
-        fixture.change("ai/policy-fixture.md")
+        fixture.change("docs/policy-fixture.md")
         result, _ran = fixture.run_guard(GRC_STORE="none", GRC_EXTRA_SUITE_ROOT=str(extra))
         output = result.stdout + result.stderr
         self.assertEqual(result.returncode, 0, output)
@@ -103823,7 +104006,7 @@ class PrePushGuardSkipReportTests(unittest.TestCase):
         fixture.setUp()
         extra = Path(fixture.tmp.name) / "extra"
         extra.mkdir()
-        fixture.change("ai/policy-fixture.md")
+        fixture.change("docs/policy-fixture.md")
         result, _ran = fixture.run_guard(GRC_EXTRA_SUITE_ROOT=str(extra))
         output = result.stdout + result.stderr
         self.assertEqual(result.returncode, 0, output)
@@ -103837,6 +104020,507 @@ class PrePushGuardSkipReportTests(unittest.TestCase):
                      "      NOTE: skipped test tests.test_e.E.test_extra: extra reason"]
         self.assertEqual(notes, expected, output)
         self.assertEqual(list(fixture.shard_tmp.iterdir()), [], output)
+
+
+class PrePushGuardPassedRunTests(unittest.TestCase):
+    """The guard accepts the pass of the test machine (GRC_PASSED_RUN) only when every condition
+    of its header holds, and then still runs every step and gate that depends on more than the
+    tree. The fixture is PrePushGuardFastPathTests' with a bare origin and a stand-in for the
+    test machine's program, which prints the two files a test writes.
+
+    The conditions are checked on the guard's own select_passed_run block, cut from the guard's
+    text and run with a short roster; whole guard runs check what an answer leads to."""
+
+    TOOLS = ".claude/skills/corpus-management/tools"
+    COMMAND = f"python3 {TOOLS}/run_all_audits_parallel.py --shards 64"
+    RERUN = ["6", "10", "13", "27", "28", "31", "40", "45", "59", "72", "78", "81", "90", "99",
+             "107", "111", "113"]
+    # The roster of a block run: the gates that run anyway and three others.
+    ROSTER = ["1", "2", "3"] + RERUN
+    NOT_ACCEPTED = "pre-push guard: no passed run is accepted ("
+    WEB_TESTS = ".claude/skills/corpus-management/tests/test_web_draft.py"
+
+    def setUp(self) -> None:
+        self.fixture = PrePushGuardFastPathTests()
+        self.addCleanup(self.fixture.doCleanups)
+        self.fixture.setUp()
+        self.git = self.fixture.git
+        self.tmp = Path(self.fixture.tmp.name)
+        # Step 1d needs a library beside the checkout and a last line OK. Its stand-in also logs the
+        # library it is given, and run-pr-time-checks.sh the variables of the run it still sees.
+        self.library = self.tmp / "grc_library_ref"
+        self.library.mkdir()
+        with (self.fixture.root / self.WEB_TESTS).open("a", encoding="utf-8") as stub:
+            stub.write("with open('ran.log', 'a') as f:\n"
+                       "    f.write('LIBRARY=%s\\n' % os.environ.get('GRC_REF_PATH'))\n"
+                       "print(os.environ.get('FIXTURE_LAST_LINE', 'OK'))\n")
+        delta = self.fixture.root / self.TOOLS / "run-pr-time-checks.sh"
+        delta.write_text(delta.read_text(encoding="utf-8").replace(
+            "ran.log\n", "ran.log\nenv | grep '^GRC_PASSED_RUN' >> ran.log\n"), encoding="utf-8")
+        self.fixture.move_base("Stand-ins")
+        self.git("init", "-q", "--bare", str(self.tmp / "origin.git"))
+        self.git("remote", "add", "origin", str(self.tmp / "origin.git"))
+        self.git("push", "-q", "origin", "base:refs/heads/main")
+        self.git("fetch", "-q", "origin")
+        self.main = self.oid("base")
+        self.program = self.tmp / "stand-in"
+        self.set_program('[ "$2" = "$(cat "$0.run")" ] || exit 9\ncat "$0.$1"\n'
+                         '[ "$1" = result ] || exit "$(cat "$0.status")"\n')
+
+    def oid(self, name):
+        return self.git("rev-parse", name).stdout.strip()
+
+    def set_program(self, body):
+        self.program.write_text("#!/bin/sh\n" + body, encoding="utf-8")
+        self.program.chmod(0o755)
+
+    def commit_of(self, tree, parent="base"):
+        return self.git("commit-tree", tree, "-p", parent, "-m", "Tested").stdout.strip()
+
+    @staticmethod
+    def stamp(hours, zone="EST", offset=-5):
+        """The time hours ago, as the test machine prints it."""
+        import datetime
+        now = datetime.datetime.now(datetime.timezone.utc)
+        return (now + datetime.timedelta(hours=offset - hours)).strftime("%Y-%m-%d %H:%M:%S ") + zone
+
+    def answer(self, sha, gates, *, edit_summary=None, edit_result=None, edit_verdict=None, status=11,
+               **fields):
+        """Write what the stand-in prints for a run of sha: a pass, with fields replaced and each
+        edit applied to the summary line, the whole result or the whole verdict, which ends with
+        status (11, as the queue answers for a good run). Returns the run."""
+        run = f"20261228T094740-{sha[:12]}-da08"
+        values = {"orch": "grc", "profile": "grc", "repo": "jposluns/grc_library (bundle)",
+                  "sha": sha, "origin_main": self.main, "command": f'"{self.COMMAND}"',
+                  "start": f'"{self.stamp(1.4)}"', "end": f'"{self.stamp(1)}"', "wall_s": "1131",
+                  "exit": "0", "result": f'"All {gates} audit gates passed."', "host": "ag03",
+                  "via": "runq-gate"}
+        detail = {"state": "done", "log": "complete", "failed": "-", "missing": "-", "infra": "no",
+                  "class": "merge"}
+        for name, value in fields.items():
+            values.update({name: value} if name in values else {})
+            detail.update({name[2:]: value} if name.startswith("d_") else {})
+        summary = " ".join(f"{name}={value}" for name, value in values.items())
+        result = (f"== summary.txt\n{edit_summary(summary) if edit_summary else summary}\n"
+                  f"== suite.log\nRunning {gates} audit gates in 64 shards.\n"
+                  f"All {gates} audit gates passed.\n")
+        verdict = (f"LAST-LINE All {gates} audit gates passed.\nDETAIL "
+                   + " ".join(f"{name}={value}" for name, value in detail.items())
+                   + f"\nRUNQ-VERDICT v1 run={run} sha={sha} main={values['origin_main']} base={self.main} "
+                     "list=none registry=none coverage=unknown gates=0/0 owed_orch1=unknown "
+                     "machinery_changed=unknown outcome=noresult reason=legacy-run\n")
+        for kind, text, edit in (("result", result, edit_result), ("verdict", verdict, edit_verdict)):
+            Path(f"{self.program}.{kind}").write_bytes((edit(text) if edit else text).encode())
+        Path(f"{self.program}.run").write_text(run, encoding="utf-8")
+        Path(f"{self.program}.status").write_text(str(status), encoding="utf-8")
+        return run
+
+    def block(self, run, timeout=60, **env):
+        """Run the guard's select_passed_run alone: its output, the accepted run and the gates left."""
+        guard = (SKILL_ROOT / "tools" / "pre-push-guard.sh").read_text(encoding="utf-8")
+        start = guard.index("\nPASSED_RUN_PROGRAM=")
+        code = guard[start:guard.index("\n# One fast-path step", start)]
+        self.assertEqual(code.count("\nPASSED_RUN_TIMEOUT=60\n"), 1)
+        code = code.replace("\nPASSED_RUN_TIMEOUT=60\n", f"\nPASSED_RUN_TIMEOUT={timeout}\n")
+        numbers = " ".join(self.ROSTER)
+        script = (f"set -u\nrunner_gates=({numbers})\nrunner_numbers=({numbers})\n"
+                  f"roster_total={len(self.ROSTER) + 1}\nfast_path=0\nfast_gates=()\n{code}\n"
+                  "select_passed_run\nprintf '%s\\n' \"RUN=${passed_run}\" \"GATES=${runner_gates[*]}\"\n")
+        env = dict(self.fixture.env, GRC_PASSED_RUN_PROGRAM=str(self.program), **env)
+        if run is not None:
+            env["GRC_PASSED_RUN"] = run
+        result = subprocess.run(["bash", "-c", script], cwd=self.fixture.root, env=env,
+                                capture_output=True, text=True, timeout=60)
+        self.assertEqual((result.returncode, result.stderr), (0, ""), result.stdout)
+        *lines, accepted, gates = result.stdout.splitlines()
+        return lines, accepted.removeprefix("RUN="), gates.removeprefix("GATES=").split()
+
+    def assert_refused(self, reason, run, **options):
+        lines, accepted, gates = self.block(run, **options)
+        self.assertEqual((accepted, gates), ("", self.ROSTER), lines)
+        self.assertEqual(len(lines), 1, lines)
+        self.assertTrue(lines[0].startswith(self.NOT_ACCEPTED), lines)
+        self.assertIn(reason, lines[0])
+
+    def assert_accepted(self, run, **options):
+        lines, accepted, gates = self.block(run, **options)
+        self.assertEqual((accepted, gates), (run, self.RERUN), lines)
+
+    def changed(self):
+        """HEAD is one corpus change on main; returns (HEAD, the roster size of a block run)."""
+        self.fixture.change("docs/policy-fixture.md")
+        return self.oid("HEAD"), len(self.ROSTER) + 1
+
+    def test_each_wrong_field_is_refused(self) -> None:
+        head, n = self.changed()
+        self.assert_accepted(self.answer(head, n))
+        for reason, fields in (
+                ("the profile is 'other', not 'grc'", {"profile": "other"}),
+                ("the exit status is '1', not '0'", {"exit": "1"}),
+                ("the result is", {"result": f'"All {n - 1} audit gates passed."'}),
+                ("the result is", {"result": f'"All {n} audit gates passed. "'}),
+                ("the command is", {"command": f'"{self.COMMAND} --quick"'}),
+                ("the command is", {"command": f'"FAIL_FAST=1 {self.COMMAND}"'}),
+                ("the command is", {"command": f'"{self.COMMAND[:-1]}"'}),
+                ("the summary has another form", {"origin_main": head[:12]}),
+                ("the verdict field state is 'running', not 'done'", {"d_state": "running"}),
+                ("the verdict field log is 'cut', not 'complete'", {"d_log": "cut"}),
+                ("the verdict field failed is '36', not '-'", {"d_failed": "36"}),
+                ("the verdict field missing is '36', not '-'", {"d_missing": "36"}),
+                ("the verdict field infra is 'yes', not 'no'", {"d_infra": "yes"}),
+                ("the verdict field class is 'draft', not 'merge'", {"d_class": "draft"})):
+            with self.subTest(fields=fields):
+                self.assert_refused(reason, self.answer(head, n, **fields))
+
+    def test_status_of_the_verdict(self) -> None:
+        head, n = self.changed()
+        legacy = "outcome=noresult reason=legacy-run\n"
+
+        def verdict(status, end, **fields):
+            return self.answer(head, n, status=status, edit_verdict=lambda s: s.replace(legacy, end), **fields)
+
+        for status, end in ((11, legacy), (0, "outcome=pass reason=other\n")):
+            with self.subTest(status=status, end=end):
+                self.assert_accepted(verdict(status, end))
+                self.assert_refused("the verdict field failed is '36', not '-'",
+                                    verdict(status, end, d_failed="36"))
+        for status, end in ((11, "outcome=noresult reason=other\n"), (11, "outcome=other reason=legacy-run\n"),
+                            (11, "outcome=noresult reason=legacy-run2\n"), (11, legacy[:-1] + " x=1\n"),
+                            (11, "x" + legacy), (12, legacy), (1, legacy)):
+            with self.subTest(status=status, end=end):
+                self.assert_refused(f"the program (verdict) exited {status})", verdict(status, end))
+        # Status 0 counts only with the program's own outcome=pass, there once.
+        for end in (legacy, "outcome=fail reason=gates\n", "outcome=passed\n", "reason=other\n",
+                    "outcome=pass outcome=fail\n", "outcome=fail outcome=pass\n", "outcome=pass outcome=pass\n",
+                    "x\toutcome=fail outcome=pass\n"):
+            with self.subTest(status=0, end=end):
+                self.assert_refused("the outcome of the verdict is", verdict(0, end))
+        # Only the verdict may end with 11, whatever the result prints last.
+        run = self.answer(head, n, edit_result=lambda s: s + "x " + legacy)
+        self.set_program('cat "$0.$1"\nexit 11\n')
+        self.assert_refused("the program (result) exited 11)", run)
+
+    def test_each_field_twice_or_absent_is_refused(self) -> None:
+        head, n = self.changed()
+        for name in ("orch", "profile", "repo", "sha", "origin_main", "command", "start", "end",
+                     "wall_s", "exit", "result", "host", "via"):
+            with self.subTest(twice=name):
+                self.assert_refused(f"the summary has the field {name} 2 times", self.answer(
+                    head, n, edit_summary=lambda s: f"{s} {re.search(name + '=(?:[^ ]+)', s)[0]}"
+                    if name not in ("command", "start", "end", "result") else f'{s} {name}="x"'))
+        for name in ("state", "log", "failed", "missing", "infra", "class"):
+            with self.subTest(twice=name):
+                self.assert_refused(f"the DETAIL line has the field {name} 2 times", self.answer(
+                    head, n, edit_verdict=lambda s: s.replace("\nRUNQ", f" {name}=-\nRUNQ")))
+        with self.subTest(absent="exit"):
+            self.assert_refused("the summary has the field exit 0 times", self.answer(
+                head, n, edit_summary=lambda s: s.replace(" exit=0", "")))
+        with self.subTest(absent="infra"):
+            self.assert_refused("the DETAIL line has the field infra 0 times", self.answer(
+                head, n, edit_verdict=lambda s: s.replace(" infra=no", "")))
+
+    def test_another_form_or_program_is_refused(self) -> None:
+        head, n = self.changed()
+        run = self.answer(head, n)
+        for name in ("latest", run + "x", "../" + run, run.upper(), run + "\n"):
+            with self.subTest(run=name):
+                self.assert_refused("has another form", name)
+        for name in (None, ""):
+            with self.subTest(run=name):
+                self.assert_refused("GRC_PASSED_RUN is not set", name)
+        self.assert_refused("PRE_PUSH_GUARD_ALLOW_DIRTY is set", run, PRE_PUSH_GUARD_ALLOW_DIRTY="1")
+        self.assert_refused("HEAD_REF is not HEAD", run, HEAD_REF="base")
+        for label, reason, edits in (
+                ("no log part", "the result", {"edit_result": lambda s: s.split("== suite")[0]}),
+                ("empty", "the result", {"edit_result": lambda s: ""}),
+                ("two summary lines", "the result",
+                 {"edit_result": lambda s: s.replace("\n== suite", "\nx=1\n== suite")}),
+                ("an added field", "the summary", {"edit_summary": lambda s: s + " note=x"}),
+                ("a CR", "the summary", {"edit_summary": lambda s: s + "\r"}),
+                ("two DETAIL lines", "the verdict",
+                 {"edit_verdict": lambda s: s.replace("\nRUNQ", "\nDETAIL state=done\nRUNQ")}),
+                ("DETAIL behind a CR of the log's last line", "the verdict",
+                 {"edit_verdict": lambda s: s.replace(".\nDETAIL", ".\rDETAIL")}),
+                ("no verdict line", "the verdict",
+                 {"edit_verdict": lambda s: s.split("RUNQ")[0], "status": 0})):
+            with self.subTest(label):
+                self.assert_refused(reason + " has another form", self.answer(head, n, **edits))
+        run = self.answer(head, n, edit_verdict=lambda s: s.replace("-da08 ", "-da09 "))
+        self.assert_refused("the run the verdict names is", run)
+        run = self.answer(head, n)
+        # The stand-in's sleep holds the output open; at the limit it is stopped with its group.
+        for label, reason, body in (
+                ("fails", "the program (result) exited 3", "exit 3\n"),
+                ("slow", "gave no answer within the limit of 1 seconds", "sleep 50\n"),
+                ("a child holds the output", "gave no answer within the limit of 1 seconds",
+                 'sleep 50 &\ncat "$0.$1"\n')):
+            with self.subTest(label):
+                self.set_program(body)
+                self.assert_refused(reason, run, timeout=1 if "limit" in reason else 60)
+        self.program.chmod(0o644)
+        self.assert_refused("the program (result) cannot be run", run)
+        self.program.unlink()
+        self.assert_refused("is missing", run)
+
+    def test_another_tree_or_a_moved_main_is_refused(self) -> None:
+        head, n = self.changed()
+        self.assert_refused("the tree of the tested commit is", self.answer(self.commit_of("base^{tree}"), n))
+        self.assert_refused("the tree of the tested commit cannot be read", self.answer("ab" * 20, n))
+        self.assert_refused("the origin/main the run was tested on is", self.answer(head, n, origin_main=head))
+        self.assert_accepted(self.answer(self.commit_of("HEAD^{tree}"), n))
+        # Main moves at the remote; this clone has not fetched it, then has.
+        moved = self.commit_of("base^{tree}")
+        self.git("push", "-q", str(self.tmp / "origin.git"), f"{moved}:refs/heads/main")
+        self.assertEqual(self.oid("refs/remotes/origin/main"), self.main)
+        self.assert_refused("the origin/main the remote answers now is", self.answer(head, n))
+        self.git("fetch", "-q", "origin")
+        self.assert_refused("the origin/main the run was tested on is", self.answer(head, n))
+        # A run on the new main proves nothing for a HEAD that does not hold it.
+        self.assert_refused("the merge base of origin/main and HEAD is", self.answer(head, n, origin_main=moved))
+        self.git("remote", "set-url", "origin", str(self.tmp / "gone.git"))
+        self.assert_refused("main at the remote cannot be read", self.answer(head, n, origin_main=moved))
+
+    def test_a_verdict_on_another_main_is_refused(self) -> None:
+        head, n = self.changed()
+        for main in (f" main={head} ", " ", f" main={self.main} main={self.main} "):
+            with self.subTest(main=main):
+                self.assert_refused("the main the verdict names is", self.answer(
+                    head, n, edit_verdict=lambda s: s.replace(f" main={self.main} ", main)))
+
+    def test_a_graft_does_not_make_main_the_merge_base(self) -> None:
+        head, n = self.changed()
+        moved = self.commit_of("base^{tree}")
+        self.git("push", "-q", "origin", f"{moved}:refs/heads/main")
+        self.git("fetch", "-q", "origin")
+        grafts = self.fixture.root / ".git/info/grafts"
+        grafts.parent.mkdir(exist_ok=True)
+        grafts.write_text(f"{head} {moved}\n", encoding="utf-8")
+        self.assertEqual(self.git("merge-base", "--all", moved, head).stdout.strip(), moved)
+        self.assert_refused("the merge base of origin/main and HEAD is", self.answer(head, n, origin_main=moved))
+
+    def test_another_push_address_is_refused(self) -> None:
+        head, n = self.changed()
+        run = self.answer(head, n)
+        fetched, other = str(self.tmp / "origin.git"), str(self.tmp / "other.git")
+        self.git("remote", "set-url", "--push", "origin", fetched)
+        self.assert_accepted(run)
+        reason = "(origin pushes to another address than the one it fetches from)"
+        self.git("remote", "set-url", "--add", "--push", "origin", other)
+        self.assert_refused(reason, run)
+        self.git("config", "--unset-all", "remote.origin.pushurl")
+        self.assert_accepted(run)
+        self.git("remote", "set-url", "--push", "origin", other)
+        self.assert_refused(reason, run)
+
+    def test_age_of_the_run(self) -> None:
+        head, n = self.changed()
+        for end in (self.stamp(23.9), self.stamp(1, "EDT", -4), self.stamp(1, "UTC", 0)):
+            with self.subTest(end=end):
+                self.assert_accepted(self.answer(head, n, end=f'"{end}"'))
+        for end, reason in ((self.stamp(24.1), "seconds ago, more than 86400"),
+                            (self.stamp(-0.1), "is in the future"),
+                            (self.stamp(1, "CEST", 2), "cannot be read"),
+                            (self.stamp(1)[:-4], "cannot be read"),
+                            ("2026-13-01 10:00:00 EST", "cannot be read")):
+            with self.subTest(end=end):
+                self.assert_refused(reason, self.answer(head, n, end=f'"{end}"'))
+
+    def test_a_false_pass_in_the_log_or_the_result_is_refused(self) -> None:
+        head, n = self.changed()
+        good = {}
+        self.answer(head, n, edit_summary=lambda s: good.setdefault("summary", s))
+        failed = {"exit": "1", "result": '"NO RESULT (run finished with non-zero exit=1); last line: x"'}
+        # The tested code prints a whole false answer after '== suite.log'.
+        self.assert_refused("the exit status is '1', not '0'", self.answer(
+            head, n, edit_result=lambda s: f"{s}== summary.txt\n{good['summary']}\n== suite.log\n"
+                                           f"All {n} audit gates passed.\n", **failed))
+        # Its last line closes the quote of result= and adds fields of its own.
+        self.assert_refused("the summary has the field exit 2 times", self.answer(
+            head, n, exit="1", result=f'"All {n} audit gates passed." exit=0 note="x"'))
+
+    def run_guard(self, sha, code=0, **extra):
+        run = self.answer(sha, len(self.fixture.gate_lines.splitlines()), **extra.pop("answer", {}))
+        (self.fixture.root / "ran.log").unlink(missing_ok=True)
+        result, ran = self.fixture.run_guard(GRC_PASSED_RUN=run, GRC_PASSED_RUN_PROGRAM=str(self.program),
+                                             **extra)
+        self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+        return run, result.stdout, ran
+
+    def scripts(self):
+        """The script of each gate of the real roster, by number, in order."""
+        listed = subprocess.run([sys.executable, "-I", str(SKILL_ROOT / "tools/lint-audit-gate-parity.py"),
+                                 "--roster-commands", str(SKILL_ROOT / "tools/run_all_audits.sh")],
+                                capture_output=True, text=True, check=True, timeout=60).stdout
+        rows = [row.split("|") for row in listed.splitlines()]
+        return {number: command.split()[1] for number, _, command in rows}
+
+    def test_pass_of_another_commit_with_the_same_tree(self) -> None:
+        self.changed()
+        sha = self.commit_of("HEAD^{tree}")
+        self.assertNotEqual(sha, self.oid("HEAD"))
+        extra = self.tmp / "extra"
+        extra.mkdir()
+        run, out, ran = self.run_guard(sha, GRC_EXTRA_SUITE_ROOT=str(extra))
+        scripts = self.scripts()
+        gates = [entry for entry in ran if entry in set(scripts.values())]
+        self.assertEqual(gates, [scripts[n] for n in scripts if n in self.RERUN], out)
+        self.assertEqual(self.fixture.shard_runs(), [])
+        # Every step that is not an audit gate still runs, the extra suite among them.
+        self.assertEqual(len(self.fixture.extra_runs()), 1, out)
+        for step in ("run-pr-time-checks.sh", "build-reference-manifest.py"):
+            self.assertIn(f"{self.TOOLS}/{step}", ran)
+        self.assertIn(".web/build.py", ran)
+        skipped = [n for n in scripts if n not in self.RERUN and n != "36"] + ["36"]
+        self.assertIn(f"gates that do not run here ({len(skipped)}): {' '.join(skipped)}\n", out)
+        self.assertIn(f"did not run here; the proof of their pass is run {run}.", out)
+        self.assertNotIn("gate 36 passed", out)
+        self.assertEqual(list(self.fixture.shard_tmp.iterdir()), [], out)
+
+    def test_reference_tests_run_after_a_pass_and_block(self) -> None:
+        self.changed()
+        head = self.oid("HEAD")
+        guard = (SKILL_ROOT / "tools" / "pre-push-guard.sh").read_text(encoding="utf-8")
+        classes = re.findall(r"(?m)^REFERENCE_TEST_CLASSES=\(([\w ]+)\)$", guard)[0].split()
+        # The list is every class of the real file that skips a test without the library.
+        real = re.split(r"(?m)^class (\w+)", (REPO_ROOT / self.WEB_TESTS).read_text(encoding="utf-8"))
+        self.assertEqual(sorted(classes), sorted(
+            name for name, body in zip(real[1::2], real[2::2]) if "skipTest(" in body))
+        step, later = [self.WEB_TESTS, *classes], f"{self.TOOLS}/run-pr-time-checks.sh"
+        beside, named = f"{self.fixture.root}/../grc_library_ref", self.tmp / "named"
+        named.mkdir()
+        for library, extra in ((beside, {}), (beside, {"GRC_REF_PATH": ""}),
+                               (named, {"GRC_REF_PATH": str(named)})):
+            with self.subTest(library=library, extra=extra):
+                _, out, ran = self.run_guard(head, **extra)
+                self.assertEqual(ran[ran.index(self.WEB_TESTS):][:7], [*step, f"LIBRARY={library}", later], out)
+        with self.subTest("a skipped test"):
+            _, out, ran = self.run_guard(head, code=4, FIXTURE_LAST_LINE="OK (skipped=1)")
+            self.assertIn("REFUSING to push: not every test that needs the reference library ran and "
+                          "passed (last line: OK (skipped=1)).\n", out)
+            self.assertNotIn(later, ran)
+        with self.subTest("a failure"):
+            failing = self.fixture.root / "fail-test_web_draft.py"
+            failing.touch()
+            _, out, ran = self.run_guard(head, code=3)
+            failing.unlink()
+            self.assertIn("stub finding in test_web_draft.py", out)
+            self.assertIn("FAILED at the reference library tests (rc=3)", out)
+            self.assertNotIn(later, ran)
+        self.library.rmdir()
+        for extra in ({}, {"GRC_REF_PATH": str(self.tmp / "absent")}):
+            with self.subTest("no library", extra=extra):
+                _, out, ran = self.run_guard(head, code=4, **extra)
+                self.assertIn("REFUSING to push: there is no reference library at ", out)
+                self.assertNotIn(self.WEB_TESTS, ran)
+
+    def test_later_steps_do_not_see_the_run(self) -> None:
+        head, _ = self.changed()
+        for answer in ({}, {"exit": "1"}):
+            with self.subTest(answer=answer):
+                _, out, ran = self.run_guard(head, answer=answer)
+                self.assertEqual("PASSED RUN ACCEPTED" in out, not answer, out)
+                self.assertIn(f"{self.TOOLS}/run-pr-time-checks.sh", ran)
+                self.assertEqual([entry for entry in ran if entry.startswith("GRC_PASSED_RUN")], [])
+
+    def test_refused_pass_runs_every_gate(self) -> None:
+        head, _ = self.changed()
+        extra = self.tmp / "extra"
+        extra.mkdir()
+        _, out, ran = self.run_guard(head, answer={"exit": "1"}, GRC_EXTRA_SUITE_ROOT=str(extra))
+        self.assertEqual(len(self.fixture.extra_runs()), 1, out)
+        self.assertIn(self.NOT_ACCEPTED + "the exit status is '1', not '0')", out)
+        self.fixture.assert_full_guard(subprocess.CompletedProcess([], 0, out, ""), ran,
+                                       "docs/policy-fixture.md is not a site-only path")
+
+    def test_pass_on_the_fast_path(self) -> None:
+        self.fixture.change(".web/templates-draft/landing.html")
+        extra = self.tmp / "extra"
+        extra.mkdir()
+        run, out, ran = self.run_guard(self.oid("HEAD"), GRC_EXTRA_SUITE_ROOT=str(extra))
+        self.assertIn("PASS (FAST PATH", out)
+        scripts = self.scripts()
+        # One line for each step left out.
+        self.assertEqual(re.findall(r"(?m)^pre-push guard fast path: (step .*? NOT RUN here)", out), [
+            f"step 1, {len(scripts) - len(self.RERUN)} of {len(scripts)} audit gates NOT RUN here",
+            "step 1d NOT RUN here", "step 1c NOT RUN here"], out)
+        self.assertIn(f"(gate 36 among them, numbers above); run {run} is the proof.\n", out)
+        self.assertEqual(self.fixture.extra_runs(), [])
+        self.assertEqual([entry for entry in ran if entry in set(scripts.values())],
+                         [scripts[n] for n in scripts if n in self.RERUN], out)
+        for step in (f"{self.TOOLS}/run-pr-time-checks.sh", ".web/site-card/check_palette.py", ".web/build.py",
+                     ".claude/skills/corpus-management/tests/test_web_draft.py"):
+            self.assertIn(step, ran)
+
+    def test_pass_on_a_pages_only_push(self) -> None:
+        # The listed classes fail on this page, so a green push shows that they did not run.
+        self.fixture.pages_base()
+        self.git("push", "-q", "origin", "base:refs/heads/main")
+        self.git("fetch", "-q", "origin")
+        self.main = self.oid("base")
+        (self.fixture.root / "ai/policy.md").write_text("PLANTED\n", encoding="utf-8")
+        self.fixture.commit("Page")
+        extra = self.tmp / "extra"
+        extra.mkdir()
+        run, out, ran = self.run_guard(self.oid("HEAD"), GRC_EXTRA_SUITE_ROOT=str(extra))
+        self.assertIn(f"FAST PATH: pages-only change, and run {run} is the proof of the linter regression suite "
+                      f"(gate 36), so the test classes in {self.fixture.PAGE_LIST} do not run here; of that suite "
+                      "only the tests that need the reference library (step 1d) run.", out)
+        self.assertNotIn("local shard", out)
+        self.assertEqual(self.fixture.extra_runs(), [])
+        self.assertIn("fast path: step 1c NOT RUN here", out)
+        scripts = self.scripts()
+        self.assertEqual([entry for entry in ran if entry in set(scripts.values())],
+                         [scripts[n] for n in scripts if n in self.RERUN], out)
+        for step in (f"{self.TOOLS}/run-pr-time-checks.sh", ".web/build.py", self.WEB_TESTS,
+                     f"{self.TOOLS}/build-reference-manifest.py"):
+            self.assertIn(step, ran)
+        self.assertIn("the reference library tests passed, none skipped", out)
+        # A refused pass runs the listed classes, and step 1d with them does not run.
+        _, out, ran = self.run_guard(self.oid("HEAD"), code=1, answer={"exit": "1"})
+        self.assertIn("only the test classes in", out)
+        self.assertIn("FAIL: test_no_planted_fault", out)
+        self.assertNotIn(self.WEB_TESTS, ran)
+
+    def test_hook_passes_the_run_on_and_not_the_program(self) -> None:
+        # The program this fixture's guard names and the one the caller names each record their calls.
+        native = NativePrePushGuardTests()
+        self.addCleanup(native.doCleanups)
+        native.setUp()
+        own, named = (Path(native.tmp.name) / name for name in ("own", "named"))
+        for program in (own, named):
+            program.write_text('#!/bin/sh\necho "$@" >> "$0.calls"\nexit 3\n', encoding="utf-8")
+            program.chmod(0o755)
+        guard = native.root / self.TOOLS / "pre-push-guard.sh"
+        text = guard.read_text(encoding="utf-8")
+        line = "\nPASSED_RUN_PROGRAM=/opt/lab_infra/tmp/ag03-runq/ag03-submit\n"
+        self.assertEqual(text.count(line), 1)
+        guard.write_text(text.replace(line, f"\nPASSED_RUN_PROGRAM={own}\n"), encoding="utf-8")
+        native.commit_fixture()
+        head = native.run_cmd("git", "rev-parse", "HEAD").stdout.strip()
+        run = "20261228T094740-4979277e16ef-da08"
+        native.env.update(GRC_PASSED_RUN=run, GRC_PASSED_RUN_PROGRAM=str(named))
+        out = native.push(data=f"HEAD {head} refs/heads/main {'0' * 40}\n").stdout
+        self.assertIn(self.NOT_ACCEPTED + "the program (result) exited 3)", out)
+        self.assertEqual(Path(f"{own}.calls").read_text(encoding="utf-8"), f"result {run}\n")
+        self.assertFalse(Path(f"{named}.calls").exists(), out)
+        # A direct run does take the second variable, so its absence above is the hook's doing.
+        native.direct()
+        self.assertEqual(Path(f"{named}.calls").read_text(encoding="utf-8"), f"result {run}\n")
+
+    def test_gates_that_read_more_than_the_tree_run_anyway(self) -> None:
+        # A gate added later that reads the clock, history, the store or a sibling in its own
+        # script must join the list, or an accepted pass would leave it out.
+        guard = (SKILL_ROOT / "tools" / "pre-push-guard.sh").read_text(encoding="utf-8")
+        listed = re.findall(r"(?m)^PASSED_RUN_RERUN_GATES=\(([0-9 ]+)\)$", guard)
+        self.assertEqual(listed, [" ".join(self.RERUN)])
+        scripts = self.scripts()
+        self.assertEqual(set(self.RERUN) - set(scripts), set())
+        reads = re.compile(r"""\btoday\(|\.now\(|\btime\.time\(|\bresolve_(?:working|sibling|todo_reference)\("""
+                           r"""|["'](?:log|merge-base|for-each-ref|get-url)["']""")
+        found = {number for number, rel in scripts.items() if number != "36"
+                 and reads.search((REPO_ROOT / rel).read_text(encoding="utf-8"))}
+        self.assertEqual(found - set(self.RERUN), set())
+        self.assertEqual(set(self.RERUN) - found, {"99", "111"})  # these two read them in files they run
 
 
 class RegressionRunnerEchoMarkerTests(unittest.TestCase):
