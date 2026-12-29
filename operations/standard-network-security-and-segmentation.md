@@ -2,7 +2,7 @@
 
 **Document Title:** Network Security and Segmentation Standard\
 **Document Type:** Standard\
-**Version:** 2.0.0\
+**Version:** 2.1.0\
 **Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -144,7 +144,7 @@ Sector programmes may require additional intrusion-detection coverage with speci
 
 ## 9. Encryption and data protection
 
-- All network traffic must be encrypted using industry-approved algorithms (TLS 1.3, IPsec AES-256).
+- All network traffic must be encrypted with a protocol that the In Transit row in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) allows: TLS 1.3 or stronger, SSH 2.0 or stronger, or IPsec under the conditions of that row. The row also names the rule for machines that cannot use these protocols, and the only way to an exception for an old IPsec tunnel with IKEv1, group pre-shared keys, or 3DES.
 - Cryptographic controls must follow the Encryption and Key Management Policy.
 
 Where the organization participates in a sector programme that mandates additional cryptographic controls (for example, customs-data PKI, healthcare-data exchange), the corresponding sector annex states the additional requirements.

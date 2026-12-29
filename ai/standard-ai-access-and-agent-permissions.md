@@ -2,8 +2,8 @@
 
 **Document Title:** AI Access and Agent Permissions Standard\
 **Document Type:** Standard\
-**Version:** 0.1.0\
-**Date:** 2026-12-13\
+**Version:** 0.2.0\
+**Date:** 2026-12-29\
 **Owner:** AI Security Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`ai/standard-ai-security-and-risk.md`](standard-ai-security-and-risk.md), [`ai/standard-ai-and-agentic-development-security.md`](standard-ai-and-agentic-development-security.md), [`ai/register-mcp-server.md`](register-mcp-server.md), [`ai/register-model-registry.md`](register-model-registry.md), [`ai/plan-ai-incident-response.md`](plan-ai-incident-response.md), [`security/policy-identity-and-access-management.md`](../security/policy-identity-and-access-management.md), [`security/standard-privileged-access-management.md`](../security/standard-privileged-access-management.md), [`security/procedure-access-control.md`](../security/procedure-access-control.md), [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`ai/standard-ai-human-oversight.md`](standard-ai-human-oversight.md), [`ai/charter-ai-actor-role-and-forum-standing.md`](charter-ai-actor-role-and-forum-standing.md), [`ai/standard-ai-model-succession-and-identity.md`](standard-ai-model-succession-and-identity.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`ai/matrix-etsi-sai-baseline-alignment.md`](matrix-etsi-sai-baseline-alignment.md), [`governance/standard-delegation-of-authority.md`](../governance/standard-delegation-of-authority.md)\
@@ -246,7 +246,7 @@ Retrieval-augmented generation and other context-injection patterns:
 | Trigger | Required action |
 | --- | --- |
 | Suspected agent compromise | Immediate suspension of the agent's autonomy; human-in-the-loop confirmation required for every action; coordination per the AI incident response plan |
-| AI security incident declared | The affected AI endpoint is isolated immediately, before diagnosis, as section 29.2 of the agentic development security standard sets when an AI security incident is declared, in addition to the [Security Incident Response Procedure](../security/procedure-security-incident-response.md), whose section 5.1 sets who directs isolation, and whose sections 4.2 (step 3) and 5.1 set the evidence capture before containment; the actions of any other row whose trigger also applies continue to apply |
+| AI security incident declared | The affected AI endpoint is isolated immediately, before diagnosis, as section 29.2 of the agentic development security standard sets when an AI security incident is declared, in addition to the [Security Incident Response Procedure](../security/procedure-security-incident-response.md), whose sections 2.2 and 5.1 set who directs isolation; its evidence capture before containment (sections 4.2, step 3, and 5.1) does not delay a cut under section 2.2 in an attack, and where safety or care depends on the system, or may depend on it, Case B in section 2.2 comes first; the actions of any other row whose trigger also applies continue to apply |
 | Tool credential exposure | Immediate rotation per the secrets management service; affected sessions terminated |
 | Retrieval-store leak | Affected store quarantined; embeddings invalidated where required |
 | Cross-tenant action observed | Affected agent disabled; impact analysis; customer notification per the contract |

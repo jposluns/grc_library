@@ -2,8 +2,8 @@
 
 **Document Title:** Network Communications Security Policy\
 **Document Type:** Policy\
-**Version:** 1.2.1\
-**Date:** 2026-12-04\
+**Version:** 1.3.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/standard-logging-and-monitoring.md`](standard-logging-and-monitoring.md), [`security/policy-encryption-and-key-management.md`](policy-encryption-and-key-management.md), [`operations/procedure-change-management-and-configuration-control.md`](../operations/procedure-change-management-and-configuration-control.md), [`resilience/procedure-security-incident-reporting-and-escalation.md`](../resilience/procedure-security-incident-reporting-and-escalation.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](../supply-chain/framework-supplier-and-cloud-governance.md), [`security/roadmap-post-quantum-cryptography.md`](roadmap-post-quantum-cryptography.md)\
@@ -104,7 +104,7 @@ Sector-conditional roles (for example, a sector-conditional compliance role that
 
 ## 8. Encryption and data protection
 
-8.1 All network traffic must be encrypted using industry-approved algorithms (TLS 1.3, IPsec AES-256). Post-quantum key exchange follows the hybrid position, the key combiner rule and the ISM applicability limits of the Target PQC algorithms section of the [Post-Quantum Cryptography Readiness Roadmap](roadmap-post-quantum-cryptography.md). Approved key-agreement protocols are listed in the [Approved Key-Agreement Protocols Register](register-approved-key-agreement-protocols.md).
+8.1 All network traffic must be encrypted with a protocol that the In Transit row in section 4 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md) allows: TLS 1.3 or stronger, SSH 2.0 or stronger, or IPsec under the conditions of that row. The row also names the rule for machines that cannot use these protocols, and the only way to an exception for an old IPsec tunnel with IKEv1, group pre-shared keys, or 3DES. Post-quantum key exchange follows the hybrid position, the key combiner rule and the ISM applicability limits of the Target PQC algorithms section of the [Post-Quantum Cryptography Readiness Roadmap](roadmap-post-quantum-cryptography.md). The [Approved Key-Agreement Protocols Register](register-approved-key-agreement-protocols.md) lists key-agreement protocols. It holds only seed entries so far, and a protocol counts as approved there only once its approval is recorded in its row. A wireless link follows rule 7.4 where that rule applies, and the traffic over the link follows this rule 8.1.
 
 8.2 Cryptographic controls must follow the Encryption and Key Management Policy.
 

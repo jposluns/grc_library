@@ -2,7 +2,7 @@
 
 **Document Title:** Security Quick Reference\
 **Document Type:** Standard\
-**Version:** 1.2.0\
+**Version:** 2.0.0\
 **Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
@@ -43,7 +43,7 @@ Prohibited by default. Most carry no exception path at all; where a row is excep
 | 5 | Make a manual production change outside a declared incident | All production changes require a documented change request, CAB review where applicable, and pipeline execution. Manual changes leave no audit trail and introduce untracked drift. |
 | 6 | Give a service account Domain Admin or equivalent permanent elevated membership | Minimum required permissions only. |
 | 7 | Use SAMAccountName-only authentication in new code | LDAPS and UPN/SSO are the required patterns. |
-| 8 | Use MD5, SHA-1, RC4, 3DES, SSL, or TLS 1.0/1.1/1.2 | All deprecated. AES-256, SHA-512 or BLAKE2b-512 for integrity hashing, TLS 1.3 only. |
+| 8 | Use MD5, SHA-1, RC4, 3DES, SSL, or TLS 1.0/1.1/1.2 | All deprecated. AES-256, SHA-512 or BLAKE2b-512 for integrity hashing, and for TLS only version 1.3 or stronger. For 3DES in an old IPsec tunnel, the In Transit row in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets the only way to an exception. |
 | 9 | Send personal or Confidential data to an external AI service (also a provider's model in the organization's own cloud account) without a data processing agreement and CIO approval (personal data never to an [AI coding assistant](guideline-ai-coding-assistant-security.md)), or Restricted data except as DATA-SEC-01 of the [AI and Agentic Development Security Standard](../ai/standard-ai-and-agentic-development-security.md) allows | Violates privacy law and organizational policy. |
 | 10 | Bypass a pipeline security gate | Gates exist for a reason. Disable nothing without approval per the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) §4.2.2 pathway (CISO co-approval). |
 | 11 | Reimage or modify a system you suspect is compromised | Preserve evidence. Alert the security team first. |
@@ -76,11 +76,11 @@ For Tier 0 (identity systems, PAM, PKI): phishing-resistant MFA (FIDO2 or certif
 
 **Service-to-service call?** 
 Cloud workload caller: use platform managed identity with minimum RBAC. 
-Non-cloud caller: PAM-vaulted service account with credential injection, or OAuth 2.0 client credentials with registered application identity. 
+Non-cloud caller: OAuth 2.0 client credentials with registered application identity. A PAM-vaulted service account with credential injection is allowed only where no alternative exists, as a documented exception (section 7 of the [Authentication and Password Management Standard](../security/standard-authentication-and-password-management.md)). 
 Either way: no hard-coded credentials. No shared secrets.
 
 **Directory integration (LDAP bind)?** 
-LDAPS (port 636) only. Simple binds on port 389 prohibited. Kerberos AES-256 preferred. RC4 Kerberos: not in new systems.
+LDAPS (port 636) only. Simple binds on port 389 prohibited. Kerberos AES-256 required. RC4 Kerberos: prohibited.
 
 **External API / gateway integration?** 
 OAuth 2.0 client credentials flow validated by IdP token validation policy at the gateway layer. Gateway subscription keys are an additional layer: not the sole mechanism.
@@ -91,11 +91,11 @@ OAuth 2.0 client credentials flow validated by IdP token validation policy at th
 
 | Classification | Encryption at Rest | Encryption in Transit | Who Can Access | Can It Leave the Primary Region? |
 | --- | --- | --- | --- | --- |
-| Public | Not required (good practice) | HTTPS for web | Anyone | Yes |
-| Controlled | Not required (good practice) | TLS 1.3 for any external sharing | Employees, contractors, and external recipients under appropriate context | Yes |
-| Internal | Required for databases, backups, and portable devices | TLS 1.3 required | Employees and approved contractors | Yes, with appropriate controls |
-| Confidential | Required. AES-256 minimum. | TLS 1.3 mandatory | Authorized personnel on a need-to-know basis | Requires the non-default hosting exception process in the [Security Baseline Standard](standard-security-baseline-and-standards-reference.md) (risk assessment, approval per the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) §4.2.2 risk-tier pathway, Legal sign-off) |
-| Restricted | Required. AES-256. Key in secrets vault. | TLS 1.3 mandatory | Named individuals only. PAM-controlled access where applicable. | Prohibited except via the non-default hosting exception process in the [Security Baseline Standard](standard-security-baseline-and-standards-reference.md) (risk assessment, approval per the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) §4.2.2 risk-tier pathway, Legal sign-off) with documented justification |
+| Public | Required only where rule 4.7.2 of the [Information Security Policy](../security/policy-information-security.md) asks for it, for example for AI and model data, backup media, or portable devices; otherwise good practice | Required, inside and outside the organization: TLS 1.3 (HTTPS for web) or another method that the In Transit row in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) allows | Anyone | Sharing: yes. Hosting: only through the non-default hosting exception process in section 6 of the [Security Baseline Standard](standard-security-baseline-and-standards-reference.md) |
+| Controlled | Required, wherever it is stored (rule 4.7.2 of the [Information Security Policy](../security/policy-information-security.md)) | Required, inside and outside the organization: TLS 1.3 or another method that the In Transit row in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) allows | Employees, contractors, and external recipients under appropriate context | Sharing: yes. Hosting: only through the non-default hosting exception process in section 6 of the [Security Baseline Standard](standard-security-baseline-and-standards-reference.md) |
+| Internal | Required, wherever it is stored (rule 4.7.2 of the [Information Security Policy](../security/policy-information-security.md)) | Required, inside and outside the organization: TLS 1.3 or another method that the In Transit row in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) allows | Employees and approved contractors | Sharing: yes, with appropriate controls. Hosting: only through the non-default hosting exception process in section 6 of the [Security Baseline Standard](standard-security-baseline-and-standards-reference.md) |
+| Confidential | Required. AES-256 minimum. | Required, inside and outside the organization: TLS 1.3 or another method that the In Transit row in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) allows | Authorized personnel on a need-to-know basis | Requires the non-default hosting exception process in the [Security Baseline Standard](standard-security-baseline-and-standards-reference.md) (risk assessment, approval per the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) §4.2.2 risk-tier pathway, Legal sign-off) |
+| Restricted | Required. AES-256. Key stored as section 5.3 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets. | Required, inside and outside the organization: TLS 1.3 or another method that the In Transit row in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) allows | Named individuals only. PAM-controlled access where applicable. | Prohibited except via the non-default hosting exception process in the [Security Baseline Standard](standard-security-baseline-and-standards-reference.md) (risk assessment, approval per the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) §4.2.2 risk-tier pathway, Legal sign-off) with documented justification |
 
 If you are unsure what classification applies, classify one level higher until clarified.
 
@@ -182,10 +182,10 @@ These are mandatory SLAs, not targets. Critical findings trigger immediate alert
 
 | Use Case | Use This | Not This |
 | --- | --- | --- |
-| Encrypting data at rest | AES-256-GCM | DES, 3DES, RC4 |
-| TLS for transit | TLS 1.3 (or stronger) | TLS 1.2, TLS 1.1, TLS 1.0, SSL anything |
+| Encrypting data at rest | AES-256-GCM; for whole disks and volumes, and for the encryption built into a managed phone or tablet, also AES-256 in XTS mode, and for wrapping keys also AES-256 in KW or KWP mode (conditions, and limits for AI and model data and card numbers: the At Rest row in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md)) | Any other mode without authentication; DES, 3DES, RC4, Blowfish |
+| Encrypting data in transit | TLS 1.3 (or stronger), or SSH 2.0 (or stronger) or IPsec as the In Transit row in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets | TLS 1.2, TLS 1.1, TLS 1.0, SSL anything |
 | Hashing for integrity | SHA-512, BLAKE2b-512 (an externally mandated digest format keeps its own algorithm for interoperability only, per the Encryption and Key Management Policy) | MD5, SHA-1 |
-| Hashing passwords | Argon2id (preferred), scrypt, bcrypt (cost ≥12); PBKDF2 (HMAC-SHA-256/512, high iteration count) for FIPS-140 contexts | SHA-256 (for passwords), MD5, plain storage |
+| Hashing passwords | Argon2id (preferred), scrypt or PBKDF2-HMAC (SHA-512 or SHA-256), each only under the conditions and minimum parameters in the Password-based encryption row of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md), section 6 | bcrypt in new systems, and in existing systems after the deadline in that row; PBKDF2 with SHA-1; MD5, SHA-1, SHA-256 or any other general-purpose hash used alone, salted or not; plain text |
 | Asymmetric encryption | RSA-4096, EC P-384 | RSA < 4096 |
 | Key exchange | ECDHE, DHE (DH group ≥ 3072 bits, private exponent ≥ 256 bits) (approved protocols: [Approved Key-Agreement Protocols Register](../security/register-approved-key-agreement-protocols.md)) | Static RSA key exchange, DH < 3072 |
 | Signing certificates | SHA-256 RSA or ECDSA | SHA-1 |

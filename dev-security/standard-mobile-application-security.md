@@ -2,8 +2,8 @@
 
 **Document Title:** Mobile Application Security Standard\
 **Document Type:** Standard\
-**Version:** 1.1.8\
-**Date:** 2026-09-23\
+**Version:** 1.2.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`dev-security/policy-secure-development-and-engineering.md`](policy-secure-development-and-engineering.md), [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-software-composition-analysis.md`](standard-software-composition-analysis.md), [`dev-security/standard-api-security.md`](standard-api-security.md), [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md), [`security/standard-authentication-and-password-management.md`](../security/standard-authentication-and-password-management.md), [`security/standard-data-classification-and-handling.md`](../security/standard-data-classification-and-handling.md), [`security/standard-endpoint-hardening.md`](../security/standard-endpoint-hardening.md), [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md), [`privacy/framework-childrens-data.md`](../privacy/framework-childrens-data.md), [`security/policy-byod.md`](../security/policy-byod.md)\
@@ -61,10 +61,10 @@ Applications classified by sensitivity tier determine the verification level app
 
 | Control area | Requirement |
 | --- | --- |
-| Sensitive data at rest | Encrypted using platform key stores (iOS Keychain, Android Keystore); never in plain shared preferences, files, or databases |
-| Class-conformant storage | iOS data protection classes selected appropriately (e.g. Complete Until First User Authentication); Android equivalent with EncryptedSharedPreferences / EncryptedFile |
+| Sensitive data at rest | Encrypted using platform key stores (iOS Keychain, Android Keystore); never in plain shared preferences, files, or databases. The encryption built into the device counts as encryption at rest only on a managed device that meets "Phones and tablets" in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md). On any other device, the application itself encrypts the data with a method that the At Rest row of that section allows |
+| Class-conformant storage | iOS data protection classes selected appropriately (e.g. Complete Until First User Authentication); Android equivalent, with a method that the At Rest row in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) allows |
 | Caches and temporary files | No sensitive data in temporary or unencrypted caches; cache cleared on logout |
-| Backup exclusion | Sensitive data excluded from cloud backup where the platform supports it; allow-list approach |
+| Backup exclusion | Sensitive data excluded from cloud backup where the platform supports it; allow-list approach. A backup in a cloud needs its own protection, as "Phones and tablets" in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets. On a managed phone or tablet, organizational data that are excluded from the backup are synchronized instead, because that section allows no organizational data only on the device |
 | Logs and crash reports | No sensitive data in logs; crash reporters configured to redact PII and credentials |
 | Pasteboard and screenshots | Sensitive fields excluded from screenshots and pasteboard where the platform supports it |
 | External storage | Personal data not written to shared or external storage |
@@ -77,9 +77,9 @@ Applications classified by sensitivity tier determine the verification level app
 | --- | --- |
 | Algorithm selection | Per the encryption policy; deprecated algorithms prohibited |
 | Key generation | Hardware-backed where available (Secure Enclave, StrongBox) |
-| Key storage | Platform key store only; no keys in code, resources, or shared storage |
+| Key storage | Platform key store only; for organizational data in a work application on a private device that nobody manages, only under the conditions of "Application on a device that nobody manages" in section 5 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md); no keys in code, resources, or shared storage |
 | Random number generation | Platform-provided cryptographically secure RNG |
-| Network cryptography | TLS 1.3 (or stronger); ATS / Network Security Config enforce HTTPS |
+| Network cryptography | A protocol that the In Transit row in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) allows; for HTTP, TLS 1.3 (or stronger), with HTTPS enforced by ATS / Network Security Config |
 | Certificate pinning | Implemented for Tier 1 and Tier 2 applications; backup pins and rotation plan documented |
 | Custom cryptography | Prohibited; rely on platform and audited libraries |
 
@@ -136,7 +136,7 @@ Required for Tier 1 applications; recommended for Tier 2.
 | --- | --- |
 | Anti-tampering | Integrity checks on critical code paths; runtime detection of modification |
 | Anti-debugging | Detection of attached debugger in production; behaviour-modification under detection |
-| Root and jailbreak detection | Detection with graceful degradation; legitimate developer modes accommodated |
+| Root and jailbreak detection | Detection with graceful degradation; legitimate developer modes accommodated. For organizational data in a work application on a private device that nobody manages, the block that "Application on a device that nobody manages" in section 5 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets applies instead, for an application of any tier |
 | Obfuscation | Class, method, and string obfuscation in release builds; not as the sole defence |
 | Hooking and frame-injection detection | Detection of common dynamic analysis tools |
 | Emulator detection | Detection of common emulators; behaviour adjustment under detection |

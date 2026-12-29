@@ -2,8 +2,8 @@
 
 **Document Title:** Jakarta EE Application Security Standard\
 **Document Type:** Standard\
-**Version:** 0.0.6\
-**Date:** 2026-10-01\
+**Version:** 0.1.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`dev-security/policy-secure-development-and-engineering.md`](policy-secure-development-and-engineering.md), [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-api-security.md`](standard-api-security.md), [`dev-security/standard-software-composition-analysis.md`](standard-software-composition-analysis.md), [`dev-security/standard-container-and-image-security.md`](standard-container-and-image-security.md), [`dev-security/procedure-secure-code-review.md`](procedure-secure-code-review.md), [`security/standard-authentication-and-password-management.md`](../security/standard-authentication-and-password-management.md), [`security/policy-identity-and-access-management.md`](../security/policy-identity-and-access-management.md), [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md), [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md), [`operations/procedure-patch-management.md`](../operations/procedure-patch-management.md)\
@@ -73,7 +73,7 @@ A Jakarta EE 11 runtime requires Java SE 17 or later. Applications run on a Java
 | Control area | Requirement |
 | --- | --- |
 | Production identity stores | Production applications use an LDAP, database, OpenID Connect, or reviewed custom identity store. The in-memory identity store is prohibited outside test and demonstration environments, and the container option that blocks its use in production is enabled where the server provides one. |
-| Password storage | A database identity store verifies passwords with the built-in `Pbkdf2PasswordHash`, or a stronger approved password-hashing function, with parameters set to current guidance per the authentication standard. Plaintext and reversible storage are prohibited. |
+| Password storage | A database identity store verifies passwords through a `PasswordHash` implementation whose method and parameters the Password-based encryption row of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md), section 6, permits. The built-in `Pbkdf2PasswordHash`, which is the default, is used only where that row permits PBKDF2. The hash function, iteration count and other parameters are set explicitly, and implementation defaults are not relied on. Plaintext and reversible storage are prohibited. |
 | Store credentials | Directory bind passwords, database credentials, and client secrets are never literal values in annotations, deployment descriptors, or source. They are supplied through expressions or server configuration that resolve from the secrets management service. |
 | Directory transport | LDAP identity stores connect over LDAPS or StartTLS, with server certificate validation. |
 | Query construction | Caller and group queries use parameter placeholders. Custom identity stores never concatenate caller-supplied values into SQL, JPQL, or LDAP filters. |
@@ -140,7 +140,7 @@ Applies where the application uses the Jakarta Security OpenID Connect mechanism
 | Protocol and cipher suites | Server listeners are configured per the encryption policy. The legacy protocols and cipher suites that the platform requires products to support for interoperability are disabled unless an approved exception applies. |
 | Confidential transport | Every application URL carries a `CONFIDENTIAL` transport guarantee, so the container rejects or redirects non-TLS requests. Browser-facing applications send HTTP Strict Transport Security. |
 | TLS offload | Where TLS terminates at a load balancer or proxy, the container trusts forwarded protocol and client-address headers only from known proxies. This keeps the request's secure flag, redirects, and cookie `Secure` attributes correct. |
-| Outbound connections | Connections to directories, databases, identity providers, and downstream services use TLS with certificate validation. Trust-all trust managers and hostname-verification bypasses are prohibited. |
+| Outbound connections | Connections to directories and identity providers use TLS with certificate validation. Those to databases and downstream services use a protocol that the In Transit row in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) allows; where it is TLS, the certificate is validated. Trust-all trust managers and hostname-verification bypasses are prohibited. |
 | Mutual TLS | Where client-certificate authentication is used, the certificate chain and revocation status are validated before the certificate identity is used for authentication or authorization. |
 
 ---

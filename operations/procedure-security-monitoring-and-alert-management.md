@@ -2,8 +2,8 @@
 
 **Document Title:** Security Monitoring and Alert Management Procedure\
 **Document Type:** Procedure\
-**Version:** 1.4.3\
-**Date:** 2026-11-29\
+**Version:** 2.0.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`security/standard-monitoring-integrity-and-coverage.md`](../security/standard-monitoring-integrity-and-coverage.md)\
@@ -177,7 +177,7 @@ Any alert triaged as a confirmed true positive indicating active compromise, dat
 
 1. Notifies the Incident Commander per the Incident Response Procedure notification chain.
 2. Sets the ITSM ticket to "Escalated: Incident Response."
-3. Preserves SIEM alert context, timeline, and associated log evidence before any containment action is taken.
+3. Preserves SIEM alert context, timeline, and associated log evidence before any containment action is taken. In an attack, a cut under section 2.2 of the [Security Incident Response Procedure](../security/procedure-security-incident-response.md) does not wait for this; where safety or care depends on the system, or may depend on it, Case B in that section comes first.
 4. Maintains the SIEM alert open and linked to the incident ticket for the duration of the incident.
 
 The CISO is notified immediately for any P1 incident declaration arising from a SIEM alert.

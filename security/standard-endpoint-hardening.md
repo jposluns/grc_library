@@ -2,8 +2,8 @@
 
 **Document Title:** Endpoint Hardening Standard\
 **Document Type:** Standard\
-**Version:** 1.2.1\
-**Date:** 2026-10-16\
+**Version:** 1.3.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/policy-byod.md`](policy-byod.md), [`security/standard-authentication-and-password-management.md`](standard-authentication-and-password-management.md), [`security/standard-data-loss-prevention.md`](standard-data-loss-prevention.md), [`security/standard-data-classification-and-handling.md`](standard-data-classification-and-handling.md), [`security/standard-remote-working-security.md`](standard-remote-working-security.md), [`security/procedure-vulnerability-management.md`](procedure-vulnerability-management.md), [`security/framework-zero-trust-architecture.md`](framework-zero-trust-architecture.md), [`operations/procedure-endpoint-management-and-device-compliance.md`](../operations/procedure-endpoint-management-and-device-compliance.md), [`operations/procedure-patch-management.md`](../operations/procedure-patch-management.md), [`operations/procedure-media-handling-and-transport.md`](../operations/procedure-media-handling-and-transport.md)\
@@ -42,7 +42,7 @@ It does not cover servers, network appliances, IoT or OT devices, or container h
 | --- | --- |
 | Local accounts | Local administrator accounts disabled or randomized per device; recovery handled via the endpoint management platform |
 | Sign-in | Federated sign-in against the enterprise identity provider; standalone local sign-in to organizational data prohibited |
-| Authentication strength | Phishing-resistant authentication on all managed devices where the OS and hardware support it; passcode minimum complexity per the authentication standard |
+| Authentication strength | Phishing-resistant authentication on all managed devices where the OS and hardware support it; passcode minimum complexity per the authentication standard, but on a phone or tablet per section 12 instead |
 | Biometrics | Platform biometric authentication permitted; secure-enclave-backed |
 | Privileged-action elevation | UAC, sudo, or equivalent enabled; standing local administrative rights prohibited; just-in-time elevation per the privileged access standard |
 | Screen lock | Auto-lock after 5 minutes of inactivity or sooner; unlock requires authentication |
@@ -60,7 +60,7 @@ It does not cover servers, network appliances, IoT or OT devices, or container h
 | Disk encryption | Full-disk encryption enabled; key escrow integrated with the endpoint management platform |
 | Endpoint attestation | Device posture attested at sign-in; non-compliant attestation blocks access per the zero trust framework |
 | Hypervisor-based protections | Enabled where the OS supports memory-integrity and credential-isolation protections (e.g. virtualization-based security) |
-| Recovery key handling | Recovery keys stored centrally; access logged and audited |
+| Recovery key handling | Recovery keys stored centrally, never on the device that they open; access logged and audited |
 
 ---
 
@@ -103,7 +103,7 @@ It does not cover servers, network appliances, IoT or OT devices, or container h
 | Print and copy controls | Per the data classification of the role; sensitive content requires labelled or controlled print |
 | Cloud sync clients | Approved sync clients only; personal cloud sync restricted per the acceptable use policy |
 | Local data residency | Sensitive data discouraged from local storage; user content directed to managed cloud platforms |
-| Backup | Per the resilience programme; user data backed up where the role and data warrant it |
+| Backup | Per the resilience programme; user data backed up where the role and data warrant it. On a managed phone or tablet, no organizational data may exist only on the device, as "Phones and tablets" in section 4 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md) sets |
 
 ---
 
@@ -169,7 +169,7 @@ Devices used to administer production environments meet a stricter baseline.
 | --- | --- |
 | Enrolment | Devices must enrol before accessing organization data, except for the BYOD Policy's cloud-productivity-only MAM route; MAM controls must satisfy the BYOD Policy instead of the device-level requirements in this section |
 | OS version | Within the vendor-supported and patched version |
-| Passcode | Per the authentication standard |
+| Passcode | Per "Phones and tablets" in section 4 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md), which also limits the failed attempts and requires an automatic erase after the last allowed attempt |
 | Biometrics | Platform biometric permitted; secure-enclave-backed |
 | Wipe capability | Wipe capability must be available and tested: corporate applications for MAM, the corporate container for managed work profiles, and consented full-device wipe for BYOD MDM; corporate-device wipe remains applicable. Any destructive test or operational wipe is subject to the hold and investigation safeguard in §14 |
 | Containerization | Work profile or work container used where the platform supports it |
@@ -194,6 +194,10 @@ Devices used to administer production environments meet a stricter baseline.
 ## 14. Lifecycle and disposal
 
 **Hold and investigation safeguard.** Every wipe authority and requirement in this document is subject to this safeguard, including selective, corporate-container and full-device wipes. Before initiating a wipe, IT Operations must confirm whether a legal hold or investigation applies to the device, its user, or the data on it, using the two-part confirmation in rule 2 of the lost or stolen device decision table in [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md) §5.2.1. A check of the GRC platform and Records Register confirms only whether a hold is recorded. Under that rule, Legal Counsel or the Incident Commander or, for security P3 and P4 where no Incident Commander is assigned, the SOC lead, or, for security P1 and P2 before an Incident Commander is assigned, the interim technical authority (Security Incident Response Procedure §2.2) confirms whether an investigation under [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md) treats the device, its user, or the data on it as evidence. Only Legal Counsel confirms whether an investigation by an external authority treats the device, its user, or the data on it as evidence, and whether a hold is required but not yet recorded. Where a legal hold or investigation applies, or its status cannot be confirmed, IT Operations must suspend the wipe and follow the lost or stolen device decision table in [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md) §5.2.1 and its rules for non-destructive containment, evidence preservation and any later wipe. This includes remote lock or MAM application-layer containment within 1 hour, forensic acquisition wherever the device is reachable, only as far as rule 3 and applicable law permit, cancellation of queued wipes when a hold or investigation comes to apply, and no wipe until Legal Counsel, in writing, formally releases or narrows the hold as rule 8 requires. For an investigation without a legal hold, rule 8 requires Legal Counsel's written confirmation that the investigation no longer treats the device contents as evidence. An image, backup, owner's consent or immediate-wipe deadline does not override this safeguard. Preserve the management capability needed for containment and evidence acquisition; defer deprovisioning, profile removal, unenrolment, reassignment or disposal where it would destroy evidence or prevent required preservation. Corporate access revocation must still meet its existing deadline. Record the hold check, deferred actions and Legal Counsel's release or confirmation. Where no legal hold or investigation applies, the existing wipe triggers, scope, consent requirements and deadlines continue to apply.
+
+This safeguard does not cover the automatic erase of a phone or tablet after too many failed attempts to unlock it, because the device starts that erase itself. "Phones and tablets" in section 4 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md) governs it. The erase stays on also under a legal hold or an investigation; "Devices under a legal hold or an investigation" in that section says how such a device is removed from service.
+
+The wipe of a device that is not lost or stolen also destroys the keys on it, so it needs the approval of the CISO before it starts. Section 7.3 of the [Cryptographic Key Operations Procedure](procedure-cryptographic-key-operations.md) says for which phones one standing approval is enough.
 
 | Stage | Required action |
 | --- | --- |
