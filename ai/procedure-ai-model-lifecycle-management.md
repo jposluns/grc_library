@@ -2,11 +2,11 @@
 
 **Document Title:** AI Model Lifecycle Management Procedure\
 **Document Type:** Procedure\
-**Version:** 1.1.0\
-**Date:** 2026-12-13\
+**Version:** 1.2.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
-**Related Documents:** [`ai/charter-ai-governance-council.md`](charter-ai-governance-council.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md), [`ai/procedure-ai-audit.md`](procedure-ai-audit.md), [`security/policy-acceptance-into-service.md`](../security/policy-acceptance-into-service.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md), [`ai/standard-ai-model-succession-and-identity.md`](standard-ai-model-succession-and-identity.md), [`governance/standard-semantic-continuity-in-migration-and-retirement.md`](../governance/standard-semantic-continuity-in-migration-and-retirement.md)\
+**Related Documents:** [`ai/charter-ai-governance-council.md`](charter-ai-governance-council.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md), [`ai/procedure-ai-audit.md`](procedure-ai-audit.md), [`security/policy-acceptance-into-service.md`](../security/policy-acceptance-into-service.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md), [`ai/standard-ai-model-succession-and-identity.md`](standard-ai-model-succession-and-identity.md), [`governance/standard-semantic-continuity-in-migration-and-retirement.md`](../governance/standard-semantic-continuity-in-migration-and-retirement.md), [`ai/policy-ai-compliance.md`](policy-ai-compliance.md), [`ai/checklist-ai-algorithmic-compliance.md`](checklist-ai-algorithmic-compliance.md), [`ai/plan-ai-incident-response.md`](plan-ai-incident-response.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`ai/procedure-foundation-model-lifecycle.md`](procedure-foundation-model-lifecycle.md), [`ai/standard-ai-model-risk.md`](standard-ai-model-risk.md), [`risk/annex-ai-risk-methodology.md`](../risk/annex-ai-risk-methodology.md), [`risk/procedure-risk-assessment-methodology.md`](../risk/procedure-risk-assessment-methodology.md), [`ai/jurisdictions/annex-ai-european-union.md`](jurisdictions/annex-ai-european-union.md)\
 **Classification:** Public\
 **Category:** AI Governance\
 **Review Frequency:** Annual and upon material AI framework or regulatory change\
@@ -121,6 +121,48 @@ Applies to all AI models and machine learning systems developed internally, proc
 6.2 Review assesses: continued business need, performance against current benchmarks, regulatory compliance status, and security posture.
 
 6.3 Review outcomes (continue, retrain, restrict scope, or decommission) are documented and reported to the AIGC.
+
+---
+
+## 6A. Stopping and restarting
+
+6A.1 **Must it stop now?** Take the first row that fits. If a stop could hurt somebody, see 6A.3; row 1 stops in any case, because there running on is the greater danger. In an attack, section 2.2 of the [Security Incident Response Procedure](../security/procedure-security-incident-response.md) replaces row 1 and decides on network cuts.
+
+| Sign | Action | Who |
+| --- | --- | --- |
+| 1. Running on is the greater danger to people, for example wrong doses | Stop at once; then the [AI Incident Response Plan](plan-ai-incident-response.md) | Whoever can reach the switch, without asking; otherwise the CISO |
+| 2. A law bans it ([AI Compliance Policy](policy-ai-compliance.md), sections 4.1 and 7) | Off at once | The AI System Owner; the CISO if the owner does not act at once |
+| 3. In doubt whether a law bans it | Off at once, until Legal answers (6A.4) | As row 2 |
+| 4. Only the library's tiers ban it (Prohibited, Unacceptable) | Decision the same day (6A.4) | The AIGC and Legal |
+| 5. In use without a tier | Write down at once what it does and to whom. No tier after five business days: row 3 | As row 2 |
+
+6A.2 **How?**
+
+- Rows 2 to 4: the finder tells the AIGC and Legal at once and logs the time.
+- Whoever stops it tells the staff there, logs it, and leaves a note at the switch. The CISO's word by telephone is enough.
+- If the banned function can be switched off alone, only that goes off. No switch: block your access and tell the supplier.
+- If a stop could hurt somebody: test work by hand before first use.
+
+6A.3 **What if a stop could hurt somebody?**
+
+- **Rows 2 and 3:** everything stops at once, except the part that protects life or health. That part goes off when work by hand runs, at the latest 24 hours after the finding. **This is no permission: these hours still break the law, such as the EU AI Act (no exception in Article 5), and can be fined (Article 99(3)), so a lawyer must look at this rule before anybody relies on it.** Legal Counsel is told at once, if possible before the part runs on. For row 2, the CISO, with Legal, tells the authority (6A.7) within these hours.
+- **Row 4:** it stops only once that endangers nobody.
+
+The person responsible for the work there (in a hospital, the clinical lead on duty), never an owner or somebody who depends on the system alone, says in writing that a stop endangers people, and until when, for rows 2 and 3 never beyond the 24 hours. Legal sees it the next working day. If they cannot be reached, people come first, within the same limits. Whoever row 2 names arranges the work by hand.
+
+6A.4 **Who decides?** Whether a law bans it: Legal, in writing, within the same 24 hours, weekends included. No answer counts as a ban. If no law bans it, the AIGC and Legal decide that day whether it stops and how people stay safe. Undecided by the end of the next working day, it stops once that endangers nobody. Between meetings, the AI Governance Approver acts for the AIGC, or the Chair if 6A.5 excludes the Approver.
+
+6A.5 **Who lets it start again?** What a law or a tier bans: nobody. Anything else, also after Legal finds no ban, needs a tier and written permission, from the first that fits:
+
+- the Chair alone, if it keeps people safe and, if High, had the AIGC's approval before;
+- the AIGC, if it is High or the Approver is excluded;
+- the Approver.
+
+Whoever owns, bought, built, or first approved it is excluded, but not for an earlier AIGC vote. The request says why it stopped and what has changed.
+
+6A.6 **Who stands in?** The CISO, the CIO, and the head of the organization each name a deputy in advance, and Legal a lawyer for weekends. If the CISO owns or may not restart it, the CIO acts, also as Chair. The head takes a role that nobody holds, but never gives Legal's answer. Without permission, it stays off.
+
+6A.7 **Law or our own rule?** Article 5 also bans the use of running systems, but names no duty to report them: that is our choice. For high-risk systems, Articles 26(5) (deployers) and 20 (providers) can require a stop and a report to the market surveillance authority (dates: policy, section 5). This lifts no legal duty. The hours, days, and roles are ours.
 
 ---
 
