@@ -2,8 +2,8 @@
 
 **Document Title:** Adopter Guide\
 **Document Type:** Guide\
-**Version:** 1.3.42\
-**Date:** 2026-12-02\
+**Version:** 1.3.43\
+**Date:** 2026-12-29\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](../../../../README.md), [`governance/register-document-index-and-classification.md`](../../../../governance/register-document-index-and-classification.md), [`governance/decision-tree.md`](../../../../governance/decision-tree.md), [`governance/worked-example.md`](../../../../governance/worked-example.md), [`.claude/skills/corpus-management/docs/worked-example-adoption.md`](worked-example-adoption.md), [`.claude/skills/corpus-management/docs/adopter-guide-multi-entity.md`](adopter-guide-multi-entity.md), [`governance/specification-master-project.md`](../../../../governance/specification-master-project.md)\
@@ -241,7 +241,7 @@ File an issue at https://github.com/jposluns/grc_library/issues if you find:
 
 - A factual error in an artefact.
 - A broken or stale framework reference.
-- A licence concern.
+- A licence concern without legal risk; report one with legal risk privately, as [`SECURITY.md`](../../../../SECURITY.md) says.
 - An auditor false positive or false negative.
 
 Do not file issues asking for adaptations specific to your organization. Those are the adopter's responsibility.

@@ -2,8 +2,8 @@
 
 **Document Title:** Contributing to the GRC Documentation Library\
 **Document Type:** Guideline\
-**Version:** 1.3.1\
-**Date:** 2026-11-24\
+**Version:** 1.4.0\
+**Date:** 2026-12-29\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](README.md), [`governance/specification-master-project.md`](governance/specification-master-project.md), [`governance/specification-ingestion.md`](governance/specification-ingestion.md), [`SECURITY.md`](SECURITY.md), [`NOTICE.md`](NOTICE.md), [`AUTHORS.md`](AUTHORS.md), [`.working/CHANGELOG.md`](.working/CHANGELOG.md)\
@@ -86,12 +86,11 @@ Readers who notice issues but do not want to submit a code change can report con
 | --- | --- |
 | Factual error | A framework citation is incorrect; a control identifier doesn't exist; a regulatory reference is stale or wrong. |
 | Cross-document inconsistency | Two documents disagree about the same control, responsibility, or threshold. |
-| Organization-specific residue | A document contains a real company name, internal hostname, real IP address, customer or vendor name, or other identifying detail. |
 | Ambiguous responsibility | The library assigns a responsibility without naming a clear role, or two roles overlap in a way that creates confusion. |
 | Unsafe guidance | Guidance that, if followed literally, could create a security or operational hazard. |
 | Operational unrealism | A control or procedure that is not realistically executable. |
 
-For security-related defects (licence concerns, security flaws in code samples, leakage of organizational identifiers), use the path in [`SECURITY.md`](SECURITY.md) instead.
+For anything sensitive (a vulnerability, leaked organization or personal data such as a real company name or IP address, a security flaw in a code sample, a licence concern with legal risk), do not open an issue: report it privately, as [`SECURITY.md`](SECURITY.md) says.
 
 ## Metadata block
 
