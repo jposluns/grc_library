@@ -2,8 +2,8 @@
 
 **Document Title:** Logging and Monitoring Standard\
 **Document Type:** Standard\
-**Version:** 1.4.34\
-**Date:** 2026-10-27\
+**Version:** 1.5.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md), [`governance/register-digital-trust-and-assurance-metrics.md`](../governance/register-digital-trust-and-assurance-metrics.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md), [`security/standard-monitoring-integrity-and-coverage.md`](standard-monitoring-integrity-and-coverage.md)\
@@ -83,14 +83,14 @@ Sector-conditional roles (for example, a BASC Regional Compliance Officer who ov
 
 ### 4.3 Centralized log collection
 
-4.3.1 All logs must be forwarded to the enterprise SIEM within 60 seconds of generation where technically feasible.
+4.3.1 All logs must be forwarded to the enterprise SIEM within 60 seconds of generation where technically feasible, except workforce monitoring records that the SIEM cannot delete on their own (4.4.1).
 4.3.2 Transmission must occur over encrypted channels (TLS 1.3 or better).
 4.3.3 Logs from critical systems must be collected in near-real-time and verified for integrity through cryptographic hashing (SHA-512 or BLAKE2b-512, per the Encryption and Key Management Policy).
 
 ### 4.4 Retention and protection
 
-4.4.1 Security and audit logs must be retained per the tiered retention periods in [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), which is authoritative and sets retention by log class (for example: access logs 1 year, privileged-access session logs 2 years, SIEM event logs 1 year hot plus 2 years cold, security incident records 7 years, AI decision and detection logs 7 years or 5 years after system decommission, whichever is longer). Sector-mandated logs are retained longer where legally required, including trade and customs logs from BASC-certified operations where a legal or contractual retention requirement applies (the held BASC sources set retention by legal requirement and risk rather than prescribing a fixed period).
-4.4.2 Log archives must be stored in write-once, read-many (WORM) or tamper-evident repositories; trade-data logs from BASC-certified operations are held in secure, access-controlled facilities or validated cloud regions.
+4.4.1 Security and audit logs must be retained per the tiered retention periods in [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), which is authoritative and sets retention by log class (for example: access logs 1 year, privileged-access session logs 2 years, SIEM event logs 1 year hot plus 2 years cold, workforce monitoring records 90 days, also for their copies in the SIEM except those that belong to a security incident, security incident records 7 years, AI decision and detection logs 7 years or 5 years after system decommission, whichever is longer). "Workforce monitoring records in the SIEM" in section 3 of that register says who sorts these copies out and what happens where a system cannot do it. Sector-mandated logs are retained longer where legally required, including trade and customs logs from BASC-certified operations where a legal or contractual retention requirement applies (the held BASC sources set retention by legal requirement and risk rather than prescribing a fixed period).
+4.4.2 Log archives must be stored in write-once, read-many (WORM) or tamper-evident repositories. Copies of workforce monitoring records must not go into an archive that cannot be changed; those that belong to a security incident go to the incident file (4.4.1). In addition, trade-data logs from BASC-certified operations are held in secure, access-controlled facilities or validated cloud regions.
 4.4.3 Access to logs must be limited to authorized personnel with MFA and role-based access controls.
 4.4.4 Logs containing personal, regulated, or customs data must be protected in accordance with GDPR, PIPEDA, PIPL, and BASC data-protection requirements.
 

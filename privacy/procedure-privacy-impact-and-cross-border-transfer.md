@@ -2,7 +2,7 @@
 
 **Document Title:** Privacy Impact and Cross-Border Transfer Procedure\
 **Document Type:** Procedure\
-**Version:** 3.0.0\
+**Version:** 3.1.0\
 **Date:** 2026-12-29\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -182,7 +182,7 @@ GDPR Chapter V permits a transfer of personal data to a third country only under
 
 For EU transfers involving AI systems:
 
-- Document compliance with EU Data Act (Regulation (EU) 2023/2854) data-sharing and access obligations (the Act governs obligations on data holders for fair access and use; it does not impose general "export requirements").
+- Document compliance with EU Data Act (Regulation (EU) 2023/2854) data-sharing and access obligations (the Act governs obligations on data holders for fair access and use; it does not impose general "export requirements"). For a provider of data processing services, such as a cloud provider, also document the measures against access by governments outside the EU to non-personal data held in the EU, and against its transfer to them, where that would conflict with the law of the EU or of the Member State concerned (Article 32; see the [EU Data Act Annex](../compliance/annex-eu-data-act.md)).
 
 ---
 
@@ -270,7 +270,7 @@ Cross-border transfer records follow the cadence of the [Cross-Border Data Flow 
 
 ## Children's data protection
 
-Processing of children's personal data requires enhanced safeguards including verifiable parental consent and restricted access controls. AI models trained on data from minors must be clearly segregated and subject to periodic bias and risk reviews. Marketing and profiling using children's data is prohibited unless expressly authorized by applicable law.
+Processing of children's personal data requires enhanced safeguards including verifiable parental consent and restricted access controls. AI models trained on data from minors must be clearly segregated and subject to periodic bias and risk reviews. Marketing and profiling using children's data is prohibited unless expressly authorized by applicable law. There is one exception to the ban on profiling: behaviour may be used to find out how old a user is, where "Estimation from behaviour" under [Age assurance in the Children's Data Framework](framework-childrens-data.md#age-assurance) allows it. It serves only to find the age: nothing else is learned from these data. They are deleted once the age is settled. Nothing of them is kept but the estimated age, with one exception: a legal hold. Data under a legal hold are kept until Legal Counsel releases the hold in writing, and are used for nothing else. Local law can be stricter, so Legal Counsel first confirms in writing which law governs, as that section sets out.
 
 ---
 

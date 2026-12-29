@@ -2,8 +2,8 @@
 
 **Document Title:** Colorado AI and Automated Decision-Making Technology Regulatory Requirements\
 **Document Type:** Annex\
-**Version:** 0.1.0\
-**Date:** 2026-12-27\
+**Version:** 0.2.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`ai/policy-ai-compliance.md`](../policy-ai-compliance.md), [`ai/jurisdictions/annex-ai-european-union.md`](annex-ai-european-union.md), [`privacy/jurisdictions/annex-privacy-united-states.md`](../../privacy/jurisdictions/annex-privacy-united-states.md), [`governance/register-canonical-citations.md`](../../governance/register-canonical-citations.md), [`compliance/register-global-regulatory-applicability.md`](../../compliance/register-global-regulatory-applicability.md)\
@@ -57,9 +57,9 @@ An adopter therefore treats SB24-205 as the framework of record until the re-ena
     - **A second look:** where appropriate, take reasonable steps to look at an estimate again when reasonably reliable information, usage patterns included, materially contradicts it.
   - **Signals that a user is a minor:** when the Colorado Department of Law ("the Department" in the rules) determines whether an operator wilfully disregarded such information, it will consider certain factors, among them those in 4 CCR 904-3, Rule 6.13. Another is whether the operator ignored signals, for example the age that the user states, account settings, or behavioural indicators (Rule 10.2(E)).
   - **The library's own rule, not a rule of Colorado:**
-    - **Data on behaviour:** use them only where the law expressly allows it. Before you use such data to estimate an age or to look at an estimate again, have Legal Counsel confirm in writing for the case, on the basis of the act and these rules, whether and how you may use them.
-    - **While this question is open:** never ignore a signal that a user is a minor, whatever its kind. Treat that user as a minor until the age is settled, with the safeguards for a known minor below.
-  - **Approaches to age:** for the approaches and when each fits, see "Age assurance" in the [Children's Data Framework](../../privacy/framework-childrens-data.md#age-assurance). One of them is estimation from behaviour; the library's own rule above applies to it too. That table is not written for Colorado: for a conversational AI service, do not rely only on the age that the user declares, even where the table calls this acceptable (Rule 10.2(B)(7)).
+    - **Data on behaviour:** for whether and how you may use them to estimate an age, or to look at an estimate again, follow "Estimation from behaviour" in the [Children's Data Framework](../../privacy/framework-childrens-data.md#age-assurance). It has cases for an organization that operates only in Colorado, for one that also operates elsewhere, and for every other service or user.
+    - **While the age is open:** never ignore a signal that a user is a minor, whatever its kind. Treat that user as a minor until the age is settled, with the safeguards for a known minor below.
+  - **Approaches to age:** for the approaches and when each fits, see "Age assurance" in the [Children's Data Framework](../../privacy/framework-childrens-data.md#age-assurance). One of them is estimation from behaviour, under the library's own rule above. That table is not written for Colorado: for a conversational AI service, do not rely only on the age that the user declares, even where the table calls this acceptable (Rule 10.2(B)(7)).
 - **From 1 January 2027, for a known minor:** the safeguards in 6-1-1710(2)(a) to (h). For the terms, see 6-1-1701(10.5), (12.5), and (18).
   - **Notice:** tell the minor clearly and conspicuously that the service is AI and not human, whenever the minor asks, and also in one of three forms: a lasting visible notice on a product with a screen; a repeated audio notice on a product without a screen; or a notice at the beginning of each interaction and at least every three hours in a continuous one, measured from the first of these notices, with no more than three hours between two of them (6-1-1710(2)(a), Rule 11.2(A)(3)).
     - **When an interaction begins again,** so that the notice at its beginning is due: after 60 minutes or more without use, and also with every new thread, workflow, stream, branch, project, character, or profile. This is the stricter reading of Rules 2.2 and 11.2(A)(3).
@@ -233,7 +233,7 @@ The Attorney General enforces part 17 as a whole, so also the two separate acts 
 
 ## Relationship to the Colorado Privacy Act
 
-Colorado's automated-decision-making obligations intersect with the profiling and opt-out provisions of the Colorado Privacy Act (CPA, SB21-190, C.R.S. 6-1-1301 et seq.), under which a consumer, in the meaning of C.R.S. 6-1-1303(6), may opt out of profiling in furtherance of decisions that produce legal or similarly significant effects (C.R.S. 6-1-1306(1)(a)(I)(C)). This annex governs the AI-statute per-regime framing; the broader US privacy posture is carried in [`privacy/jurisdictions/annex-privacy-united-states.md`](../../privacy/jurisdictions/annex-privacy-united-states.md), which this annex cross-references rather than duplicates. For the dates and the status of the Colorado AI acts, use this annex and the register note named above, not the entry on the Colorado AI Act in the privacy annex, which describes an earlier stage.
+Colorado's automated-decision-making obligations intersect with the profiling and opt-out provisions of the Colorado Privacy Act (CPA, SB21-190, C.R.S. 6-1-1301 et seq.), under which a consumer, in the meaning of C.R.S. 6-1-1303(6), may opt out of profiling in furtherance of decisions that produce legal or similarly significant effects (C.R.S. 6-1-1306(1)(a)(I)(C)). This annex governs the AI-statute per-regime framing; the broader US privacy posture is carried in [`privacy/jurisdictions/annex-privacy-united-states.md`](../../privacy/jurisdictions/annex-privacy-united-states.md), which this annex cross-references rather than duplicates. For the duties, dates, and status of the Colorado AI acts, use this annex and the register note named above; the privacy annex only sums them up.
 
 ## Limitations
 

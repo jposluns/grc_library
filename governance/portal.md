@@ -265,7 +265,7 @@ The GRC programme leadership needs the controlled vocabulary, registers, matrice
 
 ### Guide
 
-- [Adopter Decision Tree](../governance/decision-tree.md) (maturity: Baseline)
+- [Adopter Decision Tree](../governance/decision-tree.md) (maturity: Mature)
 - [Worked Example: Converting a Draft into a CC BY-SA 4.0 Artefact](../governance/worked-example.md) (maturity: Baseline)
 
 ### Guideline
@@ -296,7 +296,7 @@ The GRC programme leadership needs the controlled vocabulary, registers, matrice
 
 ### Procedure
 
-- [Audit Planning Procedure](../compliance/procedure-audit-planning.md) (maturity: Baseline)
+- [Audit Planning Procedure](../compliance/procedure-audit-planning.md) (maturity: Mature)
 - [Continuous Improvement Register Procedure](../governance/procedure-continuous-improvement-register.md) (maturity: Baseline)
 - [Control Testing Procedure](../compliance/procedure-control-testing.md) (maturity: Mature)
 - [Corrective and Preventive Action (CAPA) Procedure](../compliance/procedure-capa.md) (maturity: Mature)
@@ -309,7 +309,7 @@ The GRC programme leadership needs the controlled vocabulary, registers, matrice
 - [Risk Register Procedure](../risk/procedure-risk-register.md) (maturity: Mature)
 - [Standard Version Upgrade Procedure](../governance/procedure-standard-version-upgrade.md) (maturity: Baseline)
 - [UK AEO IT Self-Assessment Procedure](../compliance/logistics/procedure-aeo-united-kingdom-self-assessment.md) (maturity: Baseline)
-- [Whistleblower and Incident Reporting Procedure](../governance/procedure-whistleblower-and-incident-reporting.md) (maturity: Baseline)
+- [Whistleblower and Incident Reporting Procedure](../governance/procedure-whistleblower-and-incident-reporting.md) (maturity: Mature)
 
 ### Register
 
@@ -389,7 +389,7 @@ Security architects need the dev-security standards, the AI security guides, the
 - [AI Maturity Model Framework](../ai/framework-ai-maturity-model.md) (maturity: Draft)
 - [AI Model Documentation and Transparency Framework](../ai/framework-ai-model-documentation-and-transparency.md) (maturity: Baseline)
 - [AI Model Risk Framework](../ai/framework-ai-model-risk.md) (maturity: Baseline)
-- [AI System Audit and Certification Framework](../ai/framework-ai-system-audit-certification.md) (maturity: Baseline)
+- [AI System Audit and Certification Framework](../ai/framework-ai-system-audit-certification.md) (maturity: Mature)
 - [AI Value and Decision-Governance Framework](../ai/framework-ai-value-and-decision-governance.md) (maturity: Draft)
 - [Agentic Response State Model Framework](../ai/framework-agentic-response-state-model.md) (maturity: Draft)
 - [Crypto-Asset Governance Framework](../crypto/framework-crypto-asset-governance.md) (maturity: Draft)
@@ -533,7 +533,7 @@ The Data Protection Officer needs the privacy programme charter, policy, procedu
 
 ### Framework
 
-- [Children's Data Framework](../privacy/framework-childrens-data.md) (maturity: Baseline)
+- [Children's Data Framework](../privacy/framework-childrens-data.md) (maturity: Mature)
 - [Consent Management Framework](../privacy/framework-consent-management.md) (maturity: Baseline)
 - [Privacy by Design Framework](../privacy/framework-privacy-by-design.md) (maturity: Baseline)
 
@@ -631,7 +631,7 @@ The Chief Compliance Officer needs the compliance and audit policies, the regula
 
 ### Procedure
 
-- [Audit Planning Procedure](../compliance/procedure-audit-planning.md) (maturity: Baseline)
+- [Audit Planning Procedure](../compliance/procedure-audit-planning.md) (maturity: Mature)
 - [Control Testing Procedure](../compliance/procedure-control-testing.md) (maturity: Mature)
 - [Corrective and Preventive Action (CAPA) Procedure](../compliance/procedure-capa.md) (maturity: Mature)
 - [HIPAA Operational Compliance Procedure](../compliance/healthcare/procedure-hipaa-operational-compliance.md) (maturity: Draft)
@@ -682,7 +682,7 @@ Internal Audit and external auditors need the internal audit standard, the contr
 
 ### Procedure
 
-- [Audit Planning Procedure](../compliance/procedure-audit-planning.md) (maturity: Baseline)
+- [Audit Planning Procedure](../compliance/procedure-audit-planning.md) (maturity: Mature)
 - [Control Testing Procedure](../compliance/procedure-control-testing.md) (maturity: Mature)
 - [Corrective and Preventive Action (CAPA) Procedure](../compliance/procedure-capa.md) (maturity: Mature)
 

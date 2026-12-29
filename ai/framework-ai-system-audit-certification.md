@@ -2,8 +2,8 @@
 
 **Document Title:** AI System Audit and Certification Framework\
 **Document Type:** Framework\
-**Version:** 1.0.26\
-**Date:** 2026-10-30\
+**Version:** 2.0.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`ai/policy-ai-compliance.md`](policy-ai-compliance.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/checklist-ai-algorithmic-compliance.md`](checklist-ai-algorithmic-compliance.md), [`ai/procedure-ai-system-impact-assessment.md`](procedure-ai-system-impact-assessment.md), [`ai/template-ai-system-register.md`](template-ai-system-register.md), [`ai/template-model-card.md`](template-model-card.md), [`ai/template-system-card.md`](template-system-card.md), [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](../supply-chain/framework-supplier-and-cloud-governance.md), [`ai/standard-ai-human-oversight.md`](standard-ai-human-oversight.md)\
@@ -41,17 +41,24 @@ This framework complements the Supplier Third-Party AI Due Diligence Procedure (
 
 ### 2.1 AIGC: audit programme owner
 
-The AI Governance Council (AIGC) owns the AI audit programme. It approves the annual AI audit plan, reviews audit findings, tracks CAPA completion, and escalates unresolved material findings to the Board or appropriate Board committee.
+The AI Governance Council (AIGC) owns the AI audit programme. It approves the annual AI audit plan, whose internal audits are also part of the Annual Audit Plan that the Board Audit Committee approves ([`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 4.1). It reviews audit findings, tracks CAPA completion, and escalates unresolved material findings to the Board or appropriate Board committee. It does not approve remediation plans (Section 9.1), but it sees each plan and can vote against it. How it votes, and what follows, stands in its [charter](charter-ai-governance-council.md) (Responsibilities, 3. Audit and assurance).
 
-### 2.2 CISO: technical audit lead
+### 2.2 Internal Audit: audit lead; CISO: technical part
 
-The CISO leads the technical execution of AI audits. The CISO is responsible for:
+Internal Audit leads internal AI audits, issues their findings, and tracks closure ([`ai/procedure-ai-audit.md`](procedure-ai-audit.md), Roles and responsibilities). It sets the scope and picks the team of each audit. Within Internal Audit, the Chief Audit Executive or, where there is none, the GRC Programme Manager, who then heads the internal audit function, decides on scope, team, dates, and resources ([`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Sections 2.1 and 6.1).
 
-- Scheduling and resourcing audit activities.
+Internal Audit presents an AI audit summary to the AIGC each quarter ([`ai/procedure-ai-audit.md`](procedure-ai-audit.md) Section 7.1). It confirms each repair with objective evidence. The GRC Programme Manager, who tracks the findings in the CAPA Register, then closes the CAPA; [`ai/procedure-ai-audit.md`](procedure-ai-audit.md) Section 6.5 says who does so where that manager also heads Internal Audit.
+
+The CISO does the technical part of internal AI audits. The CISO never does it for an area, process, or control that the CISO runs or is responsible for, and does not engage the auditor for it. For such an area, the Chief Audit Executive or, where there is none, the GRC Programme Manager appoints another person for the technical part ([`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 2.3 c). This person:
+
+- Does not report to the CISO, directly or through others.
+- Has no direct operational responsibility for the area ([`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 2.3 a).
+- Is a qualified external auditor or peer reviewer where nobody in the organization meets these two conditions ([`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 2.3 d).
+
+Within these limits, the CISO is also responsible for:
+
 - Maintaining the AI audit evidence repository.
-- Engaging independent third-party auditors for high-risk system audits.
-- Reporting audit findings to the AIGC.
-- Ensuring CAPA records are raised for each finding and tracked to closure.
+- Engaging independent third-party auditors for high-risk system audits. For an internal audit, these are the auditors that Internal Audit has put on the team.
 
 ### 2.3 Independent auditor for high-risk systems
 
@@ -65,8 +72,8 @@ All AI systems are assigned an audit tier at the time of classification (see [`a
 
 | Audit Tier | System Classification | Audit Frequency | Audit Type | Primary Evidence Required |
 |---|---|---|---|---|
-| **Audit Tier 1: High-Risk** | systems high-risk under EU AI Act Article 6 (Annex III use cases after the Article 6(3) derogation, or products and safety components covered by Article 6(1) and Annex I); safety-critical AI; AI making or materially influencing decisions with significant impact on individuals | Annual | Full technical audit by independent auditor; includes conformity assessment alignment check | Model card; system card; training data provenance; bias and fairness test results; explainability documentation; human oversight records; incident register entries; post-market monitoring data; FRIA (where the Article 27(1) deployer test is met) |
-| **Audit Tier 2: General-Purpose** | GPAI models integrated into products or operations; large language models; foundation models | Every 18 months | Internal audit with CISO lead; supplemented by provider's published transparency documentation | Model card; system card; provider transparency documentation; use case assessment; incident register entries; copyright and licensing records |
+| **Audit Tier 1: High-Risk** | systems high-risk under EU AI Act Article 6 (Annex III use cases after the Article 6(3) derogation, which never applies where the system performs profiling of natural persons, or products and safety components covered by Article 6(1) and Annex I); safety-critical AI; AI making or materially influencing decisions with significant impact on individuals | Annual | Full technical audit by independent auditor; includes conformity assessment alignment check | Model card; system card; training data provenance; bias and fairness test results; explainability documentation; human oversight records; incident register entries; post-market monitoring data; FRIA (where the Article 27(1) deployer test is met) |
+| **Audit Tier 2: General-Purpose** | GPAI models integrated into products or operations; large language models; foundation models | Every 18 months | Internal audit led by Internal Audit, with the technical part as Section 2.2 sets; supplemented by provider's published transparency documentation | Model card; system card; provider transparency documentation; use case assessment; incident register entries; copyright and licensing records |
 | **Audit Tier 3: Standard** | AI systems with limited decision-making impact; AI tools used for operational support without individual impact | Every 24 months (biennial) | Internal audit | AI System Register entry; model card (if applicable); access control review; incident log review |
 | **Audit Tier 4: Low-Risk** | Minimal-risk AI tools; AI-assisted productivity tools without personal data processing or individual impact | Every 24 months (biennial); triggered review if risk profile changes | Desk-based review | AI System Register entry; confirmation of current classification; access log review |
 
@@ -86,6 +93,7 @@ The following evidence must be available for each audit tier. Evidence gaps iden
 | Bias and fairness test results | Results of bias testing performed before deployment and at the most recent periodic re-assessment; methodology documented | CISO / AI System Owner |
 | Explainability documentation | Description of explainability approach; output of explainability testing; documentation of any inherent explainability limitations | AI System Owner |
 | Human oversight records | Evidence that designated human overseers exist; training completion records (anonymized); evidence of override capability testing; evidence that overseers hold the necessary competence and authority and receive the necessary support (Article 26(2)) | AI System Owner / Business Unit Owner |
+| Deployer duty records | Where the organization is the deployer: evidence for each Article 26 duty that applies to it, under the conditions that [`ai/jurisdictions/annex-ai-european-union.md`](jurisdictions/annex-ai-european-union.md) lists (High-risk obligation chain). This includes use in accordance with the instructions for use (Article 26(1)); relevant and sufficiently representative input data, to the extent the organization controls it (Article 26(4)); logs under its control, kept as Article 26(6) requires (at least six months, unless other applicable law provides otherwise); as an employer, information to workers' representatives and affected workers before use at the workplace (Article 26(7)); and, for an Annex III system that makes or helps to make decisions about natural persons, information to those persons (Article 26(11)) | AI System Owner / Business Unit Owner |
 | Fundamental rights impact assessment (FRIA) | Completed FRIA where required per [`ai/policy-ai-compliance.md`](policy-ai-compliance.md) Section 5.2 (Article 27(1) deployer test); evidence of Data Protection Officer review | Data Protection Officer / AI System Owner |
 | Incident register entries | Extract from the AI Incident Register for incidents involving this system in the preceding audit period | CISO |
 | Post-market monitoring data | Monitoring plan; performance metrics including accuracy trend, drift metrics, and bias drift; alerts generated and resolved | AI System Owner |
@@ -105,11 +113,11 @@ AI System Register entry (current); model card if the system uses a trained mode
 
 ### 5.1 Scoping
 
-At least four weeks before the audit commences, the CISO confirms:
+Internal Audit sets the scope and picks the team. At least four weeks before the audit commences, the Chief Audit Executive or, where there is none, the GRC Programme Manager confirms, in consultation with the relevant domain owners ([`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 6.1):
 
 - The AI system(s) to be audited.
 - The audit tier and applicable evidence requirements.
-- The audit team composition (internal auditors; independent auditor for Audit Tier 1).
+- The audit team composition (internal auditors; independent auditor for Audit Tier 1), and who does the technical part under Section 2.2.
 - The audit period covered.
 - The audit objectives and any specific focus areas identified from the previous audit, incident register, or post-market monitoring signals.
 
@@ -135,7 +143,7 @@ For Audit Tier 1 systems, the auditor conducts a structured observation of the h
 
 ### 5.5 Bias re-assessment
 
-At each audit of an Audit Tier 1 system, bias testing is re-run against the current production model. Results are compared with the baseline recorded in the training data provenance and original deployment documentation. Statistically significant increases in bias across protected characteristics are recorded as High findings. The comparison reports its uncertainty at the organization-set confidence level recorded before the evaluation runs ([`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md) Section 5.6), and the threshold decision follows its Section 5.7: the result is decided by where its whole reported uncertainty range lies, or by an organization-set decision rule recorded before the evaluation runs. As this framework's own additional requirement, the statistical test to be applied and the minimum sample size for the comparison are also recorded before the audit run.
+At each audit of an Audit Tier 1 system, bias testing is re-run against the current production model. Results are compared, over the same evaluation items, with the baseline recorded in the training data provenance and original deployment documentation. Statistically significant increases in bias across protected characteristics are recorded as High findings. The comparison reports the measured difference and its uncertainty at the organization-set confidence level recorded before the evaluation runs ([`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md) Section 5.6). The threshold decision follows its Section 5.7: a result passes only when its whole reported uncertainty range lies on the passing side of the threshold. A result whose range straddles the threshold is inconclusive and must not be reported as a pass, even where a decision rule was recorded before the evaluation runs. As this framework's own additional requirement, the statistical test to be applied and the minimum sample size for the comparison are also recorded before the audit run.
 
 ### 5.6 Incident log review
 
@@ -178,16 +186,21 @@ An ISO/IEC 42001:2023 AIMS certificate issued under ISO/IEC 42006 is a managemen
 
 ### 7.1 Self-assessment vs. third-party notified body
 
-Under EU AI Act Art. 43, the conformity-assessment route for Annex III high-risk AI systems depends on the category:
+Under EU AI Act Art. 43, the conformity-assessment route for high-risk AI systems depends on the category. The first route below prevails over the other two:
 
+- For AI systems covered by the Union harmonization legislation listed in Section A of Annex I, also where they fall within Annex III, the provider follows the conformity assessment procedure of that legislation (Article 43(3), as replaced by Regulation (EU) 2026/1744). The requirements of Chapter III, Section 2 are part of that assessment, the quality management system (Article 17) is also assessed, and points 3, 4.3, 4.4, and 4.5, the fifth paragraph of point 4.6, and point 5 of Annex VII apply. Article 43(3) also sets when a manufacturer may use a route without a third party.
 - For AI systems in Annex III point 1 (biometrics), where the provider has applied the relevant harmonized standards or, where applicable, common specifications, the provider must choose either internal control (Annex VI) or an assessment involving a notified body (Annex VII), per Article 43(1). Notified-body assessment (Annex VII) is instead mandatory in any of the four Article 43(1) cases: the harmonized standards do not exist and common specifications are not available; the provider has not applied, or has applied only part of, the harmonized standard; applicable common specifications exist but have not been applied; or a harmonized standard has been published with a restriction, for the restricted part.
 - For AI systems in Annex III points 2 to 8, internal control (Annex VI) is the default; the Commission may, by delegated act under Article 43(6), subject those categories to Annex VII assessment or parts of it.
+
+Internal control (Annex VI, points 2 to 4) asks the provider to do three things: verify that its quality management system complies with Article 17; examine the technical documentation to assess whether the system complies with Chapter III, Section 2; and verify that the design and development process and the post-market monitoring (Article 72) are consistent with the technical documentation.
+
+The EU AI Act duties in Sections 7 and 8 do not apply to systems that are high-risk under Article 6(1) and relate to products covered by the legislation listed in Section B of Annex I (Article 2(2), as replaced by Regulation (EU) 2026/1744). The controls that this framework sets on its own account still apply to them.
 
 Where the organization acts as a deployer of a high-risk system rather than the provider, it relies on the provider's conformity assessment documentation, supplemented by its own deployer obligations assessment.
 
 ### 7.2 Documentation requirements: EU AI act annex IV
 
-For high-risk AI systems where the organization is the provider, Annex IV technical documentation must include:
+For high-risk AI systems where the organization is the provider, the technical documentation must contain, at a minimum, every element that Annex IV sets, as applicable to the system (Article 11(1), as amended by Regulation (EU) 2026/1744). Under the same provision, small and medium-sized enterprises, start-ups included, and small mid-cap enterprises may give these elements in a simplified manner. They then use the form that the Commission sets up for this. The list below is a summary and is not complete. It leaves out, for example, the cybersecurity measures (Annex IV, point 2(h)), relevant changes through the lifecycle (point 6), the list of harmonized standards applied (point 7), and the post-market monitoring plan (point 9):
 
 - A general description of the AI system, its intended purpose, and the version.
 - A description of the system's design, including model architecture, training methodology, and key design choices.
@@ -201,7 +214,14 @@ The CISO is responsible for ensuring Annex IV documentation is maintained and up
 
 ### 7.3 Registration in the EU database
 
-High-risk AI systems within scope of EU AI Act Art. 49 registration obligations must be registered in the EU database for high-risk AI systems (Art. 71) by the provider before the system is placed on the market or put into service. The AI System Owner initiates and maintains the registration, with Legal support.
+EU AI Act Article 49 sets who registers what, and where:
+
+- **Provider.** Before a high-risk system listed in Annex III is placed on the market or put into service, the provider or, where applicable, its authorized representative registers itself and the system in the EU database (Articles 49(1) and 71). The same applies to a system that the provider has concluded is not high-risk under Article 6(3) (Article 49(2)).
+- **Public deployer.** Before it puts into service or uses a high-risk system listed in Annex III, a deployer that is a public authority or a Union institution, body, office, or agency, or a person acting on its behalf, registers itself, selects the system, and registers its use in the EU database (Article 49(3)). Where such an authority or body finds that a high-risk system it envisages using is not registered in the EU database, it does not use the system and informs the provider or the distributor (Article 26(8)).
+- **Critical infrastructure.** High-risk systems referred to in Annex III, point 2 are registered at national level. Articles 49(1) and 49(3) do not apply to them (Article 49(5)).
+- **Non-public section.** For high-risk systems referred to in Annex III, points 1, 6, and 7, in the areas of law enforcement, migration, asylum, and border control management, the registration is in a secure non-public section of the EU database (Article 49(4)).
+
+The AI System Owner initiates and maintains each registration that the organization has to make, with Legal support. Article 26(8) applies from the dates in Section 8.2. The held texts do not settle whether Article 49 reaches a given system before those dates, so Legal confirms the position.
 
 ---
 
@@ -209,8 +229,9 @@ High-risk AI systems within scope of EU AI Act Art. 49 registration obligations 
 
 ### 8.1 Monitoring plan
 
-Each high-risk AI system in production must have a documented post-market monitoring plan that specifies:
+Each high-risk AI system in production must have a documented post-market monitoring plan. Where the organization is the provider, the plan is part of the Annex IV technical documentation, and the post-market monitoring system is based on it (Article 72(3), as replaced by Regulation (EU) 2026/1744). The plan specifies:
 
+- Where the organization is the provider, how it actively and systematically collects, documents, and analyzes relevant data on the performance of the system throughout its lifetime, from deployers or other sources, to evaluate continuous compliance with Chapter III, Section 2. Where relevant, this includes an analysis of the interaction with other AI systems. It does not cover sensitive operational data of deployers that are law enforcement authorities (Article 72(2)).
 - Performance metrics to be monitored (accuracy, precision, recall, F1, or task-appropriate equivalents).
 - Drift detection thresholds for data drift and concept drift.
 - Bias monitoring approach including protected characteristics monitored and alerting thresholds.
@@ -229,15 +250,24 @@ Where the organization acts as a deployer of a high-risk AI system and identifie
 | Serious incident, general case (serious harm to a person's health; infringement of obligations under Union law protecting fundamental rights; serious harm to property or the environment) | Immediately after establishing a causal link, or its reasonable likelihood, and no later than 15 days of becoming aware, the period taking account of the severity of the serious incident (Art. 73(2)) | Provider of a high-risk AI system subject to the AI Office's competence under Article 75(1): AI Office, by way of derogation from Article 73, with Article 73(2) to (9) applying mutatis mutandis and the AI Office promptly transmitting the relevant information to the market surveillance authority of the Member State in whose territory the provider or its legal representative is situated (Article 75(1a)); any other provider of a high-risk AI system placed on the Union market: market surveillance authorities of the Member States where the incident occurred (Article 73(1)). Deployer fallback, as reasoning (Article 73(1) applied mutatis mutandis by Article 26(5)): those market surveillance authorities (where the deployer is itself the provider, whichever provider route applies, or, where neither applies, the route Legal confirms; for a separate deployer in the provider's undertaking of a system within Article 75(1) competence, Legal confirms the recipient). |
 | Widespread infringement, or a serious and irreversible disruption of the management or operation of critical infrastructure (Art. 3(49)(b)) | Immediately, and no later than 2 days of becoming aware (Art. 73(3)) | Provider of a high-risk AI system subject to the AI Office's competence under Article 75(1): AI Office, by way of derogation from Article 73, with Article 73(2) to (9) applying mutatis mutandis and the AI Office promptly transmitting the relevant information to the market surveillance authority of the Member State in whose territory the provider or its legal representative is situated (Article 75(1a)); any other provider of a high-risk AI system placed on the Union market: market surveillance authorities of the Member States where the incident occurred (Article 73(1)). Deployer fallback, as reasoning (Article 73(1) applied mutatis mutandis by Article 26(5)): those market surveillance authorities (where the deployer is itself the provider, whichever provider route applies, or, where neither applies, the route Legal confirms; for a separate deployer in the provider's undertaking of a system within Article 75(1) competence, Legal confirms the recipient). |
 | Death of a person | Immediately after establishing, or as soon as suspecting, a causal relationship, and no later than 10 days of becoming aware (Art. 73(4)) | Provider of a high-risk AI system subject to the AI Office's competence under Article 75(1): AI Office, by way of derogation from Article 73, with Article 73(2) to (9) applying mutatis mutandis and the AI Office promptly transmitting the relevant information to the market surveillance authority of the Member State in whose territory the provider or its legal representative is situated (Article 75(1a)); any other provider of a high-risk AI system placed on the Union market: market surveillance authorities of the Member States where the incident occurred (Article 73(1)). Deployer fallback, as reasoning (Article 73(1) applied mutatis mutandis by Article 26(5)): those market surveillance authorities (where the deployer is itself the provider, whichever provider route applies, or, where neither applies, the route Legal confirms; for a separate deployer in the provider's undertaking of a system within Article 75(1) competence, Legal confirms the recipient). |
-| Near-miss or significant malfunction that could lead to a serious incident if not addressed | Internal escalation without undue delay; reported to the authority if it develops into a serious incident | If escalated to a serious incident: a provider of a high-risk AI system subject to the AI Office's competence under Article 75(1) reports to the AI Office, by way of derogation from Article 73, with Article 73(2) to (9) applying mutatis mutandis and the AI Office promptly transmitting the relevant information to the market surveillance authority of the Member State in whose territory the provider or its legal representative is situated (Article 75(1a)); any other provider of a high-risk AI system placed on the Union market reports to the market surveillance authorities of the Member States where it occurred (Article 73(1)); deployer fallback, as reasoning (Article 73(1) applied mutatis mutandis by Article 26(5)), reports to those market surveillance authorities (where the deployer is itself the provider, whichever provider route applies, or, where neither applies, the route Legal confirms; for a separate deployer in the provider's undertaking of a system within Article 75(1) competence, Legal confirms the recipient). |
+| Near-miss or significant malfunction that could lead to a serious incident if not addressed | Internal escalation without undue delay. A risk within the meaning of Article 79(1) is also reported outside the organization before any harm occurs, as "Risk before harm" below the table sets out. If the event develops into a serious incident, the rows above apply | If escalated to a serious incident: a provider of a high-risk AI system subject to the AI Office's competence under Article 75(1) reports to the AI Office, by way of derogation from Article 73, with Article 73(2) to (9) applying mutatis mutandis and the AI Office promptly transmitting the relevant information to the market surveillance authority of the Member State in whose territory the provider or its legal representative is situated (Article 75(1a)); any other provider of a high-risk AI system placed on the Union market reports to the market surveillance authorities of the Member States where it occurred (Article 73(1)); deployer fallback, as reasoning (Article 73(1) applied mutatis mutandis by Article 26(5)), reports to those market surveillance authorities (where the deployer is itself the provider, whichever provider route applies, or, where neither applies, the route Legal confirms; for a separate deployer in the provider's undertaking of a system within Article 75(1) competence, Legal confirms the recipient). |
 
 For a high-risk AI system that is a safety component of a device, or is itself a device, covered by Regulations (EU) 2017/745 and (EU) 2017/746, Article 73(10) limits the provider's Article 73(1) route in the table and, as reasoning through Article 26(5) applying Article 73 mutatis mutandis, the deployer's fallback, as stated above: only Article 3, point (49)(c) incidents are notified, to the national competent authority chosen for that purpose by the Member States where the incident occurred (for a separate deployer in the provider's undertaking of a system within Article 75(1) competence, Legal confirms the recipient). For a high-risk AI system referred to in Annex III that is placed on the market or put into service by a provider subject to Union legislative instruments laying down reporting obligations equivalent to those set out in the EU AI Act, Article 73(9) limits the provider's Article 73(1) route and, because Article 75(1a) and Article 26(5) apply Article 73 as stated above, the provider's Article 75(1a) route and the deployer's fallback to Article 3, point (49)(c) incidents; Article 73(9) names no recipient, so the recipient column applies or, where Article 73(10) applies, the national competent authority it names, with the same separate-entity exception.
 
-The CISO is responsible for preparing and submitting reports, in coordination with Legal. Reports are logged in the AI Incident Register.
+**Risk before harm.** Articles 20 and 26(5) set duties that do not wait for a serious incident. They are in Chapter III, Section 3 and apply from the dates stated above; the internal escalation in the last row of the table applies now.
+
+- **As deployer.** Where the organization has reason to consider that use in accordance with the instructions may result in the high-risk AI system presenting a risk to health, safety, or fundamental rights within the meaning of Article 79(1), it informs the provider or distributor and the relevant market surveillance authority without undue delay, and suspends the use of the system (Article 26(5)). The duty does not cover sensitive operational data of deployers that are law enforcement authorities.
+- **As provider.** Where the organization becomes aware that its high-risk AI system presents such a risk, it immediately investigates the causes, with the reporting deployer where applicable. It also immediately informs the market surveillance authorities competent for the system and, where applicable, the notified body that issued the certificate (Article 20(2)). Where it has reason to consider that the system is not in conformity with the EU AI Act, it immediately takes the corrective action and informs the parties that Article 20(1) names.
+
+The CISO is responsible for preparing and submitting reports, in coordination with Legal. Reports are logged in the AI Incident Register. A report does not settle whether the system may stay in use: after a breach of a legal duty, "Breach of a legal duty" in Section 9.1 applies too.
+
+Where timely reporting needs it, a first report may be incomplete, and a complete report follows (Article 73(5)). After it has reported a serious incident, the organization as provider investigates the incident and the system without delay, including a risk assessment and corrective action. It cooperates with the competent authorities and, where relevant, the notified body. It does not alter the system in a way that may affect a later evaluation of the causes before it has informed the competent authorities (Article 73(6)). Section 5 (Eradicate) of [`ai/plan-ai-incident-response.md`](plan-ai-incident-response.md) applies this rule, also where the organization reports as deployer because it cannot reach the provider.
 
 ### 8.3 Substantial modification
 
-Where a substantial modification is made to a high-risk AI system (including changes to the training data, model architecture, or intended purpose that affect the system's conformity with EU AI Act requirements), the conformity assessment process must be re-initiated. The CISO determines whether a full re-assessment or a targeted assessment of the modification is required.
+A substantial modification is a change after the system was placed on the market or put into service that the initial conformity assessment did not foresee or plan, and that affects compliance with Chapter III, Section 2 or modifies the intended purpose assessed (Article 3, point (23)). A change to the training data or model architecture can be one. A high-risk AI system that has already been subject to a conformity assessment procedure then undergoes a new one, also where the current deployer continues to use it (Article 43(4)). The CISO is responsible for starting it and must not replace it with a targeted assessment.
+
+Where a notified body issued a Union technical documentation assessment certificate, the provider informs that body before it makes a change that could affect compliance or the intended purpose, and as soon as it learns that such a change has happened in another way. The notified body, not the organization, decides whether a new conformity assessment is required or a supplement to the certificate is enough (Annex VII, point 4.7).
 
 ---
 
@@ -247,10 +277,21 @@ Where a substantial modification is made to a high-risk AI system (including cha
 
 | Finding Classification | Definition | Required Response |
 |---|---|---|
-| **Critical** | A finding that indicates a high likelihood of serious harm to individuals, a breach of a mandatory regulatory obligation, or a systemic failure of a key control | Deployment must be suspended or human oversight significantly increased pending remediation; CAPA raised within 2 business days; AIGC notified |
-| **High** | A significant control gap or evidence of non-compliance that materially increases risk but does not require immediate suspension | CAPA raised within 5 business days; remediation plan with target date approved by CISO; progress reported to AIGC at next scheduled meeting |
+| **Critical** | A finding that indicates a high likelihood of serious harm to individuals, a breach of a mandatory regulatory obligation, or a systemic failure of a key control | Deployment must be suspended or human oversight significantly increased pending remediation; more human oversight does not replace a suspension, corrective action, or notice that Article 20 or Article 26(5) requires (Section 8.2, "Risk before harm"), or the stop in section 6A.1, row 1, of [`ai/procedure-ai-model-lifecycle-management.md`](procedure-ai-model-lifecycle-management.md), and is not enough after a breach of a legal duty (see "Breach of a legal duty" below the table); CAPA raised within 2 business days; remediation plan with target date approved as for a High finding; AIGC notified |
+| **High** | A significant control gap or evidence of non-compliance that materially increases risk but does not require immediate suspension | CAPA raised within 2 business days; remediation plan with target date approved by the CISO, or, for a finding in an area of the CISO, as set out below the table; a remediation plan for a finding of any other class is approved in the same way; the AIGC sees each plan and can vote against it (its [charter](charter-ai-governance-council.md) says how, and what follows); progress reported to AIGC at next scheduled meeting |
 | **Medium** | A control weakness or documentation deficiency that could lead to a higher finding if not addressed | CAPA raised within 10 business days; resolved within agreed timeline not exceeding 90 days |
 | **Low** | An observation or improvement opportunity with limited risk impact | Noted in the audit report; assigned to AI System Owner for resolution within the next review cycle |
+
+**Breach of a legal duty.** Where a finding of any class shows that a system in use does not meet a legal duty, or where it is in doubt whether a law forbids its use, the steps under "Legal conditions outside the score" in the [AI Algorithmic Compliance Checklist](checklist-ai-algorithmic-compliance.md) apply from the time of the finding. The AIGC and Legal decide that day whether the system is suspended. Without a decision by the end of the next working day, it is suspended. If they let it run until a set date, point 2 of those steps says when it stops. Where a law forbids the use, or this is in doubt, it is suspended at once. Accepting the risk changes none of these steps, does not move that date, and does not permit the use. The checklist gives the few exceptions that protect people, and "Scoring and disposition guidance" there covers prohibited systems.
+
+**Finding in an area of the CISO.** The CISO never approves the remediation plan for a finding, whatever its class, in an area, process, or control that the CISO runs or is responsible for. Where such a finding calls for a remediation plan:
+
+1. Internal Audit says in writing, for each point of the finding, whether the plan answers it. The time limit for this advice in [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 6.3 ("Area of the CISO") applies.
+2. The CISO's superior then approves the plan with its target date, or sends it back. An approval against the advice of Internal Audit needs written reasons.
+3. A risk that remains is recorded in the AI risk register ([`ai/register-ai-risk.md`](register-ai-risk.md)).
+4. If the superior is involved in the finding, for example because the superior took the decision that the finding is about, the next level above decides. If there is no such level, or the CISO has no superior, the body that oversees audits decides: the Board Audit Committee or, where there is none, the board or its equivalent ([`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 2.3 b). The CISO takes no part in that decision.
+
+The advice, the decision, and the reasons are kept in the CAPA record. A later change of the plan or its target date goes through the same steps. The person or body that decides then takes the place of whoever approves the change under [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 6.3: the CISO for a Critical finding, the GRC Programme Manager for the others. The ceiling on extensions in its Section 6.3.1 stays. If the AIGC votes against the plan, its [charter](charter-ai-governance-council.md) says who answers and who reviews refused and undecided points. No suspension or other urgent measure waits for the approval.
 
 ### 9.2 CAPA process
 
@@ -260,9 +301,9 @@ Each finding classified as Critical, High, or Medium generates a formal CAPA rec
 - Root cause analysis.
 - Proposed corrective action and target completion date.
 - Responsible owner.
-- Verification method: how the CISO will confirm the corrective action has been implemented effectively.
+- Verification method: how Internal Audit will confirm, with objective evidence, that the corrective action has been implemented and is effective, before the GRC Programme Manager closes the CAPA ([`ai/procedure-ai-audit.md`](procedure-ai-audit.md) Section 6.5; [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 6.9), and how the effect is validated within 90 days of implementation ([`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 7.5).
 
-CAPAs are tracked in the organization's CAPA management system and reviewed at each AIGC quarterly meeting. Overdue CAPAs are escalated to the CIO.
+CAPAs are tracked in the organization's CAPA management system and reviewed at each AIGC quarterly meeting. Overdue CAPAs follow [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 9.1: Critical and High ones are escalated to the CISO (for security and privacy domains; in an area of the CISO, to the CISO's superior) or the relevant domain executive, then to the Enterprise Risk Committee.
 
 ---
 

@@ -2,8 +2,8 @@
 
 **Document Title:** Network Telemetry and DPI Controls Standard\
 **Document Type:** Standard\
-**Version:** 0.1.2\
-**Date:** 2026-10-24\
+**Version:** 0.2.0\
+**Date:** 2026-12-29\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-workforce-network-monitoring.md`](../security/policy-workforce-network-monitoring.md), [`privacy/standard-presence-inference-limitations.md`](standard-presence-inference-limitations.md), [`security/policy-byod.md`](../security/policy-byod.md), [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`operations/standard-observability-and-telemetry.md`](../operations/standard-observability-and-telemetry.md), [`privacy/standard-pseudonymization-and-anonymization.md`](standard-pseudonymization-and-anonymization.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md)\
@@ -80,7 +80,7 @@ These telemetry classes overlap the network-traffic-metadata and security-signal
 1. Each telemetry capability collects the minimum fields necessary for its documented aim. Collection of a field "in case it is useful later" is not a legitimate basis, per the parent policy (Section 3, item 5).
 2. Flow metadata is preferred over content telemetry wherever the aim can be met with metadata. DPI content inspection is exceptional, individually justified, time-bound, and narrowly scoped, and is approved under the parent policy's exceptional-content-inspection path (Section 4, item 6, requiring advance approval by the Chief Information Security Officer and Legal Counsel with the Data Protection Officer's independent advice, and never applied to legally privileged or protected communications).
 3. Telemetry fields, their retention, and the aim they serve are recorded for each capability as part of its monitoring inventory entry under the parent policy (Section 6, item 1). Field selection is reviewed at each material change.
-4. Where a field is collected only to support correlation or investigation, it is minimized to aggregate or de-identified form as early as the purpose allows, consistent with the parent policy (Section 8, item 5) and the [Pseudonymization and Anonymization Standard](standard-pseudonymization-and-anonymization.md).
+4. Where a field is collected only to support correlation or investigation, it is minimized to aggregate or de-identified form as early as the purpose allows, consistent with the parent policy (Section 8, item 6) and the [Pseudonymization and Anonymization Standard](standard-pseudonymization-and-anonymization.md).
 
 ### 5.2 Special-category exclusion at or before ingestion
 
@@ -106,7 +106,7 @@ Where telemetry is used in aggregate form, the following configurable technical 
 
 ### 5.5 Retention and minimization
 
-Network flow and DPI telemetry is retained only for as long as necessary for its stated purpose and is then destroyed or de-identified, consistent with the parent policy (Section 8) and the [Data Retention Schedule](../governance/register-data-retention-schedule.md). Retention periods are organization-defined and recorded in the retention schedule; they are not prescribed by this standard or attributed to any external standard. DPI content telemetry, being the more intrusive class, is retained for the shortest period consistent with its exceptional, time-bound justification.
+Network flow and DPI telemetry is retained only for as long as necessary for its stated purpose and is then destroyed or de-identified, consistent with the parent policy (Section 8) and the [Data Retention Schedule](../governance/register-data-retention-schedule.md). Retention periods are organization-defined and recorded in the retention schedule; they are not prescribed by this standard or attributed to any external standard. DPI content telemetry, being the more intrusive class, is retained for the shortest period consistent with its exceptional, time-bound justification. The same periods hold for copies in the SIEM, as "Workforce monitoring records in the SIEM" in section 3 of the retention schedule sets out.
 
 ---
 
