@@ -10,7 +10,8 @@ or is inverted), and a clause reference (validated against the standard's clause
 range). Ranges are matched and consumed first so a range endpoint is not re-counted
 as a stand-alone code; single codes are then blanked before the theme-only pass so a
 code's leading theme is not mistaken for a theme-only token. Both table orientations
-are handled: framework-as-column (a table whose header names an ISO column) and
+are handled: framework-as-column (a table whose header names an ISO column, a cell
+that repeats the label included) and
 framework-as-row (a row whose first cell names ISO, validating the adjacent code
 cell). The label match is edition-pinned to the 2022 edition so a code is validated
 against the correct structure. The Annex A reference structure is supplied by the

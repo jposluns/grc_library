@@ -21380,7 +21380,7 @@ class PromotedRouteCoverageTests(unittest.TestCase):
             self.mod.GITHUB_BLOB_BASE
             + ".claude/skills/corpus-management/docs/adopter-guide.md",
             "//cdn.example.org/.claude/skills/x.md",
-            "HTTPS://example.org/.claude/skills/x.md",
+            "HTTPS:" + "//example.org/.claude/skills/x.md",
             "mailto:security@example.org",
         )
         for rel, value in forbidden:

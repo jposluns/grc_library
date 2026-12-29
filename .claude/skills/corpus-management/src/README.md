@@ -298,6 +298,25 @@ earlier repository on 2026-09-26, the manifest version was re-baselined from 0.6
 covering 79 earlier pack changes that had shipped without a bump, plus that change.
 
 ## Release history
+- **0.24.1:** seven engines report shapes they passed without reading. Gate 3,
+  in `tools/gate_lint_links.py`, reads links with a title or a space in a `<target>`, and
+  reference definitions whose target names a path, outside inline code spans and, for a
+  definition, outside indented code blocks. Gate 24
+  (`tools/gate_lint_external_link_domains.py`)
+  reads the host after `user@`, checks a user part that opens like a host, and reads the scheme
+  in any letter case. Gate 39 (`tools/gate_lint_gate_count_consistency.py`) reads Markdown
+  headings, a version history heading aside. Gates 54 (`tools/gate_lint_document_control_codes.py`)
+  and 58 (`tools/gate_lint_document_iso_annex_a.py`) read a column cell that repeats the framework
+  label. Gate 61 (`tools/gate_lint_cobit_iso31000_citations.py`) reports a COBIT practice number
+  without exactly two digits and reads an ISO 31000 clause number of any length. Gate 48
+  (`tools/gate_lint_ccm_aicm_citations.py`) reports control number 0 and numbers of three or more
+  digits. The seven rule texts state this. Text that was flagged before and passes now:
+  for gate 3, a link written as `<target>` whose target exists, is external, is a `#` fragment
+  or is empty, which it took for a broken link; for gate 24, a URL joined without a space to
+  the path of a URL with a user part or a scheme in capitals, which is read as part of that
+  path, as it already was after a plain URL; for gate 61, a wrong clause in the cell after one
+  that names ISO 31000 and whose only clause numbers have two or more digits, unless one is
+  written as clause N "of" or "in" ISO 31000. No public name, gate or register key changes.
 - **0.24.0:** gate 9 (`tools/gate_lint_shall_near_uncertainty.py`) adds the public function
   `strip_code_spans`, which returns a line with each inline code span replaced by one NUL
   character, neither whitespace nor a word character, so the text on the two sides of a span

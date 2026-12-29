@@ -50,6 +50,9 @@ BARE_DOMAIN_COLUMN_TITLE_RE: "re.Pattern | None" = None
 # (so MODEL-GOV-01 and AI-GOV-01 are excluded) and not followed by a digit
 # (so ISO-27001 and three-digit numbers do not match).
 CODE_RE = re.compile(r"(?<![A-Za-z0-9-])([A-Z&]{2,5})-(\d{1,2})(?![0-9])")
+# The same token with a number of any length, for the range check (Check 1): a
+# valid domain with three digits (IAM-123) is out of range, not another identifier.
+_CODE_ANY_LENGTH_RE = re.compile(r"(?<![A-Za-z0-9-])([A-Z&]{2,5})-(\d+)")
 
 # A control-listing table row: first cell a bare code, second cell the title.
 ROW_RE = re.compile(r"^\|\s*([A-Z&]{2,5}-\d{1,2})\s*\|\s*([^|]*?)\s*\|")
@@ -371,7 +374,7 @@ def scan_file(path: Path) -> list[Finding]:
             ccm_col = None
 
         # Check 1: code validity.
-        for m in CODE_RE.finditer(line):
+        for m in _CODE_ANY_LENGTH_RE.finditer(line):
             domain, num = m.group(1), int(m.group(2))
             if domain not in CCM_FAMILY:
                 continue
@@ -381,10 +384,10 @@ def scan_file(path: Path) -> list[Finding]:
                     f"'{m.group(0)}' uses '{domain}', not a CCM v4.1 / AICM "
                     f"v1.1 domain code; use {KNOWN_BAD_DOMAINS[domain]}",
                     line.strip()[:140]))
-            elif num > VALID_DOMAINS[domain]:
+            elif len(m.group(2)) > 2 or not 1 <= num <= VALID_DOMAINS[domain]:
                 findings.append(Finding(
                     path, i, "ccm-control-out-of-range",
-                    f"'{m.group(0)}' exceeds the {domain} domain's range "
+                    f"'{m.group(0)}' is outside the {domain} domain's range "
                     f"({domain}-01..{domain}-{VALID_DOMAINS[domain]:02d})",
                     line.strip()[:140]))
 

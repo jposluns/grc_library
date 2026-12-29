@@ -242,6 +242,9 @@ DEFAULT_PATHS = [
     "README.md",
     "NOTICE.md",
     *CORPUS_SCAN_DIRS,
+    # The two procedures that write absence claims.
+    ".claude/skills/corpus-management/procedures/claim-fit.md",
+    ".claude/skills/corpus-management/procedures/matrix-fit.md",
 ]
 
 

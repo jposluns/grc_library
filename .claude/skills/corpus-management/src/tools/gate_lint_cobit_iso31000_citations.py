@@ -43,8 +43,10 @@ except ImportError as exc:  # pragma: no cover - import guard
     )
 
 
+# The practice number is read at any length, so one without exactly two digits
+# (APO12.9, APO12.123) is a finding and does not pass as a bare objective.
 COBIT_CODE_RE = re.compile(
-    r"(?<![A-Za-z0-9-])(EDM|APO|BAI|DSS|MEA)(\d{2})(\.\d{2})?(?![0-9])")
+    r"(?<![A-Za-z0-9-])(EDM|APO|BAI|DSS|MEA)(\d{2})(\.\d+)?(?![0-9])")
 
 # ISO 31000 clause attribution is deliberately narrow (precision-first):
 # a clause token is checked only where its attribution to ISO 31000 is
@@ -60,10 +62,15 @@ COBIT_CODE_RE = re.compile(
 # the audit-programme spec's conservative-scope principle.
 ADJACENT_CLAUSE_RE = re.compile(
     r"ISO\s*31000(?::2018)?\s*[,;]?\s*(?:§\s*|[Cc]lause\s+)"
-    r"(\d(?:\.\d+){0,2})\b")
-CLAUSE_TOKEN_RE = re.compile(r"(?:§\s*|[Cc]lause\s+)(\d(?:\.\d+){0,2})\b")
+    r"(\d+(?:\.\d+)*)\b")
+CLAUSE_TOKEN_RE = re.compile(r"(?:§\s*|[Cc]lause\s+)(\d+(?:\.\d+)*)\b")
 ISO31000_NAME_RE = re.compile(r"ISO(?:/IEC)?\s*31000(?::2018)?")
 OTHER_ISO_RE = re.compile(r"ISO(?:/IEC)?\s*(?!31000)\d{4,5}")
+# ISO 31000 has no clause of two digits, so "Clause 12 of ISO 31000" is wrong in
+# itself and does not keep S3 from reading the next cell. In "clause 12 of the
+# contract, see ISO 31000" the number, and maybe the next cell, belong elsewhere.
+_LONG_CLAUSE_OF_ISO31000_RE = re.compile(
+    r"(?:§\s*|[Cc]lause\s+)\d{2,}(?:\.\d+)*\s+(?:of|in)\s+(?:the\s+)?ISO(?:/IEC)?\s*31000")
 CELL_TRAILING_PAREN_RE = re.compile(r"\(ISO\s*31000")
 WRONG_DESIGNATION_RE = re.compile(r"ISO/IEC\s*31000")
 
@@ -80,7 +87,8 @@ def _iso31000_clauses_on_line(line: str) -> list[str]:
         # S3: a cell naming only ISO 31000, next cell opening with clauses.
         if (ISO31000_NAME_RE.search(cell)
                 and not OTHER_ISO_RE.search(cell)
-                and not CLAUSE_TOKEN_RE.search(cell)
+                and (not CLAUSE_TOKEN_RE.search(cell)
+                     or _LONG_CLAUSE_OF_ISO31000_RE.search(cell))
                 and idx + 1 < len(cells)):
             nxt = cells[idx + 1]
             if not OTHER_ISO_RE.search(nxt):
@@ -129,7 +137,13 @@ def scan_file(
             if prac is not None:
                 num = int(prac[1:])
                 limit = cobit_practice_counts[obj]
-                if not 1 <= num <= limit:
+                if len(prac) != 3:
+                    findings.append(Finding(
+                        path, i, "cobit-practice-malformed",
+                        f"'{m.group(0)}' is no COBIT practice code: a practice number "
+                        f"has two digits ({obj}.01..{obj}.{limit:02d})",
+                        line.strip()[:140]))
+                elif not 1 <= num <= limit:
                     findings.append(Finding(
                         path, i, "cobit-practice-out-of-range",
                         f"'{m.group(0)}' exceeds {obj}'s practice range "

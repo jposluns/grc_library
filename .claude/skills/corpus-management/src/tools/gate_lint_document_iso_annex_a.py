@@ -148,7 +148,8 @@ def scan_file(path: Path, repo_root: Path, check_iso_token, iso_annex_a_ranges) 
             continue
 
         if iso_col is not None:
-            if len(cells) > iso_col and not ISO_LABEL_RE.search(cells[iso_col]):
+            # A cell that repeats the framework label is read too: the label is no code.
+            if len(cells) > iso_col:
                 for rule, msg in findings_in(cells[iso_col], check_iso_token, iso_annex_a_ranges):
                     findings.append(Finding(rel, lineno, rule, msg))
         elif cells and ISO_LABEL_RE.search(cells[0]) and len(cells) > 1:

@@ -28,7 +28,8 @@ fails instead of passing body-wide presence:
   to the section-6 region (a numeric-first-cell table elsewhere in the
   spec must not inflate the gate set; the same scoping gate 60 applies).
 - For each gate at or above ``DESCRIPTION_FLOOR`` (35), the spec body
-  must contain a ``Gate N is `` sentence opener (the description).
+  must contain a ``Gate N is `` sentence opener (the description). The
+  ordering sentence below opens the same way and does not count as one.
 - For each gate at or above ``APPENDED_FLOOR`` (47), the spec body
   must also contain ``Gate N is appended`` (the tail-ordering
   sentence).
@@ -310,11 +311,13 @@ def main(argv: list[str]) -> int:
             continue  # retired number: tombstone row, no live gate to describe
         if n >= DESCRIPTION_FLOOR:
             checked_desc += 1
-            if f"Gate {n} is " not in text:
+            # "Gate N is appended ..." orders the gate and describes nothing.
+            described = re.compile(rf"Gate {n} is (?!appended\b)")
+            if not described.search(text):
                 missing.append(
                     f"gate {n}: no 'Gate {n} is ...' description sentence in the spec prose"
                 )
-            elif f"Gate {n} is " not in region:
+            elif not described.search(region):
                 missing.append(
                     f"gate {n}: its 'Gate {n} is ...' description sits outside the "
                     "section-6 region (the gate-55 / gates-79-89 precedent: prose "

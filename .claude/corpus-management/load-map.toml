@@ -2153,7 +2153,7 @@ note = "declared from reading the source: a search script listed the lines namin
 [[dynamic]]
 source = ".claude/skills/corpus-management/tools/check-stranded-control-code-on-pr.py"
 loads = [
-  { path = ".claude/skills/corpus-management/tools/lint_common.py", line = 107, text = "from lint_common import require_own_git_dir, resolve_base_ref" },
+  { path = ".claude/skills/corpus-management/tools/lint_common.py", line = 109, text = "from lint_common import require_own_git_dir, resolve_base_ref" },
 ]
 note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs)"
 
@@ -2252,7 +2252,7 @@ note = "declared from reading the source: a search script listed the lines namin
 [[dynamic]]
 source = ".claude/skills/corpus-management/tools/lint-audit-spec-detailed-prose.py"
 loads = [
-  { path = ".claude/skills/corpus-management/tools/lint-audit-gate-parity.py", line = 96, text = "PARITY_SCRIPT_PATH = \".claude/skills/corpus-management/tools/lint-audit-gate-parity.py\"" },
+  { path = ".claude/skills/corpus-management/tools/lint-audit-gate-parity.py", line = 97, text = "PARITY_SCRIPT_PATH = \".claude/skills/corpus-management/tools/lint-audit-gate-parity.py\"" },
 ]
 note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs)"
 
@@ -2522,7 +2522,7 @@ note = "declared from reading the source: a search script listed the lines namin
 [[dynamic]]
 source = ".claude/skills/corpus-management/tools/lint-gate-citation-inventory.py"
 loads = [
-  { path = ".claude/skills/corpus-management/tools/lint_common.py", line = 63, text = "from lint_common import REPO_ROOT" },
+  { path = ".claude/skills/corpus-management/tools/lint_common.py", line = 69, text = "from lint_common import REPO_ROOT" },
 ]
 note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs)"
 

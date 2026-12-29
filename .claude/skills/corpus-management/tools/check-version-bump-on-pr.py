@@ -11,7 +11,10 @@ This is a PR-time delta gate (D2), not part of the corpus audit
 programme in .claude/skills/corpus-management/specs/specification-audit-programme.md §6. The §6
 corpus gates check repository state at HEAD; this script compares
 HEAD to the PR's merge-base and asserts that every changed versioned
-document has a bumped Version field.
+document has a bumped Version field. A page git reads as renamed
+(similarity 50% or more) is compared with its old path, so a page renamed
+and edited in one change needs the bump too; a rename that changes no byte
+needs none, and a page rewritten below that similarity reads as a new file.
 
 Exempt files: .working/CHANGELOG.md (its body is the version history itself);
 generated artefacts (.claude/skills/corpus-management/data/taxonomy.yml, .claude/skills/corpus-management/data/narrative.yml,
@@ -93,6 +96,14 @@ def is_exempt(path: str) -> bool:
     return False
 
 
+def renamed_from(base: str, head: str) -> dict[str, str]:
+    """``{new path: old path}`` of every file git reads as renamed between the
+    two commits. -z keeps a path with a space or a non-ASCII letter unquoted;
+    -M and -l0 do not leave the detection to the caller's git configuration."""
+    fields = git("diff", "--name-status", "-z", "-M", "-l0", "--diff-filter=R", base, head).split("\0")
+    return {new: old for _status, old, new in zip(fields[::3], fields[1::3], fields[2::3])}
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
         description=(
@@ -126,12 +137,14 @@ def main(argv: list[str]) -> int:
     # cannot run at all (OSError) or prints output the locale codec cannot
     # decode (UnicodeDecodeError), as the diff already did on a nonzero exit.
     try:
-        changed_raw = git("diff", "--name-only", merge_base, head)
+        # -z keeps a non-ASCII name unquoted; quoted, it does not end in .md and reads as exempt.
+        changed_raw = git("diff", "--name-only", "-z", merge_base, head)
+        old_paths = renamed_from(merge_base, head)
     except (subprocess.CalledProcessError, OSError, UnicodeDecodeError) as exc:
         print(f"ERROR: git diff failed: {exc}", file=sys.stderr)
         return 2
 
-    changed = [line for line in changed_raw.splitlines() if line]
+    changed = [path for path in changed_raw.split("\0") if path]
 
     if not changed:
         print(empty_pr_range_message(merge_base, head), file=sys.stderr)
@@ -151,7 +164,7 @@ def main(argv: list[str]) -> int:
             # not a blob (a gitlink); a failed listing or
             # read, git not running, or a blob that is not valid UTF-8
             # refuses instead of reading as an absent file.
-            base_content = git_show_strict(merge_base, path)
+            base_content = git_show_strict(merge_base, old_paths.get(path, path))
             head_content = git_show_strict(head, path)
         except (subprocess.CalledProcessError, OSError, ValueError) as exc:
             print(f"ERROR: git show failed for {path}: {exc}", file=sys.stderr)
@@ -162,6 +175,9 @@ def main(argv: list[str]) -> int:
             continue
         # File deleted in the PR (no head content): not relevant.
         if head_content is None:
+            continue
+        # File renamed with no edit: its body did not change.
+        if path in old_paths and base_content == head_content:
             continue
         base_version = head_version(base_content)
         head_version_value = head_version(head_content)

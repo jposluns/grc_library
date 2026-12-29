@@ -14432,7 +14432,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
             if args[0] == "rev-parse":
                 return "/fixture/top"
             if args[:2] == ("diff", "--name-only"):
-                return "" if "--diff-filter=D" in args else "security/standard-x.md\n"
+                return "" if "--diff-filter=D" in args else "security/standard-x.md\0"
             raise sp.CalledProcessError(128, ["git", *args])
 
         mod.git = fake_git
@@ -15123,7 +15123,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
             if args[0] == "rev-parse":
                 return "/fixture/top"
             if args[:2] == ("diff", "--name-only"):
-                return "" if "--diff-filter=D" in args else "security/standard-x.md\n"
+                return "" if "--diff-filter=D" in args else "security/standard-x.md\0"
             if args[0] == "diff":
                 return "-| Pentest programme | SA-11 | ... |\n+| Pentest programme | CA-8 | ... |\n"
             if args[0] == "show":
@@ -49508,12 +49508,12 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         check-retired-section-orphan-on-pr.py NO_FS F 0d710f974f62cd7b1cf9e80d7b8b03ce51f05784c34e6ead05db22f157d5428b
         check-review-cadence.py ROOT F bcd4b92ee9be87833a2905a2f9aea484fec84520c85ff1aa07e85aff956b0cc1
         check-staged-paths.py OWN F 5aaa44aaccfcf2348e87a18c6782e4e5fe73c6c779038fe45fffe7c1bded4bf6
-        check-stranded-control-code-on-pr.py NO_FS F d0631b2fca128c3457f87029e56a252e20e4be701148cc2e171c2d6cbe051b37
+        check-stranded-control-code-on-pr.py NO_FS F 8268252a967433efd385b3b3a99da1bcb63e56925177b106989f9451bb496208
         check-todo-floor-monotonic-on-pr.py NO_FS F 3d8a8e64f47f3055e85fff8a27fd741b8e84ff6a6c29046576c3331cf2889bd3
         check-todo-rotation-on-pr.py NO_FS F 0e97e2267ce265155213bb0e37fe38524217929d395b870aa7dc0dbac500fb5d
         check-version-date-commit.py NO_FS F 55791101ae3a433ba3bb6e23a859983112c78d3a0e5e851fae8a6cd51db9e596
         check-version-bump-commit.py MESSAGE F 4acaf245762e1acb3b90954d04b515bce1a904e7ee7f457292990956b3177863
-        check-version-bump-on-pr.py NO_FS F c0aaefac08a658834846417e1049dd17cdec4caae3224914fcb64c863a8b2ad1
+        check-version-bump-on-pr.py NO_FS F 1069c4b6eb45bec98e1ead344eccd91ddb1daa73e9af16149263ec92db3558c7
         citation_publishers.py PASSIVE F 8f367f75830d8b235e1019615b4e876c0ee562c6c5819e4bf4118325f1bb5dff
         cobit_iso31000_reference.py PASSIVE F 396aa674262ec1a794c27adb7ce50f8b2adbfe863eec66e7845a45a07fbd2c61
         fleet_owner_report.py PASSIVE F 6cb66051f8337eb0c0798f7f47a308da17d2aff2c212bb7fb04162dd03a5701b
@@ -49532,7 +49532,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-alignment-citation-existence.py CWD F e7792b9664730a6b542285fa654de20ec9d39af7aa6cb553813ff2efa865152c
         lint-allowlist-spec-parity.py NO_FS F e8f452096456f55cd880fdb79b01ac18cadbcbfc966b67e1ab9b9ef43e8ea1db
         lint-audit-gate-parity.py OWN F a16cf48ade098b690b9b59e86281811e812485e44f8fdd66d237e18f9d829764
-        lint-audit-spec-detailed-prose.py OWN F 49ba119b94f997b1c35560dab6087ef16c936a09c02a84f3fa02a1925412e390
+        lint-audit-spec-detailed-prose.py OWN F b50bfba4fa73e0e52ff7f95d4059a793a0e760844e769dd437314b86aeaae54a
         lint-bare-normative-shall.py ROOT F 0de8d8f46a8d953aa02ca38c8b86d8f08a5c642e1b900483f3008c2c3983e203
         lint-baseline-pin.py OWN F 33cbe14512f04fb1da1c9c0a44e53ecaef7e618968e8314a48b812b30595035a
         lint-ccm-aicm-citations.py CWD F b2c3b6225f1d68dcc904b167ef69963c35ac03b169d87478ac39e1f94edb6242
@@ -49546,7 +49546,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-cobit-iso31000-citations.py CWD F bdb88516b2a7be63c386f9d302b931d8ab6c070b3837e9ea6e619babad61eeff
         lint-cobit-title-text.py CWD F effc72d7b5320bdfb6371840aa67de751c55f1f9d34f358909ac82092bedfba9
         lint-collection-enumeration-consistency.py NO_FS F be222202b9df1a9c628e982cbcbd1f104bca12c2948f6661119359494ee0d37f
-        lint-cross-destination-loads.py OWN F 0eacace89e48399f3ac73db45c1e95af93ee735dbe0375228c5f1cf2dc3c7215
+        lint-cross-destination-loads.py OWN F 4979c85bd7e0b78c5f0a42bcf3bccb9d9666cb49edb4593fd2d46ff10d48672d
         lint-cross-doc-numbers.py CWD F 1e52e0be3d4b626dbadcbb0dff30aaec11e63b6404ca5577ecf5f562ece2b94d
         lint-cross-file-section-names.py CWD F 6e20b7114ab82452d0d9711e80c85235882baae36e108bae7a8ab25eb5830283
         lint-cross-file-section-refs.py CWD F eeaf1d07db7c72f64660a0964614ccb4de1cbd648cfebf94ba96e940b0575c48
@@ -49566,7 +49566,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-fleet-owner-report.py OWN F c801457453946100a3c673b9c5b5ce4639e1016a390f36f8e10090a6da891d4f
         lint-fleet-pin-schema.py OWN F 35bfcf6a89c4453170b34dfd6829a6335e16ec1739c6aa6036c3802ddca23f40
         lint-fleet-review.py OWN F 255d1409da0f32f20b7a1ed648cb23d5fcf16890f6562f7ee9d315689340e079
-        lint-gate-citation-inventory.py NO_FS F c1a197f41ac4b94e66c0616c2bec871c1201dfaf6675e70406eef66cd47418c6
+        lint-gate-citation-inventory.py NO_FS F e9dee1ff8b92bcf050605c8bc05ed800fb866501cc3fde3dd899f7ef2324d93f
         lint-gate-count-consistency.py CWD F 44b4d1ff279fee77b244d00211c142bffa84ecf0457d7b9ed9a18b79112a8040
         lint-hooks-syntax.py OWN F 188cc8b3d6d73a94d5ff32fa02a37eb24539cb975933f7be8d8ddc4420a5a185
         lint-index-header-parity.py OWN F 939dbbc98052f583961522b2bda795a4513f8caef9b32330644ebd5ac387f790
@@ -49592,7 +49592,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-pii-in-content.py CWD F 286d96a428c153f484fe84fcf0142775eff985f1cc730adaf3726bed31599caf
         lint-placeholder-leakage.py CWD F d531485bd45d8e2d60b753835d565a5ebb1eb25903bf18bc16b408aea49987c7
         lint-positional-backlog-tokens.py ROOT F 014dc171dfd4511c153270b53577d62337fe3a5216dfc4f6f95b84d8e4cc80b1
-        lint-ref-absence-claims.py ROOT F 8e4eae72e7fab0e3e8fb889d1e2d80bf4c0e0468f85bedd14fffae25d491699d
+        lint-ref-absence-claims.py ROOT F 40a94f99f24663c9ad01c26a194954d2ae3a5a41d23b8e5982d8c7d43ec44f90
         lint-required-sections.py CWD F d4b84278b59d2e8cb78de9953424f45417127e5ebc8d189431bc7d66f0132cd2
         lint-retention-consistency.py OWN F b88e1a9b80c7ec9f6a5dddd822d71b3bafd96c50c62e14c6c16d5e9adc6dd164
         lint-roles.py ROOT F fa17709c4bd944b4536afd791a756e53a0f3040860c813d9c9f2412acef6e886
@@ -49616,7 +49616,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-todo-number-permanence.py OWN F 9b67c2b62b09ef83bcc68abfecbd6858c3635191ff20856b919992262ae17201
         lint-todo-staleness.py NO_FS F 5ee229ad620312fa2ec0b6b4d4e01cf9c1d1fdeab4b1608380f4328d2ca216ec
         lint-tooling-backlog-refs.py OWN F be54fcdef171bc30e7d0393ca2c097904f464cad7bde9a233f7ee663edd741a5
-        lint-tooling-provenance-freshness.py OWN F 4c53c0103875c75fcdd7159a58cd0b5f4288d7e42ce28d0b1880b7a56390781b
+        lint-tooling-provenance-freshness.py OWN F 3cbe09457409ca4412da100b37b473b2c08b39fe50463cde8a86582330cd117c
         lint-unbalanced-fences.py ROOT F be18adf8de595de46e7d2149a9e6c0053288f41fdecc3b8748c3a609f94ff294
         lint-ungated-dashes.py NO_FS F 81bd8a51ed9d04864b908024f4cd4bf9d45b123075b626e2b3540accfcaedbec
         lint-unused-imports.py CWD F ca0774461f0ea6a973bc510a7b68f51790eb3c21e2e580470af4fc64c9060b2e
@@ -69189,7 +69189,7 @@ class CorpusManagementPackActivationTests(unittest.TestCase):
         man = self._load("core/manifest.toml")
         self.assertEqual(man["schema_version"], 1)
         self.assertEqual(man["pack"]["state"], "active", "compile PR-2 activates the pack")
-        self.assertEqual(man["pack"]["version"], "0.24.0", "0.24.0 adds the public function strip_code_spans to gate 9 (src/tools/gate_lint_shall_near_uncertainty.py), so a marker inside an inline code span is not counted, and changes the shall-near-uncertainty clause to state it (MINOR); the level a changed value, a binding inside a function or class or an import alias needs is the matching row of _RELEASE_CASES in src/tools/pack_release_delta.py, which test_release_level_table runs through the check. The release history in src/README.md describes each version from 0.22.2")
+        self.assertEqual(man["pack"]["version"], "0.24.1", "0.24.1 makes the engines of gates 3, 24, 39, 48, 54, 58 and 61 report shapes they passed without reading and states this in their clauses, with no public name added (PATCH); the level a changed value, a binding inside a function or class or an import alias needs is the matching row of _RELEASE_CASES in src/tools/pack_release_delta.py, which test_release_level_table runs through the check. The release history in src/README.md describes each version from 0.22.2")
         addons = man["addons"]
         self.assertEqual(addons["available"], ["matrix-fit", "claim-fit", "reference-audit", "publication-screening"])
         self.assertEqual(addons["enabled"], [], "every add-on ships disabled in the skeleton")
@@ -104269,11 +104269,11 @@ class PrePushGuardPassedRunTests(unittest.TestCase):
         self.assert_refused("the origin/main the run was tested on is", self.answer(head, n, origin_main=head))
         self.assert_accepted(self.answer(self.commit_of("HEAD^{tree}"), n))
         # Main moves at the remote; this clone has not fetched it, then has. The remote moves its own
-        # main, because a push to main from here also moves refs/remotes/origin/main in newer versions
-        # of git.
+        # main, because a push to main at the address of origin also moves refs/remotes/origin/main in
+        # newer versions of git.
         moved, origin = self.commit_of("base^{tree}"), str(self.tmp / "origin.git")
         self.git("push", "-q", origin, f"{moved}:refs/moved/main")
-        self.git("-C", origin, "update-ref", "refs/heads/main", moved)
+        self.git("--git-dir", origin, "update-ref", "refs/heads/main", moved)
         self.assertEqual(self.oid("refs/remotes/origin/main"), self.main)
         self.assert_refused("the origin/main the remote answers now is", self.answer(head, n))
         self.git("fetch", "-q", "origin")
@@ -104538,6 +104538,280 @@ class RegressionRunnerEchoMarkerTests(unittest.TestCase):
         self.assertEqual(mod.RUNNER_ECHO_TOKEN_ENV, cadence.RUNNER_ECHO_TOKEN_ENV)
         serial = (tools / "run_all_audits.sh").read_text(encoding="utf-8")
         self.assertEqual(serial.count(f'local marker="{mod.RUNNER_ECHO_MARKER}"\n'), 1)
+
+
+class RenamedPageDeltaGateTests(DeltaGateRepoTestCase):
+    """D2 and D13 read a page that is renamed and edited in one change against its old path."""
+
+    OLD, NEW = "security/standard-old.md", "security/standard-new.md"
+    ACCENTED = "security/standard-\u00e9t\u00e9.md"
+    FILLER = "".join(f"Requirement {n} applies to every system in scope.\n\n" for n in range(1, 21))
+
+    def _page(self, version, body):
+        return f"# Standard\n\n**Version:** {version}\n\n{self.FILLER}{body}\n"
+
+    def _rename(self, base, head, run, new=None):
+        tmp, base_sha, shutil = self._build_repo(
+            {self.OLD: base, "README.md": "# Repo\n"},
+            {new or self.NEW: head, "README.md": "# Repo\n\nMore.\n"}, head_deleted=(self.OLD,))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        return run(tmp, base_sha)
+
+    def _d2(self, tmp, base_sha):
+        return self._run_gate("check-version-bump-on-pr.py", tmp, base_sha)
+
+    def _d13(self, tmp, base_sha):
+        # D13 anchors git to its own script's repository, so a copy runs inside the fixture.
+        tools = fixture_tools(tmp, "lint_common.py", "check-stranded-control-code-on-pr.py")
+        return subprocess.run(
+            [sys.executable, str(tools / "check-stranded-control-code-on-pr.py"), base_sha, "HEAD"],
+            capture_output=True, text=True, cwd=str(tmp))
+
+    def test_d2_renamed_and_edited_page_needs_a_version_bump(self) -> None:
+        # A space or a non-ASCII letter in the new name must not hide the rename.
+        for new in (self.NEW, "security/standard new.md", self.ACCENTED):
+            with self.subTest(new=new):
+                result = self._rename(self._page("1.0.0", "A."), self._page("1.0.0", "B."), self._d2, new)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(f"FAIL {new}: Version field is `1.0.0`", result.stderr)
+
+    def test_d2_bumped_or_unedited_rename_passes(self) -> None:
+        for name, version, body, checked in (("bumped", "1.0.1", "B.", 1), ("unedited", "1.0.0", "A.", 0)):
+            with self.subTest(name):
+                result = self._rename(self._page("1.0.0", "A."), self._page(version, body), self._d2)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f"OK: {checked} changed versioned document(s)", result.stdout)
+
+    def test_d13_renamed_page_keeps_its_table_history(self) -> None:
+        def body(codes, prose):
+            return f"| Area | CCM |\n| --- | --- |\n| Build integrity | {codes} |\n\n{prose}\n"
+
+        base = self._page("1.0.0", body("CCC-04 to 05", "Builds follow CCC-05."))
+        result = self._rename(base, self._page("1.0.1", body("CCC-04", "Builds follow CCC-05.")), self._d13)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(f"{self.NEW}:", result.stderr)
+        self.assertIn("stranded `CCC-05`", result.stderr)
+        result = self._rename(base, self._page("1.0.1", body("CCC-04", "Builds follow CCC-04.")), self._d13)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("no stranded body control-codes", result.stdout)
+
+    def test_page_with_a_non_ascii_name_is_read(self) -> None:
+        # git quotes such a name unless -z is given, and the quoted form does not end in .md.
+        def page(codes):
+            return self._page("1.0.0", f"| Area | CCM |\n| --- | --- |\n| Build | {codes} |\n\nSee CCC-05.")
+
+        keep = {"README.md": "# Repo\n"}
+        for old, gone in ((self.ACCENTED, ()), (self.OLD, (self.OLD,))):
+            tmp, base_sha, shutil = self._build_repo(
+                {old: page("CCC-04 to 05"), **keep}, {self.ACCENTED: page("CCC-04")}, head_deleted=gone)
+            self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+            for run, needle in ((self._d2, f"FAIL {self.ACCENTED}: Version field is `1.0.0`"),
+                                (self._d13, "stranded `CCC-05`")):
+                with self.subTest(old=old, needle=needle):
+                    result = run(tmp, base_sha)
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertIn(needle, result.stderr)
+        # A deleted page has no text at the head to read.
+        tmp, base_sha, shutil = self._build_repo(
+            {self.ACCENTED: page("CCC-04"), **keep}, {}, head_deleted=(self.ACCENTED,))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        for run, needle in ((self._d2, "OK: 0 changed"), (self._d13, "D13 OK: 1 corpus doc(s) changed")):
+            with self.subTest(deleted=needle):
+                result = run(tmp, base_sha)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(needle, result.stdout)
+
+
+class UncheckedCitationShapeTests(LinterTestCase):
+    """Entries, surfaces and citation shapes a check passed without reading them."""
+
+    TOOLS = ".claude/skills/corpus-management/tools/"
+
+    def _run(self, script, body):
+        return run_linter(self.TOOLS + script, self.make_fixture("shape.md", "# X\n\n" + body + "\n"))
+
+    def _assert_cases(self, script, flagged, clean):
+        """Each flagged body exits 1 and prints its text; each clean body exits 0."""
+        for body, text in flagged:
+            with self.subTest(flagged=body):
+                result = self._run(script, body)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(text, result.stdout + result.stderr)
+        for body in clean:
+            with self.subTest(clean=body):
+                result = self._run(script, body)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_tooling_entry_without_a_valid_date_fails(self) -> None:
+        good = "#### 5.1.1 Dated Tool\n\n- Date assessed: 2026-12-01\n\n"
+        with tempfile.TemporaryDirectory(prefix="tooling-register-") as tmp:
+            register = Path(tmp) / "governance" / "register-ai-security-tooling-landscape.md"
+            register.parent.mkdir()
+            for name, text, code in (
+                    ("dated", good, 0),
+                    ("no date, last", good + "#### 5.1.2 Undated Tool\n\nText.\n", 1),
+                    ("no date, first", "#### 5.1.2 Undated Tool\n\nText.\n\n" + good, 1),
+                    ("impossible date", good + "#### 5.1.2 Undated Tool\n\n- Date assessed: 2026-13-45\n", 1),
+                    ("no dated entry", "#### 5.1.2 Undated Tool\n\nText.\n", 1)):
+                with self.subTest(name):
+                    register.write_text("# Register\n\n" + text, encoding="utf-8")
+                    result = run_linter(self.TOOLS + "lint-tooling-provenance-freshness.py",
+                                        "--root", tmp, "--today", "2026-12-29")
+                    self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+                    if code:
+                        self.assertIn("5.1.2 Undated Tool", result.stdout + result.stderr)
+
+    def test_skill_procedures_are_scanned_for_absence_claims(self) -> None:
+        import contextlib
+        import io
+        mod = load_linter_module(self.TOOLS + "lint-ref-absence-claims.py", "_ref_absence_procedures")
+        seen = []
+        mod.scan_file = lambda path, rows: seen.append(path.relative_to(REPO_ROOT).as_posix()) or []
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(mod.main(["lint-ref-absence-claims.py"]), 0)
+        procedures = {".claude/skills/corpus-management/procedures/" + name
+                      for name in ("claim-fit.md", "matrix-fit.md")}
+        self.assertEqual(procedures - set(seen), set())
+
+    def test_gate_citations_in_capitals_readmes_and_procedures_are_counted(self) -> None:
+        import contextlib
+        import io
+        mod = load_linter_module(self.TOOLS + "lint-gate-citation-inventory.py", "_gate_citation_surfaces")
+        skill = ".claude/skills/corpus-management/"
+        good, wrong = "Gate 35 (gate-name parity) runs.\n", "Gate 41 (gate-name parity) runs.\n"
+        cases = [("README.md", good, 0, " 1 gate-name citation(s) compared"),
+                 ("README.md", "Gate 41 checks four surfaces.\n", 1, "no gate-name citation"),
+                 ("README.md", good + "Gate 41 (Gate 35 precedent) runs.\n", 0, " 1 gate-name citation(s) compared"),
+                 ("README.md", good + "The gate-name parity gate (41) runs.\n", 1, "gate 41 is cited as")]
+        cases += [(rel, wrong, 1, rel + ": gate 41 is cited as") for rel in (
+            "README.md", "risk/README.md", "compliance/healthcare/README.md", skill + "tools/README.md",
+            skill + "src/README.md", skill + "src/core/rules/README.md", skill + "procedures/sample.md",
+            skill + "SKILL.md")]
+        for rel, text, code, needle in cases:
+            with self.subTest(surface=rel, text=text), tempfile.TemporaryDirectory() as tmp:
+                files = {mod.SPEC: "## 6. Inventory\n\n| 35 | Gate-name parity audit | x |\n"
+                                   "| 41 | Collection-enumeration consistency audit | y |\n", rel: text}
+                for name, content in files.items():
+                    path = Path(tmp) / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(content, encoding="utf-8")
+                mod.REPO_ROOT = Path(tmp)
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+                    self.assertEqual(mod.main(["lint-gate-citation-inventory.py"]), code, out.getvalue())
+                self.assertIn(needle, out.getvalue())
+
+    def test_external_link_userinfo_and_capital_scheme(self) -> None:
+        # The addresses are joined here, so this file holds none for the gate to read.
+        web, bad = "https:" + "//", "domain-" + "unknown.example"
+        self._assert_cases("lint-external-link-domains.py", [
+            (f"See {web}github.com@{bad}/x here.", bad), (f"See {web}user:word@{bad} here.", bad),
+            (f"See {web}github.com:443@{bad}/x here.", bad), (f"See {web}a@github.com@{bad}/x here.", bad),
+            (f"See {web.upper()}{bad}/x here.", bad), (f"See {web}{bad.upper()}/x here.", bad.upper()),
+            (f"See {web}{bad}@github.com/x here.", bad), (f"See {web}{bad}\\@github.com/x here.", bad),
+            (f"See {web}{bad}?q=a@github.com here.", bad),
+        ], [f"See {web}github.com/@user/x here.", f"See {web.upper()}github.com/x here.",
+            f"See {web}user@github.com/x here."])
+
+    def test_links_with_a_title_and_reference_definitions(self) -> None:
+        gone = "no-such-page.md"
+        self._assert_cases("lint-links.py", [(body.format(gone), gone) for body in (
+            '[a]({} "Title")', "[a]({} 'Title')", "[a]({} (Title))", "[a](<{}>)", '[a](<{}> "Title")',
+            "[a]( {} )", "Text [a][b].\n\n[b]: {}", '[b]: {} "Title"', "[b]: <{}> 'Title'", "> [b]: {}",
+            "   [b]: {}#part")] + [('[a](<no such page.md>)', "no such page.md")],
+            ['[a](shape.md "Title")', "[a](<shape.md>)", "[a](<shape.md#x> 'Title')", "[b]: shape.md", '[b]: <shape.md> "Title"',
+             "[b]: https:" + "//github.com/x", "[^1]: Note", "[Note]: this line is prose, not a definition.",
+             "A sample `[a](<no such page.md>)` in a code span.",
+             '```\n[a](no-such-page.md "Title")\n[b]: no-such-page.md\n```'])
+
+    def test_definition_shaped_prose_is_no_broken_link(self) -> None:
+        # A bare word after "[label]:" names no path; "<...>", an extension or a path prefix does.
+        self._assert_cases("lint-links.py", [(f"[b]: {target}", target.strip("<>")) for target in (
+            "<pending>", "no-such-page.md#part", "../no-such-dir/page", "./no-such-page", "no-such-dir/", "no-such-dir/#x")],
+            ["[TODO]: pending", "[Status]: n/a", "[Status]: Done.", "[Release]: 1.2.3", "> [Owner]: TBD",
+             "Open points of this page:\n[TODO]: pending"])
+
+    def test_definition_in_an_indented_code_block_is_a_sample(self) -> None:
+        # Four columns make a code block, after a block quote mark too, which takes one space itself.
+        gone = "[b]: no-such-page.md"
+        self._assert_cases("lint-links.py", [(body + gone, "no-such-page.md") for body in (
+            "   ", ">    ", ">\t", "> > ")],
+            [body + gone for body in ("Text.\n\n    ", "Text.\n\n\t", ">     ", "> >     ", ">\t\t",
+                                      "- Item.\n\nText.\n\n    ", "- Item.\n\n      ")])
+
+    def test_indented_definition_in_a_list_item_is_read(self) -> None:
+        # The indent counts from the text of the item, so four columns can be a live definition.
+        gone = "[b]: no-such-page.md"
+        self._assert_cases("lint-links.py", [(body + gone, "no-such-page.md") for body in (
+            "- Item.\n\n  ", "- Item.\n\n    ", "10. Item.\n\n    ", "- Item.\n  - Inner.\n\n    ",
+            "- Item.\n\n\t", "1.  Item.\n\n    More.\n\n    ", "> - Item.\n>\n>     ", ">- Item.\n>\n>      ",
+            "- Item.\nmore of it.\n\n    ", "- Item.\n\n  > Quote.\n\n    ")],
+            ["- Item.\n\n    [b]: shape.md"])
+
+    def test_target_in_angle_brackets_without_a_space_is_read_in_a_code_span(self) -> None:
+        # Like the plain form; the forms with a space or a title are read outside code spans only.
+        self._assert_cases("lint-links.py", [("A sample `[a](<no-such-page.md>)`.", "no-such-page.md"),
+                                             ("A sample `[a](no-such-page.md)`.", "no-such-page.md")],
+                           ['A sample `[a](<no-such-page.md> "Title")`.'])
+
+    def test_gate_count_in_a_heading_is_checked(self) -> None:
+        self._assert_cases("lint-gate-count-consistency.py", [
+            ("## The 9999 audit gates", "9999"), ("## Version history\n\nText.\n\n### All 9999 audit gates", "9999"),
+        ], ["## Version history of the 9999 audit gates\n\nThe 9999 audit gates grew.\n\n## Next\n\nText."])
+
+    def test_appended_sentence_is_not_a_description(self) -> None:
+        inventory = "## 6. Inventory\n\n| 47 | Listing audit | `x` |\n\n"
+        for prose, code in (
+                ("Gate 47 is appended at the tail.", 1),
+                ("Gate 47 is appended at the tail. Gate 47 is a listing audit.", 0)):
+            with self.subTest(prose):
+                spec = self.make_fixture("spec-appended.md", "# Spec\n\n" + inventory + prose + "\n")
+                result = run_linter(self.TOOLS + "lint-audit-spec-detailed-prose.py", "--spec", spec)
+                self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+                if code:
+                    self.assertIn("gate 47: no 'Gate 47 is ...' description", result.stdout)
+        # A description outside section 6 is misplaced even when the ordering sentence is inside.
+        spec = self.make_fixture("spec-appended.md", "# Spec\n\n## 5. Categories\n\nGate 47 is a listing audit.\n\n"
+                                 + inventory + "Gate 47 is appended at the tail.\n")
+        result = run_linter(self.TOOLS + "lint-audit-spec-detailed-prose.py", "--spec", spec)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("gate 47: its 'Gate 47 is ...' description sits outside", result.stdout)
+
+    def test_cell_that_repeats_the_framework_label_is_checked(self) -> None:
+        def table(header, cell):
+            return f"| Area | {header} |\n| --- | --- |\n| Access | {cell} |"
+
+        self._assert_cases("lint-document-control-codes.py", [
+            (table("NIST CSF 2.0", "NIST CSF 2.0 PR.ZZ-01"), "PR.ZZ")],
+            [table("NIST CSF 2.0", "NIST CSF 2.0 PR.AA-01"), table("NIST CSF 2.0", "NIST CSF 2.0")])
+        self._assert_cases("lint-document-iso-annex-a.py", [
+            (table("ISO/IEC 27001:2022", "ISO/IEC 27001:2022 A.8.99"), "A.8.99")],
+            [table("ISO/IEC 27001:2022", "ISO/IEC 27001:2022 A.8.15"),
+             table("ISO/IEC 27001:2022", "ISO/IEC 27001:2022")])
+
+    def test_cobit_practice_digits_and_two_digit_iso31000_clause(self) -> None:
+        self._assert_cases("lint-cobit-iso31000-citations.py", [
+            ("Aligned to COBIT 2019 APO12.9.", "'APO12.9'"), ("Aligned to COBIT 2019 APO12.123.", "'APO12.123'"),
+            ("Aligned to COBIT 2019 APO12.6 here.", "'APO12.6'"),
+            ("Per ISO 31000:2018, Clause 12, review.", "clause '12'"), ("Per ISO 31000 §10.2.", "clause '10.2'"),
+            ("| ISO 31000:2018 | Clause 12 Review |", "clause '12'"), ("| Clause 12 (ISO 31000) | x |", "clause '12'"),
+            ("Per ISO 31000:2018 §6.4.2.1, review.", "clause '6.4.2.1'"),
+        ], ["Aligned to COBIT 2019 APO12.", "Aligned to COBIT 2019 APO12.06.", "Per ISO 31000:2018, Clause 6.",
+            "Per ISO 31000:2018 §6.4.2."])
+
+    def test_long_clause_of_iso31000_does_not_hide_the_next_cell(self) -> None:
+        self._assert_cases("lint-cobit-iso31000-citations.py", [
+            (f"| {cell} | §9 |", "clause '9'") for cell in (
+                "Clause 12 of ISO 31000", "§12.1 of ISO 31000:2018", "clause 12 in the ISO 31000 standard")],
+            # The number belongs to another text, and so may the next cell.
+            ["| Clause 12 of the contract, see ISO 31000 | §9 |", "| ISO 31000 and clause 12 of the contract | §9 |",
+             "| Clause 6 of ISO 31000 | §9 |", "| Clause 12 of ISO 31000 | Clause 9 of ISO 27001 |"])
+
+    def test_ccm_number_zero_or_with_three_digits(self) -> None:
+        self._assert_cases("lint-ccm-aicm-citations.py", [
+            ("CSA CCM IAM-00 applies.", "'IAM-00'"), ("CSA CCM IAM-0 applies.", "'IAM-0'"),
+            ("CSA CCM IAM-123 applies.", "'IAM-123'"), ("CSA CCM I&S-001 applies.", "'I&S-001'"),
+        ], ["CSA CCM IAM-01 and IAM-16 apply."])
 
 
 if __name__ == "__main__":

@@ -7,14 +7,16 @@ open-source projects and commercial vendors, 12-month cadence for archived
 or unmaintained projects.
 
 This linter parses each entry's Provenance block, extracts the Date
-assessed field, and flags entries past the cadence.
+assessed field, and flags entries past the cadence. An entry with no
+``Date assessed`` line, or one whose date is not a calendar date, is a
+finding too: its age cannot be known.
 
 The active-vs-archived classification is derived from each entry's
 ``**Status notes**`` field: presence of any of ``archived``,
 ``unmaintained``, or ``deprecated`` (case-insensitive) routes the entry
 to the 12-month cadence; otherwise the 6-month cadence applies.
 
-The linter passes while every entry's Date assessed is within its
+The linter passes while every entry has a valid Date assessed within its
 cadence window.
 
 Usage:
@@ -25,8 +27,8 @@ The ``--today`` flag overrides the current date for deterministic
 testing (parsed as ISO 8601).
 
 Exit codes:
-    0   no entries past the cadence
-    1   one or more entries past the cadence
+    0   every entry has a valid date within the cadence
+    1   one or more entries past the cadence or without a valid date
 """
 
 from __future__ import annotations
@@ -52,12 +54,13 @@ DATE_ASSESSED_RE = re.compile(r"^\s*-\s*Date assessed:\s*(\d{4}-\d{2}-\d{2})")
 STATUS_NOTES_RE = re.compile(r"^\s*-\s*\*\*Status notes\*\*:\s*(.+)$", re.IGNORECASE)
 
 
-def parse_register() -> list[tuple[str, str, date, bool]]:
-    """Return list of (section_id, name, date_assessed, is_archived)."""
+def parse_register() -> list[tuple[str, str, date | None, bool]]:
+    """Return list of (section_id, name, date_assessed, is_archived); the date is
+    None for an entry without a valid one."""
     if not REGISTER.exists():
         return []
     text = REGISTER.read_text(encoding="utf-8")
-    entries: list[tuple[str, str, date, bool]] = []
+    entries: list[tuple[str, str, date | None, bool]] = []
     current_id: str | None = None
     current_name: str | None = None
     current_date: date | None = None
@@ -66,7 +69,7 @@ def parse_register() -> list[tuple[str, str, date, bool]]:
         m_header = ENTRY_HEADER_RE.match(line)
         if m_header:
             # Commit previous entry
-            if current_id and current_date:
+            if current_id:
                 entries.append((current_id, current_name or "", current_date, current_archived))
             current_id = m_header.group(1)
             current_name = m_header.group(2)
@@ -87,7 +90,7 @@ def parse_register() -> list[tuple[str, str, date, bool]]:
             if "archived" in note or "unmaintained" in note or "deprecated" in note:
                 current_archived = True
     # Commit last
-    if current_id and current_date:
+    if current_id:
         entries.append((current_id, current_name or "", current_date, current_archived))
     return entries
 
@@ -133,14 +136,22 @@ def main(argv: list[str]) -> int:
     if not entries:
         print(
             "ERROR: AI Security Tooling Landscape Register parsed no entries. "
-            "The register exists but no Date-assessed rows were extracted: "
+            "The register exists but no entry headings were extracted: "
             "likely a parsing bug or an accidental wipe. Linter cannot verify "
             "provenance freshness in this state.",
             file=sys.stderr,
         )
         return 1
+    undated = [(sid, name) for sid, name, d, _archived in entries if d is None]
+    if undated:
+        print("=== tooling entries without a valid Date assessed ===")
+        for sid, name in undated:
+            print(f"  {sid} {name}: no '- Date assessed: YYYY-MM-DD' line with a calendar date")
+        print(f"\nFAIL: {len(undated)} entry(ies) without a valid Date assessed.\n")
     stale: list[tuple[str, str, date, int, int]] = []
     for sid, name, d, archived in entries:
+        if d is None:
+            continue
         cadence_months = ARCHIVED_CADENCE_MONTHS if archived else ACTIVE_CADENCE_MONTHS
         # Calendar-aware cadence: due date is d + cadence_months months,
         # not d + cadence_months * 30 days. Avoids the ~3-day early
@@ -150,6 +161,8 @@ def main(argv: list[str]) -> int:
             age = (today - d).days
             stale.append((sid, name, d, age, cadence_months))
     if not stale:
+        if undated:
+            return 1
         print(f"OK: all {len(entries)} tooling-register entries are within the provenance cadence (active 6 months, archived 12 months).")
         return 0
     print("=== tooling entries past provenance cadence ===")
