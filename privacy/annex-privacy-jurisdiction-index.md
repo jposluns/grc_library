@@ -2,8 +2,8 @@
 
 **Document Title:** Privacy Jurisdiction Index\
 **Document Type:** Annex\
-**Version:** 1.0.66\
-**Date:** 2026-10-27\
+**Version:** 1.0.67\
+**Date:** 2026-12-29\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/charter-privacy-management-programme.md`](charter-privacy-management-programme.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](procedure-privacy-impact-and-cross-border-transfer.md), [`compliance/register-global-regulatory-applicability.md`](../compliance/register-global-regulatory-applicability.md)\
@@ -46,7 +46,7 @@ Individual jurisdiction files are located in `privacy/jurisdictions/`. Adopting 
 | United States (FTC Act, CCPA/CPRA, state laws) | [`privacy/jurisdictions/annex-privacy-united-states.md`](jurisdictions/annex-privacy-united-states.md) |
 | Brazil (LGPD) | [`privacy/jurisdictions/annex-privacy-brazil.md`](jurisdictions/annex-privacy-brazil.md) |
 | Mexico (LFPDPPP 2025) | [`privacy/jurisdictions/annex-privacy-mexico.md`](jurisdictions/annex-privacy-mexico.md) |
-| Chile (Ley 19.628; transition to Ley 21.719) | [`privacy/jurisdictions/annex-privacy-chile.md`](jurisdictions/annex-privacy-chile.md) |
+| Chile (Ley 19.628, since 1 December 2026 as amended by Ley 21.719) | [`privacy/jurisdictions/annex-privacy-chile.md`](jurisdictions/annex-privacy-chile.md) |
 | Peru (Ley 29733; DS 016-2024-JUS) | [`privacy/jurisdictions/annex-privacy-peru.md`](jurisdictions/annex-privacy-peru.md) |
 | Colombia (Ley 1581 de 2012; Decreto 1074 de 2015) | [`privacy/jurisdictions/annex-privacy-colombia.md`](jurisdictions/annex-privacy-colombia.md) |
 | Ecuador (LOPDP 2021; Reglamento, Decreto Ejecutivo 904 de 2023) | [`privacy/jurisdictions/annex-privacy-ecuador.md`](jurisdictions/annex-privacy-ecuador.md) |
@@ -109,7 +109,7 @@ Individual jurisdiction files are located in `privacy/jurisdictions/`. Adopting 
 | Brazil | LGPD | Automated decision review (Art. 20); ANPD DPIA guidance | ANPD SCCs (Resolution 19/2024); EU/EEA adequacy (Resolution 32/2026) | BRL 50M per violation / 2% Brazil revenue |
 | Argentina | Ley 25.326/2000 | AAIP guidance on automated processing (illustrative); Ley 25.326 Art. 20 bars judicial or administrative decisions resting solely on automated profiling; algorithmic transparency developing | Prohibited absent adequate protection; Ley 25.326 Art. 12 exceptions | Fines under Law 25.326 (AAIP) |
 | Mexico | LFPDPPP (2025) | Article 26(II) objection right for qualifying automated processing; ARCO rights | Privacy-notice disclosure + consent (Arts. 35 and 36) | 320,000 UMA (up to 2x for sensitive data) |
-| Chile | Ley 19.628 (transition to Ley 21.719 on 2026-12-01) | No ADM-specific regime under Ley 19.628; Ley 21.719 introduces one | No general cross-border regime under Ley 19.628 (Art 5 only) | UTM fines 1-50 via civil courts; no DPA under Ley 19.628 (Agencia under Ley 21.719) |
+| Chile | Ley 19.628, since 2026-12-01 as amended by Ley 21.719 | Rights on automated decisions (Art 8 bis); impact assessment (Art 15 ter) | Adequate country; clauses, BCRs, or other adequate safeguards; compliance model or certification; listed cases for a specific, non-habitual transfer; authorization by the Agencia for a particular case (Arts 27, 28) | Fines by the Agencia up to 5,000, 10,000, or 20,000 UTM by gravity; up to three times that on repetition; for larger companies that repeat a serious or very serious infringement, up to 2% or 4% of annual income if that is higher (Art 35) |
 | Peru | Ley 29733; DS 016-2024-JUS (2024) | Automated-decision rights; facultative DPIA (DS Art 40) | Adequacy-plus-safeguards; DGTAIPD model clauses (DS Arts 18-20) | Fines up to 100 UIT for very serious (serious to 50 UIT); capped at 10% prior-year gross income |
 | Colombia | Ley 1581 de 2012; Decreto 1074 de 2015 | ARCO-style rights; no ADM-specific regime | Adequacy determination + Normas Corporativas Vinculantes (BCR) | Fines up to 2,000 SMLMV (SIC) |
 | Ecuador | LOPDP (2021); Reglamento, Decreto Ejecutivo 904 (2023) | Right not to be subject to decisions based solely or partly on automated assessments that produce legal effects or infringe fundamental rights and freedoms, with exceptions (Art 20); mandatory DPIA for systematic and exhaustive automated evaluation of personal aspects on which decisions with legal effects are based (Art 42) | Adequacy resolution; adequate guarantees incl. Authority-approved BCRs; prior authorization; Art 60 exceptions; prior registration of transfers in the Registro Nacional (Art 59) | 0.7% to 1% of prior-year business volume for serious infractions (private-law entities and public companies; Art 72) |

@@ -2,8 +2,8 @@
 
 **Document Title:** Financial Services Sector GRC Requirements Annex\
 **Document Type:** Annex\
-**Version:** 1.0.28\
-**Date:** 2026-10-30\
+**Version:** 1.1.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/README.md`](../README.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../policy-legal-and-regulatory-compliance.md), [`compliance/register-global-regulatory-applicability.md`](../register-global-regulatory-applicability.md), [`compliance/matrix-grc-compliance-alignment.md`](../matrix-grc-compliance-alignment.md), [`compliance/register-compliance-obligations-template.md`](../register-compliance-obligations-template.md), [`privacy/policy-privacy-and-data-governance.md`](../../privacy/policy-privacy-and-data-governance.md), [`risk/standard-enterprise-risk-management.md`](../../risk/standard-enterprise-risk-management.md), [`security/policy-information-security.md`](../../security/policy-information-security.md), [`resilience/standard-business-continuity-and-disaster-recovery.md`](../../resilience/standard-business-continuity-and-disaster-recovery.md)\
@@ -23,7 +23,7 @@ This annex identifies the additional GRC obligations that apply to organizations
 This annex applies where an organization:
 - Is a regulated financial institution (bank, insurer, investment firm, payment institution, e-money institution)
 - Provides technology or operational services to regulated financial institutions as an ICT third-party service provider (including a designated critical third party)
-- Handles payment card data (triggering PCI DSS obligations regardless of sector)
+- Handles payment card data, or could affect its security (triggering PCI DSS obligations regardless of sector)
 - Is subject to anti-money laundering obligations by virtue of its business activities
 
 ---
@@ -70,13 +70,13 @@ This annex applies where an organization:
 | Regulation / Framework | Authority | Scope |
 |---|---|---|
 | **GLBA**: Gramm-Leach-Bliley Act Safeguards Rule (16 CFR Part 314) | FTC; federal banking regulators | Financial institutions; those significantly engaged in financial activities |
-| **23 NYCRR 500**: NY DFS Cybersecurity Regulation | NY Department of Financial Services | Covered entities with NY DFS licence or charter; limited exemptions under 500.19(a) (fewer than 20 employees and independent contractors, or under USD 7.5M gross annual revenue in each of the last 3 fiscal years, or under USD 15M year-end total assets) |
+| **23 NYCRR 500**: NY DFS Cybersecurity Regulation | NY Department of Financial Services | Covered entities with NY DFS licence or charter; limited exemption under 500.19(a) (fewer than 20 employees and independent contractors of the covered entity and its affiliates; or less than USD 7.5M gross annual revenue in each of the last 3 fiscal years from all business operations of the covered entity and the business operations in New York of its affiliates; or less than USD 15M year-end total assets, including the assets of all affiliates). It lifts only sections 500.4, 500.5, 500.6, 500.8, 500.10, 500.14(a)(1), (a)(2), and (b), 500.15, and 500.16; the other sections still apply, with the shorter MFA duty of 500.12(a) (see the MFA row below), and the entity files a Notice of Exemption within 30 days of determining that it is exempt (500.19(f)) |
 | **FFIEC IT Examination Handbook** | FFIEC | US banks and credit unions |
 | **FFIEC Cybersecurity Assessment Tool (CAT)** (retired 31 August 2025; the FFIEC suggests institutions may consider industry-developed resources such as the Cyber Risk Institute Cyber Profile and the CIS Critical Security Controls) | FFIEC | US depository institutions |
 | **Interagency safety-and-soundness, information-security, and third-party-risk expectations** | Office of the Comptroller of the Currency (OCC); Federal Reserve Board (FRB); Federal Deposit Insurance Corporation (FDIC) | Federally supervised banks and holding companies; technology risk, information security, and third-party risk |
 | **SOX**: Sarbanes-Oxley Act Section 302/404 | SEC; PCAOB | Publicly listed companies in the US |
 | **Bank Secrecy Act / AML obligations** | FinCEN | Banks; money services businesses; broker-dealers |
-| **PCI DSS v4.0.1** | PCI SSC | Any organization storing, processing, or transmitting payment card data |
+| **PCI DSS v4.0.1** | PCI SSC | Any organization storing, processing, or transmitting payment card data, or whose systems could affect the security of that data (see the PCI DSS section below) |
 
 ### Asia-pacific
 
@@ -167,17 +167,17 @@ OSFI B-13 applies to all federally regulated financial institutions in Canada. K
 |---|---|---|
 | **CISO appointment** | Qualified CISO; annual report to Board | Role definition in security domain |
 | **Penetration testing** | Annual penetration test; vulnerability scans and manual reviews at a frequency determined by the risk assessment and promptly after any material system change (23 NYCRR 500.5(a)) | [`resilience/procedure-continuity-and-recovery-testing.md`](../../resilience/procedure-continuity-and-recovery-testing.md): supplement with pen test programme |
-| **Multi-factor authentication** | MFA required for any individual accessing any information system, regardless of location, user type, or type of electronic information, effective 1 November 2025 (500.12; limited-exemption carve-out under 500.19(a)) | [`security/procedure-identity-management.md`](../../security/procedure-identity-management.md) |
+| **Multi-factor authentication** | MFA required for any individual accessing any information system, regardless of location, user type, or type of electronic information, effective 1 November 2025 (500.12(a)). A covered entity with the limited exemption of 500.19(a) keeps a shorter duty: MFA for remote access to its information systems, for remote access to third-party applications, including cloud-based ones, from which nonpublic information is accessible, and for all privileged accounts other than service accounts that prohibit interactive login (500.12(a)(1) to (3)) | [`security/procedure-identity-management.md`](../../security/procedure-identity-management.md) |
 | **Annual filings and approvals** | Annual electronic submission to the superintendent by April 15 of a written certification of material compliance or acknowledgment of noncompliance for the prior calendar year (500.17(b)); written cybersecurity policy or policies approved at least annually by a senior officer or the covered entity's senior governing body (500.3) | [`security/policy-information-security.md`](../../security/policy-information-security.md): calendar the NYDFS annual filing deadline and recurring policy approvals |
 | **Encryption** | Encryption of non-public information in transit and at rest | [`security/framework-cryptographic-key-lifecycle.md`](../../security/framework-cryptographic-key-lifecycle.md) |
-| **Incident notification** | Notice to NYDFS as promptly as possible and no later than 72 hours after determining that a Cybersecurity Incident occurred (a reportable trigger under 23 NYCRR Part 500, narrower than a Cybersecurity Event) | [`security/sop-incident-escalation-matrix.md`](../../security/sop-incident-escalation-matrix.md): supplement with NYDFS notification runbook |
+| **Incident notification** | Notice to NYDFS as promptly as possible and no later than 72 hours after determining that a Cybersecurity Incident occurred at the covered entity, an affiliate, or a third-party service provider (a reportable trigger under 23 NYCRR Part 500, narrower than a Cybersecurity Event), with updates on material changes or new information (500.17(a)). After an extortion payment made in connection with a cybersecurity event: notice of the payment within 24 hours of it and, within 30 days of it, a written description of why it was necessary, the alternatives considered, the diligence done to find alternatives, and the diligence done to comply with applicable rules, including those of the Office of Foreign Assets Control (500.17(c)) | [`security/sop-incident-escalation-matrix.md`](../../security/sop-incident-escalation-matrix.md): supplement with NYDFS notification runbook |
 | **Cybersecurity policy** | Documented policy covering all 15 required areas | [`security/policy-information-security.md`](../../security/policy-information-security.md): verify coverage of all 15 areas |
 | **Access controls** | Privileged access management; periodic review | [`security/procedure-access-control.md`](../../security/procedure-access-control.md); [`security/procedure-identity-management.md`](../../security/procedure-identity-management.md) |
 | **Third-party service provider policy** | Written policy governing third-party security | [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](../../supply-chain/standard-supplier-security-and-privacy-assurance.md) |
 
 ### PCI DSS v4.0.1
 
-PCI DSS applies to any organization that stores, processes, or transmits payment card data. Key requirements across the 12 PCI DSS requirements:
+PCI DSS applies to any organization that stores, processes, or transmits payment card data. It also reaches an organization that does none of these itself but whose people, processes, or systems could affect the security of that data, such as an online shop whose web server redirects customers to the payment page of a provider (PCI DSS v4.0.1, section 4). The standard itself asks for a written scope: every 12 months, for a service provider every six months, and after each significant change, the organization checks and records which data flows, places of storage, systems (also those that could affect the security of the card data environment), and third-party connections are in scope (Requirement 12.5.2 and, for service providers, its sub-requirement 1). Key requirements across the 12 PCI DSS requirements:
 
 | PCI DSS Requirement Group | Core Obligation | GRC Library Mapping |
 |---|---|---|
@@ -190,11 +190,10 @@ PCI DSS applies to any organization that stores, processes, or transmits payment
 | **Req 11: Security Testing** | Penetration testing; internal and external vulnerability scans | [`resilience/procedure-continuity-and-recovery-testing.md`](../../resilience/procedure-continuity-and-recovery-testing.md) |
 | **Req 12: Security Policy** | Information security policy; risk assessment; incident response | Core GRC library policies |
 
-**PCI DSS v4.0.1 new requirements (effective 2025):**
-- Targeted risk analysis for customized approach controls
-- Multi-factor authentication expanded to all CDE access
+**PCI DSS requirements that v4.0.1 calls a best practice until 31 March 2025 and mandatory after that date (examples):**
+- Targeted risk analysis for each requirement that asks for one (Requirement 12.3.1)
 - MFA for all non-console access into the cardholder data environment (Requirement 8.4.2), with MFA systems resistant to replay attacks (Requirement 8.5.1)
-- Ecommerce scripts (payment page scripts) monitored for changes
+- Payment page scripts authorized, checked for integrity, and kept in an inventory (Requirement 6.4.3), with a mechanism that detects unauthorized changes to payment pages (Requirement 11.6.1)
 
 ### AML / CFT requirements
 
@@ -232,7 +231,7 @@ The following controls are required by financial services regulations but are no
 
 ## Priority implementation sequence
 
-For organizations entering the financial services sector or achieving DORA compliance:
+This sequence is for organizations that enter the financial services sector or work toward DORA compliance. It gives no extra time under a law: a duty that already applies to the organization (DORA applies since 17 January 2025) is due now, whatever its place below.
 
 1. **Immediate (before go-live or regulatory deadline):**
  - Establish ICT risk management framework (DORA / OSFI B-13 / GLBA baseline)
@@ -247,7 +246,7 @@ For organizations entering the financial services sector or achieving DORA compl
 
 3. **Within 12 months:**
  - Complete first TLPT or equivalent penetration testing cycle
- - Achieve PCI DSS certification (if card data in scope)
+ - Validate PCI DSS compliance, if PCI DSS applies: by a report on compliance or a self-assessment questionnaire, as the organizations that manage the compliance programs (such as payment brands and acquirers) require; there is no certification of a merchant
  - Complete OSFI B-13 / FCA/PRA self-assessment
 
 ---

@@ -233,7 +233,7 @@ The GRC programme leadership needs the controlled vocabulary, registers, matrice
 - [EU Data Act Annex](../compliance/annex-eu-data-act.md) (maturity: Draft)
 - [Energy and Utilities Sector Requirements Annex](../compliance/energy-and-utilities/annex-energy-and-utilities-sector-requirements.md) (maturity: Draft)
 - [FedRAMP Sector Requirements Annex](../compliance/public-sector/annex-fedramp-requirements.md) (maturity: Draft)
-- [Financial Services Sector GRC Requirements Annex](../compliance/financial-services/annex-financial-services-sector-requirements.md) (maturity: Baseline)
+- [Financial Services Sector GRC Requirements Annex](../compliance/financial-services/annex-financial-services-sector-requirements.md) (maturity: Mature)
 - [Healthcare Sector GRC Requirements Annex](../compliance/healthcare/annex-healthcare-sector-requirements.md) (maturity: Mature)
 - [Logistics Sector GRC Requirements Annex](../compliance/logistics/annex-logistics-sector-requirements.md) (maturity: Baseline)
 - [MiCA Implementation Annex](../compliance/financial-services/annex-mica-implementation.md) (maturity: Draft)
@@ -570,8 +570,8 @@ The Data Protection Officer needs the privacy programme charter, policy, procedu
 - [Joint Controller Arrangement Template](../privacy/template-joint-controller-arrangement.md) (maturity: Baseline)
 - [Legitimate Interest Assessment (LIA) Template](../privacy/template-legitimate-interest-assessment.md) (maturity: Baseline)
 - [Privacy Notice Template](../privacy/template-privacy-notice.md) (maturity: Mature)
-- [Record of Processing Activities Template](../privacy/template-record-of-processing-activities.md) (maturity: Baseline)
-- [Transfer Impact Assessment (TIA) Template](../privacy/template-transfer-impact-assessment.md) (maturity: Baseline)
+- [Record of Processing Activities Template](../privacy/template-record-of-processing-activities.md) (maturity: Mature)
+- [Transfer Impact Assessment (TIA) Template](../privacy/template-transfer-impact-assessment.md) (maturity: Mature)
 
 ---
 
@@ -593,7 +593,7 @@ The Chief Compliance Officer needs the compliance and audit policies, the regula
 - [Energy and Utilities Sector Requirements Annex](../compliance/energy-and-utilities/annex-energy-and-utilities-sector-requirements.md) (maturity: Draft)
 - [European Union AI Regulatory Requirements](../ai/jurisdictions/annex-ai-european-union.md) (maturity: Draft)
 - [FedRAMP Sector Requirements Annex](../compliance/public-sector/annex-fedramp-requirements.md) (maturity: Draft)
-- [Financial Services Sector GRC Requirements Annex](../compliance/financial-services/annex-financial-services-sector-requirements.md) (maturity: Baseline)
+- [Financial Services Sector GRC Requirements Annex](../compliance/financial-services/annex-financial-services-sector-requirements.md) (maturity: Mature)
 - [Healthcare Sector GRC Requirements Annex](../compliance/healthcare/annex-healthcare-sector-requirements.md) (maturity: Mature)
 - [Illinois AI in Employment (HB 3773) Regulatory Requirements](../ai/jurisdictions/annex-ai-us-illinois.md) (maturity: Draft)
 - [Logistics Sector GRC Requirements Annex](../compliance/logistics/annex-logistics-sector-requirements.md) (maturity: Baseline)

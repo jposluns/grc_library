@@ -2,8 +2,8 @@
 
 **Document Title:** Crypto-Asset MiCA Regulatory Submission and Templated-Filing Standard\
 **Document Type:** Standard\
-**Version:** 0.0.1\
-**Date:** 2026-09-12\
+**Version:** 0.1.0\
+**Date:** 2026-12-29\
 **Owner:** Crypto-Asset Governance Approver\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`crypto/README.md`](README.md), [`crypto/framework-crypto-asset-governance.md`](framework-crypto-asset-governance.md), [`crypto/standard-crypto-asset-reserve-and-prudential-requirements.md`](standard-crypto-asset-reserve-and-prudential-requirements.md), [`crypto/standard-crypto-asset-white-paper-disclosure.md`](standard-crypto-asset-white-paper-disclosure.md), [`crypto/standard-crypto-asset-service-provider-vetting.md`](standard-crypto-asset-service-provider-vetting.md), [`compliance/financial-services/annex-mica-implementation.md`](../compliance/financial-services/annex-mica-implementation.md)\
@@ -29,11 +29,14 @@ This standard states the submission-governance controls and cites the article an
 This standard applies to:
 
 - An asset-referenced-token issuer applying for authorization under MiCA Article 18 (section 3.2).
+- An issuer of an e-money token that notifies its intention and its white paper under MiCA Articles 48 and 51 (last paragraph of this section).
 - A person applying for authorization as a crypto-asset service provider under MiCA Article 62 (section 3.3).
 - A financial entity already authorized under Union law that intends to provide crypto-asset services and notifies its competent authority under MiCA Article 60 (section 3.5).
 - Any authorized issuer or provider maintaining the ongoing obligations and event-driven notifications that follow authorization (section 3.6).
 
-A credit institution issuing an asset-referenced token submits its white paper for approval under MiCA Article 17 rather than seeking Article 21 authorization, and files the crypto-asset-specific information Article 17 requires on top of the banking authorization it already holds; the Regulation (EU) 2025/1125 content set in section 3.2 governs the Article 18 authorization route, not this Article 17 route. An asset-referenced-token issuer whose offer is exempt from authorization under Article 16(2) does not file an Article 18 authorization application; it draws up and notifies its white paper (governed by [`crypto/standard-crypto-asset-white-paper-disclosure.md`](standard-crypto-asset-white-paper-disclosure.md)) and maintains the applicable ongoing obligations of section 3.6, rather than filing an Article 18 authorization.
+A credit institution issuing an asset-referenced token submits its white paper for approval under MiCA Article 17 rather than seeking Article 21 authorization, and notifies its competent authority at least 90 working days before it issues the token for the first time, with the information of Article 17(1)(b), points (i) to (viii). It makes no offer to the public and seeks no admission to trading before the authority has approved the white paper (Article 17(1)(a)) or while that notification is incomplete (Article 17(3)). While the deadline that the authority sets for missing information runs, the 90 working days are suspended (Article 17(3)). The Regulation (EU) 2025/1125 content set in section 3.2 governs the Article 18 authorization route, not this Article 17 route. An asset-referenced-token issuer whose offer is exempt from authorization under Article 16(2) does not file an Article 18 authorization application; it draws up and notifies its white paper (governed by [`crypto/standard-crypto-asset-white-paper-disclosure.md`](standard-crypto-asset-white-paper-disclosure.md)) and maintains the applicable ongoing obligations of section 3.6, rather than filing an Article 18 authorization.
+
+An issuer of an e-money token offers it to the public or seeks its admission to trading only if it is authorized as a credit institution or as an electronic money institution (Article 48(1)(a); exceptions in Article 48(4) and (5)). It notifies its competent authority of its intention at least 40 working days before it offers the token or seeks that admission (Article 48(6)), unless the token is exempt under Article 48(5). It notifies its white paper at least 20 working days before publication (Article 51(11)), also where Article 48(4) or (5) exempts it (Article 48(7)), and publishes it before the offer or the admission to trading (Article 51(13)).
 
 ## 3. Requirements
 
@@ -66,6 +69,10 @@ A person seeking authorization as a crypto-asset service provider under MiCA Art
 - A programme of operations over three years (Article 2).
 - The prudential safeguards evidence for the Article 67 requirement (Article 3).
 - The governance, internal-control, and conflicts-of-interest arrangements (Article 4).
+- The business-continuity plan (Article 5) and the arrangements against money laundering and terrorist financing (Article 6).
+- The evidence on the members of the management body (Article 7) and on shareholders or members with qualifying holdings (Article 8).
+- The information-and-communication-technology systems and security arrangements (Article 9), and the complaints-handling procedures (Article 11).
+- The segregation of clients' crypto-assets and funds, where the applicant intends to hold clients' crypto-assets, the means of access to them, or clients' funds other than e-money tokens (Article 10).
 - The service-specific modules for the services the applicant intends to provide, keyed to the MiCA Article 62(2) points, including the custody-and-administration standard client agreement (Article 75(1)), the trading-platform operating rules and market-abuse-detection arrangements, and the further per-service modules (RTS (EU) 2025/305 Articles 12 to 17, section 3.4).
 
 The competent authority acknowledges receipt of the application (ITS (EU) 2025/306; MiCA Article 63).
@@ -79,9 +86,11 @@ Where the applicant intends to provide a specific crypto-asset service, it files
 A financial entity already authorized under Union law that intends to provide crypto-asset services notifies its competent authority under MiCA Article 60, at least 40 working days before it begins, assembling the information specified by Regulation (EU) 2025/303 (based on Article 60(13)) on the form of Regulation (EU) 2025/304 (based on Article 60(14)):
 
 - A programme of operations over three years (RTS (EU) 2025/303 Article 1, MiCA Article 60(7)(a)).
-- A business-continuity plan (Article 2, MiCA Article 60(7)(b)).
+- A business-continuity plan (Article 2, MiCA Article 60(7)(b)(iii)).
 - The anti-money-laundering and countering-the-financing-of-terrorism arrangements (Article 3).
-- The further governance and control evidence the notification requires.
+- The information-and-communication-technology systems and security arrangements (Article 4), the segregation of clients' crypto-assets and funds, where the entity intends to hold them or the means of access to clients' crypto-assets (Article 5; not for e-money tokens held as funds), and the evidence for each service notified (Articles 6 to 11).
+
+Article 60 opens only these services to each type of entity: to a credit institution, the services it notifies (60(1)); to a central securities depository, custody and administration (60(2)); to an investment firm, services equivalent to those it is authorized for (60(3)); to an electronic money institution, custody, administration, and transfer for the e-money tokens it issues (60(4)); to a management company of UCITS or a manager of alternative investment funds, services equivalent to those it is authorized for (60(5)); and to a market operator, the operation of a trading platform (60(6)). For any other service, this route is not open. The authority checks within 20 working days whether the notification is complete; the entity does not begin while it is incomplete, and the 40 working days are suspended while the deadline that the authority sets for missing information runs (60(8)).
 
 The notification is a leaner filing than a full authorization because the notifying entity already holds an authorization whose governance and prudential base the competent authority has assessed. The competent authority acknowledges the notification within five working days (ITS (EU) 2025/304), and the notifying entity notifies the competent authority of any change to the notified information, without undue delay (ITS (EU) 2025/304 Article 4).
 
@@ -95,7 +104,7 @@ After authorization, the issuer or provider maintains the records, policies, and
 - Complaints handling: an issuer and any third-party distributor establishes and maintains the complaints-handling procedures (Regulation (EU) 2025/293 for asset-referenced tokens, and the paired instrument for crypto-asset service providers).
 - Conflicts-of-interest policy: the policy content the conflicts regulations specify (Regulation (EU) 2025/1141 for issuers under MiCA Article 32(5), and Regulation (EU) 2025/1142 for crypto-asset service providers under Article 72(5)).
 
-The issuer notifies the competent authority immediately of any change to its management body (MiCA Article 33), and re-files a modified white paper or application under the modification path the governing article sets when a change requires it.
+The issuer of an asset-referenced token notifies the competent authority immediately of any change to its management body (MiCA Article 33); a crypto-asset service provider does so without delay and before a new member starts to act (MiCA Article 69). The issuer or provider re-files a modified white paper or application under the modification path the governing article sets when a change requires it.
 
 ## 4. Evidence requirements
 

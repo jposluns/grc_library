@@ -2,8 +2,8 @@
 
 **Document Title:** Record of Processing Activities Template\
 **Document Type:** Template\
-**Version:** 1.0.13\
-**Date:** 2026-10-04\
+**Version:** 1.1.0\
+**Date:** 2026-12-29\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/charter-privacy-management-programme.md`](charter-privacy-management-programme.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](procedure-privacy-impact-and-cross-border-transfer.md), [`privacy/register-cross-border-data-flow.md`](register-cross-border-data-flow.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), [`supply-chain/register-subprocessor-template.md`](../supply-chain/register-subprocessor-template.md)\
@@ -42,13 +42,14 @@ This template applies to every processing activity carried out by the organizati
 | Activity name | Short human-readable name | Avoid product or vendor names |
 | Business owner role | Role accountable for the activity | Role-based; not a named individual |
 | Privacy contact role | Role responsible for the privacy aspect | Typically the Data Protection Officer (organization-wide) or a domain privacy lead |
+| Controller, joint controller, representative, and DPO | Name and contact details of the controller and, where applicable, of the joint controller, the controller's representative, and the data protection officer (Article 30(1)(a)) | Private record only; the published template names nobody |
 | Purposes of processing | All purposes for which the data is processed | One row may carry multiple purposes; granular description |
 | Lawful basis (per jurisdiction) | Lawful basis under each applicable regime | E.g. GDPR Art 6(1)(b) contract; PIPEDA Schedule 1 Principle 3 consent (CPPA s. 15 consent, from the lapsed Bill C-27, not in force) |
 | Categories of data subjects | Customer, employee, supplier, prospect, visitor, child, patient, etc. | Identify children separately where applicable |
 | Categories of personal data | Identifying, contact, demographic, financial, health, biometric, location, behaviour, derived | Identify special-category data separately |
 | Source of data | Subject directly, supplier, public source, derived, sensor | Where data is not collected from the subject, this triggers Article 14 information duty |
-| Recipients | Internal teams, processors, sub-processors, partners, joint controllers, regulators | Cross-reference to the subprocessor register |
-| Third-country transfers | Country, mechanism (adequacy, SCC, BCR, derogation), TIA reference | Cross-reference to the cross-border data flow register |
+| Recipients | Internal teams, processors, sub-processors, partners, joint controllers, regulators, including recipients in third countries or international organizations (Article 30(1)(d)) | Cross-reference to the subprocessor register |
+| Third-country transfers | Name of each third country or international organization, mechanism (adequacy, SCC, BCR, derogation), TIA reference; for a transfer under the second subparagraph of Article 49(1), the documentation of suitable safeguards (Article 30(1)(e)) | Cross-reference to the cross-border data flow register |
 | Retention period | Per-purpose retention period | Cross-reference to the data retention schedule |
 | Deletion mechanism | Automated, manual, cascaded | Note whether deletion is enforceable end-to-end including backups, embeddings, caches |
 | Technical and organizational measures | Encryption at rest and in transit, access control, logging, pseudonymization, monitoring | High-level reference; not a control catalogue |
@@ -63,11 +64,12 @@ This template applies to every processing activity carried out by the organizati
 | Field | Description | Notes |
 | --- | --- | --- |
 | Activity ID | Unique identifier | Distinct from controller-view IDs |
-| Controller (customer) name | Generic in this template; populated as customer organization in adopter use | Public CC BY-SA 4.0 versions do not name controllers |
+| Processor, controllers, representatives, and DPO | Name and contact details of the processor or processors, of each controller (customer) on whose behalf the processor acts, and, where applicable, of the controller's or the processor's representative and the data protection officer (Article 30(2)(a)) | Private record only; public CC BY-SA 4.0 versions do not name controllers |
+| Categories of processing | The categories of processing carried out on behalf of each controller (Article 30(2)(b)) | For each controller |
 | Categories of personal data | As specified by the controller | The processor cannot expand scope without instruction |
 | Categories of data subjects | As specified by the controller | |
 | Sub-processors engaged | Sub-processor name (in private use), service, country, contract date | Cross-reference to the subprocessor register |
-| Transfers to third countries | Mechanism per transfer | Cross-reference to cross-border data flow register |
+| Transfers to third countries | Name of each third country or international organization, the mechanism per transfer, and the TIA reference; for a transfer under the second subparagraph of Article 49(1), the documentation of suitable safeguards (Article 30(2)(c)) | Cross-reference to cross-border data flow register |
 | Technical and organizational measures | TOMs the processor commits to in the data processing agreement | |
 | Contract reference | Data processing agreement identifier | Private record only |
 | Audit rights | As defined in the contract | |
