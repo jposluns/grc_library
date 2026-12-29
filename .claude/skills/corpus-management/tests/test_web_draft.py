@@ -12724,7 +12724,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         "pipl": (
             "PIPL", "China PIPL", "2021", "PIPL",
             ("PIPL", "PIPL (China)", "PIPL Art. 45", "PIPL Art. 46",
-             "PIPL Art. 57",
+             "PIPL Art. 47", "PIPL Art. 57",
              "PIPL Article 57 (unofficial DigiChina English translation, "
              "last revised 7 September 2021)"),
             ()),
@@ -26508,8 +26508,8 @@ class MscRegisterClaimPinTests(unittest.TestCase):
     the summary section's redesignation as section 1681m(a)(4) (a deletion
     of its own) and consent; subparagraph (C)'s scope, with the Secretary of
     Transportation's power and the cause-to-be-procured limb); the IT-5 rail
-    note; CV-1 to CV-5 (CV-1 with used for the transportation of cargo within
-    its supply chain); and, in the AEO-S table, the Corporate Security row
+    note; CV-1 to CV-5 (the WCO duties and qualifiers in the library's own
+    words); and, in the AEO-S table, the Corporate Security row
     (relevant premises, may result, and the register's own legal-entity item
     kept apart from section 11.1), the Personnel Security row's section 11.7
     screening, agency and temporary-staff provisions, its section 11.7
@@ -26629,40 +26629,49 @@ class MscRegisterClaimPinTests(unittest.TestCase):
             "as soon as practicable and no later than 72 hours after "
             "identifying the incident")),
         "CV-1": ("| CV-1 |", (
-            "To the extent and scope of the organization's authority and "
-            "responsibility, all transport conveyances",
-            "used for the transportation of cargo within its supply chain",
-            "are capable of being effectively secured")),
+            "Cargo moves through the supply chain only in conveyances that "
+            "can be reliably secured",
+            "as far as the organization's authority and responsibility "
+            "reach",
+            "(Annex IV H, AEO item a)")),
         "CV-2": ("| CV-2 |", (
-            "To the extent and scope of the organization's ability and "
-            "responsibility, transport conveyances",
-            "secured when left unattended and checked for security breaches "
-            "on return")),
+            "As far as the organization is able and responsible",
+            "no conveyance in its supply chain is left alone unsecured",
+            "whoever comes back to it first looks for tampering or any "
+            "other security breach",
+            "(Annex IV H, AEO item b)")),
         "CV-3": ("| CV-3 |", (
-            "To the extent and scope of the organization's authority and "
-            "responsibility, all operators of conveyances",
-            "trained to maintain the security of the conveyance and the "
-            "cargo at all times while in its custody")),
+            "Every driver or other operator of a cargo conveyance has had "
+            "training in keeping conveyance and load secure",
+            "for the whole time they are in the organization's hands",
+            "as far as its authority and responsibility reach",
+            "(Annex IV H, AEO item c)")),
         "CV-4": ("| CV-4 |", (
-            "Procedures for inspecting the conveyance structure, including "
-            "the reliability of its access controls",
-            "seven-point inspection",
-            "recommended where appropriate to the conveyance type",
-            "potential places of concealment of illegal goods considered and "
-            "regularly inspected",
-            "all internal and external compartments and panels secured as "
+            "A procedure sets how the body of a conveyance is inspected and "
+            "how its locks and other access controls are tested for "
+            "reliability",
+            "a check of seven points",
+            "is recommended where it suits the type of conveyance",
+            "Spots where illegal goods could be hidden are identified and "
+            "inspected at regular intervals",
+            "every compartment and panel, inside and out, is secured where "
             "appropriate",
-            "records made and kept following each inspection, indicating the "
-            "areas inspected")),
+            "each inspection leaves a record, which is kept, of the areas it "
+            "covered",
+            "(Annex IV G, AEO item f)",
+            "(Annex IV H, AEO item e)")),
         "CV-5": ("| CV-5 |", (
-            "As specifically detailed in national AEO programmes",
-            "operators required to report any actual or suspicious incident "
-            "to designated security department staff of both the "
-            "organization and Customs for further investigation",
-            "to keep records of these reports, available to Customs as legal "
-            "and necessary",
-            "any unusual, suspicious or actual breach of conveyance security "
-            "notified to Customs or another relevant body")),
+            "Operators must report every incident, whether certain or only "
+            "suspected, to the security staff named for this at the "
+            "organization and at Customs, who look into it",
+            "the national AEO programme sets the details",
+            "The reports are kept on file, and Customs can see them where "
+            "the law allows and the need exists",
+            "The organization itself tells Customs, or another competent "
+            "body, of every breach of conveyance security, also when it is "
+            "only suspected or something is merely out of the ordinary",
+            "(Annex IV H, AEO item d)",
+            "(Annex IV H, AEO item f)")),
         "aeo-corporate": ("| Corporate Security |", (
             "a security and safety risk and threat assessment covering all "
             "premises relevant to customs-related activities and a security "
@@ -26776,30 +26785,33 @@ class MscRegisterClaimPinTests(unittest.TestCase):
             "those involving systems the owner or operator has "
             "responsibility to operate and/or maintain, "),
         "CV-1": (
-            "are capable of being effectively secured ",
-            "To the extent and scope of the organization's authority and "
-            "responsibility, ",
-            " used for the transportation of cargo within its supply chain"),
+            "only in conveyances that can be reliably secured",
+            ", as far as the organization's authority and responsibility "
+            "reach",
+            " through the supply chain"),
         "CV-2": (
-            "secured when left unattended and checked for security breaches "
-            "on return ",
-            "To the extent and scope of the organization's ability and "
-            "responsibility, "),
+            "no conveyance in its supply chain is left alone unsecured, ",
+            "and whoever comes back to it first looks for tampering or any "
+            "other security breach ",
+            "As far as the organization is able and responsible, "),
         "CV-3": (
-            "trained to maintain the security of the conveyance and the "
-            "cargo ",
-            "To the extent and scope of the organization's authority and "
-            "responsibility, ",
-            " while in its custody"),
+            "has had training in keeping conveyance and load secure ",
+            ", as far as its authority and responsibility reach",
+            " for the whole time they are in the organization's hands"),
         "CV-4": (
-            "Procedures for inspecting the conveyance structure, including "
-            "the reliability of its access controls, ",
-            "recommended where appropriate to the conveyance type",
-            " as appropriate"),
+            "A procedure sets how the body of a conveyance is inspected and "
+            "how its locks and other access controls are tested for "
+            "reliability; ",
+            "is recommended where it suits the type of conveyance",
+            " where appropriate",
+            ", which is kept,"),
         "CV-5": (
-            "operators required to report any actual or suspicious incident ",
-            "As specifically detailed in national AEO programmes, ",
-            ", available to Customs as legal and necessary"),
+            "Operators must report every incident, ",
+            "; the national AEO programme sets the details",
+            ", and Customs can see them where the law allows and the need "
+            "exists",
+            ", also when it is only suspected or something is merely out of "
+            "the ordinary"),
         "aeo-corporate": (
             "risk and threat assessment ",
             "covering all premises relevant to customs-related activities ",

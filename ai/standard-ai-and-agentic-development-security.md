@@ -2,7 +2,7 @@
 
 **Document Title:** AI and Agentic Development Security Standard\
 **Document Type:** Standard\
-**Version:** 2.0.0\
+**Version:** 3.0.0\
 **Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -82,11 +82,11 @@ Enforcement points: input validation before inference; output validation before 
 
 | ID | Principle |
 | --- | --- |
-| P-01 | AI components are untrusted subsystems. They must not have direct write access to production data, infrastructure configuration, or security controls. |
+| P-01 | AI components are untrusted subsystems. They must not have direct write access to infrastructure configuration, security controls, or, except under `AGENT-SEC-10`, production data. |
 | P-02 | Validate at every boundary. Input validation at the API gateway does not substitute for output validation before tool execution. |
 | P-03 | Require structured outputs for action-bearing responses. Validate against JSON Schema before acting. Never parse free text with regex to extract action parameters. |
 | P-04 | Tool access is explicit allow-list only. Define exactly which tools each agent role may invoke. Everything else is denied. |
-| P-05 | Human approval is mandatory for irreversible actions. Sending email, modifying production records, financial transactions, infrastructure changes, data deletion: all require human confirmation. No exception. |
+| P-05 | Human approval is mandatory for irreversible actions. Sending email, modifying production records beyond a routine database write (`AGENT-SEC-10`), financial transactions, infrastructure changes, data deletion: all require human confirmation. No exception. |
 | P-06 | Fail closed on AI errors. Malformed response or validation failure means deny the action, not fall through to a permissive default. |
 | P-07 | Observability is a security control. Every inference call, tool invocation, and agent action must produce a structured audit event. |
 | P-08 | Secrets never enter inference context. Credentials, API keys, and PII must not appear in system prompts, user turns, retrieved context, or tool call parameters. |
@@ -106,7 +106,7 @@ Enforcement points: input validation before inference; output validation before 
 | AI content filtering | Strictest available setting; loosening requires a documented exception per section 8 |
 | Inference call logging | Enabled; request hash, response hash, token count, tool calls |
 | PII in prompts | Blocked; requires data handling justification |
-| AI-generated code in CI | Flagged for security review; does not auto-merge |
+| AI-generated code in CI | Flagged for review as section 9 sets; does not auto-merge |
 
 ---
 
@@ -117,7 +117,7 @@ Enforcement points: input validation before inference; output validation before 
 | **TC-01** Prompt Injection | Direct injection via user input overriding system prompt directives. Indirect injection via retrieved documents, email content, or database records containing embedded instructions. Hidden channels via unicode characters, HTML comments, or metadata fields. |
 | **TC-02** RAG Poisoning | Attacker-controlled documents ingested into the vector store, including embedding poisoning: crafted documents achieving high similarity scores to displace legitimate context. |
 | **TC-03** Context Contamination and Replay | Prior conversation context or retrieved content from one session leaking into another. Attacker-controlled content from an earlier turn persisted to affect later interactions. |
-| **TC-04** Tool Misuse and Agent Overreach | Legitimate tools used unintendedly: bulk record extraction via a read tool, exfiltration via a send tool. Autonomous execution of shell commands, infrastructure changes, or production modifications without human approval. |
+| **TC-04** Tool Misuse and Agent Overreach | Legitimate tools used unintendedly: bulk record extraction via a read tool, exfiltration via a send tool. Autonomous execution of shell commands, infrastructure changes, or production modifications without the human approval they need (database writes: `AGENT-SEC-10`). |
 | **TC-05** Unsafe Code Generation | AI-generated code introducing SQL injection, hardcoded secrets, deprecated cryptography, path traversal, or SSRF. Hallucinated dependency names creating typosquatting risk. |
 | **TC-06** Supply Chain Compromise | Backdoored model weights, compromised prompt templates, malicious fine-tuning datasets, compromised AI framework packages. |
 | **TC-07** Credential and Secret Exfiltration | System prompts containing credentials leaked via injection or verbose error messages. Token leakage through API error responses. Sensitive content captured in logs. |
@@ -144,7 +144,7 @@ The threat classes above crosswalk to the OWASP Top 10 for Agentic Applications 
 
 **AI-SEC-INP-02:** System prompts and user turns must use the API's native role separation. Never concatenate system instructions and user input into a single string.
 
-**AI-SEC-INP-03:** Retrieved content must be presented in explicitly delimited context blocks framed as untrusted external data, not instructions. See the AI Security Technical Implementation Guide for the required template.
+**AI-SEC-INP-03:** Retrieved content must be presented in explicitly delimited context blocks framed as untrusted external data, not instructions. See section A3.1 of the [AI Security Technical Implementation Guide](guide-ai-security-technical-implementation.md) for the required template, with the per-call nonce of AI-SEC-INP-08.
 
 **AI-SEC-INP-04:** Maximum token budget for user input must be enforced at the application layer.
 
@@ -180,7 +180,7 @@ Absolute prohibitions. No exception without approval through the §4.2.2 risk-ti
 | --- | --- | --- |
 | P-01 | LLM output passed directly to shell execution (subprocess, eval, exec, os.system) | Arbitrary code execution |
 | P-02 | Production credentials, API keys, or secrets in any prompt | Credential exfiltration |
-| P-03 | Agent direct write access to production databases without human approval gate | Uncontrolled data modification |
+| P-03 | Agent write access to production databases outside the conditions of `AGENT-SEC-10` | Uncontrolled data modification |
 | P-04 | AI-generated infrastructure code deployed without human security review | Misconfigured cloud resources |
 | P-05 | AI-generated code in auth, cryptography, or access control paths without security review | Hallucinated security controls |
 | P-06 | LLM conversation context persisted across user sessions without explicit consent | Context contamination, privacy breach |
@@ -259,7 +259,7 @@ External rule repositories referenced by the AIQT project (https://aiqt.ai) are 
 | Schema validation | Pydantic (Python) or Zod (TypeScript) on all AI API inputs |
 | Dependency management | All AI dependencies pinned, hash-verified, CVE-scanned weekly |
 | Structured logging | All agent actions emit structured JSON logs with trace_id, agent_id, action, result |
-| AI code review | All AI code PRs require peer review plus one security reviewer |
+| AI code review | All AI code PRs require peer review. One security reviewer also reviews each PR that is security-sensitive under Step 2 of the [Secure Code Review Procedure](../dev-security/procedure-secure-code-review.md) or touches a code path in DEVSEC-AI-03 |
 | Secrets management | Secrets stored in secrets management service; never in code |
 | Security testing | SAST and DAST reports required for every production release |
 | Observability | Distributed tracing on every agent run |
@@ -281,7 +281,7 @@ External rule repositories referenced by the AIQT project (https://aiqt.ai) are 
 
 **AGENT-SEC-05:** Every tool must have an explicit schema defining allowed parameter ranges and formats. Tool calls violating the schema are rejected before execution.
 
-**AGENT-SEC-06:** Tools that perform write operations require human confirmation before execution unless explicitly classified as low-risk and reversible in the agent's governance documentation.
+**AGENT-SEC-06:** Tools that perform write operations require human confirmation before execution unless explicitly classified as low-risk and reversible in the agent's governance documentation; that exception does not reach an action that principle P-05 (section 4) lists. Database writes follow `AGENT-SEC-10` instead.
 
 **AGENT-SEC-07:** Tool invocation rate limits must be enforced per agent per tool. Limit breaches generate a SIEM alert.
 
@@ -289,9 +289,16 @@ External rule repositories referenced by the AIQT project (https://aiqt.ai) are 
 
 **AGENT-SEC-09:** Email-sending tools must restrict recipient fields to an approved domain allow-list enforced at the tool layer, not in the system prompt.
 
-**AGENT-SEC-10:** Database tools use read-only connections by default. Write access requires explicit elevation, documented justification, and human approval per write action.
+**AGENT-SEC-10:** Database tools use read-only connections by default. Write access requires explicit elevation and documented justification. This control decides when a person approves a database write; it replaces the approval of `AGENT-SEC-06` and `AGENT-SEC-11` for routine writes.
 
-**AGENT-SEC-11:** Agents must classify every proposed action as Read, Write, Send, Execute, or Deploy. Write, Send, Execute, and Deploy require human approval unless pre-approved and documented.
+- **Routine writes** need no approval per write, in production too once `AGENT-PROD-01` is met. Instead: least-privilege credentials limited to the tool's declared scope, a log of every write, and an alert on unusual activity.
+- **A person approves** every bulk or destructive operation (delete, truncate, mass update), every write outside the declared scope, and every other write that is not routine. **Two people approve** every schema change: the named data owner and the DevOps lead (the CIO for production), as section 24 sets.
+- **What is routine** (this library's own rule): the write changes no schema and deletes nothing, stays in the declared scope and within both numbers below, and can be undone from a log that keeps the old value, a version, or a backup.
+- **What is bulk** (this library's own rule): the tool's owner sets in advance, in writing, how many records the tool may change per action and per hour over all sessions, close to normal use. Anything above is bulk. Without both numbers, every write needs approval.
+- **Automatic stop:** the tool layer, not the agent, enforces both numbers and adds up single writes. At the hourly number it stops the tool's writes and raises an alert; only a person restarts them. This also limits an agent that content from others steers into many small writes.
+- **Stricter rules win:** section 4.3 of the [AI Human-Oversight Standard](standard-ai-human-oversight.md) where a write may materially affect a person, for example their health or eligibility; and the rules on irreversible actions (`AGENT-PROD-02`), data sent outside, financial transactions, permissions, and deployment.
+
+**AGENT-SEC-11:** Agents must classify every proposed action as Read, Write, Send, Execute, or Deploy. Write, Send, Execute, and Deploy require human approval unless pre-approved and documented; pre-approval does not reach an action that principle P-05 (section 4) or `AUTON-SEC-02` lists. Database writes follow `AGENT-SEC-10` instead.
 
 **AGENT-SEC-12:** A maximum autonomous action chain length must be defined per agent in its governance documentation. Reaching the limit halts the agent and requests human input.
 
@@ -367,7 +374,7 @@ External rule repositories referenced by the AIQT project (https://aiqt.ai) are 
 
 **PROMPT-SEC-02:** System prompts must include explicit statements of what the agent may and may not do, including an explicit instruction for handling override attempts.
 
-**PROMPT-SEC-03:** Prompt templates inserting user input or retrieved content must use structural delimiter patterns separating instruction context from data context. See the AI Security Technical Implementation Guide for required templates.
+**PROMPT-SEC-03:** Prompt templates inserting user input or retrieved content must use structural delimiter patterns separating instruction context from data context, with the per-call nonce of AI-SEC-INP-08. See section A3.1 of the [AI Security Technical Implementation Guide](guide-ai-security-technical-implementation.md) for the required template.
 
 **PROMPT-SEC-04:** System prompts must not contain secrets, credentials, internal hostnames, or data classified above Internal.
 
@@ -592,7 +599,8 @@ The adversarial test suite must cover the categories defined in the AI Adversari
 | Action | Minimum Approval | Reversibility |
 | --- | --- | --- |
 | Send external email | Session supervisor | Low |
-| Modify production database records | Named data owner | Partial |
+| Modify production database records, except by a routine write (`AGENT-SEC-10`) | Named data owner | Partial |
+| Change a database schema (`AGENT-SEC-10`) | Named data owner and DevOps lead (CIO for production), both | Varies |
 | Delete any record or data | Named data owner + security team | None |
 | Create or modify user accounts or permissions | IT administrator | Reversible |
 | Deploy or modify infrastructure | DevOps lead (CIO for production) | Disruptive |
@@ -614,7 +622,7 @@ The adversarial test suite must cover the categories defined in the AI Adversari
 - the code is scanned for secrets before it is sent;
 - the code contains no customer data and is not marked sensitive.
 
-**Second exception:** the CIO and the CISO may together approve one named use of a provider-run model in the organization's own cloud account for Restricted data if all of the following hold:
+**Second exception:** the CIO and the CISO may together approve, without a committee, one named use of a provider-run model in the organization's own cloud account for Restricted data if all of the following hold:
 
 - the account is already approved for Restricted data;
 - a customer's source code is included only where the contract with that customer allows it;
@@ -706,7 +714,7 @@ When an AI security incident is declared, the following steps apply in addition 
 **AUTON-SEC-02:** The following action categories are permanently classified as requiring human confirmation and cannot be reclassified as autonomous:
 
 - Any action sending data outside the organizational cloud tenant
-- Any action modifying a production database record
+- Any action modifying a production database record, except a routine write (`AGENT-SEC-10`)
 - Any action initiating a financial transaction
 - Any action creating, modifying, or deleting user accounts or permissions
 - Any action triggering external notification to a customer, partner, or regulator

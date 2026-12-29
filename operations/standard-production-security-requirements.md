@@ -2,11 +2,11 @@
 
 **Document Title:** Production Security Requirements\
 **Document Type:** Standard\
-**Version:** 2.0.0\
+**Version:** 2.1.0\
 **Date:** 2026-12-29\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`dev-security/standard-devops-security-requirements.md`](../dev-security/standard-devops-security-requirements.md), [`dev-security/standard-security-quick-reference.md`](../dev-security/standard-security-quick-reference.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md)\
+**Related Documents:** [`dev-security/standard-devops-security-requirements.md`](../dev-security/standard-devops-security-requirements.md), [`dev-security/standard-security-quick-reference.md`](../dev-security/standard-security-quick-reference.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md)\
 **Classification:** Public\
 **Category:** Operations\
 **Review Frequency:** Annual and upon material platform or regulatory change\
@@ -94,7 +94,7 @@ In an attack, the SOC lead on duty may cut a system off the network at once unde
 
 Vulnerability-remediation SLAs by severity, including the Critical exploitation-status grading (actively exploited, publicly disclosed, otherwise), are governed by [`../security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md) section 2, the single source of truth; that procedure governs on any discrepancy.
 
-Authenticated vulnerability scans must run at minimum weekly. Results must be reviewed within 48 hours. Critical findings trigger immediate alert. No EOL OS, middleware, or runtime versions are permitted in production. Upgrade plans must be initiated at minimum 6 months before any EOL date.
+Authenticated vulnerability scans must run at minimum weekly, except for OT assets: see item 5 of the Scope of the [Vulnerability Management Procedure](../security/procedure-vulnerability-management.md). Results must be reviewed within 48 hours, but a finding under active exploitation is confirmed and assigned within 24 elapsed hours (section 3.1 of that procedure). Critical findings trigger immediate alert. No EOL OS, middleware, database, or runtime versions are permitted in production without the approved exception and compensating controls that section 11 describes. Upgrade plans must be initiated at minimum 180 days before any EOL date.
 
 **Framework:** CSA CCM TVM-03 through TVM-12
 
@@ -207,8 +207,8 @@ The EOL classification policy and remediation SLAs are defined in the Security B
 - The infrastructure lead maintains the runtime EOL tracking register for all on-premises and production systems, reviewed at each quarterly security review.
 - SIEM analytics rules must fire at 180 days, 90 days, and 30 days before any runtime reaches EOL.
 - For on-premises systems (database servers, OS, middleware): upgrade plans must be initiated at the 180-day pre-EOL milestone. Runtimes graded Class 1 (Critical) under the baseline EOL risk-severity classification (more than 12 months past EOL with a CVSS 7.0-or-above CVE since EOL) must be on emergency remediation with monthly status reported to the CIO.
-- No EOL OS, middleware, or database versions are permitted in production without a documented exception approved through the formal exception process in [`policy-exception-and-risk-acceptance-management.md`](../governance/policy-exception-and-risk-acceptance-management.md) (the Section 4.2.2 risk-tier approver, with CISO co-approval for security-related exceptions) and compensating controls.
-- An exception permitting an EOL operating system, middleware, or database in production is rated at least High risk (running unsupported software is a high-severity exposure), so the Section 4.2.2 risk-tier pathway routes its approval to the Executive Committee or Board Risk Committee. This matches the EOL risk-rating floor in the governing Security Baseline Standard (its section 11.2), and is a risk-rating floor for EOL-in-production, not a per-document approver override.
+- No EOL OS, middleware, database, or runtime versions are permitted in production without a documented exception approved through the formal exception process in [`policy-exception-and-risk-acceptance-management.md`](../governance/policy-exception-and-risk-acceptance-management.md) (the Section 4.2.2 risk-tier approver, with CISO co-approval for security-related exceptions) and compensating controls.
+- An exception permitting an EOL operating system, middleware, database, or runtime in production is rated at least High risk (running unsupported software is a high-severity exposure), so the Section 4.2.2 risk-tier pathway routes its approval to the Executive Committee or Board Risk Committee. This matches the EOL risk-rating floor in the governing Security Baseline Standard (its section 11.2), and is a risk-rating floor for EOL-in-production, not a per-document approver override.
 
 ---
 

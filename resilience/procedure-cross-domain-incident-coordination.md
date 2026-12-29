@@ -2,7 +2,7 @@
 
 **Document Title:** Cross-Domain Incident Coordination Procedure\
 **Document Type:** Procedure\
-**Version:** 2.0.0\
+**Version:** 3.0.0\
 **Date:** 2026-12-29\
 **Owner:** Resilience Owner\
 **Approving Authority:** Governance Library Maintainer\
@@ -62,7 +62,7 @@ When two or more domains are participating, the coordination is run by an **Inci
 | Primary-domain Lead | Set by the domain procedure (e.g. CISO for security, Data Protection Officer for privacy, Supplier Risk Maintainer for supplier) | Runs the technical response within their domain. Reports status into each coordination call. |
 | Participating-domain Lead(s) | Same selection rule per participating domain | Runs parallel response within their domain. Hands off evidence and decisions to the Primary-domain Lead as needed. |
 | Communications Lead | Communications Owner | Owns external messaging, regulator-facing messaging, employee messaging, and customer messaging. Coordinates with Legal and primary-domain Leads on content approval. |
-| Legal Lead | Legal Counsel | Owns privilege decisions, litigation hold, contractual notice obligations, and every regulatory notification other than a personal data breach notification, unless the applicable domain procedure assigns the notification elsewhere; for example, the CISO assesses a China Cybersecurity Law Article 27 report on an incident that involves no personal data, with Legal Counsel approving its content ([`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) §6.2). For a personal data breach, the Data Protection Officer decides and submits the personal data breach notifications, and Legal Counsel determines the notification obligations by jurisdiction and approves notification content ([`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md) §2.1). |
+| Legal Lead | Legal Counsel | Owns privilege decisions, litigation hold, contractual notice obligations, and every regulatory notification other than a personal data breach notification, unless the applicable domain procedure assigns the notification elsewhere; for example, the CISO assesses a China Cybersecurity Law Article 27 report on an incident that involves no personal data, with Legal Counsel approving its content ([`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) §6.2). For personal data breach notifications, [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md) §2.1 and §2.3 set who decides, approves, and sends. |
 | Executive Sponsor | Designated by role per severity (CISO or Data Protection Officer for P2; CIO for P1 affecting multiple domains; CEO for crisis-level events) | Approves decisions that exceed Coordinator authority. Owns the executive briefing line. |
 | Evidence Custodian | SOC or domain-specific custodian | Owns the evidence index across all streams. Maintains chain of custody for forensic, legal, and audit purposes. |
 

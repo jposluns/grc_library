@@ -2,11 +2,11 @@
 
 **Document Title:** Software Composition Analysis Standard\
 **Document Type:** Standard\
-**Version:** 1.1.22\
-**Date:** 2026-11-29\
+**Version:** 1.2.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`dev-security/README.md`](README.md), [`dev-security/policy-secure-development-and-engineering.md`](policy-secure-development-and-engineering.md), [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`dev-security/standard-software-evaluation-acceptance-and-lifecycle.md`](standard-software-evaluation-acceptance-and-lifecycle.md), [`dev-security/standard-quality-assurance-and-testing.md`](standard-quality-assurance-and-testing.md), [`dev-security/register-compliance-controls-and-gap-register.md`](register-compliance-controls-and-gap-register.md), [`security/policy-acceptance-into-service.md`](../security/policy-acceptance-into-service.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md), [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md)\
+**Related Documents:** [`dev-security/README.md`](README.md), [`dev-security/policy-secure-development-and-engineering.md`](policy-secure-development-and-engineering.md), [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`dev-security/standard-software-evaluation-acceptance-and-lifecycle.md`](standard-software-evaluation-acceptance-and-lifecycle.md), [`dev-security/standard-quality-assurance-and-testing.md`](standard-quality-assurance-and-testing.md), [`dev-security/register-compliance-controls-and-gap-register.md`](register-compliance-controls-and-gap-register.md), [`security/policy-acceptance-into-service.md`](../security/policy-acceptance-into-service.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md), [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md), [`compliance/annex-eu-cyber-resilience-act.md`](../compliance/annex-eu-cyber-resilience-act.md)\
 **Classification:** Public\
 **Category:** Developer Security: Software Supply Chain\
 **Review Frequency:** 6 to 12 months and upon material tooling change, significant supply chain incident, or new regulatory guidance on SBOM or software provenance\
@@ -131,7 +131,7 @@ SBOMs must be produced in at least one of:
 
 | Use Case | Requirement |
 |---|---|
-| Internal artefact store | SBOM retained alongside each release artefact; minimum 3 years |
+| Internal artefact store | SBOM retained alongside each release artefact; minimum 3 years. From 11 December 2027, a manufacturer under Regulation (EU) 2024/2847 must keep it for at least 10 years after the product was placed on the market or for the support period, whichever is longer (Articles 13(13) and 71(2); Annex VII, point 2(b)). For who is a manufacturer, and for older products, see the [EU Cyber Resilience Act Annex](../compliance/annex-eu-cyber-resilience-act.md) |
 | Customer requests | SBOM must be provided to customers on written request within 30 days |
 | Regulatory requests | SBOM must be provided to regulatory authorities on lawful request |
 | Incident response | SBOM must be immediately accessible to incident responders to assess blast radius of disclosed CVE |
