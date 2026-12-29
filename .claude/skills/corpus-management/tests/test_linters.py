@@ -104268,9 +104268,12 @@ class PrePushGuardPassedRunTests(unittest.TestCase):
         self.assert_refused("the tree of the tested commit cannot be read", self.answer("ab" * 20, n))
         self.assert_refused("the origin/main the run was tested on is", self.answer(head, n, origin_main=head))
         self.assert_accepted(self.answer(self.commit_of("HEAD^{tree}"), n))
-        # Main moves at the remote; this clone has not fetched it, then has.
-        moved = self.commit_of("base^{tree}")
-        self.git("push", "-q", str(self.tmp / "origin.git"), f"{moved}:refs/heads/main")
+        # Main moves at the remote; this clone has not fetched it, then has. The remote moves its own
+        # main, because a push to main from here also moves refs/remotes/origin/main in newer versions
+        # of git.
+        moved, origin = self.commit_of("base^{tree}"), str(self.tmp / "origin.git")
+        self.git("push", "-q", origin, f"{moved}:refs/moved/main")
+        self.git("-C", origin, "update-ref", "refs/heads/main", moved)
         self.assertEqual(self.oid("refs/remotes/origin/main"), self.main)
         self.assert_refused("the origin/main the remote answers now is", self.answer(head, n))
         self.git("fetch", "-q", "origin")
