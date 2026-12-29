@@ -2,8 +2,8 @@
 
 **Document Title:** AI and Agentic Development Security Standard\
 **Document Type:** Standard\
-**Version:** 1.8.57\
-**Date:** 2026-11-10\
+**Version:** 2.0.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`ai/guide-ai-security-technical-implementation.md`](guide-ai-security-technical-implementation.md), [`ai/guide-ai-adversarial-test-reference.md`](guide-ai-adversarial-test-reference.md), [`ai/standard-ai-access-and-agent-permissions.md`](standard-ai-access-and-agent-permissions.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/template-ai-system-register.md`](template-ai-system-register.md), [`ai/template-system-card.md`](template-system-card.md), [`dev-security/standard-developer-security-requirements.md`](../dev-security/standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](../dev-security/standard-devops-security-requirements.md), [`dev-security/standard-software-evaluation-acceptance-and-lifecycle.md`](../dev-security/standard-software-evaluation-acceptance-and-lifecycle.md), [`operations/standard-production-security-requirements.md`](../operations/standard-production-security-requirements.md), [`ai/standard-ai-human-oversight.md`](standard-ai-human-oversight.md)\
@@ -193,7 +193,7 @@ Absolute prohibitions. No exception without approval through the §4.2.2 risk-ti
 | P-13 | Irreversible actions executed without human approval | Unrecoverable production damage |
 | P-14 | trust_remote_code=True when loading model weights | Arbitrary code execution at load time |
 | P-15 | LLM output as innerHTML or dangerouslySetInnerHTML | XSS via AI-generated content |
-| P-16 | Confidential or Restricted data sent to external AI services without a data processing agreement and CIO approval | Privacy breach, regulatory violation |
+| P-16 | Confidential data sent to external AI services (DATA-SEC-01 says what is external) without a data processing agreement and CIO approval; Restricted data sent to them, except as DATA-SEC-01 allows (the exception pathway above does not apply to Restricted data) | Privacy breach, regulatory violation |
 | P-17 | Multi-agent systems where downstream agents implicitly trust upstream agent output | Agent chain compromise |
 | P-18 | Prompt templates hardcoded in application code without version control | Untracked prompt modification |
 | P-19 | AI-suggested dependency names used without registry verification | Dependency confusion / typosquatting |
@@ -209,6 +209,8 @@ Approved AI coding tools:
 
 - **Claude Code**: for development sessions with appropriate secure coding rule files deployed
 - **GitHub Copilot**: within the approved organization and tier
+
+Approval of a tool, or an exception for one, does not by itself allow data to be sent to it: DATA-SEC-01 and P-16 decide that, also where the tool uses a model in the organization's own cloud account.
 
 Use of other AI coding tools, including public web interfaces, to generate code for production systems requires a formal exception per the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) §4.2.2 risk-tier pathway.
 
@@ -602,7 +604,28 @@ The adversarial test suite must cover the categories defined in the AI Adversari
 
 ## 25. Data security requirements
 
-**DATA-SEC-01:** Data entering AI systems must be classified before processing. Restricted-classified data must not be sent to any external AI API.
+**DATA-SEC-01:** Data entering AI systems must be classified before processing. Restricted data, which includes source code that is not public, must not be sent to any external AI service or API. A model that a provider runs is external, also inside the organization's own cloud account: storage in that account may hold Restricted data, but the model is run by somebody else, who could read or keep the prompts. There are two exceptions, and no other can be approved. For both, a signed data processing agreement bars the provider and the maker of the model from training on the data sent or on the outputs, and the data contains no credentials or other secrets.
+
+**First exception:** the organization's own source code, never a customer's, may be sent to an external AI coding assistant if all of the following hold:
+
+- the tool is listed as approved in section 9.1;
+- the agreement limits the storage of the code;
+- the CIO has approved the use in writing, naming the tool, the code, and a review date;
+- the code is scanned for secrets before it is sent;
+- the code contains no customer data and is not marked sensitive.
+
+**Second exception:** the CIO and the CISO may together approve one named use of a provider-run model in the organization's own cloud account for Restricted data if all of the following hold:
+
+- the account is already approved for Restricted data;
+- a customer's source code is included only where the contract with that customer allows it;
+- the agreement lets nobody at the provider or the maker of the model read prompts or outputs, not even to look for abuse, and settles what happens to the data at the end;
+- nothing is stored outside the account, and the region is fixed, also for routing under load;
+- the logs stay with the organization and are protected as Restricted;
+- the organization manages the encryption keys where the service offers this;
+- the organization checks the settings in the account, not only the contract; a setting found wrong stops the use until it is mended;
+- the approval names the data, the model, the account, and the region, ends after at most one year, is logged in the exception register, and falls away when one of these four changes.
+
+The data stays Restricted, and neither exception lifts any other ban. For personal data, the privacy rules apply as well, among them DATA-SEC-02 and DATA-SEC-03.
 
 **DATA-SEC-02:** A Privacy Impact Assessment is mandatory before deploying any AI system that processes personal data in a new way. See Privacy Management Programme.
 
@@ -736,7 +759,7 @@ AI-driven penetration testing and offensive security agents (PentestGPT, PentAGI
 
 **OFFAI-SEC-04:** AI-driven offensive tool runs produce auditable evidence of every action taken. The audit log includes target host, action class, parameters (sanitized where they may contain secrets), result, and timestamp. The log is forwarded to the SIEM with retention per the logging and monitoring standard.
 
-**OFFAI-SEC-05:** AI-driven offensive tools that send organizational target details, code, or data to vendor LLM backends are subject to the vendor-telemetry inventory and data-residency controls in the AI Coding Assistant Security Guideline. Where the engagement covers regulated data or in-scope-of-regulation targets, the tool's data-handling posture must satisfy the regulatory regime before use.
+**OFFAI-SEC-05:** AI-driven offensive tools that send organizational target details, code, or data to vendor LLM backends are subject to DATA-SEC-01 and to the vendor-telemetry inventory and data-residency controls in the AI Coding Assistant Security Guideline. Where the engagement covers regulated data or in-scope-of-regulation targets, the tool's data-handling posture must satisfy the regulatory regime before use.
 
 **OFFAI-SEC-06:** AI-driven offensive tool vendor-claimed metrics (detection rates, false-positive rates, success rates) are treated as marketing-grade and do not substitute for engagement-specific evidence of effectiveness. Where the vendor's metrics derive from published academic benchmarks with reproducible methodology, the metrics are recorded with the citation; vendor self-reported metrics without independent benchmark are recorded as such.
 

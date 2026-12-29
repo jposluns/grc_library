@@ -2,8 +2,8 @@
 
 **Document Title:** AI Security and Risk Standard\
 **Document Type:** Standard\
-**Version:** 1.1.9\
-**Date:** 2026-10-27\
+**Version:** 1.2.0\
+**Date:** 2026-12-29\
 **Owner:** AI Security Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/procedure-ai-system-impact-assessment.md`](procedure-ai-system-impact-assessment.md), [`ai/template-ai-system-register.md`](template-ai-system-register.md), [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](../supply-chain/framework-supplier-and-cloud-governance.md), [`ai/register-ai-risk.md`](register-ai-risk.md), [`ai/guideline-ethical-ai-use.md`](guideline-ethical-ai-use.md), [`security/procedure-access-control.md`](../security/procedure-access-control.md), [`security/procedure-identity-management.md`](../security/procedure-identity-management.md), [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md), [`ai/standard-ai-human-oversight.md`](standard-ai-human-oversight.md)\
@@ -75,7 +75,7 @@ Sections of the AI and Agentic Development Security Standard with no counterpart
 3. Data lineage must identify source, transformation, storage location, access path, retention period, and deletion method.
 4. Sensitive data must not be used unless authorized, risk-assessed, and controlled.
 5. Data used in prompts, files, retrieval stores, vector databases, logs, model evaluations, and monitoring must follow retention and deletion rules.
-6. The system must not use organizational data for external model training or provider improvement unless explicitly approved and documented.
+6. The system must not use organizational data for external model training or provider improvement unless explicitly approved and documented; for Restricted data this cannot be approved.
 
 ### 4.3 Identity and access control
 

@@ -19225,9 +19225,9 @@ class CorpusTextAndCommittedMapTests(unittest.TestCase):
     def test_matrix_purpose_points_at_the_cross_framework_matrix(self):
         """In the earlier repository, the compliance matrix's Purpose described
         this project's website inside an adopter-facing document; the sentence
-        is replaced by a neutral pointer to the cross-framework matrix, and the
-        Version carries two PATCH bumps (1.12.8 to 1.12.10) and one for each
-        later change to the matrix (1.12.11 to 1.12.21)."""
+        is replaced by a neutral pointer to the cross-framework matrix. That
+        fix raised the Version from 1.12.8 to 1.12.10 in two PATCH bumps; the
+        Version must be 1.12.21 or higher."""
         text = (REPO_ROOT / "compliance" /
                 "matrix-grc-compliance-alignment.md"
                 ).read_text(encoding="utf-8")
@@ -19238,20 +19238,20 @@ class CorpusTextAndCommittedMapTests(unittest.TestCase):
                       "the [Cross-Framework Alignment Matrix]"
                       "(../governance/matrix-cross-framework-alignment.md).",
                       text)
-        self.assertIn("**Version:** 1.12.21\\\n", text)
+        _assert_version_at_least(self, text, "1.12.21")
 
     def test_quick_reference_purpose_matches_its_exception_rows(self):
         """In the earlier repository, the Purpose said "the absolute
         prohibitions" though section 2 says some rows are exceptionable; the
-        Purpose now says "the prohibitions and their exception requirements",
-        and the Version carries two PATCH bumps (1.1.30 to 1.1.32)."""
+        Purpose now says "the prohibitions and their exception requirements".
+        The Version, 1.1.32 after that fix, must be 1.1.32 or higher."""
         text = (REPO_ROOT / "dev-security" /
                 "standard-security-quick-reference.md"
                 ).read_text(encoding="utf-8")
         self.assertNotIn("the absolute prohibitions", text)
         self.assertIn("the prohibitions and their exception requirements",
                       text)
-        self.assertIn("**Version:** 1.1.32\\\n", text)
+        _assert_version_at_least(self, text, "1.1.32")
 
     def test_aeo_register_row_spells_aeos_as_hmrc_does(self):
         """The held HMRC Customs Technical Handbook extract writes the
@@ -19326,9 +19326,9 @@ class MatrixPurposeCorpusTextTests(unittest.TestCase):
         GRC library document", but rows each carried one document path and some
         library documents (ai/framework-ai-assurance-evidence.md at the time)
         had no row; the Purpose now says it maps "the GRC library documents it
-        lists". That fix carries a PATCH bump (1.12.10 to 1.12.11) with the
-        Date kept, and each later change to the matrix carries another; the
-        Version is 1.12.21 and the Date 2026-11-14."""
+        lists". That fix raised the Version from 1.12.10 to 1.12.11 and kept
+        the Date. The Version must be 1.12.21 or higher; the Date must be
+        exactly 2026-11-14, so a later change of the Date fails this test."""
         text = (REPO_ROOT / "compliance" /
                 "matrix-grc-compliance-alignment.md"
                 ).read_text(encoding="utf-8")
@@ -19337,7 +19337,7 @@ class MatrixPurposeCorpusTextTests(unittest.TestCase):
                       "to the control domains and section references of "
                       "ten compliance, security, assurance, and AI-control "
                       "frameworks, so a reader can trace", text)
-        self.assertIn("**Version:** 1.12.21\\\n", text)
+        _assert_version_at_least(self, text, "1.12.21")
         self.assertIn("**Date:** 2026-11-14\\\n", text)
 
 
@@ -26227,6 +26227,25 @@ def _tracked_files(pattern):
     if not files:
         raise AssertionError(f"git tracks no {pattern} file in {REPO_ROOT}")
     return files
+
+
+def _assert_version_at_least(case, text, floor):
+    """Fails case unless exactly one line of the page text starts with the
+    label **Version:** (after any indent), that line is the label, a space,
+    three ASCII numbers joined by dots and a backslash, and its version is
+    floor or higher. The parts are compared as numbers, so 1.1.4 is below
+    1.1.32. It stands here, and not above the classes that call it, because
+    load-map.toml cites lines above this point by number."""
+    lines = re.findall(r"^[ \t]*\*\*Version:\*\*.*$", text, re.M)
+    case.assertEqual(len(lines), 1,
+                     f"expected exactly one Version line, found {lines}")
+    match = re.fullmatch(
+        r"\*\*Version:\*\* ([0-9]+)\.([0-9]+)\.([0-9]+)\\", lines[0])
+    case.assertIsNotNone(match, f"malformed Version line: {lines[0]!r}")
+    case.assertGreaterEqual(
+        tuple(int(part) for part in match.groups()),
+        tuple(int(part) for part in floor.split(".")),
+        f"{lines[0]!r} is below version {floor}")
 
 
 class MscRegisterClaimsAndStatusTests(unittest.TestCase):

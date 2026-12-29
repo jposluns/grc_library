@@ -2,8 +2,8 @@
 
 **Document Title:** Healthcare Sector GRC Requirements Annex\
 **Document Type:** Annex\
-**Version:** 1.1.32\
-**Date:** 2026-11-14\
+**Version:** 1.2.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/healthcare/procedure-hipaa-operational-compliance.md`](procedure-hipaa-operational-compliance.md), [`compliance/README.md`](../README.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../policy-legal-and-regulatory-compliance.md), [`compliance/register-global-regulatory-applicability.md`](../register-global-regulatory-applicability.md), [`compliance/matrix-grc-compliance-alignment.md`](../matrix-grc-compliance-alignment.md), [`compliance/register-compliance-obligations-template.md`](../register-compliance-obligations-template.md), [`privacy/policy-privacy-and-data-governance.md`](../../privacy/policy-privacy-and-data-governance.md), [`privacy/annex-privacy-jurisdiction-index.md`](../../privacy/annex-privacy-jurisdiction-index.md), [`risk/standard-enterprise-risk-management.md`](../../risk/standard-enterprise-risk-management.md), [`security/policy-information-security.md`](../../security/policy-information-security.md), [`resilience/standard-business-continuity-and-disaster-recovery.md`](../../resilience/standard-business-continuity-and-disaster-recovery.md)\
@@ -21,8 +21,8 @@
 This annex identifies the additional GRC obligations that apply to organizations operating in or adjacent to the healthcare sector. It maps applicable regulatory frameworks to the core GRC library controls and identifies gap areas requiring sector-specific supplementation.
 
 This annex applies where an organization:
-- Is a healthcare provider, health insurer, or healthcare clearinghouse (covered entity under HIPAA)
-- Processes electronic protected health information (ePHI) or equivalent health data on behalf of a covered entity (business associate)
+- Is a healthcare provider, health plan (including a health insurer), or healthcare clearinghouse (under HIPAA a covered entity; a provider only where it transmits health information electronically in connection with a HIPAA transaction)
+- Processes protected health information (PHI), electronic (ePHI) or not, or equivalent health data on behalf of a covered entity or of its business associate (business associate)
 - Manufactures, distributes, or services connected medical devices
 - Provides health information technology, electronic health records (EHR), or clinical decision support systems
 - Conducts clinical research involving human subject data
@@ -36,7 +36,7 @@ This annex applies where an organization:
 
 | Regulation | Authority | Scope |
 |---|---|---|
-| **HIPAA Privacy Rule** (45 CFR Part 164, Subpart E) | HHS Office for Civil Rights (OCR) | Covered entities and business associates handling PHI |
+| **HIPAA Privacy Rule** (45 CFR Part 164, Subpart E) | HHS Office for Civil Rights (OCR) | Covered entities and business associates handling PHI. The final rule of 19 November 2026 (91 FR 74848) amends this rule from 19 January 2027, with compliance by 19 July 2027: see Privacy Rule changes in 2027 in the [HIPAA Operational Compliance Procedure](procedure-hipaa-operational-compliance.md) |
 | **HIPAA Security Rule** (45 CFR Part 164, Subpart C) | HHS OCR | Covered entities and business associates handling ePHI |
 | **HIPAA Breach Notification Rule** (45 CFR Part 164, Subpart D) | HHS OCR | Covered entities and business associates |
 | **HITECH Act** (42 U.S.C. §17921 et seq.) | HHS | Strengthens HIPAA; enhanced penalties; meaningful use |
@@ -93,7 +93,7 @@ This annex applies where an organization:
 
 ### HIPAA security rule
 
-The HIPAA Security Rule establishes three categories of safeguards for ePHI. The tables below describe the rule **as currently in force** (the original 2003 Security Rule with the HITECH 2009 / Omnibus 2013 amendments). For the proposed NPRM revisions still pending as of May 2026, see ["HIPAA Security Rule NPRM (proposed)"](#hipaa-security-rule-nprm-proposed) below.
+The HIPAA Security Rule establishes three categories of safeguards for ePHI. The tables below describe the rule **as currently in force** (the original 2003 Security Rule with the HITECH 2009 / Omnibus 2013 amendments). For the proposed NPRM revisions, still not final on 19 November 2026, see ["HIPAA Security Rule NPRM (proposed)"](#hipaa-security-rule-nprm-proposed) below.
 
 #### Administrative safeguards (§164.308)
 
@@ -101,15 +101,15 @@ The HIPAA Security Rule establishes three categories of safeguards for ePHI. The
 |---|---|---|
 | Security management process: risk analysis | Required | [`risk/procedure-risk-assessment-methodology.md`](../../risk/procedure-risk-assessment-methodology.md); [`risk/standard-enterprise-risk-management.md`](../../risk/standard-enterprise-risk-management.md) |
 | Security management process: risk management | Required | [`risk/template-enterprise-risk-register.md`](../../risk/template-enterprise-risk-register.md); [`compliance/procedure-capa.md`](../procedure-capa.md) |
-| Assigned security responsibility | Required | CISO role definition |
-| Workforce training and awareness | Required | [`governance/framework-human-capital-and-ethical-conduct.md`](../../governance/framework-human-capital-and-ethical-conduct.md) |
+| Assigned security responsibility | Standard (must be met) | CISO role definition |
+| Workforce training and awareness | Standard (must be met) | [`governance/framework-human-capital-and-ethical-conduct.md`](../../governance/framework-human-capital-and-ethical-conduct.md) |
 | Access management: authorization and supervision | Addressable | [`security/procedure-access-control.md`](../../security/procedure-access-control.md) |
 | Workforce clearance procedure | Addressable | Personnel security controls |
 | Security incident procedures: response and reporting | Required | [`resilience/procedure-cross-domain-incident-coordination.md`](../../resilience/procedure-cross-domain-incident-coordination.md) |
 | Contingency plan: data backup | Required | [`resilience/procedure-backup-and-recovery.md`](../../resilience/procedure-backup-and-recovery.md) |
 | Contingency plan: disaster recovery | Required | [`resilience/plan-it-disaster-recovery.md`](../../resilience/plan-it-disaster-recovery.md) |
 | Contingency plan: emergency mode operations | Required | [`resilience/procedure-crisis-management-eoc-activation.md`](../../resilience/procedure-crisis-management-eoc-activation.md) |
-| Evaluation: periodic technical and non-technical evaluation | Required | [`compliance/procedure-control-testing.md`](../procedure-control-testing.md); [`compliance/standard-internal-audit.md`](../standard-internal-audit.md) |
+| Evaluation: periodic technical and non-technical evaluation | Standard (must be met) | [`compliance/procedure-control-testing.md`](../procedure-control-testing.md); [`compliance/standard-internal-audit.md`](../standard-internal-audit.md) |
 | Business associate contracts | Required | [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](../../supply-chain/standard-supplier-security-and-privacy-assurance.md): supplement with BAA template |
 
 #### Physical safeguards (§164.310)
@@ -117,7 +117,7 @@ The HIPAA Security Rule establishes three categories of safeguards for ePHI. The
 | Standard | GRC Library Mapping |
 |---|---|
 | Facility access controls | Physical security controls (supplement core library) |
-| Workstation use policies | [`dev-security/standard-developer-security-requirements.md`](../../dev-security/standard-developer-security-requirements.md) |
+| Workstation use policies | [`security/policy-acceptable-use.md`](../../security/policy-acceptable-use.md), for use; [`security/standard-remote-working-security.md`](../../security/standard-remote-working-security.md), section 6, for remote places; surroundings on site: none |
 | Device and media controls: disposal | [`operations/register-asset-inventory.md`](../../operations/register-asset-inventory.md); media disposal procedures |
 
 #### Technical safeguards (§164.312)
@@ -125,16 +125,16 @@ The HIPAA Security Rule establishes three categories of safeguards for ePHI. The
 | Standard | Required / Addressable | GRC Library Mapping |
 |---|---|---|
 | Access control: unique user IDs | Required | [`security/procedure-identity-management.md`](../../security/procedure-identity-management.md) |
-| Access control: emergency access | Required | Emergency access procedure (supplement) |
+| Access control: emergency access | Required | [`security/procedure-access-control.md`](../../security/procedure-access-control.md), sections 1.4 and 6.3 |
 | Access control: automatic logoff | Addressable | Endpoint configuration standards |
 | Access control: encryption and decryption | Addressable | [`security/framework-cryptographic-key-lifecycle.md`](../../security/framework-cryptographic-key-lifecycle.md) |
-| Audit controls: hardware and software activity records | Required | [`operations/register-it-security-operations.md`](../../operations/register-it-security-operations.md) |
+| Audit controls: hardware and software activity records | Standard (must be met) | [`operations/register-it-security-operations.md`](../../operations/register-it-security-operations.md) |
 | Integrity controls | Addressable | Data integrity controls |
 | Transmission security, encryption | Addressable | [`security/framework-cryptographic-key-lifecycle.md`](../../security/framework-cryptographic-key-lifecycle.md), TLS 1.3 required |
 
 ### HIPAA Security Rule NPRM (proposed)
 
-HHS OCR issued a Notice of Proposed Rulemaking (NPRM) on 27 December 2024, published in the Federal Register on 6 January 2025. The comment period closed 7 March 2025 with approximately 5,000 comments. The final rule remained pending as of May 2026, with OCR's regulatory agenda listing May 2026 as the target finalization window.
+HHS OCR issued a Notice of Proposed Rulemaking (NPRM) on 27 December 2024, published in the Federal Register on 6 January 2025. The comment period closed 7 March 2025 with approximately 5,000 comments. On 19 November 2026 the rule was still proposed and not final.
 
 The most consequential proposed changes (note: still proposed; not yet in force):
 
@@ -148,7 +148,7 @@ The most consequential proposed changes (note: still proposed; not yet in force)
 | Enhanced business associate oversight | Greater BAA verification and reporting expectations. |
 | 72-hour incident reporting (proposed) | Internal reporting timeline tightened. |
 
-When the NPRM is finalized, the published Final Rule will take effect 60 days after publication in the Federal Register, and covered entities and business associates will have an additional 180 days after the effective date to reach compliance (240 days total from publication). Organizations operating in the healthcare sector should track the OCR regulatory agenda and the Federal Register for the finalization event.
+If the NPRM is finalized as proposed, the final rule would take effect 60 days after publication in the Federal Register, and covered entities and business associates would have an additional 180 days after the effective date to reach compliance (240 days total from publication). Organizations operating in the healthcare sector should track the OCR regulatory agenda and the Federal Register for the finalization event.
 
 ### HIPAA breach notification rule
 
@@ -162,9 +162,9 @@ When the NPRM is finalized, the published Final Rule will take effect 60 days af
 
 **Law-enforcement delay (45 CFR 164.412):** where a law enforcement official states to a covered entity or business associate that a notification, notice, or posting in the table above "would impede a criminal investigation or cause damage to national security", the organization must delay it. A statement "in writing" that "specifies the time for which a delay is required" delays it "for the time period specified by the official" (164.412(a)). An oral statement must be documented, "including the identity of the official making the statement", and delays it "temporarily and no longer than 30 days from the date of the oral statement, unless a written statement as described in paragraph (a) of this section is submitted during that time" (164.412(b)).
 
-**HHS OCR investigation triggers:** Any breach affecting 500+ individuals will be investigated by OCR. Under 45 CFR 102.3, regulatory calendar-year caps for identical violations are the same across all four tiers; the 2019 enforcement-discretion annual caps rise by tier. See the [US privacy annex HIPAA section](../../privacy/jurisdictions/annex-privacy-united-states.md#hipaa) for amounts and the distinction between base and adjusted values.
+**HHS OCR investigation triggers:** OCR will investigate a complaint, or conduct a compliance review, where a preliminary review of the facts indicates a possible violation due to willful neglect, and may do so in any other case, whatever the size of the breach (45 CFR 160.306(c) and 160.308). Under 45 CFR 102.3, regulatory calendar-year caps for identical violations are the same across all four tiers; the 2019 enforcement-discretion annual caps rise by tier. See the [US privacy annex HIPAA section](../../privacy/jurisdictions/annex-privacy-united-states.md#hipaa) for amounts and the distinction between base and adjusted values.
 
-**Operational procedure:** the executable HIPAA operational obligations, the Privacy Rule individual-rights response clocks (access, amendment, accounting), the Notice of Privacy Practices and minimum-necessary duties, the six-year documentation-retention schedule, the four-factor breach-determination test that decides whether the notification clock starts, and the business associate agreement content requirement, are operationalized in the [HIPAA Operational Compliance Procedure](procedure-hipaa-operational-compliance.md). The full US operational regime map, role determination, the Security Rule safeguard families, the Breach Notification mechanics and timelines, the four-tier enforcement structure, and the mapping of the Security Rule safeguards to library controls through the NIST SP 800-66r2 crosswalk (which addresses only the Security Rule and does not directly address the Privacy, Breach Notification or Enforcement Rules), is in the [United States HIPAA Sector Requirements Annex](annex-healthcare-united-states.md).
+**Operational procedure:** the executable HIPAA operational obligations, the Privacy Rule individual-rights response clocks (access, amendment, accounting) with the changes of the final rule of 19 November 2026, the Notice of Privacy Practices and minimum-necessary duties, the six-year documentation-retention schedule, the four-factor breach-determination test that decides whether the event is a breach that must be notified (45 CFR 164.402; the clock starts at discovery, not when the test ends: 164.404(b) and 164.410(b)), and the business associate agreement content requirement, are operationalized in the [HIPAA Operational Compliance Procedure](procedure-hipaa-operational-compliance.md). The full US operational regime map, role determination, the Security Rule safeguard families, the Breach Notification mechanics and timelines, the four-tier enforcement structure, and the mapping of the Security Rule safeguards to library controls through the NIST SP 800-66r2 crosswalk (which addresses only the Security Rule and does not directly address the Privacy, Breach Notification or Enforcement Rules), is in the [United States HIPAA Sector Requirements Annex](annex-healthcare-united-states.md).
 
 ### NHS DSPT (UK)
 
@@ -236,9 +236,9 @@ Governance processes should document how each Caldicott Principle is applied to 
 
 | Gap Area | Applicable Regulation | Action Required |
 |---|---|---|
-| Business Associate Agreement (BAA) template | HIPAA §164.314 | Create BAA template for use with all processors of ePHI |
+| Business Associate Agreement (BAA) template | HIPAA §164.314(a) and §164.504(e) | Create BAA template for use with all business associates, for PHI in any form |
 | HIPAA risk analysis methodology | HIPAA §164.308(a)(1) | Document HHS OCR-compliant risk analysis approach using core risk methodology |
-| HIPAA breach notification procedure | HIPAA §164.400 to 414 | Create HIPAA-specific breach notification procedure including media notification for breaches affecting more than 500 residents of a state or jurisdiction |
+| HIPAA breach notification procedure | HIPAA §164.400 to 414 | Adopt section 7 of the [HIPAA Operational Compliance Procedure](procedure-hipaa-operational-compliance.md), including media notification for breaches affecting more than 500 residents of a state or jurisdiction |
 | NHS DSPT annual submission procedure | DSPT | Create DSPT submission procedure and evidence library |
 | Caldicott principle compliance documentation | Caldicott / NDG | Document Caldicott principle application to each processing activity |
 | Medical device SBOM and cybersecurity plan | FDA premarket cybersecurity guidance (2026); MDR/IVDR | Supplement SCA standard with device-specific SBOM and patch management obligations |
@@ -254,10 +254,10 @@ The following controls have elevated importance or specific implementation requi
 
 | Control | Healthcare Requirement | Implementation Guidance |
 |---|---|---|
-| **Encryption** | ePHI must be rendered unusable/unreadable to fall within HIPAA's safe harbour (reduces breach notification obligation) | Apply NIST SP 800-111 encryption standards; use [`security/framework-cryptographic-key-lifecycle.md`](../../security/framework-cryptographic-key-lifecycle.md) |
+| **Encryption** | ePHI must be rendered unusable/unreadable to fall within HIPAA's safe harbour (no breach notification is then due) | Apply NIST SP 800-111 encryption standards; use [`security/framework-cryptographic-key-lifecycle.md`](../../security/framework-cryptographic-key-lifecycle.md) |
 | **Audit logging** | All access to ePHI must be logged; logs reviewed for suspicious activity | Enhanced logging requirements: log all read access, not just changes |
 | **Minimum necessary** | Access to patient data limited to minimum necessary for task | [`security/procedure-access-control.md`](../../security/procedure-access-control.md): implement role-based access tied to clinical function |
-| **Emergency access** | Documented procedure for emergency access to ePHI when normal authentication is unavailable | Supplement [`security/procedure-access-control.md`](../../security/procedure-access-control.md) with break-glass procedure |
+| **Emergency access** | Documented procedure for emergency access to ePHI when normal authentication is unavailable | [`security/procedure-access-control.md`](../../security/procedure-access-control.md), sections 1.4 and 6.3 (break-glass accounts) |
 | **Workstation security** | Screen locks; automatic logoff for workstations in clinical areas | Endpoint configuration standard: clinical environment settings |
 | **Mobile device management** | ePHI on mobile devices must be encrypted and remotely wipeable | Endpoint management platform MDM configuration for clinical devices |
 | **Training** | Healthcare privacy training must cover patient confidentiality, right of access, disclosure restrictions | Annual HIPAA/DSPT-specific training track |

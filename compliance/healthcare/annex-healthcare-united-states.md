@@ -2,8 +2,8 @@
 
 **Document Title:** United States HIPAA Sector Requirements Annex\
 **Document Type:** Annex\
-**Version:** 0.0.6\
-**Date:** 2026-12-28\
+**Version:** 0.1.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/README.md`](../README.md), [`compliance/healthcare/README.md`](README.md), [`compliance/healthcare/annex-healthcare-sector-requirements.md`](annex-healthcare-sector-requirements.md), [`compliance/healthcare/procedure-hipaa-operational-compliance.md`](procedure-hipaa-operational-compliance.md), [`privacy/jurisdictions/annex-privacy-united-states.md`](../../privacy/jurisdictions/annex-privacy-united-states.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../policy-legal-and-regulatory-compliance.md), [`security/policy-information-security.md`](../../security/policy-information-security.md), [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md)\
@@ -75,6 +75,41 @@ The safeguards fall in three families plus an organizational and a documentation
 | Organizational requirements | 164.314 | Business associate contract content and group-health-plan provisions |
 | Policies, procedures, and documentation | 164.316 | Reasonable and appropriate policies and procedures, with documentation retained for six years from creation or last-effective date, whichever is later |
 
+The safeguard tables in the [healthcare sector annex](annex-healthcare-sector-requirements.md) (HIPAA security rule section) name a library page for most safeguards. The table below lists the duties that those tables leave out or cover only in part, each with its library page; a few rows repeat a duty that those tables also cover. "None" means that no library page carries the duty, so the organization writes its own text.
+
+| Section | Duty | Library page |
+| --- | --- | --- |
+| 164.308(a)(1)(ii)(C) | Sanction workforce members who break the security policies and procedures (Required) | [Security Disciplinary Process Procedure](../../security/procedure-security-disciplinary-process.md) |
+| 164.308(a)(1)(ii)(D) | Regularly review records of system activity, such as audit logs, access reports, and security incident tracking reports (Required) | [Logging and Monitoring Standard](../../security/standard-logging-and-monitoring.md), section 4.8 |
+| 164.308(a)(2) | Identify the security official who is responsible for the Security Rule policies and procedures (standard) | [Information Security Policy](../../security/policy-information-security.md), section 3 (the CISO) |
+| 164.308(a)(3)(ii)(B) | Determine that a workforce member's access to ePHI is appropriate (Addressable) | [Personnel Security Screening Standard](../../security/standard-personnel-security-screening.md); [Access Control Procedure](../../security/procedure-access-control.md), section 3 |
+| 164.308(a)(3)(ii)(C) | End access to ePHI when the work ends or the access is no longer appropriate (Addressable) | [IT Onboarding and Offboarding Procedure](../../security/procedure-onboarding-and-offboarding.md) |
+| 164.308(a)(4)(ii)(A) | Protect the ePHI of a clearinghouse from the larger organization that it is part of (Required) | [Network Security and Segmentation Standard](../../operations/standard-network-security-and-segmentation.md); [Access Control Procedure](../../security/procedure-access-control.md) |
+| 164.308(a)(4)(ii)(B) and (C) | Grant access under a policy; establish, document, review, and modify each user's right of access (Addressable) | [Access Control Procedure](../../security/procedure-access-control.md), sections 1 to 5 |
+| 164.308(a)(5)(ii)(A) | Give periodic security updates to the workforce (Addressable) | [Security Awareness and Training Standard](../../security/standard-security-awareness-and-training.md) |
+| 164.308(a)(5)(ii)(B) | Guard against, detect, and report malicious software (Addressable) | [Endpoint Hardening Standard](../../security/standard-endpoint-hardening.md), section 6 |
+| 164.308(a)(5)(ii)(C) | Monitor log-in attempts and report discrepancies (Addressable) | [Security Monitoring and Alert Management Procedure](../../operations/procedure-security-monitoring-and-alert-management.md) |
+| 164.308(a)(5)(ii)(D) | Create, change, and safeguard passwords (Addressable) | [Authentication and Password Management Standard](../../security/standard-authentication-and-password-management.md) |
+| 164.308(a)(7)(ii)(D) | Periodically test and revise the contingency plans (Addressable) | [Continuity and Recovery Testing Procedure](../../resilience/procedure-continuity-and-recovery-testing.md) |
+| 164.308(a)(7)(ii)(E) | Assess how critical each application and its data are for the contingency plans (Addressable) | [Business Impact Analysis Procedure](../../resilience/procedure-business-impact-analysis.md) |
+| 164.310(a)(1), (a)(2)(ii) and (iii) | Limit physical access to systems and the facility (standard); safeguard the facility and its equipment against unauthorized access, tampering, and theft (Addressable); control and validate access by role, including visitors, and control access to software programs for testing and revision (Addressable) | [Physical Security of IT Infrastructure Standard](../../operations/standard-physical-security-of-it-infrastructure.md), for IT rooms and equipment; the rest of the facility: none |
+| 164.310(a)(2)(i) | Allow access to the facility to restore lost data in an emergency (Addressable) | None |
+| 164.310(a)(2)(iv) | Document repairs and changes to the parts of the facility that concern security, such as doors, locks, walls, and hardware (Addressable) | None |
+| 164.310(b) | Specify the functions, the manner of use, and the surroundings of workstations that can access ePHI (standard) | [Acceptable Use Policy](../../security/policy-acceptable-use.md), for use; [Remote Working Security Standard](../../security/standard-remote-working-security.md), section 6, for remote surroundings; surroundings on site: none |
+| 164.310(c) | Physically restrict every workstation that accesses ePHI to authorized users (standard) | [Physical Security of IT Infrastructure Standard](../../operations/standard-physical-security-of-it-infrastructure.md), for IT areas; other areas: none |
+| 164.310(d)(1) and (d)(2)(iii) | Govern the receipt, removal, and movement of hardware and media with ePHI (standard); record the movements and the person responsible (Addressable) | [Media Handling and Transport Procedure](../../operations/procedure-media-handling-and-transport.md), section 4.2; [Physical Security of IT Infrastructure Standard](../../operations/standard-physical-security-of-it-infrastructure.md), section 8 |
+| 164.310(d)(2)(ii) | Remove ePHI from media before re-use (Required) | [Media Handling and Transport Procedure](../../operations/procedure-media-handling-and-transport.md), section 7.1 |
+| 164.310(d)(2)(iv) | Make a retrievable, exact copy of ePHI, when needed, before equipment is moved (Addressable) | [Backup and Recovery Procedure](../../resilience/procedure-backup-and-recovery.md), for backups; the copy before a move: none |
+| 164.312(a)(2)(ii) | Have a procedure to obtain necessary ePHI in an emergency (Required) | [Access Control Procedure](../../security/procedure-access-control.md), sections 1.4 and 6.3 |
+| 164.312(a)(2)(iii) | End a session after a set time of inactivity (Addressable) | [Authentication and Password Management Standard](../../security/standard-authentication-and-password-management.md); [Endpoint Hardening Standard](../../security/standard-endpoint-hardening.md), section 3 |
+| 164.312(c)(1) and (2) | Protect ePHI from improper alteration or destruction (standard); confirm by electronic means that it was not altered or destroyed (Addressable) | [Encryption and Key Management Policy](../../security/policy-encryption-and-key-management.md), section 6, for the algorithms; [Backup and Recovery Procedure](../../resilience/procedure-backup-and-recovery.md), section 3, for backups; other checks: none |
+| 164.312(d) | Verify that a person or entity seeking access to ePHI is the one claimed (standard) | [Authentication and Password Management Standard](../../security/standard-authentication-and-password-management.md) |
+| 164.312(e)(2)(i) | Make sure that transmitted ePHI is not improperly modified without detection (Addressable) | [Network Communications Security Policy](../../security/policy-network-communications-security.md), section 8 |
+| 164.314(a)(2)(i) | The business associate contract has the associate comply with the Security Rule, bind its subcontractors by contract, and report every security incident of which it becomes aware, including breaches (Required) | [HIPAA Operational Compliance Procedure](procedure-hipaa-operational-compliance.md), section 8 |
+| 164.314(b) | The plan documents of a group health plan have the plan sponsor safeguard ePHI, support the required separation with security measures, bind its agents, and report security incidents; the section names the exceptions (Required) | None |
+| 164.316(a) and (b)(1) | Have policies and procedures for the Security Rule, and keep them and each required record in writing, which may be electronic (standard) | [Information Security Policy](../../security/policy-information-security.md) |
+| 164.316(b)(2) | Retain this documentation for six years, make it available to the persons who carry out the procedures, and review and update it (Required) | [HIPAA Operational Compliance Procedure](procedure-hipaa-operational-compliance.md), section 6 |
+
 The currently-in-force Security Rule is the 2003 rule as amended by HITECH (2009) and the Omnibus Rule (2013). A Notice of Proposed Rulemaking to strengthen the Security Rule (HHS OCR) was published in the Federal Register on 6 January 2025. The evidence on its status goes up to 19 November 2026; on that day it was still proposed and not finalized. If finalized it would materially change the safeguard obligations (proposed mandatory encryption and multi-factor authentication among them). The proposal is described in the [healthcare sector annex](annex-healthcare-sector-requirements.md); adopters track its status and do not implement to a proposed rule as though it were in force.
 
 ### Privacy Rule (45 CFR 164 Subpart E)
@@ -131,6 +166,7 @@ Obligations the adopter meets outside the library:
 4. **The Notice of Privacy Practices** (164.520). A published, organization-specific notice. A version that meets the amended rule is in effect no later than 19 July 2027.
 5. **Six-year documentation retention** (164.316(b), 164.530(j)). The library's records-retention standard is the mechanism; the HIPAA-specific retention schedule is applied on top.
 6. **The fee schedule** (164.525). No later than 19 July 2027, for a covered entity that charges fees for copies of PHI.
+7. **The Security Rule duties without a library page** (164.310, 164.312, 164.314). The table in the Security Rule section marks them "none".
 
 ---
 
