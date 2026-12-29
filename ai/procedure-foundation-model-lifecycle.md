@@ -2,8 +2,8 @@
 
 **Document Title:** Foundation Model Lifecycle Procedure\
 **Document Type:** Procedure\
-**Version:** 0.1.0\
-**Date:** 2026-12-13\
+**Version:** 0.2.0\
+**Date:** 2026-12-29\
 **Owner:** AI Governance Approver\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/standard-ai-security-and-risk.md`](standard-ai-security-and-risk.md), [`ai/standard-ai-model-risk.md`](standard-ai-model-risk.md), [`ai/procedure-ai-model-lifecycle-management.md`](procedure-ai-model-lifecycle-management.md), [`ai/procedure-ai-evaluation.md`](procedure-ai-evaluation.md), [`ai/register-model-registry.md`](register-model-registry.md), [`ai/template-ai-vendor-security-questionnaire.md`](template-ai-vendor-security-questionnaire.md), [`supply-chain/procedure-third-party-ai-due-diligence.md`](../supply-chain/procedure-third-party-ai-due-diligence.md), [`supply-chain/standard-cloud-exit-and-data-portability.md`](../supply-chain/standard-cloud-exit-and-data-portability.md), [`ai/standard-ai-model-succession-and-identity.md`](standard-ai-model-succession-and-identity.md), [`governance/standard-semantic-continuity-in-migration-and-retirement.md`](../governance/standard-semantic-continuity-in-migration-and-retirement.md), [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md), [`ai/standard-ai-inference-cost-governance.md`](standard-ai-inference-cost-governance.md), [`supply-chain/register-concentration-risk.md`](../supply-chain/register-concentration-risk.md), [`supply-chain/procedure-fourth-party-and-nth-party-risk.md`](../supply-chain/procedure-fourth-party-and-nth-party-risk.md), [`ai/guideline-ai-synthetic-content-provenance.md`](guideline-ai-synthetic-content-provenance.md)\
@@ -73,7 +73,7 @@ For every externally contracted provider (proprietary cloud-hosted, proprietary 
 
 | Clause | Required content |
 | --- | --- |
-| Data handling | No use of organizational data (including prompts, completions, fine-tuning data and any derived content) for external model training or provider improvement unless explicitly approved and documented, per [`ai/standard-ai-security-and-risk.md`](standard-ai-security-and-risk.md) Section 4.2 |
+| Data handling | No use of organizational data (including prompts, completions, fine-tuning data and any derived content) for external model training or provider improvement unless explicitly approved and documented, which is not possible for Restricted data, per [`ai/standard-ai-security-and-risk.md`](standard-ai-security-and-risk.md) Section 4.2 |
 | Data retention | Specific retention windows for prompts, completions, and telemetry; right to request deletion |
 | Logging and observability | Provider commitments on log retention, access, and integrity, including retention of AI system audit logs for a minimum of 7 years per the due-diligence procedure Section 6.5 |
 | Service-level commitment | Latency, availability, and capacity targets; service credits |

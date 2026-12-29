@@ -2,8 +2,8 @@
 
 **Document Title:** Security Quick Reference\
 **Document Type:** Standard\
-**Version:** 1.1.32\
-**Date:** 2026-11-05\
+**Version:** 1.2.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`dev-security/standard-security-baseline-and-standards-reference.md`](standard-security-baseline-and-standards-reference.md), [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`security/standard-authentication-and-password-management.md`](../security/standard-authentication-and-password-management.md)\
@@ -44,7 +44,7 @@ Prohibited by default. Most carry no exception path at all; where a row is excep
 | 6 | Give a service account Domain Admin or equivalent permanent elevated membership | Minimum required permissions only. |
 | 7 | Use SAMAccountName-only authentication in new code | LDAPS and UPN/SSO are the required patterns. |
 | 8 | Use MD5, SHA-1, RC4, 3DES, SSL, or TLS 1.0/1.1/1.2 | All deprecated. AES-256, SHA-512 or BLAKE2b-512 for integrity hashing, TLS 1.3 only. |
-| 9 | Send personal or Confidential data to an external AI service without a data processing agreement and CIO approval | Violates privacy law and organizational policy. |
+| 9 | Send personal or Confidential data to an external AI service (also a provider's model in the organization's own cloud account) without a data processing agreement and CIO approval (personal data never to an [AI coding assistant](guideline-ai-coding-assistant-security.md)), or Restricted data except as DATA-SEC-01 of the [AI and Agentic Development Security Standard](../ai/standard-ai-and-agentic-development-security.md) allows | Violates privacy law and organizational policy. |
 | 10 | Bypass a pipeline security gate | Gates exist for a reason. Disable nothing without approval per the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) §4.2.2 pathway (CISO co-approval). |
 | 11 | Reimage or modify a system you suspect is compromised | Preserve evidence. Alert the security team first. |
 | 12 | Use `:latest` as a container image tag in Test or Production | Production pins by digest; specific version tags only in non-production. |
@@ -238,7 +238,7 @@ Before building any AI or ML feature:
 - [ ] Model artefacts signed and checksummed
 - [ ] Output validation implemented (AI output treated as untrusted input to downstream systems)
 - [ ] Monitoring for model drift and anomalous outputs configured in SIEM
-- [ ] AI acceptable use compliance confirmed (no Confidential data to external AI APIs without approval)
+- [ ] AI acceptable use compliance confirmed (data sent to external AI services or APIs meets row 9 of section 2 and DATA-SEC-01)
 - [ ] Open model risk assessment completed if using a public pre-trained model
 - [ ] If using an AI service unavailable in the primary cloud region: data residency exception initiated before project begins
 

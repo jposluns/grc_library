@@ -2,8 +2,8 @@
 
 **Document Title:** Developer Security Requirements\
 **Document Type:** Standard\
-**Version:** 1.3.0\
-**Date:** 2026-12-26\
+**Version:** 2.0.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`dev-security/standard-security-baseline-and-standards-reference.md`](standard-security-baseline-and-standards-reference.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`dev-security/standard-security-quick-reference.md`](standard-security-quick-reference.md), [`security/standard-privileged-access-management.md`](../security/standard-privileged-access-management.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md)\
@@ -235,7 +235,7 @@ Required before any AI feature enters development. High-impact AI systems additi
 
 ### 12.3 AI acceptable use
 
-Developers must not use AI tools to: generate synthetic data mimicking real personal data without approval; bypass access controls or security review steps; process Confidential or Restricted data in external AI services without a data processing agreement and CIO approval.
+Developers must not use AI tools to: generate synthetic data mimicking real personal data without approval; bypass access controls or security review steps; process Confidential data in external AI services without a data processing agreement and CIO approval; send Restricted data to an external AI service or API, except as DATA-SEC-01 of the [AI and Agentic Development Security Standard](../ai/standard-ai-and-agentic-development-security.md) allows. A model that a provider runs in the organization's own cloud account is external too. Personal data never goes to an AI coding assistant, whatever the approval ([AI Coding Assistant Security Guideline](guideline-ai-coding-assistant-security.md)).
 
 ### 12.4 AI threat testing
 

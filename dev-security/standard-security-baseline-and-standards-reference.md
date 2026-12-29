@@ -2,8 +2,8 @@
 
 **Document Title:** Security Baseline and Standards Reference\
 **Document Type:** Standard\
-**Version:** 2.4.0\
-**Date:** 2026-12-26\
+**Version:** 2.4.1\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`dev-security/standard-security-quick-reference.md`](standard-security-quick-reference.md), [`security/policy-information-security.md`](../security/policy-information-security.md), [`governance/charter-governance-library.md`](../governance/charter-governance-library.md), [`security/roadmap-post-quantum-cryptography.md`](../security/roadmap-post-quantum-cryptography.md), [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md), [`dev-security/guideline-ai-coding-assistant-security.md`](guideline-ai-coding-assistant-security.md), [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md), [`operations/standard-production-security-requirements.md`](../operations/standard-production-security-requirements.md), [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md), [`privacy/jurisdictions/annex-privacy-canada.md`](../privacy/jurisdictions/annex-privacy-canada.md), [`governance/policy-exception-and-risk-acceptance-management.md`](../governance/policy-exception-and-risk-acceptance-management.md), [`security/standard-authentication-and-password-management.md`](../security/standard-authentication-and-password-management.md)\
@@ -49,7 +49,7 @@ In the event of conflict, higher layers take precedence.
 | COBIT | 2019 | IT governance framework. Process-level traceability for audit and board reporting. |
 | ISO/IEC 27001:2022 | 2022 | Information Security Management System (ISMS). |
 | ISO/IEC 27002:2022 | 2022 | Security controls implementation guidance. |
-| NIST SSDF | SP 800-218 Version 1.1 and SP 800-218A (Generative AI Profile) | Secure-by-design development. Mandatory for all net-new development. SP 800-218A applies to all AI and ML workloads. |
+| NIST SSDF | SP 800-218 Version 1.1 and SP 800-218A (Secure Software Development Practices for Generative AI and Dual-Use Foundation Models: An SSDF Community Profile) | Secure-by-design development. Mandatory for all net-new development. SP 800-218A applies to all AI and ML workloads. |
 | OWASP ASVS | v5.0.0 | Application security testing baseline. |
 | NIST FIPS 203 (2024), NIST FIPS 204 (2024) and NIST FIPS 205 (2024) | August 2024 | Post-quantum cryptography standards: ML-KEM key encapsulation, ML-DSA digital signatures, and SLH-DSA stateless hash-based digital signatures, respectively. |
 

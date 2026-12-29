@@ -2,11 +2,11 @@
 
 **Document Title:** HIPAA Operational Compliance Procedure\
 **Document Type:** Procedure\
-**Version:** 0.0.9\
-**Date:** 2026-12-28\
+**Version:** 0.1.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`compliance/healthcare/annex-healthcare-sector-requirements.md`](annex-healthcare-sector-requirements.md), [`compliance/healthcare/README.md`](README.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../policy-legal-and-regulatory-compliance.md), [`privacy/policy-privacy-and-data-governance.md`](../../privacy/policy-privacy-and-data-governance.md), [`privacy/procedure-data-subject-rights-management.md`](../../privacy/procedure-data-subject-rights-management.md), [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md), [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](../../supply-chain/standard-supplier-security-and-privacy-assurance.md)\
+**Related Documents:** [`compliance/healthcare/annex-healthcare-sector-requirements.md`](annex-healthcare-sector-requirements.md), [`compliance/healthcare/annex-healthcare-united-states.md`](annex-healthcare-united-states.md), [`compliance/healthcare/README.md`](README.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../policy-legal-and-regulatory-compliance.md), [`privacy/policy-privacy-and-data-governance.md`](../../privacy/policy-privacy-and-data-governance.md), [`privacy/procedure-data-subject-rights-management.md`](../../privacy/procedure-data-subject-rights-management.md), [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md), [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](../../supply-chain/standard-supplier-security-and-privacy-assurance.md)\
 **Classification:** Public\
 **Category:** Compliance: Sector-Specific\
 **Review Frequency:** Annual and upon material change to 45 CFR Part 164\
@@ -28,8 +28,8 @@ The governing text is 45 CFR Part 164 (the HIPAA Privacy, Security, and Breach N
 
 1. Applies to the organization when it acts as a HIPAA covered entity or as a business associate (including a subcontractor business associate) that creates, receives, maintains, or transmits protected health information (PHI) or electronic PHI (ePHI).
 2. Covers the operational obligations that carry a statutory clock or a defined content requirement: individual right of access, amendment, and accounting of disclosures; the Notice of Privacy Practices; minimum necessary; documentation and retention; breach determination and notification; and business associate agreements.
-3. Does not restate the Security Rule administrative, physical, and technical safeguards (mapped in the annex, Key regulatory requirements) or the country-regulator overlay structure; it is HIPAA operational depth, not a jurisdiction overlay.
-4. Applies to the Chief Compliance Officer, the Data Protection Officer (privacy lead), Security Owners, business relationship owners, and Internal Audit, as set out below.
+3. Does not restate the Security Rule administrative, physical, and technical safeguards (mapped in the [sector annex](annex-healthcare-sector-requirements.md), Key regulatory requirements, and in the [United States annex](annex-healthcare-united-states.md), Security Rule) or the country-regulator overlay structure; it is HIPAA operational depth, not a jurisdiction overlay.
+4. Applies to the Chief Compliance Officer, the privacy official, the Data Protection Officer (privacy lead), Legal Counsel, Security Owners, business relationship owners, and Internal Audit, as set out below.
 
 ---
 
@@ -38,8 +38,10 @@ The governing text is 45 CFR Part 164 (the HIPAA Privacy, Security, and Breach N
 | Role | Responsibility |
 | --- | --- |
 | **Chief Compliance Officer** | Owns this procedure and the HIPAA compliance programme; co-approves exceptions as the applicable compliance officer, in addition to the §4.2.2 risk-tier approver of the [Exception and Risk Acceptance Management Policy](../../governance/policy-exception-and-risk-acceptance-management.md); receives the request-handling and breach-log reporting. |
+| **Privacy official** | The person whom a covered entity must designate, and document (45 CFR 164.530(a)(1)(i) and (2)); this can be the Data Protection Officer. Decides, and records in writing, the day of the changeover to each amended duty, how to treat requests open on that day, and which business associate agreements to review. For a business associate, see Privacy Rule changes in 2027, step 3. |
+| **Legal Counsel** | Advises on which business associate agreements to review. |
 | **Data Protection Officer** | Operates the individual-rights request handling (access, amendment, accounting), the Notice of Privacy Practices, and the minimum-necessary determinations; is the privacy lead for breach risk assessment. |
-| **Security Owner** | Maintains the Security Rule safeguards the annex maps, and supports breach investigation for ePHI incidents. |
+| **Security Owner** | Maintains the Security Rule safeguards the two annexes map, and supports breach investigation for ePHI incidents. |
 | **Business relationship owner** | Confirms a compliant business associate agreement is in place before PHI is shared with a vendor, and tracks subcontractor flow-down. |
 | **Internal Audit** | Reviews retention-schedule adherence, request-clock performance, and breach-determination records at the review frequency. |
 
@@ -57,8 +59,9 @@ The final rule of 19 November 2026 (91 FR 74848) amends the Privacy Rule, includ
 | 19 January 2027 to 18 July 2027 | The amended text is in effect, but compliance with its new requirements is not yet mandatory. The organization may comply early. HHS has stated that it will not take action for noncompliance with the new requirements that occurs before the compliance date. |
 | From 19 July 2027 | The organization must comply with the amended text. Certain existing business associate agreements have more time (section 8). |
 
-1. The organization sets the day on which it changes over to each amended duty, and records it. This day is no later than 19 July 2027. Until this day, follow the present duty. The duty to seek an acknowledgment of the notice is different: it ends on 19 January 2027 (section 4).
+1. The privacy official sets the day on which the organization changes over to each amended duty, and records it in writing. This day is no later than 19 July 2027. Until this day, follow the present duty. The duty to seek an acknowledgment of the notice is different: it ends on 19 January 2027 (section 4).
 2. Promptly revise, document, and implement the affected policies and procedures (45 CFR 164.530(i)). Except when required by law, do not make a material change to a practice that the notice describes before a notice that reflects the change is in effect (45 CFR 164.520(b)(3)). Train each workforce member whose functions the change affects within a reasonable period after the change takes effect, and document the training (45 CFR 164.530(b)(2)).
+3. A business associate need not designate a privacy official, because 45 CFR 164.530(a)(1) binds only covered entities. Where it carries out a duty for a covered entity, it follows that covered entity's decisions on the changeover day and on open requests. Its Chief Compliance Officer decides, on the advice of Legal Counsel, which of its own agreements to review, and records the decision in writing.
 
 ---
 
@@ -76,8 +79,8 @@ These steps, and those in sections 2 and 3, apply to a covered entity. A busines
    | Talks with the individual about the scope or format of the request | Permitted, to help provide the access in time (164.524(c)(3)(i)) | Permitted, but they do not extend the limit (164.524(c)(3)) |
    | Time needed to verify identity | The present text is silent. The limit runs from receipt, and the text names no pause for this check (164.524(b)(2)), so count this time within the 30 days (library's reading) | HHS states in the preamble that this time counts within the 15 calendar days, and so does the time needed to obtain information from the individual or a business associate, or to forward the request to a business associate |
 
-2. The final rule does not say which limit applies to a request that arrives before 19 July 2027 and is still open on that day. The organization decides this and records the decision in the request log (library's reading). Action as soon as practicable, and no later than 15 calendar days after receipt, meets both limits.
-3. The organization may require a written request if it tells individuals so (45 CFR 164.524(b)(1)). Where the identity or authority of the requester is not known, verify it before disclosure (45 CFR 164.514(h)(1)); the table in step 1 states how this time counts. At the latest from 19 July 2027, these limits also apply:
+2. The final rule does not say which limit applies to a request that arrives before 19 July 2027 and is still open on that day (library's reading). The privacy official decides this, also for an earlier changeover day, and records the decision in the request log. Action as soon as practicable, and no later than 15 calendar days after receipt, meets both limits.
+3. The organization may require a written request if it tells individuals so (45 CFR 164.524(b)(1)). Where the identity or authority of the requester is not known, verify it before disclosure (45 CFR 164.514(h)(1)); the table in step 1 states how this time counts. The suspension in section 4.2 of the [Data Subject Rights Management Procedure](../../privacy/procedure-data-subject-rights-management.md) does not pause a limit in sections 1 to 3. At the latest from 19 July 2027, these limits also apply:
    - A paper or electronic request that itself documents the individual's exercise of the right counts as a written request (45 CFR 164.524(b)(1)(ii)).
    - Do not impose a measure for making requests that impedes access when a measure that is less burdensome for the individual is practicable for the organization (45 CFR 164.524(b)(1)(iii)).
    - Do not impose an unreasonable verification measure that would impede an individual from exercising any right under Part 164. A measure is unreasonable if it costs the individual unnecessary effort or resources when a less burdensome one is practicable for the organization (45 CFR 164.514(h)(2)(v)). The duty to verify identity remains.
@@ -144,14 +147,14 @@ These steps apply to a covered entity that 45 CFR 164.520 requires to have a not
 ## 5. Minimum necessary
 
 1. When using, disclosing, or requesting PHI, make reasonable efforts to limit it to the minimum necessary to accomplish the intended purpose, except where 45 CFR 164.502(b)(2) says that this duty does not apply. For treatment, this covers only disclosures to a health care provider and requests by a health care provider; it does not cover the organization's own uses of PHI for treatment (45 CFR 164.502(b)).
-2. Implement role-based access policies and the reasonable-reliance conditions that operationalize minimum necessary (45 CFR 164.514(d)).
+2. Implement role-based access policies and the reasonable-reliance conditions that operationalize minimum necessary (45 CFR 164.514(d)(2) and (d)(3)(iii)). For routine disclosures and requests, set policies or standard protocols that limit the PHI; review every other one individually against set criteria (45 CFR 164.514(d)(3) and (4)). Do not use, disclose, or request an entire medical record unless the whole record is specifically justified (45 CFR 164.514(d)(5)).
 
 ---
 
 ## 6. Documentation and retention
 
-1. Retain required HIPAA documentation for **six years** from the date of its creation or the date it was last in effect, whichever is later. This applies to the Security Rule policies, procedures, and required documentation (45 CFR 164.316(b)(2)(i)) and to the Privacy Rule documentation, including the items sections 1 to 4 generate (45 CFR 164.530(j)). For acknowledgments of the notice, see section 4, step 8.
-2. Keep the request log, breach-determination records, and business associate agreements within this schedule.
+1. Retain required HIPAA documentation for **six years** from the date of its creation or the date it was last in effect, whichever is later. This applies to the Security Rule policies, procedures, and required documentation (45 CFR 164.316(b)(2)(i)) and to the Privacy Rule documentation, including the items sections 1 to 4 generate (45 CFR 164.530(j)). For acknowledgments of the notice, see section 4, step 8. Make the Security Rule documentation available to the persons who carry out the procedures, review it periodically, and update it as needed when environmental or operational changes affect the security of ePHI (45 CFR 164.316(b)(2)(ii) and (iii)).
+2. Keep the request log, breach-determination records, and business associate agreements within this schedule. For the records of requests under sections 1 to 3, these six years replace the three years in section 9.2 of the [Data Subject Rights Management Procedure](../../privacy/procedure-data-subject-rights-management.md).
 3. The six-year duty is independent of, and additional to, any longer retention a state law, a contract, or another regulation imposes.
 
 ---
@@ -171,14 +174,14 @@ These steps apply to a covered entity that 45 CFR 164.520 requires to have a not
 ## 8. Business associate agreements
 
 1. Before PHI is created, received, maintained, or transmitted by a vendor on the organization's behalf, obtain satisfactory assurances through a written business associate agreement that meets the applicable requirements of 45 CFR 164.504(e) (Privacy Rule) and 45 CFR 164.314(a) (Security Rule), as required by 45 CFR 164.502(e).
-2. Ensure that the agreement flows the equivalent requirements down to any subcontractor that creates, receives, maintains, or transmits PHI on the business associate's behalf (45 CFR 164.308(b) and 164.504(e)).
+2. Ensure that the agreement flows the equivalent requirements down to any subcontractor that creates, receives, maintains, or transmits PHI on the business associate's behalf (45 CFR 164.308(b) and 164.504(e)), whatever the supplier's tier under the [Supplier Security and Privacy Assurance Standard](../../supply-chain/standard-supplier-security-and-privacy-assurance.md).
 3. The business relationship owner confirms the agreement is executed before data sharing begins and retains it under section 6.
 4. Access requests: a business associate discloses the PHI to the covered entity or, where the agreement says so, directly to the individual or the person the individual designates (45 CFR 164.502(a)(4)(ii)). HHS states that where the agreement makes the business associate responsible for responding and the individual sends the request directly to it, the amended limit in section 1 runs from the day the business associate receives the request. Where the covered entity receives the request and forwards it, the limit runs from the day the covered entity received it. From 19 July 2027 the business associate must meet this limit even if the agreement has not yet been amended.
 5. Existing agreements: the amended 45 CFR 164.532(e) treats an agreement as compliant with the contract requirements for a limited time if both of these conditions are met:
    - before 19 November 2026 the parties had entered into the written agreement and were operating under it, and it complied with the provisions of 164.314(a) or 164.504(e) that applied on that date; and
    - it is not renewed or modified from 19 January 2027 until 19 July 2027.
 6. This treatment ends on the day the agreement is renewed or modified on or after 19 July 2027, or on 18 January 2028, whichever is earlier. HHS states that an agreement that renews automatically, with no change in terms and no other action by the parties, is eligible for this treatment and stays compliant when it renews. Such a renewal therefore neither breaks the second condition in step 5 nor ends the treatment before 18 January 2028 (preamble only). The extra time covers only the contract; every other duty keeps its own date.
-7. The final rule does not amend 164.504(e). The organization reviews the access terms of each agreement and records the result: who responds to the individual, and whether the agreed response times allow the amended limit in section 1 to be met. For an agreement that does not meet the conditions in step 5, complete any needed change by 19 July 2027. For one that does, complete it before the treatment in step 6 ends.
+7. The final rule does not amend 164.504(e). On the advice of Legal Counsel, the privacy official (for a business associate, its Chief Compliance Officer) decides which agreements to review for their access terms, and records the decision in writing. For each agreement reviewed, record the result: who responds to the individual, and whether the agreed response times allow the amended limit in section 1 to be met. For an agreement that does not meet the conditions in step 5, complete any needed change by 19 July 2027. For one that does, complete it before the treatment in step 6 ends. These dates also bind an agreement that was not reviewed.
 8. From 19 January 2027, the amended definition of business associate in 45 CFR 160.103 excludes a provider of telecommunications relay services when it enables communications through these services. HHS states that no business associate agreement is needed for this.
 
 ---

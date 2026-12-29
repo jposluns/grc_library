@@ -2,8 +2,8 @@
 
 **Document Title:** GRC Programme Management and Annual Review Procedure\
 **Document Type:** Procedure\
-**Version:** 1.3.0\
-**Date:** 2026-12-13\
+**Version:** 2.0.0\
+**Date:** 2026-12-29\
 **Owner:** GRC Programme Manager\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/charter-governance-library.md`](charter-governance-library.md), [`governance/framework-document-architecture-and-interrelationship.md`](framework-document-architecture-and-interrelationship.md), [`governance/procedure-library-quality-and-review-cadence.md`](procedure-library-quality-and-review-cadence.md), [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md), [`risk/standard-enterprise-risk-management.md`](../risk/standard-enterprise-risk-management.md), [`dev-security/register-compliance-controls-and-gap-register.md`](../dev-security/register-compliance-controls-and-gap-register.md), [`governance/register-role-authority.md`](register-role-authority.md), [`governance/framework-governance-performance-and-improvement.md`](framework-governance-performance-and-improvement.md), [`governance/specification-ingestion.md`](specification-ingestion.md), [`governance/register-document-index-and-classification.md`](register-document-index-and-classification.md), [`governance/framework-metrics-monitoring-and-performance-reporting.md`](framework-metrics-monitoring-and-performance-reporting.md), [`governance/policy-exception-and-risk-acceptance-management.md`](policy-exception-and-risk-acceptance-management.md), [`governance/register-digital-trust-and-assurance-metrics.md`](register-digital-trust-and-assurance-metrics.md), [`ai/charter-ai-governance-council.md`](../ai/charter-ai-governance-council.md)\
@@ -43,9 +43,9 @@ A document's approving authority is the role that its **Approving Authority** me
 | Role | Responsibilities |
 | --- | --- |
 | GRC Programme Manager | Coordinates the annual review cycle. Maintains the version and lifecycle log (section 6.3.2). Collates review attestations. Drafts the annual GRC programme report. Publishes approved changes. Maintains the rolling control testing schedule. Produces quarterly GRC metrics reports. Prepares the quarterly CAPA status report for the ERC (section 9.1.3). |
-| Governance Library Maintainer | Approving authority for this procedure and for each library document whose **Approving Authority** field names this role. Holds the corpus document approval authority, and the approval authority for the library charter, document index and glossary, that the role register assigns. Owns the document index register. |
+| Governance Library Maintainer | For the canonical library repository: approving authority for this procedure and for each library document whose **Approving Authority** field names this role. Holds the corpus document approval authority, and the approval authority for the library charter, document index and glossary, that the role register assigns. Owns the document index register. |
 | Chief Information Security Officer (CISO) | Domain approver for information security documents, holding the typical approval authority for security standards that the role register assigns. Suggested domain approver for development security documents (the CISO or equivalent), which the adopting organization confirms or replaces. Reviews and approves security-related changes. Receives quarterly GRC metrics reports. |
-| Data Protection Officer | Domain approver for privacy documents, holding the typical approval authority for the privacy policy, impact assessment procedure and breach response procedure that the role register assigns. Reviews privacy-related changes and ensures that alignment with applicable data protection law is maintained. |
+| Data Protection Officer | Domain approver for privacy documents, holding the typical approval authority for the privacy policy, impact assessment procedure and breach response procedure that the role register assigns (for a material change to the privacy policy, see section 6.2.2). Reviews privacy-related changes and ensures that alignment with applicable data protection law is maintained. |
 | Chief Risk Officer | Domain approver for risk documents, holding the typical approval authority for the enterprise risk framework, risk taxonomy and risk reporting that the role register assigns. Reviews risk treatment status updates. Receives quarterly GRC metrics reports. Co-chairs risk register quarterly reviews. |
 | Chief Compliance Officer | Domain approver for compliance documents, holding the typical approval authority for the compliance policy, obligation register and compliance assurance plan that the role register assigns. Monitors regulatory change log. Ensures that compliance domain documents remain current with applicable law and regulation. |
 | AI Governance Approver | Domain approver for AI governance documents, holding the approval decisions for AI policies, frameworks and standards that the role register assigns; brings AI policy approvals to the AI Governance Council, and between council meetings acts under delegated council authority for per-system or per-decision approvals, as the section of [`ai/charter-ai-governance-council.md`](../ai/charter-ai-governance-council.md) titled "Roles outside the council that report into it" sets; the council approves AI governance policies, standards and frameworks before publication, as section 2 (Policy and standards governance) of the same charter sets. The adopting organization confirms or replaces this suggestion, and each document's approving authority remains the role its **Approving Authority** field names. |
@@ -56,8 +56,9 @@ A document's approving authority is the role that its **Approving Authority** me
 | Supplier Risk Maintainer | Holds the typical approval authority for supplier-governance artefact updates and supplier inventory consistency that the role register assigns. Suggested domain approver for supply chain security documents (the Supplier Risk Maintainer or equivalent), which the adopting organization confirms or replaces. |
 | Crypto-Asset Governance Approver | Suggested domain approver for crypto-asset governance documents (the Crypto-Asset Governance Approver or equivalent), which the adopting organization confirms or replaces. |
 | Document Owners | Complete annual attestation for each document they own. Submit change requests by the deadline. Collaborate with the GRC Programme Manager on draft revisions. |
-| Enterprise Risk Committee (ERC) | Annual approval authority for the GRC programme report and material policy or framework changes. Provides strategic direction for the GRC programme. Receives the quarterly reports listed in section 9.1.3. |
-| Internal Audit | Independently assesses the effectiveness of the GRC programme management process. Samples attestation records, control testing results, and deprovisioning evidence annually. Where the GRC Programme Manager acts as Chief Audit Executive fallback, see section 2.1 (Audit function ownership) of [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) for the external audit or peer review it requires. |
+| Executive Management | Has the last word on a material change to the privacy policy (section 6.2.2). |
+| Enterprise Risk Committee (ERC) | Annual approval authority for the GRC programme report and material policy or framework changes, except changes to the privacy policy (section 6.2.2). Provides strategic direction for the GRC programme. Receives the quarterly reports listed in section 9.1.3. |
+| Internal Audit | Independently assesses the effectiveness of the GRC programme management process. Samples attestation records and control testing results annually. Where the GRC Programme Manager acts as Chief Audit Executive fallback, see section 2.1 (Audit function ownership) of [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) for the external audit or peer review it requires. |
 
 ---
 
@@ -73,7 +74,7 @@ The following milestones govern each annual review cycle. All dates refer to cal
 | 31 January | Deadline: all attestation forms and change requests submitted to GRC Programme Manager | Document Owners | Change request log compiled |
 | February to March | GRC Programme Manager collates attestation outcomes; drafts revisions for approved change requests; prepares annual GRC programme report | GRC Programme Manager | Draft revisions; draft annual GRC programme report |
 | 31 March | Annual GRC programme report submitted to ERC for review | GRC Programme Manager | Annual GRC programme report (draft) |
-| April | ERC reviews and approves the annual GRC programme report; approves material policy or framework changes | ERC | Approved annual report; approved change list |
+| April | ERC reviews and approves the annual GRC programme report; approves material policy or framework changes, except changes to the privacy policy (section 6.2.2) | ERC | Approved annual report; approved change list |
 | 30 April | All approved changes incorporated into library documents; version numbers incremented; documents published | GRC Programme Manager | Updated GRC library; version and lifecycle log updated; change log closed |
 | Year-round | Continuous monitoring; triggered reviews upon material regulatory change or significant event (section 5) | All domain owners, as the governance review process in [`governance/framework-governance-performance-and-improvement.md`](framework-governance-performance-and-improvement.md) assigns continuous monitoring; GRC Programme Manager, with the document owner and domain approver it assigns, for triggered reviews (section 5.2) | Triggered review records; updated documents as required |
 
@@ -128,21 +129,23 @@ All GRC library documents follow semantic versioning using the format MAJOR.MINO
 | MINOR (x.y.0) | Additive change: a substantive addition, a structural change that breaks nothing, or a revision that adds a requirement or permission while leaving existing content valid | 1.0.0 → 1.1.0 |
 | PATCH (x.y.z) | Correction: a typographical correction, formatting fix, broken link update, minor reference correction, or clarification that changes no requirement | 1.0.0 → 1.0.1 |
 
+The Change management section of the [library charter](charter-governance-library.md) also allows the non-substantive changes that it lists without a version increment.
+
 ### 6.2 Change approval requirements
 
 6.2.1 All version increments, including patch fixes, require sign-off from the document's approving authority before publication.
 
-6.2.2 A change that is material to scope, obligations, governance structure, or key requirements additionally requires ERC notification (and ERC approval where it relates to a policy-level or framework-level document), whichever version component it increments.
+6.2.2 A change that is material to scope, obligations, governance structure, or key requirements additionally requires ERC notification (and ERC approval where it relates to a policy-level or framework-level document), whichever version component it increments. The [privacy policy](../privacy/policy-privacy-and-data-governance.md) is the one exception: Executive Management has the last word on such a change. The ERC is informed and may object in writing, and Executive Management answers in writing; ERC approval is not needed.
 
 ### 6.3 Version history
 
-6.3.1 A version history section must be maintained within each document, recording the version number, date, nature of change, and approving authority for each revision.
+6.3.1 The version and lifecycle log (section 6.3.2) records the version number, date, nature of change, and approving authority for each revision of a document.
 
 6.3.2 The GRC Programme Manager maintains a central version and lifecycle log for cross-document tracking of versions, triggered reviews (section 5.2.4), and retirements (sections 6.4 and 12). The log is separate from the document index register ([`governance/register-document-index-and-classification.md`](register-document-index-and-classification.md)), which is the authoritative index for active documents.
 
 ### 6.4 Retired documents
 
-6.4.1 When a document is superseded, it is retired. Retired documents must be:
+6.4.1 Superseded and Retired are separate states in the Document lifecycle section of the [library charter](charter-governance-library.md). A superseded document is first marked as superseded; it is retired when it is removed from the active document index (section 12.2). Retired documents must be:
 
 - Marked with the `**Status:** Superseded` lifecycle line in its metadata (Classification stays Public), with a cross-reference to the superseding document recorded in the version and lifecycle log (section 6.3.2)
 - Archived in the designated document archive location with read-only access
@@ -155,10 +158,11 @@ All GRC library documents follow semantic versioning using the format MAJOR.MINO
 
 ### 7.1 Annual attestation requirement
 
-7.1.1 Every document owner must complete an annual attestation for each document they own, confirming either:
+7.1.1 Every document owner must complete an annual attestation for each document they own, confirming one of these:
 
-- The document remains current and no changes are required; or
-- A change request is submitted to the GRC Programme Manager
+- The document remains current and no changes are required;
+- A minor update is required and is described; or
+- A material change is required and a change request is submitted to the GRC Programme Manager
 
 7.1.2 Attestation is due by 31 January of each year, covering documents as they stand on 1 January.
 
@@ -172,7 +176,7 @@ All GRC library documents follow semantic versioning using the format MAJOR.MINO
 
 ### 7.3 Records retention
 
-7.3.1 Attestation records must be retained for a minimum of 7 years. They constitute evidence of governance oversight for audit and regulatory purposes.
+7.3.1 Attestation records must be retained for the period that the compliance attestations row of the [Data Retention Schedule](register-data-retention-schedule.md) sets. They constitute evidence of governance oversight for audit and regulatory purposes.
 
 7.3.2 Records must be stored in the approved records management system with access restricted to the GRC Programme Manager, CISO, and Internal Audit.
 
@@ -182,7 +186,7 @@ All GRC library documents follow semantic versioning using the format MAJOR.MINO
 
 ### 8.1 Schedule maintenance
 
-8.1.1 The GRC Programme Manager maintains a rolling 12-month control testing schedule. The schedule is published in the Compliance Controls and Gap Register at the start of each year (Q1).
+8.1.1 The GRC Programme Manager maintains a rolling 12-month control testing schedule. The schedule is the Control Testing Calendar of the [Control Testing Procedure](../compliance/procedure-control-testing.md) and is published at the start of each year (Q1).
 
 8.1.2 The schedule assigns each testable control a test frequency, responsible tester, test method (automated or manual), and target completion date.
 
@@ -192,14 +196,16 @@ All GRC library documents follow semantic versioning using the format MAJOR.MINO
 | --- | --- |
 | CSA CCM v4.1 controls | Quarterly |
 | COBIT 2019 processes | Annually |
-| ISO/IEC 27001:2022 Annex A controls | Annually (or more frequently for high-risk controls as determined by the CISO) |
+| ISO/IEC 27001:2022 Annex A controls | Annually (or more frequently for high-risk and critical-risk controls as determined by the CISO) |
 | Regulatory compliance controls | Per applicable regulatory cadence |
+
+Section 1.3 of the [Control Testing Procedure](../compliance/procedure-control-testing.md) also sets a minimum frequency by residual risk, for example semi-annually for a high-risk control with a prior-year deficiency that is open or recently closed. Where the two differ, the more frequent test applies.
 
 ### 8.3 Results recording
 
-8.3.1 All control test results, pass, fail, or exception, must be recorded in the Compliance Controls and Gap Register.
+8.3.1 All control test results, pass, fail, or exception, must be recorded in the Control Testing Register (section 7 of the [Control Testing Procedure](../compliance/procedure-control-testing.md)).
 
-8.3.2 Failed control tests must generate a CAPA in accordance with the CAPA Procedure within 5 business days of the test result being confirmed; under section 2.3 of [`compliance/procedure-capa.md`](../compliance/procedure-capa.md), the GRC Programme Manager is responsible for "Assigning CAPA IDs and recording new entries within 2 business days of receiving a finding or nonconformity report".
+8.3.2 Failed control tests (result Deficiency or Material Weakness) must generate a CAPA in accordance with the CAPA Procedure within 5 business days of the test result being confirmed; under section 2.3 of [`compliance/procedure-capa.md`](../compliance/procedure-capa.md), the GRC Programme Manager is responsible for "Assigning CAPA IDs and recording new entries within 2 business days of receiving a finding or nonconformity report".
 
 8.3.3 The GRC Programme Manager will report overdue control tests to the CISO as part of the quarterly metrics report.
 
@@ -213,11 +219,17 @@ All GRC library documents follow semantic versioning using the format MAJOR.MINO
 
 9.1.2 The quarterly report is used by the CISO and Chief Risk Officer to identify trends, prioritize resources, and escalate material issues to the ERC.
 
-9.1.3 The ERC also receives quarterly reports that other library documents set:
+9.1.3 The ERC also receives quarterly reports that other library documents set, including:
 
 - The quarterly CAPA status report for the ERC, which the GRC Programme Manager prepares under section 2.3 of [`compliance/procedure-capa.md`](../compliance/procedure-capa.md); under section 2.1 of that procedure, the CISO reports CAPA programme status to the ERC on a quarterly basis.
 - The Audit and CAPA Performance Report (audience: Chief Compliance Officer, Internal Audit, ERC), as the Reporting audiences section of [`governance/framework-metrics-monitoring-and-performance-reporting.md`](framework-metrics-monitoring-and-performance-reporting.md) sets it.
 - The Governance Status Report (audience: ERC, CIO, CISO), as the Performance reporting section of [`governance/framework-governance-performance-and-improvement.md`](framework-governance-performance-and-improvement.md) sets it.
+
+9.1.4 The board is informed through the consolidated risk reporting to the Board Risk Committee, at least quarterly, that section 4.8 of the [Enterprise Governance and Risk Management Policy](../risk/policy-enterprise-governance-and-risk-management.md) sets. Where one of these laws applies, the management or governing body that the law names also receives:
+
+- regular reports on the status of network and information security, on the basis of the compliance reviews (Implementing Regulation (EU) 2024/2690, Annex, point 2.2.1);
+- at least yearly, the report of senior ICT staff on the findings from resilience testing and incidents, with recommendations (Regulation (EU) 2022/2554 (DORA), Article 13(5)); and
+- at least annually, the written report of the CISO on the cybersecurity programme (23 NYCRR 500.4(b)).
 
 ### 9.2 Report contents
 
@@ -254,8 +266,10 @@ Each metric in this template must carry, before it is published in a quarterly r
 
 **Status definitions:**
 - **Compliant:** No material gaps; all controls tested within cadence; no overdue CAPAs
-- **At Risk:** One or more open gaps or overdue tests; CAPAs in progress; no critical non-compliance
-- **Non-Compliant:** Critical gap confirmed; regulatory obligation at risk; overdue CAPA unresolved beyond 90 days
+- **At Risk:** One or more open gaps, overdue tests, or overdue CAPAs; CAPAs in progress; no critical non-compliance
+- **Non-Compliant:** Any one of these: critical gap confirmed; regulatory obligation at risk; overdue CAPA unresolved beyond 90 days, except a CAPA classified Low or Observation, which is no nonconformity (section 5.4 of [`compliance/procedure-capa.md`](../compliance/procedure-capa.md)) and counts for At Risk
+
+Where more than one status fits, the more severe one applies.
 
 ---
 
@@ -304,6 +318,7 @@ Each metric in this template must carry, before it is published in a quarterly r
 | Programme Scorecard | Domain-by-domain status (Compliant / At Risk / Non-Compliant) with trend indicators vs prior year |
 | Regulatory Change Log | Regulatory and framework changes in the period; impact on GRC library assessed |
 | Open Gaps and CAPA Status | Summary of open control gaps; CAPA progress; overdue items highlighted |
+| Attestation Gaps and Accepted Risks | Persistent non-attestation (section 7.2.3); residual risks accepted at Executive Committee or Board Risk Committee level (section 10.3.3) |
 | Material Incidents | Incidents that triggered GRC library reviews or revealed control gaps |
 | Upcoming Review Priorities | Documents due for major revision; regulatory changes anticipated; domains requiring resource focus |
 | Resource Requirements | Staff, tooling, and budget requirements for the upcoming programme year |
@@ -317,9 +332,9 @@ Each metric in this template must carry, before it is published in a quarterly r
 - Approved with conditions: report accepted subject to specified modifications or additional actions
 - Deferred: additional information required; re-submission within 30 days
 
-11.2.2 ERC approval of material policy or framework changes is a prerequisite for publication of those changes in the GRC library.
+11.2.2 ERC approval of material policy or framework changes is a prerequisite for publication of those changes in the GRC library, except changes to the privacy policy (section 6.2.2).
 
-11.2.3 The GRC Programme Manager records the ERC outcome and publishes approved changes no later than 30 April.
+11.2.3 The GRC Programme Manager records the ERC outcome and publishes approved changes no later than 30 April. Changes that the ERC approves only on re-submission after a deferral are published after that approval instead.
 
 ---
 
@@ -337,7 +352,7 @@ Each metric in this template must carry, before it is published in a quarterly r
 | 4 | Notify all document owners and domain approvers (the roles that section 3 suggests, or the equivalent roles the adopting organization names) of the retirement | GRC Programme Manager |
 | 5 | Confirm no active compliance obligations reference the retired document; if they do, ensure that the superseding document addresses them | GRC Programme Manager / Domain Approver for the retired document's domain (section 3) |
 
-12.3 Physical copies of retired documents, where they exist, must be securely destroyed via cross-cut shredding or equivalent.
+12.3 Physical copies of retired documents, where they exist, must be securely destroyed via cross-cut shredding or equivalent, once the hold check in section 8 of the [Records Retention and Destruction Standard](standard-records-retention-and-destruction.md) confirms that no hold or investigation applies.
 
 12.4 Digital archived records of retired documents must be retained in accordance with the Records Retention and Destruction Standard. Retired documents are not deleted.
 
@@ -358,7 +373,7 @@ Each metric in this template must carry, before it is published in a quarterly r
 | ISO 31000:2018 | §6.5 Risk treatment | Treatment plan tracking and risk owner accountability |
 | COBIT 2019 | APO01 Managed I&T Management Framework | Programme management governance, roles and responsibilities, document lifecycle |
 | COBIT 2019 | APO12 Managed Risk | Risk treatment status updates; ERC reporting; quarterly risk register reviews |
-| COBIT 2019 | APO14 Managed Data | Records retention requirements for attestation and deprovisioning evidence |
+| COBIT 2019 | APO14 Managed Data | Records retention requirements for attestation evidence |
 | NIST CSF 2.0 | GV.OV (Oversight) | ERC governance reporting and programme scorecard |
 | NIST CSF 2.0 | GV.RM (Risk Management Strategy) | Residual risk acceptance and quarterly risk review |
 
