@@ -2,8 +2,8 @@
 
 **Document Title:** Internal Audit Standard\
 **Document Type:** Standard\
-**Version:** 1.2.13\
-**Date:** 2026-10-27\
+**Version:** 1.3.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Audit Executive\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/procedure-audit-planning.md`](procedure-audit-planning.md), [`compliance/procedure-capa.md`](procedure-capa.md), [`compliance/policy-compliance-and-audit-management.md`](policy-compliance-and-audit-management.md), [`compliance/template-audit-evidence-package.md`](template-audit-evidence-package.md)\
@@ -72,7 +72,7 @@ This standard applies to all personnel who plan, conduct, manage, or are subject
 
 ### 2.1 Audit function ownership
 
-The **Chief Audit Executive (CAE)**, or where a dedicated CAE role does not exist, the **GRC Programme Manager**, holds primary accountability for the internal audit function. Where the GRC Programme Manager acts as CAE fallback, the continuous-assurance and control-testing programmes that role owns (per [`governance/register-role-authority.md`](../governance/register-role-authority.md)) must be audited by qualified external auditors or peer reviewers under the external-support provision in section 2.3(d), to preserve the auditor-independence rule in section 2.3 (an internal auditor must not audit an area for which they hold operational responsibility). Responsibilities include:
+The **Chief Audit Executive (CAE)**, or where a dedicated CAE role does not exist, the **GRC Programme Manager**, holds primary accountability for the internal audit function. Where the GRC Programme Manager acts as CAE fallback, the continuous-assurance programme that role owns and the control-testing programme that role coordinates for its owner, the Chief Compliance Officer (per [`governance/register-role-authority.md`](../governance/register-role-authority.md) and [`compliance/procedure-control-testing.md`](procedure-control-testing.md)), must be audited by qualified external auditors or peer reviewers under the external-support provision in section 2.3(d), to preserve the auditor-independence rule in section 2.3 (an internal auditor must not audit an area for which they hold operational responsibility). For a CAPA that comes from an audit, the **Chief Compliance Officer** then takes the other part of that role: approving target date changes and verifying closure in the CAPA Procedure (compliance/procedure-capa.md §6.3 and §7.2). For a finding in an area of the Chief Compliance Officer, the next level above that officer does so. The GRC Programme Manager keeps the CAPA register and, as head of Internal Audit, gives the written advice on a plan (within the time limit in compliance/procedure-capa.md §6.3) and closes the finding in the audit register. Responsibilities of the CAE or the GRC Programme Manager include:
 
 - Maintaining and updating this standard;
 - Developing and obtaining approval for the Annual Audit Plan;
@@ -285,7 +285,7 @@ The final report is distributed to the auditee, the CAE/GRC Programme Manager, t
 
 All findings are entered into the audit register and, where required, into the CAPA register (see §10). The CAE/GRC Programme Manager tracks remediation progress against agreed target dates and reports overdue items to the ERC.
 
-Findings are marked as closed only when the CAE/GRC Programme Manager has verified that the corrective action has been implemented and is effective.
+A finding with a CAPA record is marked as closed only when that record has been verified as closed, by the person that section 10.4 names. Any other finding is marked as closed only when the CAE/GRC Programme Manager has verified that the corrective action has been implemented and is effective. The effect of each CAPA is validated within 90 days of implementation (compliance/procedure-capa.md §7.5). A finding whose risk is accepted is not closed: compliance/procedure-capa.md §7.4 says how it stays open and when it counts as overdue.
 
 ---
 
@@ -300,7 +300,7 @@ Audit findings are classified using the following scheme, aligned to the CAPA Pr
 **Response requirements:**
 - Immediate verbal or written notification to the CISO and CIO on the day of identification;
 - Escalation to the ERC and the Board Audit Committee within **2 business days** (per [`compliance/policy-compliance-and-audit-management.md`](policy-compliance-and-audit-management.md) section 4.6.2);
-- Documented remediation plan within **5 business days**;
+- Documented remediation plan within **5 business days**, approved as compliance/procedure-capa.md §6.3 sets where the finding is in an area of the CISO;
 - Remediation or interim compensating control implemented within **30 days**;
 - Mandatory CAPA record (see §10);
 - Follow-up audit of the affected control area within **12 months** of closure.
@@ -311,7 +311,7 @@ Audit findings are classified using the following scheme, aligned to the CAPA Pr
 
 **Response requirements:**
 - Notification to the CISO (for security/privacy domains) within **1 business day**;
-- Documented remediation plan within **10 business days**;
+- Documented remediation plan within **10 business days**, approved as compliance/procedure-capa.md §6.3 sets where the finding is in an area of the CISO;
 - Remediation completed within **60 days**;
 - Mandatory CAPA record (see §10).
 
@@ -441,7 +441,7 @@ Low and Observation findings are tracked in the audit register and do not routin
 
 ### 10.4 CAPA closure verification
 
-Audit findings are not closed in the audit register until the corresponding CAPA record (where one exists) has been verified as closed by the GRC Programme Manager. The CAE/GRC Programme Manager may request evidence of closure and, for Critical and High findings, may require a follow-up audit to confirm sustained effectiveness.
+Audit findings are not closed in the audit register until the corresponding CAPA record (where one exists) has been verified as closed by the GRC Programme Manager or, where that manager heads Internal Audit, by the person named in section 2.1. The CAE/GRC Programme Manager may request evidence of closure and, for Critical and High findings, may require a follow-up audit to confirm sustained effectiveness.
 
 ---
 

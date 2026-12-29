@@ -2,7 +2,7 @@
 
 **Document Title:** Compliance, Audit, and CAPA Management Policy\
 **Document Type:** Policy\
-**Version:** 1.1.0\
+**Version:** 1.2.0\
 **Date:** 2026-12-29\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -50,8 +50,8 @@ The policy aligns with **ISO 37301:2021** (Compliance Management Systems), **ISO
 3.3.3 Audit scope covers all governance, risk, and compliance domains defined in the Internal Audit Standard ([`compliance/standard-internal-audit.md`](standard-internal-audit.md)).
 
 ### 3.4 Corrective and preventive action (CAPA)
-3.4.1 Process owners are accountable for defining, implementing, and closing CAPAs within agreed timelines.
-3.4.2 Audit and compliance teams verify CAPA effectiveness before closure.
+3.4.1 Process owners are accountable for defining and implementing CAPAs within agreed timelines; [`compliance/procedure-capa.md`](procedure-capa.md) section 7.2 says who closes them.
+3.4.2 The persons that the same section names verify the effectiveness of a CAPA before its closure.
 
 ### 3.5 AI and trade compliance oversight
 3.5.1 The AI Governance Council oversees compliance with AI-related laws, standards, and ethical principles.

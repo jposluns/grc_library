@@ -2,8 +2,8 @@
 
 **Document Title:** Presence Inference Limitations Standard\
 **Document Type:** Standard\
-**Version:** 0.1.6\
-**Date:** 2026-10-24\
+**Version:** 0.2.0\
+**Date:** 2026-12-29\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-workforce-network-monitoring.md`](../security/policy-workforce-network-monitoring.md), [`governance/framework-human-capital-and-ethical-conduct.md`](../governance/framework-human-capital-and-ethical-conduct.md), [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`security/framework-insider-risk-programme.md`](../security/framework-insider-risk-programme.md), [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md)\
@@ -119,7 +119,7 @@ The following are prohibited:
 
 ### 5.5 Retention and minimization
 
-Presence and presence-derived data is retained only as long as necessary for its stated purpose and is then destroyed or de-identified, per the [Data Retention Schedule](../governance/register-data-retention-schedule.md) and the parent policy (Section 8). Retention periods are organization-defined and recorded in the retention schedule; they are not prescribed by this standard or attributed to any external standard.
+Presence and presence-derived data is retained only as long as necessary for its stated purpose and is then destroyed or de-identified, per the [Data Retention Schedule](../governance/register-data-retention-schedule.md) and the parent policy (Section 8). Retention periods are organization-defined and recorded in the retention schedule; they are not prescribed by this standard or attributed to any external standard. The same period holds for copies in the SIEM, as "Workforce monitoring records in the SIEM" in section 3 of the retention schedule sets out.
 
 ---
 

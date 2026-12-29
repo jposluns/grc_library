@@ -2,8 +2,8 @@
 
 **Document Title:** AI Governance Council Charter\
 **Document Type:** Charter\
-**Version:** 1.2.11\
-**Date:** 2026-10-27\
+**Version:** 1.3.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`ai/charter-ai-ethics-review-panel.md`](charter-ai-ethics-review-panel.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/framework-ai-maturity-model.md`](framework-ai-maturity-model.md), [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md), [`ai/procedure-ai-audit.md`](procedure-ai-audit.md), [`ai/procedure-ai-model-lifecycle-management.md`](procedure-ai-model-lifecycle-management.md), [`governance/register-role-authority.md`](../governance/register-role-authority.md), [`ai/charter-ai-actor-role-and-forum-standing.md`](charter-ai-actor-role-and-forum-standing.md)\
@@ -60,7 +60,7 @@ The AIGC has authority to:
 
 | Role | Seat |
 | --- | --- |
-| **Chair** | Chief Information Security Officer |
+| **Chair** | Chief Information Security Officer (does not vote on a remediation plan: see 3. Audit and assurance under Responsibilities) |
 | **Deputy Chair** | Chief Information Officer |
 | **Member** | Chief Technology Officer |
 | **Member** | Chief Financial Officer |
@@ -74,7 +74,7 @@ The AIGC has authority to:
 
 The council is an active body. Where any member seat is unfilled at a given time, the responsibilities of that seat are exercised by the role's direct delegate or by an acting appointee designated by the Chair. The Chair confirms each meeting's roster at the start of the meeting.
 
-Quorum requires attendance of the Chair (or Deputy Chair) plus at least four members. Decisions are recorded with the date, attendees, and the decision rationale.
+Quorum requires attendance of the Chair (or Deputy Chair) plus at least four members. Decisions are recorded with the date, attendees, and the decision rationale. A vote on a remediation plan needs no quorum: see 3. Audit and assurance under Responsibilities.
 
 ### Roles outside the council that report into it
 
@@ -108,8 +108,18 @@ Charter administrative ownership rests with the Chief Information Officer (the c
 ### 3. Audit and assurance
 
 - Oversee the AI audit programme per the AI Audit Procedure.
-- Review AI audit findings and approve corrective action plans.
+- Review AI audit findings. See each remediation plan, which the CISO approves or, in an area of the CISO, the CISO's superior ([`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md) Section 9.1). The council can vote against a plan for an AI system (see "Vote on a remediation plan" below).
 - Report on AI governance maturity to the ERC quarterly.
+
+**Vote on a remediation plan.** Whoever approved a plan for an AI system promptly presents it to the council.
+
+- **Vote.** The council can vote against it within five business days, also in writing, by a majority of votes cast, without quorum; otherwise it stands. The CISO chairs but, like the CISO's superior, does not vote. A member responsible for the system can speak on its plan, but not vote. If nobody can vote, it stands.
+- **Points.** The vote names points and the result wanted, not a different plan. A plan changed accordingly is not voted on again.
+- **Answer.** The CISO answers within five business days; silence accepts a point. Points about people, fairness, law, or the system's purpose bind, but the CISO chooses how, and can refuse others, cost included, with reasons.
+- **Dispute.** If the CISO calls such a point impossible, the superior decides within five business days. A point found impossible counts as refused; an undecided point does not bind.
+- **Meanwhile.** Work goes on. A step that cannot be undone, unless urgent, waits until points naming it are settled. No point delays urgent measures, keeps the fault open, or moves the target date. Legal duties always hold.
+- **CISO's area.** Here, the approver, not the CISO, answers within five business days and can refuse any point with reasons; after these days, silence means refusal.
+- **Review.** The ERC reviews every plan's refused and undecided points at its next meeting.
 
 ### 4. Incident and escalation management
 

@@ -2,8 +2,8 @@
 
 **Document Title:** Control Testing Procedure\
 **Document Type:** Procedure\
-**Version:** 1.1.11\
-**Date:** 2026-11-10\
+**Version:** 1.2.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`compliance/standard-internal-audit.md`](standard-internal-audit.md), [`compliance/procedure-audit-planning.md`](procedure-audit-planning.md), [`compliance/procedure-capa.md`](procedure-capa.md), [`governance/framework-continuous-assurance-and-improvement.md`](../governance/framework-continuous-assurance-and-improvement.md), [`governance/framework-governance-performance-and-improvement.md`](../governance/framework-governance-performance-and-improvement.md)\
@@ -36,7 +36,7 @@ Applies to all controls defined in the organization's control frameworks includi
 | **GRC Programme Manager** | Schedules and coordinates control testing activities; maintains the Control Testing Register; tracks remediation to closure; escalates overdue remediation per section 6. |
 | **Internal Audit** | Executes independent control testing; determines test methods and sample sizes; issues findings; performs the independent re-test that validates remediation before closure. |
 | **Control Owners** | Provide control evidence within the requested window; respond to findings; author and execute remediation plans; do not self-assess the effectiveness of controls they own. |
-| **CISO** | Reviews security control testing results; approves remediation plans for security-domain deficiencies; receives the quarterly results summary. |
+| **CISO** | Reviews security control testing results; approves remediation plans for security-domain deficiencies, except for a control in an area that the CISO runs or is responsible for. There, the CISO approves no plan, and "Area of the CISO" in section 6.3 of [`compliance/procedure-capa.md`](procedure-capa.md) applies: the CISO's superior approves the plan only for a finding classed Critical or High in the CAPA Register, a plan for a Moderate or Low finding needs no approval, and the superior takes the place of the domain executive in section 6; receives the quarterly results summary. |
 | **Independent reviewer** | A reviewer not involved in executing a given test (a second GRC or Internal Audit team member) confirms the test conclusion, the adequacy of the evidence, and the result classification before the result is entered in the Control Testing Register. This separation of execution from review applies to all Deficiency and Material Weakness results. |
 
 The tester of a control is never the owner or operator of that control: control testing is performed by Internal Audit or the GRC function independently of the control owner, so that the conclusion does not rest on a self-assessment.

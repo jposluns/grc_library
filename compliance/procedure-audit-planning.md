@@ -2,8 +2,8 @@
 
 **Document Title:** Audit Planning Procedure\
 **Document Type:** Procedure\
-**Version:** 1.0.16\
-**Date:** 2026-11-06\
+**Version:** 1.1.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Audit Executive\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/standard-internal-audit.md`](standard-internal-audit.md), [`compliance/procedure-capa.md`](procedure-capa.md), [`compliance/policy-compliance-and-audit-management.md`](policy-compliance-and-audit-management.md)\
@@ -416,7 +416,7 @@ If the audit team encounters material obstruction to access (e.g., refusal to pr
 Overdue remediation tracking is maintained in the audit register. Items that are overdue against their agreed target date are:
 
 - Reported to the domain owner and their direct supervisor;
-- Escalated to the CISO (for security/privacy domains) or equivalent senior role for other domains if not resolved within 10 business days of the target date;
+- Escalated to the CISO (for security/privacy domains) or equivalent senior role for other domains: Critical and High findings as [`compliance/procedure-capa.md`](procedure-capa.md) section 9.1 sets, others if not resolved within 10 business days of the target date; in an area of the CISO, to the person that section 6.3 there names;
 - Reported to the ERC as overdue items in the quarterly audit status report.
 
 ---

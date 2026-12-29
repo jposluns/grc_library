@@ -2,7 +2,7 @@
 
 **Document Title:** AI Algorithmic Compliance Checklist\
 **Document Type:** Checklist\
-**Version:** 2.0.0\
+**Version:** 2.1.0\
 **Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -139,11 +139,11 @@ The items below do not name every law on AI. For others, see condition L3 below 
 
 These conditions are not scored: if one of them is a No, and a duty met only in part is a No, the system is not deployed, whatever its score.
 
-If the system is already in use when such a No is found, or when it is in doubt whether a law forbids its use:
+Where running on is the greater danger to people, for example wrong doses, whoever can reach the switch stops the system at once, without asking (section 6A.1, row 1, of the [AI Model Lifecycle Management Procedure](procedure-ai-model-lifecycle-management.md)). In an attack, section 2.2 of the [Security Incident Response Procedure](../security/procedure-security-incident-response.md) applies instead. If the system is already in use when such a No is found, or when it is in doubt whether a law forbids its use:
 
 1. Whoever finds this reports it at once to the [AIGC](charter-ai-governance-council.md) and Legal, and writes the date and time of the finding in the Notes of the condition.
-2. The AIGC and Legal decide that day how people stay safe and whether the system is suspended, and set the date by which the duty is met.
-3. Without a decision by the end of the next working day, also because somebody cannot be reached, the system is suspended, unless that would endanger people (point 6). In that case, it is suspended as soon as it no longer would.
+2. The AIGC and Legal decide that day how people stay safe and whether the system is suspended, and set the date by which the duty is met. If they let the system run until that date, and the duty is still not met when the date passes, the system is suspended, unless both have set a new date in writing before then. The AIGC and Legal can move the date once; every later move needs the approval of the Enterprise Risk Committee, also in writing before the date passes. Where suspending it on that date would endanger people (point 6), it is suspended as soon as it no longer would; until then, a person does or checks its work, and Legal is told the same day. In both cases, the AI System Owner suspends it. Until then, the owner also sees to the check of its work and to telling Legal. If the owner does not act at once, the CISO does all this, or the CISO's deputy. If the CISO owns the system, the CIO does (section 6A.6 of the [AI Model Lifecycle Management Procedure](procedure-ai-model-lifecycle-management.md)). After that date, the system starts again only when the duty is met. An accepted risk does not move the date.
+3. Without a decision by the end of the next working day, also because somebody cannot be reached, the system is suspended as point 2 says, unless that would endanger people (point 6). In that case, it is suspended as soon as it no longer would.
 4. Where a law forbids the use, for good or until the duty is met, points 2 and 3 do not keep the system running: it is suspended at once. Only a function that protects life or health may run on (point 6). It goes off when the manual replacement works, and in any case within 24 hours of the finding. It stays unlawful in these hours: the exception is our own rule and gives no permission under the law. Legal is asked before the function runs on or, if there is no time for that, at once.
 5. Where it is in doubt whether a law forbids the use:
    - The system is suspended at once, with only the exception of point 4.
@@ -154,8 +154,8 @@ If the system is already in use when such a No is found, or when it is in doubt 
 6. Whether suspension would endanger people, or whether a function protects life or health, is said in writing by the person responsible for the work where the system is used (in a hospital, the clinical lead on duty):
    - It is never an owner of the system, and never somebody who depends on the system alone.
    - The statement says when it ends. It then ends unless it is renewed; under points 4 and 5, it never goes beyond the 24 hours.
-   - Legal sees it on the next working day.
-   - If that person cannot be reached, protecting people comes first: until they are reached, the system or, under points 4 and 5, only the function runs on. The 24 hours stay the limit there.
+   - Legal sees it on the next working day; under point 2, it is told on the same day.
+   - If that person cannot be reached, protecting people comes first. Until they are reached, the system runs on only if the staff there say that a stop could endanger people; otherwise, it stops. Under points 4 and 5, only the function that protects life or health runs on, and the 24 hours stay the limit.
 7. A step that was due before the start, such as the assessment in L1, is made up. From then on, the condition counts as a Yes. This does not undo the earlier breach: the Notes record both dates, when the step was due and when it was made up.
 
 | # | Legal condition | Status (Yes / No / N/A) | Evidence | Owner | Notes |
@@ -189,7 +189,7 @@ Before scoring:
 |---|---|
 | 95% or above | Compliant, if none of the legal conditions L1 to L3 is a No: proceed to deployment or confirm continued deployment. A system classified High is deployed only with the approval of the AIGC, whatever its score: see "Purpose and usage" above and the mandate in the [charter](charter-ai-governance-council.md) of the AIGC |
 | 80% to below 95% | Conditional, if none of the legal conditions L1 to L3 is a No: CAPA records must be raised for all No and Partial items before deployment is approved for systems classified High under the organizational AI risk classification; for systems in production, remediation plan required within 60 days |
-| Below 80% | **High finding**: system must not be deployed until score reaches at least 80%; systems already in production require a formal remediation plan approved by the AIGC within 60 days (these 60 days do not apply to a No in the legal conditions L1 to L3: see there); CISO reports to AIGC at next scheduled meeting |
+| Below 80% | **High finding**: system must not be deployed until score reaches at least 80%; systems already in production require a CAPA record within 2 business days of the score ([`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md) Section 9.1) and a formal remediation plan within 10 business days of CAPA opening, with a target of 60 days for full remediation ([`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 5.2; these periods do not apply to a No in the legal conditions L1 to L3: see there); the CISO approves the plan or, in an area of the CISO, the CISO's superior (Section 9.1 of the same framework); the AIGC sees each plan and can vote against it (its [charter](charter-ai-governance-council.md) says how, and what follows); CISO reports to AIGC at next scheduled meeting |
 
 ### Mandatory CAPA requirements for high-risk systems
 
@@ -197,7 +197,7 @@ For any AI system classified High under the organizational AI risk classificatio
 
 - Any item in **Section A** with a status of **No** or **Partial** must generate a CAPA record before deployment is approved.
 - Any item in **Section C** with a status of **No** or **Partial** must generate a CAPA record before deployment is approved.
-- CAPAs raised as a condition of deployment must be completed and verified by the CISO before the AI system goes live.
+- CAPAs raised as a condition of deployment must be completed, and verified by the person that [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 7.2 names, before the AI system goes live.
 
 CAPA records are managed per [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md).
 

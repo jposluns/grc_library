@@ -2,8 +2,8 @@
 
 **Document Title:** AI Audit Procedure\
 **Document Type:** Procedure\
-**Version:** 1.2.0\
-**Date:** 2026-12-13\
+**Version:** 1.3.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`ai/charter-ai-governance-council.md`](charter-ai-governance-council.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md), [`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md), [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md)\
@@ -24,7 +24,7 @@ This procedure defines the process for planning, executing, reporting, and follo
 
 ## Scope
 
-Applies to all AI systems in the AI System Inventory, including production AI models, automated decision-making systems, and generative AI tools. AI audits may be conducted internally by Internal Audit or the AIGC, or externally by approved third-party auditors. Where an external audit takes the form of a third-party ISO/IEC 42001:2023 AIMS certification, the external certification body operates under ISO/IEC 42006:2025 (impartiality and no consulting, auditor competence and qualification, audit time, and the two-stage certification audit); those requirements bind the certification body, not the organization's internal auditors.
+Applies to all AI systems in the AI System Inventory, including production AI models, automated decision-making systems, and generative AI tools. AI audits may be conducted internally by Internal Audit or the AIGC (the AIGC never audits a system that it approved), or externally by approved third-party auditors. High-risk AI systems are audited by an independent third party at least annually ([`ai/policy-ai-compliance.md`](policy-ai-compliance.md) Section 8.2). Where an external audit takes the form of a third-party ISO/IEC 42001:2023 AIMS certification, the external certification body operates under ISO/IEC 42006:2025 (impartiality and no consulting, auditor competence and qualification, audit time, and the two-stage certification audit); those requirements bind the certification body, not the organization's internal auditors.
 
 In an internal audit, an auditor (including an external auditor or peer reviewer engaged to supplement the internal audit function) must not audit any area, process, or control for which they hold direct operational responsibility, as [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 2.3 a states, and an auditor who identifies a potential conflict of interest must disclose it to the CAE/GRC Programme Manager before fieldwork commences, as [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 2.3 c states. As [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md) Section 4.3.2 states, auditors must not audit activities where they hold operational responsibility. The CAE/GRC Programme Manager reassigns the engagement if a material conflict exists, as that standard's Section 2.3 c states, and confirms each assigned auditor's independence before each internal audit engagement, as [`compliance/procedure-audit-planning.md`](../compliance/procedure-audit-planning.md) Section 2.3 states. The auditor also meets the independence that [`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md) Section 2.3 sets for the system under review, including that section's provision on a notified-body assessment, and, for an Audit Tier 1 system, the full technical audit by independent auditor that the framework's Section 3 sets.
 
@@ -34,11 +34,12 @@ In an internal audit, an auditor (including an external auditor or peer reviewer
 
 | Role | Responsibility |
 | --- | --- |
-| **AI Governance Council (AIGC)** | Approves the annual AI audit plan; reviews findings and remediation plans. |
+| **AI Governance Council (AIGC)** | Approves the annual AI audit plan (its internal audits are also part of the Annual Audit Plan that the Board Audit Committee approves, [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 4.1); reviews findings; sees each remediation plan and can vote against it, but does not approve it. Its [charter](charter-ai-governance-council.md) (Responsibilities, 3. Audit and assurance) says how it votes and what follows. |
 | **Internal Audit** | Leads internal AI audit execution; issues findings and tracks closures. |
-| **CISO** | Participates in security-focused AI audit activities. |
+| **CISO** | Does the technical part of internal AI audits; approves the remediation plan for every AI audit finding, whatever its class, and presents it to the AIGC. In an area that the CISO runs or is responsible for, the CISO does none of this ([`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md) Sections 2.2 and 9.1). |
+| **CISO's superior** | Approves the remediation plan for a finding in an area that the CISO runs or is responsible for (Section 6.3); after a vote of the AIGC against a plan, has the part that [`ai/charter-ai-governance-council.md`](charter-ai-governance-council.md) sets (Responsibilities, 3. Audit and assurance). |
 | **AI System Owner** | Provides evidence; supports audit access; owns remediation actions. |
-| **GRC Programme Manager** | Tracks audit findings in the CAPA Register. |
+| **GRC Programme Manager** | Tracks audit findings in the CAPA Register; passes each remediation plan on without delay to the person who approves it and, in an area of the CISO, to Internal Audit for its advice (an administrative step, not an approval); closes each case there after Internal Audit has confirmed the repair (Section 6.5). |
 
 ---
 
@@ -131,11 +132,13 @@ In an internal audit, an auditor (including an external auditor or peer reviewer
 
 6.2 The AI System Owner assigns a responsible party and due date for each corrective action.
 
-6.3 For a Major nonconformity logged at High, the AI System Owner submits a documented remediation plan to the GRC Programme Manager within 10 business days of CAPA opening, as [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 5.2 sets. That section also sets a full remediation and closure target of 60 days for the CAPA record, and target date changes follow [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 6.3. Every other response requirement of that section and of [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 7.2 also applies, including notification to the CISO within 1 business day for security or privacy domains and formal root cause analysis within 10 business days of CAPA opening, and the remediation plan with target date is approved by the CISO and progress is reported to the AIGC at its next scheduled meeting, as the High row of [`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md) Section 9.1 requires. A Major nonconformity logged at Critical follows every timeframe of [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 5.1 and of [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 7.1 instead, its remediation plan included, and its target date changes follow [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 6.3.
+6.3 For a Major nonconformity logged at High, the AI System Owner submits a documented remediation plan to the GRC Programme Manager within 10 business days of CAPA opening, as [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 5.2 sets. That section also sets a full remediation and closure target of 60 days for the CAPA record, and target date changes follow [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 6.3. Every other response requirement of that section and of [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 7.2 also applies, including notification to the CISO within 1 business day for security or privacy domains and formal root cause analysis within 10 business days of CAPA opening, and the remediation plan with target date is approved by the CISO, except for a finding in an area of the CISO (next paragraph), and progress is reported to the AIGC at its next scheduled meeting, as the High row of [`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md) Section 9.1 requires. A Major nonconformity logged at Critical follows every timeframe of [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 5.1 and of [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 7.1 instead, its remediation plan included. The plan with its target date is approved in the same way as for a High finding, and its target date changes follow [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 6.3.
 
-6.4 Minor nonconformities require remediation within the timeframe agreed with Internal Audit.
+**Finding in an area of the CISO.** The CISO does not approve the remediation plan for a finding, whatever its class, in an area, process, or control that the CISO runs or is responsible for. The CISO's superior approves it, after Internal Audit has said in writing whether the plan answers each point of the finding, within the time limit in [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 6.3 ("Area of the CISO"). An approval against that advice needs written reasons, and a risk that remains is recorded. If the superior is involved in the finding, or the CISO has no superior, the next level or the body that oversees audits decides. [`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md) Section 9.1 gives the steps, also for a later change of the plan or its target date. If the AIGC votes against the plan, its [charter](charter-ai-governance-council.md) says what follows. The timeframes above stay the same, and no suspension or other urgent measure waits for the approval.
 
-6.5 Internal Audit verifies closure with objective evidence before closing each CAPA.
+6.4 Minor nonconformities, logged at Moderate (6.1), require a root cause statement and a documented remediation plan within 15 business days of CAPA opening, and remediation within the timeframe agreed with Internal Audit, with a target of at most 90 days ([`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 5.3); changes of the target date follow Section 6.3 of that procedure. The plan is approved as for a High finding (6.3).
+
+6.5 Internal Audit confirms with objective evidence that the repair is done and effective. The GRC Programme Manager then closes the CAPA or, where that manager also heads Internal Audit, the person that [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 2.1 names does ([`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 7.2). A finding whose risk is accepted is not closed: Section 7.4 there says how it stays open and when it counts as overdue.
 
 6.6 Persistent or unresolved major nonconformities are escalated to the ERC.
 
@@ -145,7 +148,7 @@ In an internal audit, an auditor (including an external auditor or peer reviewer
 
 7.1 Internal Audit presents an AI audit summary to the AIGC quarterly.
 
-7.2 The quarterly summary covers: audits completed, open findings, overdue CAPAs, and systemic issues.
+7.2 The quarterly summary covers: audits completed, open findings (those whose risk is accepted on a line of their own, as [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 7.4 sets), overdue CAPAs, and systemic issues.
 
 7.3 Annual AI audit outcomes are included in the AI Governance Performance Report to the ERC and Board.
 
