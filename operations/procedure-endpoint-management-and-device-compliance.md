@@ -2,7 +2,7 @@
 
 **Document Title:** Endpoint Management and Device Compliance Procedure\
 **Document Type:** Procedure\
-**Version:** 2.0.0\
+**Version:** 2.1.0\
 **Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -81,7 +81,7 @@ The asset register is reviewed quarterly to reconcile against the endpoint manag
 
 ### 3.3 Automated discovery
 
-The endpoint management platform performs automated device discovery to identify endpoints active on the network that are not enrolled. Discovery findings are reviewed weekly by IT Operations. Any unregistered device discovered on the network does not wait for the weekly review: it is handled at once under section 4.2.3 of [`security/policy-information-security.md`](../security/policy-information-security.md).
+The endpoint management platform performs automated device discovery to identify endpoints active on the network that are not enrolled. Discovery findings are reviewed weekly by IT Operations. Any unregistered device discovered on the network does not wait for the weekly review: it is handled at once under section 4.2.3 of [`security/policy-information-security.md`](../security/policy-information-security.md). In an attack, or at any sign of one, section 2.2 of the [Security Incident Response Procedure](../security/procedure-security-incident-response.md) applies at once instead. Where care, safety, or a running machine depends on the device, or may depend on it, Case B in that section decides whether the device is cut off.
 
 ---
 
@@ -220,8 +220,10 @@ Critical OS patches that affect server workloads are tested in a non-production 
 Organization-issued mobile devices are enrolled in the endpoint management platform and subject to all controls in this procedure, including:
 
 - Remote wipe capability enabled.
-- Encryption enabled (hardware-backed where supported).
+- Encryption enabled (hardware-backed where supported). It counts as encryption at rest only under the conditions of "Phones and tablets" in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md).
+- Minimum passcode, a limit on failed attempts to unlock, and an automatic erase after the last allowed attempt, as that section sets. No organizational data may exist only on the device.
 - Screen lock enforced with a maximum 5-minute inactivity timeout.
+- For a phone or tablet that operates or shows a machine in a plant, rule 9.1.4 of the [OT/ICS Security Standard](ot/standard-ot-ics-security.md) decides on the passcode, the screen lock, and the automatic erase instead.
 - Access to corporate resources governed by policy-based access controls.
 
 ### 8.2 BYOD device requirements
@@ -234,7 +236,8 @@ Personally-owned devices using a full-device MDM or managed-work-profile route m
 | --- | --- |
 | OS version | Supported, non-EOL version |
 | Screen lock | Enabled, maximum 5-minute timeout |
-| Device encryption | Enabled (full-device or work profile) |
+| Passcode | On a phone or tablet: minimum passcode, limit on failed attempts to unlock, and automatic erase, as "Phones and tablets" in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets |
+| Device encryption | Enabled (full-device or work profile). On a phone or tablet, it counts as encryption at rest only where every condition of "Phones and tablets" in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) is met; otherwise, that section limits what the device may store |
 | Endpoint protection | Organization-approved app or OS-native security |
 | OS patches | Current within 30 days |
 
@@ -243,6 +246,10 @@ Access to Restricted or Confidential data from a BYOD device is prohibited unles
 ### 8.3 Personal device separation
 
 **Hold and investigation safeguard.** Every wipe authority and requirement in this document is subject to this safeguard, including selective, corporate-container and full-device wipes. Before initiating a wipe, IT Operations must confirm whether a legal hold or investigation applies to the device, its user, or the data on it, using the two-part confirmation in rule 2 of the lost or stolen device decision table in [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md) §5.2.1. A check of the GRC platform and Records Register confirms only whether a hold is recorded. Under that rule, Legal Counsel or the Incident Commander or, for security P3 and P4 where no Incident Commander is assigned, the SOC lead, or, for security P1 and P2 before an Incident Commander is assigned, the interim technical authority (Security Incident Response Procedure §2.2) confirms whether an investigation under [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) treats the device, its user, or the data on it as evidence. Only Legal Counsel confirms whether an investigation by an external authority treats the device, its user, or the data on it as evidence, and whether a hold is required but not yet recorded. Where a legal hold or investigation applies, or its status cannot be confirmed, IT Operations must suspend the wipe and follow the lost or stolen device decision table in [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md) §5.2.1 and its rules for non-destructive containment, evidence preservation and any later wipe. This includes remote lock or MAM application-layer containment within 1 hour, forensic acquisition wherever the device is reachable, only as far as rule 3 and applicable law permit, cancellation of queued wipes when a hold or investigation comes to apply, and no wipe until Legal Counsel, in writing, formally releases or narrows the hold as rule 8 requires. For an investigation without a legal hold, rule 8 requires Legal Counsel's written confirmation that the investigation no longer treats the device contents as evidence. An image, backup, owner's consent or immediate-wipe deadline does not override this safeguard. Preserve the management capability needed for containment and evidence acquisition; defer deprovisioning, profile removal, unenrolment, reassignment or disposal where it would destroy evidence or prevent required preservation. Corporate access revocation must still meet its existing deadline. Record the hold check, deferred actions and Legal Counsel's release or confirmation. Where no legal hold or investigation applies, the existing wipe triggers, scope, consent requirements and deadlines continue to apply.
+
+This safeguard does not cover the automatic erase of a phone or tablet after too many failed attempts to unlock it, because the device starts that erase itself. "Phones and tablets" in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) governs it. The erase stays on also under a legal hold or an investigation; "Devices under a legal hold or an investigation" in that section says how such a device is removed from service.
+
+The wipe of a device that is not lost or stolen also destroys the keys on it, so it needs the approval of the CISO before it starts. Section 7.3 of the [Cryptographic Key Operations Procedure](../security/procedure-cryptographic-key-operations.md) says for which phones one standing approval is enough.
 
 Where a managed work profile is deployed to a BYOD device, corporate data is containerized and isolated from personal data. Subject to the hold and investigation safeguard in §8.3, IT Operations may remotely wipe the managed work profile without affecting personal data. Managed-work-profile wipe must remain limited to the corporate container. Full-device wipe must not occur without the device owner's written consent, except where required by law; full-device MDM enrolment must record that consent.
 

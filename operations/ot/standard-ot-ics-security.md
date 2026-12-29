@@ -2,8 +2,8 @@
 
 **Document Title:** OT/ICS Security Standard\
 **Document Type:** Standard\
-**Version:** 1.0.10\
-**Date:** 2026-09-20\
+**Version:** 1.1.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`operations/ot/README.md`](README.md), [`operations/ot/annex-ot-security-overview.md`](annex-ot-security-overview.md), [`operations/standard-network-security-and-segmentation.md`](../standard-network-security-and-segmentation.md), [`operations/procedure-change-management-and-configuration-control.md`](../procedure-change-management-and-configuration-control.md), [`security/policy-information-security.md`](../../security/policy-information-security.md), [`security/policy-identity-and-access-management.md`](../../security/policy-identity-and-access-management.md), [`security/standard-privileged-access-management.md`](../../security/standard-privileged-access-management.md), [`security/standard-logging-and-monitoring.md`](../../security/standard-logging-and-monitoring.md), [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md), [`risk/standard-enterprise-risk-management.md`](../../risk/standard-enterprise-risk-management.md), [`supply-chain/procedure-supplier-due-diligence.md`](../../supply-chain/procedure-supplier-due-diligence.md), [`resilience/standard-business-continuity-and-disaster-recovery.md`](../../resilience/standard-business-continuity-and-disaster-recovery.md), [`compliance/energy-and-utilities/annex-energy-and-utilities-sector-requirements.md`](../../compliance/energy-and-utilities/annex-energy-and-utilities-sector-requirements.md), [`compliance/logistics/annex-logistics-sector-requirements.md`](../../compliance/logistics/annex-logistics-sector-requirements.md), [`governance/register-canonical-citations.md`](../../governance/register-canonical-citations.md), [`governance/register-glossary.md`](../../governance/register-glossary.md)\
@@ -257,6 +257,8 @@ Terms used in this standard are defined in the library glossary ([`governance/re
 
 8.2.3 Tunnelling OT protocols over IT-network paths must use authenticated and encrypted tunnels.
 
+8.2.4 This rule decides for machines that cannot use TLS, SSH, or IPsec as the In Transit row in section 4 of the [Encryption and Key Management Policy](../../security/policy-encryption-and-key-management.md) sets. Such a machine may work without them only inside the plant network, which is the OT zones of the plant and the conduits between them, and only while it stands in a list that the OT Security Lead keeps and the CISO looks at every year. The entry for each machine names the owner, the reason, the protection used instead (rule 8.2.2), the date of the next review, at most one year after the last, and what would replace the machine. A machine that leaves the plant network leaves the list. A machine that is not on the list needs an exception (section 2.3). All traffic that leaves the plant network, remote access included, is encrypted with a protocol of that row. Where the machine cannot do this itself, a gateway inside the plant network does it.
+
 ### 8.3 Wireless OT
 
 8.3.1 Wireless connectivity within OT zones requires CISO approval. Where permitted:
@@ -279,6 +281,8 @@ Terms used in this standard are defined in the library glossary ([`governance/re
 9.1.2 Default configuration on PLCs, RTUs, and embedded OT components must be changed during commissioning. Changes follow vendor guidance where the vendor has explicit hardening recommendations; otherwise the OT Security Lead determines the configuration.
 
 9.1.3 Removable media use within OT zones is prohibited except via a sanctioned media-staging process at the DMZ (incoming media scanned and converted to read-only on transfer into the OT zone). Vendors arriving with maintenance media must use the sanctioned process.
+
+9.1.4 This rule decides for a phone or tablet that operates or shows a machine in a plant, in place of the Access point of "Phones and tablets" in section 4 of the [Encryption and Key Management Policy](../../security/policy-encryption-and-key-management.md). The OT Security Lead determines its passcode, its automatic lock, and whether it erases itself or locks after too many failed attempts to unlock it, and writes this down. This holds also where another document sets a lock time. The passcode has at least 6 digits, unless a written safety check says otherwise. The Process Safety Engineer, who is accountable for safety-related changes (section 3), signs that check. Neither a lock nor an erase may stop the safe operation of the machine. Under a legal hold or an investigation, the device is removed from service, as "Devices under a legal hold or an investigation" in that section sets, and what the OT Security Lead has set for failed attempts stays on. Where the safe operation of the machine depends on the device, another device is in place before this one is taken away. All other parts of "Phones and tablets" still apply, and so does the rule there that no organizational data may exist only on the device.
 
 ### 9.2 Patching
 

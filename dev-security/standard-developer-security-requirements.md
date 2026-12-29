@@ -2,7 +2,7 @@
 
 **Document Title:** Developer Security Requirements\
 **Document Type:** Standard\
-**Version:** 2.0.0\
+**Version:** 3.0.0\
 **Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
@@ -65,7 +65,7 @@ Mandatory. Enforced at the identity platform layer. Applications must not provid
 
 ### 3.3 Service authentication
 
-Use one of: platform managed identity (preferred for cloud workloads); PAM-vaulted service account with credential injection; OAuth 2.0 client credentials flow with registered application identity. Shared secrets in code or config are prohibited.
+Use one of: platform managed identity (preferred for cloud workloads); OAuth 2.0 client credentials flow with registered application identity; or, only where no alternative exists and as a documented exception (section 7 of the [Authentication and Password Management Standard](../security/standard-authentication-and-password-management.md)), a PAM-vaulted service account with credential injection. Shared secrets in code or config are prohibited.
 
 ### 3.4 Application onboarding: authentication gate
 
@@ -145,17 +145,17 @@ Secret rotation must work without a code deployment. Hard-coded secrets that req
 
 | Use Case | Approved | Prohibited |
 | --- | --- | --- |
-| Symmetric encryption | Only the algorithms, keys, and cryptographic modules that sections 4 to 6 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) approve for the use (section 4 names the uses) may be used, and the organization makes and uses each of its keys only in such a module; for cloud storage, section 7.1 of that policy applies as well. An exception needs approval under section 11 of that policy; its absolute prohibitions allow none. This standard also sets the mode, except for memory encryption built into hardware, which follows the In Use row in section 4 of that policy. Stored data uses only AES-256-GCM, except in two cases. This standard allows AES-256 in XTS mode only for whole disks and volumes (ISO/IEC 27040:2024, 10.5.5, names XTS for hard disks and solid-state drives). XTS does not replace the AES-256-GCM that section 4 of that policy sets for AI and model data, and it is not enough alone for payment card numbers on non-removable media (PCI DSS v4.0.1, 3.5.1.2). AES-256 in KW or KWP mode may wrap keys (NIST SP 800-38F (2012)). Everything else uses only AES-256-GCM, or ChaCha20-Poly1305 or AES-128-GCM where section 6 of that policy permits it; but a protocol that this library approves or requires uses only the authenticated suites that it defines, with approved algorithms. A system bound by the Australian ISM (June 2025) uses only AES-256, in every case, as the section "The quantum threat" of the [Post-Quantum Cryptography Readiness Roadmap](../security/roadmap-post-quantum-cryptography.md) requires | DES, 3DES, RC4, Blowfish |
+| Symmetric encryption | Only the algorithms, keys, and cryptographic modules that rule 4.7.2 of the [Information Security Policy](../security/policy-information-security.md) allows for the use may be used; that rule also governs exceptions. **Stored data:** AES-256-GCM or, within the limits of the At Rest row in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md), AES-256 in XTS mode for whole disks and volumes and AES-256 in KW or KWP mode for wrapping keys. For single files, XTS is allowed only in the encryption built into a managed phone or tablet, as "Phones and tablets" in that section sets. XTS alone is not enough for AI and model data, or for payment card numbers on non-removable media. **Memory encryption built into hardware:** as the In Use row of that section sets. **Everything else, data in transit included:** AES-256-GCM, or ChaCha20-Poly1305 or AES-128-GCM where section 6 of that policy permits it; a protocol that this library approves or requires uses only the authenticated suites that it defines, with approved algorithms. **GCM:** the same initialization vector must never be used twice with one key, and the limits of NIST SP 800-38D (2007) apply for the length of one encryption (section 5.2.1.1) and the number of encryptions with one key (section 8.3). A system bound by the Australian ISM (June 2025) uses only AES-256, in every case (rule 4.7.2) | Any other mode without authentication; a home-made combination of a cipher and a message authentication code; DES, 3DES, RC4, Blowfish |
 | Asymmetric encryption | RSA-4096, EC P-384 | RSA < 4096 |
 | Key exchange | ECDHE, DHE (DH group ≥ 3072 bits, private exponent ≥ 256 bits) (approved protocols: [Approved Key-Agreement Protocols Register](../security/register-approved-key-agreement-protocols.md)) | Static RSA, DH < 3072 |
 | Hashing (integrity) | SHA-512, BLAKE2b-512 (an externally mandated digest format keeps its own algorithm for interoperability only, per the Encryption and Key Management Policy) | MD5, SHA-1 |
-| Password hashing | Argon2id (preferred), scrypt, bcrypt (cost ≥12); PBKDF2 (HMAC-SHA-256/512, high iteration count) for FIPS-140 contexts | MD5, SHA-256 (unsalted), plain text |
-| TLS | TLS 1.3 (or stronger), aligned to [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md) §4 (Encryption standards) canonical mandate | SSL, TLS 1.0, TLS 1.1, TLS 1.2 |
+| Password hashing | Argon2id (preferred), scrypt or PBKDF2-HMAC (SHA-512 or SHA-256), each only under the conditions and minimum parameters in the Password-based encryption row of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md), section 6 | bcrypt in new systems, and in existing systems after the deadline in that row; PBKDF2 with SHA-1; MD5, SHA-1, SHA-256 or any other general-purpose hash used alone, salted or not; plain text |
+| Data in transit | TLS 1.3 (or stronger), SSH 2.0 (or stronger), or IPsec, as the In Transit row in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets | SSL, TLS 1.0, TLS 1.1, TLS 1.2 |
 | Certificate signing | SHA-256 RSA or ECDSA | SHA-1 |
 
 The DHE entry in the Key exchange row targets at least 128-bit security strength (NIST SP 800-57 Part 1 Rev. 5, Table 2: L = 3072, N = 256).
 
-Keys must not be hardcoded. Store in approved secrets management service. Key rotation must be supported without downtime.
+Keys must not be hardcoded. Store them as section 5.3 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets. Key rotation must be supported without downtime.
 
 *CCM: CEK-01 through CEK-07, CEK-09 through CEK-21*
 

@@ -2,7 +2,7 @@
 
 **Document Title:** Canonical Citations Register\
 **Document Type:** Register\
-**Version:** 1.16.0\
+**Version:** 1.17.0\
 **Date:** 2026-12-29\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -102,7 +102,7 @@ When citing a standard in library content, use the **Standard ID** plus the **Cu
 | NIST SP 800-53A | Rev. 5 | 2022-01 | Assessing Security and Privacy Controls in Information Systems and Organizations | Rev. 4 | https://csrc.nist.gov/pubs/sp/800/53/a/r5/final | 2026-09-24 |
 | NIST SP 800-61 | Rev. 3 | 2025-04 | Incident Response Recommendations and Considerations for Cybersecurity Risk Management (CSF 2.0 Community Profile) | Rev. 2, Rev. 1 | https://csrc.nist.gov/pubs/sp/800/61/r3/final | 2026-06-30 |
 | NIST SP 800-63B | Rev. 4 | 2025-07 | Digital Identity Guidelines: Authentication and Authenticator Management (part of SP 800-63 Rev. 4 family) | 2017 | https://csrc.nist.gov/pubs/sp/800/63/b/4/final | 2026-06-30 |
-| NIST SP 800-88 | Rev. 2 | 2025-09 | Media sanitization (Rev. 2 reframes around an enterprise media-sanitization programme and defers sanitization-technique detail to IEEE 2883, NSA specifications, or an organizationally-approved standard, retaining only cryptographic erase directly) | Rev. 1 | https://csrc.nist.gov/pubs/sp/800/88/r2/final | verified 2026-06-30 |
+| NIST SP 800-88 | Rev. 2 | 2025-09 | Media sanitization (Rev. 2 reframes around an enterprise media-sanitization programme and defers sanitization-technique detail to IEEE 2883, NSA specifications, or an organizationally-approved standard, retaining only cryptographic erase directly) | Rev. 1 | https://csrc.nist.gov/pubs/sp/800/88/r2/final | 2026-06-30 |
 | NIST SP 800-207 | 2020 | 2020-08 | Zero Trust Architecture | - | https://csrc.nist.gov/pubs/sp/800/207/final | 2026-06-30 |
 | NIST CSF | 2.0 | 2024-02 | Cybersecurity Framework | 1.1 | https://www.nist.gov/cyberframework | 2026-06-30 |
 | NIST AI RMF | 1.0 | 2023-01 | AI Risk Management Framework (NIST announced a revision of AI RMF 1.0 under the White House AI Action Plan, with no version or date given; 1.0 remains current) | - | https://www.nist.gov/itl/ai-risk-management-framework | 2026-10-27 |
@@ -138,6 +138,7 @@ When citing a standard in library content, use the **Standard ID** plus the **Cu
 | NIST SP 800-63 | Rev. 4 | 2025-07 | Digital Identity Guidelines (base volume of the SP 800-63 Rev. 4 family; publisher identifier SP 800-63-4) | Rev. 3, Rev. 2, Rev. 1 | - | needs-reconfirm |
 | NIST SP 800-63A | Rev. 4 | 2025-07 | Digital Identity Guidelines: Identity Proofing and Enrollment (part of SP 800-63 Rev. 4 family; publisher identifier SP 800-63A-4) | 2017 | - | needs-reconfirm |
 | NIST SP 800-66 | Rev. 2 | 2024-02 | Implementing the Health Insurance Portability and Accountability Act (HIPAA) Security Rule | Rev. 1 | - | needs-reconfirm |
+| NIST SP 800-77 | Rev. 1 | 2020-06 | Guide to IPsec VPNs (edition and date from the title page of the held text, `grc_library_ref/standards/NIST/NIST-SP-800-77r1--Guide-to-IPsec-VPNs--full-text.md`, which reads "NIST Special Publication 800-77 Revision 1" and "June 2020") | - | - | needs-reconfirm |
 | NIST SP 800-83 | Rev. 1 | 2013-07 | Guide to Malware Incident Prevention and Handling for Desktops and Laptops | - | - | needs-reconfirm |
 | NIST SP 800-86 | 2006 | 2006-08 | Guide to Integrating Forensic Techniques into Incident Response | - | - | needs-reconfirm |
 | NIST SP 800-90B | 2018 | 2018-01 | Recommendation for the Entropy Sources Used for Random Bit Generation | - | - | needs-reconfirm |
@@ -370,6 +371,8 @@ Canada AIDA: Bill C-27 was in committee in the House of Commons when the 1st ses
 | OWASP GenAI Red Teaming Guide | 1.0 | 2025-01 | Phased GenAI red-team process blueprint (model, implementation, system, and runtime / human and agentic evaluation phases) with per-phase checklists and agentic and RAG red-team tooling; sub-formal trusted guidance, cited corroboratively (see-also), not normative | - | https://genai.owasp.org/ | 2026-07-24 |
 | OWASP ASVS | 5.0.0 | 2025-05 | Application Security Verification Standard (released May 2025 at Global AppSec EU Barcelona; ~350 requirements across 17 chapters in a three-tier model) | 4.0.3, 4.0, 3.0 | https://owasp.org/projects/asvs | 2026-09-24 |
 | OWASP SAMM | 2.2.0 | 2026-07 | Software Assurance Maturity Model | 2.1.0, 2.0, 1.5 | https://owaspsamm.org/ | verified 2026-08-30 (reference-base holding v2.2.0; owaspsamm/core tag v2.2.0 released 2026-07-06) |
+| OWASP MASTG | 2.0.0 | 2026-06 | Mobile Application Security Testing Guide (edition and date from the head of the held text, `grc_library_ref/frameworks/OWASP/OWASP-MASTG-v2.0.0--full-text.md`: tag `v2.0.0`, released 30 June 2026) | - | https://mas.owasp.org/MASTG/ | needs-reconfirm |
+| OWASP Cheat Sheet Series | continuous | 2026-07 | Series of short security guides, the Password Storage Cheat Sheet among them (no release versions; the held text, `grc_library_ref/frameworks/OWASP/OWASP-Cheat-Sheet-Series--full-text.md`, is the state of 2026-07-04) | - | https://cheatsheetseries.owasp.org/ | needs-reconfirm |
 
 ## Software supply-chain frameworks
 

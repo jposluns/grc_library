@@ -2,8 +2,8 @@
 
 **Document Title:** Key Escrow and Recovery Procedure\
 **Document Type:** Procedure\
-**Version:** 2.0.2\
-**Date:** 2026-12-04\
+**Version:** 2.1.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-encryption-and-key-management.md`](policy-encryption-and-key-management.md), [`security/framework-cryptographic-key-lifecycle.md`](framework-cryptographic-key-lifecycle.md), [`security/procedure-cryptographic-key-operations.md`](procedure-cryptographic-key-operations.md), [`security/standard-privileged-access-management.md`](standard-privileged-access-management.md), [`security/standard-endpoint-hardening.md`](standard-endpoint-hardening.md), [`security/procedure-access-control.md`](procedure-access-control.md), [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md), [`security/procedure-onboarding-and-offboarding.md`](procedure-onboarding-and-offboarding.md), [`resilience/procedure-backup-and-recovery.md`](../resilience/procedure-backup-and-recovery.md), [`security/roadmap-post-quantum-cryptography.md`](roadmap-post-quantum-cryptography.md)\
@@ -48,8 +48,9 @@ The category determines the escrow design (for the keys in the category that may
 
 | Control area | Requirement |
 | --- | --- |
-| Storage | Recovery keys escrowed automatically by the endpoint management platform; storage in the cloud or on-premises identity directory with platform-native protection |
-| Access | Restricted to a defined administrative role; access logged |
+| Storage | Recovery keys escrowed automatically by the endpoint management platform; storage only in its protected store, in the cloud or on-premises identity directory with platform-native protection, never on the device that the key opens |
+| Access | Restricted to a defined administrative role; access logged. The recovery key of a device may be read only by a few named people in that role; each reading is logged, and the log is out of their reach |
+| Change of the recovery key of a device | Within 24 hours after each use, and when one of the people who may read it leaves; a reading counts as a use. The old key of a laptop is destroyed only after the new one is confirmed in the management system, and needs no CISO approval first (section 7.4 of the [Cryptographic Key Operations Procedure](procedure-cryptographic-key-operations.md)). While a legal hold or an investigation is known to apply to the device, the hold and investigation safeguard in Section 8 comes first: the device stays unaltered, and the key that opens it is kept |
 | Backup | Escrow service has its own backup with documented restoration; loss of the escrow service does not lose the key material |
 | Geographic redundancy | Where customer-managed-key configurations are used at scale, the escrow has documented geographic redundancy |
 
@@ -154,7 +155,7 @@ For every recovery the procedure produces a request record with:
 | Action | Required content |
 | --- | --- |
 | Operational recovery | The recovered key supports the authorized operation only; not retained beyond the operation |
-| Forced rotation | Where the key was recovered for any reason other than break-glass continuity, the key is rotated as soon as the recovery operation completes |
+| Forced rotation | Where the key was recovered for any reason other than break-glass continuity, the key is rotated as soon as the recovery operation completes. For the recovery key of a device, "Category 1 escrow" in Section 2 decides instead: it changes within 24 hours after each use |
 | Audit log review | All access to the key material around the recovery window reviewed |
 | Notification | Affected parties (data subjects, regulators, customers) notified per the applicable obligations where the recovery creates a notification trigger |
 | Lessons learned | Recoveries that revealed gaps feed the corrective action register |

@@ -2,8 +2,8 @@
 
 **Document Title:** Glossary and Acronym Index\
 **Document Type:** Register\
-**Version:** 1.6.0\
-**Date:** 2026-12-15\
+**Version:** 1.7.0\
+**Date:** 2026-12-29\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/register-document-index-and-classification.md`](register-document-index-and-classification.md), [`governance/charter-governance-library.md`](charter-governance-library.md), [`governance/register-key-terms-and-definitions.md`](register-key-terms-and-definitions.md), [`README.md`](../README.md)\
@@ -173,7 +173,7 @@ When in doubt: external term or acronym → this register. Internal governance c
 | **Harvest now, decrypt later** | An attack pattern in which an adversary records encrypted communications today for decryption once a cryptographically relevant quantum computer becomes available. The NIST transition report (NIST IR 8547 (2026)) names mitigating the risk of such attacks on network communications as a reason that application-specific guidance may require or recommend migration to quantum-resistant key-establishment schemes before the classical schemes are generally disallowed. |
 | **HIPAA** | Health Insurance Portability and Accountability Act (U.S.). |
 | **HITECH** | Health Information Technology for Economic and Clinical Health Act (U.S.). |
-| **HKDF** | HMAC-based Key Derivation Function. Extract-and-expand key derivation function per RFC 5869. The canonical mechanism for deriving sub-keys from existing high-entropy material (e.g., from an HSM-held master key); not appropriate for deriving keys from passwords (use Argon2id or scrypt for password-based KDFs). |
+| **HKDF** | HMAC-based Key Derivation Function. Extract-and-expand key derivation function per RFC 5869. The canonical mechanism for deriving sub-keys from existing high-entropy material (e.g., from an HSM-held master key); not appropriate for deriving keys from passwords (for those, use only the method that the Password-based encryption row of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md), section 6, permits for derived keys). |
 | **HMI** | Human-Machine Interface. The graphical operator interface to ICS/OT systems, typically running on a workstation that displays process state and accepts operator commands. |
 | **HMRC** | His Majesty's Revenue and Customs (UK). Administers UK AEO and AEO-S. |
 | **HSM** | Hardware Security Module. |
