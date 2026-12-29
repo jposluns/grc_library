@@ -10,7 +10,7 @@ overlap" or "the two skills run as a suite") is never matched: only qualified di
 an N-gate hyphenation, an "audit gates" or "automated audits" count, or an "all N gates" phrase) and
 qualified word-form shapes (a word-number before "audit gates", "governance rules", or in a
 "collection to N" growth narrative) are matched. In a Markdown file a ``## Version history`` section is a frozen change log whose rows legitimately
-quote superseded counts and is skipped; in a non-Markdown file every line is scanned, since a leading
+quote superseded counts and is skipped, while every other heading is scanned like prose; in a non-Markdown file every line is scanned, since a leading
 hash is a code comment rather than a heading. The patterns are anchored tightly enough to apply to
 every other line, prose and code alike, without pervasive false positives, so a fenced code block is
 not separately excluded. The canonical-count sources

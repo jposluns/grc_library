@@ -234,7 +234,8 @@ def scan_file(
             continue
 
         if nist_col is not None:
-            if len(cells) > nist_col and not NIST_CSF_LABEL_RE.search(cells[nist_col]):
+            # A cell that repeats the framework label is read too: the label is no code.
+            if len(cells) > nist_col:
                 check_cell(cells[nist_col], lineno)
         elif cells and NIST_CSF_LABEL_RE.search(cells[0]) and len(cells) > 1:
             check_cell(cells[1], lineno)

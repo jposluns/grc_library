@@ -4,7 +4,8 @@ A CSA Cloud Controls Matrix (CCM) or AI Controls Matrix (AICM) control-code
 citation in a corpus document resolves to a real entry in the authoritative
 CCM/AICM catalogue, and its cited title fits that entry. The check validates a
 ``DOMAIN-NN`` control token wherever it appears (the domain prefix must be a real
-matrix domain, and the control number must fall within that domain's range), and
+matrix domain, and the control number must fall within that domain's range, so 00
+and a number of three or more digits are findings), and
 adds several context-scoped checks: a bare known-bad domain token in a CCM/AICM
 context (a superseded v4.0 domain code named as a current citation, distinct from
 a rename-note or supersession line, which is exempt); a framework-alignment-table

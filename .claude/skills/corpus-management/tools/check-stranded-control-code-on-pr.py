@@ -18,7 +18,9 @@ dual-surface docs mismatched, almost all legitimately. So a whole-doc set check 
 unusable noise. This gate fires ONLY on the DELTA: a code REMOVED from a table in
 THIS PR that still appears on a body line at HEAD. Measured in the earlier
 repository, the FP rate was 0 over its last 80 commits with the guards below (base
-trigger ~16 qualifying events / 80 commits).
+trigger ~16 qualifying events / 80 commits). A document git reads as renamed
+(similarity 50% or more) is diffed against its old path, so a table edit made in
+the same change as the rename still counts as a removal.
 
 TEMPLATE. Architecturally a sibling of D9 (check-retired-section-orphan-on-pr.py):
 deletion-triggered, merge-base-diffed, anchored-form matching, FP guards, a
@@ -273,8 +275,17 @@ def changed_corpus_files(merge_base: str, head: str) -> list[str]:
     # A failed diff PROPAGATES: in the earlier repository, returning [] here
     # made a git error print the clean "D13 OK: no corpus document changed" (a
     # false clean); the caller refuses with exit 2 instead.
-    names = git("diff", "--name-only", merge_base, head).splitlines()
+    # -z keeps a non-ASCII name unquoted; quoted, it does not end in .md.
+    names = git("diff", "--name-only", "-z", merge_base, head).split("\0")
     return [n for n in names if in_scope(n)]
+
+
+def old_path_of(merge_base: str, head: str, rel: str) -> str | None:
+    """The path `rel` is renamed from in this PR, or None. A diff limited to the
+    new path alone shows every line as added, so no code would read as removed."""
+    fields = git("diff", "--name-status", "-z", "-M", "-l0", "--diff-filter=R",
+                 merge_base, head).split("\0")
+    return next((old for old, new in zip(fields[1::3], fields[2::3]) if new == rel), None)
 
 
 def run(base: str | None, head: str) -> int:
@@ -387,7 +398,7 @@ def run(base: str | None, head: str) -> int:
     try:
         files = changed_corpus_files(merge_base, head)
         # A document this PR deletes has no HEAD text to strand a body cite in.
-        deleted = set(git("diff", "--name-only", "--diff-filter=D", merge_base, head).splitlines())
+        deleted = set(git("diff", "--name-only", "-z", "--diff-filter=D", merge_base, head).split("\0"))
     except (subprocess.CalledProcessError, OSError, UnicodeDecodeError) as exc:
         print(f"ERROR: git diff failed: {exc}; cannot enumerate the changed files.", file=sys.stderr)
         return 2
@@ -403,7 +414,8 @@ def run(base: str | None, head: str) -> int:
         # document here made a git error print the clean "D13 OK: N corpus
         # doc(s) changed".
         try:
-            diff = git("diff", merge_base, head, "--", rel)
+            old = old_path_of(merge_base, head, rel)
+            diff = git("diff", merge_base, head, "--", *((old, rel) if old else (rel,)))
             head_text = git("show", f"{head}:{rel}")
         except (subprocess.CalledProcessError, OSError, UnicodeDecodeError) as exc:
             print(f"ERROR: git failed reading {rel} (base={merge_base}, head={head}): {exc}; "

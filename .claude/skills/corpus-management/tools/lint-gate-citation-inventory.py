@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Gate-name-citation inventory audit (gate 77).
 
-Wiring sections, command stubs, and the CLAUDE.md files cite gates by number
-AND name, for example ``gate 35 (gate-name parity)`` or ``the
+Wiring sections, command stubs, procedures, READMEs and the CLAUDE.md files
+cite gates by number AND name, for example ``gate 35 (gate-name parity)`` or ``the
 document-date-staleness gate (31)``. When a gate is renumbered, such a citation
 can silently point its number at a DIFFERENT gate while keeping the old name, a
 drift no other gate catches. This gate is the renumbering guard: for each
@@ -14,12 +14,17 @@ number's current canonical name (the shape a renumber produces).
 FP-safety (derived from a census of the gate-name citations):
 
   * SCOPE: it scans only the CITATION surfaces (pack ``SKILL.md`` files, the
-    ``.claude/commands/`` stubs, the pack ``CLAUDE.md`` and the project
-    ``.claude/CLAUDE.md``). It deliberately does NOT scan the audit-programme
+    ``.claude/commands/`` stubs, the pack ``procedures/``, the project
+    ``.claude/CLAUDE.md``, and every README of the skills and the corpus). It
+    deliberately does NOT scan the audit-programme
     specification itself: that file's section 6.x prose is dense with
     ``gate N (...)`` role-glosses and relationship-descriptors that are the
     single biggest false-positive source, and it is the ground truth, not a
     citation surface.
+  * NEVER A PASS ON NOTHING: the OK line prints how many citations were
+    compared, and a run that compares none fails, since a pattern or a surface
+    list that matches nothing proves nothing. "gate" and "the" match in any case
+    ("Gate 35 (...)" at the start of a sentence).
   * NAME-SHAPED ONLY: a parenthetical is treated as a name-citation only when it
     is a NAME, not a role-gloss or a relationship. A parenthetical that opens
     with an article (``the`` / ``a`` / ``an``), or that itself contains a
@@ -48,7 +53,8 @@ It ships green guard-first (the census found zero live name-drift): the fix for 
 future finding is to correct the citation's name (or number) to match section 6,
 never to weaken the gate.
 
-Exit codes: 0 pass, 1 findings (a name-vs-inventory mismatch), 2 internal error.
+Exit codes: 0 pass, 1 findings (a name-vs-inventory mismatch) or no citation
+compared, 2 internal error.
 
 Self-test: ``python3 .claude/skills/corpus-management/tools/lint-gate-citation-inventory.py --self-test``.
 """
@@ -352,19 +358,25 @@ def _section6_lines(spec_text: str) -> list[str]:
 _SURFACE_GLOBS = (
     ".claude/skills/*/SKILL.md",
     ".claude/commands/*.md",
+    ".claude/skills/*/procedures/*.md",
+    ".claude/skills/**/README.md",
+    # The corpus READMEs; a directory whose name opens with a dot is not corpus.
+    "README.md",
+    "[!.]*/**/README.md",
 )
 _SURFACE_FILES = (
     ".claude/CLAUDE.md",
 )
 
 # `gate N (<phrase>)` and `the <phrase> gate (N)`.
-_CITE_PARENS = re.compile(r"\bgate\s+(\d+)\s*\(([^)]{2,140})\)")
-_CITE_THEGATE = re.compile(r"\bthe\s+([A-Za-z][A-Za-z0-9 ,'/-]{2,90}?)\s+gate\s*\((\d+)\)")
+_CITE_PARENS = re.compile(r"\bgate\s+(\d+)\s*\(([^)]{2,140})\)", re.IGNORECASE)
+_CITE_THEGATE = re.compile(
+    r"\bthe\s+([A-Za-z][A-Za-z0-9 ,'/-]{2,90}?)\s+gate\s*\((\d+)\)", re.IGNORECASE)
 
 _STOPWORDS = frozenset(
     {"the", "a", "an", "and", "or", "of", "for", "to", "in", "gate", "audit", "gates"})
 _ARTICLE_OPEN = re.compile(r"^\s*(the|a|an)\b", re.IGNORECASE)
-_HAS_GATE_DIGIT = re.compile(r"\bgate[\s-]+\d")
+_HAS_GATE_DIGIT = re.compile(r"\bgate[\s-]+\d", re.IGNORECASE)
 
 
 def parse_inventory(spec_text: str) -> dict[int, str]:
@@ -432,27 +444,23 @@ def _check_citation(num: int, cited_name: str, inv: dict[int, str]) -> str | Non
             f"{canon!r} (no shared token: a renumber or a wrong name)")
 
 
+def citations(text: str) -> list[tuple[int, str]]:
+    """Every ``(number, cited name)`` in ``text``, in both citation forms."""
+    found = [(int(m.group(1)), m.group(2).strip()) for m in _CITE_PARENS.finditer(text)]
+    found = [(num, phrase) for num, phrase in found if _is_name_citation(phrase)]
+    return found + [(int(m.group(2)), m.group(1).strip()) for m in _CITE_THEGATE.finditer(text)]
+
+
 def scan_text(text: str, inv: dict[int, str]) -> list[str]:
-    findings: list[str] = []
-    for m in _CITE_PARENS.finditer(text):
-        num, phrase = int(m.group(1)), m.group(2).strip()
-        if not _is_name_citation(phrase):
-            continue
-        f = _check_citation(num, phrase, inv)
-        if f:
-            findings.append(f)
-    for m in _CITE_THEGATE.finditer(text):
-        phrase, num = m.group(1).strip(), int(m.group(2))
-        f = _check_citation(num, phrase, inv)
-        if f:
-            findings.append(f)
-    return findings
+    return [f for num, phrase in citations(text) if (f := _check_citation(num, phrase, inv))]
 
 
 def _iter_surface_files() -> list[Path]:
     files: list[Path] = []
     for g in _SURFACE_GLOBS:
-        files.extend(sorted(REPO_ROOT.glob(g)))
+        # tests/tmp holds the fixtures of a test run that may be active now.
+        files.extend(p for p in sorted(REPO_ROOT.glob(g))
+                     if p.relative_to(REPO_ROOT).parts[:2] != ("tests", "tmp"))
     for f in _SURFACE_FILES:
         p = REPO_ROOT / f
         if p.is_file():
@@ -474,6 +482,7 @@ def main(argv: list[str]) -> int:
         print("ERROR: parsed an empty section 6 inventory.", file=sys.stderr)
         return 2
     all_findings: list[str] = []
+    compared = 0
     surfaces = _iter_surface_files()
     for path in surfaces:
         try:
@@ -484,6 +493,8 @@ def main(argv: list[str]) -> int:
             rel = path.relative_to(REPO_ROOT)
         except ValueError:
             rel = path
+        # A phrase of stop-words alone holds no name to compare.
+        compared += sum(bool(_tokens(phrase)) for _num, phrase in citations(text))
         for f in scan_text(text, inv):
             all_findings.append(f"{rel}: {f}")
     if all_findings:
@@ -495,9 +506,17 @@ def main(argv: list[str]) -> int:
             "section 6 (the ground truth); do not weaken the gate."
         )
         return 1
+    if not compared:
+        print(
+            f"FAIL: no gate-name citation was compared across {len(surfaces)} citation "
+            "surface(s), so this run proves nothing; check the surface list and the "
+            "citation patterns."
+        )
+        return 1
     print(
         f"OK: {len(surfaces)} citation surface(s) scanned against a "
-        f"{len(inv)}-entry inventory; every gate-name citation is consistent."
+        f"{len(inv)}-entry inventory; {compared} gate-name citation(s) compared, "
+        "every one consistent."
     )
     return 0
 
@@ -524,6 +543,10 @@ def _self_test() -> int:
         def test_renumber_mismatch_flagged(self):
             # gate 35's name cited on number 41 (a renumber): zero token overlap
             self.assertTrue(scan_text("gate 41 (gate-name parity) here.", INV))
+
+        def test_capital_letter_matches(self):
+            self.assertTrue(scan_text("Gate 41 (gate-name parity) here.", INV))
+            self.assertTrue(scan_text("The gate-name parity Gate (41) here.", INV))
 
         def test_role_gloss_article_open_skipped(self):
             self.assertEqual(

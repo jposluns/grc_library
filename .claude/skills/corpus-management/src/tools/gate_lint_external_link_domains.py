@@ -5,7 +5,9 @@ Scan external http(s) URLs and validate each URL's host against a caller-supplie
 allow-list of trusted publisher domains (a host matches if it is in the allow-list
 or is a subdomain of an allow-listed parent). A URL whose host is not allow-listed
 is a finding: an unexpected external domain in published content is a supply-chain
-vector for adopters. Lines inside fenced code blocks are skipped (the shared
+vector for adopters. The scheme matches in any case. In ``user@host`` the host
+is the part after the last ``@``, and a host-shaped user part (``known.org@other``)
+is checked as well. Lines inside fenced code blocks are skipped (the shared
 fence-aware scan).
 
 Engine/wrapper split: this engine carries the URL regex (``URL_RE``), the host
@@ -35,7 +37,12 @@ except ImportError as exc:  # fail loud: broken setup, never silently worked aro
     )
 
 
-URL_RE = re.compile(r"https?://([a-zA-Z0-9.\-]+\.[a-zA-Z]{2,})(?::\d+)?(?:/[^\s)\]]*)?")
+_HOST = r"[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}"
+# Group 1 is the user part of the authority, if any, and group 2 the host. A
+# browser ends the authority at /, ?, # or a backslash, so none is in group 1.
+URL_RE = re.compile(
+    r"https?://(?:([^\s/?#\\()\[\]<>\"]*)@)?(" + _HOST + r")(?::\d+)?(?:/[^\s)\]]*)?", re.IGNORECASE)
+_LEADING_HOST_RE = re.compile(_HOST)
 
 
 def is_allowed(host: str, *, allow_list) -> bool:
@@ -58,8 +65,8 @@ def scan(path: Path, *, allow_list) -> list[tuple[int, str]]:
         return findings
     for lineno, line in iter_non_code_lines(text):
         for m in URL_RE.finditer(line):
-            host = m.group(1)
-            if is_allowed(host, allow_list=allow_list):
-                continue
-            findings.append((lineno, host))
+            user_host = _LEADING_HOST_RE.match(m.group(1) or "")
+            for host in (user_host.group(0) if user_host else None, m.group(2)):
+                if host and not is_allowed(host, allow_list=allow_list):
+                    findings.append((lineno, host))
     return findings

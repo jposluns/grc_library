@@ -268,7 +268,8 @@ def scan_file(path: Path, counts: dict[str, int]) -> list[Finding]:
     # records the old-to-new rule-count correction; a new-gate row advances the
     # word-form gate count). Skip count-matching inside such a section, the
     # in-document analogue of .working/CHANGELOG.md being exempt. The section runs from
-    # its heading to the next heading of any level (or EOF).
+    # its heading to the next heading of any level (or EOF). The text of every
+    # other heading is matched like prose.
     # The `## Version history` skip and heading detection are a MARKDOWN
     # construct. In a `.py`/`.sh` file a leading ``#`` is a code COMMENT, not a
     # heading, and comment lines frequently carry gate-count idioms (a shell
@@ -286,7 +287,6 @@ def scan_file(path: Path, counts: dict[str, int]) -> list[Finding]:
             heading = re.match(r"^#{1,6}\s+(.*)$", line)
             if heading:
                 in_version_history = "version history" in heading.group(1).lower()
-                continue
             if in_version_history:
                 continue
         for pattern_name, pattern, kind in PATTERNS:
