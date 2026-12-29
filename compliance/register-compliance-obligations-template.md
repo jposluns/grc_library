@@ -2,8 +2,8 @@
 
 **Document Title:** Compliance Obligations Register Template\
 **Document Type:** Register\
-**Version:** 1.0.21\
-**Date:** 2026-10-27\
+**Version:** 1.1.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/README.md`](README.md), [`compliance/policy-compliance-and-audit-management.md`](policy-compliance-and-audit-management.md), [`compliance/policy-legal-and-regulatory-compliance.md`](policy-legal-and-regulatory-compliance.md), [`compliance/register-global-regulatory-applicability.md`](register-global-regulatory-applicability.md), [`compliance/matrix-grc-compliance-alignment.md`](matrix-grc-compliance-alignment.md), [`risk/standard-enterprise-risk-management.md`](../risk/standard-enterprise-risk-management.md), [`governance/register-document-index-and-classification.md`](../governance/register-document-index-and-classification.md)\
@@ -51,7 +51,7 @@ The Source Reference field must resolve the obligation to a single unambiguous s
 | **Contracts** | Counterparty *and* contract identifier or title *and* clause | `MSA with Acme Corp, §12.4 (Data Processing)`; `DPA-2026-014 §7` | `customer contract`; `vendor MSA` |
 | **Voluntary commitments** | Commitment identifier *and* specific pledge or principle | `UN Global Compact Principle 10`; `TCFD Recommendation B (Strategy) a` | `UN Global Compact`; `TCFD` |
 
-Where an obligation derives from multiple provisions of the same source, list each provision separately rather than collapsing to the standard name. Where the source is a draft or proposed instrument, include the draft identifier and date (e.g., `EU AI Act final text 13 June 2024 Article 9(2)`).
+Where an obligation derives from multiple provisions of the same source, list each provision separately rather than collapsing to the standard name. Where the source is a draft or proposed instrument, include the draft identifier and date (e.g., for a proposal of the European Commission, `COM(2025) 837 final, 19 November 2025, Article 3`).
 
 Drift in source versions is itself an obligation-management event: when the underlying standard or statute is updated (for example, a NIST SP publishes a new revision, or an ISO/IEC standard issues a new edition that supersedes a prior one), the register entry must be reviewed and the Source Reference updated as part of the review cycle defined under Ownership and monitoring fields.
 
@@ -116,8 +116,8 @@ Populate the register across the following obligation categories. Each category 
 | **Data Protection and Privacy** | GDPR, UK GDPR, PIPEDA, PIPL, LGPD, Quebec Law 25 | High |
 | **Information Security** | ISO/IEC 27001:2022, NIST CSF 2.0, sector-specific cybersecurity regulations | High |
 | **Trade and Customs Compliance** | CTPAT, PIP, AEO-S, BASC, NEEC, OEA, WCO SAFE, import/export regulations | High |
-| **AI and Algorithmic Systems** | EU AI Act, Canadian AI instruments (Treasury Board Directive on Automated Decision-Making; AIDA lapsed), proposed national AI regulations | High |
-| **Employment and Labour Law** | Employment standards legislation per jurisdiction | Medium |
+| **AI and Algorithmic Systems** | EU AI Act, Canadian AI instruments (among them the Treasury Board Directive on Automated Decision-Making (binding on federal institutions subject to the Policy on Service and Digital and on agents of Parliament, Directive sections 8.1 and 8.3, for systems in use, developed or procured after 1 April 2020, that make administrative decisions or related assessments about clients, or help to make them, sections 1.2 and 5 and Appendix A; for older systems, see section 7.2 of the [AI Compliance Policy](../ai/policy-ai-compliance.md)) and section 8.4 of the Ontario Employment Standards Act, 2000, with O. Reg. 476/24, on the disclosure, in public postings for jobs to be performed in Ontario, or partly outside it where that part continues the work in Ontario, that AI is used to screen, assess, or select applicants, for employers with 25 or more employees on the day of the posting, as a rule counted together with associated or related businesses under section 4 of that act; for conditions and exceptions, such as employment under federal jurisdiction, see section 3 of that act and the [Canada annex](../ai/jurisdictions/annex-ai-canada.md); AIDA lapsed), U.S. state and municipal laws on AI (section 7.5 of the [AI Compliance Policy](../ai/policy-ai-compliance.md)), proposed national AI regulations | High |
+| **Employment and Labour Law** | Employment standards legislation per jurisdiction (for section 8.4 of the Ontario Employment Standards Act, 2000, see the row on AI above) | Medium |
 | **Financial Compliance** | Anti-money laundering, financial reporting, tax obligations | Medium |
 | **Environmental and Sustainability** | Environmental reporting, emissions disclosure, TCFD | Medium |
 | **Contractual Obligations** | Material customer and supplier contractual commitments | Medium |

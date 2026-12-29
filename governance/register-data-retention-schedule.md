@@ -2,8 +2,8 @@
 
 **Document Title:** Data Retention Schedule\
 **Document Type:** Register\
-**Version:** 1.1.2\
-**Date:** 2026-10-27\
+**Version:** 1.2.0\
+**Date:** 2026-12-29\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`governance/standard-records-retention-and-destruction.md`](standard-records-retention-and-destruction.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../compliance/policy-legal-and-regulatory-compliance.md), [`governance/standard-delegation-of-authority.md`](standard-delegation-of-authority.md)\
@@ -44,6 +44,7 @@ This register defines the mandatory retention periods for each category of organ
 | Onboarding and offboarding checklists | 7 years after the date of departure or offboarding | Audit evidence |
 | Disciplinary and grievance records | 7 years after employment, contract, or engagement ends, or 5 years after resolution, whichever is longer | Legal defensibility |
 | Training completion records | 7 years after employment, contract, or engagement ends | Compliance evidence |
+| Publicly advertised job postings under Ontario law, and any associated application form | Postings: at least 3 years after the general public can no longer access the posting. Application forms, also those that applicants have filled in: 3 years from that same day; after these 3 years, the form of a person who was hired stays in the personnel file for the period of the first row of this table. For a posting that is evidence of compliance, such as one with the statement on AI: at least 7 years, and in any case until those 3 years have passed (see the next column) | Section 15(7.1) of the Ontario Employment Standards Act, 2000, in force since 1 January 2026: the employer keeps a copy of every such posting, with or without AI, or has someone keep it. On this library's reading, this also binds employers with fewer than 25 employees. For the same 3 years, the employer also keeps the application form that belongs to such a posting. The act names this form, but does not say whether it means only the form itself or also the forms that applicants have filled in; this schedule keeps both for these 3 years, in place of the default of 7 years for Confidential records (section 4 of the [Records Retention and Destruction Standard](standard-records-retention-and-destruction.md)). A posting that is evidence of compliance, for example of the disclosure under section 8.4 of that act, is kept for at least 7 years (section 7.2 of the [Legal and Regulatory Compliance Policy](../compliance/policy-legal-and-regulatory-compliance.md)). For which postings count, also where a job is performed partly outside Ontario, see section 2(1) of O. Reg. 476/24; for exceptions such as employment under federal jurisdiction, see section 3 of that act and the [Canada annex](../ai/jurisdictions/annex-ai-canada.md). |
 
 ### 2. Financial and accounting records
 
