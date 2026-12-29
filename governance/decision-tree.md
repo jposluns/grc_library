@@ -2,8 +2,8 @@
 
 **Document Title:** Adopter Decision Tree\
 **Document Type:** Guide\
-**Version:** 1.0.41\
-**Date:** 2026-12-27\
+**Version:** 1.0.43\
+**Date:** 2026-12-29\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`.claude/skills/corpus-management/docs/adopter-guide.md`](../.claude/skills/corpus-management/docs/adopter-guide.md), [`governance/register-document-index-and-classification.md`](../governance/register-document-index-and-classification.md), [`README.md`](../README.md), [`governance/worked-example.md`](worked-example.md)\
@@ -31,7 +31,7 @@ The canonical front door for adopters is [`governance/portal.md`](portal.md) (au
 1. Identify your organization's characteristics across the dimensions in **Section 1** (size, sector, jurisdiction, regulated activities, technology footprint).
 2. Read the **Section 2** baseline that applies to every adopter, in the order listed.
 3. Layer the **Section 3** sector-conditional content based on your sector (only the sub-directories that apply).
-4. Layer the **Section 4** jurisdiction-conditional content based on where you operate and where your data subjects are.
+4. Layer the **Section 4** jurisdiction-conditional content based on where you operate, where your data subjects are, and where your products and services are used (outside the EU too, read Section 4.2 if you make, sell, rent, lease, or otherwise supply products for the EU market, paid or free, provide digital or cloud services there, or supply data to recipients there).
 5. Layer the **Section 5** technical-capability content based on your stack and operations.
 6. Use the **Section 6** roadmap suggestions to phase adoption over 30 / 90 / 180 days (this tree's own starter / mid-market / enterprise sets in Sections 6.1 to 6.3, the starter set applying to any adopter; a deliberately distinct phasing from the implementation roadmap's 90 / 180 / 365-day reference calendar, which paces module composition rather than adopter size).
 
@@ -87,6 +87,15 @@ These bands select reading paths in this document. They are a different axis fro
 - Provide cloud services to US federal agencies (FedRAMP in scope)
 - Operate in the US as a health plan, a healthcare clearinghouse, or a healthcare provider that transmits health information electronically in connection with a covered transaction, such as a claim (45 CFR 160.102(a)(3)), or handle protected health information for one of these as a business associate or its subcontractor (HIPAA in scope)
 - Essential or important entity in the EU, by type and size or because a Member State identifies you, or provider of domain name registration services there (NIS 2 in scope)
+- Make, import, rebrand, substantially modify, or commercially supply (by sale or otherwise, paid or free) software, or hardware that can connect to a device or network, for the EU market, wherever you are established, or steward open-source software (EU Cyber Resilience Act in scope, with some exceptions; see Section 4.2)
+- Have one of these roles (EU Data Act in scope, with some exceptions; makers, digital and cloud service providers, and data holders that supply recipients in the EU are bound wherever they are established; see Section 4.2):
+  - make connected products (things that collect data on their use or surroundings and can pass them on, even only by cable or on the device) for the EU market, or sell, rent, lease, or use them there
+  - provide digital services for such products, or virtual assistants that interact with them, or use these services in the EU
+  - hold data from such products or services, or receive them at a user's request or under other EU-based law
+  - have terms on data in a contract with another firm
+  - demand data from firms, as a public body in the EU, for an emergency or another public task, or hold such data as a company or other legal person
+  - provide cloud services to customers in the EU, or buy them there
+  - offer data or data services in a data space, or supply smart contracts for sharing data, or deploy them for others by trade
 - Provide, rely on, or have to accept the EU Digital Identity Wallet, or provide trust services in the EU (eIDAS in scope)
 - Participate in a trusted-trader programme (BASC, CTPAT, AEO, PIP)
 - Develop, deploy, or procure AI systems (ISO/IEC 42001:2023 in scope; EU AI Act where it applies)
@@ -203,7 +212,7 @@ Read the sector-overview annex first, then the programme overlays for programmes
 
 ### 3.7 If "Other / general technology": no sector overlay
 
-Skip Section 3, except an entry for a law or programme in Section 1.4 that applies to you. Read the universal baseline (Section 2) and the jurisdiction-conditional (Section 4) and capability-conditional (Section 5) content; the library has no page of its own on two EU acts that may bind you too. The Cyber Resilience Act (Regulation (EU) 2024/2847) covers, with some exceptions, software or hardware made available on the EU market whose intended or reasonably foreseeable use includes a direct or indirect data connection to a device or network. It applies in full from 11 December 2027, but the reporting duties of its Article 14 have applied since 11 September 2026 (Article 71). The Data Act (Regulation (EU) 2023/2854) applies, among others, to manufacturers of connected products placed on the EU market, providers of related services, and providers of data processing services to customers in the EU.
+Skip Section 3, except an entry for a law or programme in Section 1.4 that applies to you. Read the universal baseline (Section 2) and the jurisdiction-conditional (Section 4) and capability-conditional (Section 5) content; two EU acts may bind you too. The Cyber Resilience Act (Regulation (EU) 2024/2847; see [`compliance/annex-eu-cyber-resilience-act.md`](../compliance/annex-eu-cyber-resilience-act.md)) covers, with some exceptions, software or hardware commercially supplied on the EU market, paid or free, whose intended or reasonably foreseeable use includes a direct or indirect data connection to a device or network. It applies in full from 11 December 2027, but its Chapter IV, on the bodies that assess conformity, has applied since 11 June 2026, and the reporting duties of its Article 14 since 11 September 2026 (Article 71). The Data Act (Regulation (EU) 2023/2854; see [`compliance/annex-eu-data-act.md`](../compliance/annex-eu-data-act.md)) applies, among others, to manufacturers of connected products placed on the EU market, providers of related services, and providers of data processing services to customers in the EU, wherever they are established, and to firms with terms on data in their contracts with other firms. Section 1.4 lists all roles.
 
 ---
 
@@ -229,6 +238,8 @@ For other jurisdictions (Australia, Singapore, India, Brazil, Japan, South Korea
 If in scope:
 
 - EU NIS 2 (essential or important entities, and providers of domain name registration services): [`compliance/annex-nis-2-implementation.md`](../compliance/annex-nis-2-implementation.md)
+- EU Cyber Resilience Act (whatever your sector and wherever you are established, if you make, import, rebrand, substantially modify, or commercially supply (by sale or otherwise, paid or free) software, or hardware that can connect to a device or network, for the EU market, or are a steward of open-source software; manufacturers report under Article 14 since 11 September 2026, the rest applies from 11 December 2027, except Chapter IV, on the bodies that assess conformity, since 11 June 2026, and the page says from when stewards and those who rebrand or substantially modify should report): [`compliance/annex-eu-cyber-resilience-act.md`](../compliance/annex-eu-cyber-resilience-act.md)
+- EU Data Act (whatever your sector, if you have one of its roles in Section 1.4, among them firms with terms on data in contracts with other firms, public bodies that ask for data and those they ask, and data space participants; applies since 12 September 2025, the design duty to products placed on the market after 12 September 2026, and cloud switching charges end on 12 January 2027): [`compliance/annex-eu-data-act.md`](../compliance/annex-eu-data-act.md)
 
 ### 4.3 Trusted-trader jurisdictions
 
@@ -349,7 +360,7 @@ These are illustrative rather than prescriptive. Adapt to your context.
 1. Universal baseline orientation (2.1) and governance core (2.2): read.
 2. Universal baseline risk and compliance foundation (2.3): read.
 3. Identify your sector and read the sector index README (3.x).
-4. Identify your jurisdiction and read the relevant privacy annex (4.1).
+4. Identify your jurisdiction and read the relevant privacy annex (4.1), and Section 4.2 if one of its laws applies to you.
 5. Map the library's roles ([`register-role-authority.md`](../governance/register-role-authority.md)) to people in your organization.
 6. Decide which library documents you will adopt as-is, adapt, or omit.
 
@@ -359,7 +370,7 @@ Deliverable: a one-page adoption plan listing the library documents you will ope
 
 1. Adopt the universal baseline policies and standards (2.3, 2.4, 2.5).
 2. Implement sector-conditional content (Section 3).
-3. Implement the privacy jurisdiction content for your operating regions (4.1).
+3. Implement the privacy jurisdiction content for your operating regions (4.1), and Section 4.2 if one of its laws applies to you.
 4. Stand up the incident-response procedure (Section 2.4 item 16) and run a tabletop.
 5. Stand up the supplier due-diligence procedure (Section 2.7 item 23).
 6. Run an initial gap-assessment using the [maturity scorecard](maturity-scorecard.md).
@@ -369,7 +380,7 @@ Deliverable: an operating GRC programme covering the baseline.
 ### 6.3 180-day expansion (large enterprise / multi-national)
 
 1. Add capability-conditional content (Section 5) for AI, cloud, software development, identity, OT, crypto-assets as applicable.
-2. Add jurisdiction-conditional content for every jurisdiction in which you operate.
+2. Add jurisdiction-conditional content (Section 4) for every jurisdiction in which you operate, in which your data subjects are, or for whose market you make or supply products or services.
 3. Implement the resilience programme (Section 2.6) end-to-end including testing.
 4. Establish the metrics, KPIs, and assurance cycles documented in [`governance/framework-metrics-monitoring-and-performance-reporting.md`](../governance/framework-metrics-monitoring-and-performance-reporting.md) and [`governance/framework-continuous-assurance-and-improvement.md`](../governance/framework-continuous-assurance-and-improvement.md).
 
@@ -389,11 +400,11 @@ Universal baseline (Section 2), then `compliance/logistics/` (3.1), then the CTP
 
 **"I'm a 5-person early-stage SaaS in the UK with no specific sector. What do I read first?"**
 
-Universal baseline orientation (2.1), governance core (2.2, but treat as aspirational; many roles will collapse to the founder), risk policy (2.3 item 9), security policy (2.4 item 13), incident response (2.4 item 16), UK privacy annex (4.1). Aim for a minimum-viable governance posture rather than full adoption; see [`governance/guideline-minimum-viable-governance-structure.md`](../governance/guideline-minimum-viable-governance-structure.md) for how to consolidate roles.
+Universal baseline orientation (2.1), governance core (2.2, but treat as aspirational; many roles will collapse to the founder), risk policy (2.3 item 9), security policy (2.4 item 13), incident response (2.4 item 16), UK privacy annex (4.1), and Section 4.2 if you have customers in the EU. Aim for a minimum-viable governance posture rather than full adoption; see [`governance/guideline-minimum-viable-governance-structure.md`](../governance/guideline-minimum-viable-governance-structure.md) for how to consolidate roles.
 
 **"I'm a multinational healthcare system. Where do I start?"**
 
-Universal baseline (Section 2). Then `compliance/healthcare/` (3.3). Then privacy jurisdiction annexes for every country your patients reside in or where data is processed (4.1). Then capability-conditional sections for AI (5.1) if you operate clinical AI, cloud (5.2), identity (5.4). US HIPAA has a dedicated operational overlay in the healthcare sector (`compliance/healthcare/annex-healthcare-united-states.md`, see 3.3).
+Universal baseline (Section 2). Then `compliance/healthcare/` (3.3). Then privacy jurisdiction annexes for every country your patients reside in or where data is processed (4.1), and Section 4.2 if one of its laws applies to you. Then capability-conditional sections for AI (5.1) if you operate clinical AI, cloud (5.2), identity (5.4). US HIPAA has a dedicated operational overlay in the healthcare sector (`compliance/healthcare/annex-healthcare-united-states.md`, see 3.3).
 
 **"I'm building AI products. Where do I start?"**
 
