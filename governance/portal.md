@@ -225,7 +225,7 @@ The GRC programme leadership needs the controlled vocabulary, registers, matrice
 
 ### Annex
 
-- [AI-Specific Risk Methodology Annex](../risk/annex-ai-risk-methodology.md) (maturity: Baseline)
+- [AI-Specific Risk Methodology Annex](../risk/annex-ai-risk-methodology.md) (maturity: Mature)
 - [BASC Programme Overview Annex](../compliance/logistics/annex-basc-programme-overview.md) (maturity: Mature)
 - [Canada Public Sector GRC Requirements Annex](../compliance/public-sector/annex-canada-public-sector-requirements.md) (maturity: Draft)
 - [DORA Implementation Annex](../compliance/financial-services/annex-dora-implementation.md) (maturity: Draft)
@@ -283,7 +283,7 @@ The GRC programme leadership needs the controlled vocabulary, registers, matrice
 ### Policy
 
 - [BASC Information Security Policy](../compliance/logistics/policy-basc-information-security.md) (maturity: Mature)
-- [Compliance, Audit, and CAPA Management Policy](../compliance/policy-compliance-and-audit-management.md) (maturity: Baseline)
+- [Compliance, Audit, and CAPA Management Policy](../compliance/policy-compliance-and-audit-management.md) (maturity: Mature)
 - [Digital Twin and Simulation Governance Policy](../governance/policy-digital-twin-and-simulation-governance.md) (maturity: Baseline)
 - [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (maturity: Mature)
 - [Legal and Regulatory Compliance Policy](../compliance/policy-legal-and-regulatory-compliance.md) (maturity: Mature)
@@ -319,7 +319,7 @@ The GRC programme leadership needs the controlled vocabulary, registers, matrice
 - [BASC IT and Information Security Responsibilities](../compliance/logistics/register-basc-it-responsibilities.md) (maturity: Mature)
 - [Canada PIP IT and Cybersecurity Compliance Controls Register](../compliance/logistics/register-pip-canada-controls.md) (maturity: Mature)
 - [Canonical Citations Register](../governance/register-canonical-citations.md) (maturity: Mature)
-- [Compliance Obligations Register Template](../compliance/register-compliance-obligations-template.md) (maturity: Baseline)
+- [Compliance Obligations Register Template](../compliance/register-compliance-obligations-template.md) (maturity: Mature)
 - [Coverage Gap Analysis Register](../governance/register-coverage-gaps.md) (maturity: Mature)
 - [Crypto-Asset Domain Inventory Register](../crypto/register-crypto-asset-inventory.md) (maturity: Draft)
 - [Data Retention Schedule](../governance/register-data-retention-schedule.md) (maturity: Mature)
@@ -423,7 +423,7 @@ Security architects need the dev-security standards, the AI security guides, the
 
 - [AI Assurance Case Procedure](../ai/procedure-ai-assurance-case.md) (maturity: Baseline)
 - [AI Audit Procedure](../ai/procedure-ai-audit.md) (maturity: Mature)
-- [AI Evaluation Procedure](../ai/procedure-ai-evaluation.md) (maturity: Baseline)
+- [AI Evaluation Procedure](../ai/procedure-ai-evaluation.md) (maturity: Mature)
 - [AI Model Lifecycle Management Procedure](../ai/procedure-ai-model-lifecycle-management.md) (maturity: Mature)
 - [AI Model Risk Assessment Procedure](../ai/procedure-ai-model-risk-assessment.md) (maturity: Baseline)
 - [AI System Impact Assessment Procedure](../ai/procedure-ai-system-impact-assessment.md) (maturity: Baseline)
@@ -626,7 +626,7 @@ The Chief Compliance Officer needs the compliance and audit policies, the regula
 ### Policy
 
 - [BASC Information Security Policy](../compliance/logistics/policy-basc-information-security.md) (maturity: Mature)
-- [Compliance, Audit, and CAPA Management Policy](../compliance/policy-compliance-and-audit-management.md) (maturity: Baseline)
+- [Compliance, Audit, and CAPA Management Policy](../compliance/policy-compliance-and-audit-management.md) (maturity: Mature)
 - [Legal and Regulatory Compliance Policy](../compliance/policy-legal-and-regulatory-compliance.md) (maturity: Mature)
 
 ### Procedure
@@ -643,7 +643,7 @@ The Chief Compliance Officer needs the compliance and audit policies, the regula
 - [BASC IT Compliance Monitoring and KPIs](../compliance/logistics/register-basc-it-compliance-kpis.md) (maturity: Mature)
 - [BASC IT and Information Security Responsibilities](../compliance/logistics/register-basc-it-responsibilities.md) (maturity: Mature)
 - [Canada PIP IT and Cybersecurity Compliance Controls Register](../compliance/logistics/register-pip-canada-controls.md) (maturity: Mature)
-- [Compliance Obligations Register Template](../compliance/register-compliance-obligations-template.md) (maturity: Baseline)
+- [Compliance Obligations Register Template](../compliance/register-compliance-obligations-template.md) (maturity: Mature)
 - [Crypto-Asset Domain Inventory Register](../crypto/register-crypto-asset-inventory.md) (maturity: Draft)
 - [Global Regulatory Applicability Register](../compliance/register-global-regulatory-applicability.md) (maturity: Baseline)
 - [US CTPAT IT and Cybersecurity Compliance Controls Register](../compliance/logistics/register-ctpat-united-states-it-controls.md) (maturity: Mature)

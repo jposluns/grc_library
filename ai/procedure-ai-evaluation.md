@@ -2,8 +2,8 @@
 
 **Document Title:** AI Evaluation Procedure\
 **Document Type:** Procedure\
-**Version:** 1.0.16\
-**Date:** 2026-10-27\
+**Version:** 1.1.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`ai/charter-ai-governance-council.md`](charter-ai-governance-council.md), [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md), [`ai/framework-ai-model-documentation-and-transparency.md`](framework-ai-model-documentation-and-transparency.md), [`ai/procedure-ai-model-lifecycle-management.md`](procedure-ai-model-lifecycle-management.md), [`security/policy-acceptance-into-service.md`](../security/policy-acceptance-into-service.md)\
@@ -100,7 +100,7 @@ An AI evaluation is required when:
 
 ### 2.6 Compliance
 
-- Verify alignment with applicable regulations: GDPR, EU AI Act, and the current Canadian AI instruments (the Treasury Board Directive on Automated Decision-Making, binding on Government of Canada institutions subject to the Policy on Service and Digital (Directive section 8.1), and the voluntary federal Code of Conduct on Generative AI; AIDA lapsed and is not in force).
+- Verify alignment with applicable regulations: GDPR, EU AI Act, U.S. state and municipal laws on AI (section 7.5 of the [AI Compliance Policy](policy-ai-compliance.md)), and the current Canadian AI instruments, among them the Treasury Board Directive on Automated Decision-Making (binding on federal institutions subject to the Policy on Service and Digital and on agents of Parliament, Directive sections 8.1 and 8.3, for systems in use, developed or procured after 1 April 2020, that make administrative decisions or related assessments about clients, or help to make them, sections 1.2 and 5 and Appendix A; for older systems, see section 7.2 of the [AI Compliance Policy](policy-ai-compliance.md)), the voluntary federal Code of Conduct on Generative AI, and, since 1 January 2026, section 8.4 of the Ontario Employment Standards Act, 2000, with O. Reg. 476/24. Under it, an employer with 25 or more employees on the day of the posting, as a rule counted together with associated or related businesses under section 4 of that act, must say in a public posting for a job to be performed in Ontario, or partly outside it where that part continues the work in Ontario, that it uses AI to screen, assess, or select applicants; for conditions and exceptions, such as employment under federal jurisdiction, see section 3 of that act and the [Canada annex](jurisdictions/annex-ai-canada.md). AIDA lapsed and is not in force.
 - Confirm the organizational AI risk classification is current and accurate.
 - Validate that required documentation (Model Card, AI-IA) is complete.
 
