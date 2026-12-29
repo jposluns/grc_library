@@ -2,8 +2,8 @@
 
 **Document Title:** Incident Escalation Matrix\
 **Document Type:** SOP\
-**Version:** 1.4.2\
-**Date:** 2026-10-26\
+**Version:** 2.0.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md), [`resilience/procedure-security-incident-reporting-and-escalation.md`](../resilience/procedure-security-incident-reporting-and-escalation.md), [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md), [`resilience/plan-business-continuity-and-crisis-management.md`](../resilience/plan-business-continuity-and-crisis-management.md), [`operations/framework-it-service-management.md`](../operations/framework-it-service-management.md)\
@@ -59,7 +59,7 @@ Where a case meets the criteria of more than one level, the more severe level ap
 | CIO | Phone | Email + SMS |
 | CEO | Phone | Email + personal mobile |
 | Legal Counsel | Email / phone | Collaboration platform |
-| Data Protection Officer (DPO) | Email / collaboration platform | Phone |
+| Data Protection Officer (DPO) | Email / collaboration platform; phone for a supplier's breach notice outside business hours | Phone |
 | External IR Partner | Hotline | Partner portal |
 
 Actual contact details (names, numbers, emails) are maintained in the confidential IR Contact Register held by the CISO. This SOP references roles only.
@@ -72,17 +72,25 @@ Actual contact details (names, numbers, emails) are maintained in the confidenti
 | --- | --- |
 | Incident that involves or may involve personal data held or processed by the organization, its processors, or its sub-processors, whatever its severity | Data Protection Officer (DPO), referred without delay for breach assessment, per the Security Incident Response Procedure ([`security/procedure-security-incident-response.md`](procedure-security-incident-response.md)) section 4.2 step 6 |
 | Confirmed or suspected personal data breach | Data Protection Officer (DPO); Legal Counsel; initiate regulatory notification assessment |
+| Incident that may have to be reported under a rule outside privacy law that applies or may apply to the organization, whatever its severity. Examples: an incident that may be significant under Article 23(3) of the NIS 2 Directive (Directive (EU) 2022/2555); an incident that may be a major ICT-related incident under Article 19 of DORA (Regulation (EU) 2022/2554); an incident that a sector rule may require the organization to report | CISO and Legal Counsel, both notified at once, also for a P3 or P4. Legal Counsel starts the assessment of reporting duties at once; under the China Cybersecurity Law, the CISO makes it for an incident without personal data and the DPO for one with personal data ([`security/procedure-security-incident-response.md`](procedure-security-incident-response.md) section 6.2, step 1). Time limits can run from the moment the organization becomes aware, so the assessment does not wait for containment. Legal Counsel owns the notification unless the applicable domain procedure assigns it elsewhere ([`compliance/policy-legal-and-regulatory-compliance.md`](../compliance/policy-legal-and-regulatory-compliance.md) section 8.1). For the criteria and time limits, see the [NIS 2 annex](../compliance/annex-nis-2-implementation.md), the [DORA annex](../compliance/financial-services/annex-dora-implementation.md) and the sector annexes in [`compliance/`](../compliance/); for an OT incident, see also [`operations/ot/procedure-ot-incident-response.md`](../operations/ot/procedure-ot-incident-response.md) section 11.2 |
 | Ransomware deployment | CEO, CFO, Board notification pathway; external IR partner engaged immediately |
-| Threat actor present in production environment or active anywhere else in the environment | External IR partner activated; affected systems isolated immediately |
+| Threat actor present in production environment or active anywhere else in the environment | The CISO engages the external IR partner. The SOC lead on duty decides at once on cutting affected systems off: see "Cutting affected systems off the network" below this table |
 | Customer system or data impacted | Legal Counsel for contract obligations review; customer notification assessment |
-| Sector-programme data involved (where the organization participates in a covered programme) | Sector-conditional role per the relevant sector annex (for example, a BASC Regional Compliance Officer for trade or customs data) notified per the annex's stated timeframe; see [`compliance/`](../compliance/) |
-| Media or external parties involved | Communications Director and CEO manage all external statements |
+| Sector-programme data involved, or a security incident or suspicious activity that may affect operations or a supply chain that the programme covers (where the organization participates in a covered programme) | Sector-conditional role per the relevant sector annex (for example, a BASC Regional Compliance Officer for trade or customs data), notified in the time that the annex states; see [`compliance/`](../compliance/). For a BASC trade data breach, that officer is notified immediately ([`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md) section 5.2). Where no sector annex defines the role, the time or the escalation path, those that the Chief Compliance Officer defines and records in the Compliance Obligations Register apply ([`compliance/policy-legal-and-regulatory-compliance.md`](../compliance/policy-legal-and-regulatory-compliance.md) section 8.2). The sector-conditional role coordinates the notices that the programme requires, and Legal Counsel advises ([`security/procedure-security-incident-response.md`](procedure-security-incident-response.md) section 2.1). For BASC, these include timely notice to the competent authorities and the interested parties involved (BASC International Security Standard 6.0.2, clause 2.4, or 6.0.3, clause 2.2). For a CTPAT member, they include, as applicable, reports to its Supply Chain Security Specialist, the closest port of entry, any pertinent law enforcement agencies, and business partners that may be part of the affected supply chain. Notice to U.S. Customs and Border Protection (CBP) is given as soon as feasible and before any conveyance or instrument of international traffic crosses the border (CTPAT Minimum Security Criteria for U.S. Customs Brokers, March 2020, criterion 7.23; other entity types confirm their criteria with CBP) |
+| Media or external parties involved | Communications Director and CEO manage all external statements. The CEO approves every public statement, after advice from Legal Counsel ([`security/procedure-security-incident-response.md`](procedure-security-incident-response.md) section 6.4) |
+
+**Cutting affected systems off the network:**
+
+- **Who decides:** in an attack, the SOC lead on duty, at once, under [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md) section 2.2. The Incident Commander, the CISO, and the CIO are told at the same time, at any severity; the cut does not wait for them. The same section covers disabling a stolen administrator or service account. Any other isolation needs the direction of the role that holds this authority under that section.
+- **Safety and care:** Case B in that section binds every role that decides. For a system that is part of safety or care, or that may be, the milder cut around it comes first, at once. The system itself is cut off only when a compensating control keeps people from harm and the place has said yes.
+- **Evidence:** it is captured before any containment action that could alter system state, as section 5.1 of that procedure requires. Cutting a system off under section 2.2 does not wait for capture.
+- **OT incident:** [`operations/ot/procedure-ot-incident-response.md`](../operations/ot/procedure-ot-incident-response.md) also governs: safety first (section 3.1), the joint containment decision (section 7.1), the Process Safety Engineer's approval for safety-instrumented systems (section 7.2), evidence during containment (section 7.4), and the plant list (section 7.5).
 
 ---
 
 ## Out-of-hours escalation
 
-For P1 incidents occurring outside business hours, the SOC must attempt phone contact with the CISO/CIO immediately. If unreachable within 15 minutes, escalate to the CEO.
+For P1 incidents occurring outside business hours, the SOC must attempt phone contact with the CISO/CIO immediately. If unreachable within 15 minutes, escalate to the CEO. These calls do not hold up cutting a system off: section 2.2 of [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md) lets the SOC lead on duty do that at once, and says when people's safety or care comes first.
 
 On-call responsibility rotates as documented in the IR Contact Register. The P2 notification clocks in the escalation matrix must continue outside business hours: SOC Manager within 30 minutes, CISO within 1 hour, and CIO within 2 hours. Only non-urgent follow-up investigation and remediation may wait until business hours when containment is confirmed, provided monitoring continues and applicable response and reporting deadlines are met; if containment is not confirmed, the incident must be treated as P1.
 

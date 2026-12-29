@@ -2,8 +2,8 @@
 
 **Document Title:** Patch Management Procedure\
 **Document Type:** Procedure\
-**Version:** 1.0.29\
-**Date:** 2026-10-27\
+**Version:** 1.1.0\
+**Date:** 2026-12-29\
 **Owner:** IT Operations Lead\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md), [`operations/procedure-change-management-and-configuration-control.md`](procedure-change-management-and-configuration-control.md), [`security/policy-information-security.md`](../security/policy-information-security.md)\
@@ -67,9 +67,24 @@ IT Operations reviews newly published CISA KEV entries daily and acts immediatel
 
 The internal Emergency tier and its clock, including initial classification and reclassification, are governed by [Vulnerability Management Procedure](../security/procedure-vulnerability-management.md) section 2. These internal tiers do not establish equivalence to, or stricter deadlines than, CISA BOD 26-04. That directive binds US Federal Civilian Executive Branch agencies and sets its own remediation timelines and clock start: the earlier of KEV listing or agency enumeration or identification of the vulnerability on an asset together with the required CDM dashboard update. Federal adopters subject to the directive follow it wherever it is stricter, for both KEV and non-KEV vulnerabilities; internal confirmation and assignment do not postpone the directive's clock.
 
+**Power grid systems (NERC CIP).** This paragraph binds a Responsible Entity under NERC Reliability Standard CIP-007, for its high and medium impact Bulk Electric System (BES) Cyber Systems and their associated electronic access control or monitoring systems, physical access control systems, and protected cyber assets. Under CIP-007-7.1, it also covers the Shared Cyber Infrastructure (SCI) that supports any of these.
+
+- **Times:** at least once every 35 calendar days, the entity evaluates whether newly released security patches from its documented sources apply. Within 35 calendar days of completing that evaluation, it applies each applicable patch, creates a dated mitigation plan, or revises an existing one. The plan states the planned actions and a timeframe, and is carried out in that timeframe unless the CIP Senior Manager or delegate approves a revision or an extension (Requirement R2, Parts 2.1 to 2.4, with the same times in CIP-007-6 and CIP-007-7.1).
+- **Start of CIP-007-7.1:** under its implementation plan, CIP-007-7.1 takes effect on the first day of the first calendar quarter that is 24 months after the effective date of the order by which the governmental authority approves it. Where no such approval is required, the 24 months run from the adoption by the NERC Board of Trustees. The authority or the jurisdiction may set another date. In the United States, the Federal Energy Regulatory Commission issued its order on 2026-03-19.
+- **Until then:** until CIP-007-7.1 takes effect, the entity must comply with CIP-007-6, or with CIP-007-7.1 from one of the early adoption dates that the plan offers. An entity that selects such a date notifies the applicable Regional Entities within 15 calendar days after it. The entity checks which version is in force for it.
+- **With the timelines above:** these times apply in addition to the Deployment Timelines: the earlier deadline governs, and a mitigation plan does not replace an exception under section 4.
+
 ---
 
 ## 2. Patch testing
+
+**Source and integrity check.** Before a patch is tested or deployed, confirm that it comes from a trusted source and check its integrity, for example against the publisher's signature or hash. This applies to every patch, Emergency patches included. A patch that fails the check is not tested or deployed. For security patches, the check is a legal duty for the entities within the scope of Implementing Regulation (EU) 2024/2690 (Annex, point 6.6.1(c)), which the [NIS 2 Implementation Annex](../compliance/annex-nis-2-implementation.md) names. For all others it is the organization's own rule, in line with NIST SP 800-40 Rev. 4, sections 2.3.1 and 2.3.2. For OT patches, section 11.2.2 of the [OT/ICS Security Standard](ot/standard-ot-ics-security.md) also applies.
+
+**Further duties of the entities within the scope of Implementing Regulation (EU) 2024/2690** (Annex, points 6.6.1 and 6.6.2), Emergency patches included:
+
+- They apply each security patch within a reasonable time after it becomes available (point 6.6.1(a)). The Deployment Timelines in section 1 set the latest time.
+- They test each security patch before it is applied in a production system (point 6.6.1(b)). Section 2.2 does not lift this duty. The point does not say how long or how deep the test must be, so an Emergency patch can get a short test that fits the 24 hours.
+- Where no patch is available, or they choose not to apply one because its disadvantages outweigh its cybersecurity benefits, they take additional measures and accept the residual risk (point 6.6.1(d)). They document and substantiate the reasons for not applying a patch (point 6.6.2). Section 4 applies.
 
 ### 2.1 Staging requirement
 
@@ -77,7 +92,7 @@ Standard patch classifications (Critical, High, Medium, Low) require deployment 
 
 ### 2.2 Emergency patch exception
 
-Emergency patches may be deployed directly to production without prior staging when the 24-hour window makes staging impractical. Direct-to-production Emergency deployments must include:
+Emergency patches may be deployed directly to production without prior staging when the 24-hour window makes staging impractical. The entities within the scope of Implementing Regulation (EU) 2024/2690 still test the patch before production, as the start of section 2 sets. Direct-to-production Emergency deployments must include:
 
 1. Pre-deployment backup or snapshot of affected systems.
 2. Rollback plan documented before deployment commences.
@@ -112,6 +127,8 @@ Authorization follows the change class determined in section 1, including its Em
 
 All deployments, regardless of classification, must be documented in the ITSM platform with the patch identifier, affected systems, deployment timestamp, and post-deployment verification result.
 
+Where an emergency kept an entity within the scope of Implementing Regulation (EU) 2024/2690 from following the regular change management procedures, it also documents there the result of the change and why the procedures could not be followed (Annex, point 6.4.3).
+
 ---
 
 ## 4. Exceptions and deferrals
@@ -124,6 +141,7 @@ Where an operational dependency prevents patching within the required SLA, for e
 | **Risk rating** | A deferral of an Emergency-severity item (an actively exploited vulnerability) is assigned at least a High risk rating, so the risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (§4.2.2) routes its approval to the Executive Committee or Board Risk Committee. This is a risk-rating floor for actively-exploited items, not a per-document approver override, and it is at least as strong as any prior fixed sign-off. |
 | **Documentation** | Business justification; risk assessment; compensating controls implemented; target remediation date. |
 | **Maximum deferral** | Per the exception maximums in [`procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md) section 6 (the single source of truth): 30 days for Emergency (mapped to Critical for exception duration), Critical and High; 90 days for Medium; 180 days for Low. |
+| **NERC CIP systems** | An exception or deferral does not extend the NERC CIP times in section 1. |
 | **Compensating controls** | Required for all Critical and High deferrals. Examples: network isolation, WAF rule, egress restriction, enhanced monitoring. |
 | **Register** | All exceptions logged in the Exception Register with status and review dates tracked. |
 | **Review** | Open exceptions reviewed monthly by IT Operations and the CISO. A deferral extended beyond its class maximum is a renewal under §4.3.5 of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (original approving authority, then ERC, then Board Risk Committee) and must stay within the §4.3.4 cumulative ceiling. |
@@ -137,7 +155,7 @@ End-of-life (EOL) systems no longer receive security patches from vendors. No EO
 Upon a system reaching EOL status:
 
 1. IT Operations immediately notifies the relevant System Owner and the CISO.
-2. The CIO is notified within 24 hours of confirmed EOL status in production.
+2. An EOL system in production is escalated to the CIO immediately, as section 5 of the [Vulnerability Management Procedure](../security/procedure-vulnerability-management.md) requires.
 3. A formal risk acceptance or decommission plan must be approved and documented within 30 days.
 4. Where risk acceptance is approved, enhanced compensating controls are mandatory: network segmentation, access restriction, and continuous monitoring.
 5. EOL status and associated exceptions are reviewed monthly until the system is decommissioned or replaced.

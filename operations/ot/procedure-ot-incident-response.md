@@ -2,8 +2,8 @@
 
 **Document Title:** OT Incident Response Procedure\
 **Document Type:** Procedure\
-**Version:** 1.3.4\
-**Date:** 2026-11-01\
+**Version:** 2.0.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`operations/ot/README.md`](README.md), [`operations/ot/annex-ot-security-overview.md`](annex-ot-security-overview.md), [`operations/ot/standard-ot-ics-security.md`](standard-ot-ics-security.md), [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md), [`security/sop-incident-escalation-matrix.md`](../../security/sop-incident-escalation-matrix.md), [`resilience/procedure-cross-domain-incident-coordination.md`](../../resilience/procedure-cross-domain-incident-coordination.md), [`resilience/procedure-security-incident-reporting-and-escalation.md`](../../resilience/procedure-security-incident-reporting-and-escalation.md), [`resilience/standard-business-continuity-and-disaster-recovery.md`](../../resilience/standard-business-continuity-and-disaster-recovery.md), [`resilience/template-lessons-learned.md`](../../resilience/template-lessons-learned.md), [`risk/procedure-risk-register.md`](../../risk/procedure-risk-register.md), [`compliance/procedure-capa.md`](../../compliance/procedure-capa.md), [`compliance/annex-nis-2-implementation.md`](../../compliance/annex-nis-2-implementation.md), [`compliance/energy-and-utilities/annex-energy-and-utilities-sector-requirements.md`](../../compliance/energy-and-utilities/annex-energy-and-utilities-sector-requirements.md), [`governance/register-canonical-citations.md`](../../governance/register-canonical-citations.md), [`governance/register-glossary.md`](../../governance/register-glossary.md)\
@@ -85,7 +85,7 @@ Operators, engineers, or vendors who observe suspected compromise must report ra
 | **Vendor Liaison** | OT vendor or integrator point-of-contact; coordinates vendor diagnostic and recovery activity per the standard's vendor remote-access controls. |
 | **Communications Owner** | Manages internal and external communications including regulatory notifications, except the personal data breach notifications: for a personal data breach, the Data Protection Officer decides and submits the personal data breach notifications, and Legal Counsel determines the notification obligations by jurisdiction and approves notification content ([`privacy/procedure-data-protection-and-privacy-breach-response.md`](../../privacy/procedure-data-protection-and-privacy-breach-response.md) §2.1). This exception covers the personal data breach notifications only; the Communications Owner and Legal Counsel keep every other notification for the same incident (section 11.2). |
 | **Legal Counsel** | Advises on regulatory notification obligations, evidence handling, vendor contractual cooperation. |
-| **External IR Partner** | Engaged at the Incident Commander's discretion for P1 incidents requiring specialist OT-IR capability. |
+| **External IR Partner** | Engaged by the CISO for P1 incidents ([`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md) §2.1); the Incident Commander says whether specialist OT-IR capability is needed. |
 
 ---
 
@@ -152,7 +152,7 @@ This situational awareness drives the containment plan in Phase 2.
 
 ### 7.1 Containment decision framework
 
-Containment actions in OT carry production-impact risk that does not arise in IT. The Incident Commander, OT Security Lead, Plant Manager, and (where safety is implicated) Process Safety Engineer must jointly decide between containment options.
+Containment actions in OT carry production-impact risk that does not arise in IT. The Incident Commander, OT Security Lead, Plant Manager, and (where safety is implicated) Process Safety Engineer must jointly decide between containment options. In an attack, there are two exceptions: a step on the signed plant list (section 7.5) and, under section 2.2 of [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md), the milder cut and the cut of a system, or the disabling of a stolen administrator or service account, that is not part of safety or care. For both exceptions, the Incident Commander's and the Plant Manager's authorizations in section 4 are not needed either; section 7.2 always applies.
 
 | Option | When appropriate | Trade-offs |
 | --- | --- | --- |
@@ -171,7 +171,7 @@ Containment actions in OT carry production-impact risk that does not arise in IT
 
 ### 7.3 Vendor remote-access containment
 
-7.3.1 On declaration of any P1 or P2 incident, vendor remote-access sessions to the affected zones are terminated and re-establishment is prohibited until the OT Security Lead approves resumption.
+7.3.1 On declaration of any P1 or P2 incident, vendor remote-access sessions to the affected zones are terminated and re-establishment is prohibited until the OT Security Lead approves resumption. A session on which safety or care depends, or may depend, ends only under Case B in section 2.2 of [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md).
 
 7.3.2 Vendor remote-access logs covering the period of suspected compromise are preserved before terminating sessions where possible.
 
@@ -184,9 +184,27 @@ Containment actions in OT carry production-impact risk that does not arise in IT
 - Capture network-traffic snapshots from conduit boundaries.
 - Document the alarm queue contents.
 
-7.4.2 Where preservation and containment conflict on time, the Incident Commander decides. The decision is documented in the incident record.
+7.4.2 Where preservation and containment conflict on time, the Incident Commander decides. The decision is documented in the incident record. The exceptions in section 7.1 do not wait for this capture.
 
 7.4.3 Evidence is stored per the records retention standard ([`governance/standard-records-retention-and-destruction.md`](../../governance/standard-records-retention-and-destruction.md)) with longer retention for safety-implicated incidents per applicable safety regulation.
+
+### 7.5 Plant list: steps agreed in advance for an attack
+
+7.5.1 In an attack, the SOC lead on duty may take a step on the signed plant list without the joint decision in section 7.1. The signatures on the list give the approvals that sections 4 and 7.1 require, for that step only. A step that is not on the list still needs the joint decision, apart from the other exception in section 7.1.
+
+7.5.2 The plant list:
+
+- names each piece of equipment one by one, with the step that may be taken, the compensating control in place that keeps people from harm, the way back, and who carries out the way back;
+- names the states of the plant in which the step may not be taken, and the visible sign by which the SOC lead confirms the state. A step without such a sign is not listed;
+- says for each workstation whether it shows the operators the process, even if it looks like an ordinary one;
+- holds no step that affects a safety-instrumented system: section 7.2 always applies there;
+- is signed by the Plant Manager and, where a step can affect safety, by the Process Safety Engineer. A signature ends when the signer leaves the role;
+- has an end date. An expired list counts as no list;
+- is also kept as a copy outside the network.
+
+7.5.3 The plant can strike a step from the list at once, at any time, and tells the SOC lead on duty, who strikes it on every copy that the SOC holds.
+
+7.5.4 Before taking a step, the SOC lead tries the control room first. If the control room says no, the step is not taken. If nobody there answers, the SOC lead takes the step only after confirming the state of the plant by the sign on the list. The OT Security Lead reviews each use within 24 hours.
 
 ---
 
@@ -300,7 +318,7 @@ These windows are indicative; the resilience domain's BC/DR standard ([`resilien
 - Safety management is notified within 1 hour for any SIS-implicated or safety-consequential incident.
 - Executive leadership is notified for P1 and P2 incidents per the incident escalation matrix ([`security/sop-incident-escalation-matrix.md`](../../security/sop-incident-escalation-matrix.md)).
 
-11.1.2 No public-facing statement about an OT incident is issued without Communications Owner approval and Legal Counsel review.
+11.1.2 No public-facing statement about an OT incident is issued until the CEO has approved it, after advice from Legal Counsel. The Communications Owner prepares and issues it.
 
 ### 11.2 External communications
 

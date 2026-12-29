@@ -2,11 +2,11 @@
 
 **Document Title:** Asset Inventory Register\
 **Document Type:** Register\
-**Version:** 1.2.0\
-**Date:** 2026-12-08\
+**Version:** 2.0.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
-**Related Documents:** [`dev-security/standard-software-evaluation-acceptance-and-lifecycle.md`](../dev-security/standard-software-evaluation-acceptance-and-lifecycle.md), [`operations/procedure-patch-management.md`](procedure-patch-management.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`resilience/plan-it-disaster-recovery.md`](../resilience/plan-it-disaster-recovery.md)\
+**Related Documents:** [`dev-security/standard-software-evaluation-acceptance-and-lifecycle.md`](../dev-security/standard-software-evaluation-acceptance-and-lifecycle.md), [`operations/procedure-patch-management.md`](procedure-patch-management.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`resilience/plan-it-disaster-recovery.md`](../resilience/plan-it-disaster-recovery.md), [`security/policy-information-security.md`](../security/policy-information-security.md)\
 **Classification:** Public\
 **Category:** Operations\
 **Review Frequency:** Continuous (automated) with quarterly manual validation\
@@ -86,7 +86,7 @@ Each asset record must contain the following fields:
 ### Automated discovery
 
 - Automated discovery tools scan the network and cloud environments continuously to detect new, changed, or removed assets.
-- Unregistered assets detected by automated discovery are flagged as unauthorized and reviewed within 2 business days.
+- Unregistered assets detected by automated discovery are flagged as unauthorized and reviewed within 2 business days, after the first look that section 4.2.3 of [`security/policy-information-security.md`](../security/policy-information-security.md) requires.
 - Cloud resource tagging standards enforce mandatory owner, classification, and environment tags on all cloud assets.
 
 ### Manual validation
@@ -98,7 +98,7 @@ Each asset record must contain the following fields:
 ### Unauthorized assets
 
 - Assets detected in the environment that are not in the inventory are treated as potentially unauthorized.
-- Unauthorized assets are quarantined from network access pending investigation.
+- Unauthorized assets on the network are handled under section 4.2.3 of [`security/policy-information-security.md`](../security/policy-information-security.md) pending investigation.
 - Investigation determines whether the asset is approved (and must be registered) or unauthorized (and must be removed).
 
 ---

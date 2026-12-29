@@ -2,8 +2,8 @@
 
 **Document Title:** Pandemic Continuity Plan\
 **Document Type:** Plan\
-**Version:** 1.0.8\
-**Date:** 2026-10-04\
+**Version:** 2.0.0\
+**Date:** 2026-12-29\
 **Owner:** Resilience Owner\
 **Approving Authority:** Executive Management\
 **Related Documents:** [`resilience/framework-business-continuity-and-resilience.md`](framework-business-continuity-and-resilience.md), [`resilience/policy-business-continuity-and-disaster-recovery.md`](policy-business-continuity-and-disaster-recovery.md), [`resilience/standard-business-continuity-and-disaster-recovery.md`](standard-business-continuity-and-disaster-recovery.md), [`resilience/plan-business-continuity-and-crisis-management.md`](plan-business-continuity-and-crisis-management.md), [`resilience/plan-crisis-communication.md`](plan-crisis-communication.md), [`resilience/procedure-cross-domain-incident-coordination.md`](procedure-cross-domain-incident-coordination.md), [`security/standard-remote-working-security.md`](../security/standard-remote-working-security.md), [`security/policy-byod.md`](../security/policy-byod.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](../supply-chain/framework-supplier-and-cloud-governance.md)\
@@ -125,7 +125,7 @@ Each in-scope function maps to one of these tiers in the business impact analysi
 | Customers | Status page; email; in-product | At stage transitions and at material changes | Service availability, alternative channels, expected duration |
 | Regulators | Per regulator | Per regulatory expectation | Continuity status |
 | Suppliers | Account manager channels | As needed | Coordination on continuity |
-| Public and media | Per the crisis communication plan | As needed | Sanitized, board-approved |
+| Public and media | Per the crisis communication plan | As needed | Sanitized; approved by the CEO, after advice from Legal Counsel |
 
 ---
 
@@ -134,12 +134,12 @@ Each in-scope function maps to one of these tiers in the business impact analysi
 | Role | Responsibility |
 | --- | --- |
 | Resilience Owner | Plan owner; activates and moves between stages with Executive Sponsor approval |
-| Executive Sponsor | Approves stage transitions, essential-service tier overrides, public statements |
+| Executive Sponsor | Approves stage transitions and essential-service tier overrides; the CEO approves public statements |
 | HR Lead | Workforce health, sick-leave, accommodations, mental-health support |
 | IT Operations | Remote-work scaling, capacity, help-desk surge |
 | Information Security | Maintains security posture during scaling; coordinates remote-work security |
 | Data Protection Officer | Lawful basis for any health-data collection; cross-border transfer review if applicable |
-| Communications Lead | All audiences; board approval for public statements |
+| Communications Lead | All audiences; obtains the CEO's approval for public statements, after advice from Legal Counsel |
 | Legal Counsel | Employment law, contract law, regulatory engagement |
 | Facilities | Site decisions, density, sanitation |
 | Supplier Risk Maintainer | Supplier impact and alternates |

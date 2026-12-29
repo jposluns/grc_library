@@ -2,11 +2,11 @@
 
 **Document Title:** Production Security Requirements\
 **Document Type:** Standard\
-**Version:** 1.1.32\
-**Date:** 2026-09-24\
+**Version:** 2.0.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`dev-security/standard-devops-security-requirements.md`](../dev-security/standard-devops-security-requirements.md), [`dev-security/standard-security-quick-reference.md`](../dev-security/standard-security-quick-reference.md)\
+**Related Documents:** [`dev-security/standard-devops-security-requirements.md`](../dev-security/standard-devops-security-requirements.md), [`dev-security/standard-security-quick-reference.md`](../dev-security/standard-security-quick-reference.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md)\
 **Classification:** Public\
 **Category:** Operations\
 **Review Frequency:** Annual and upon material platform or regulatory change\
@@ -24,7 +24,7 @@ This standard defines security requirements for production infrastructure and op
 
 ## 2. Network security operations
 
-**VLAN and ACL compliance:** The current infrastructure Low Level Design is the authoritative network baseline. No ACL or firewall changes are permitted without a documented change request reviewed by the network and security teams; an Emergency change is authorized by the CIO or equivalent before implementation, with the change request created retrospectively and reviewed per the change management procedure, and its permanent follow-up submitted as a High-risk change. All rule changes are logged with business justification, approver, and effective date.
+**VLAN and ACL compliance:** The current infrastructure Low Level Design is the authoritative network baseline. No ACL or firewall changes are permitted without a documented change request reviewed by the network and security teams; an Emergency change is authorized by the CIO or equivalent before implementation, with the change request created retrospectively and reviewed per the change management procedure, and its permanent follow-up submitted as a High-risk change. For cutting a system off the network in an attack, and only for that, the SOC lead's decision under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) takes the place of that authorization. All rule changes are logged with business justification, approver, and effective date.
 
 **DNS security:** Internal DNS must have query logging enabled and forwarded to the SIEM.
 
@@ -86,7 +86,7 @@ The following must be evidenced before any system promotes to production. These 
 
 ### 4.3 Incident response obligations
 
-Do not isolate or reimage systems without direction from the incident commander. Evidence preservation takes priority over service recovery in the first hour. Escalate immediately to the CIO and security leadership. The IR partner (where contracted) is notified by the security leadership for P1 incidents: current partner details are maintained in the operational state register. All IR actions must be logged with timestamps.
+In an attack, the SOC lead on duty may cut a system off the network at once under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md); Case B in that section protects systems that are part of safety or care. Otherwise, do not isolate or reimage systems without direction from the role that holds this authority under that section. Evidence preservation takes priority over service recovery in the first hour. Escalate immediately to the CIO and security leadership. The IR partner (where contracted) is notified by the security leadership for P1 incidents: current partner details are maintained in the operational state register. All IR actions must be logged with timestamps.
 
 ---
 

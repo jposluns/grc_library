@@ -2,8 +2,8 @@
 
 **Document Title:** Breach Notification Regulator Register Template\
 **Document Type:** Template\
-**Version:** 1.0.6\
-**Date:** 2026-09-30\
+**Version:** 1.1.0\
+**Date:** 2026-12-29\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/procedure-data-protection-and-privacy-breach-response.md`](procedure-data-protection-and-privacy-breach-response.md), [`compliance/register-global-regulatory-applicability.md`](../compliance/register-global-regulatory-applicability.md), [`privacy/template-record-of-processing-activities.md`](template-record-of-processing-activities.md), [`privacy/charter-privacy-management-programme.md`](charter-privacy-management-programme.md), [`governance/register-role-authority.md`](../governance/register-role-authority.md)\
@@ -44,11 +44,11 @@ This register is the per-regulator obligations record. It does not replace the [
 
 ## The register
 
-Replace the illustrative rows below with the organization's own. The illustrative rows are drawn from the jurisdiction examples in the breach-response procedure and are **not** authoritative; confirm every value against the current source for the organization's regimes.
+Replace the illustrative rows below with the organization's own. The illustrative rows are drawn from the jurisdiction examples in the breach-response procedure and are **not** authoritative; confirm every value against the current source for the organization's regimes. For the EU authority, the row below is more exact than section 6.2 of that procedure: without an establishment in the Union, there can be several authorities to notify.
 
 | Jurisdiction / scope | Governing law | Regulatory authority | Notification trigger | Regulatory deadline | Individual-notification requirement | Internal target *[adopter-defined]* |
 | --- | --- | --- | --- | --- | --- | --- |
-| *[example]* European Union | GDPR Arts. 33 to 34 | Lead supervisory authority | Personal data breach, unless unlikely to result in a risk to the rights and freedoms of natural persons (Art. 33(1)) | Without undue delay and, where feasible, within 72 hours of becoming aware | Without undue delay where high risk to individuals | *[e.g. 48 hours to internal sign-off]* |
+| *[example]* European Union | GDPR Arts. 33 to 34 | The supervisory authority competent under Art. 55; for cross-border processing, the lead authority (Art. 56(1)), except in the Art. 55(2) cases; with no establishment in the Union, every authority where affected data subjects reside | Personal data breach, unless unlikely to result in a risk to the rights and freedoms of natural persons (Art. 33(1)) | Without undue delay and, where feasible, within 72 hours of becoming aware | Without undue delay where high risk to individuals | *[e.g. 48 hours to internal sign-off]* |
 | *[example]* United Kingdom | UK GDPR Arts. 33 to 34 | Information Commission | Same threshold as EU GDPR | Without undue delay and, where feasible, within 72 hours of becoming aware (UK GDPR Art. 33(1)) | Without undue delay where high risk | *[adopter-set]* |
 | *[adopter row]* | | | | | | |
 | *[adopter row]* | | | | | | |
@@ -60,11 +60,11 @@ Replace the illustrative rows below with the organization's own. The illustrativ
 
 The internal target is the operational deadline the incident team runs to; it is set tighter than the regulatory deadline so that assessment, approval, and submission complete with margin before the legal backstop. When a single breach engages more than one regime:
 
-- The controlling **regulatory deadline** is the earliest across the engaged rows.
+- The controlling **regulatory deadline** is the earliest across the engaged rows. A deadline without a number, such as "promptly", counts as at once; it does not wait for another row's 72 hours.
 - The controlling **individual-notification requirement** is the broadest across the engaged rows (notify if any engaged regime requires it).
 - The **internal target** is set to satisfy the controlling regulatory deadline with margin.
 
-The organization acts within the strictest applicable requirement; meeting the strictest deadline and the broadest obligation satisfies the others.
+The organization acts within the strictest applicable requirement. Each engaged regime still needs its own notice, to its own authority, with its own content.
 
 ## Maintenance and review
 
