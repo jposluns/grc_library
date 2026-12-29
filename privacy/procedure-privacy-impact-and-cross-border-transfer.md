@@ -2,11 +2,11 @@
 
 **Document Title:** Privacy Impact and Cross-Border Transfer Procedure\
 **Document Type:** Procedure\
-**Version:** 2.0.0\
-**Date:** 2026-12-03\
+**Version:** 3.0.0\
+**Date:** 2026-12-29\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/template-dpia.md`](template-dpia.md), [`privacy/template-transfer-impact-assessment.md`](template-transfer-impact-assessment.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md), [`security/policy-information-security.md`](../security/policy-information-security.md), [`governance/standard-records-retention-and-destruction.md`](../governance/standard-records-retention-and-destruction.md)\
+**Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/template-dpia.md`](template-dpia.md), [`privacy/template-transfer-impact-assessment.md`](template-transfer-impact-assessment.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md), [`security/policy-information-security.md`](../security/policy-information-security.md), [`governance/standard-records-retention-and-destruction.md`](../governance/standard-records-retention-and-destruction.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), [`governance/register-role-authority.md`](../governance/register-role-authority.md), [`governance/policy-exception-and-risk-acceptance-management.md`](../governance/policy-exception-and-risk-acceptance-management.md), [`privacy/annex-privacy-jurisdiction-index.md`](annex-privacy-jurisdiction-index.md), [`privacy/register-cross-border-data-flow.md`](register-cross-border-data-flow.md), [`privacy/jurisdictions/annex-privacy-china.md`](jurisdictions/annex-privacy-china.md), [`privacy/jurisdictions/annex-privacy-european-union.md`](jurisdictions/annex-privacy-european-union.md)\
 **Classification:** Public\
 **Category:** Privacy\
 **Review Frequency:** Annual and upon material privacy, regulatory, or AI governance change\
@@ -108,29 +108,30 @@ PIPL governs outbound transfer of personal information from China through a thre
 |---|---|
 | Is the controller (handler) a Critical Information Infrastructure Operator (CIIO)? Answer on the controller's confirmed CIIO status: the Cybersecurity Law does not say who identifies a particular operator as a CIIO (Cybersecurity Law Article 33; see Step D) | Yes / No |
 | Does the transfer involve "important data" under the Data Security Law (DSL)? | Yes / No |
-| Volume of non-sensitive personal information in the calendar year | Count |
-| Volume of sensitive personal information in the calendar year | Count |
-| Is the personal information collected as part of cross-border contract performance (employment, e-commerce, education, etc.)? | Yes / No, with contract reference |
+| Number of individuals whose non-sensitive personal information goes abroad, cumulative from 1 January of the current year | Count |
+| Number of individuals whose sensitive personal information goes abroad, cumulative from 1 January of the current year | Count |
+| Is it necessary to send the personal information abroad on one of these grounds (Article 5(1) to (3) of the 2024 Provisions): to conclude or perform a contract to which the individual is a party; for cross-border HR management of employees under lawfully formulated labour rules and lawfully concluded collective contracts; or in an emergency, to protect the life, health, or property of a natural person? | Yes / No, with the ground and its evidence |
 
-The controller's confirmed CIIO status (Step A; Cybersecurity Law Article 33) OR "important data" presence forces the CAC Security Assessment mechanism regardless of volume.
+The controller's confirmed CIIO status (Step A; Cybersecurity Law Article 33) OR "important data" presence forces the CAC Security Assessment mechanism regardless of volume, unless an exemption in Articles 3 to 6 of the 2024 Provisions applies (Article 7 of those Provisions). No Article 5 exemption covers important data, and the volume exemption (Article 5(4)) does not cover a CIIO.
 
-**Step B: Mechanism selection (PIPL Article 38).** Select the lowest-burden applicable mechanism:
+**Step B: Mechanism selection (PIPL Article 38).** Select the lowest-burden applicable mechanism. A transfer that meets any condition of the CAC Security Assessment row needs that assessment, also where it meets the Standard Contract row too, unless Articles 3 to 6 of the 2024 Provisions provide otherwise (Articles 7 and 8 of those Provisions). All volumes in the table are numbers of individuals, cumulative from 1 January of the current year; its article numbers are those of the 2024 Provisions. For details, and for the duties that apply whatever the mechanism, see [Cross-border transfer mechanisms in the China annex](jurisdictions/annex-privacy-china.md#cross-border-transfer-mechanisms):
 
 | Volume / category | Required mechanism |
 |---|---|
 | Safe-harbor (CAC 2024 Provisions): below 100,000 non-sensitive in calendar year, no sensitive, non-CIIO, no important data | No formal mechanism required; document the safe-harbor analysis and the controller's PIA |
-| Safe-harbor: cross-border contract-performance transfers (employment, e-commerce, education, etc.) per 2024 Provisions | No formal mechanism required; document the contract-performance basis |
-| 100,000 to fewer than 1,000,000 non-sensitive in calendar year (non-CIIO), OR sensitive personal information of fewer than 10,000 individuals | **PIPL Standard Contract** signed with recipient + filing of signed contract and PIA with provincial-level CAC |
-| 1,000,000 or more non-sensitive in calendar year (non-CIIO), OR sensitive personal information of 10,000 or more individuals, OR any transfer by a CIIO, OR any transfer of "important data" | **CAC Security Assessment** (mandatory); 3-year validity per 2024 Provisions |
-| Intra-group transfers under recognized professional certification | **Third-party certification** (alternative to Standard Contract) |
+| Safe-harbor (Article 5(1) to (3)): transfer necessary on a contract, HR, or emergency ground in Step A, no important data | No formal mechanism required; document the ground, why the transfer is necessary, and the controller's PIA |
+| Other exemptions: data from activities such as international trade, transport, academic cooperation, manufacturing, or marketing, with no personal information or important data (Article 3); personal information collected abroad and only processed in China, with no personal information or important data from China added (Article 4); data outside the negative list of a pilot free trade zone, sent by a handler in that zone (Article 6) | No formal mechanism required; document the exemption and, for personal information, the controller's PIA |
+| No exemption above and no condition of the CAC Security Assessment row met: 100,000 to fewer than 1,000,000 non-sensitive in calendar year (non-CIIO), OR sensitive personal information of fewer than 10,000 individuals in calendar year (non-CIIO) | **PIPL Standard Contract** signed with recipient + filing of signed contract and PIA with provincial-level CAC |
+| 1,000,000 or more non-sensitive in calendar year (non-CIIO), OR sensitive personal information of 10,000 or more individuals in calendar year, OR any transfer of personal information or important data by a CIIO, OR any transfer of "important data", in each case with no exemption above | **CAC Security Assessment** (mandatory); 3-year validity per 2024 Provisions |
+| Same cases as the Standard Contract row | **Third-party certification** by a recognized professional institution (alternative to the Standard Contract, not to the CAC Security Assessment; Article 8) |
 
-**Step C: PIPL Article 39 separate consent.** Independent of the mechanism in Step B, the controller must obtain **separate, informed consent** from each data subject before the cross-border transfer. The consent record must include:
+**Step C: PIPL Article 39 separate consent.** Independent of the mechanism in Step B, and also for an exempt transfer (Article 10 of the 2024 Provisions), the controller must notify each data subject and obtain their **separate, informed consent** before the cross-border transfer. The notice and the consent record must include:
 
 1. The name and contact details of the overseas recipient.
-2. The purposes of the cross-border processing.
+2. The purposes and methods of the processing.
 3. The categories of personal information being transferred.
-4. The methods by which the data subject may exercise rights against the overseas recipient.
-5. The fact that the data subject has the right to withdraw consent at any time.
+4. The methods and procedures by which the data subject may exercise PIPL rights against the overseas recipient.
+5. The fact that the data subject has the right to withdraw consent at any time (the right itself is in Article 15).
 
 Article 39 consent is **separate** from any general processing consent under Article 13; bundling fails the Article 39 standard.
 
@@ -139,8 +140,8 @@ Article 39 consent is **separate** from any general processing consent under Art
 | Obligation | Source |
 |---|---|
 | Personal information must be stored within the territory of the People's Republic of China by default | Article 40 sentence 1 |
-| Outbound transfer is permitted only after passing a CAC security assessment | Article 40 sentence 2 |
-| Where international treaties or agreements provide otherwise, those provisions govern | Article 40 sentence 3 |
+| Outbound transfer is permitted only where truly necessary and after passing a CAC security assessment, unless laws, administrative regulations, or CAC provisions (such as Articles 3 to 6 of the 2024 Provisions) waive the assessment | Article 40 sentence 2 |
+| For any controller: where a treaty or agreement that China has concluded or joined sets conditions for the transfer, those conditions may be followed | Article 38 paragraph 2 |
 
 The Cybersecurity Law of China leaves the specific scope of, and the security protection measures for, critical information infrastructure to the State Council (关键信息基础设施的具体范围和安全保护办法由国务院制定, Cybersecurity Law Article 33; English rendering of the Chinese text, which is authoritative) and does not say who identifies a particular operator as a CIIO, so the controller confirms its CIIO status directly before relying on any non-CIIO threshold or exemption in Step B. The 2024 Provisions do not exempt CIIOs from Article 40's domestic-storage default.
 
@@ -151,12 +152,13 @@ The Cybersecurity Law of China leaves the specific scope of, and the security pr
 | Requirement | Cadence |
 |---|---|
 | Maintain the chosen mechanism's evidence (security-assessment report, signed Standard Contract, certification, or safe-harbor analysis) | Throughout the transfer |
-| Re-assess the volume thresholds | At least quarterly (volumes accumulate within a calendar year; threshold crossings trigger mechanism upgrade) |
-| Re-conduct security assessment | Before the 3-year validity expires (2024 Provisions); on material change to processing |
-| Update Article 39 consent | On material change to recipient, purpose, or categories |
+| Re-assess the volume thresholds | At least quarterly (volumes accumulate from 1 January of the current year; threshold crossings trigger mechanism upgrade) |
+| Extend or re-conduct the security assessment | Where nothing requires a new assessment, apply for an extension within the 60 working days before the 3-year validity expires (Article 9 of the 2024 Provisions); re-conduct on material change to processing |
+| Where a data security incident has occurred or may occur in the transfer, take remedial measures and report to the CAC office at provincial level or above and to the other competent departments (Article 11 of the 2024 Provisions; for other incident duties, see the China annex) | Promptly |
+| Update Article 39 consent | On material change to recipient, purpose, method, or categories |
 | Cross-reference China annex | On amendments to PIPL, DSL, or CAC implementing regulations |
 
-**Step G: Coordinated triggers across regimes.** Where the same transfer is also subject to GDPR (e.g., the data is also EU-subject data flowing through a China branch), the GDPR Chapter V mechanisms (Articles 44-49) apply in parallel; the strictest applicable regime governs. Where the transfer triggers Article 36 prior consultation, follow Step 5.2 above in addition to the PIPL mechanism.
+**Step G: Coordinated triggers across regimes.** Where the same transfer is also subject to GDPR (e.g., the data is also EU-subject data flowing through a China branch), the GDPR Chapter V mechanisms (Articles 44-49) apply in parallel; the strictest applicable regime governs. Where the transfer triggers Article 36 prior consultation, follow Step 5.2 below in addition to the PIPL mechanism.
 
 **For transfers from the European Union (GDPR Chapter V, Articles 44 to 49; Schrems II, CJEU Case C-311/18, judgment of 16 July 2020).**
 

@@ -2,7 +2,7 @@
 
 **Document Title:** AI Access and Agent Permissions Standard\
 **Document Type:** Standard\
-**Version:** 0.2.0\
+**Version:** 0.3.0\
 **Date:** 2026-12-29\
 **Owner:** AI Security Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -87,9 +87,9 @@ Agentic systems where a model invokes tools (functions, APIs, scripts) on behalf
 | --- |
 | Each agent has an explicit tool allow-list; tools not in the allow-list cannot be invoked |
 | The allow-list is reviewed at minimum quarterly and at every material capability change, including every release that adds tools |
-| Tools are classified by risk into this standard's own four classes (Read-only Low; Write Low; Write Sensitive; Destructive). For the agentic development security standard's `AGENT-SEC-11` (section 10), each class maps to that control's action classes: Read-only Low to Read; Write Low, Write Sensitive and Destructive to Write, Send, Execute or Deploy, according to the action the tool performs; the approval rule `AGENT-SEC-11` sets for the class applies, together with `AGENT-SEC-06` for every write tool; that control's low-risk and reversible exception does not reach a tool that performs an action that standard's principle P-05 lists |
+| Tools are classified by risk into this standard's own four classes (Read-only Low; Write Low; Write Sensitive; Destructive). For the agentic development security standard's `AGENT-SEC-11` (section 10), each class maps to that control's action classes: Read-only Low to Read; Write Low, Write Sensitive and Destructive to Write, Send, Execute or Deploy, according to the action the tool performs; the approval rule `AGENT-SEC-11` sets for the class applies, together with `AGENT-SEC-06` for every write tool; that control's low-risk and reversible exception does not reach a tool that performs an action that standard's principle P-05 lists; for database writes, its `AGENT-SEC-10` applies instead of both |
 | Every action in a class that remains Irreversible under the agentic development security standard's `AGENT-PROD-02` (section 35), and every action in a category listed in its `AUTON-SEC-02` (section 30), requires per-action human confirmation (section 6.4) whatever its tool risk class; such an action is never covered by per-session confirmation or a standing grant, consistent with item 8 of the Prohibited decisions section of [`ai/charter-ai-actor-role-and-forum-standing.md`](charter-ai-actor-role-and-forum-standing.md) |
-| Other tools rated Write Sensitive or Destructive require human confirmation per invocation, except a Write Sensitive tool the agent's governance documentation explicitly classifies as low-risk and reversible under `AGENT-SEC-06` (section 10 of the agentic development security standard) and that performs no action that standard's principle P-05 lists; a Destructive tool has no such exception, consistent with item 8 of the charter's Prohibited decisions section |
+| Other tools rated Write Sensitive or Destructive require human confirmation per invocation, except a Write Sensitive tool that makes only routine database writes (`AGENT-SEC-10`), or one the agent's governance documentation explicitly classifies as low-risk and reversible under `AGENT-SEC-06` (section 10 of the agentic development security standard) and that performs no action that standard's principle P-05 lists; a Destructive tool has no such exception, consistent with item 8 of the charter's Prohibited decisions section |
 | Tool definitions explicitly document expected input schema, side effects, and a reversibility classification (Reversible, Compensable, or Irreversible) per the agentic development security standard's `AGENT-PROD-02`; Reversible and Compensable tools document their reversal or compensating mechanism |
 
 #### 6.1.1 Agent self-protection (defence in depth)
@@ -161,7 +161,7 @@ Token format defaults to JWT with signature verification per RFC 7519 and JWT BC
 
 ### 6.4 Human-in-the-loop confirmation
 
-Sensitive or destructive actions require explicit human confirmation. The standard recognizes three confirmation modes:
+Sensitive or destructive actions require explicit human confirmation as section 6.1 sets. The standard recognizes three confirmation modes:
 
 | Mode | Use case | Requirement |
 | --- | --- | --- |

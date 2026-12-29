@@ -2,11 +2,11 @@
 
 **Document Title:** Recovery Runbook Template\
 **Document Type:** Template\
-**Version:** 1.2.0\
-**Date:** 2026-12-13\
+**Version:** 1.3.0\
+**Date:** 2026-12-29\
 **Owner:** Resilience Owner\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`resilience/framework-business-continuity-and-resilience.md`](framework-business-continuity-and-resilience.md), [`resilience/standard-business-continuity-and-disaster-recovery.md`](standard-business-continuity-and-disaster-recovery.md), [`resilience/plan-it-disaster-recovery.md`](plan-it-disaster-recovery.md), [`resilience/procedure-backup-and-recovery.md`](procedure-backup-and-recovery.md), [`resilience/procedure-business-impact-analysis.md`](procedure-business-impact-analysis.md), [`resilience/procedure-continuity-and-recovery-testing.md`](procedure-continuity-and-recovery-testing.md), [`operations/procedure-change-management-and-configuration-control.md`](../operations/procedure-change-management-and-configuration-control.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`operations/framework-it-service-management.md`](../operations/framework-it-service-management.md), [`security/sop-incident-escalation-matrix.md`](../security/sop-incident-escalation-matrix.md), [`security/procedure-key-escrow-and-recovery.md`](../security/procedure-key-escrow-and-recovery.md)\
+**Related Documents:** [`resilience/framework-business-continuity-and-resilience.md`](framework-business-continuity-and-resilience.md), [`resilience/standard-business-continuity-and-disaster-recovery.md`](standard-business-continuity-and-disaster-recovery.md), [`resilience/plan-it-disaster-recovery.md`](plan-it-disaster-recovery.md), [`resilience/procedure-backup-and-recovery.md`](procedure-backup-and-recovery.md), [`resilience/procedure-business-impact-analysis.md`](procedure-business-impact-analysis.md), [`resilience/procedure-continuity-and-recovery-testing.md`](procedure-continuity-and-recovery-testing.md), [`operations/procedure-change-management-and-configuration-control.md`](../operations/procedure-change-management-and-configuration-control.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`operations/framework-it-service-management.md`](../operations/framework-it-service-management.md), [`security/sop-incident-escalation-matrix.md`](../security/sop-incident-escalation-matrix.md), [`security/procedure-key-escrow-and-recovery.md`](../security/procedure-key-escrow-and-recovery.md), [`operations/standard-production-security-requirements.md`](../operations/standard-production-security-requirements.md), [`resilience/plan-business-continuity-and-crisis-management.md`](plan-business-continuity-and-crisis-management.md), [`resilience/plan-crisis-communication.md`](plan-crisis-communication.md)\
 **Classification:** Public\
 **Category:** Resilience\
 **Review Frequency:** Annual and upon material change to the system, its dependencies, or its recovery objectives\
@@ -147,6 +147,7 @@ If recovery fails or introduces a worse state, the rollback procedure restores t
 2. Authority to invoke rollback.
 3. Rollback steps with owner, expected outcome, verification.
 4. Communication on rollback to the same audiences.
+5. Record of each restoration activity, also of one that failed or was rolled back, with the fields in Section 9, item 3.
 
 ### Section 9: Closure and learning
 
@@ -161,7 +162,7 @@ After successful recovery and validation:
 
 ### Section 10: Test history
 
-Each scheduled recovery test against this runbook is recorded with date, scope (full or partial), outcome, deviations, and corrective actions. The test history is reviewed annually as input to the BIA refresh.
+Each recovery test against this runbook is recorded with date, scope (full or partial), outcome, deviations, and corrective actions. The test history is reviewed annually as input to the BIA refresh.
 
 ---
 
@@ -169,7 +170,7 @@ Each scheduled recovery test against this runbook is recorded with date, scope (
 
 1. Each in-scope service has its own runbook instantiated from this template before the service goes live.
 2. The runbook is owned by the service owner and reviewed annually.
-3. The runbook is tested per the resilience testing procedure: at minimum annually for Tier 1 and Tier 2, and on a defined cadence no less than annually for Tier 3 (aligning with the DR plan's minimum-annual testing floor). For a Tier 4 runbook, the floor is the one in section "Runbook references" of the [IT disaster recovery plan](plan-it-disaster-recovery.md), which requires that runbooks be reviewed and tested at minimum annually.
+3. The runbook is tested per the resilience testing procedure: at minimum quarterly for a production system, as section 3 of the [Production Security Requirements](../operations/standard-production-security-requirements.md) requires, and at minimum annually for any other system, whatever its tier, as section "Runbook references" of the [IT disaster recovery plan](plan-it-disaster-recovery.md) requires. It is also tested after material changes, as section 2.7 of the [BC/DR standard](standard-business-continuity-and-disaster-recovery.md) requires; for a financial entity, DORA Article 11(6)(a) also requires a test in the event of any substantive change to ICT systems supporting critical or important functions.
 4. Runbook changes follow the change management procedure if material.
 5. The populated runbook is stored in a location accessible to responders during an event; offline copy is maintained where the platform itself could be unavailable.
 

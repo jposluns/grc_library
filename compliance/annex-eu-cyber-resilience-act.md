@@ -2,7 +2,7 @@
 
 **Document Title:** EU Cyber Resilience Act Annex\
 **Document Type:** Annex\
-**Version:** 0.1.0\
+**Version:** 0.1.1\
 **Date:** 2026-12-29\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -120,7 +120,7 @@ The hours run from awareness: reasonable certainty after an immediate first chec
 - **Security updates** go out without delay, separately from functionality updates where technically feasible, with messages that tell users what they need to know and do. They are free, unless agreed otherwise with a business user for a tailor-made product (Annex I, Part II, points 2 and 8). Each stays available for 10 years or the rest of the support period, if longer (Article 13(9)). You may fix only the latest software version if users can move to it at no cost (Article 13(10)); other vulnerability duties go on for older ones (recital 40).
 - **Components:** report a vulnerability to the component's maker or maintainer, fix it, and share your fix (Article 13(6)). The guidance needs none if they already know (point 223); the act does.
 - **Faults:** if you know or have reason to believe that the product, or your own processes for it, does not comply with Annex I, correct, withdraw, or recall it at once, from supply until the support period ends (Article 13(21)).
-- **Records:** keep the documentation, SBOM included, the declaration, and the instructions for 10 years or the support period, if longer; online instructions stay online as long (Article 13(13) and (18)). Update the risk assessment and documentation as appropriate, at least during the support period (Articles 13(3) and 31(2)).
+- **Records:** keep the documentation, SBOM included, the declaration, and the instructions for at least 10 years after the product was placed on the market or for the support period, whichever is longer; online instructions stay online as long (Article 13(13) and (18)). Update the risk assessment and documentation as appropriate, at least during the support period (Articles 13(3) and 31(2)).
 - **Authorities:** on reasoned request, prove conformity in a language they understand, and cooperate (Article 13(22)).
 - **Closing down:** if you then cannot comply, first tell authorities and, as far as possible, users (Article 13(23)).
 
@@ -215,10 +215,10 @@ Our reading: a mere user has no duty. You may set stricter requirements (recital
 
 | Page | Helps with |
 | --- | --- |
-| [Software Composition Analysis](../dev-security/standard-software-composition-analysis.md) | SBOM content, format. Warning: minimum retention 3 years, the act at least 10 or the support period, whichever is longer (Article 13(13)) |
+| [Software Composition Analysis](../dev-security/standard-software-composition-analysis.md) | SBOM content, format, and retention, with the longer time for manufacturers (Article 13(13)) |
 | [SBOM Register](../supply-chain/register-sbom.md) | Own and bought software, not SaaS |
 | [Secure Development](../dev-security/policy-secure-development-and-engineering.md) | Risk assessment, secure design |
-| [Vulnerability Management](../security/procedure-vulnerability-management.md) | Grading, fixing. Warning: own systems only, no outside reports |
+| [Vulnerability Management](../security/procedure-vulnerability-management.md) | Grading, fixing, confirming receipt of outside reports. Warning: own systems only, no disclosure policy |
 | [Regulator Interaction](template-regulator-interaction.md) | Draft notice. Warning: shape only, lacks Article 14 content |
 | [Asset Inventory](../operations/register-asset-inventory.md) | Buyers: support status |
 

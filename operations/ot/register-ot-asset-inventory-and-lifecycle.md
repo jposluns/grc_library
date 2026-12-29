@@ -2,11 +2,11 @@
 
 **Document Title:** OT Asset Inventory and Lifecycle Register\
 **Document Type:** Register\
-**Version:** 2.0.0\
+**Version:** 2.1.0\
 **Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`operations/ot/README.md`](README.md), [`operations/ot/annex-ot-security-overview.md`](annex-ot-security-overview.md), [`operations/ot/standard-ot-ics-security.md`](standard-ot-ics-security.md), [`operations/ot/procedure-ot-incident-response.md`](procedure-ot-incident-response.md), [`operations/ot/procedure-ot-change-management.md`](procedure-ot-change-management.md), [`operations/register-asset-inventory.md`](../register-asset-inventory.md), [`operations/procedure-patch-management.md`](../procedure-patch-management.md), [`security/procedure-vulnerability-management.md`](../../security/procedure-vulnerability-management.md), [`supply-chain/procedure-supplier-due-diligence.md`](../../supply-chain/procedure-supplier-due-diligence.md), [`resilience/plan-it-disaster-recovery.md`](../../resilience/plan-it-disaster-recovery.md), [`governance/register-canonical-citations.md`](../../governance/register-canonical-citations.md), [`governance/register-glossary.md`](../../governance/register-glossary.md)\
+**Related Documents:** [`operations/ot/README.md`](README.md), [`operations/ot/annex-ot-security-overview.md`](annex-ot-security-overview.md), [`operations/ot/standard-ot-ics-security.md`](standard-ot-ics-security.md), [`operations/ot/procedure-ot-incident-response.md`](procedure-ot-incident-response.md), [`operations/ot/procedure-ot-change-management.md`](procedure-ot-change-management.md), [`operations/register-asset-inventory.md`](../register-asset-inventory.md), [`operations/procedure-patch-management.md`](../procedure-patch-management.md), [`security/procedure-vulnerability-management.md`](../../security/procedure-vulnerability-management.md), [`supply-chain/procedure-supplier-due-diligence.md`](../../supply-chain/procedure-supplier-due-diligence.md), [`resilience/plan-it-disaster-recovery.md`](../../resilience/plan-it-disaster-recovery.md), [`governance/register-canonical-citations.md`](../../governance/register-canonical-citations.md), [`governance/register-glossary.md`](../../governance/register-glossary.md), [`security/policy-information-security.md`](../../security/policy-information-security.md), [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md), [`operations/register-it-operations-kpis.md`](../register-it-operations-kpis.md)\
 **Classification:** Public\
 **Category:** Operations: Operational Technology\
 **Review Frequency:** Annual and upon material change to IEC 62443-2-1, NIST SP 800-82 Rev. 3, or material change to OT estate composition\
@@ -240,7 +240,7 @@ OT assets routinely run unsupported operating systems (legacy Windows versions, 
 ### 8.1 Discovery
 
 - **Passive discovery**: OT-aware network sensors observe traffic in OT zones and identify assets by protocol fingerprint, MAC address, vendor identifier, and behavioural pattern. Passive discovery is the default for live OT networks.
-- **Active scanning**: permitted only where the asset vendor has confirmed scanning safety, the scanning tool is OT-aware, and the scan is scheduled within an approved change window. Active scanning of safety-instrumented systems is generally prohibited; exceptions require Process Safety Engineer approval.
+- **Active scanning**: permitted only where the asset vendor has confirmed scanning safety, the scanning tool is OT-aware, and the scan is scheduled within an approved change window. Active scanning of safety-instrumented systems is generally prohibited; exceptions require Process Safety Engineer approval. For OT assets, this section and section 9.2.4 of the [OT/ICS Security Standard](standard-ot-ics-security.md) apply in place of the weekly and authenticated scans in sections 1.2 and 1.3 of the [Vulnerability Management Procedure](../../security/procedure-vulnerability-management.md).
 - **Vendor data import**: vendor asset-management platforms (engineering software, vendor cloud portals) are integrated where available. Imports are reconciled, not trusted.
 - **Manual entry**: commissioning data is captured manually at site acceptance test. Field walkdowns are conducted where automated discovery is incomplete or unsafe.
 
@@ -325,7 +325,7 @@ Metric definitions feed into the IT Operations KPI register ([`operations/regist
 - **OT Incident Response Procedure** ([`operations/ot/procedure-ot-incident-response.md`](procedure-ot-incident-response.md)): triage and containment depend on accurate zone and asset records.
 - **General asset inventory** ([`operations/register-asset-inventory.md`](../register-asset-inventory.md)): non-OT scope; reconciliation prevents duplication and gaps.
 - **Patch Management Procedure** ([`operations/procedure-patch-management.md`](../procedure-patch-management.md)): OT patch decisions reference asset state, SL-C, and vendor support state.
-- **Vulnerability Management Procedure** ([`security/procedure-vulnerability-management.md`](../../security/procedure-vulnerability-management.md)): OT vulnerability handling references asset criticality and safety class.
+- **Vulnerability Management Procedure** ([`security/procedure-vulnerability-management.md`](../../security/procedure-vulnerability-management.md)): covers OT assets, but scans of them follow section 8.1 of this register.
 - **Supplier Due Diligence** ([`supply-chain/procedure-supplier-due-diligence.md`](../../supply-chain/procedure-supplier-due-diligence.md)): vendor-managed asset records integrate with supplier records.
 - **IT Disaster Recovery Plan** ([`resilience/plan-it-disaster-recovery.md`](../../resilience/plan-it-disaster-recovery.md)): OT DR tiering is recorded as an asset attribute.
 

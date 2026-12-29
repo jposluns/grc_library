@@ -2,11 +2,11 @@
 
 **Document Title:** Security Quick Reference\
 **Document Type:** Standard\
-**Version:** 2.0.0\
+**Version:** 3.0.0\
 **Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
-**Related Documents:** [`dev-security/standard-security-baseline-and-standards-reference.md`](standard-security-baseline-and-standards-reference.md), [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`security/standard-authentication-and-password-management.md`](../security/standard-authentication-and-password-management.md)\
+**Related Documents:** [`dev-security/standard-security-baseline-and-standards-reference.md`](standard-security-baseline-and-standards-reference.md), [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`security/standard-authentication-and-password-management.md`](../security/standard-authentication-and-password-management.md), [`ai/standard-ai-and-agentic-development-security.md`](../ai/standard-ai-and-agentic-development-security.md)\
 **Classification:** Public\
 **Category:** Developer Security\
 **Review Frequency:** 6 to 12 months and upon material threat, regulatory, or framework change\
@@ -168,7 +168,7 @@ This table restates, for quick lookup, the authoritative remediation SLAs owned 
 
 | Severity | SLA |
 | --- | --- |
-| Emergency (any CVSS; CISA KEV listed or credible equivalent intelligence establishing active exploitation) | Takes precedence over CVSS tiers: 24 elapsed hours from first confirmation and assignment if already applicable then; later reclassification uses section 2's clock and retains any earlier deadline |
+| Emergency (any CVSS; CISA KEV listed or credible equivalent intelligence establishing active exploitation) | Takes precedence over CVSS tiers: 24 elapsed hours from first confirmation and assignment if already applicable then, and that step is due within 24 elapsed hours, so 48 at most in all (that procedure's section 3.1); later reclassification uses section 2's clock and retains any earlier deadline |
 | Critical (CVSS 9.0 to 10.0) | 24 hours if actively exploited; 72 hours if publicly disclosed with a proof-of-concept available and not actively exploited; 7 days otherwise |
 | High (CVSS 7.0 to 8.9) | 14 days |
 | Medium (CVSS 4.0 to 6.9) | 30 days |
@@ -270,7 +270,7 @@ Before any customer-facing portal, external user interface, or AI-enabled featur
 - [ ] For AI features: AI risk classification completed
 - [ ] For AI features: threat model updated for prompt injection and adversarial inputs
 - [ ] For AI features: output validation implemented: AI output treated as untrusted before use
-- [ ] For AI features: human confirmation required for any write to operational data
+- [ ] For AI features: human confirmation required for any write to operational data, except a routine database write (`AGENT-SEC-10` in the [AI and Agentic Development Security Standard](../ai/standard-ai-and-agentic-development-security.md))
 - [ ] For AI features: input and output logging configured in SIEM
 - [ ] For AI features: rate limiting on all AI endpoints
 - [ ] Acceptance-into-service gate completed including AI impact assessment where applicable

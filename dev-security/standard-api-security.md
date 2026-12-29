@@ -2,11 +2,11 @@
 
 **Document Title:** API Security Standard\
 **Document Type:** Standard\
-**Version:** 0.1.0\
-**Date:** 2026-12-16\
+**Version:** 0.1.1\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`dev-security/policy-secure-development-and-engineering.md`](policy-secure-development-and-engineering.md), [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`dev-security/standard-software-composition-analysis.md`](standard-software-composition-analysis.md), [`dev-security/standard-quality-assurance-and-testing.md`](standard-quality-assurance-and-testing.md), [`security/policy-identity-and-access-management.md`](../security/policy-identity-and-access-management.md), [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md), [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`security/standard-data-loss-prevention.md`](../security/standard-data-loss-prevention.md), [`security/framework-zero-trust-architecture.md`](../security/framework-zero-trust-architecture.md), [`ai/standard-ai-access-and-agent-permissions.md`](../ai/standard-ai-access-and-agent-permissions.md)\
+**Related Documents:** [`dev-security/policy-secure-development-and-engineering.md`](policy-secure-development-and-engineering.md), [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`dev-security/standard-software-composition-analysis.md`](standard-software-composition-analysis.md), [`dev-security/standard-quality-assurance-and-testing.md`](standard-quality-assurance-and-testing.md), [`security/policy-identity-and-access-management.md`](../security/policy-identity-and-access-management.md), [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md), [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`security/standard-data-loss-prevention.md`](../security/standard-data-loss-prevention.md), [`security/framework-zero-trust-architecture.md`](../security/framework-zero-trust-architecture.md), [`ai/standard-ai-access-and-agent-permissions.md`](../ai/standard-ai-access-and-agent-permissions.md), [`architecture/standard-api-design.md`](../architecture/standard-api-design.md), [`governance/policy-exception-and-risk-acceptance-management.md`](../governance/policy-exception-and-risk-acceptance-management.md), [`security/register-approved-key-agreement-protocols.md`](../security/register-approved-key-agreement-protocols.md)\
 **Classification:** Public\
 **Category:** Developer Security\
 **Review Frequency:** Annual and upon material change to API portfolio, threat-pattern, or platform-native posture\
@@ -107,7 +107,7 @@ For routine changes within an existing API contract, the security controls in th
 | Control area | Requirement |
 | --- | --- |
 | TLS | TLS 1.3 or stronger (aligned to [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md) §4 (Encryption standards) canonical mandate); HSTS for browser-driven APIs; approved key-agreement protocols per the [Approved Key-Agreement Protocols Register](../security/register-approved-key-agreement-protocols.md) |
-| Cipher suite | TLS 1.3 AEAD cipher suites: `TLS_AES_256_GCM_SHA384` (recommended) and `TLS_AES_128_GCM_SHA256` per NIST SP 800-52 Rev. 2 §3.3.1, together with `TLS_CHACHA20_POLY1305_SHA256` (a TLS 1.3 cipher suite defined in RFC 9846, which obsoletes RFC 8446; not enumerated by SP 800-52 Rev. 2). Older cipher suites (RC4, 3DES, MD5-based, CBC-mode without AEAD, RSA key-exchange without forward secrecy, anonymous DH) rejected. |
+| Cipher suite | TLS 1.3 AEAD cipher suites: `TLS_AES_256_GCM_SHA384` (preferred by the organization) and `TLS_AES_128_GCM_SHA256`, both listed in NIST SP 800-52 Rev. 2 §3.3.1.2, together with `TLS_CHACHA20_POLY1305_SHA256` (a TLS 1.3 cipher suite defined in RFC 9846, which obsoletes RFC 8446; an organizational approval, because SP 800-52 Rev. 2 §3.3.1 does not allow suites that it does not list). A system bound by the Australian ISM (June 2025) uses only `TLS_AES_256_GCM_SHA384`: control ISM-1369 requires AES-GCM for TLS, and section 6 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) requires AES-256. Older cipher suites (RC4, 3DES, MD5-based, CBC-mode without AEAD, RSA key-exchange without forward secrecy, anonymous DH) rejected. |
 | Certificate management | Per the cryptographic key lifecycle framework |
 | mTLS | For service-to-service and high-sensitivity partner integrations |
 | WebSocket | Same authentication and authorization as the equivalent REST endpoint; ping-pong heartbeats with idle timeout |
@@ -177,7 +177,7 @@ Where an API is exposed to AI agents (organization-internal or third-party):
 | --- | --- |
 | Documentation for agents | OpenAPI schema annotated with semantic descriptions consumable by AI agents |
 | Capability classification | API operations classified per the agent-permissions standard (Read-only Low, Write Low, Write Sensitive, Destructive) |
-| Confirmation mode | Destructive or Sensitive operations require human-in-the-loop confirmation per the agent-permissions standard |
+| Confirmation mode | Destructive or Sensitive operations require human-in-the-loop confirmation per the agent-permissions standard, with the exceptions that standard sets |
 | Rate and chain-length limits | Aligned with the agent-permissions standard; agent caller identity propagated |
 | Indirect prompt injection mitigations | API responses that may flow into a model prompt are delimited and identified as untrusted where the caller is an agent |
 

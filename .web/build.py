@@ -5676,6 +5676,7 @@ CROSSWALK_ALIASES = {
     "GDPR Art. 16": "gdpr",
     "GDPR Art. 17": "gdpr",
     "GDPR Art. 18": "gdpr",
+    "GDPR Art. 19": "gdpr",
     "GDPR Art. 20": "gdpr",
     "GDPR Art. 21": "gdpr",
     "GDPR Art. 34(3)(a)": "gdpr",
@@ -5691,6 +5692,7 @@ CROSSWALK_ALIASES = {
     "UK GDPR Art. 16": "gdpr",
     "UK GDPR Art. 17": "gdpr",
     "UK GDPR Art. 18": "gdpr",
+    "UK GDPR Art. 19": "gdpr",
     "UK GDPR Art. 20": "gdpr",
     "UK GDPR Art. 21": "gdpr",
     "UK GDPR Arts. 22A-22D (per the UK annex)": "gdpr",
@@ -5769,6 +5771,7 @@ CROSSWALK_ALIASES = {
     "PIPL (China)": "pipl",
     "PIPL Art. 45": "pipl",
     "PIPL Art. 46": "pipl",
+    "PIPL Art. 47": "pipl",
     "PIPL Art. 57": "pipl",
     "PIPL Article 57 (unofficial DigiChina English translation, last "
     "revised 7 September 2021)": "pipl",

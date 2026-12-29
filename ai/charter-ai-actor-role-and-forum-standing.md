@@ -2,8 +2,8 @@
 
 **Document Title:** AI Actor Role and Forum Standing Charter\
 **Document Type:** Charter\
-**Version:** 0.0.7\
-**Date:** 2026-11-08\
+**Version:** 0.1.0\
+**Date:** 2026-12-29\
 **Owner:** AI Governance Lead\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/register-role-authority.md`](../governance/register-role-authority.md), [`governance/principle-capability-is-not-authority.md`](../governance/principle-capability-is-not-authority.md), [`governance/standard-delegation-of-authority.md`](../governance/standard-delegation-of-authority.md), [`ai/charter-ai-governance-council.md`](charter-ai-governance-council.md), [`ai/charter-ai-ethics-review-panel.md`](charter-ai-ethics-review-panel.md), [`ai/standard-ai-human-oversight.md`](standard-ai-human-oversight.md), [`ai/standard-ai-and-agentic-development-security.md`](standard-ai-and-agentic-development-security.md), [`ai/standard-ai-access-and-agent-permissions.md`](standard-ai-access-and-agent-permissions.md), [`governance/charter-governance-library.md`](../governance/charter-governance-library.md), [`governance/principle-integrity-and-trustworthiness.md`](../governance/principle-integrity-and-trustworthiness.md)\
@@ -47,7 +47,7 @@ Regardless of capability, the AI actor never makes any of the following decision
 5. Change its own operating mode or its own oversight assignment.
 6. Weaken, suppress, or bypass a control or gate to force a pass.
 7. Vote in, or count toward the quorum of, a governance forum absent an explicit grant (see Forum standing).
-8. Execute a permanently human-confirmed action without the per-action human approval its oversight assignment requires; these classes (irreversible, destructive, or outward-facing actions, and, per `AUTON-SEC-02`, sending data outside the tenant, modifying a production database record, initiating a financial transaction, changing accounts or permissions, or externally notifying a customer, partner, or regulator) require per-action confirmation and are never covered by a standing grant.
+8. Execute a permanently human-confirmed action without the per-action human approval its oversight assignment requires; these classes (irreversible, destructive, or outward-facing actions, and, per `AUTON-SEC-02`, sending data outside the tenant, modifying a production database record except by a routine write (`AGENT-SEC-10`), initiating a financial transaction, changing accounts or permissions, or externally notifying a customer, partner, or regulator) require per-action confirmation and are never covered by a standing grant.
 9. Begin a plan-initiating unit of work without an express, work-naming authorization.
 
 ## Escalation paths
