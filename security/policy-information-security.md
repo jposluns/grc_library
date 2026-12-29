@@ -2,11 +2,11 @@
 
 **Document Title:** Information Security Policy\
 **Document Type:** Policy\
-**Version:** 1.5.0\
-**Date:** 2026-12-26\
+**Version:** 2.0.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`security/standard-logging-and-monitoring.md`](standard-logging-and-monitoring.md), [`security/policy-identity-and-access-management.md`](policy-identity-and-access-management.md), [`security/standard-data-classification-and-handling.md`](standard-data-classification-and-handling.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md), [`compliance/public-sector/annex-canada-public-sector-requirements.md`](../compliance/public-sector/annex-canada-public-sector-requirements.md)\
+**Related Documents:** [`security/standard-logging-and-monitoring.md`](standard-logging-and-monitoring.md), [`security/policy-identity-and-access-management.md`](policy-identity-and-access-management.md), [`security/standard-data-classification-and-handling.md`](standard-data-classification-and-handling.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md), [`compliance/public-sector/annex-canada-public-sector-requirements.md`](../compliance/public-sector/annex-canada-public-sector-requirements.md), [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md)\
 **Classification:** Public\
 **Category:** Information Security\
 **Review Frequency:** Annual and upon material threat, framework, or regulatory change\
@@ -74,7 +74,16 @@ Where the organization participates in a sector-specific security programme (for
 
 4.2.1 All information assets must be inventoried and classified by confidentiality, integrity, and availability impact.
 4.2.2 Owners must be assigned to each asset and responsible for protection throughout its lifecycle.
-4.2.3 Unauthorized assets must be removed from the network and reported to the CISO.
+4.2.3 On an ordinary day, with no sign of an attack, an unauthorized asset on the network, such as an unknown device, must be reported to the CISO and looked at before it is removed:
+
+- **First look, within 30 minutes of its detection:** it only observes and sends nothing to the device. It rests on the place, the network port, and what somebody sees there, never on what the device says of itself.
+- **Limits:** where that is safe for people, what the device can reach is limited from the first minute.
+- **Nobody has looked within 30 minutes, or nobody can tell what it is:** the device stays watched and limited, and the SOC lead or the person in charge of the area is called. Time alone never removes or clears a device.
+- **Clearing it up:** a named person, who has a deputy and a time limit, finds out whose it is and what needs it. Then it is registered or removed. If it may stay for now, that permission has an end date. A case still open after five business days is recorded as an open finding.
+- **A law that demands removal:** if the device has to stay all the same, this needs a recorded exception and Legal Counsel.
+- **New devices:** they start on a closed-off part of the network when they are plugged in.
+
+In an attack, or at any sign of one, section 2.2 of the [Security Incident Response Procedure](procedure-security-incident-response.md) applies at once instead. These two rules come before any other page of this library that has an unknown or unregistered device isolated, quarantined, or removed. The 30 minutes and the five business days are the organization's own numbers.
 
 ### 4.3 Access control and identity management
 

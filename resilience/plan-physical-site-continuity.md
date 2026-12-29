@@ -2,11 +2,11 @@
 
 **Document Title:** Physical Site Continuity Plan\
 **Document Type:** Plan\
-**Version:** 1.0.5\
-**Date:** 2026-08-05\
+**Version:** 2.0.0\
+**Date:** 2026-12-29\
 **Owner:** Resilience Owner\
 **Approving Authority:** Executive Management\
-**Related Documents:** [`resilience/framework-business-continuity-and-resilience.md`](framework-business-continuity-and-resilience.md), [`resilience/policy-business-continuity-and-disaster-recovery.md`](policy-business-continuity-and-disaster-recovery.md), [`resilience/standard-business-continuity-and-disaster-recovery.md`](standard-business-continuity-and-disaster-recovery.md), [`resilience/plan-business-continuity-and-crisis-management.md`](plan-business-continuity-and-crisis-management.md), [`resilience/plan-it-disaster-recovery.md`](plan-it-disaster-recovery.md), [`resilience/guideline-emergency-response-and-protective-actions.md`](guideline-emergency-response-and-protective-actions.md), [`resilience/procedure-crisis-management-eoc-activation.md`](procedure-crisis-management-eoc-activation.md), [`operations/standard-physical-security-of-it-infrastructure.md`](../operations/standard-physical-security-of-it-infrastructure.md)\
+**Related Documents:** [`resilience/framework-business-continuity-and-resilience.md`](framework-business-continuity-and-resilience.md), [`resilience/policy-business-continuity-and-disaster-recovery.md`](policy-business-continuity-and-disaster-recovery.md), [`resilience/standard-business-continuity-and-disaster-recovery.md`](standard-business-continuity-and-disaster-recovery.md), [`resilience/plan-business-continuity-and-crisis-management.md`](plan-business-continuity-and-crisis-management.md), [`resilience/plan-it-disaster-recovery.md`](plan-it-disaster-recovery.md), [`resilience/guideline-emergency-response-and-protective-actions.md`](guideline-emergency-response-and-protective-actions.md), [`resilience/procedure-crisis-management-eoc-activation.md`](procedure-crisis-management-eoc-activation.md), [`operations/standard-physical-security-of-it-infrastructure.md`](../operations/standard-physical-security-of-it-infrastructure.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md)\
 **Classification:** Public\
 **Category:** Resilience\
 **Review Frequency:** Annual and upon material change to the site, its workforce, its infrastructure, or its risk profile\
@@ -163,7 +163,7 @@ When the site is again usable:
 | Role | Responsibility |
 | --- | --- |
 | Resilience Owner | Plan owner; declares postures |
-| Executive Sponsor | Approves Posture C activation, alternate-site selection, public communications |
+| Executive Sponsor | Approves Posture C activation and alternate-site selection; the CEO approves public statements (section 6.4 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md)) |
 | Facilities | Site safety, alternate-site activation, restoration |
 | Security | Site security, threat assessment, access control |
 | HR | Workforce communication, well-being, casualty support |

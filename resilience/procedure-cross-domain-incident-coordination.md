@@ -2,8 +2,8 @@
 
 **Document Title:** Cross-Domain Incident Coordination Procedure\
 **Document Type:** Procedure\
-**Version:** 1.1.19\
-**Date:** 2026-11-03\
+**Version:** 2.0.0\
+**Date:** 2026-12-29\
 **Owner:** Resilience Owner\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md), [`resilience/framework-business-continuity-and-resilience.md`](framework-business-continuity-and-resilience.md), [`resilience/procedure-security-incident-reporting-and-escalation.md`](procedure-security-incident-reporting-and-escalation.md), [`resilience/plan-crisis-communication.md`](plan-crisis-communication.md), [`resilience/plan-business-continuity-and-crisis-management.md`](plan-business-continuity-and-crisis-management.md), [`security/sop-incident-escalation-matrix.md`](../security/sop-incident-escalation-matrix.md), [`security/sop-security-ticket-reporting-scheme.md`](../security/sop-security-ticket-reporting-scheme.md), [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](../supply-chain/standard-supplier-security-and-privacy-assurance.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md)\
@@ -79,11 +79,11 @@ The coordination lifecycle mirrors the domain procedures but layers cross-stream
 | Preparation | Maintain the coordination roster, contact register, decision log template, communication templates, joint exercise schedule, and after-action format. | Coordination roster, register, templates, exercise log. |
 | Declaration | Confirm cross-domain trigger, appoint Incident Coordinator, declare participating domains, open the joint decision log, schedule the first coordination call. | Declaration record, joint decision log opened. |
 | Joint triage | Each participating domain confirms its own triage, severity, and immediate containment needs. Coordinator confirms domain assignments per the ownership decision rule. | Joint triage record, severity decision, ownership confirmation. |
-| Synchronized containment | Each domain executes containment per its own procedure; cross-stream decisions (e.g. service shutdown, supplier isolation, AI tool suspension) routed through the Coordinator. | Containment timeline, cross-stream decisions recorded. |
+| Synchronized containment | Each domain executes containment per its own procedure; cross-stream decisions (e.g. service shutdown, supplier isolation, AI tool suspension) routed through the Coordinator. In an attack, a cut under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) does not wait for the Coordinator, who is told at once. Case B in that section, on systems that are part of safety or care, binds every domain. | Containment timeline, cross-stream decisions recorded. |
 | Investigation | Each domain investigates within its scope; Coordinator owns the consolidated timeline, the shared evidence index, and the cross-domain root cause draft. | Consolidated timeline, joint evidence index, root cause draft. |
-| Notification and communication | Privacy and Legal own regulatory notification streams as the Legal Lead row under Joint command structure divides them, unless the applicable domain procedure assigns the notification elsewhere; for example, Security (the CISO) owns a China Cybersecurity Law Article 27 report on an incident that involves no personal data ([`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) §6.2); Communications owns external messaging. All public statements approved by Executive Sponsor. | Notification records, communication log, approval evidence. |
+| Notification and communication | Privacy and Legal own regulatory notification streams as the Legal Lead row under Joint command structure divides them, unless the applicable domain procedure assigns the notification elsewhere; for example, Security (the CISO) owns a China Cybersecurity Law Article 27 report on an incident that involves no personal data ([`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) §6.2); Communications owns external messaging. All public statements approved by the CEO, after advice from Legal Counsel (§6.4 of the same procedure). | Notification records, communication log, approval evidence. |
 | Recovery and validation | Each domain validates within its scope; Coordinator confirms cross-domain dependencies are satisfied before return to service. | Recovery validation by domain, joint return-to-service approval. |
-| Joint post-incident review | Multi-domain PIR within the per-severity deadline set in the Severity rules across streams table (P1 within 5 business days, P2 within 5, P3 within 15, of closure). Output is one consolidated PIR; per-domain PIRs feed into it. | Joint PIR report, corrective action register, lessons learned. |
+| Joint post-incident review | Multi-domain PIR within the per-severity deadline set in the Severity rules across streams table (P1 within 5 business days, P2 within 5, P3 within 10, of closure). Output is one consolidated PIR; per-domain PIRs feed into it. | Joint PIR report, corrective action register, lessons learned. |
 | Closure | All domains confirm independent closure criteria are met; Executive Sponsor signs joint closure. | Joint closure record, residual risk acceptance. |
 
 ---
@@ -150,8 +150,8 @@ Severity is determined inside each domain by its own procedure. When the same ev
 | --- | --- | --- | --- |
 | P1 Critical | Every 2 hours during active response | Briefed at declaration and at least every 4 hours | Within 5 business days of closure |
 | P2 High | Every 8 business hours during active response | Briefed at declaration and daily | Within 5 business days of closure |
-| P3 Medium | Daily during active response | Briefed at declaration and at closure | Within 15 business days of closure |
-| P4 Low | At Coordinator discretion | Closure-only briefing | At Coordinator discretion |
+| P3 Medium | Daily during active response | Briefed at declaration and at closure | Within 10 business days of closure |
+| P4 Low | At Coordinator discretion | Closure-only briefing | A joint PIR at Coordinator discretion; the Coordinator has the root cause and the lessons learned recorded in every case, within 10 business days of closure |
 
 ---
 
@@ -195,7 +195,7 @@ Cross-stream communication discipline reduces leakage and conflicting messages.
 2. External communication outside the approved channels is prohibited. Customer, regulator, journalist, and partner contact is routed to the Communications Lead.
 3. Supplier communication during an active supplier-implicated incident is routed through the Supplier-domain Lead with copy to the Coordinator.
 4. Legal privilege is preserved where applicable; the Legal Lead designates which communications are privileged and which are not.
-5. No public statement about the incident is made without Executive Sponsor approval and Legal review.
+5. No public statement about the incident is made until the CEO has approved it, after advice from Legal Counsel, as section 6.4 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) sets.
 
 ---
 

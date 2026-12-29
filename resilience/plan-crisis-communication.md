@@ -2,11 +2,11 @@
 
 **Document Title:** Crisis Communication Plan\
 **Document Type:** Plan\
-**Version:** 1.0.2\
-**Date:** 2026-07-02\
+**Version:** 2.0.0\
+**Date:** 2026-12-29\
 **Owner:** Communications Owner\
 **Approving Authority:** Executive Management\
-**Related Documents:** [`resilience/plan-business-continuity-and-crisis-management.md`](plan-business-continuity-and-crisis-management.md), [`resilience/procedure-crisis-management-eoc-activation.md`](procedure-crisis-management-eoc-activation.md), [`resilience/procedure-cross-domain-incident-coordination.md`](procedure-cross-domain-incident-coordination.md), [`resilience/procedure-security-incident-reporting-and-escalation.md`](procedure-security-incident-reporting-and-escalation.md), [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md)\
+**Related Documents:** [`resilience/plan-business-continuity-and-crisis-management.md`](plan-business-continuity-and-crisis-management.md), [`resilience/procedure-crisis-management-eoc-activation.md`](procedure-crisis-management-eoc-activation.md), [`resilience/procedure-cross-domain-incident-coordination.md`](procedure-cross-domain-incident-coordination.md), [`resilience/procedure-security-incident-reporting-and-escalation.md`](procedure-security-incident-reporting-and-escalation.md), [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md)\
 **Classification:** Public\
 **Category:** Resilience\
 **Review Frequency:** Annual and upon material incident, communication, legal, regulatory, supplier, or operational change\
@@ -47,9 +47,10 @@ This plan applies to internal communications, customer communications, supplier 
 | Crisis Manager | Confirms communication cadence, priorities, and decision context. |
 | Security Owner | Provides validated security facts and technical impact statements. |
 | Privacy Owner | Provides privacy, personal data, and breach assessment input. |
-| Legal and Compliance Owner | Reviews legal, regulatory, contractual, privilege, and notification implications. |
+| Legal Counsel | Reviews legal, regulatory, contractual, privilege, and notification implications. |
 | Supplier Owner | Coordinates supplier-provided facts, commitments, and customer-facing supplier statements. |
-| Executive Sponsor | Approves material external communications where required. |
+| Chief Executive Officer (CEO) | Approves every public statement, after advice from Legal Counsel (section 6.4 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md)). |
+| Executive Sponsor | Approves other material external communications where required and where no other document of this library names the approver. |
 | Record Owner | Maintains message log, approval record, and evidence references. |
 
 ---
@@ -70,7 +71,7 @@ Draft message content using confirmed facts, known impact, actions underway, con
 
 ### Step 4: Review and approve
 
-Route messages for review by communications, legal, privacy, security, compliance, supplier, executive, or other accountable roles according to impact and audience.
+Route messages for review by communications, legal, privacy, security, compliance, supplier, executive, or other accountable roles according to impact and audience. No public statement goes out before the CEO has approved it.
 
 ### Step 5: Distribute
 

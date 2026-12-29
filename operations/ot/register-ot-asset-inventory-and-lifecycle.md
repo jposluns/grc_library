@@ -2,8 +2,8 @@
 
 **Document Title:** OT Asset Inventory and Lifecycle Register\
 **Document Type:** Register\
-**Version:** 1.0.4\
-**Date:** 2026-10-27\
+**Version:** 2.0.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`operations/ot/README.md`](README.md), [`operations/ot/annex-ot-security-overview.md`](annex-ot-security-overview.md), [`operations/ot/standard-ot-ics-security.md`](standard-ot-ics-security.md), [`operations/ot/procedure-ot-incident-response.md`](procedure-ot-incident-response.md), [`operations/ot/procedure-ot-change-management.md`](procedure-ot-change-management.md), [`operations/register-asset-inventory.md`](../register-asset-inventory.md), [`operations/procedure-patch-management.md`](../procedure-patch-management.md), [`security/procedure-vulnerability-management.md`](../../security/procedure-vulnerability-management.md), [`supply-chain/procedure-supplier-due-diligence.md`](../../supply-chain/procedure-supplier-due-diligence.md), [`resilience/plan-it-disaster-recovery.md`](../../resilience/plan-it-disaster-recovery.md), [`governance/register-canonical-citations.md`](../../governance/register-canonical-citations.md), [`governance/register-glossary.md`](../../governance/register-glossary.md)\
@@ -253,7 +253,7 @@ OT assets routinely run unsupported operating systems (legacy Windows versions, 
 ### 8.3 Unauthorized assets
 
 - Assets discovered in OT zones that are not in the inventory are treated as potentially unauthorized.
-- Network-level isolation is applied where it can be done without affecting production safety; isolation that risks safety requires Process Safety Engineer approval.
+- On an ordinary day, section 4.2.3 of [`security/policy-information-security.md`](../../security/policy-information-security.md) applies; in an attack, section 2.2 of [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md). Isolation that risks safety requires Process Safety Engineer approval.
 - Investigation determines whether the asset is approved (and must be registered), in error (vendor-installed test equipment left behind, for example), or unauthorized (and must be removed under controlled conditions).
 - Unauthorized-asset incidents are linked to the OT incident response procedure.
 

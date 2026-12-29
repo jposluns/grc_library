@@ -2,11 +2,11 @@
 
 **Document Title:** Change Management and Configuration Control Procedure\
 **Document Type:** Procedure\
-**Version:** 1.3.16\
-**Date:** 2026-10-27\
+**Version:** 2.0.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`security/policy-information-security.md`](../security/policy-information-security.md), [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md), [`dev-security/standard-devops-security-requirements.md`](../dev-security/standard-devops-security-requirements.md), [`governance/standard-emergency-authority.md`](../governance/standard-emergency-authority.md), [`operations/framework-it-service-management.md`](framework-it-service-management.md), [`operations/standard-network-security-and-segmentation.md`](standard-network-security-and-segmentation.md)\
+**Related Documents:** [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`security/policy-information-security.md`](../security/policy-information-security.md), [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md), [`dev-security/standard-devops-security-requirements.md`](../dev-security/standard-devops-security-requirements.md), [`governance/standard-emergency-authority.md`](../governance/standard-emergency-authority.md), [`operations/framework-it-service-management.md`](framework-it-service-management.md), [`operations/standard-network-security-and-segmentation.md`](standard-network-security-and-segmentation.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md)\
 **Classification:** Public\
 **Category:** Operations\
 **Review Frequency:** Annual and upon material platform or regulatory change\
@@ -55,7 +55,7 @@ All changes must be classified before submission to the change process.
 | --- | --- | --- | --- |
 | **Standard** | Pre-approved, low-risk, repeatable changes following a documented procedure (e.g., OS patch from approved list, password reset, user provisioning via standard role). | Team Lead | No |
 | **Normal** | Any change not pre-approved that does not meet Emergency or High-risk criteria. | Delegated authority (typically IT Operations Manager) | Yes |
-| **Emergency** | Unplanned change required to resolve or prevent a critical service outage or active security incident. | CIO or equivalent | Retrospective within 5 business days |
+| **Emergency** | Unplanned change required to resolve or prevent a critical service outage or active security incident. | CIO or equivalent; for cutting a system off the network or disabling a stolen administrator or service account in an attack, the SOC lead on duty under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), wherever this procedure asks for this approval | Retrospective within 5 business days |
 | **High-risk** | Changes to identity systems, PAM, PKI, production network topology, firewall rule bases, or security monitoring infrastructure. | CISO and CIO (joint approval) | Yes |
 
 ---
@@ -85,7 +85,7 @@ The Change Manager reviews the CR for completeness and correct classification. S
 | --- | --- |
 | Standard | Team Lead approves from the standard change catalogue; no CAB required. |
 | Normal | Change Manager confirms completeness; CAB votes at weekly CAB meeting. |
-| Emergency | CIO or equivalent approves verbally or by written authorization; retrospective CAB held within 5 business days. |
+| Emergency | CIO or equivalent (for cutting a system off or disabling a stolen account in an attack, the SOC lead on duty, see section 1) approves verbally or by written authorization; retrospective CAB held within 5 business days. |
 | High-risk | CISO and CIO provide written approval; CAB reviews and confirms. |
 
 ### 2.4 Scheduling

@@ -154,7 +154,7 @@ The Chief Information Security Officer needs policies, standards, and procedures
 - [Media Handling and Transport Procedure](../operations/procedure-media-handling-and-transport.md) (maturity: Mature)
 - [OT Change Management Procedure](../operations/ot/procedure-ot-change-management.md) (maturity: Baseline)
 - [OT Incident Response Procedure](../operations/ot/procedure-ot-incident-response.md) (maturity: Mature)
-- [Patch Management Procedure](../operations/procedure-patch-management.md) (maturity: Baseline)
+- [Patch Management Procedure](../operations/procedure-patch-management.md) (maturity: Mature)
 - [Post-Quantum Cryptography Migration Procedure](../security/procedure-pqc-migration.md) (maturity: Draft)
 - [Release Management Procedure](../operations/procedure-release-management.md) (maturity: Baseline)
 - [Security Disciplinary Process Procedure](../security/procedure-security-disciplinary-process.md) (maturity: Baseline)
@@ -199,7 +199,7 @@ The Chief Information Security Officer needs policies, standards, and procedures
 - [Network Security and Segmentation Standard](../operations/standard-network-security-and-segmentation.md) (maturity: Mature)
 - [OT/ICS Security Standard](../operations/ot/standard-ot-ics-security.md) (maturity: Baseline)
 - [Observability and Telemetry Standard](../operations/standard-observability-and-telemetry.md) (maturity: Draft)
-- [Penetration Testing and Red Team Standard](../security/standard-penetration-testing-and-red-team.md) (maturity: Baseline)
+- [Penetration Testing and Red Team Standard](../security/standard-penetration-testing-and-red-team.md) (maturity: Mature)
 - [Personnel Security Screening Standard](../security/standard-personnel-security-screening.md) (maturity: Baseline)
 - [Physical Security of IT Infrastructure Standard](../operations/standard-physical-security-of-it-infrastructure.md) (maturity: Mature)
 - [Privileged Access Management Standard](../security/standard-privileged-access-management.md) (maturity: Mature)
@@ -471,7 +471,7 @@ Security architects need the dev-security standards, the AI security guides, the
 - [Logging and Monitoring Standard](../security/standard-logging-and-monitoring.md) (maturity: Mature)
 - [Mobile Application Security Standard](../dev-security/standard-mobile-application-security.md) (maturity: Mature)
 - [Monitoring Integrity and Coverage Standard](../security/standard-monitoring-integrity-and-coverage.md) (maturity: Draft)
-- [Penetration Testing and Red Team Standard](../security/standard-penetration-testing-and-red-team.md) (maturity: Baseline)
+- [Penetration Testing and Red Team Standard](../security/standard-penetration-testing-and-red-team.md) (maturity: Mature)
 - [Personnel Security Screening Standard](../security/standard-personnel-security-screening.md) (maturity: Baseline)
 - [Privileged Access Management Standard](../security/standard-privileged-access-management.md) (maturity: Mature)
 - [Quality Assurance and Testing Standard](../dev-security/standard-quality-assurance-and-testing.md) (maturity: Baseline)
@@ -562,7 +562,7 @@ The Data Protection Officer needs the privacy programme charter, policy, procedu
 
 ### Template
 
-- [Breach Notification Regulator Register Template](../privacy/template-breach-notification-regulator-register.md) (maturity: Baseline)
+- [Breach Notification Regulator Register Template](../privacy/template-breach-notification-regulator-register.md) (maturity: Mature)
 - [DPIA (Data Protection Impact Assessment) Template](../privacy/template-dpia.md) (maturity: Baseline)
 - [Data Processing Agreement Template (GDPR Article 28)](../privacy/template-dpa-article-28.md) (maturity: Baseline)
 - [Data Subject Access Request Workflow Template](../privacy/template-dsar-workflow.md) (maturity: Mature)
@@ -712,10 +712,10 @@ The Resilience Owner needs the business continuity framework and policy, the dis
 ### Plan
 
 - [Business Continuity and Crisis Management Plan](../resilience/plan-business-continuity-and-crisis-management.md) (maturity: Mature)
-- [Crisis Communication Plan](../resilience/plan-crisis-communication.md) (maturity: Baseline)
+- [Crisis Communication Plan](../resilience/plan-crisis-communication.md) (maturity: Mature)
 - [IT Disaster Recovery Plan](../resilience/plan-it-disaster-recovery.md) (maturity: Mature)
-- [Pandemic Continuity Plan](../resilience/plan-pandemic-continuity.md) (maturity: Baseline)
-- [Physical Site Continuity Plan](../resilience/plan-physical-site-continuity.md) (maturity: Baseline)
+- [Pandemic Continuity Plan](../resilience/plan-pandemic-continuity.md) (maturity: Mature)
+- [Physical Site Continuity Plan](../resilience/plan-physical-site-continuity.md) (maturity: Mature)
 
 ### Policy
 

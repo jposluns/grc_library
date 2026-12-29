@@ -2,8 +2,8 @@
 
 **Document Title:** Endpoint Management and Device Compliance Procedure\
 **Document Type:** Procedure\
-**Version:** 1.7.1\
-**Date:** 2026-10-16\
+**Version:** 2.0.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](../security/policy-information-security.md), [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md), [`security/standard-authentication-and-password-management.md`](../security/standard-authentication-and-password-management.md), [`security/policy-byod.md`](../security/policy-byod.md)\
@@ -77,11 +77,11 @@ IT Operations maintains a single authoritative asset register that includes, at 
 | Location | Physical site or cloud region |
 | Acquisition and warranty dates | Including projected EOL date |
 
-The asset register is reviewed quarterly to reconcile against the endpoint management platform inventory. Discrepancies are investigated and resolved within 5 business days. Unresolved discrepancies involving unknown active devices are treated as a P2 security incident.
+The asset register is reviewed quarterly to reconcile against the endpoint management platform inventory. Discrepancies are investigated and resolved within 5 business days. An unknown active device does not wait for this: it is handled at once under section 3.3. If it is still not cleared up after the 5 business days, it is also treated as a P2 security incident. That alone is not a sign of an attack and is no reason to cut the device off.
 
 ### 3.3 Automated discovery
 
-The endpoint management platform performs automated device discovery to identify endpoints active on the network that are not enrolled. Discovery findings are reviewed weekly by IT Operations. Any unregistered device discovered on the network is isolated pending investigation.
+The endpoint management platform performs automated device discovery to identify endpoints active on the network that are not enrolled. Discovery findings are reviewed weekly by IT Operations. Any unregistered device discovered on the network does not wait for the weekly review: it is handled at once under section 4.2.3 of [`security/policy-information-security.md`](../security/policy-information-security.md).
 
 ---
 
@@ -148,7 +148,7 @@ Non-compliant devices detected by the endpoint management platform are subject t
 | Non-compliance Type | Response |
 | --- | --- |
 | Missing baseline configuration item | Automatic re-application of policy via endpoint management platform; IT Operations notified. |
-| Endpoint protection offline or tampered | IT Operations notified immediately; device flagged for investigation; policy-based access controls block access pending resolution. |
+| Endpoint protection offline or tampered | IT Operations notified immediately; device flagged for investigation; policy-based access controls block access pending resolution. For a device that is part of safety or care, or that may be, Case B in section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) comes first. |
 | EOL OS detected | Escalated to System Owner and CISO; EOL handling per §5.5. |
 | Unauthorized software installed | Alert raised; software quarantined if possible; IT Operations investigates. |
 

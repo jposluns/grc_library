@@ -2,11 +2,11 @@
 
 **Document Title:** Network Security and Segmentation Standard\
 **Document Type:** Standard\
-**Version:** 1.4.21\
-**Date:** 2026-10-27\
+**Version:** 2.0.0\
+**Date:** 2026-12-29\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`security/policy-information-security.md`](../security/policy-information-security.md), [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`operations/standard-cloud-security-configuration-baseline.md`](standard-cloud-security-configuration-baseline.md), [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md), [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`security/framework-zero-trust-architecture.md`](../security/framework-zero-trust-architecture.md), [`compliance/public-sector/annex-canada-public-sector-requirements.md`](../compliance/public-sector/annex-canada-public-sector-requirements.md)\
+**Related Documents:** [`security/policy-information-security.md`](../security/policy-information-security.md), [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`operations/standard-cloud-security-configuration-baseline.md`](standard-cloud-security-configuration-baseline.md), [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md), [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`security/framework-zero-trust-architecture.md`](../security/framework-zero-trust-architecture.md), [`compliance/public-sector/annex-canada-public-sector-requirements.md`](../compliance/public-sector/annex-canada-public-sector-requirements.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md)\
 **Classification:** Public\
 **Category:** Operations\
 **Review Frequency:** Annual and upon material platform or regulatory change\
@@ -84,7 +84,7 @@ Sector-specific zone overlays (for example, dedicated zones for trade, customs, 
 
 - All firewall rules must have a documented business justification, named owner, and scheduled review date.
 - Rules are reviewed at least annually. Any rule without a current owner or justification must be disabled pending review.
-- Emergency rule additions follow the emergency change process in [`procedure-change-management-and-configuration-control.md`](procedure-change-management-and-configuration-control.md) section 4; a firewall rule change is High-risk, so its permanent follow-up carries joint CISO and CIO approval.
+- Emergency rule additions follow the emergency change process in [`procedure-change-management-and-configuration-control.md`](procedure-change-management-and-configuration-control.md) section 4; a firewall rule change is High-risk, so its permanent follow-up carries joint CISO and CIO approval. For cutting a system off the network in an attack, section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) says who decides.
 
 ### 5.3 Sector-specific channel overlays
 

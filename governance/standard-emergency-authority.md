@@ -2,8 +2,8 @@
 
 **Document Title:** Emergency Authority Standard\
 **Document Type:** Standard\
-**Version:** 0.0.3\
-**Date:** 2026-08-31\
+**Version:** 0.1.0\
+**Date:** 2026-12-29\
 **Owner:** GRC Programme Manager\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/standard-delegation-of-authority.md`](standard-delegation-of-authority.md), [`governance/principle-capability-is-not-authority.md`](principle-capability-is-not-authority.md), [`governance/register-role-authority.md`](register-role-authority.md), [`governance/policy-exception-and-risk-acceptance-management.md`](policy-exception-and-risk-acceptance-management.md), [`security/procedure-access-control.md`](../security/procedure-access-control.md), [`security/standard-privileged-access-management.md`](../security/standard-privileged-access-management.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`operations/procedure-change-management-and-configuration-control.md`](../operations/procedure-change-management-and-configuration-control.md), [`resilience/procedure-crisis-management-eoc-activation.md`](../resilience/procedure-crisis-management-eoc-activation.md), [`resilience/procedure-cross-domain-incident-coordination.md`](../resilience/procedure-cross-domain-incident-coordination.md), [`ai/plan-ai-incident-response.md`](../ai/plan-ai-incident-response.md), [`ai/standard-ai-human-oversight.md`](../ai/standard-ai-human-oversight.md), [`ai/standard-ai-access-and-agent-permissions.md`](../ai/standard-ai-access-and-agent-permissions.md), [`ai/framework-agentic-response-state-model.md`](../ai/framework-agentic-response-state-model.md)\
@@ -48,11 +48,11 @@ Emergency authority is exercised through the least-harmful action that is effect
 
 ### 4.4 Duration, automatic expiry, and return to ordinary authority
 
-An emergency grant is time-bounded and expires automatically at a defined point or on the resolution of the emergency, whichever is first; it does not persist by inertia. On expiry, the subject returns to its ordinary authority, and any capability opened for the emergency (an unsealed account, a widened rule, a suspended control) is closed or restored. A permanent change made under emergency authority is converted to the ordinary change path rather than left standing on the emergency grant.
+An emergency grant is time-bounded and expires automatically at a defined point or on the resolution of the emergency, whichever is first; it does not persist by inertia. On expiry, the subject returns to its ordinary authority, and any capability opened for the emergency (an unsealed account, a widened rule, a suspended control) is closed or restored. A permanent change made under emergency authority is converted to the ordinary change path rather than left standing on the emergency grant. A cut under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) does not reconnect by itself at expiry; that section says who then decides.
 
 ### 4.5 Renewal and the independent review it triggers
 
-Continuing an emergency grant beyond its expiry is a renewal, not a continuation, and a renewal triggers a review independent of the original grantor before the authority continues. The review confirms the emergency still holds, the authority is still the minimum needed, and the least-harmful-action rule is still being met. A later renewal warrants higher governance review than an earlier one, as the exception policy requires for its renewals. An emergency grant that is not renewed through this review lapses at expiry.
+Continuing an emergency grant beyond its expiry is a renewal, not a continuation, and a renewal triggers a review independent of the original grantor before the authority continues. The review confirms the emergency still holds, the authority is still the minimum needed, and the least-harmful-action rule is still being met. A later renewal warrants higher governance review than an earlier one, as the exception policy requires for its renewals. An emergency grant that is not renewed through this review lapses at expiry. For a cut under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), the check that section sets before the cut ends is this review.
 
 ### 4.6 Revocation, hand-back, and propagation
 
