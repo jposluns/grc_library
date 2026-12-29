@@ -2,8 +2,8 @@
 
 **Document Title:** Coverage Gap Analysis Register\
 **Document Type:** Register\
-**Version:** 1.1.64\
-**Date:** 2026-12-27\
+**Version:** 1.1.65\
+**Date:** 2026-12-29\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/register-document-index-and-classification.md`](register-document-index-and-classification.md), [`governance/register-canonical-citations.md`](register-canonical-citations.md), [`governance/register-glossary.md`](register-glossary.md), [`README.md`](../README.md), [`.working/TODO.md`](../.working/TODO.md)\
@@ -83,7 +83,7 @@ The library's privacy domain has 30 jurisdiction-specific annexes in [`privacy/j
 | Jurisdiction | Coverage | Status | Planned target | Notes |
 | --- | --- | --- | --- | --- |
 | Argentina (PDPA 2025 update) | Partial | Planned | TODO backlog: privacy jurisdiction gaps | Existing Latin America annex; Argentina-specific update pending |
-| Chile | Partial | In library | n/a | The dedicated annex [`privacy/jurisdictions/annex-privacy-chile.md`](../privacy/jurisdictions/annex-privacy-chile.md) covers Ley 19.628 in its former text, which ended on 30 November 2026; the text as amended by Ley 21.719, applicable since 1 December 2026, is named but not covered |
+| Chile | Partial | In library | n/a | The dedicated annex [`privacy/jurisdictions/annex-privacy-chile.md`](../privacy/jurisdictions/annex-privacy-chile.md) covers Ley 19.628 in its former text, which ended on 30 November 2026; the text as amended by Ley 21.719, applicable since 1 December 2026, is summarized in its currency note but not yet covered in full |
 | Saudi Arabia (PDPL 2023 update) | Substantive | In library | n/a | Dedicated annex [`privacy/jurisdictions/annex-privacy-saudi-arabia.md`](../privacy/jurisdictions/annex-privacy-saudi-arabia.md) reflects the 2023 implementing regulations (in force September 2023): automated-processing, breach, transfer, and penalty provisions |
 | Mexico (LFPDPPP 2025) | Substantive | In library | n/a | Dedicated standalone annex [`privacy/jurisdictions/annex-privacy-mexico.md`](../privacy/jurisdictions/annex-privacy-mexico.md) (2025 LFPDPPP, Secretaría Anticorrupción y Buen Gobierno authority, ARCO rights, UMA fines); the Latin America annex Mexico section defers to it |
 | Israel | None | Deferred | TODO backlog: privacy jurisdiction gaps | Privacy Protection Law and 2024 amendments |

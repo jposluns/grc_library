@@ -2,8 +2,8 @@
 
 **Document Title:** Subprocessor Register Template\
 **Document Type:** Register\
-**Version:** 1.0.6\
-**Date:** 2026-10-29\
+**Version:** 1.1.0\
+**Date:** 2026-12-29\
 **Owner:** Supplier Risk Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`supply-chain/README.md`](README.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](framework-supplier-and-cloud-governance.md), [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](standard-supplier-security-and-privacy-assurance.md), [`supply-chain/register-supplier-risk-template.md`](register-supplier-risk-template.md), [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](../privacy/procedure-privacy-impact-and-cross-border-transfer.md), [`privacy/register-cross-border-data-flow.md`](../privacy/register-cross-border-data-flow.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../compliance/policy-legal-and-regulatory-compliance.md)\
@@ -22,16 +22,16 @@
 
 ## Purpose
 
-This template defines the schema for the organization's Subprocessor Register. The register records all third-party organizations that process personal data on behalf of the organization as data processors or subprocessors. It supports GDPR Article 28 compliance, enables transparency with data subjects and supervisory authorities, and provides the basis for subprocessor notifications to customers where contractually required.
+This template defines the schema for the organization's Subprocessor Register. The register records all third-party organizations that process personal data on behalf of the organization as data processors or subprocessors. It supports GDPR Article 28 compliance, enables transparency with data subjects and supervisory authorities, and provides the basis for subprocessor notifications to customers where GDPR Article 28(2) or a contract requires them.
 
 ---
 
 ## Legal context
 
-Under GDPR and UK GDPR Article 28, a controller must engage processors only where the processor can provide sufficient guarantees about technical and organizational measures. Where a processor engages a subprocessor, the controller retains responsibility for the subprocessor's compliance. This register enables the organization to:
+Under GDPR and UK GDPR Article 28, a controller must engage processors only where the processor can provide sufficient guarantees about technical and organizational measures, and it stays responsible for the processing that processors and subprocessors carry out for it (Articles 5(2) and 24). Where the organization is itself the processor, GDPR Article 28 sets three duties, also where the customer contract is silent: it engages a subprocessor only with the controller's prior written authorization, specific or general (Article 28(2)); under a general authorization, it tells the controller of each intended addition or replacement, so that the controller can object (Article 28(2)); and it puts the same data protection obligations on the subprocessor by contract and stays fully liable to the controller for the subprocessor's performance (Article 28(4)). This register enables the organization to:
 
 - Meet its Article 30 Record of Processing Activities obligations with respect to processors
-- Discharge notification obligations to customers who have subprocessor notification clauses in their contracts
+- Discharge notification obligations to customers under GDPR Article 28(2) and under subprocessor notification clauses in their contracts
 - Monitor subprocessor changes and assess impact on data protection obligations
 - Demonstrate accountability to supervisory authorities on request
 
@@ -95,14 +95,15 @@ Under GDPR and UK GDPR Article 28, a controller must engage processors only wher
 
 ### Customer notification obligations
 
-For subprocessors where customer contracts include subprocessor notification clauses:
+For each subprocessor that processes personal data on behalf of a customer who is the controller:
 
 | Field | Description |
 |---|---|
-| **Customer Notification Required?** | Yes / No |
-| **Customers to Be Notified** | List customer contract references requiring notification |
-| **Notification Lead Time** | Days notice contractually required before engaging new subprocessor |
-| **Objection Right** | Can customers object to this subprocessor? |
+| **Controller Authorization** | Specific / General, per customer. Without one, the subprocessor is not engaged for that customer (GDPR Article 28(2)) |
+| **Customer Notification Required?** | Yes for each customer with a general authorization (GDPR Article 28(2)) or a notification clause; otherwise No |
+| **Customers to Be Notified** | List the contract references of the customers for whom the answer above is Yes |
+| **Notification Lead Time** | Days notice contractually required before engaging a new subprocessor; where the contract sets none, time enough for the customer to object |
+| **Objection Right** | Yes under a general authorization (GDPR Article 28(2)); the contract says what follows from an objection |
 | **Notification Date** | Date customers were notified (when applicable) |
 | **Objections Received** | Any customer objections; resolution |
 
@@ -124,7 +125,7 @@ Where a subprocessor engages its own sub-subprocessors that will process the org
 |---|---|---|
 | Add new subprocessor upon approval | Within 5 business days of DPA execution | DPO / Supplier Risk Manager |
 | Update on change in processing scope or transfer mechanism | Triggered by change | DPO |
-| Customer notification for new subprocessors | Per contract notification lead time | DPO / Legal |
+| Customer authorization, or notification under a general authorization, for new or replacement subprocessors | Before the engagement, and per contract notification lead time | DPO / Legal |
 | Annual full register review | Annual | DPO / Supplier Risk Manager |
 | Remove terminated subprocessors | Within 10 business days of termination | DPO / Supplier Risk Manager |
 | Verify active certifications | Annually | Supplier Risk Manager |
@@ -141,7 +142,7 @@ This register forms the processor annex to the organization's Article 30 Records
 
 ## Notification template
 
-Where customer contracts require subprocessor notification, the following minimum information must be communicated:
+Where a customer contract requires subprocessor notification, the following minimum information must be communicated. A customer with a general authorization is told of each intended addition or replacement (GDPR Article 28(2)); the same notice can be used. A customer with only a specific authorization is asked for its written authorization instead: without it, the subprocessor is not engaged for that customer, and silence is not an authorization (GDPR Article 28(2)):
 
 > **Subject: Notice of New Subprocessor Engagement**
 >
@@ -154,7 +155,7 @@ Where customer contracts require subprocessor notification, the following minimu
 > **Transfer mechanism:** [Mechanism, if cross-border]\
 > **Effective date:** [Date]
 >
-> You have the right to object to this engagement within [X] days of this notice. If no objection is received, we will proceed with the engagement as of the stated effective date.
+> [For a general authorization only:] You have the right to object to this engagement within [X] days of this notice. If no objection is received, we will proceed with the engagement as of the stated effective date.
 
 ---
 

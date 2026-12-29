@@ -2,8 +2,8 @@
 
 **Document Title:** Transfer Impact Assessment (TIA) Template\
 **Document Type:** Template\
-**Version:** 1.0.3\
-**Date:** 2026-07-13\
+**Version:** 1.1.0\
+**Date:** 2026-12-29\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](procedure-privacy-impact-and-cross-border-transfer.md), [`privacy/register-cross-border-data-flow.md`](register-cross-border-data-flow.md), [`privacy/template-dpia.md`](template-dpia.md), [`privacy/template-record-of-processing-activities.md`](template-record-of-processing-activities.md), [`privacy/standard-pseudonymization-and-anonymization.md`](standard-pseudonymization-and-anonymization.md), [`privacy/jurisdictions/annex-privacy-european-union.md`](jurisdictions/annex-privacy-european-union.md), [`privacy/charter-privacy-management-programme.md`](charter-privacy-management-programme.md)\
@@ -34,7 +34,7 @@ This template applies wherever the organization transfers, or proposes to transf
 
 It does **not** apply where:
 
-- the transfer is covered by a European Commission **adequacy decision under Article 45** (no TIA is required, though the adequacy decision's continued validity should be monitored); or
+- the transfer is covered by a European Commission **adequacy decision under Article 45** that covers this importer, its sector, and this transfer, as the first row of Section 2 asks (no TIA is required, though the adequacy decision's continued validity, and that it still covers the importer, must be monitored: Articles 5(2), 24(1), and 44); or
 - the transfer relies on an **Article 49 derogation** (explicit consent, contract necessity, important reasons of public interest, legal claims, vital interests, or the compelling-legitimate-interests last resort), which has its own conditions and is not a substitute for a general transfer mechanism.
 
 The controlling process is the [cross-border transfer procedure](procedure-privacy-impact-and-cross-border-transfer.md); this template is the instrument that procedure invokes for EEA-origin transfers, and the completed TIA is referenced from the [cross-border data flow register](register-cross-border-data-flow.md). Where a transfer is also governed by another regime (for example China PIPL), the strictest applicable requirement governs, per that procedure.
@@ -66,7 +66,7 @@ Fill the right-hand cells of each table. A field left blank is an incomplete ass
 
 | Field | Required content |
 | --- | --- |
-| Is the destination covered by an Article 45 adequacy decision? | Yes / No. If yes, no TIA is required; record the decision and monitor its validity, and stop here. |
+| Is this transfer covered by an Article 45 adequacy decision? | Yes / No. Yes only with evidence that the decision covers this importer, its sector, and this transfer, not only the country. For example, for the United States: the importer is on the Data Privacy Framework List now (Decision (EU) 2023/1795, Article 1) and, for data on employees transferred in the employment relationship, its certification covers human resources data (Annex I to that decision); for Canada: the importer is a commercial organization that the decision covers. If yes, no TIA is required; record the decision and the evidence, monitor both, and stop here. If no, go on with this template. |
 | The Article 46 tool relied on | The specific appropriate-safeguards tool: Commission Standard Contractual Clauses (Article 46(2)(c)), binding corporate rules (Articles 46(2)(b) and 47), an approved code of conduct with binding and enforceable commitments (Article 46(2)(e)), an approved certification mechanism with binding and enforceable commitments (Article 46(2)(f)), or an authorization-required mechanism (ad hoc contractual clauses or administrative arrangements between public authorities, Article 46(3)). Name the specific instrument and module or set of clauses; note that a code of conduct or certification carries a different effectiveness analysis in Section 3 than Standard Contractual Clauses or binding corporate rules; for the certification mechanism, the EDPB's **Guidelines 07/2022 on certification as a tool for transfers** (Version 2.0, adopted 14 February 2023) are the authoritative guidance on that analysis. |
 | Is an Article 49 derogation being relied on instead? | If so, this template does not apply; the derogation's own conditions govern, and a derogation is not a repeatable general transfer mechanism. |
 | Status of the tool | Executed / in negotiation; the date and the parties bound. |
