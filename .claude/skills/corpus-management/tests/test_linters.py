@@ -70958,9 +70958,9 @@ class IndexTitleParityTests(LinterTestCase):
         self.assertNotIn("WARNING:", r.stdout)
         # The row count follows the document index,
         # governance/register-document-index-and-classification.md, which grew
-        # to 371 rows when the PQC drafts added four index rows.
+        # to 373 rows when the EU Data Act annex added one index row.
         # The drift baseline above did not change.
-        self.assertIn("371 rows checked (371 title cells ratcheted)", r.stdout)
+        self.assertIn("373 rows checked (373 title cells ratcheted)", r.stdout)
 
     def test_index_only_change_fails_closed(self):
         with tempfile.TemporaryDirectory() as d:

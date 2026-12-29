@@ -2,8 +2,8 @@
 
 **Document Title:** Document Index and Classification Register\
 **Document Type:** Register\
-**Version:** 1.29.1\
-**Date:** 2026-12-27\
+**Version:** 1.31.0\
+**Date:** 2026-12-29\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/charter-governance-library.md`](charter-governance-library.md), [`governance/framework-document-architecture-and-interrelationship.md`](framework-document-architecture-and-interrelationship.md), [`NOTICE.md`](../NOTICE.md)\
@@ -425,6 +425,8 @@ Documents are classified by their **primary** disposition. The small number that
 | Security | Standard | Cryptographic Inventory Standard | [`security/standard-cryptographic-inventory.md`](../security/standard-cryptographic-inventory.md) | Chief Information Security Officer | Annual and upon material cryptographic standard or operational change | CycloneDX 1.7 (ECMA-424) CBOM, NIST FIPS 203 (2024), NIST FIPS 204 (2024), NIST FIPS 205 (2024), NIST SP 800-208 (2020) | template |
 | Security | Procedure | Post-Quantum Cryptography Migration Procedure | [`security/procedure-pqc-migration.md`](../security/procedure-pqc-migration.md) | Chief Information Security Officer | Annual and upon material cryptographic standard or operational change | NIST FIPS 203 (2024), NIST FIPS 204 (2024), NIST FIPS 205 (2024), NIST SP 800-208 (2020) | template |
 | Risk | Template | Quantum Risk Assessment Template | [`risk/template-quantum-risk-assessment.md`](../risk/template-quantum-risk-assessment.md) | Chief Risk Officer | Annual and upon material change to the cryptographic inventory or threat assessment | Quantum risk prioritization, data confidentiality lifetime, migration phase mapping | template |
+| Compliance | Annex | EU Cyber Resilience Act Annex | [`compliance/annex-eu-cyber-resilience-act.md`](../compliance/annex-eu-cyber-resilience-act.md) | Chief Compliance Officer | Annual and upon amendment | EU Cyber Resilience Act (EU) 2024/2847, Commission Guidance C/2026/6013, EHDS Regulation (EU) 2025/327, NIS 2 (EU) 2022/2555, EU AI Act, GDPR | template |
+| Compliance | Annex | EU Data Act Annex | [`compliance/annex-eu-data-act.md`](../compliance/annex-eu-data-act.md) | Chief Compliance Officer | Annual and upon amendment | EU Data Act (EU) 2023/2854, GDPR, Commission Recommendation 2003/361/EC, Commission Recommendation (EU) 2026/2394, Commission Guidance C/2025/5026 | template |
 
 ---
 
