@@ -2,8 +2,8 @@
 
 **Document Title:** Release Management Procedure\
 **Document Type:** Procedure\
-**Version:** 1.0.14\
-**Date:** 2026-11-05\
+**Version:** 1.1.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`operations/framework-it-service-management.md`](framework-it-service-management.md), [`operations/procedure-change-management-and-configuration-control.md`](procedure-change-management-and-configuration-control.md), [`operations/standard-site-reliability-engineering.md`](standard-site-reliability-engineering.md), [`operations/standard-observability-and-telemetry.md`](standard-observability-and-telemetry.md), [`operations/procedure-patch-management.md`](procedure-patch-management.md), [`dev-security/standard-devops-security-requirements.md`](../dev-security/standard-devops-security-requirements.md), [`dev-security/procedure-secure-code-review.md`](../dev-security/procedure-secure-code-review.md), [`security/policy-acceptance-into-service.md`](../security/policy-acceptance-into-service.md)\
@@ -149,7 +149,7 @@ The strategy chosen matches the customer impact assessment and the rollback expe
 | --- | --- | --- |
 | Routine release | Normal change approval (CAB), or High-risk approval where the release meets the High-risk criteria | Full automated gates |
 | Expedited release | Approvals of its Normal or High-risk change class, plus senior engineering approval of the expedited path | Full gates; reduced waiting |
-| Emergency release | Emergency change approval; out-of-cycle senior approval | Minimum-viable gates; post-release reconciliation required |
+| Emergency release | Emergency change approval; out-of-cycle senior approval | Before the release goes live, one person other than the author reads the code and all security scans run; a scan is left out only with an approved exception, and the full review follows the same day, as Step 2 of the [Secure Code Review Procedure](../dev-security/procedure-secure-code-review.md) sets. Minimum-viable gates for the rest; post-release reconciliation required |
 | Standard repeatable release | Pre-authorized template; automated approval where templated | Templated gates |
 
 The release class sets cadence and gates; it does not replace the change class. Each release is also classified under the change management procedure (Standard only where a pre-authorized template applies; otherwise Normal, High-risk, or Emergency) and carries that class's approvals. An expedited release is a Normal or High-risk change on an accelerated schedule, not a separate change class.

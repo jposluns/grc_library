@@ -2,8 +2,8 @@
 
 **Document Title:** Joint Controller Arrangement Template\
 **Document Type:** Template\
-**Version:** 1.0.14\
-**Date:** 2026-10-20\
+**Version:** 1.0.15\
+**Date:** 2026-12-30\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/template-record-of-processing-activities.md`](template-record-of-processing-activities.md), [`privacy/template-privacy-notice.md`](template-privacy-notice.md), [`privacy/procedure-data-subject-rights-management.md`](procedure-data-subject-rights-management.md), [`privacy/procedure-data-protection-and-privacy-breach-response.md`](procedure-data-protection-and-privacy-breach-response.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](procedure-privacy-impact-and-cross-border-transfer.md), [`privacy/template-dpia.md`](template-dpia.md), [`privacy/register-cross-border-data-flow.md`](register-cross-border-data-flow.md)\
@@ -67,7 +67,7 @@ When in doubt, conduct a joint-controllership assessment per Article 26(1) befor
 | Joint Controller B, DPO contact | Name, email, postal address of DPO | <name>, <email>, <postal> |
 | Joint Controller B, EU representative | Where applicable per Article 27 | <name>, <address> |
 | Additional joint controllers | Same field set repeated for each additional party | n/a or repeat |
-| Lead supervisory authority | Per one-stop-shop or by allocation in the arrangement | <name of SA>, <country> |
+| Supervisory authority (SA) of each party | Each party names its own competent authority (Article 55) or, where it has one for cross-border processing, its own lead authority (Article 56(1)). This arrangement cannot choose one authority for all parties (EDPB Guidelines 8/2022, points 33 and 34) | A: <name of SA>, <country>; B: <name of SA>, <country> |
 
 Where more than two joint controllers exist, repeat the per-party field set.
 
@@ -88,29 +88,29 @@ Where more than two joint controllers exist, repeat the per-party field set.
 
 ### Section 3: Allocation of GDPR responsibilities
 
-This section is the heart of the arrangement under Article 26(1): the parties **transparently determine** their respective responsibilities. Article 26(1) does not prescribe how they allocate them; this template's default allocation principle, an organizational choice rather than an Article 26(1) requirement, is that **the party closest to the data subject or to the trigger event is allocated the responsibility**, except where one party has materially better operational capacity.
+This section is the heart of the arrangement under Article 26(1): the parties **transparently determine** their respective responsibilities, unless and in so far as Union or Member State law already determines them; the arrangement should cover those too (EDPB Guidelines 07/2020, point 162). Article 26(1) does not prescribe how they allocate them; this template's default allocation principle, an organizational choice rather than an Article 26(1) requirement, is that **the party closest to the data subject or to the trigger event is allocated the responsibility**, except where one party has materially better operational capacity.
 
 | GDPR obligation | Article(s) | Responsible party (A / B / both / leader-then-coordinated) | Notes |
 |---|---|---|---|
 | Determination of lawful basis | Article 6(1); Article 9(2); Article 10 | Both (must agree) | Article 6(1) supplies the lawful basis; Article 9(2) and Article 10 supply the special-category and criminal-conviction conditions. Where the basis differs by category, document per category |
 | Information to data subjects at collection | Article 13 | Party collecting the data; copies to other party | Where both collect, each provides own notice referencing the joint arrangement |
 | Information where data not obtained from subject | Article 14 | Party originating the indirect collection | |
-| Right of access | Article 15 | <A / B / both / lead and coordinate> | Per Article 26(3), data subjects may exercise rights against EITHER controller regardless of internal allocation; the allocation here is internal coordination, not a defence against the subject |
+| Right of access | Article 15 | <A / B / both / lead and coordinate> | Per Article 26(3), data subjects may exercise rights against EITHER controller regardless of internal allocation; the allocation here is internal coordination, not a defence against the subject. The EDPB recommends that a party passes a request on to the party in charge or to the contact point (Guidelines 07/2020, point 189); the answer is due without undue delay and in any event within one month of receipt (Article 12(3)) |
 | Right to rectification | Article 16 | <A / B / both / lead and coordinate> | Cascading update mechanism between parties to ensure that consistency is maintained |
 | Right to erasure | Article 17 | <A / B / both / lead and coordinate> | Both parties must delete; the leading party coordinates and verifies |
 | Right to restriction | Article 18 | <A / B / both / lead and coordinate> | |
 | Right to data portability | Article 20 | <A / B / both / lead and coordinate> | Data origin determines who exports |
-| Right to object | Article 21 | <A / B / both / lead and coordinate> | Includes automated direct marketing |
+| Right to object | Article 21 | <A / B / both / lead and coordinate> | Includes direct marketing, with the profiling related to it (Article 21(2)) |
 | Rights re. automated decision-making | Article 22 (UK GDPR: Articles 22A to 22D) | <A / B / both / lead and coordinate> | Under UK GDPR, Article 22 is replaced by Articles 22A to 22D; for a significant decision based solely on automated processing, the Article 22C(2) safeguards apply: measures that "provide the data subject with information about" such decisions and enable the data subject to "make representations about", "obtain human intervention on the part of the controller in relation to" and "contest" such decisions. Where AI is involved, see also [`ai/policy-ai-compliance.md`](../ai/policy-ai-compliance.md) |
 | Processor engagement and Article 28 contracts | Article 28 | Per party (each party contracts with its own processors) | Where a processor is shared, the arrangement names a single contracting party with the other as named beneficiary |
 | Record of Processing Activities | Article 30 | Each party maintains its own | Both ROPAs cross-reference this arrangement |
-| Cooperation with supervisory authority | Article 31 | Both (each cooperates with its lead SA and with any SA requesting information about the joint processing) | |
+| Cooperation with supervisory authority | Article 31 | Both (each cooperates with its lead SA and with any SA requesting information about the joint processing) | The arrangement may name a contact for the SAs, but this does not bind them (EDPB Guidelines 8/2022, points 31 and 32) |
 | Security of processing | Article 32 | Both (each is responsible for security in its own infrastructure; jointly responsible for security of inter-controller data flows) | Document the technical and organizational measures (TOMs) for each party |
-| Breach notification to SA | Article 33 | Party first aware notifies the lead SA without undue delay and, where feasible, within 72 hours of becoming aware; jointly notify additional SAs where one-stop-shop does not apply | Each party also notifies its own DPO and Legal Counsel |
+| Breach notification to SA | Article 33 | The party first aware sends the notice. The notice goes to the competent or lead SA of each party for which it is due (Section 1), without undue delay and, where feasible, within 72 hours after the first party became aware (the law counts from the moment when each party itself became aware; counting from the first one keeps every party in time); jointly notify additional SAs where one-stop-shop does not apply | Whoever sends the notice, each party stays answerable for the 72 hours (Article 33(1)). Each party also notifies its own DPO and Legal Counsel |
 | Breach notification to data subjects | Article 34 | Lead party communicates; both parties acknowledge in their respective channels | |
 | DPIA | Article 35 | Joint DPIA by both parties; lead drafter named in this arrangement | Where one party already has a DPIA covering similar processing, the joint DPIA may incorporate by reference |
-| Prior consultation with SA | Article 36 | Joint, with the lead supervisory authority | See [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](procedure-privacy-impact-and-cross-border-transfer.md) Step 5.2 |
-| DPO designation | Articles 37-39 | Each party designates its own DPO; this arrangement names both | Where the joint processing scope changes the threshold under Article 37(1), re-assess |
+| Prior consultation with SA | Article 36 | Joint. The request goes to the competent or lead SA of each party (Section 1) | See [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](procedure-privacy-impact-and-cross-border-transfer.md) Step 5.2 |
+| DPO designation | Articles 37-39 | Each party designates its own DPO; this arrangement names both | This template asks each party for a DPO; the law asks for one only in the cases of Article 37(1), or where Union or Member State law requires it (Article 37(4)). Where the joint processing scope changes the threshold under Article 37(1), re-assess |
 | Cross-border transfer safeguards | Articles 44-49 | Per party (each safeguards its own onward transfers); jointly responsible for transfers between the joint controllers where one is outside the EEA | List SCCs, BCRs, adequacy decisions, or Article 49 derogations applicable to each transfer |
 | Contact point for data subjects | Article 26(1) | <named contact point> | Single contact point may be either party, or a shared inbox; published in the essence-of-arrangement notice (Section 9) |
 | Joint and several liability awareness | Article 82(4) | Both acknowledge | Internal liability allocation (e.g., indemnity provisions) is contract law; toward the subject, each party responsible for the damage under Article 82(2)-(3) is liable for the entire damage (joint and several liability) |
@@ -183,8 +183,8 @@ Article 26(2) requires the **essence** of the arrangement to be made available t
 1. The fact of joint controllership for the named processing activity.
 2. The identities and contact details (including DPO contact details) of all joint controllers.
 3. The categories of personal data and the joint purposes.
-4. The data subject's right under Article 26(3) to exercise rights against either controller.
-5. The contact point for data subjects exercising rights related to the joint processing (per Section 1).
+4. Which party is responsible for what, and the data subject's right under Article 26(3) to exercise rights against either controller.
+5. The contact point for data subjects exercising rights related to the joint processing (per Section 3).
 6. The lawful basis for the joint processing.
 7. The retention period.
 8. Information on cross-border transfers if applicable.
@@ -197,7 +197,7 @@ The essence-of-arrangement notice does NOT publish the internal liability alloca
 
 Joint controllers populate this template before the joint processing begins. The completed arrangement is signed by authorized representatives of each party and retained per Section 8.
 
-The Article 26(2) essence-of-arrangement publication is added to each joint controller's public privacy notice using [`privacy/template-privacy-notice.md`](template-privacy-notice.md) at the time the joint processing begins.
+The Article 26(2) essence-of-arrangement publication is added to each joint controller's public privacy notice using [`privacy/template-privacy-notice.md`](template-privacy-notice.md) at the time the joint processing begins. That template has no block for the elements of Section 9, so add them.
 
 A populated arrangement is sensitive contractual data. Adopters do NOT publish the populated arrangement in this repository or any equivalent public repository.
 

@@ -63,7 +63,7 @@ EXEMPT_FILES: frozenset[str] = frozenset(
         ".claude/skills/corpus-management/data/narrative.yml",
         "governance/portal.md",
         "governance/maturity-scorecard.md",
-        # Generated from grc_library_ref/catalogue.yml with a schema-only Version;
+        # Generated from catalogue.yml of the reference base with a schema-only Version;
         # regenerated not edited, so exempt like the other generated artefacts and
         # matching gate 40 (lint-version-bump-recency) EXEMPT_FILES (parity).
         ".claude/skills/corpus-management/registers/reference-acquisition-manifest.md",

@@ -2,8 +2,8 @@
 """Project per-change CHANGELOG entries into the weekly public form (weekly and monthly paragraphs only).
 
 The public ``.working/CHANGELOG.md`` carries weekly summaries only (maintainer-directed
-2026-11-13). The per-change entries and the detailed record are the private per-change record;
-this tool reads per-change entries from a source (normally that private record, given with
+2026-11-13). The per-change entries and the detailed record are the per-change record;
+this tool reads per-change entries from a source (normally that record, given with
 ``--source``) and scaffolds the public paragraphs from them. TWO tiers, by the entry date
 relative to the run's "current week":
 
@@ -26,10 +26,10 @@ scaffold therefore holds per-change material: it is written only to a path the m
 names, never over the public ``.working/CHANGELOG.md`` (``--emit`` refuses that path), and
 delta gate D1 refuses its ``TIER-SCAFFOLD`` marker and ``- PR #N:`` bullets in the public file.
 
-NOT A CI --check GATE. This projection is NOT verified by CI: its source (the private
-per-change record) lives outside the repository, and no public gate may reach a private
-sibling (the sibling-independence invariant, ``check-portability.sh``). It is a
-maintainer-side generator run when a week closes.
+NOT A CI --check GATE. This projection is NOT verified by CI: its source (the
+per-change record) is not part of this library, and no public gate may reach a folder
+beside the clone (the sibling-independence invariant, ``check-portability.sh``). It is a
+generator run when a week closes.
 
 D7 INTERACTION. The PR-time length gate D7 (``check-changelog-length-on-pr.py``) judges each
 weekly (``**Week of ...**``) or monthly (``**YYYY-MM ...**``) paragraph a pull request adds or
@@ -44,7 +44,7 @@ Modes (mutually exclusive; default --dry-run):
 
 Options:
     --source PATH   the per-change entry source (default: .working/CHANGELOG.md, which in the
-                    weekly model holds no per-change entry; pass the private per-change record).
+                    weekly model holds no per-change entry; pass the per-change record).
     --as-of DATE    YYYY-MM-DD; its ISO week is pending (not projected) (default: today, UTC).
     --months N      the within-N-months weekly-tier window (default 3).
 

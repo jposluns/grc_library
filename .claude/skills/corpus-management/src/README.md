@@ -298,6 +298,8 @@ earlier repository on 2026-09-26, the manifest version was re-baselined from 0.6
 covering 79 earlier pack changes that had shipped without a bump, plus that change.
 
 ## Release history
+- **0.25.1:** the message of gate 57 (`tools/gate_lint_todo_marked_done.py`) says that the closure of an
+  item goes into your own closure record. What the gate finds does not change.
 - **0.25.0:** gates 21 and 22 (`tools/gate_lint_secrets_in_content.py`,
   `tools/gate_lint_pii_in_content.py`) read every line, inside a fenced code block or not, and
   `scan` raises `UnicodeError` for a file that is not UTF-8 text or holds a NUL byte, where it

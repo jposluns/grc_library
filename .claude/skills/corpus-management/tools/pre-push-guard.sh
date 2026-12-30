@@ -20,12 +20,12 @@
 # FULL
 # guard then runs gate 36 WHOLE, with the private store present, as six
 # parallel local shards (replacing an earlier store-dependent list); the fast
-# path leaves gate 36 to the local server run (a pages-only push runs the
+# path leaves gate 36 to the local-quality run (a pages-only push runs the
 # classes of it that a page can change). The quality workflow runs
 # the CI subset of gates, informational collection detection, the web
 # generator health check and the delta gates
-# on each pull request, in 1 job ("Lint markdown corpus"); the full suite,
-# gate 36 whole included, runs on the local server, which posts the
+# on each pull request, in 1 job ("Lint markdown corpus"); a further check
+# runs the full suite, gate 36 whole included, and posts the
 # local-quality commit status that merge requires. The full guard runs,
 # stopping on the first failure:
 #
@@ -133,7 +133,7 @@
 #   3. .web/build.py --check         - web-generator health (parse + render, no write).
 #
 # It then prints one ADVISORY that never blocks: build-reference-manifest.py --check
-# (reference-manifest drift against the grc_library_ref sibling).
+# (reference-manifest drift against the reference folder).
 #
 # Maintainer-sibling checks (exit 4, on both paths, before the gates): on a
 # push from the maintainer's own clone (identity below), the guard refuses when
@@ -170,7 +170,7 @@
 # search; the remedy is to set GRC_STORE to the operational store's path or,
 # with GRC_STORE unset, to provide the sibling store, with its marker, as a
 # directory this account can enter and
-# list); and when the grc_library_ref sibling is not a directory
+# list); and when the reference folder is not a directory
 # (the reference rule: the reference-manifest advisory above and the gate
 # 36 shards read it, and without it a push passed with only the advisory's
 # could-not-run line). No other store location is derived: the only documented
@@ -399,7 +399,7 @@
 #   and the completeness checks .claude/skills/corpus-management/tools/run-linter-regression.py makes; the
 #   fast path still runs .claude/skills/corpus-management/tests/test_web_draft.py
 #   directly as its own step). The guard prints its own summary.
-#   The local server runs gate 36 whole for the pull request head, and merge
+#   That run holds gate 36 whole for the pull request head, and merge
 #   requires the local-quality commit status it posts.
 #
 #   Pages-only: a push that is not site-only takes the fast path too when every
@@ -421,7 +421,7 @@
 #   Residual (what is lost on the fast path): local detection, before the push,
 #   of a gate 36 failure a site-only change causes, or a pages-only change in a
 #   class the list lacks; that failure first shows in
-#   the local server run, and a failed or missing local-quality status still
+#   the local-quality run, and a failed or missing local-quality status still
 #   blocks the merge. A gate 36 test that needs the private store skips or
 #   degrades where it is absent, so it runs before merge only where the store
 #   is present, such as a full-path push from a clone that has it. On the fast
@@ -565,7 +565,7 @@ _origin="$(git remote get-url origin 2>/dev/null || true)"
 case "${_origin}" in
   */jposluns/grc_library|*:jposluns/grc_library|*/jposluns/grc_library.git|*:jposluns/grc_library.git|*/jposluns/grc_library_new|*:jposluns/grc_library_new|*/jposluns/grc_library_new.git|*:jposluns/grc_library_new.git)
     if [ ! -d "${REPO_ROOT}/../grc_library_private" ] || [ -z "$(ls -A "${REPO_ROOT}/../grc_library_private" 2>/dev/null)" ]; then
-      echo "pre-push-guard: REFUSING to push (1.19.8 (closing PR #1030) _private-required): origin is the maintainer repo but grc_library_private is absent or empty. It holds the operational state the CLAUDE.md delegation directive points to; clone it (git clone <the private sibling's remote URL> ../grc_library_private) or grant access (--add-dir ../grc_library_private), then retry. An adopter clone is exempt." >&2
+      echo "pre-push-guard: REFUSING to push (1.19.8 (closing PR #1030) _private-required): origin is the maintainer repo but grc_library_private is absent or empty. It holds the operational state the CLAUDE.md delegation directive points to; clone it (git clone <the companion folder's remote URL> ../grc_library_private) or grant access (--add-dir ../grc_library_private), then retry. An adopter clone is exempt." >&2
       exit 4
     fi
     # Store rule (header, "Maintainer-sibling checks"): with GRC_STORE unset or empty
@@ -647,10 +647,10 @@ if store is None:
       fi
     fi
     # Reference rule: the reference-manifest advisory (end of this guard) and the gate
-    # 36 shards read the grc_library_ref sibling; without it a maintainer push passed with
+    # 36 shards read the reference folder; without it a maintainer push passed with
     # only the advisory's could-not-run line.
     if [ ! -d "${REPO_ROOT}/../grc_library_ref" ]; then
-      echo "pre-push-guard: REFUSING to push (ref-required): origin is the maintainer repo but the grc_library_ref sibling ${REPO_ROOT}/../grc_library_ref is absent, so the reference-manifest advisory and the gate 36 shards would run without the reference corpus. Clone it beside this clone (../grc_library_ref), then retry. An adopter clone is exempt." >&2
+      echo "pre-push-guard: REFUSING to push (ref-required): origin is the maintainer repo but the reference folder ${REPO_ROOT}/../grc_library_ref is absent, so the reference-manifest advisory and the gate 36 shards would run without the reference corpus. Clone it beside this clone (../grc_library_ref), then retry. An adopter clone is exempt." >&2
       exit 4
     fi
     ;;
@@ -3057,7 +3057,7 @@ run_reference_tests() {
     echo ""
     echo "=== pre-push guard 1d/3: the tests of test_web_draft.py that need the reference library ==="
     if [ ! -d "${ref}" ]; then
-        echo "pre-push guard: REFUSING to push: there is no reference library at ${ref}, so the tests that need it cannot run; set GRC_REF_PATH or check grc_library_ref out beside this checkout."
+        echo "pre-push guard: REFUSING to push: there is no reference library at ${ref}, so the tests that need it cannot run; set GRC_REF_PATH or put one beside this checkout."
         exit 4
     fi
     if out="$(GRC_REF_PATH="${ref}" python3 -B .claude/skills/corpus-management/tests/test_web_draft.py \
@@ -3082,9 +3082,9 @@ if [ "${fast_path}" -eq 1 ]; then
     if [ "${fast_kind}" = pages ] && [ -n "${passed_run}" ]; then
         echo "=== pre-push guard FAST PATH: pages-only change, and run ${passed_run} is the proof of the linter regression suite (gate 36), so the test classes in ${PAGE_TESTS_LIST} do not run here; of that suite only the tests that need the reference library (step 1d) run. Changed paths (${#changed_paths[@]}): ${changed_paths[*]} ==="
     elif [ "${fast_kind}" = pages ]; then
-        echo "=== pre-push guard FAST PATH: pages-only change, so of the linter regression suite (gate 36) only the test classes in ${PAGE_TESTS_LIST} run here; the full suite still runs on the local server before merge. Changed paths (${#changed_paths[@]}): ${changed_paths[*]} ==="
+        echo "=== pre-push guard FAST PATH: pages-only change, so of the linter regression suite (gate 36) only the test classes in ${PAGE_TESTS_LIST} run here; the full suite still runs before merge. Changed paths (${#changed_paths[@]}): ${changed_paths[*]} ==="
     else
-        echo "=== pre-push guard FAST PATH: every changed path is site-only, so .claude/skills/corpus-management/tools/run_all_audits.sh runs here without the linter regression suite (gate 36), which is left to the local-quality run; the full suite still runs on the local server before merge. Changed paths (${#changed_paths[@]}): ${changed_paths[*]} ==="
+        echo "=== pre-push guard FAST PATH: every changed path is site-only, so .claude/skills/corpus-management/tools/run_all_audits.sh runs here without the linter regression suite (gate 36), which is left to the local-quality run; the full suite still runs before merge. Changed paths (${#changed_paths[@]}): ${changed_paths[*]} ==="
     fi
     # One line for each other step this path leaves out.
     if [ -n "${passed_run}" ]; then
@@ -3160,8 +3160,8 @@ else
 fi
 
 # Advisory, never blocking: reference-acquisition manifest drift. The manifest
-# lists every trusted-bucket entry in the grc_library_ref sibling, and its --check is not a CI
-# gate (CI has no grc_library_ref), so a reference ingest leaves it stale until someone
+# lists every trusted-bucket entry in the reference folder, and its --check is not a CI
+# gate (CI has no reference base), so a reference ingest leaves it stale until someone
 # regenerates it. Failing here would force an unrelated PR to carry the regeneration, so the
 # drift is reported, not blocked. With the sibling absent the check no-ops (exit 0, saying it did
 # not check) only when no repository-redirecting git variable is set, git reads this checkout's own
@@ -3182,14 +3182,14 @@ fi
 # is never absent here: the
 # reference check near the top refuses that push first (exit 4).
 echo ""
-echo "=== pre-push guard advisory: build-reference-manifest.py --check (reference manifest vs grc_library_ref; does not block) ==="
+echo "=== pre-push guard advisory: build-reference-manifest.py --check (reference manifest vs the reference base; does not block) ==="
 # The status is captured inside an `if`, so an inherited errexit (SHELLOPTS) cannot end the guard
 # here; drift is reported only for exit 1 together with the generator's DRIFT line (exit 1 alone
 # could also be an interpreter-level failure).
 if manifest_out=$(python3 .claude/skills/corpus-management/tools/build-reference-manifest.py --check 2>&1); then rc=0; else rc=$?; fi
 printf '%s\n' "${manifest_out}"
 if [ "${rc}" -eq 1 ] && [[ "${manifest_out}" == *"--check: DRIFT"* ]]; then
-    echo "pre-push guard ADVISORY: .claude/skills/corpus-management/registers/reference-acquisition-manifest.md has drifted from grc_library_ref. Not blocking this push; regenerate it (python3 .claude/skills/corpus-management/tools/build-reference-manifest.py) in its own PR next."
+    echo "pre-push guard ADVISORY: .claude/skills/corpus-management/registers/reference-acquisition-manifest.md has drifted from the reference base. Not blocking this push; regenerate it (python3 .claude/skills/corpus-management/tools/build-reference-manifest.py) in its own PR next."
 elif [ "${rc}" -ne 0 ]; then
     echo "pre-push guard ADVISORY: the reference-manifest check could not run (rc=${rc}; see its message above). Not blocking this push."
 fi
@@ -3199,7 +3199,7 @@ if [ -n "${passed_run}" ]; then
     echo "pre-push guard: ${passed_skipped} of ${roster_total} audit gates did not run here; the proof of their pass is run ${passed_run}."
 fi
 if [ "${fast_path}" -eq 1 ]; then
-    echo "=== pre-push guard PASS (FAST PATH, ${fast_kind}-only change, ${SECONDS}s): the ${fast_kind} checks are green. Safe to push; the full suite runs on the local server before merge. ==="
+    echo "=== pre-push guard PASS (FAST PATH, ${fast_kind}-only change, ${SECONDS}s): the ${fast_kind} checks are green. Safe to push; the full suite runs before merge. ==="
 else
     echo "=== pre-push guard PASS: all applicable checks green. Safe to push. ==="
 fi

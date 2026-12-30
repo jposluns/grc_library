@@ -2,8 +2,8 @@
 
 **Document Title:** AI Testing, Validation and Documentation Standard\
 **Document Type:** Standard\
-**Version:** 1.0.15\
-**Date:** 2026-10-27\
+**Version:** 1.1.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/charter-ai-governance-council.md`](charter-ai-governance-council.md), [`ai/procedure-ai-model-lifecycle-management.md`](procedure-ai-model-lifecycle-management.md), [`ai/procedure-ai-audit.md`](procedure-ai-audit.md), [`ai/checklist-ai-algorithmic-compliance.md`](checklist-ai-algorithmic-compliance.md), [`dev-security/policy-secure-development-and-engineering.md`](../dev-security/policy-secure-development-and-engineering.md)\
@@ -145,6 +145,8 @@ AI models undergoing retraining or significant update must complete:
 ---
 
 ## 8. Risk tier testing requirements
+
+Every new AI system also needs the AI Impact Assessment of Section 4, whatever its risk tier, as "Trigger events" in the [AI System Impact Assessment Procedure](procedure-ai-system-impact-assessment.md) sets; the other events in that list count too.
 
 | Risk Tier | Additional Testing Requirements |
 | --- | --- |

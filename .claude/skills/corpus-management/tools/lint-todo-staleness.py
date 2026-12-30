@@ -30,11 +30,11 @@ The gate is a regular corpus audit gate (runs on every audit cycle,
 not just at PR time). This catches drift at audit-time before any
 push, so the maintainer can refresh TODO before merging the next PR.
 
-Scope: the queued-PR check scans the public .working/TODO.md index (required) and, for the
-maintainer, the private TODO-REFERENCE.md detail (resolve_todo_reference, graceful-absent). The
+Scope: the queued-PR check scans the public .working/TODO.md index (required) and, where
+a store supplies one, the TODO-REFERENCE.md detail (resolve_todo_reference, graceful-absent). The
 sweep-cursor check scans SWEEP_CURSOR_FILE (`.working/session-handoff.md`).
 Other files adopting the queued-PR convention should be added to
-these two sources, .working/TODO.md required and the private detail optional.
+these two sources, .working/TODO.md required and the detail optional.
 
 Exit codes:
     0 - All checked patterns are current.
@@ -119,7 +119,7 @@ def merged_prs() -> set[int]:
 def latest_sweep_iteration(history_path: Path | None) -> tuple[int, int] | None:
     """Read sweep history file and return (sweep_n, iter_m) of the most
     recent row, or None if no rows present (or the file is absent, e.g.
-    when `.working/` has moved to the operational store in public CI)."""
+    in public CI)."""
     if history_path is None or not history_path.exists():
         return None
     text = history_path.read_text(encoding="utf-8")
@@ -204,8 +204,8 @@ def main() -> int:
     degraded: list[str] = []
     scanned = 0
     # Queued-PR check: the public index .working/TODO.md is required; the DETAIL file
-    # (TODO-REFERENCE.md) lives in a private store outside this repository, so it is
-    # read private-first and no-ops in public CI / an adopter clone (the index-only
+    # (TODO-REFERENCE.md) is not part of this library, so it is
+    # read from a store where one is present and no-ops in public CI / an adopter clone (the index-only
     # roadmap), the same graceful-degradation the sweep-cursor uses.
     todo_path = REPO_ROOT / ".working/TODO.md"
     if not todo_path.exists():
@@ -225,13 +225,13 @@ def main() -> int:
         degraded.append("the TODO-REFERENCE.md queued-PR check")
     # Sweep-cursor check scans the session-handoff file (the resume cursor's home).
     if cursor_path is None:
-        # The sweep cursor lives in the maintainer-only session-handoff file.
-        # Once `.working/` moves to the operational store it is absent in public
+        # The sweep cursor lives in the session-handoff file, which is
+        # not part of this library: it is absent in public
         # CI / an adopter clone, so the sweep-cursor check no-ops there; the
         # public .working/TODO.md queued-PR check above still ran.
         print(
-            f"OK: {SWEEP_CURSOR_FILE} not present (maintainer-only working "
-            f"state; skipping the sweep-cursor check in public CI / adopter "
+            f"OK: {SWEEP_CURSOR_FILE} not present (it is not part of this "
+            f"library; skipping the sweep-cursor check in public CI / adopter "
             f"clone). The .working/TODO.md queued-PR staleness check still ran."
         )
         cursor_findings = []

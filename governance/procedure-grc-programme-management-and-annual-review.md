@@ -2,8 +2,8 @@
 
 **Document Title:** GRC Programme Management and Annual Review Procedure\
 **Document Type:** Procedure\
-**Version:** 2.0.0\
-**Date:** 2026-12-29\
+**Version:** 2.0.1\
+**Date:** 2026-12-30\
 **Owner:** GRC Programme Manager\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/charter-governance-library.md`](charter-governance-library.md), [`governance/framework-document-architecture-and-interrelationship.md`](framework-document-architecture-and-interrelationship.md), [`governance/procedure-library-quality-and-review-cadence.md`](procedure-library-quality-and-review-cadence.md), [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md), [`risk/standard-enterprise-risk-management.md`](../risk/standard-enterprise-risk-management.md), [`dev-security/register-compliance-controls-and-gap-register.md`](../dev-security/register-compliance-controls-and-gap-register.md), [`governance/register-role-authority.md`](register-role-authority.md), [`governance/framework-governance-performance-and-improvement.md`](framework-governance-performance-and-improvement.md), [`governance/specification-ingestion.md`](specification-ingestion.md), [`governance/register-document-index-and-classification.md`](register-document-index-and-classification.md), [`governance/framework-metrics-monitoring-and-performance-reporting.md`](framework-metrics-monitoring-and-performance-reporting.md), [`governance/policy-exception-and-risk-acceptance-management.md`](policy-exception-and-risk-acceptance-management.md), [`governance/register-digital-trust-and-assurance-metrics.md`](register-digital-trust-and-assurance-metrics.md), [`ai/charter-ai-governance-council.md`](../ai/charter-ai-governance-council.md)\
@@ -340,7 +340,7 @@ Where more than one status fits, the more severe one applies.
 
 ## 12. Document retirement and archival
 
-12.1 A document is retired when it is superseded by a new or revised document, when the organizational obligation it addressed no longer exists, or when directed by the ERC.
+12.1 A document goes through the retirement process below when it is superseded by a new or revised document, when the organizational obligation it addressed no longer exists, or when directed by the ERC. It is retired once it is removed from the active document index (section 6.4.1).
 
 12.2 Retirement process:
 

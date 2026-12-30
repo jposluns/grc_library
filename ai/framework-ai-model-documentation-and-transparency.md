@@ -2,8 +2,8 @@
 
 **Document Title:** AI Model Documentation and Transparency Framework\
 **Document Type:** Framework\
-**Version:** 1.0.18\
-**Date:** 2026-10-27\
+**Version:** 1.1.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`ai/charter-ai-governance-council.md`](charter-ai-governance-council.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md), [`ai/procedure-ai-model-lifecycle-management.md`](procedure-ai-model-lifecycle-management.md)\
@@ -70,7 +70,7 @@ Every AI system must have a current Model Card. Model Cards are living documents
 
 ## 2. AI impact assessment
 
-An AI Impact Assessment (AI-IA) is required for all Limited and High-risk AI systems before deployment and following any material change.
+An AI Impact Assessment (AI-IA) is required for every new AI system, whatever its risk tier, before deployment and following any material change, as "Trigger events" in the [AI System Impact Assessment Procedure](procedure-ai-system-impact-assessment.md) sets; the other events in that list count too.
 
 **AI-IA content requirements:**
 
@@ -81,7 +81,7 @@ An AI Impact Assessment (AI-IA) is required for all Limited and High-risk AI sys
 5. **Transparency obligations:** What disclosures are required to affected individuals or regulators.
 6. **Accountability mapping:** Who is responsible for AI decisions and how redress is provided.
 7. **Mitigation measures:** Controls to address identified risks.
-8. **Residual risk:** Documented acceptance of remaining risk by the AI System Owner and AIGC.
+8. **Residual risk:** Documented acceptance of remaining risk by the AI System Owner and AIGC. Accepting a High or Critical risk also needs the approval of the Executive Committee or the Board Risk Committee, as section 6.3 of the [Risk Assessment Methodology Procedure](../risk/procedure-risk-assessment-methodology.md) sets.
 
 ---
 
@@ -149,7 +149,7 @@ A provider adds any Form field with no direct model-card counterpart (for exampl
 
 | Event | Documentation Action |
 | --- | --- |
-| New AI system registered | Model Card created; AI-IA completed for Limited/High |
+| New AI system registered | Model Card created; AI-IA completed, whatever the risk tier |
 | Major retraining | Model Card updated; AI-IA reviewed and updated if scope changes |
 | Performance drift detected | Model Card updated with drift details and remediation plan |
 | AI incident | Model Card incident history updated; AI-IA reviewed |
@@ -168,7 +168,7 @@ A provider adds any Form field with no direct model-card counterpart (for exampl
 | ISO/IEC 12792:2025 | §6.2 transparency objectives; §6.1 and §6.3 stakeholder pairs; §7 to §10 taxonomy levels | AI transparency taxonomy structuring Section 4 |
 | NIST IR 8312 | Four Principles of Explainable Artificial Intelligence | Explainability principles |
 | OECD AI Principles (2019, updated 2024) | Principle 1.3 (Transparency and explainability) | AI transparency obligations |
-| GDPR (2018) | Article 22: Automated Decision-Making | Transparency and human review rights |
+| GDPR (Regulation (EU) 2016/679) | Article 22: Automated Decision-Making | Transparency and human review rights |
 | CSA AI Model Risk Management Framework (2024) | Core Components: Model Cards (from p. 18) and Data Sheets (from p. 22) | Voluntary trusted-framework guidance: Model Cards inform model-card content and maintenance (Sections 1 and 5) and training-data details; the Data Sheets training-data pillar informs the training-data record (Section 3) |
 
 ---

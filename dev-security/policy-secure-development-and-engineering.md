@@ -2,8 +2,8 @@
 
 **Document Title:** Secure Development and Engineering Policy\
 **Document Type:** Policy\
-**Version:** 1.0.23\
-**Date:** 2026-12-09\
+**Version:** 2.0.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`dev-security/standard-software-evaluation-acceptance-and-lifecycle.md`](standard-software-evaluation-acceptance-and-lifecycle.md), [`dev-security/standard-quality-assurance-and-testing.md`](standard-quality-assurance-and-testing.md), [`security/policy-acceptance-into-service.md`](../security/policy-acceptance-into-service.md), [`ai/framework-ai-governance-and-risk.md`](../ai/framework-ai-governance-and-risk.md), [`operations/procedure-patch-management.md`](../operations/procedure-patch-management.md), [`security/standard-threat-modelling.md`](../security/standard-threat-modelling.md), [`compliance/public-sector/annex-canada-public-sector-requirements.md`](../compliance/public-sector/annex-canada-public-sector-requirements.md)\
@@ -110,7 +110,7 @@ It incorporates forward-looking controls for AI-generated code verification.
 
 ### 4.6 Testing and validation
 
-4.6.1 Static Application Security Testing (SAST), Dynamic Application Security Testing (DAST), and Software Composition Analysis (SCA) are mandatory for all releases.
+4.6.1 Static Application Security Testing (SAST), Dynamic Application Security Testing (DAST), and Software Composition Analysis (SCA) are mandatory for all releases, urgent fixes included. A scan is left out only with an exception approved under the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md).
 
 4.6.2 Penetration testing must occur annually or after major updates.
 
@@ -120,7 +120,7 @@ It incorporates forward-looking controls for AI-generated code verification.
 
 ### 4.7 Peer review and approval
 
-4.7.1 All code changes must be peer-reviewed by at least one qualified developer and one security reviewer.
+4.7.1 All code changes must be peer-reviewed by at least one qualified developer. A security reviewer must also review security-sensitive changes. An urgent fix may go live once one other person has read the code and all security scans have run; a scan is left out only with an approved exception, and the full review follows the same day. Step 2 of the [Secure Code Review Procedure](procedure-secure-code-review.md) says what makes a change security-sensitive and sets the reviewers for each class of change.
 
 4.7.2 Peer reviews must verify functionality, maintainability, and adherence to secure coding standards.
 

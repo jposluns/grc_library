@@ -2,8 +2,8 @@
 
 **Document Title:** Software Composition Analysis Standard\
 **Document Type:** Standard\
-**Version:** 1.2.0\
-**Date:** 2026-12-29\
+**Version:** 1.3.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`dev-security/README.md`](README.md), [`dev-security/policy-secure-development-and-engineering.md`](policy-secure-development-and-engineering.md), [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`dev-security/standard-software-evaluation-acceptance-and-lifecycle.md`](standard-software-evaluation-acceptance-and-lifecycle.md), [`dev-security/standard-quality-assurance-and-testing.md`](standard-quality-assurance-and-testing.md), [`dev-security/register-compliance-controls-and-gap-register.md`](register-compliance-controls-and-gap-register.md), [`security/policy-acceptance-into-service.md`](../security/policy-acceptance-into-service.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md), [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md), [`compliance/annex-eu-cyber-resilience-act.md`](../compliance/annex-eu-cyber-resilience-act.md)\
@@ -177,7 +177,7 @@ Not all CVEs require immediate remediation. Developers must triage each finding 
 
 Findings assessed as not exploitable in context must be documented using a **VEX (Vulnerability Exploitability eXchange)** statement in the SBOM, specifying the justification status (`not_affected`; `in_triage`; `affected`; `fixed`) and rationale.
 
-Formal exceptions to SLA timelines are approved through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md), with CISO co-approval as security-related exceptions in addition to, not in place of, the risk-tier approver, and documented in the exception register.
+Formal exceptions to SLA timelines are approved through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md), with CISO co-approval, or in an area of the CISO that of the CISO's superior, as security-related exceptions in addition to, not in place of, the risk-tier approver, and documented in the exception register.
 
 ### 4.7 AI and machine learning dependencies
 SCA controls apply to all ML and AI codebases with the following additional requirements:
@@ -219,7 +219,7 @@ A tool that passes the criteria is documented in the security architecture regis
 | **Developer** | Perform triage on SCA findings in their codebase; remediate within SLA; document VEX justifications for non-exploitable findings |
 | **Security Champion** | Review SCA reports for their team; escalate unresolved High+ findings; advise on compensating controls |
 | **DevOps / Platform Team** | Maintain and configure SCA tooling in CI/CD pipelines; ensure that SBOM generation is automated; manage private registry configuration |
-| **CISO** | Co-approve security-related exceptions to remediation SLAs per the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md); set organizational risk acceptance thresholds; review Critical vulnerability escalations |
+| **CISO** | Co-approve security-related exceptions to remediation SLAs (in an area of the CISO, the CISO's superior does) per the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md); set organizational risk acceptance thresholds; review Critical vulnerability escalations |
 | **Legal** | Review and co-approve licence exceptions, in addition to the §4.2.2 risk-tier approver of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md); advise on SBOM distribution obligations |
 | **Procurement** | Require SBOMs from commercial software vendors; include SBOM provision clauses in software procurement contracts |
 

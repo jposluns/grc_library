@@ -12,9 +12,9 @@ jobs:
   # The one pull-request job. It runs only the CI subset of corpus gates that
   # the audit programme specification's ci-pr-subset block names, in section 6
   # order, then advisory collection detection and the web generator health check (python3 .web/build.py --check,
-  # not a section 6 gate) and the 12 per-PR delta gates. The full gate suite runs on the
-  # original project's local server, which posts the local-quality commit status
-  # that merge requires there. A fork does not have that server and adds a
+  # not a section 6 gate) and the 12 per-PR delta gates. In the original
+  # project a further check runs the full gate suite and posts the local-quality
+  # commit status that merge requires there. A fork does not have it and adds a
   # required check of its own (the "CI must pass" step in CONTRIBUTING.md).
   # The scheduled full sweep stays in nightly-sweep.yml. Gate 35
   # checks that the steps below equal the subset exactly and that the runner

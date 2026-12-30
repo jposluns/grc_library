@@ -2,8 +2,8 @@
 
 **Document Title:** Azure Cloud Hardening Baseline Standard\
 **Document Type:** Standard\
-**Version:** 0.0.9\
-**Date:** 2026-07-06\
+**Version:** 0.2.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`dev-security/policy-secure-development-and-engineering.md`](policy-secure-development-and-engineering.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`dev-security/standard-container-and-image-security.md`](standard-container-and-image-security.md), [`dev-security/standard-api-security.md`](standard-api-security.md), [`security/policy-information-security.md`](../security/policy-information-security.md), [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md), [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`security/standard-privileged-access-management.md`](../security/standard-privileged-access-management.md), [`security/framework-zero-trust-architecture.md`](../security/framework-zero-trust-architecture.md)\
@@ -52,11 +52,11 @@ The standard aligns to the CIS Microsoft Azure Foundations Benchmark and to the 
 | Management group hierarchy | Workloads, environments (production, non-production), and trust tiers separated; landing zone topology applied |
 | Subscription naming and ownership | Each subscription has a documented owner, environment, and purpose |
 | Identity provider | The organization's Azure Active Directory tenant is the primary identity provider; identity federation centralized |
-| Global administrator accounts | Standing global administrators minimized; break-glass accounts separated, multi-factor protected, and monitored |
+| Global administrator accounts | Standing global administrators prohibited, except for the break-glass accounts; break-glass accounts separated, multi-factor protected, and monitored |
 | Conditional access | Risk-based policies applied; legacy authentication blocked; device-trust requirements enforced for privileged access |
-| Privileged identity | Privileged Identity Management or equivalent used for just-in-time privilege; standing assignments prohibited for sensitive roles |
+| Privileged identity | Privileged Identity Management or equivalent used for just-in-time privilege; standing assignments prohibited for sensitive roles, and for every other privileged role where just-in-time activation is available, as section 4.2 of the [Privileged Access Management Standard](../security/standard-privileged-access-management.md) sets; only the break-glass accounts are excepted |
 | Application registrations | Reviewed for excessive permissions and consent risk; unused registrations removed |
-| Service principals and managed identities | Managed identities preferred over secret-based service principals; remaining secrets rotated and inventoried |
+| Service principals and managed identities | Managed identities preferred over secret-based service principals. Remaining secrets replaced at least every 90 days and inventoried |
 
 ---
 
@@ -69,7 +69,7 @@ The standard aligns to the CIS Microsoft Azure Foundations Benchmark and to the 
 | Multi-region coverage | Diagnostic settings enabled across regions where workloads operate |
 | Diagnostic settings | Diagnostic logs enabled for sensitive resource classes; routing centralized |
 | Security posture aggregator | Defender for Cloud or equivalent enabled across subscriptions; findings forwarded to the SOC ticketing scheme |
-| Network telemetry | NSG flow logs or equivalent enabled where the cost-benefit profile justifies |
+| Network telemetry | NSG flow logs or equivalent mandatory for production systems and sensitive zones; elsewhere enabled where the cost-benefit profile justifies |
 | Configuration recording | Azure Policy and Resource Graph used to evaluate continuous compliance |
 | Log retention | Retention aligned to the logging standard; immutable copies as required |
 
@@ -97,7 +97,7 @@ The standard aligns to the CIS Microsoft Azure Foundations Benchmark and to the 
 | Network security groups | Least privilege; no internet inbound for administrative ports |
 | Application security groups | Used to abstract identity from address ranges |
 | Private endpoints | Used for managed services where supported; data stays on the Microsoft backbone |
-| DNS hygiene | Private DNS zones used internally; DNS query logging where the cost-benefit profile justifies |
+| DNS hygiene | Private DNS zones used internally. DNS query logging mandatory for production systems and sensitive zones; elsewhere enabled where the cost-benefit profile justifies |
 | Edge protection | Web application firewall and DDoS Protection Standard in front of internet-facing services |
 | Cross-tenant connectivity | Reviewed; ExpressRoute, VPN, and peering configurations documented |
 
@@ -153,7 +153,7 @@ The standard aligns to the CIS Microsoft Azure Foundations Benchmark and to the 
 | Rotation | Automated rotation where supported; manual-rotation tracking for others |
 | Access | Role-based access on a per-vault basis; least privilege; access logged |
 | Detection | Code repositories, CI logs, container layers, and VM extensions scanned for inadvertent secret exposure |
-| Service principal secrets | Avoided where managed identities are available; remaining secrets age-limited |
+| Service principal secrets | Avoided where managed identities are available. The 90-day limit in section 4 applies to remaining secrets |
 
 ---
 

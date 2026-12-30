@@ -2,8 +2,8 @@
 
 **Document Title:** Minimum Viable Governance Structure Guideline\
 **Document Type:** Guideline\
-**Version:** 1.0.6\
-**Date:** 2026-10-16\
+**Version:** 1.0.7\
+**Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/charter-governance-library.md`](charter-governance-library.md), [`governance/register-role-authority.md`](register-role-authority.md), [`governance/framework-document-architecture-and-interrelationship.md`](framework-document-architecture-and-interrelationship.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`ai/charter-ai-governance-council.md`](../ai/charter-ai-governance-council.md)\
@@ -144,7 +144,7 @@ The mapping has succeeded when:
 | Every approval the library requires has a decision-maker | No library `shall` operates without a corresponding accountable role |
 | Every cadence the library expects has a forum | Quarterly reviews actually happen quarterly; the forum is identified |
 | The mapping survives personnel change | Roles, not people, are the authoritative bindings |
-| The mapping is reviewed at least annually | The annual library health report (per the library quality and review cadence procedure) verifies the mapping remains current |
+| The mapping is reviewed at least annually | One of the quarterly library health reports each year (per the library quality and review cadence procedure) verifies the mapping remains current |
 
 ---
 

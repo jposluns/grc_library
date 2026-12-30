@@ -84,7 +84,7 @@ read the Version through the same vendored, digest-pinned
 match behind it either. (The commit-time guard is the one reader that
 is NOT blind: it strips a single leading BOM before matching.) So this
 audit refuses the BOM rather than setting it aside. It runs in the full
-gate suite (the local server run behind the local-quality commit status
+gate suite (the full-suite run behind the local-quality commit status
 that merge requires, and the nightly sweep on main), while D2 and D4
 run in the GitHub pull-request job, so a BOM-prefixed document fails
 the full suite here even where D2 and D4 cannot see its Version.

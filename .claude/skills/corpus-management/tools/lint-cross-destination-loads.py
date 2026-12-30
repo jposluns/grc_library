@@ -9,7 +9,7 @@ tracked path under ``.claude/`` is assigned one destination in
     D         plugin source repository, outside the release
     R         stays in this repository
     R-legacy  an old path kept in this repository as a forwarder
-    V         maintainer-only; moves to the private repository
+    V         maintainer-only; planned to be taken out
     X         stays here until a fleet plugin replaces it, then retired
 
 Every file load whose source and target have different destinations is
@@ -64,9 +64,9 @@ files true. It fails (exit 1) when:
     ``ALLOWLIST_SHA256`` (see The allowlist pin, below).
 
 Maintainer-only paths. The V entries of the destination file do name
-maintainer-only paths: each says that a tracked path moves to the private
-repository and where it lands there. The destination file keeps them
-because the in-memory split needs a destination and a location for every
+maintainer-only paths: each says that a tracked path is planned to be
+taken out and gives its planned location. The destination file keeps them
+because the gate needs a destination and a location for every
 tracked path, and a maintainer-only file that is still tracked here has to
 land somewhere. Which paths are maintainer-only is decided by the
 placement rule file, not here: a V entry records that decision for one
@@ -556,7 +556,7 @@ CODES = ("P", "D", "R", "R-legacy", "V", "X")
 # The tree each destination lands in at phase C; locations are unique per tree.
 TREES = {"P": "the plugin release", "D": "the plugin source repository",
          "R": "this repository", "R-legacy": "this repository",
-         "X": "this repository", "V": "the private repository"}
+         "X": "this repository", "V": "a place outside this library"}
 
 SCOPE = ".claude/"
 EXTRA_SOURCES = (".pre-commit-config.yaml", ".claude/skills/corpus-management/data/audit-gates.txt")

@@ -2,8 +2,8 @@
 
 **Document Title:** Third-Party and Supply Chain Risk Standard\
 **Document Type:** Standard\
-**Version:** 1.1.21\
-**Date:** 2026-11-14\
+**Version:** 1.2.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Risk Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`risk/README.md`](README.md), [`risk/standard-enterprise-risk-management.md`](standard-enterprise-risk-management.md), [`risk/template-enterprise-risk-register.md`](template-enterprise-risk-register.md), [`risk/procedure-risk-assessment-methodology.md`](procedure-risk-assessment-methodology.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](../supply-chain/framework-supplier-and-cloud-governance.md), [`supply-chain/procedure-supplier-due-diligence.md`](../supply-chain/procedure-supplier-due-diligence.md), [`supply-chain/procedure-supplier-audit.md`](../supply-chain/procedure-supplier-audit.md), [`supply-chain/procedure-supplier-ongoing-monitoring.md`](../supply-chain/procedure-supplier-ongoing-monitoring.md), [`supply-chain/procedure-supplier-exit-and-data-return.md`](../supply-chain/procedure-supplier-exit-and-data-return.md), [`supply-chain/procedure-third-party-ai-due-diligence.md`](../supply-chain/procedure-third-party-ai-due-diligence.md), [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md)\
@@ -100,7 +100,7 @@ All contracts with third parties must include risk-aligned provisions. Minimum c
 |---|---|---|---|---|
 | Security and privacy obligations | Full clause set | Full clause set | Abbreviated | Standard T&Cs |
 | Audit and inspection rights | Right to audit and request audit reports | Right to audit reports | Where applicable | Not required |
-| Incident notification requirements | 24-hour notification of material incidents | 24-hour notification | 72-hour notification | Standard |
+| Incident notification requirements | 24-hour notification of material incidents, and within 24 hours of becoming aware of any incident, or suspected incident, that touches organization data or services | 24-hour notification, and as Tier 1 | 72-hour notification, or 24-hour where section 6 of the [Supplier Security and Privacy Assurance Standard](../supply-chain/standard-supplier-security-and-privacy-assurance.md) says so | Standard |
 | Business continuity requirements | Documented BCP; tested annually | Documented BCP | Where applicable | Not required |
 | Sub-contractor approval | Written consent required | Written consent required | Notification | Not required |
 | Data return and deletion on exit | Mandatory; timelines defined | Mandatory | Mandatory if data shared | Not required |

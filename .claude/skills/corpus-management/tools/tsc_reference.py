@@ -1,13 +1,13 @@
 """AICPA 2017 Trust Services Criteria (TSP Section 100) criterion-identifier reference.
 
 A citation index of the criterion IDENTIFIERS only (no criterion text, no points of
-focus): the AICPA text is copyrighted and held in grc_library_ref for reference, not
+focus): the AICPA text is copyrighted and held in the reference base for reference, not
 redistributed. Imported by ``lint-matrix-control-codes.py`` (the central matrix's
 "AICPA TSC 2017" column, gate 49) and ``verify-reference-modules.py`` (the parity aid).
 
 Provenance: transcribed from the held copy
 ``frameworks/AICPA/AICPA-TSP-100-2017-Trust-Services-Criteria-revised-POF-2022-clean--full-text.md``
-in grc_library_ref (2017 criteria with the March 2020 updates); each series comment
+in the reference base (2017 criteria with the March 2020 updates); each series comment
 names the extract line where each criterion begins. The 2022 revision updated the
 points of focus, not the criteria (the held AICPA SOC 2 guide, AAG-SOP22E, states that the
 points-of-focus revisions do not alter the 2017 criteria), so the identifiers are

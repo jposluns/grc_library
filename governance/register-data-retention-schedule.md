@@ -2,8 +2,8 @@
 
 **Document Title:** Data Retention Schedule\
 **Document Type:** Register\
-**Version:** 1.3.0\
-**Date:** 2026-12-29\
+**Version:** 1.3.1\
+**Date:** 2026-12-30\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`governance/standard-records-retention-and-destruction.md`](standard-records-retention-and-destruction.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../compliance/policy-legal-and-regulatory-compliance.md), [`governance/standard-delegation-of-authority.md`](standard-delegation-of-authority.md)\
@@ -171,7 +171,7 @@ Records reaching the end of their retention period are destroyed per the Records
 
 | Framework | Reference | Relevance |
 | --- | --- | --- |
-| GDPR (2018) | Articles 5, 17, 30 | Personal data retention and deletion |
+| GDPR (Regulation (EU) 2016/679) | Articles 5, 17, 30 | Personal data retention and deletion |
 | PIPEDA / Quebec Law 25 | Accountability and retention | Canadian privacy obligations |
 | UK GDPR | Articles 5, 17 | UK retention requirements |
 | ISO/IEC 27001:2022 | Annex A.5.33: Protection of Records | Records protection and retention |

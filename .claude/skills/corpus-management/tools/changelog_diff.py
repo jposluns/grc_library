@@ -9,7 +9,7 @@ and ``.claude/skills/corpus-management/tools/preflight-changelog.py``) share thi
 The public ``.working/CHANGELOG.md`` carries weekly summaries only (maintainer-directed
 2026-11-13): a weekly paragraph headed ``**Week of YYYY-MM-DD (PRs #FIRST-#LAST)**`` and, for
 periods older than 3 months, a monthly paragraph headed ``**YYYY-MM (PRs #FIRST-#LAST)**``. The
-per-change entries and any daily summaries belong to the private per-change record. The line
+per-change entries and any daily summaries belong to the per-change record. The line
 shapes below (:func:`public_line_kind`) are the one definition D1 and D7 share.
 In the earlier repository, each gate split ``git diff`` text with splitlines() and
 skipped every line starting "+++", so an added line whose text starts with "++"
@@ -205,7 +205,7 @@ WEEKLY_HEADER_RE = re.compile(
     r"^\*\*Week of (\d{4}-\d{2}-\d{2}) \(PRs #([1-9][0-9]*)(?:-#([1-9][0-9]*))?\)\*\*$", re.ASCII)
 MONTHLY_HEADER_RE = re.compile(
     r"^\*\*(\d{4}-\d{2}) \(PRs #([1-9][0-9]*)(?:-#([1-9][0-9]*))?\)\*\*$", re.ASCII)
-# The weekly sections written before the per-change record moved out of the public file
+# The weekly sections written before the public file became weekly summaries only
 # (``## Week of YYYY-MM-DD`` with ``- `` bullets) stay as history; they name no PR range.
 LEGACY_WEEK_HEADING_RE = re.compile(r"^## Week of (\d{4}-\d{2}-\d{2})$", re.ASCII)
 TITLE = "# Changelog"

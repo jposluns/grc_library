@@ -2,8 +2,8 @@
 
 **Document Title:** Master Project Specification\
 **Document Type:** Specification\
-**Version:** 1.7.18\
-**Date:** 2026-11-19\
+**Version:** 1.7.19\
+**Date:** 2026-12-30\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Chief Risk Officer\
 **Related Documents:** [`governance/specification-ingestion.md`](specification-ingestion.md), [`.claude/skills/corpus-management/specs/instruction-ai-document-ingestion.md`](../.claude/skills/corpus-management/specs/instruction-ai-document-ingestion.md), [`README.md`](../README.md), [`NOTICE.md`](../NOTICE.md), [`governance/charter-governance-library.md`](charter-governance-library.md), [`governance/framework-document-architecture-and-interrelationship.md`](framework-document-architecture-and-interrelationship.md)\
@@ -109,7 +109,7 @@ Repository infrastructure directories and files that are not used for governance
 /.github/              GitHub Actions workflows: 1 small pull-request job runs the
                        CI subset of the audits and the per-PR delta checks, and
                        the nightly sweep runs the full audit programme on main.
-                       The local server runs the full suite and posts the
+                       A further check runs the full suite and posts the
                        local-quality commit status that merge requires.
 /.claude/skills/corpus-management/tools/
                        Stdlib-only Python audit scripts and taxonomy / narrative registry /
@@ -241,7 +241,7 @@ Examples: `2026.05.0`, `2026.05.7`, `2026.06.0`, `2026.12.42`.
 > on a single merge. A PR that never merges consumes no patch number, so it cannot produce a gap.
 > These historical gaps do not violate the go-forward sequential intent. No current gate detects
 > them. The library-version monotonicity gate asserts only that the version never decreases. The
-> CHANGELOG weekly-range coverage gate (gate 59) asserts, where the detailed private copy is present,
+> CHANGELOG weekly-range coverage gate (gate 59) asserts, where a detailed copy is present,
 > that its `Library Version` values strictly decrease top-down and that each weekly or monthly range in
 > [`.working/CHANGELOG.md`](../.working/CHANGELOG.md) names exactly the copy's PRs for its period; the public file carries
 > weekly summaries only, so without the copy only its own checks run. A skipped number satisfies every
@@ -257,7 +257,7 @@ The library evolves continuously through small phased PRs rather than discrete v
 
 #### Where the version is recorded
 
-The current library version is displayed in [`README.md`](../README.md)'s metadata block as the field `Library Version`. The public CHANGELOG holds weekly summaries only (maintainer-directed 2026-11-13); each change's own entry, with the library version its PR set, is kept in the private per-change record.
+The current library version is displayed in [`README.md`](../README.md)'s metadata block as the field `Library Version`. The public CHANGELOG holds weekly summaries only (maintainer-directed 2026-11-13); each change's own entry, with the library version its PR set, is not part of it.
 
 #### Maintenance
 
@@ -266,7 +266,7 @@ Each PR that merges to `main` updates [`README.md`](../README.md)'s `Library Ver
 - If the merge falls in the same calendar month as the current version, increment the patch.
 - If the calendar month has changed, set the new version to `YYYY.MM.0`.
 
-The version bump is the author's responsibility on the PR that introduces the change. The audit suite's version-monotonicity audit (gate 13) enforces that the README's Library Version and every document's Version metadata field never decrease against the prior committed state; gate 13 passes an unchanged value (a missing library-version bump surfaces instead through the per-PR version-bump delta gate D2; the public weekly CHANGELOG carries no per-PR Library Version for gates 29 and 59 to compare, so their version checks read only the private per-change record, where it is present), so reviewers should still verify the bump is present before approving the PR.
+The version bump is the author's responsibility on the PR that introduces the change. The audit suite's version-monotonicity audit (gate 13) enforces that the README's Library Version and every document's Version metadata field never decrease against the prior committed state; gate 13 passes an unchanged value (a missing library-version bump surfaces instead through the per-PR version-bump delta gate D2; the public weekly CHANGELOG carries no per-PR Library Version, so gate 29 compares the year and month of the README's Library Version with the newest weekly heading there, and only gate 59 compares library versions, from a detailed per-change record, where one is present), so reviewers should still verify the bump is present before approving the PR.
 
 #### Relationship to per-document versioning
 

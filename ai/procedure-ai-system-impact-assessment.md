@@ -2,8 +2,8 @@
 
 **Document Title:** AI System Impact Assessment Procedure\
 **Document Type:** Procedure\
-**Version:** 1.0.9\
-**Date:** 2026-10-24\
+**Version:** 1.1.0\
+**Date:** 2026-12-30\
 **Owner:** AI Risk Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/standard-ai-security-and-risk.md`](standard-ai-security-and-risk.md), [`ai/template-ai-system-register.md`](template-ai-system-register.md), [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](../supply-chain/framework-supplier-and-cloud-governance.md), [`governance/procedure-continuous-improvement-register.md`](../governance/procedure-continuous-improvement-register.md), [`resilience/plan-it-disaster-recovery.md`](../resilience/plan-it-disaster-recovery.md), [`privacy/template-dpia.md`](../privacy/template-dpia.md), [`privacy/register-automated-decision-making.md`](../privacy/register-automated-decision-making.md), [`ai/procedure-integrated-ai-and-privacy-assessment.md`](procedure-integrated-ai-and-privacy-assessment.md)\
@@ -205,7 +205,7 @@ Record the material harms and benefits identified under each objective and carry
 
 - **AI Governance Lead** coordinates and performs the assessment steps (Steps 1 to 10), drawing on the system owner and relevant subject-matter contributors for the evidence each step depends on.
 - **System owner** supplies the AI system register entry, the data-lifecycle assessment, and the control and supplier evidence the steps rely on, and owns the resulting control requirements and residual-risk items.
-- **Approving authority** makes the Step 9 decision (approve, approve with conditions, pilot, defer, reject, or retire). For high-impact systems or unresolved high residual risk, the decision escalates to the **AI Governance Council**.
+- **Approving authority** makes the Step 9 decision (approve, approve with conditions, pilot, defer, reject, or retire). For high-impact systems or unresolved high residual risk, the decision escalates to the **AI Governance Council**. Accepting a High or Critical risk also needs the approval of the Executive Committee or the Board Risk Committee, as section 6.3 of the [Risk Assessment Methodology Procedure](../risk/procedure-risk-assessment-methodology.md) sets.
 
 ---
 

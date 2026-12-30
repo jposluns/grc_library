@@ -2,8 +2,8 @@
 
 **Document Title:** Privacy Impact and Cross-Border Transfer Procedure\
 **Document Type:** Procedure\
-**Version:** 3.1.0\
-**Date:** 2026-12-29\
+**Version:** 3.2.0\
+**Date:** 2026-12-30\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/template-dpia.md`](template-dpia.md), [`privacy/template-transfer-impact-assessment.md`](template-transfer-impact-assessment.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md), [`security/policy-information-security.md`](../security/policy-information-security.md), [`governance/standard-records-retention-and-destruction.md`](../governance/standard-records-retention-and-destruction.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), [`governance/register-role-authority.md`](../governance/register-role-authority.md), [`governance/policy-exception-and-risk-acceptance-management.md`](../governance/policy-exception-and-risk-acceptance-management.md), [`privacy/annex-privacy-jurisdiction-index.md`](annex-privacy-jurisdiction-index.md), [`privacy/register-cross-border-data-flow.md`](register-cross-border-data-flow.md), [`privacy/jurisdictions/annex-privacy-china.md`](jurisdictions/annex-privacy-china.md), [`privacy/jurisdictions/annex-privacy-european-union.md`](jurisdictions/annex-privacy-european-union.md)\
@@ -192,9 +192,10 @@ This step has **two distinct pathways**: an internal governance pathway and a re
 
 #### Step 5.1: Internal escalation pathway (organization governance)
 
-- The DPO reviews all completed PIAs and transfer assessments.
+- The DPO reviews all completed PIAs and transfer assessments. The DPO's advice is always recorded.
+- Whoever is responsible for the data use approves its assessment, except where the Executive Committee decides (last point).
 - For AI systems or high-risk processing, the AIGC conducts additional review per ISO/IEC 42005:2025 and EU AI Act Annex IV.
-- If residual risk remains **high**, the DPO provides a written advisory opinion and the Executive Committee accepts the residual risk, with Legal Counsel sign-off, before go-live (the ERC monitors the escalation).
+- If residual risk remains **high**, or the DPO advises against the data use, the DPO provides a written advisory opinion and the Executive Committee decides before go-live, with a written reason. Accepting a high residual risk also needs Legal Counsel sign-off (the ERC monitors the escalation).
 
 This is the organization's internal governance check. It is necessary but not sufficient where the Article 36 regulatory pathway in Step 5.2 also applies.
 
@@ -281,7 +282,7 @@ Processing of children's personal data requires enhanced safeguards including ve
 | Privacy Impact Assessment Requirements | ISO/IEC 27701:2025 Annex A.1.2.6 |
 | Data Protection Impact Assessments | GDPR Article 35 |
 | Conformity Assessment Information Requirements | EU AI Act Annex IV |
-| AI and automated-decision impact obligations (Canada) | Treasury Board Directive on Automated Decision-Making, section 6.1 (Algorithmic Impact Assessment; federal institutions subject to the Policy on Service and Digital); Quebec Law 25 (CQLR c. P-39.1) sections 3.3 and 12.1 (private sector) |
+| AI and automated-decision impact obligations (Canada) | Treasury Board Directive on Automated Decision-Making, section 6.1 (Algorithmic Impact Assessment; federal institutions subject to the Policy on Service and Digital and agents of Parliament); Quebec Law 25 (CQLR c. P-39.1) sections 3.3 and 12.1 (private sector) |
 | Privacy Impact and Risk Assessment Control | CSA CCM v4.1 DSP-09 |
 | Cross-Border Data Transfer Control | CSA CCM v4.1 DSP-10 |
 | AI Impact Assessment | ISO/IEC 42005:2025 |

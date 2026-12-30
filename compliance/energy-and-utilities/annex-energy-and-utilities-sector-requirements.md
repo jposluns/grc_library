@@ -2,8 +2,8 @@
 
 **Document Title:** Energy and Utilities Sector Requirements Annex\
 **Document Type:** Annex\
-**Version:** 0.0.12\
-**Date:** 2026-10-17\
+**Version:** 0.0.13\
+**Date:** 2026-12-30\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/README.md`](../README.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../policy-legal-and-regulatory-compliance.md), [`compliance/register-global-regulatory-applicability.md`](../register-global-regulatory-applicability.md), [`compliance/annex-nis-2-implementation.md`](../annex-nis-2-implementation.md), [`security/policy-information-security.md`](../../security/policy-information-security.md), [`operations/standard-network-security-and-segmentation.md`](../../operations/standard-network-security-and-segmentation.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../../risk/standard-third-party-and-supply-chain-risk.md), [`resilience/framework-business-continuity-and-resilience.md`](../../resilience/framework-business-continuity-and-resilience.md)\
@@ -61,12 +61,12 @@ Subsector-specific obligations vary materially. The annex identifies overlay are
 
 ## Overlay area 2: OT and ICS cybersecurity
 
-The IT-OT boundary is the defining technical risk of the sector. The library provides IT-centric controls; OT-specific overlay is required.
+The IT-OT boundary is the defining technical risk of the sector. The core controls of the library are IT-centric. The OT documents in [`operations/ot/`](../../operations/ot/), first the [OT/ICS Security Standard](../../operations/ot/standard-ot-ics-security.md), add the OT-specific overlay; the table says what else the sector needs.
 
 | OT control area | Library support and overlay |
 | --- | --- |
-| Network segmentation between corporate IT and OT (Purdue model zones) | [`operations/standard-network-security-and-segmentation.md`](../../operations/standard-network-security-and-segmentation.md); entities implement the Purdue Level 3.5 DMZ and below per IEC 62443-3-3 |
-| OT asset inventory including device firmware versions and PLC programme versions | [`operations/register-asset-inventory.md`](../../operations/register-asset-inventory.md) extended with OT-specific fields (vendor, firmware, last-patched, network address, function) |
+| Network segmentation between corporate IT and OT (Purdue model zones) | [`operations/standard-network-security-and-segmentation.md`](../../operations/standard-network-security-and-segmentation.md) and sections 5 and 8 of [`operations/ot/standard-ot-ics-security.md`](../../operations/ot/standard-ot-ics-security.md); entities implement the Purdue Level 3.5 DMZ and below per IEC 62443-3-3 |
+| OT asset inventory including device firmware versions and PLC programme versions | [`operations/ot/register-ot-asset-inventory-and-lifecycle.md`](../../operations/ot/register-ot-asset-inventory-and-lifecycle.md) (section 6 has the fields, among them vendor, firmware and application version, patch state, and network address) |
 | OT vulnerability management with availability-first patching cadence | [`security/procedure-vulnerability-management.md`](../../security/procedure-vulnerability-management.md) and [`operations/procedure-patch-management.md`](../../operations/procedure-patch-management.md) extended; OT typically requires longer patching windows and pre-tested patches |
 | Privileged access to engineering workstations and HMIs | [`security/standard-privileged-access-management.md`](../../security/standard-privileged-access-management.md); jump-host and recorded sessions for OT access |
 | Removable media controls for OT engineering workstations | [`operations/procedure-media-handling-and-transport.md`](../../operations/procedure-media-handling-and-transport.md) |
@@ -74,7 +74,7 @@ The IT-OT boundary is the defining technical risk of the sector. The library pro
 | OT monitoring and anomaly detection | Library logging and monitoring extended with OT-specific protocols (Modbus, DNP3, IEC 61850, BACnet, ICCP, OPC UA) |
 | Backup and restore of PLC and HMI configurations | [`resilience/procedure-backup-and-recovery.md`](../../resilience/procedure-backup-and-recovery.md) extended for OT configuration backup |
 | Vendor remote access to OT systems | [`security/standard-remote-working-security.md`](../../security/standard-remote-working-security.md), [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](../../supply-chain/standard-supplier-security-and-privacy-assurance.md); OT vendor access typically requires escorted, time-boxed, recorded sessions |
-| OT incident response with safety-first decision rules | [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md) extended; OT incident response prioritizes safety and continuity over technical containment |
+| OT incident response with safety-first decision rules | [`operations/ot/procedure-ot-incident-response.md`](../../operations/ot/procedure-ot-incident-response.md), with [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md); OT incident response prioritizes safety and continuity over technical containment |
 
 ---
 
@@ -137,14 +137,14 @@ Energy and utilities outages have direct safety and societal impact; resilience 
 
 ## Library gaps requiring additional documentation
 
-1. **OT asset inventory** with OT-specific attributes (firmware, PLC programme version, function, network zone).
-2. **OT cybersecurity programme** at IEC 62443-2-1 level.
-3. **OT incident response playbook** with safety-first decision rules.
-4. **Physical-cyber converged incident procedure.**
-5. **Per-regulator incident reporting matrix.**
-6. **Approved-vendor list for OT components** with country-of-origin annotations where required.
-7. **Black-start and grid restoration plans** (electricity sector).
-8. **Annual GridEx-equivalent exercise plan.**
+1. **OT cybersecurity programme** at IEC 62443-2-1 level, as far as the [OT/ICS Security Standard](../../operations/ot/standard-ot-ics-security.md) does not set it.
+2. **Physical-cyber converged incident procedure.**
+3. **Per-regulator incident reporting matrix.**
+4. **Approved-vendor list for OT components** with country-of-origin annotations where required.
+5. **Black-start and grid restoration plans** (electricity sector).
+6. **Annual GridEx-equivalent exercise plan.**
+
+The library holds the OT asset inventory ([`operations/ot/register-ot-asset-inventory-and-lifecycle.md`](../../operations/ot/register-ot-asset-inventory-and-lifecycle.md)) and the OT incident procedure with its safety-first rule ([`operations/ot/procedure-ot-incident-response.md`](../../operations/ot/procedure-ot-incident-response.md)).
 
 ---
 

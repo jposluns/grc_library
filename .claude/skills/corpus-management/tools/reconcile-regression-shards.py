@@ -4,7 +4,7 @@
 No workflow runs this. The quality workflow has 1 small GitHub job (the
 required check "Lint markdown corpus"), which runs only the section 4 CI
 subset of gates and the delta gates, and no shard or summary job. The
-full suite, gate 36 whole included, runs on the local server, which
+full suite, gate 36 whole included, runs in a further check that
 posts the local-quality commit status that merge requires, and in the
 nightly sweep. The pre-push guard
 (.claude/skills/corpus-management/tools/pre-push-guard.sh) runs this in its local mode,

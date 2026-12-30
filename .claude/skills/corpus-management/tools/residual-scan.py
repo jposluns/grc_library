@@ -45,7 +45,7 @@ Behaviour:
 
 This is an aid, not a numbered audit gate: it has no fixed token vocabulary to
 gate on (the tokens are per-fix), so it cannot run unattended in CI. The
-authoritative gates still run (the full suite on the local server and in the
+authoritative gates still run (the full suite before merge and in the
 nightly sweep, the CI subset in the pull-request job); this tool makes the
 bare-token and full-file-grep checks a deterministic step instead of a manual one.
 """
@@ -88,12 +88,12 @@ def _extra_working_root() -> Path | None:
         wd.relative_to(REPO_ROOT)
         return None  # in-repo: the REPO_ROOT walk already covers it
     except ValueError:
-        return wd  # operational store or private-sibling fallback: walk it too
+        return wd  # operational store or companion-folder fallback: walk it too
 
 
 def _rel_for(path: Path) -> str:
     """Relpath used for classification. In-repo paths are relative to REPO_ROOT;
-    an out-of-repo `.working/` file (operational store or private-sibling) is
+    an out-of-repo `.working/` file (operational store or companion-folder) is
     re-rooted to a ``.working/...`` rel so ``classify()`` (which keys on
     ``.working/`` prefixes) still matches."""
     try:

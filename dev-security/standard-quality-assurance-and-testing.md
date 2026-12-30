@@ -2,8 +2,8 @@
 
 **Document Title:** Quality Assurance and Testing Standard\
 **Document Type:** Standard\
-**Version:** 1.0.7\
-**Date:** 2026-09-24\
+**Version:** 1.0.8\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`dev-security/policy-secure-development-and-engineering.md`](policy-secure-development-and-engineering.md), [`dev-security/standard-software-evaluation-acceptance-and-lifecycle.md`](standard-software-evaluation-acceptance-and-lifecycle.md), [`security/policy-acceptance-into-service.md`](../security/policy-acceptance-into-service.md), [`ai/framework-ai-governance-and-risk.md`](../ai/framework-ai-governance-and-risk.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md)\
@@ -84,7 +84,7 @@ No release may proceed without documented approval of quality gate checkpoints:
 
 ### 6.1 Security and vulnerability testing
 
-Security testing must align with the Vulnerability and Patch Management Standard and the Secure Development and Engineering Policy, including:
+Security testing must align with the [Vulnerability Management Procedure](../security/procedure-vulnerability-management.md), the [Patch Management Procedure](../operations/procedure-patch-management.md), and the Secure Development and Engineering Policy, including:
 
 - Static Application Security Testing (SAST).
 - Dynamic Application Security Testing (DAST).

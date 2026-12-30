@@ -19,7 +19,7 @@ page's leadership-page list), ``README.md``, each corpus domain's own
 ``<domain>/README.md`` (for the per-domain page intro), and the page templates and
 shared partials under the variant's template tree. It never walks the repository and
 never reads ``.working/``, ``.claude/``, ``.claude/skills/corpus-management/tools/``, ``.claude/skills/corpus-management/tests/``, ``.github/``, or
-the private sibling repositories. (Under ``--check`` it additionally reads the
+any other repository. (Under ``--check`` it additionally reads the
 committed ``.web/corpus-link-manifest.md``, self-scans this generator source for
 the safeguard checks, and, for the hand-written edition check, reads
 ``governance/register-canonical-citations.md`` through gate D15's resolver

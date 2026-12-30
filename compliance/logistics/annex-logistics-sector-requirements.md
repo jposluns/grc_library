@@ -2,8 +2,8 @@
 
 **Document Title:** Logistics Sector GRC Requirements Annex\
 **Document Type:** Annex\
-**Version:** 1.0.35\
-**Date:** 2026-11-07\
+**Version:** 1.0.36\
+**Date:** 2026-12-30\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/logistics/README.md`](README.md), [`compliance/logistics/annex-basc-programme-overview.md`](annex-basc-programme-overview.md), [`compliance/logistics/register-ctpat-united-states-it-controls.md`](register-ctpat-united-states-it-controls.md), [`compliance/logistics/register-ctpat-united-states-msc-controls.md`](register-ctpat-united-states-msc-controls.md), [`compliance/logistics/register-pip-canada-controls.md`](register-pip-canada-controls.md), [`compliance/logistics/annex-aeo-united-kingdom-cybersecurity.md`](annex-aeo-united-kingdom-cybersecurity.md), [`compliance/logistics/register-basc-it-responsibilities.md`](register-basc-it-responsibilities.md), [`compliance/logistics/template-trade-compliance-gap-assessment.md`](template-trade-compliance-gap-assessment.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../policy-legal-and-regulatory-compliance.md), [`compliance/register-global-regulatory-applicability.md`](../register-global-regulatory-applicability.md), [`compliance/matrix-grc-compliance-alignment.md`](../matrix-grc-compliance-alignment.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](../../supply-chain/framework-supplier-and-cloud-governance.md), [`supply-chain/matrix-supply-chain-security-programme-alignment.md`](../../supply-chain/matrix-supply-chain-security-programme-alignment.md), [`supply-chain/annex-trade-and-supply-chain-continuity-controls.md`](../../supply-chain/annex-trade-and-supply-chain-continuity-controls.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../../risk/standard-third-party-and-supply-chain-risk.md), [`resilience/framework-business-continuity-and-resilience.md`](../../resilience/framework-business-continuity-and-resilience.md)\
@@ -28,7 +28,7 @@ This annex applies where an organization:
 - Provides technology platforms for transportation management, track and trace, or customs processing
 - Participates in trusted-trader programmes (CTPAT, AEO-S, PIP, BASC, NEEC, OEA)
 
-**Note on trusted-trader programme compliance:** CTPAT, AEO-S, PIP, BASC, and other trade compliance programme requirements are documented in detail in the supply chain domain. This annex addresses cybersecurity-specific regulatory obligations from transportation sector authorities that apply beyond trade compliance programmes.
+**Note on trusted-trader programme compliance:** CTPAT, AEO-S, PIP, BASC, and other trade compliance programme requirements are documented in detail in [`compliance/logistics/README.md`](README.md) and the pages it lists (see "Trade compliance and customs security integration" below). This annex addresses cybersecurity-specific regulatory obligations from transportation sector authorities that apply beyond trade compliance programmes.
 
 ---
 
@@ -198,11 +198,11 @@ Transportation and logistics operators frequently operate Operational Technology
 
 | OT Security Area | Requirement | Key Standards |
 |---|---|---|
-| **OT asset inventory** | Separate inventory for OT/ICS assets; asset classification including safety-critical designation | [`operations/register-asset-inventory.md`](../../operations/register-asset-inventory.md): supplement with OT asset schema |
-| **IT/OT network segmentation** | Strict network segmentation between IT and OT environments; unidirectional gateways where feasible | [`dev-security/standard-devops-security-requirements.md`](../../dev-security/standard-devops-security-requirements.md): supplement with OT segmentation controls |
-| **OT patch management** | Modified patch management considering OT availability requirements; vendor-approved patches; extended testing cycles | Supplement SCA standard with OT patching procedure |
-| **OT incident response** | Separate or integrated incident response procedures accounting for OT safety implications | Supplement [`resilience/procedure-cross-domain-incident-coordination.md`](../../resilience/procedure-cross-domain-incident-coordination.md) with OT safety overlay |
-| **Supply chain for OT** | Security assessment of OT vendors; software integrity verification | [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](../../supply-chain/standard-supplier-security-and-privacy-assurance.md): supplement with OT vendor criteria |
+| **OT asset inventory** | Separate inventory for OT/ICS assets; asset classification including safety-critical designation | [`operations/ot/register-ot-asset-inventory-and-lifecycle.md`](../../operations/ot/register-ot-asset-inventory-and-lifecycle.md) |
+| **IT/OT network segmentation** | Strict network segmentation between IT and OT environments; unidirectional gateways where feasible | [`operations/ot/standard-ot-ics-security.md`](../../operations/ot/standard-ot-ics-security.md), sections 5 and 8 |
+| **OT patch management** | Modified patch management considering OT availability requirements; vendor-approved patches; extended testing cycles | [`operations/ot/standard-ot-ics-security.md`](../../operations/ot/standard-ot-ics-security.md), section 9.2 |
+| **OT incident response** | Separate or integrated incident response procedures accounting for OT safety implications | [`operations/ot/procedure-ot-incident-response.md`](../../operations/ot/procedure-ot-incident-response.md), with [`resilience/procedure-cross-domain-incident-coordination.md`](../../resilience/procedure-cross-domain-incident-coordination.md) |
+| **Supply chain for OT** | Security assessment of OT vendors; software integrity verification | [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](../../supply-chain/standard-supplier-security-and-privacy-assurance.md), with section 11 of [`operations/ot/standard-ot-ics-security.md`](../../operations/ot/standard-ot-ics-security.md) |
 
 **Applicable OT standards:**
 - IEC 62443 (Industrial Automation and Control Systems Security): primary OT security standard
@@ -233,8 +233,8 @@ For organizations operating or managing connected vehicle fleets:
 | NIS 2 incident notification templates and reporting to national CSIRT | EU NIS 2 Art 23 | Create NIS 2 incident notification templates per Member State |
 | CAF self-assessment procedure | UK CAA CAP 1753 | Create CAF self-assessment procedure aligned to CAP 1753 |
 | IMO ISM Code cyber annex | IMO MSC-FAL.1/Circ.3 | Create ISM Code cyber risk management annex (maritime operators) |
-| OT asset inventory and segmentation standards | IEC 62443; NIST SP 800-82 | Supplement asset register and security standards with OT-specific requirements |
-| OT incident response procedure | IEC 62443; TSA Directives | Supplement incident response procedure with OT safety considerations |
+| OT asset inventory and segmentation standards | IEC 62443; NIST SP 800-82 | Apply [`operations/ot/register-ot-asset-inventory-and-lifecycle.md`](../../operations/ot/register-ot-asset-inventory-and-lifecycle.md) and [`operations/ot/standard-ot-ics-security.md`](../../operations/ot/standard-ot-ics-security.md) |
+| OT incident response procedure | IEC 62443; TSA Directives | Apply [`operations/ot/procedure-ot-incident-response.md`](../../operations/ot/procedure-ot-incident-response.md) |
 | UNECE R155 CSMS documentation | UNECE WP.29 R155 | Create CSMS documentation framework (vehicle fleet operators/manufacturers) |
 | HMRC CDS requirements (not confirmed by a held source) | HMRC CDS | Confirm customs declaration systems against current HMRC CDS guidance; no held source confirms a CDS filing or API requirement |
 | CIRCIA cyber incident reporting procedure | CIRCIA; TSA | Create CIRCIA-compliant reporting procedure for US critical infrastructure |
@@ -244,7 +244,7 @@ For organizations operating or managing connected vehicle fleets:
 
 ## Trade compliance and customs security integration
 
-The transportation and logistics sector is the primary sector affected by trusted-trader and trade compliance programme requirements. The following documents in the core GRC library provide detailed compliance controls:
+The transportation and logistics sector is the primary sector affected by trusted-trader and trade compliance programme requirements. The following documents in the GRC library provide detailed compliance controls:
 
 | Programme | Documents |
 |---|---|

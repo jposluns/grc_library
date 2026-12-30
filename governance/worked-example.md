@@ -2,8 +2,8 @@
 
 **Document Title:** Worked Example: Converting a Draft into a CC BY-SA 4.0 Artefact\
 **Document Type:** Guide\
-**Version:** 1.0.7\
-**Date:** 2026-08-15\
+**Version:** 1.0.8\
+**Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/specification-ingestion.md`](specification-ingestion.md), [`governance/specification-master-project.md`](specification-master-project.md), [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`.claude/skills/corpus-management/docs/adopter-guide.md`](../.claude/skills/corpus-management/docs/adopter-guide.md), [`governance/decision-tree.md`](decision-tree.md), [`.claude/skills/corpus-management/docs/worked-example-adoption.md`](../.claude/skills/corpus-management/docs/worked-example-adoption.md)\
@@ -159,7 +159,7 @@ against their own policy and legal requirements.
 | --- | --- | --- |
 | ISO/IEC 27001:2022 | A.5.15 to A.5.18 | Access control and identity lifecycle |
 | NIST SP 800-53 Rev. 5 | AC-2; AC-6 | Account management; least privilege |
-| CSA CCM v4.1 | IAM-05 | Privileged account management |
+| CSA CCM v4.1 | IAM-05 | Least Privilege |
 | Quebec Law 25 | Sections 3.1 to 3.8 | Accountability (person in charge and governance) |
 
 ---

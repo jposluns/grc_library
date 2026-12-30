@@ -2,8 +2,8 @@
 
 **Document Title:** Patch Management Procedure\
 **Document Type:** Procedure\
-**Version:** 1.1.0\
-**Date:** 2026-12-29\
+**Version:** 1.2.0\
+**Date:** 2026-12-30\
 **Owner:** IT Operations Lead\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md), [`operations/procedure-change-management-and-configuration-control.md`](procedure-change-management-and-configuration-control.md), [`security/policy-information-security.md`](../security/policy-information-security.md)\
@@ -37,7 +37,7 @@ Effective patch management reduces the window of exposure between public vulnera
 | Role | Responsibility |
 | --- | --- |
 | **IT Operations Lead** | Owns the patch management programme; operates the patching infrastructure; produces compliance reports. |
-| **Chief Information Security Officer (CISO)** | Sets patch SLAs; co-approves security-related exceptions per the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md); approves emergency patches; receives monthly compliance reporting. |
+| **Chief Information Security Officer (CISO)** | Sets patch SLAs; co-approves security-related exceptions (in an area of the CISO, the CISO's superior does) per the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md); approves emergency patches; receives monthly compliance reporting. |
 | **Change Advisory Board (CAB)** | Authorizes Standard Critical and Standard High patch deployments as Normal changes; receives post-notification for Emergency patches. |
 | **System Owners** | Accountable for ensuring patches are applied to their assets within defined SLAs; raise deferrals where operationally required. |
 | **Development Teams** | Responsible for patching application dependencies and open-source libraries; integrate SCA tooling into CI/CD pipelines. |
@@ -137,7 +137,7 @@ Where an operational dependency prevents patching within the required SLA, for e
 
 | Requirement | Detail |
 | --- | --- |
-| **Approval authority** | Approval through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md), with CISO co-approval for all (security-related) exceptions in addition to, not in place of, the risk-tier approver. |
+| **Approval authority** | Approval through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md), with CISO co-approval, or in an area of the CISO that of the CISO's superior, for all (security-related) exceptions in addition to, not in place of, the risk-tier approver. |
 | **Risk rating** | A deferral of an Emergency-severity item (an actively exploited vulnerability) is assigned at least a High risk rating, so the risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (§4.2.2) routes its approval to the Executive Committee or Board Risk Committee. This is a risk-rating floor for actively-exploited items, not a per-document approver override, and it is at least as strong as any prior fixed sign-off. |
 | **Documentation** | Business justification; risk assessment; compensating controls implemented; target remediation date. |
 | **Maximum deferral** | Per the exception maximums in [`procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md) section 6 (the single source of truth): 30 days for Emergency (mapped to Critical for exception duration), Critical and High; 90 days for Medium; 180 days for Low. |
@@ -150,7 +150,7 @@ Where an operational dependency prevents patching within the required SLA, for e
 
 ## 5. End-of-life system management
 
-End-of-life (EOL) systems no longer receive security patches from vendors. No EOL system is permitted in production without an exception approved through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (with CISO co-approval as a security-related exception), consistent with the Production Security Requirements Standard.
+End-of-life (EOL) systems no longer receive security patches from vendors. No EOL system is permitted in production without an exception approved through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (with CISO co-approval, or in an area of the CISO that of the CISO's superior, as a security-related exception), consistent with the Production Security Requirements Standard.
 
 Upon a system reaching EOL status:
 

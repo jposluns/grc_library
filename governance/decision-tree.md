@@ -2,7 +2,7 @@
 
 **Document Title:** Adopter Decision Tree\
 **Document Type:** Guide\
-**Version:** 1.1.1\
+**Version:** 1.1.2\
 **Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -294,7 +294,7 @@ If you place AI systems or general-purpose AI models on the EU market, put AI sy
 
 11. [`ai/jurisdictions/annex-ai-european-union.md`](../ai/jurisdictions/annex-ai-european-union.md): EU AI Act (Regulation (EU) 2024/1689, as amended by Regulation (EU) 2026/1744) per-regime consolidated view (operator roles, risk tiers, obligation chains, timeline, penalties).
 
-If you develop, supply, or deploy AI or other automated decision-making technology that makes, or materially influences, consequential decisions affecting Colorado residents or other people's opportunities in Colorado, are a HIPAA covered entity that does business there or its business associate (on the conditions of section 6-1-1708(3), most of SB 26-189 does not apply to the covered entity, nor to its business associates for services rendered to it, but decisions on employment and, for the covered entity, some notices to patients stay covered), offer a conversational AI service to consumers there (HB 26-1263), or run an AI system whose advertising, interface, or output could suggest that it offers psychotherapy (HB 26-1195):
+If you develop, supply, or deploy AI or other automated decision-making technology that makes, or materially influences, consequential decisions affecting Colorado residents or other people's opportunities in Colorado, are a HIPAA covered entity that does business there or its business associate (on the conditions of section 6-1-1708(3), most of SB 26-189 does not apply to the covered entity, nor to its business associates for services rendered to it, but decisions on employment and, for the covered entity, some notices to patients stay covered), offer a conversational AI service to consumers there, or develop one and make it available to the public there, even if you only sell or license it to others (HB 26-1263), or run an AI system whose advertising, interface, or output could suggest that it offers psychotherapy (HB 26-1195):
 
 12. [`ai/jurisdictions/annex-ai-us-colorado.md`](../ai/jurisdictions/annex-ai-us-colorado.md): Colorado AI statute (SB 24-205, re-enacted by SB 26-189) two-regime per-regime view (developer and deployer duties, consumer rights, meaningful human review, enforcement, transition timeline).
 
@@ -328,7 +328,7 @@ If you develop, provide, or use AI in South Korea, or what you do abroad with AI
 
 If you develop, deploy, or use AI in Canada, or as an employer use it anywhere to screen, assess, or select applicants for a job to be performed in Ontario, or if, with or without AI, you are a federal institution that uses an automated decision system or a federally regulated financial institution that uses models:
 
-20. [`ai/jurisdictions/annex-ai-canada.md`](../ai/jurisdictions/annex-ai-canada.md): Canada's AI governance patchwork: no in-force comprehensive AI statute (the proposed Artificial Intelligence and Data Act lapsed), but the Treasury Board Directive on Automated Decision-Making binds federal institutions subject to the Policy on Service and Digital (Directive section 8.1), Ontario's EDSTA AI provisions apply to the Ontario public sector as the regulations prescribe (in force since 29 January 2025), and OSFI Guideline E-23 applies to federally regulated financial institutions (effective 1 May 2027). Also, with some exceptions, such as employment within the legislative jurisdiction of the Parliament of Canada, an employer with 25 or more employees must disclose in a public posting for a job to be performed in Ontario that it uses AI to screen, assess, or select applicants (Employment Standards Act, 2000, sections 3 and 8.4; O. Reg. 476/24; in force since 1 January 2026). See also [`ai/policy-ai-compliance.md`](../ai/policy-ai-compliance.md), Section 7.2, on this duty.
+20. [`ai/jurisdictions/annex-ai-canada.md`](../ai/jurisdictions/annex-ai-canada.md): Canada's AI governance patchwork: no in-force comprehensive AI statute (the proposed Artificial Intelligence and Data Act lapsed), but the Treasury Board Directive on Automated Decision-Making binds federal institutions subject to the Policy on Service and Digital and agents of Parliament (Directive sections 8.1 and 8.3), Ontario's EDSTA AI provisions apply to the Ontario public sector as the regulations prescribe (in force since 29 January 2025), and OSFI Guideline E-23 applies to federally regulated financial institutions (effective 1 May 2027). Also, with some exceptions, such as employment within the legislative jurisdiction of the Parliament of Canada, an employer with 25 or more employees must disclose in a public posting for a job to be performed in Ontario that it uses AI to screen, assess, or select applicants (Employment Standards Act, 2000, sections 3 and 8.4; O. Reg. 476/24; in force since 1 January 2026). See also [`ai/policy-ai-compliance.md`](../ai/policy-ai-compliance.md), Section 7.2, on this duty.
 
 If you are established, operate, or do business in Australia, and you develop or deploy AI or use computer programs to make, or help to make, decisions about people:
 

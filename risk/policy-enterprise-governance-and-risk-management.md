@@ -2,8 +2,8 @@
 
 **Document Title:** Enterprise Governance and Risk Management Policy\
 **Document Type:** Policy\
-**Version:** 1.4.22\
-**Date:** 2026-10-27\
+**Version:** 1.5.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Risk Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`risk/standard-enterprise-risk-management.md`](standard-enterprise-risk-management.md), [`risk/procedure-risk-register.md`](procedure-risk-register.md), [`risk/procedure-risk-acceptance.md`](procedure-risk-acceptance.md), [`governance/policy-exception-and-risk-acceptance-management.md`](../governance/policy-exception-and-risk-acceptance-management.md), [`governance/matrix-cross-framework-alignment.md`](../governance/matrix-cross-framework-alignment.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md)\
@@ -148,7 +148,7 @@ Consolidated enterprise risk reporting must be presented to executive leadership
 
 ## 8. Exceptions
 
-Exceptions to this policy must be documented under the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) and approved through its §4.2.2 risk-tier pathway, with CISO co-approval for security-related exceptions in addition to, not in place of, the risk-tier approver; duration and renewal follow its §4.3. AI-related exceptions additionally require AIGC co-approval (in addition to, not in place of, the risk-tier approver). All exceptions must be logged in the enterprise exception register.
+Exceptions to this policy must be documented under the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) and approved through its §4.2.2 risk-tier pathway, with CISO co-approval, or in an area of the CISO that of the CISO's superior, for security-related exceptions in addition to, not in place of, the risk-tier approver; duration and renewal follow its §4.3. AI-related exceptions additionally require AIGC co-approval (in addition to, not in place of, the risk-tier approver). All exceptions must be logged in the enterprise exception register.
 
 ---
 

@@ -2,8 +2,8 @@
 
 **Document Title:** BASC Information Security Policy\
 **Document Type:** Policy\
-**Version:** 1.2.14\
-**Date:** 2026-11-06\
+**Version:** 1.3.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/logistics/README.md`](README.md), [`compliance/logistics/annex-basc-programme-overview.md`](annex-basc-programme-overview.md), [`security/policy-information-security.md`](../../security/policy-information-security.md), [`compliance/logistics/register-basc-it-responsibilities.md`](register-basc-it-responsibilities.md), [`compliance/logistics/register-basc-it-compliance-kpis.md`](register-basc-it-compliance-kpis.md), [`compliance/policy-compliance-and-audit-management.md`](../policy-compliance-and-audit-management.md), [`governance/policy-exception-and-risk-acceptance-management.md`](../../governance/policy-exception-and-risk-acceptance-management.md)\
@@ -94,7 +94,7 @@ All requirements identified in Chapter 5 of the applicable BASC International Se
 
 An Information Security Manager is formally appointed and assigned responsibility for information security.
 
-This policy is reviewed at least annually, or following any significant changes to the organization's environment, with all revisions documented and approved by the CIO.
+This policy is reviewed at least annually, or following any significant changes to the organization's environment, with all revisions documented and approved jointly by the CIO and the CISO, as section 4 sets.
 
 Information assets are classified by sensitivity per the canonical [Data Classification and Handling Standard](../../security/standard-data-classification-and-handling.md): Public, Controlled, Internal, Confidential, Restricted.
 
@@ -174,9 +174,9 @@ Any employee may submit an exception request via the ITSM portal or designated c
 
 ### 7.3 Approval
 
-- Approval follows the enterprise exception risk-tier matrix in [`policy-exception-and-risk-acceptance-management.md`](../../governance/policy-exception-and-risk-acceptance-management.md) Section 4.2 (medium risk by the CIO; high or critical risk by the Executive Committee or Board Risk Committee), with CISO co-approval for security-related exceptions in addition to (not in place of) the risk-tier approver.
+- Approval follows the enterprise exception risk-tier matrix in [`policy-exception-and-risk-acceptance-management.md`](../../governance/policy-exception-and-risk-acceptance-management.md) Section 4.2 (medium risk by the CIO; high or critical risk by the Executive Committee or Board Risk Committee), with CISO co-approval, or in an area of the CISO that of the CISO's superior, for security-related exceptions in addition to (not in place of) the risk-tier approver.
 - Duration and renewal follow that policy's Section 4.3: an exception's initial term does not exceed the enterprise base term, and any extension runs through the renewal pathway (the original approver, then the Enterprise Risk Committee, then the Board Risk Committee) up to the renewal ceiling, converting to a formal risk acceptance once that ceiling is reached.
-- Exceptions under this policy are exceptions to information-security controls and are handled as security-related exceptions (the CISO co-approval above). Membership in the BASC trade-and-supply-chain programme does not by itself make an information-security exception a trade or customs exception; the trade and customs co-approval and Enterprise Risk Committee notification pathway in that policy's Section 4.2.2 applies where an exception also affects trade or customs operations, in which case both applicable pathways apply.
+- Exceptions under this policy are exceptions to information-security controls and are handled as security-related exceptions (the co-approval by the CISO or the CISO's superior above). Membership in the BASC trade-and-supply-chain programme does not by itself make an information-security exception a trade or customs exception; the trade and customs co-approval and Enterprise Risk Committee notification pathway in that policy's Section 4.2.2 applies where an exception also affects trade or customs operations, in which case both applicable pathways apply.
 
 ### 7.4 Documentation and monitoring
 
@@ -188,7 +188,7 @@ All exceptions are logged and assigned an expiry or review date. Owners are resp
 
 | Area | Evidence Required |
 | --- | --- |
-| Governance | IT Security Manager appointed; policy reviewed annually; information assets classified per the canonical 5-level scheme (Public, Controlled, Internal, Confidential, Restricted); security awareness training completed with attendance records. |
+| Governance | Information Security Manager appointed; policy reviewed annually; information assets classified per the canonical 5-level scheme (Public, Controlled, Internal, Confidential, Restricted); security awareness training completed with attendance records. |
 | Access Management | Access rights based on roles in the enterprise identity provider; MFA enforced; administrator access traceability controls enforced; third-party access authorized through supplier evaluation; access revocation within 2 hours of termination. |
 | Asset Management | Managed computer inventory maintained; unattended computers locked via policy; offsite backups implemented and tested; secure media and hardware disposal procedures followed. |
 | System Integrity | Personal device access managed through endpoint management platform; only authorized devices on the network; only licensed and supported systems and software in use; controls prevent unauthorized software installation. |

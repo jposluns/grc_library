@@ -18,7 +18,7 @@
 # itself: the pre-push guard runs every gate here except the linter
 # regression test suite (gate 36) one by one, then, on its full path, gate 36
 # whole as six parallel local shards with the private store present (its
-# site-only fast path leaves gate 36 to the local server run behind the
+# site-only fast path leaves gate 36 to the full-suite run behind the
 # local-quality commit status that merge requires). The nightly sweep and
 # manual full runs still invoke this script whole, gate 36 included.
 # The current sweep covers the full corpus inventory; see

@@ -2,7 +2,7 @@
 
 **Document Title:** Audit Planning Procedure\
 **Document Type:** Procedure\
-**Version:** 1.2.0\
+**Version:** 2.0.0\
 **Date:** 2026-12-30\
 **Owner:** Chief Audit Executive\
 **Approving Authority:** Governance Library Maintainer\
@@ -96,7 +96,7 @@ Independence verification is documented in the audit planning record for each en
 
 The Annual Audit Plan is developed using a risk-based approach. The CAE/GRC Programme Manager, in collaboration with the CISO and domain owners, assesses:
 
-a. **Enterprise Risk Register linkage:** Domains and processes associated with high-rated or critical risks in the Enterprise Risk Register are prioritized for more frequent audit coverage. The risk rating used is the current residual risk score, not the inherent risk.
+a. **Enterprise Risk Register linkage:** Domains and processes associated with high-rated or critical risks in the Enterprise Risk Register are prioritized for more frequent audit coverage. Both the inherent and the current residual risk level count (sections 4.2 and 4.3 of the [Internal Audit Standard](standard-internal-audit.md)).
 
 b. **Historical finding severity:** Domains that produced Critical or High findings in the preceding audit cycle are scheduled for re-audit within 12 months, regardless of their current risk rating.
 
@@ -120,7 +120,7 @@ The following external-assurance and regulatory requirements drive the minimum a
 
 **CCPA cybersecurity audit.** A business owes this audit if, in the preceding calendar year, it derived 50 percent or more of its annual revenue from selling or sharing personal information, or if its annual gross revenue in that year was over the amount in Civil Code section 1798.140(d)(1)(A) (USD 25 million, as adjusted; the California Privacy Protection Agency publishes the current amount) and it processed in that year the personal information of 250,000 or more consumers or households or the sensitive personal information of 50,000 or more consumers (s. 7120(b)). Annual gross revenue sets the first period and the date by which the first report must be complete (s. 7121(a)): over USD 100 million for 2026, from 1 January 2027 to 1 January 2028, report by 1 April 2028; USD 50 to 100 million for 2027, from 1 January 2028 to 1 January 2029, report by 1 April 2029; under USD 50 million for 2028, from 1 January 2029 to 1 January 2030, report by 1 April 2030. After 1 April 2030, a business that met the thresholds in one year is audited for the next, with the report by 1 April of the year after (s. 7121(b)). The auditor is a qualified, objective, and independent professional, internal or external, who takes no part in what the audits may assess and makes no recommendations on the cybersecurity program beyond the audit findings; the highest-ranking internal auditor reports directly to a member of executive management without direct responsibility for that program, and a member without that responsibility conducts any evaluation of this auditor and sets the pay (s. 7122(a)). By 1 April after each year with a required audit, the member of executive management who is directly responsible for compliance with the audit rules, knows the audit well enough, and has the authority certifies to the Agency, through its website and under penalty of perjury, that the audit was completed and that the business made no attempt to influence the auditor's decisions or assessments (s. 7124). The [United States privacy annex](../privacy/jurisdictions/annex-privacy-united-states.md) says more.
 
-Additional regulatory requirements applicable to the organization's jurisdictions of operation are identified in the Regulatory Applicability Register and the Compliance Obligations Register and must be reviewed during Annual Audit Plan development.
+Additional regulatory requirements applicable to the organization's jurisdictions of operation are identified in the Regulatory Applicability Register and the Compliance Obligations Register and must be reviewed during Annual Audit Plan development. An audit frequency that a contract requires counts in the same way.
 
 ### 3.3 ERC review and Board Audit Committee approval
 
@@ -149,7 +149,7 @@ The Annual Audit Plan is maintained as a structured document or register contain
 | Planned Start Date | Target date for fieldwork commencement |
 | Planned Completion Date | Target date for final report issuance |
 | Lead Auditor | Name or role of assigned lead auditor |
-| Trigger / Rationale | Reason for scheduling (e.g., risk rating, certification requirement, prior finding, three-year coverage) |
+| Trigger / Rationale | Reason for scheduling (e.g., inherent and residual risk levels, certification requirement, prior finding, three-year coverage) |
 | Status | Planned / In Progress / Completed / Deferred |
 
 ### 3.5 Mid-year review

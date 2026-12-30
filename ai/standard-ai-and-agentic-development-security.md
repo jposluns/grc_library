@@ -2,8 +2,8 @@
 
 **Document Title:** AI and Agentic Development Security Standard\
 **Document Type:** Standard\
-**Version:** 3.0.0\
-**Date:** 2026-12-29\
+**Version:** 3.1.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`ai/guide-ai-security-technical-implementation.md`](guide-ai-security-technical-implementation.md), [`ai/guide-ai-adversarial-test-reference.md`](guide-ai-adversarial-test-reference.md), [`ai/standard-ai-access-and-agent-permissions.md`](standard-ai-access-and-agent-permissions.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/template-ai-system-register.md`](template-ai-system-register.md), [`ai/template-system-card.md`](template-system-card.md), [`dev-security/standard-developer-security-requirements.md`](../dev-security/standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](../dev-security/standard-devops-security-requirements.md), [`dev-security/standard-software-evaluation-acceptance-and-lifecycle.md`](../dev-security/standard-software-evaluation-acceptance-and-lifecycle.md), [`operations/standard-production-security-requirements.md`](../operations/standard-production-security-requirements.md), [`ai/standard-ai-human-oversight.md`](standard-ai-human-oversight.md)\
@@ -174,7 +174,7 @@ The threat classes above crosswalk to the OWASP Top 10 for Agentic Applications 
 
 ## 8. Prohibited engineering patterns
 
-Absolute prohibitions. No exception without approval through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (with CISO co-approval for security-related exceptions), except where a pattern restates a Section 4 architecture principle that itself declares no exception: human approval for irreversible actions (the Section 4 P-05 principle) is absolute, so P-13 is not subject to this exception pathway.
+Absolute prohibitions. No exception without approval through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (with CISO co-approval, or in an area of the CISO that of the CISO's superior, for security-related exceptions), except where a pattern restates a Section 4 architecture principle that itself declares no exception: human approval for irreversible actions (the Section 4 P-05 principle) is absolute, so P-13 is not subject to this exception pathway.
 
 | # | Prohibited | Risk |
 | --- | --- | --- |
@@ -488,7 +488,7 @@ External rule repositories referenced by the AIQT project (https://aiqt.ai) are 
 5. **Medium severity** (review before adoption): unknown custom operators lacking a parent-library mapping.
 6. **Adoption gate**: every model artefact entering the model registry from outside the organization (Hugging Face Hub, vendor download, supplier delivery) passes through this scan before the registry entry is approved. The scan is repeated when the artefact version changes.
 7. **Production-load gate**: production AI workloads loading model artefacts at runtime use scanner-aware loaders or run with `trust_remote_code=False` (per `P-14` in §8) and rely on the adoption-gate scan as the integrity record.
-8. **Exception path**: organizations may grant an exception through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (with CISO co-approval as a security-related exception) for a model artefact that requires a Critical operator for legitimate reasons; the exception is recorded in the exception register, cross-referenced from the AI risk register, with compensating controls (network isolation of the loading host, restricted-identity execution).
+8. **Exception path**: organizations may grant an exception through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (with CISO co-approval, or in an area of the CISO that of the CISO's superior, as a security-related exception) for a model artefact that requires a Critical operator for legitimate reasons; the exception is recorded in the exception register, cross-referenced from the AI risk register, with compensating controls (network isolation of the loading host, restricted-identity execution).
 
 The control is informed by the byte-level scanning patterns established by open-source tools modelscan (Apache-2.0), picklescan (MIT, the engine used by Hugging Face Hub-side scanning), and fickling (LGPL-3.0, pickle decompiler and symbolic tracer). Tool choice is at the organization's discretion; the deny-list categories above are the minimum coverage. The scanner must produce a machine-readable report retained alongside the model registry entry.
 
@@ -805,7 +805,7 @@ The governing principle is that authority sits in the system boundary, not in th
 
 **AGENT-PROD-04:** The immutable audit trail (§28, `LOG-SEC-03`) must allow an auditor to reconstruct, for any agent-performed production action, the full lineage from the originating prompt or trigger, to the agent decision, to the tool invocation, to the system action, to a reference identifying the resulting data or configuration change (record identifier, change reference, or transaction identifier). The correlating identifier (`trace_id` per §20) must be carried through to the downstream system's change record. Lineage that stops at the tool invocation and does not reach the resulting change does not satisfy this control.
 
-**AGENT-PROD-05:** Each action-capable agent has a single named accountable owner (a human role per the Role and Authority Register), recorded in the AI System Register. Accountability for actions the agent performs within its approved autonomous envelope remains with that owner and with the approver of the envelope; it does not transfer to the agent. The agent is never the accountable party. Where an action required human approval (§24), accountability also attaches to the approver recorded in the approval event.
+**AGENT-PROD-05:** Each action-capable agent has a single named accountable owner (a human role per the Role Authority Register), recorded in the AI System Register. Accountability for actions the agent performs within its approved autonomous envelope remains with that owner and with the approver of the envelope; it does not transfer to the agent. The agent is never the accountable party. Where an action required human approval (§24), accountability also attaches to the approver recorded in the approval event.
 
 **AGENT-PROD-06:** The decision to grant production action authority must produce an evidence record, held within the agent's AI System Register entry and system card, sufficient for audit, assurance, and risk acceptance. The record references the permission-boundary configuration; the reversibility classification (`AGENT-PROD-02`); the recovery-test results (`AGENT-PROD-03`); the lineage design (`AGENT-PROD-04`); the named accountable owner (`AGENT-PROD-05`); the pre-production gate (§21) and red-team (§23) results; and any risk-acceptance record, cross-referenced to its related exception register entry where applicable. Continued authority requires the record to remain current through the review cadence.
 

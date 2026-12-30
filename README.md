@@ -5,8 +5,8 @@
 **Confidentiality:** Public\
 **License:** CC BY-SA 4.0\
 **SPDX-License-Identifier:** CC-BY-SA-4.0\
-**Library Version:** 2026.12.41 (CalVer, library-wide; see [`governance/specification-master-project.md`](governance/specification-master-project.md) §4.5)\
-**README Version:** 1.12.5 (semantic per-document version for this file)
+**Library Version:** 2026.12.42 (CalVer, library-wide; see [`governance/specification-master-project.md`](governance/specification-master-project.md) §4.5)\
+**README Version:** 1.12.6 (semantic per-document version for this file)
 
 ---
 
@@ -175,9 +175,9 @@ Repository infrastructure directories (not used for governance artefacts):
                 audit programme (see `.claude/skills/corpus-management/specs/specification-audit-programme.md`
                 §4 for the subset and §6 for the canonical gate inventory) and the per-PR delta
                 checks, and the nightly sweep runs the full programme on main through
-                `.claude/skills/corpus-management/tools/run_all_audits.sh`. The original project's local server runs
-                the full suite and posts the local-quality commit status that merge requires
-                there. A fork does not have that server and adds a required check of its own
+                `.claude/skills/corpus-management/tools/run_all_audits.sh`. In the original project
+                a further check runs the full suite and posts the local-quality commit status
+                that merge requires there. A fork does not have it and adds a required check of its own
                 (see `.claude/skills/corpus-management/docs/adopter-guide.md`).
 /.claude/skills/corpus-management/data/taxonomy.yml
                 Auto-generated machine-readable registry of every active artefact's canonical

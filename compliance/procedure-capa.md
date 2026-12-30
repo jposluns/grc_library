@@ -2,8 +2,8 @@
 
 **Document Title:** Corrective and Preventive Action (CAPA) Procedure\
 **Document Type:** Procedure\
-**Version:** 1.2.0\
-**Date:** 2026-12-29\
+**Version:** 1.2.1\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/standard-internal-audit.md`](standard-internal-audit.md), [`compliance/procedure-audit-planning.md`](procedure-audit-planning.md), [`compliance/policy-compliance-and-audit-management.md`](policy-compliance-and-audit-management.md)\
@@ -407,7 +407,8 @@ The GRC Programme Manager conducts an **annual pattern analysis** of CAPA data t
 - Domains or control areas with recurring nonconformities across multiple audit cycles or sources;
 - Root cause categories that appear repeatedly, suggesting systemic programme weaknesses;
 - CAPAs that were closed but for which the same or related nonconformity recurred within 12 months of closure ("recurrence");
-- Domains with consistently high average closure times.
+- Domains with consistently high average closure times;
+- CAPAs whose target date was extended repeatedly (Section 6.3).
 
 The pattern analysis is documented as a component of the annual GRC management review input and is used to inform the following year's Annual Audit Plan priorities and GRC programme improvement plan.
 

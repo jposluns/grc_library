@@ -2,8 +2,8 @@
 
 **Document Title:** Role Authority Register\
 **Document Type:** Register\
-**Version:** 2.0.0\
-**Date:** 2026-12-29\
+**Version:** 2.1.0\
+**Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/charter-governance-library.md`](charter-governance-library.md), [`governance/framework-document-architecture-and-interrelationship.md`](framework-document-architecture-and-interrelationship.md), [`governance/framework-human-capital-and-ethical-conduct.md`](framework-human-capital-and-ethical-conduct.md)\
@@ -78,7 +78,7 @@ This register defines generic governance roles used across the GRC Documentation
 | Approve enterprise policy | Executive Management | Document Owner | Legal, Risk, Compliance, Security, Privacy | Affected stakeholders |
 | Approve standard | Domain Executive or Delegate | Control Owner | Legal, Risk, Compliance, Security, Privacy | Process owners |
 | Approve procedure | Process Owner | Control Owner | Security, Privacy, Compliance | Operational teams |
-| Approve exception | Tiered by risk level per [`governance/policy-exception-and-risk-acceptance-management.md`](policy-exception-and-risk-acceptance-management.md) §4.2.2 and §4.3.5, which are authoritative for the complete chain (summary, not exhaustive: Department Head for low; CIO or delegate for medium; Executive Committee or Board Risk Committee for high or critical; the CISO co-approves any security-related exception; trade or customs-related exceptions add applicable compliance-officer co-approval and ERC notification; renewals escalate to the original approver for the first, the ERC for the second, and the Board Risk Committee for the third and final, per §4.3.5) | Request Owner | Legal, Security, Privacy, Compliance | Control Owner, Audit where applicable |
+| Approve exception | Tiered by risk level per [`governance/policy-exception-and-risk-acceptance-management.md`](policy-exception-and-risk-acceptance-management.md) §4.2.2 and §4.3.5, which are authoritative for the complete chain (summary, not exhaustive: Department Head for low; CIO or delegate for medium; Executive Committee or Board Risk Committee for high or critical; the CISO, or in an area of the CISO the CISO's superior, co-approves any security-related exception; trade or customs-related exceptions add applicable compliance-officer co-approval and ERC notification; renewals escalate to the original approver for the first, the ERC for the second, and the Board Risk Committee for the third and final, per §4.3.5) | Request Owner | Legal, Security, Privacy, Compliance | Control Owner, Audit where applicable |
 | Maintain register | Register Owner | Process Owner | Control Owner, Data Owner | Governance stakeholders |
 | Perform assurance review | Internal Audit or Assurance Function | Control Owner | Risk, Compliance, Security, Privacy | Governing Body |
 

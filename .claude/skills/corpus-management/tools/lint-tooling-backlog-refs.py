@@ -163,13 +163,13 @@ reworded at source):
      the rationales on the rows.
 
   8. OPEN-VERSUS-DELETED, WITH GATE-78 GRACEFUL DEGRADATION. The live set is
-     read from ``TODO_REL`` plus, when the private sibling is reachable,
+     read from ``TODO_REL`` plus, when the companion folder is reachable,
      the three private backlog files in ``PRIVATE_BACKLOG_FILES``, all
      through the shared ``.claude/skills/corpus-management/tools/todo_index_rows.py`` grammar (index rows and
      item headings), the same reader gates 78 and 90 use, so redirect stubs
      held as headings in the reference file stay live. A pointer at a live
      item passes (in the earlier repository, the sweep deliberately left
-     then-live refs in place). When the private sibling is unreachable
+     then-live refs in place). When the companion folder is unreachable
      (public CI, adopter clones), an id absent from ``TODO_REL`` cannot be
      proven deleted, so the pointer is reported as a SKIPPED unresolved
      reference and the gate exits 0 for that class, exactly as gate 78
@@ -183,11 +183,11 @@ reworded at source):
      pruned, including accessible directory symlinks; unclassifiable entries
      with those names are refused. Other directory symlinks, special entries,
      unreadable directories or regular files, undecodable selected files or
-     backlogs, odd Markdown fence counts, an unusable present private sibling
+     backlogs, odd Markdown fence counts, an unusable present companion folder
      and an empty selection are refused. Every regular file is read in binary
      before selection, regardless of suffix; selected files must also decode
      as UTF-8. An absent scan root is allowed if another supplies a selected
-     file. Only an absent private sibling selects note 8's degraded path;
+     file. Only an absent companion folder selects note 8's degraded path;
      an absent backlog list inside a present sibling contributes no ids.
 
   10. INTERPRETER SELECTION. Every regular file is probed regardless of
@@ -293,8 +293,8 @@ Usage:
 
 ``--report`` prints findings but always exits 0 (a report-first mode; the
 wired surfaces run the gate enforcing); a note-9 input error still exits 2.
-``--root`` rebases the scan for the regression fixtures; under it the private
-sibling is resolved as the given root's parent joined with
+``--root`` rebases the scan for the regression fixtures; under it the companion
+folder is resolved as the given root's parent joined with
 ``PRIVATE_SIBLING_DIR``, mirroring ``lint_common.resolve_sibling``.
 
 Exit codes:
@@ -335,7 +335,7 @@ from todo_index_rows import index_rows, item_headings
 
 TODO_REL = ".working/TODO.md"
 PRIVATE_SIBLING_DIR = "grc_library_private"
-# Backlog files held only by the private sibling; absent for public CI / adopter clones.
+# Backlog files held only by the companion folder; absent for public CI / adopter clones.
 PRIVATE_BACKLOG_FILES = ("TODO-REFERENCE.md", "P-TODO.md", "P-TODO-REFERENCE.md")
 
 SCAN_ROOTS = (".claude", ".github")
@@ -894,7 +894,7 @@ def main(argv: list[str]) -> int:
         print(f"ERROR: required file missing: {todo_path}", file=sys.stderr)
         return 2
 
-    # The private sibling: ABSENT selects the note-8 degraded path; an entry
+    # The companion folder: ABSENT selects the note-8 degraded path; an entry
     # that exists but is not an examinable directory refuses instead (note 9;
     # strict resolution), so a broken sibling can never silently read as
     # the sibling-less adopter state.
@@ -903,7 +903,7 @@ def main(argv: list[str]) -> int:
             sibling = root.parent / PRIVATE_SIBLING_DIR
             sibling_kind = strict_kind(sibling)
             if sibling_kind not in (None, "dir"):
-                print(f"ERROR: private sibling {sibling} is present but not a "
+                print(f"ERROR: companion folder {sibling} is present but not a "
                       f"directory; refusing the degraded path it would silently "
                       f"select.", file=sys.stderr)
                 return 2
@@ -911,7 +911,7 @@ def main(argv: list[str]) -> int:
         else:
             private_dir = resolve_sibling("private", strict=True)
     except InaccessiblePath as exc:
-        print(f"ERROR: the private sibling cannot be examined ({exc}); refusing "
+        print(f"ERROR: the companion folder cannot be examined ({exc}); refusing "
               f"the degraded path it would silently select.", file=sys.stderr)
         return 2
 

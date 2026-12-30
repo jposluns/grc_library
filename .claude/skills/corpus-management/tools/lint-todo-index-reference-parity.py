@@ -4,7 +4,7 @@
 The TODO-rework format splits the public backlog into an INDEX
 ([`.working/TODO.md`](../TODO.md): one ``| ID | Item | Tags |`` row per open
 item, under ``## `` bands, e.g. Priority N) and a DETAIL file
-(``TODO-REFERENCE.md``, resolved via the private sibling, since no public copy
+(``TODO-REFERENCE.md``, resolved via the companion folder, since no public copy
 ships: one ``### <id> <title>`` block per item, under the same bands). The two
 surfaces are joined by the stable id, and the format's whole contract is that
 they stay in one-to-one correspondence.
@@ -30,7 +30,7 @@ position order:
     first cell is not a valid backlog id (a row missing its LEADING pipe is
     documented residue).
 
-Adopter-graceful: if the default lookup finds no private sibling (an adopter
+Adopter-graceful: if the default lookup finds no companion folder (an adopter
 clone), the private pair is skipped, the public pair is checked when the root
 ``TODO-REFERENCE.md`` is present and is otherwise skipped too (a no-op OK when
 nothing fails), and the gate prints a ``DEGRADED:`` line naming the skipped
@@ -93,8 +93,8 @@ adopters have no sibling, so they take the ``DEGRADED:`` path above and never
 reach this check.
 
 ``--root DIR`` names a fixture repository and ``--private-root DIR`` its
-private store. Under ``--root`` the gate never resolves the real private
-sibling: the private files come from ``--private-root`` when given and
+private store. Under ``--root`` the gate never resolves the real companion
+folder: the private files come from ``--private-root`` when given and
 otherwise from the root itself, as gates 78 and 81 read the private backlog file,
 and no ``DEGRADED:`` line is printed. An explicit ``--private-root`` declares
 the private input, so a directory holding neither private backlog file fails
@@ -116,7 +116,7 @@ is not opened. The check (``run()``) reads each private candidate
 ``.working/TODO.md`` once (not at all when a private candidate failed), and the
 root ``TODO-REFERENCE.md`` once only when ``.working/TODO.md`` was read and no
 private ``TODO-REFERENCE.md`` supplies the reference. On the default lookup
-with no private sibling, ``main()`` also reads ``.working/TODO.md`` once before
+with no companion folder, ``main()`` also reads ``.working/TODO.md`` once before
 the check, to build the ``DEGRADED:`` line (it keeps only whether the read
 failed, and examines the root ``TODO-REFERENCE.md`` with ``lstat`` alone), so
 there ``.working/TODO.md`` is read twice. The records-tree walk opens each
@@ -155,8 +155,8 @@ from lint_common import _SIBLING_REPO_DIRS  # noqa: E402  # the sibling director
 TODO_REL = ".working/TODO.md"
 REFERENCE_REL = "TODO-REFERENCE.md"
 INDEX_TABLE_HEADER = ("ID", "Item", "Tags")
-PTODO_INDEX_REL = "P-TODO.md"           # private backlog index (in the private sibling)
-PTODO_REFERENCE_REL = "P-TODO-REFERENCE.md"  # private backlog detail (in the private sibling)
+PTODO_INDEX_REL = "P-TODO.md"           # private backlog index (in the companion folder)
+PTODO_REFERENCE_REL = "P-TODO-REFERENCE.md"  # private backlog detail (in the companion folder)
 WORKING_REL = ".working"                # the private store's records tree (transitional fallback)
 
 BAND_RE = re.compile(r"^## (.+?)\s*$")  # any H2 section is a band (Priority N, Time-bounded follow-ups, ...)
@@ -357,7 +357,7 @@ def _check_one(todo_text: str, reference_text: str,
     """Parity + leak + malformed findings for one (index, reference) backlog pair.
 
     The caller has already read both files, decoded as strict UTF-8 (run() reads each once;
-    on the default lookup with no private sibling main() read .working/TODO.md once before). Labels are the
+    on the default lookup with no companion folder main() read .working/TODO.md once before). Labels are the
     human-facing relative names used in finding text (they differ per pair:
     TODO.md/TODO-REFERENCE.md vs ``PTODO_INDEX_REL`` and ``PTODO_REFERENCE_REL``)."""
     index = parse_index(todo_text)
@@ -412,7 +412,7 @@ _SIBLING_TAIL = ("a present but unusable private store is not an absent one; pri
 
 
 def _probe_default_sibling(path: Path, lookup_found_none: bool = True) -> str | None:
-    """None when nothing is at the default private sibling path, else an error naming it.
+    """None when nothing is at the default companion folder path, else an error naming it.
 
     The non-strict ``resolve_sibling`` returns None for anything at the sibling path that
     ``Path.is_dir()`` rejects, so in the earlier repository a present but unusable store read as
@@ -430,14 +430,14 @@ def _probe_default_sibling(path: Path, lookup_found_none: bool = True) -> str | 
         kind = strict_kind(path)
     except OSError as exc:
         if _is_link(path) and exc.errno in (errno.ENOENT, errno.ELOOP):
-            return f"the private sibling {path} is a link that does not resolve ({exc.strerror}); {tail}"
-        return f"cannot examine the private sibling {path} ({exc.strerror}); {tail}"
+            return f"the companion folder {path} is a link that does not resolve ({exc.strerror}); {tail}"
+        return f"cannot examine the companion folder {path} ({exc.strerror}); {tail}"
     if kind is None or (kind == "dir" and not lookup_found_none):
         return None
     if kind != "dir":
-        return (f"the private sibling {path} is present but is not a directory "
+        return (f"the companion folder {path} is present but is not a directory "
                 f"(it is a {_kind_name(path)}); {tail}")
-    return (f"the private sibling {path} is a directory, but the default lookup found no usable "
+    return (f"the companion folder {path} is a directory, but the default lookup found no usable "
             f"directory there (it changed during the lookup); {tail}")
 
 
@@ -616,18 +616,18 @@ def _resolve_pairs(root: Path, private_dir: Path | None) -> tuple[list[tuple[str
     """Backlog (index, reference) pairs whose BOTH files currently exist.
 
     Transitional: the public TODO detail file (TODO-REFERENCE.md) moves into
-    the private sibling, and the private backlog file (``PTODO_INDEX_REL``)
+    the companion folder, and the private backlog file (``PTODO_INDEX_REL``)
     splits into an index plus the private detail file (``PTODO_REFERENCE_REL``).
     This resolver handles BOTH the pre-move layout (public TODO-REFERENCE.md,
     no ``PTODO_REFERENCE_REL``) and the post-move layout (references in the
-    private sibling), so the gate is green on either. A pair whose reference
+    companion folder), so the gate is green on either. A pair whose reference
     file is absent is a no-op (the two-file format is not adopted for that
     backlog yet), as the adopter-graceful contract requires, except that an
     index-form ``PTODO_INDEX_REL`` with no ``PTODO_REFERENCE_REL`` is an error
     (half-converted), as is a ``PTODO_INDEX_REL`` in neither form. ``private_dir``
-    is the private sibling root (``resolve_sibling('private')`` in production;
+    is the companion folder root (``resolve_sibling('private')`` in production;
     ``--private-root`` or the ``--root`` directory under test); ``None`` means
-    no private sibling (an adopter clone). Returns (active_pairs as (index
+    no companion folder (an adopter clone). Returns (active_pairs as (index
     text, reference text, labels), errors, the ``PTODO_INDEX_REL`` form:
     ``"index"``, ``"legacy"`` or None when absent)."""
     pairs: list[tuple[str, str, str, str]] = []
@@ -658,7 +658,7 @@ def _resolve_pairs(root: Path, private_dir: Path | None) -> tuple[list[tuple[str
         if ref_text is not None:
             pairs.append((todo_text, ref_text, TODO_REL, REFERENCE_REL))
 
-    # Pair 2: the private backlog pair. Only when the private sibling exists (adopters lack
+    # Pair 2: the private backlog pair. Only when the companion folder exists (adopters lack
     # it). Both index and reference must be present; a pre-restructure PTODO_INDEX_REL is a
     # legacy ### -block file with no PTODO_REFERENCE_REL -> no-op (skipped), which
     # correctly avoids running the index-detail-leak check on it. A PTODO_INDEX_REL in
@@ -715,13 +715,13 @@ def run(root: Path, private_dir: Path | None = None, private_flag: str | None = 
                       "private index<->reference parity cannot be checked", file=sys.stderr)
                 return 2
             if not entries:
-                print(f"ERROR: the private sibling {private_dir} is an empty directory, so no private "
+                print(f"ERROR: the companion folder {private_dir} is an empty directory, so no private "
                       f"store supplies {PTODO_INDEX_REL} and {PTODO_REFERENCE_REL}; it is likely "
                       "stray: remove it, or pass --private-root naming the private store; private "
                       "index<->reference parity cannot be checked", file=sys.stderr)
                 return 2
             if REFERENCE_REL in entries:
-                print(f"ERROR: no private P-TODO pair was found in the private sibling {private_dir} "
+                print(f"ERROR: no private P-TODO pair was found in the companion folder {private_dir} "
                       f"(it holds {REFERENCE_REL} but neither {PTODO_INDEX_REL} nor "
                       f"{PTODO_REFERENCE_REL}); restore the pair there; private index<->reference "
                       "parity cannot be checked", file=sys.stderr)
@@ -756,7 +756,7 @@ def run(root: Path, private_dir: Path | None = None, private_flag: str | None = 
                    "(a private store without a backlog)")
         else:
             why = f"holds neither {PTODO_INDEX_REL} nor {PTODO_REFERENCE_REL}"
-        where = f"the {private_flag} directory" if private_flag else "the private sibling"
+        where = f"the {private_flag} directory" if private_flag else "the companion folder"
         print(f"OK: private index<->reference parity not checked: {where} {private_dir} {why}.")
     if not pairs:
         print("OK: no two-file backlog pair present (reference file(s) absent); no-op.")
@@ -824,7 +824,7 @@ def main(argv: list[str]) -> int:
             return 2
     # The private pair comes from --private-root when given; under --root it otherwise comes
     # from the root itself, as gates 78 and 81 read the private backlog file, so a fixture
-    # run never reads the real sibling. Only the DEFAULT lookup resolves the private sibling.
+    # run never reads the real sibling. Only the DEFAULT lookup resolves the companion folder.
     private_flag: str | None = None
     if have_private_override:
         private_dir, private_flag = private_override, "--private-root"
@@ -844,7 +844,7 @@ def main(argv: list[str]) -> int:
         try:
             private_dir = resolve_sibling("private")
         except OSError as exc:
-            print(f"ERROR: cannot examine the private sibling {sibling_path} ({exc.strerror}); "
+            print(f"ERROR: cannot examine the companion folder {sibling_path} ({exc.strerror}); "
                   f"{_SIBLING_TAIL}", file=sys.stderr)
             return 2
         if private_dir is None:
@@ -855,7 +855,7 @@ def main(argv: list[str]) -> int:
                 print(f"ERROR: {why_sibling}", file=sys.stderr)
                 return 2
     if private_dir is None:
-        # Without the private sibling the private pair (and, once TODO-REFERENCE.md
+        # Without the companion folder the private pair (and, once TODO-REFERENCE.md
         # has moved there, the public pair) is skipped (exit 0 unless run() fails); say so. Only on the
         # DEFAULT lookup, as gates 78 and 81: a --root run is a fixture run, not CI.
         # The public pair is called skipped only when its reference is absent; a

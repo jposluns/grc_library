@@ -13,16 +13,16 @@ the omission surfaced only in the post-merge sweep.
 
 The rule (change-tracking PR-finalization protocol): when a PR closes a TODO
 item, the item's index row is deleted from `.working/TODO.md` in THIS diff, and
-the per-item detail block rotates in the private sibling and the DONE ledger in
-the operational store (both cross-repo, outside the public diff). Since the
-working-state move to the private sibling on 2026-07-29, the DONE ledger has
-been outside the public diff (it later moved to the operational store), so this
+the per-item detail block and the DONE ledger
+are not part of this library,
+so they are never in the
+public diff and this
 gate enforces only the public index rotation (`.working/TODO.md` present on a
 closure) surface: if a line ADDED to the root CHANGELOG, or a line of a commit
 message in the PR range, asserts a TODO-item closure, or a commit message in the
 range carries a ``Closes-Backlog: <id>`` trailer, the PR's changed-file set must
-include `.working/TODO.md` (index row); the detail block rotates in the private
-sibling, outside the public diff.
+include `.working/TODO.md` (index row); the detail block is not
+part of this library.
 
 What it reads. Under the weekly-only public changelog rule, ``.working/CHANGELOG.md``
 carries weekly summaries only and delta check D1 refuses a per-change line there, so
@@ -178,17 +178,17 @@ from lint_common import REPO_ROOT, TODO_ID_RE, require_own_git_dir, resolve_base
 
 CHANGELOG_PATHS = (".working/CHANGELOG.md",)
 TODO_PATH = ".working/TODO.md"
-# 2026-08 migration: the per-item detail file (TODO-REFERENCE.md) moved to the private
-# sibling, so a PUBLIC closure only rotates the .working/TODO.md INDEX row; the detail block and the
-# DONE ledger rotate privately (cross-repo, invisible to the public diff). Retained for the
+# The per-item detail file (TODO-REFERENCE.md) is not part of this
+# library, so a closure only rotates the .working/TODO.md INDEX row; the detail block and the
+# DONE ledger are invisible to the public diff. Retained for the
 # docstring/reference; the check now requires only .working/TODO.md.
 
-# The DONE ledger (.working/DONE.md) moved to the private sibling on 2026-07-29
-# and now lives in the operational store, so it is a cross-repo surface invisible to a public
+# The DONE ledger (.working/DONE.md) is not part of this library,
+# so it is invisible to a public
 # PR diff. This gate therefore requires the PUBLIC rotation surface: the .working/TODO.md index-row
-# edit (the per-item detail block rotates in the private sibling, cross-repo, outside this diff).
+# edit (the per-item detail block is outside this diff).
 # (The closure-assertion scan reads the lines a PR adds to the root .working/CHANGELOG.md and
-# the commit messages of the PR range; the detailed mirror is private.)
+# the commit messages of the PR range; the detailed mirror is not part of this library.)
 
 
 # Closure-assertion phrasings, broadened 2026-06-30 beyond the original `TODO §`
@@ -540,16 +540,16 @@ def main(argv: list[str]) -> int:
               "commit messages of the PR range.")
         return 0
 
-    # 2026-08 migration: the per-item DETAIL (TODO-REFERENCE.md) is PRIVATE now,
-    # so a public closure touches only the .working/TODO.md INDEX row; the detail block
-    # rotates in the private sibling and the DONE ledger in the operational store
-    # (cross-repo, not in this diff).
+    # The per-item DETAIL (TODO-REFERENCE.md) is not part of this library,
+    # so a closure touches only the .working/TODO.md INDEX row; the detail block
+    # and the DONE ledger are
+    # not in this diff.
     missing_rotation = [p for p in (TODO_PATH,) if p not in changed]
     if not missing_rotation:
         print(
             f"OK: {source} asserts a TODO-item closure and {TODO_PATH} is in the diff "
-            f"(the public index row rotated); the item's detail block rotates in the private "
-            f"sibling and the DONE ledger in the operational store (cross-repo, not in the public diff)."
+            f"(the public index row rotated); the item's detail block and the DONE ledger "
+            f"are not part of this library, so they are not in the public diff."
         )
         return 0
 
@@ -566,8 +566,8 @@ def main(argv: list[str]) -> int:
     print(
         f"FAIL: {source} asserts a TODO-item closure but the diff "
         f"does not rotate the public index: {' and '.join(missing_rotation)} not in the diff. "
-        f"A closure deletes the item's index row from {TODO_PATH} (the detail block rotates "
-        f"in the private sibling).",
+        f"A closure deletes the item's index row from {TODO_PATH} (the detail block is "
+        f"not part of this library).",
         file=sys.stderr,
     )
     print(f"  asserting line: {closure_line.strip()[:160]}", file=sys.stderr)
@@ -578,8 +578,8 @@ def main(argv: list[str]) -> int:
     print("", file=sys.stderr)
     print(
         "When a PR closes a TODO item, delete its index row from .working/TODO.md (the "
-        "change-tracking rotation discipline; the per-item detail block lands in the private "
-        "sibling and the paired DONE ledger row in the operational store, cross-repo and not "
+        "change-tracking rotation discipline; the per-item detail block and the paired DONE "
+        "ledger row are not part of this library, so they are not "
         "in the public diff). If "
         "the line merely narrates a past closure, add a 'TodoRotation: <reason>' "
         "trailer to any commit to opt out.",

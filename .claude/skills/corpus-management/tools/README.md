@@ -1,7 +1,7 @@
 # Repository tooling
 
-**Version:** 0.1.2\
-**Date:** 2026-12-28
+**Version:** 0.1.3\
+**Date:** 2026-12-30
 
 The Corpus-Management compiler (`build-corpus-management.py`) generates two full always-loaded
 prose rules, a compact rule index in the corpus-management skill directory (read when the skill
@@ -131,7 +131,7 @@ pre-commit run --all-files
 
 ## Continuous integration
 
-[`.github/workflows/quality.yml`](../../../../.github/workflows/quality.yml) runs on every pull request. Its 1 job, `Lint markdown corpus`, runs only the CI subset of gates that the audit programme specification's section 4 `ci-pr-subset` block names, then informational collection detection (`python3 .claude/skills/corpus-management/tools/detect-collection-candidates.py --on-pr`), the web generator health check (`python3 .web/build.py --check`), and the 12 per-PR delta gates. Both non-gate checks are pinned by gate 35 to exactly their `name` and `run` keys and commands. Collection candidates are advisory; invalid or unavailable PR diff inputs fail. The quality workflow uses Python 3.14.11 from `actions/setup-python` and installs the pinned `requirements.txt` (the one sanctioned third-party dependency, `idna`). The full gate suite runs on the local server, which posts the `local-quality` commit status; merge requires both that status and the `Lint markdown corpus` check. [`.github/workflows/nightly-sweep.yml`](../../../../.github/workflows/nightly-sweep.yml) runs the whole local audit runner on `main` on a nightly schedule. [`.github/workflows/pr-attribution.yml`](../../../../.github/workflows/pr-attribution.yml) runs one more pull-request job, `PR attribution (title and body)`, on the opened, edited, synchronize and reopened events, so an edited title or body is checked again: [`check-pr-attribution.py`](check-pr-attribution.py) reads the pull request's title and body from the event payload and fails (exit 1) when either carries AI-assistant attribution (Claude/Anthropic). It is not an audit gate, and gate 35 does not read that workflow.
+[`.github/workflows/quality.yml`](../../../../.github/workflows/quality.yml) runs on every pull request. Its 1 job, `Lint markdown corpus`, runs only the CI subset of gates that the audit programme specification's section 4 `ci-pr-subset` block names, then informational collection detection (`python3 .claude/skills/corpus-management/tools/detect-collection-candidates.py --on-pr`), the web generator health check (`python3 .web/build.py --check`), and the 12 per-PR delta gates. Both non-gate checks are pinned by gate 35 to exactly their `name` and `run` keys and commands. Collection candidates are advisory; invalid or unavailable PR diff inputs fail. The quality workflow uses Python 3.14.11 from `actions/setup-python` and installs the pinned `requirements.txt` (the one sanctioned third-party dependency, `idna`). A further check runs the full gate suite and posts the `local-quality` commit status; merge requires both that status and the `Lint markdown corpus` check. [`.github/workflows/nightly-sweep.yml`](../../../../.github/workflows/nightly-sweep.yml) runs the whole local audit runner on `main` on a nightly schedule. [`.github/workflows/pr-attribution.yml`](../../../../.github/workflows/pr-attribution.yml) runs one more pull-request job, `PR attribution (title and body)`, on the opened, edited, synchronize and reopened events, so an edited title or body is checked again: [`check-pr-attribution.py`](check-pr-attribution.py) reads the pull request's title and body from the event payload and fails (exit 1) when either carries AI-assistant attribution (Claude/Anthropic). It is not an audit gate, and gate 35 does not read that workflow.
 
 ## Portability check
 
@@ -140,7 +140,7 @@ then checks the three public sibling-reaching tools: `build-reference-manifest.p
 `verify-reference-modules.py`, and `scan-publication-instruction-content.py`.
 The operator tools `ref-holds.py`, `audit-reference-breadth.py`,
 `audit-claim-precision.py`, `audit-register-currency.py`, and
-`audit-reference-acquisition-gaps.py` belong to the private operations repository
+`audit-reference-acquisition-gaps.py` are not part of this library
 and are not public probes. A missing or failing public probe still fails the check.
 Uncommitted changes are not included in its cloned HEAD.
 
@@ -197,7 +197,7 @@ guard's step 1c (the extra suite) as a direct guard run does; unset, there is
 no step 1c. `GRC_PASSED_RUN` names a run of the test machine whose pass the guard may
 accept in place of most audit gates, on the conditions in its header ("Accepted pass of the
 test machine"); the full path and a pages-only push then run the tests that need
-`grc_library_ref` as step 1d, the pages-only push in place of its listed classes,
+the reference base as step 1d, the pages-only push in place of its listed classes,
 and the guard refuses the push without that library. `GRC_PASSED_RUN_PROGRAM`, which names
 another program to ask and is for the guard's tests, does not pass through. Askpass settings
 and global Git credential helpers, URL rewrites and SSH command settings are
@@ -274,7 +274,7 @@ lacks.
 
 On both paths the guard filters
 gate 36 from the validated roster, and `run_all_audits.sh` has no skip option. Skipped locally on
-the fast path only, and left to the local server run behind the
+the fast path only, and left to the full-suite run behind the
 `local-quality` commit status: gate 36 (every
 regression test except `.claude/skills/corpus-management/tests/test_web_draft.py`, and the completeness checks
 of `run-linter-regression.py`). Unless a pass is accepted (`GRC_PASSED_RUN`,
@@ -548,14 +548,14 @@ that stalls there (not observed, and not tested) delays the push as any
 other git command of the guard would. A report that fails says, per mode,
 what is unknown: what earlier runs left, or what this run left.
 
-The full suite, gate 36 whole included, runs on the local server for the
-pull request head, which posts the `local-quality` commit status that
+A further check runs the full suite, gate 36 whole included, for the
+pull request head and posts the `local-quality` commit status that
 merge requires; the GitHub Actions job runs the CI subset, informational
 collection detection, the web generator health check and the delta gates.
 Residual: a failure in a
 regression test that a site-only change causes, or a pages-only change in
 a class the list lacks, is first seen in that
-local server run, not before the push. The guard's header gives the
+full-suite run, not before the push. The guard's header gives the
 exact rules.
 
 [.claude/skills/corpus-management/tools/reconcile-regression-shards.py](reconcile-regression-shards.py) is

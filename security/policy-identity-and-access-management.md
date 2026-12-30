@@ -2,8 +2,8 @@
 
 **Document Title:** Identity and Access Management Policy\
 **Document Type:** Policy\
-**Version:** 1.3.31\
-**Date:** 2026-10-27\
+**Version:** 1.4.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/standard-privileged-access-management.md`](standard-privileged-access-management.md), [`security/standard-authentication-and-password-management.md`](standard-authentication-and-password-management.md), [`security/standard-logging-and-monitoring.md`](standard-logging-and-monitoring.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md)\
@@ -78,7 +78,7 @@ To ensure that all users, human, service, and machine, are uniquely identified, 
 ### 4.5 Access review and certification
 
 4.5.1 All user, service, and machine account access rights must undergo periodic certification at least annually (the mandated review floor of the quarterly-touchpoint model in item 4.3.4), with evidence maintained.
-4.5.2 Any discrepancies identified during certification must be remediated within 15 business days.
+4.5.2 Access that a reviewer flags for revocation must be revoked within 24 hours of the flag, as section 3.3 of the [Access Control Procedure](procedure-access-control.md) sets; a privileged account that cannot be justified is revoked immediately, as section 5 of the [Privileged Access Management Standard](standard-privileged-access-management.md) sets. Any other discrepancies identified during certification must be remediated within 15 business days.
 4.5.3 Audit logs for provisioning, deprovisioning, and certification must be preserved for compliance verification.
 
 ### 4.6 AI and automation access controls
@@ -97,7 +97,7 @@ To ensure that all users, human, service, and machine, are uniquely identified, 
 
 4.8.1 IAM compliance is monitored through periodic audits and control assessments.
 4.8.2 Nonconformities or violations must be logged, remediated, and tracked through the Corrective and Preventive Action Procedure.
-4.8.3 Exceptions must be documented under the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) and approved through its risk-tier approval pathway, with CISO co-approval for security-related exceptions in addition to (not in place of) the risk-tier approver.
+4.8.3 Exceptions must be documented under the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) and approved through its risk-tier approval pathway, with CISO co-approval, or in an area of the CISO that of the CISO's superior, for security-related exceptions in addition to (not in place of) the risk-tier approver.
 
 ### 4.9 Training and awareness
 

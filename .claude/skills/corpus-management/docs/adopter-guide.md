@@ -2,7 +2,7 @@
 
 **Document Title:** Adopter Guide\
 **Document Type:** Guide\
-**Version:** 1.4.0\
+**Version:** 1.4.1\
 **Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -91,7 +91,7 @@ These modes describe a single organization adopting the library. A group, holdin
 4. **Validate applicability.** Each artefact contains framework references, regulatory citations, and review-frequency expectations. Validate that each applies to your jurisdiction, sector, processing role, and risk appetite before adopting it.
 5. **Track upstream.** If you forked, periodically pull from upstream. Most upstream changes are corrections and additions; conflicts are rare in practice because the corpus uses stable filenames and a controlled metadata block.
 
-**AI-assisted maintenance: run `/adopt` first (full-fork adopters).** If you forked the whole repo (Mode A) and will maintain your corpus with an AI coding assistant, the library ships an `/adopt` command (its skill is `.claude/skills/adopt/SKILL.md`). Run it once before you start editing: it confirms the clone is an adopter clone, records your sibling model (your own reference / exchange / private repositories, or self-contained in-repo stubs), resets any maintainer working-state that is present (the session handoff and the QA and history registers) to clean adopter baselines (a fresh public fork usually carries none, since that state is kept outside the public repository), strips residual maintainer-only machinery, and records your `.claude/adopt-config.json` so the tooling runs in adopter mode.
+**AI-assisted maintenance: run `/adopt` first (full-fork adopters).** If you forked the whole repo (Mode A) and will maintain your corpus with an AI coding assistant, the library ships an `/adopt` command (its skill is `.claude/skills/adopt/SKILL.md`). Run it once before you start editing: it confirms the clone is an adopter clone, records your sibling model (your own reference / exchange / private repositories, or self-contained in-repo stubs), resets any maintainer working-state that is present (the session handoff and the QA and history registers) to clean adopter baselines (a fresh public fork usually carries none), strips residual maintainer-only machinery, and records your `.claude/adopt-config.json`, which marks the fork as adopted, so that the `adopt` skill does not run again.
 
 ## Applicability decision tree
 
@@ -166,7 +166,7 @@ The full library is intended to be operable at Tier 3 by a large, regulated, mul
 
 ## Sector-conditional content
 
-Sector-conditional content lives in sub-directories of `compliance/` (`compliance/logistics/`, and others as they are introduced). Most organizations adopt only the sub-directories matching their industry sector. For example, the `compliance/logistics/` sub-directory contains industry-wide logistics annexes plus trusted-trader programme overlays (CTPAT, PIP, AEO, BASC). If your organization does not operate in the logistics sector, the directory is informational only.
+Sector-conditional content lives in sub-directories of `compliance/` (`compliance/energy-and-utilities/`, `compliance/financial-services/`, `compliance/healthcare/`, `compliance/logistics/`, `compliance/public-sector/`, and `compliance/telecommunications/`). Most organizations adopt only the sub-directories matching their industry sector. For example, the `compliance/logistics/` sub-directory contains industry-wide logistics annexes plus trusted-trader programme overlays (CTPAT, PIP, AEO, BASC). If your organization does not operate in the logistics sector, the directory is informational only.
 
 ## What to change after copying
 
@@ -201,7 +201,7 @@ Before treating an adopted artefact as operational in your organization:
 
 ## Tracking upstream updates
 
-The library records its changes in the [CHANGELOG](../../../../.working/CHANGELOG.md) as weekly summaries only: one paragraph per ISO week that had changes, written once the week has ended, and grouped by month once older than three months. The record of each individual change is kept privately and is not published. When pulling from upstream:
+The library records its changes in the [CHANGELOG](../../../../.working/CHANGELOG.md) as weekly summaries only: one paragraph per ISO week that had changes, written once the week has ended, and grouped by month once older than three months. When pulling from upstream:
 
 1. Read the weekly summaries since your last pull; changes in a week that has not ended yet are summarized when that week closes.
 2. Run `.claude/skills/corpus-management/tools/run_all_audits.sh` to confirm your fork is still conformant after the merge.
@@ -223,7 +223,7 @@ If the overlay is a directory in your clone, you can tell the gates to skip it: 
 
 ### Running the full audit programme as your fork's own check
 
-The pull-request workflow that this library ships, `.github/workflows/quality.yml`, runs only a subset of the audit gates. In the original project, a private server runs all of them and posts the result as a commit status named `local-quality`. The configuration of that server is not in this repository, so your fork does not have it. Until you add a check of your own, a pull request in your fork can merge without the full audit programme, which includes the regression tests of the gates themselves. The check consists of three commands, run from the repository root:
+The pull-request workflow that this library ships, `.github/workflows/quality.yml`, runs only a subset of the audit gates. In the original project, a further check runs all of them and posts the result as a commit status named `local-quality`. The configuration of that check is not part of this library, so your fork does not have it. Until you add a check of your own, a pull request in your fork can merge without the full audit programme, which includes the regression tests of the gates themselves. The check consists of three commands, run from the repository root:
 
 ```
 .claude/skills/corpus-management/tools/run_all_audits.sh
@@ -243,7 +243,7 @@ The gate also pins the load map's `[[dynamic]]` allowlist, with its declared loa
 
 ### Extending the bundled framework-control registries
 
-The corpus validates the framework control codes cited in an alignment table against bundled, edition-pinned identifier registries under `.claude/skills/corpus-management/tools/`. Each framework family has its own committed registry and its own existence gate, and each gate reads the committed registry rather than the held reference repository at run time, so the checks run in a sibling-free clone. For example, the NIST Privacy Framework uses [`.claude/skills/corpus-management/tools/alignment_citation_reference.py`](../tools/alignment_citation_reference.py) (checked by [`.claude/skills/corpus-management/tools/lint-alignment-citation-existence.py`](../tools/lint-alignment-citation-existence.py)); CSA CCM/AICM uses [`.claude/skills/corpus-management/tools/ccm_aicm_reference.py`](../tools/ccm_aicm_reference.py) (checked by [`.claude/skills/corpus-management/tools/lint-ccm-aicm-citations.py`](../tools/lint-ccm-aicm-citations.py)); ISO/IEC 27001 Annex A uses [`.claude/skills/corpus-management/tools/iso_27001_reference.py`](../tools/iso_27001_reference.py) (checked by [`.claude/skills/corpus-management/tools/lint-document-iso-annex-a.py`](../tools/lint-document-iso-annex-a.py)); and COBIT/ISO 31000 uses [`.claude/skills/corpus-management/tools/cobit_iso31000_reference.py`](../tools/cobit_iso31000_reference.py) (checked by [`.claude/skills/corpus-management/tools/lint-cobit-iso31000-citations.py`](../tools/lint-cobit-iso31000-citations.py)).
+The corpus validates the framework control codes cited in an alignment table against bundled, edition-pinned identifier registries under `.claude/skills/corpus-management/tools/`. Each framework family has its own committed registry and its own existence gate, and each gate reads the committed registry rather than the reference base at run time, so the checks run in a sibling-free clone. For example, the NIST Privacy Framework uses [`.claude/skills/corpus-management/tools/alignment_citation_reference.py`](../tools/alignment_citation_reference.py) (checked by [`.claude/skills/corpus-management/tools/lint-alignment-citation-existence.py`](../tools/lint-alignment-citation-existence.py)); CSA CCM/AICM uses [`.claude/skills/corpus-management/tools/ccm_aicm_reference.py`](../tools/ccm_aicm_reference.py) (checked by [`.claude/skills/corpus-management/tools/lint-ccm-aicm-citations.py`](../tools/lint-ccm-aicm-citations.py)); ISO/IEC 27001 Annex A uses [`.claude/skills/corpus-management/tools/iso_27001_reference.py`](../tools/iso_27001_reference.py) (checked by [`.claude/skills/corpus-management/tools/lint-document-iso-annex-a.py`](../tools/lint-document-iso-annex-a.py)); and COBIT/ISO 31000 uses [`.claude/skills/corpus-management/tools/cobit_iso31000_reference.py`](../tools/cobit_iso31000_reference.py) (checked by [`.claude/skills/corpus-management/tools/lint-cobit-iso31000-citations.py`](../tools/lint-cobit-iso31000-citations.py)).
 
 If your fork cites a control the relevant framework's registry does not carry (an edition the corpus does not bundle, or an identifier outside the captured set), that framework's existence gate reports a fabricated-code error even though the citation is legitimate against a source you hold. Extend that framework's registry rather than weakening the gate:
 

@@ -2,8 +2,8 @@
 
 **Document Title:** AI Actor Role and Forum Standing Charter\
 **Document Type:** Charter\
-**Version:** 0.1.0\
-**Date:** 2026-12-29\
+**Version:** 0.1.1\
+**Date:** 2026-12-30\
 **Owner:** AI Governance Lead\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/register-role-authority.md`](../governance/register-role-authority.md), [`governance/principle-capability-is-not-authority.md`](../governance/principle-capability-is-not-authority.md), [`governance/standard-delegation-of-authority.md`](../governance/standard-delegation-of-authority.md), [`ai/charter-ai-governance-council.md`](charter-ai-governance-council.md), [`ai/charter-ai-ethics-review-panel.md`](charter-ai-ethics-review-panel.md), [`ai/standard-ai-human-oversight.md`](standard-ai-human-oversight.md), [`ai/standard-ai-and-agentic-development-security.md`](standard-ai-and-agentic-development-security.md), [`ai/standard-ai-access-and-agent-permissions.md`](standard-ai-access-and-agent-permissions.md), [`governance/charter-governance-library.md`](../governance/charter-governance-library.md), [`governance/principle-integrity-and-trustworthiness.md`](../governance/principle-integrity-and-trustworthiness.md)\
@@ -30,7 +30,7 @@ The chartered AI actor exists to carry out granted, evidence-bound work under a 
 
 ## Role definition and accountability
 
-Every action-capable AI actor has a single named human accountable owner (the System Owner or a designated AI System Owner per `AGENT-PROD-05` in the [AI and Agentic Development Security Standard](standard-ai-and-agentic-development-security.md)). Accountability for what the AI actor does rests with that human owner and, per `AGENT-PROD-05`, with the approver of the agent's autonomous envelope (and a per-action approver where one applies); it never transfers to the AI actor, consistent with the Role and Authority Register's statement that an action-capable agent's accountability does not transfer to the agent. The AI actor holds authority only through grants recorded under the [Delegation of Authority Standard](../governance/standard-delegation-of-authority.md); it is a permitted grantee (person, role, system, or AI agent) there, not a source of its own authority.
+Every action-capable AI actor has a single named human accountable owner (the System Owner or a designated AI System Owner per `AGENT-PROD-05` in the [AI and Agentic Development Security Standard](standard-ai-and-agentic-development-security.md)). Accountability for what the AI actor does rests with that human owner and, per `AGENT-PROD-05`, with the approver of the agent's autonomous envelope (and a per-action approver where one applies); it never transfers to the AI actor, consistent with the Role Authority Register's statement that an action-capable agent's accountability does not transfer to the agent. The AI actor holds authority only through grants recorded under the [Delegation of Authority Standard](../governance/standard-delegation-of-authority.md); it is a permitted grantee (person, role, system, or AI agent) there, not a source of its own authority.
 
 ## Scope of authority: decision rights
 

@@ -3,7 +3,7 @@
 
 The manifest [`.claude/skills/corpus-management/registers/reference-acquisition-manifest.md`] is a PUBLIC BIBLIOGRAPHY of the
 corpus's citation-source reference base: for each trusted-bucket entry in
-`grc_library_ref/catalogue.yml` (standards / frameworks / legislation / programs) it lists
+`catalogue.yml` of the reference base (standards / frameworks / legislation / programs) it lists
 the title, version/edition, bucket, upstream URL, and acquisition class (free|licensed),
 with the held source TEXT stripped. An adopter's `/adopt` uses it to bootstrap a `.ref`:
 FREE sources are web-fetched, LICENSED sources are listed for manual acquisition. The
@@ -15,9 +15,9 @@ wording (`PUBLIC_WORDING`), so the public file names no internal role.
 it NEVER reads the held `--full-text` files nor the catalogue `notes`/`extract` fields, and
 never reproduces source prose. The manifest is a bibliography, never the texts.
 
-**Sibling-independence:** this is a maintainer tool. It locates the real
-`grc_library_ref` sibling via `lint_common.resolve_sibling("ref", strict=True)`. With that
-sibling absent, regenerating NO-OPS (exit 0) in every context, for an adopter's portable clone.
+**Runs without the reference base:** this is a maintainer tool. It looks for the
+reference folder beside the clone via `lint_common.resolve_sibling("ref", strict=True)`. With that
+folder absent, regenerating NO-OPS (exit 0) in every context, for an adopter's portable clone.
 `--check` with it absent never reports a success it did not earn. It keeps the explicit
 static-ship no-op (exit 0, saying it did not check) only in a positively placed adopter clone,
 decided from repository-local evidence alone (no separate identity probe is run, and the
@@ -33,7 +33,7 @@ and gives the identical value; and that value is an `https://`, `http://` or `ss
 slash aside) and is not the maintainer's `jposluns/grc_library` on any host. `adopt-preflight-guard.py`
 classifies through the same `_operator_context`. The degrade path: a clone whose origin is the
 maintainer repository on `github.com` exits 4 (cannot evaluate) with one line naming the missing
-sibling, and so does every context the check cannot decide (a local-path, `file://`, `git://`,
+folder, and so does every context the check cannot decide (a local-path, `file://`, `git://`,
 userless `host:path` or otherwise unplaced origin, an SSH host alias or other host serving
 `jposluns/grc_library`, no readable `origin`, a garbled read, or two reads that disagree), which
 is never read as adopter; there the line also gives the cause, in fixed wording that may carry a
@@ -71,7 +71,7 @@ dispositions survive the exec and both are read exactly, as
 after interpreter startup, outside the signal module, reads as that stale record and is put back
 as it, replacing the native handler (one installed before startup reads as unreadable, and
 nothing is run).
-Control characters, U+2028 and U+2029 in the displayed sibling path are written as escapes, so
+Control characters, U+2028 and U+2029 in the displayed folder path are written as escapes, so
 the diagnostic stays one line whatever its parent directory is named. Known residual: git
 configuration that both reads share (the repository's own config, the global files under HOME and
 XDG_CONFIG_HOME, and the system file), such as a `url.<base>.insteadOf` rewrite or a
@@ -82,23 +82,23 @@ supply (`GIT_CONFIG_COUNT` and its `GIT_CONFIG_KEY_<n>` and `GIT_CONFIG_VALUE_<n
 `GIT_CONFIG_PARAMETERS` from `git -c`, `GIT_CONFIG_GLOBAL`, `GIT_CONFIG_SYSTEM`,
 `GIT_CONFIG_NOSYSTEM`, and a `safe.directory` supplied that way) reaches the first read only, since
 the second read gets no `GIT_` variable: a difference it makes to the origin makes the two reads
-disagree, and `--check` exits 4 with the disagreement cause. A sibling that is
+disagree, and `--check` exits 4 with the disagreement cause. A reference folder that is
 present but unusable (not a directory, a dangling link, or one that cannot be examined) is not
 absent: it fails with exit 2 naming it, as does a `catalogue.yml` in it that cannot be examined,
 is not a regular file, cannot be read or is not valid UTF-8. A `catalogue.yml` genuinely
-absent from a usable sibling exits 2 as not found. The probes use `os.lstat`/`os.stat`, so the
+absent from a usable reference folder exits 2 as not found. The probes use `os.lstat`/`os.stat`, so the
 verdict is the same on Python 3.11 and 3.12+. It is NEVER a CI gate, and
 `check-portability.sh`, which runs the regenerate path, stays green. `--check` only refuses to
 pass without having checked. The committed manifest ships statically, so an adopter gets it
-without any sibling.
+without a reference base.
 
 Usage:
   python3 .claude/skills/corpus-management/tools/build-reference-manifest.py            # regenerate the committed manifest
   python3 .claude/skills/corpus-management/tools/build-reference-manifest.py --check    # drift check (exit 1 if out of date, 4 if
                                                        # it cannot be evaluated)
 
-`--check` is an orchestrator/maintainer drift check (it reads `_ref`), NOT a CI gate; run it
-at `_ref`-update / resume, folded into the resync-`_ref` discipline.
+`--check` is a maintainer drift check (it reads the reference base), NOT a CI gate; run it
+after a change to the reference base.
 """
 import os
 import re
@@ -212,7 +212,7 @@ def _scalar(v: str):
 
 
 def _parse_catalogue(text: str) -> dict:
-    """Minimal stdlib parser for grc_library_ref/catalogue.yml.
+    """Minimal stdlib parser for catalogue.yml of the reference base.
 
     The catalogue is machine-generated with a fixed, regular shape: top-level
     bucket keys at column 0 (`standards:`), list entries beneath them
@@ -303,8 +303,8 @@ def render(catalogue: dict) -> str:
          "[`governance/portal.md`](../../../../governance/portal.md)"),
         ("Classification", "Public"),
         ("Category", "Documentation"),
-        ("Review Frequency", "Regenerated from grc_library_ref/catalogue.yml on any "
-         "reference-base change; maintainer-side, not a CI gate"),
+        ("Review Frequency", "Regenerated from catalogue.yml of the reference base on any "
+         "reference-base change; not a CI gate"),
         ("Repository Path", "[`.claude/skills/corpus-management/registers/reference-acquisition-manifest.md`]"
          "(reference-acquisition-manifest.md)"),
         ("Confidentiality", "Public"),
@@ -313,7 +313,7 @@ def render(catalogue: dict) -> str:
     lines = [
         "<!--",
         "Auto-generated by .claude/skills/corpus-management/tools/build-reference-manifest.py from "
-        "grc_library_ref/catalogue.yml.",
+        "catalogue.yml of the reference base.",
         "Do not edit by hand. Regenerate with "
         "`python3 .claude/skills/corpus-management/tools/build-reference-manifest.py`.",
         "-->",
@@ -337,20 +337,20 @@ def render(catalogue: dict) -> str:
         "adopting the library can acquire the sources it needs. It carries NO source text.",
         "",
         "**How `/adopt` uses it.** When a fork runs `/adopt`, the FREE-class sources are",
-        "web-fetched into the adopter's reference sibling; the LICENSED-class sources are listed",
+        "web-fetched into the adopter's reference folder; the LICENSED-class sources are listed",
         "for manual acquisition (the adopter obtains them under their own licence). `/adopt`",
         "never redistributes licensed content.",
         "",
         "**Trust and scope.** Only the four citation-grade trusted buckets are listed; untrusted",
         "publications, recommendation-tier books, and scaffolding templates are excluded. The",
-        "acquisition class is the source of truth held in `grc_library_ref`'s catalogue: FREE =",
+        "acquisition class is the source of truth held in the reference base's catalogue: FREE =",
         "freely and legally downloadable from the issuer; LICENSED = purchase, membership, or",
         "paywall required. A blank upstream URL means the catalogue does not yet record one.",
         "",
         "**Generated file, do not hand-edit.** Produced by `.claude/skills/corpus-management/tools/build-reference-manifest.py`",
-        "from `grc_library_ref/catalogue.yml`; regenerate on any reference-base change (the",
-        "generator is maintainer-side, never a CI gate, so the public repo stays clonable",
-        "without the private reference sibling).",
+        "from `catalogue.yml` of the reference base; regenerate on any reference-base change (the",
+        "generator is never a CI gate, so a clone of this library works",
+        "without the reference base).",
         "",
     ]
     total = 0
@@ -384,8 +384,8 @@ def render(catalogue: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-# --check with no sibling outside a positively placed adopter clone. Distinct from 1 (DRIFT),
-# 2 (an unusable sibling or catalogue, or a bad flag) and 3 (an internal error).
+# --check with no reference folder outside a positively placed adopter clone. Distinct from 1 (DRIFT),
+# 2 (an unusable reference folder or catalogue, or a bad flag) and 3 (an internal error).
 EXIT_CANNOT_EVALUATE = 4
 
 
@@ -597,7 +597,7 @@ def _operator_context() -> "tuple[str, str | None]":
     ``GIT_CONFIG_GLOBAL``, ``GIT_CONFIG_SYSTEM``, ``GIT_CONFIG_NOSYSTEM``, and ``safe.directory``
     supplied that way) reaches only the first read, so a difference it makes to the origin makes
     the two reads disagree: "undecidable", exit 4; and the SIGCHLD residuals the module docstring
-    lists. Reached by --check on the absent-sibling branch, and by adopt-preflight-guard.py."""
+    lists. Reached by --check with no reference folder, and by adopt-preflight-guard.py."""
     sigchld = getattr(signal, "SIGCHLD", None)
     if sigchld is None:
         return _context_under_hold()
@@ -696,17 +696,17 @@ def _one_line(text: str) -> str:
 
 
 def _check_without_sibling() -> int:
-    """--check with the sibling absent: adopter no-op, else cannot evaluate."""
+    """--check with the reference folder absent: adopter no-op, else cannot evaluate."""
     context, reason = _operator_context()
     if context == "adopter":
-        print("build-reference-manifest --check: grc_library_ref not present; no-op, did not check "
+        print("build-reference-manifest --check: skipped, the reference base is not present (it is not part of this library); no-op, did not check "
               "for drift (adopter clone: the committed manifest ships statically for adopters).")
         return 0
     missing = _one_line(str(lint_common.REPO_ROOT.parent / "grc_library_ref"))
     where = "a clone whose origin is the maintainer repository" if context == "maintainer" else (
         f"a context the origin check cannot decide ({_one_line(reason or 'no reason given')}), "
         f"which is not taken as an adopter clone")
-    print(f"build-reference-manifest --check: CANNOT EVALUATE, the grc_library_ref sibling is "
+    print(f"build-reference-manifest --check: CANNOT EVALUATE, the reference folder is "
           f"missing (expected at {missing}) in {where}; nothing was checked.", file=sys.stderr)
     return EXIT_CANNOT_EVALUATE
 
@@ -716,36 +716,35 @@ def main() -> int:
     # is refused even in an adopter clone, before the no-op branch).
     check = "--check" in lint_common.strict_flags(sys.argv[1:], ("--check",))
     try:
-        # Strict: only an ABSENT sibling takes the no-op; a present but unusable one refuses.
+        # Strict: only an ABSENT folder takes the no-op; a present but unusable one refuses.
         ref = lint_common.resolve_sibling("ref", strict=True)
     except lint_common.InaccessiblePath as exc:
-        print(f"build-reference-manifest: the grc_library_ref sibling is present but unusable "
-              f"({exc}); refusing the no-op an absent sibling takes.", file=sys.stderr)
+        print(f"build-reference-manifest: the reference folder is present but unusable "
+              f"({exc}); refusing the no-op an absent one takes.", file=sys.stderr)
         return 2
     if ref is None:
         if check:
             return _check_without_sibling()
-        # Regenerate with no reference sibling: no-op (exit 0); the committed manifest is used
-        # as-is. (Maintainer-side absence is caught loudly in the maintainer's own workflow, and
-        # by --check above.)
-        note = ("build-reference-manifest: grc_library_ref not present; "
+        # Regenerate with no reference folder: no-op (exit 0); the committed manifest is used
+        # as-is. (--check above refuses the absence outside an adopter clone.)
+        note = ("build-reference-manifest: skipped, the reference base is not present (it is not part of this library); "
                 "no-op (the committed manifest ships statically for adopters).")
         print(note)
         return 0
     catalogue_path = ref / "catalogue.yml"
-    # Uses strict_kind, not Path.is_file, which reads a catalogue in an unsearchable sibling
+    # Uses strict_kind, not Path.is_file, which reads a catalogue in an unsearchable folder
     # as absent (3.12+) or raises PermissionError (3.11). Only ENOENT is "not found".
     try:
         kind = lint_common.strict_kind(catalogue_path)
         if kind == "file":
             text = catalogue_path.read_text(encoding="utf-8")
     except OSError as exc:
-        print(f"build-reference-manifest: the grc_library_ref sibling is present but unusable "
+        print(f"build-reference-manifest: the reference folder is present but unusable "
               f"(cannot read {exc.filename or catalogue_path}: {exc.strerror}).", file=sys.stderr)
         return 2
     except UnicodeDecodeError as exc:
         # A catalogue that is not valid UTF-8 exits 2 naming it, not exit 3 with a traceback.
-        print(f"build-reference-manifest: the grc_library_ref sibling is present but unusable "
+        print(f"build-reference-manifest: the reference folder is present but unusable "
               f"(cannot decode {catalogue_path} as UTF-8: {exc.reason} at byte {exc.start}).",
               file=sys.stderr)
         return 2
@@ -753,7 +752,7 @@ def main() -> int:
         print(f"build-reference-manifest: {catalogue_path} not found", file=sys.stderr)
         return 2
     if kind != "file":
-        print(f"build-reference-manifest: the grc_library_ref sibling is present but unusable "
+        print(f"build-reference-manifest: the reference folder is present but unusable "
               f"({catalogue_path} is present but is not a regular file).", file=sys.stderr)
         return 2
     catalogue = _parse_catalogue(text)
@@ -762,7 +761,7 @@ def main() -> int:
         current = MANIFEST.read_text(encoding="utf-8") if MANIFEST.exists() else ""
         if current != rendered:
             print("build-reference-manifest --check: DRIFT, the committed manifest is out of "
-                  "date with grc_library_ref's catalogue. Run "
+                  "date with the reference base's catalogue. Run "
                   "`python3 .claude/skills/corpus-management/tools/build-reference-manifest.py` and commit.", file=sys.stderr)
             return 1
         print("build-reference-manifest --check: OK (manifest in sync with the reference base).")
@@ -774,11 +773,11 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    # Exit codes: 0 in sync, written, no sibling when regenerating, or no sibling on --check in a
+    # Exit codes: 0 in sync, written, no reference folder when regenerating or on --check in a
     # positively placed adopter clone (which says it did not check; see the docstring for the
     # rule and its residual); 1 --check DRIFT only; 2 catalogue missing, a present but unusable
-    # sibling or catalogue (including one not valid UTF-8), or a bad flag; 3 an unexpected internal
-    # error; 4 --check cannot evaluate (no sibling in a clone whose origin is the maintainer
+    # folder or catalogue (including one not valid UTF-8), or a bad flag; 3 an unexpected internal
+    # error; 4 --check cannot evaluate (no reference folder in a clone whose origin is the maintainer
     # repository, or in any context that cannot be decided). Python's own uncaught-exception exit
     # is 1, the same as DRIFT, so an unexpected error is mapped to 3 to keep 1 meaning drift (the
     # pre-push guard reports drift from this code and must not misreport a crash as drift).

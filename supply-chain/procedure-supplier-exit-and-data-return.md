@@ -2,7 +2,7 @@
 
 **Document Title:** Supplier Exit and Data Return Procedure\
 **Document Type:** Procedure\
-**Version:** 1.1.0\
+**Version:** 1.2.0\
 **Date:** 2026-12-30\
 **Owner:** Supplier Risk Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -130,7 +130,7 @@ This procedure defines the steps for managing the termination of a supplier rela
 | 6.2 Issue formal written confirmation of contract termination | Legal | Per contract terms |
 | 6.3 Confirm any outstanding audit rights have been exercised or waived | Legal / Supplier Risk Manager | Before closure |
 | 6.4 Update the supplier risk register to record exit completion: [`supply-chain/register-supplier-risk-template.md`](register-supplier-risk-template.md) | Supplier Risk Manager | Within 5 business days of exit |
-| 6.5 Remove supplier from subprocessor register if applicable: [`supply-chain/register-subprocessor-template.md`](register-subprocessor-template.md) | DPO | Within 5 business days |
+| 6.5 If the supplier is in the subprocessor register, set it to Terminated and enter the date; keep the entry for the time that the register sets: [`supply-chain/register-subprocessor-template.md`](register-subprocessor-template.md) | DPO | Within 5 business days of termination |
 | 6.6 Notify affected data subjects if required by applicable law (e.g., change in data processor) | DPO / Legal | Per regulatory obligation |
 
 ---

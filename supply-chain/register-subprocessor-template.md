@@ -2,7 +2,7 @@
 
 **Document Title:** Subprocessor Register Template\
 **Document Type:** Register\
-**Version:** 1.2.0\
+**Version:** 1.3.0\
 **Date:** 2026-12-30\
 **Owner:** Supplier Risk Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -129,7 +129,7 @@ Where a subprocessor engages its own sub-subprocessors that will process the org
 | Update on change in processing scope or transfer mechanism | Triggered by change | DPO |
 | Customer authorization, or notification under a general authorization, for new or replacement subprocessors | Specific authorization: before the engagement. Notification: before the engagement, by the contract's lead time or, where the contract sets none, 30 days | DPO / Legal Counsel |
 | Annual full register review | Annual | DPO / Supplier Risk Maintainer |
-| Set a terminated subprocessor to Terminated and enter the date; keep the entry as long as processing records: Active + 5 years ([retention schedule](../governance/register-data-retention-schedule.md)) | Within 10 business days of termination | DPO / Supplier Risk Maintainer |
+| Set a terminated subprocessor to Terminated and enter the date; keep the entry as long as processing records: Active + 5 years ([retention schedule](../governance/register-data-retention-schedule.md)) | Within 5 business days of termination | DPO / Supplier Risk Maintainer |
 | Verify active certifications | Annually | Supplier Risk Maintainer |
 
 ---

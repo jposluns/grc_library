@@ -347,7 +347,7 @@ module set other than the on-disk .claude/skills/corpus-management/tests/test_*.
 there, never a pass. No workflow runs shards: the quality
 workflow's 1 small GitHub job runs only the section 4 CI subset of
 gates and the delta gates, and the full suite, gate 36 whole included,
-runs on the local server for the local-quality commit status and in
+runs for the local-quality commit status and in
 the nightly sweep. The pre-push guard (.claude/skills/corpus-management/tools/pre-push-guard.sh) runs
 the K shards locally, each in its own temporary detached checkout
 with ``GITHUB_OUTPUT`` pointed at a per-shard file, and reconciles
@@ -372,7 +372,7 @@ reads no private file): when the environment variable
 gate 36), the plain run above runs this skill's suite first, exactly
 as without the variable, and then a second suite from that directory,
 which lies outside this repository and holds its own ``tests/``
-package (the maintainer's private suite is the intended user). The
+package (for a suite that is not part of this library). The
 second suite runs in its own child with its own nonce and sentinel and
 every check above, with the extra directory as the child's cwd, and
 that child's environment adds ``GRC_PUBLIC_CHECKOUT`` set to this
@@ -3169,7 +3169,7 @@ def cli(argv: list[str] | None = None, popen=subprocess.Popen) -> int:
     run_all_audits.sh uses (plus the optional extra suite when
     GRC_EXTRA_SUITE_ROOT is set); ``--shard I/K`` and ``--verify-shards
     K`` are the shard modes the pre-push guard's local shards and the
-    local server use (``--shard`` is refused while GRC_EXTRA_SUITE_ROOT
+    local-quality run use (``--shard`` is refused while GRC_EXTRA_SUITE_ROOT
     is set; ``--verify-shards`` runs no test and ignores it);
     ``--shard I/K --results-record FILE`` also writes the results
     record (see the module docstring); ``--results-record`` in any

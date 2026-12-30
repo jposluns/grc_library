@@ -4,14 +4,14 @@
 When a PR CLOSES a numbered TODO item (deletes its `| N.M |` INDEX ROW from
 .working/TODO.md), positional references to that section (`§N.M`, `PN.M`,
 `TODO §N.M`, `TODO section N.M`) can survive on the OPERATIONAL / gate-exempt
-surfaces (the per-item detail moved private in the 2026-08 migration; the
+surfaces (the per-item detail is not part of this library; the
 public .working/TODO.md index rows are the live-id source now) that no other
 gate scans, silently dangling. This gate flags those survivors.
 
 Why it is false-positive-safe (the design constraint: a gate that cries wolf gets
 bypassed and protects nothing):
 - DELETION-TRIGGERED. It derives the retired ids from INDEX ROWS this PR REMOVES
-  from .working/TODO.md (the public index; the per-item detail moved private), so
+  from .working/TODO.md (the public index), so
   "old" is unambiguous and there is no coexisting "new" value to
   disambiguate against (unlike a value-change, which is irreducibly semantic).
 - ANCHORED KEY FORMS ONLY. It matches `§N.M` / `PN.M` / `TODO §N.M` /
@@ -41,10 +41,10 @@ Four FP guards:
    disposition anyway.
 3. IN-PR TEACHING: a `SectionRef: <reason>` commit trailer opts out (for the rare
    PR that legitimately adds a live `§N.M` teaching citation in the same change).
-4. PUBLIC/PRIVATE MIGRATION: when a PR MOVES a numbered section from the public
-   .working/TODO.md to a private list (keeping its number, so the id stays LIVE but
+4. MOVE TO ANOTHER LIST: when a PR MOVES a numbered section from the public
+   .working/TODO.md to another list (keeping its number, so the id stays LIVE but
    in a list this gate cannot read in public CI), the `SectionRef:` opt-out is the
-   INTENDED mechanism. The private list is never checked out in public GitHub CI, so
+   INTENDED mechanism. That list is never checked out in GitHub CI, so
    this gate running in CI cannot see the migration destination; a
    `resolve_sibling`-based two-list read is a no-op in CI while working locally (a
    local-pass/CI-fail split, why that fix was reverted in the earlier repository).
@@ -84,19 +84,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lint_common import REPO_ROOT, classify, require_own_git_dir, resolve_base_ref  # noqa: E402
 
 
-# Since the 2026-08 migration the per-item DETAIL (TODO-REFERENCE.md) is PRIVATE,
+# The per-item DETAIL (TODO-REFERENCE.md) is not part of this library,
 # so an id's live/retired status is read from the PUBLIC .working/TODO.md INDEX
 # rows instead (`| <bare N.M id> | ... |`); the ids are parity-guaranteed with
 # the detail (gate 90). D9 governs the public surfaces, so the public index is
-# the right source and is git-readable in public CI (unlike the private detail).
+# the right source and is git-readable in public CI (unlike the detail).
 INDEX_ROW_RE = re.compile(r"^\|\s*(\d+(?:\.\d+){1,3})\s*\|")
 
 
 def ids_in_headings(todo_text: str) -> set[str]:
     """Every bare-`N.M` id that is currently an INDEX ROW in .working/TODO.md. PURE.
 
-    (Formerly a `### N.M` heading in TODO-REFERENCE.md; the detail moved private in
-    the 2026-08 migration, so the public index rows are the live-id source now.)"""
+    (Formerly a `### N.M` heading in TODO-REFERENCE.md; the detail is not part
+    of this library, so the public index rows are the live-id source now.)"""
     out: set[str] = set()
     for line in todo_text.splitlines():
         m = INDEX_ROW_RE.match(line)

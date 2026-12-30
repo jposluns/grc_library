@@ -2,8 +2,8 @@
 
 **Document Title:** Secure Code Review Procedure\
 **Document Type:** Procedure\
-**Version:** 0.0.9\
-**Date:** 2026-10-27\
+**Version:** 0.1.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`dev-security/policy-secure-development-and-engineering.md`](policy-secure-development-and-engineering.md), [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`dev-security/standard-software-composition-analysis.md`](standard-software-composition-analysis.md), [`dev-security/standard-api-security.md`](standard-api-security.md), [`dev-security/standard-quality-assurance-and-testing.md`](standard-quality-assurance-and-testing.md), [`dev-security/guideline-ai-coding-assistant-security.md`](guideline-ai-coding-assistant-security.md), [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md)\
@@ -64,7 +64,7 @@ The change is not submitted for review until these preconditions are met.
 | Infrastructure-as-code or platform change | One peer reviewer plus one platform engineer; security reviewer where the change crosses a trust boundary |
 | AI agent or prompt change | One peer reviewer plus one AI governance reviewer for agentic or tool-invoking components |
 | Third-party or vendor patch | Security reviewer; the change author cannot self-merge |
-| Hotfix to production | Reviewer assignment may be reduced in flight; full review completed within the same business day after merge |
+| Hotfix to production | Before the hotfix goes live, one person other than the author reads the code and all security scans run. A scan is left out only with an exception approved through the process named in Step 6. The full review, by the reviewers that this table sets for the change, is completed within the same day |
 
 Security-sensitive change indicators include: changes touching authentication, authorization, session management, cryptography, key handling, input handling at trust boundaries, output rendering, deserialization, file or path handling, command construction, network endpoints, IAM policy, secrets configuration, AI tool permissions, or retrieval augmentation sources.
 
@@ -211,7 +211,7 @@ The change can be merged when:
 | Required reviewers | All required reviewers have approved per Step 2 |
 | Status checks | All required CI checks are green; security gates are green |
 | Branch protection | Branch protection rules satisfied; no force-push, no bypass |
-| Out-of-policy approvals | Any policy waiver is approved through the formal exception process in [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (the Section 4.2.2 risk-tier approver, with CISO co-approval for security-related exceptions) |
+| Out-of-policy approvals | Any policy waiver is approved through the formal exception process in [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (the Section 4.2.2 risk-tier approver, with CISO co-approval, or in an area of the CISO that of the CISO's superior, for security-related exceptions) |
 | Code freeze | If a freeze is in effect, an exception ticket is present |
 
 ### Step 7: Post-merge actions

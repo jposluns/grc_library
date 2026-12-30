@@ -6941,7 +6941,7 @@ class ReconcileRegressionShardsTests(unittest.TestCase):
     reconcile. The pre-push guard runs its local mode over its 6 local
     shards. No workflow runs it now: the quality workflow's 1 small
     GitHub job runs only the section 4 CI subset of gates and the delta
-    gates, and the full suite runs on the local server for the
+    gates, and the full suite runs for the
     local-quality commit status and in the nightly sweep. Its job mode
     reads NEEDS_RESULTS as the retired summary job supplied it. FLIP
     TABLE: it keeps the needed-jobs rule (every needed job must have

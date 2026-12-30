@@ -2,8 +2,8 @@
 
 **Document Title:** Monitoring Integrity and Coverage Standard\
 **Document Type:** Standard\
-**Version:** 0.0.5\
-**Date:** 2026-09-20\
+**Version:** 0.1.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/principle-fail-closed-automation.md`](../governance/principle-fail-closed-automation.md), [`security/standard-logging-and-monitoring.md`](standard-logging-and-monitoring.md), [`security/standard-soc-operating-model.md`](standard-soc-operating-model.md), [`operations/standard-observability-and-telemetry.md`](../operations/standard-observability-and-telemetry.md), [`operations/procedure-security-monitoring-and-alert-management.md`](../operations/procedure-security-monitoring-and-alert-management.md), [`operations/procedure-threat-intelligence-and-siem-operations.md`](../operations/procedure-threat-intelligence-and-siem-operations.md), [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md), [`resilience/procedure-security-incident-reporting-and-escalation.md`](../resilience/procedure-security-incident-reporting-and-escalation.md), [`operations/register-it-operations-kpis.md`](../operations/register-it-operations-kpis.md)\
@@ -65,7 +65,7 @@ The four failure conditions in section 5 are not, by themselves, incidents; a si
 
 1. A monitoring-health condition is **detected** against a source's expected signals and health service-level objective.
 2. If the affected scope is covered by a current **declared blind spot** (section 7) and no adverse activity is suspected, the condition is a recorded, accepted, and time-bounded gap, handled under that blind spot's terms rather than as a new incident; where adverse activity is suspected within a blind-spot scope, the condition is escalated under step 4 regardless of the blind spot.
-3. If the condition has an **explained, benign cause** (planned maintenance, a scheduled change, a known and bounded outage), it is a reportable operational condition, recorded and resolved without incident escalation.
+3. If the condition has an **explained, benign cause** (planned maintenance, a scheduled change, a known and bounded outage), it is a reportable operational condition, recorded and resolved without incident escalation. Neither this step nor step 2 sets aside section 3.1 of the [Security Monitoring and Alert Management Procedure](../operations/procedure-security-monitoring-and-alert-management.md): failure of a critical log source (identity infrastructure, endpoint protection, firewall, backup) to forward for more than 30 minutes is treated as a P2 incident.
 4. If the condition is **unexplained**, or is explained but suspected of masking or coinciding with adverse activity, it is escalated as an **incident** and classified by severity per section 10.
 
 The health service-level objective and criticality of the source set the timing and severity thresholds at each step; the default on genuine ambiguity is to escalate, consistent with the fail-closed principle.

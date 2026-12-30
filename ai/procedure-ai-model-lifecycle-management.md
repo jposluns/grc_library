@@ -2,8 +2,8 @@
 
 **Document Title:** AI Model Lifecycle Management Procedure\
 **Document Type:** Procedure\
-**Version:** 1.2.0\
-**Date:** 2026-12-29\
+**Version:** 1.3.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`ai/charter-ai-governance-council.md`](charter-ai-governance-council.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md), [`ai/procedure-ai-audit.md`](procedure-ai-audit.md), [`security/policy-acceptance-into-service.md`](../security/policy-acceptance-into-service.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md), [`ai/standard-ai-model-succession-and-identity.md`](standard-ai-model-succession-and-identity.md), [`governance/standard-semantic-continuity-in-migration-and-retirement.md`](../governance/standard-semantic-continuity-in-migration-and-retirement.md), [`ai/policy-ai-compliance.md`](policy-ai-compliance.md), [`ai/checklist-ai-algorithmic-compliance.md`](checklist-ai-algorithmic-compliance.md), [`ai/plan-ai-incident-response.md`](plan-ai-incident-response.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`ai/procedure-foundation-model-lifecycle.md`](procedure-foundation-model-lifecycle.md), [`ai/standard-ai-model-risk.md`](standard-ai-model-risk.md), [`risk/annex-ai-risk-methodology.md`](../risk/annex-ai-risk-methodology.md), [`risk/procedure-risk-assessment-methodology.md`](../risk/procedure-risk-assessment-methodology.md), [`ai/jurisdictions/annex-ai-european-union.md`](jurisdictions/annex-ai-european-union.md)\
@@ -62,7 +62,7 @@ Applies to all AI models and machine learning systems developed internally, proc
 | --- | --- |
 | Risk Classification | Organizational AI risk classification assigned by AIGC or delegated owner |
 | AI Risk Assessment | AI risk assessment completed and approved before deployment, as the Pre-deployment gate row of the Integration with AI governance table in the [AI-Specific Risk Methodology Annex](../risk/annex-ai-risk-methodology.md) states; the CISO approves the AI risk assessment, as the Roles and responsibilities table of the [Risk Assessment Methodology Procedure](../risk/procedure-risk-assessment-methodology.md) states, and for a Tier 2 (High Risk) system the AIGC also reviews and approves it, as that Annex table's AIGC row states |
-| AI Impact Assessment | Completed and reviewed for High-risk systems |
+| AI Impact Assessment | Completed for every new AI system, whatever its tier, as "Trigger events" in the [AI System Impact Assessment Procedure](procedure-ai-system-impact-assessment.md) sets; for High-risk systems also reviewed |
 | Technical Validation | All testing requirements from the AI Standard passed |
 | Security Review | CISO sign-off on security test results |
 | Documentation | Model Card, Validation Report, Deployment Record complete |

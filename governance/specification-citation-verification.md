@@ -2,8 +2,8 @@
 
 **Document Title:** Citation Verification Specification\
 **Document Type:** Specification\
-**Version:** 1.3.0\
-**Date:** 2026-12-09\
+**Version:** 1.3.1\
+**Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/register-canonical-citations.md`](register-canonical-citations.md), [`governance/template-citation-verification-worklist.md`](template-citation-verification-worklist.md), [`governance/register-document-index-and-classification.md`](register-document-index-and-classification.md), [`.claude/skills/corpus-management/tools/lint-standards-currency.py`](../.claude/skills/corpus-management/tools/lint-standards-currency.py), [`governance/specification-ingestion.md`](specification-ingestion.md)\
@@ -150,7 +150,7 @@ For each verification, the live URL must match the publisher's known canonical d
 
 ### 6.6 Local reference base
 
-The maintainer keeps the source texts that verification and authoring draw on (the publisher standards, laws, and framework catalogues cited across the corpus) in a separate private reference base (buckets at its root), so an AI verifier can read them locally rather than re-fetching paywalled or egress-blocked upstream pages for each verification. The base is trust-bucketed, mirroring the §6.1 tiers:
+The source texts that verification and authoring draw on (the publisher standards, laws, and framework catalogues cited across the corpus) are kept in a reference base (buckets at its root), which is not part of this library, so an AI verifier can read them locally rather than re-fetching paywalled or egress-blocked upstream pages for each verification. The base is trust-bucketed, mirroring the §6.1 tiers:
 
 - The reference base's `standards/` bucket (ISO/IEC, NIST, ETSI, IEEE) and its `legislation/` bucket (statutes by jurisdiction): **authoritative ground truth**, corresponding to Tier 1. Legislation is version-sensitive; confirm the in-force consolidated version.
 - The reference base's `frameworks/` bucket (MITRE, OWASP, CSA CCM/AICM, COBIT) and its `programs/` bucket: **trusted, sub-formal**; for a normative claim prefer a formal standard or law.
@@ -160,7 +160,7 @@ The maintainer keeps the source texts that verification and authoring draw on (t
 Two constraints govern its use:
 
 - **The base is believed-current STORAGE, not the version authority.** Confirm a load-bearing version against the upstream `Upstream check location` per §12.3; the local holding records only what was believed current when it was ingested. Consult the reference base's `INDEX.md` (not a guessed path) for what is held and where.
-- **The source texts are NOT redistributed in this corpus, apart from the short, attributed quotation that [`NOTICE.md`](../NOTICE.md) allows or its transition clause keeps.** Many held texts are proprietary or licence-restricted, and the reference base is the maintainer's own private holding; do not copy source text into corpus documents (cite the metadata and the requirement, not the copyrighted body) beyond that quotation.
+- **The source texts are NOT redistributed in this corpus, apart from the short, attributed quotation that [`NOTICE.md`](../NOTICE.md) allows or its transition clause keeps.** Many held texts are proprietary or licence-restricted, and the reference base is not part of this library; do not copy source text into corpus documents (cite the metadata and the requirement, not the copyrighted body) beyond that quotation.
 
 For the `/matrix-fit` semantic-fit audit, the control-title ground truth is the reference base's CCM/AICM catalogue CSVs and the NIST CSF 2.0 OSCAL, plus the COBIT 2019 objective titles and ISO 31000:2018 clause headings encoded in [`.claude/skills/corpus-management/tools/cobit_iso31000_reference.py`](../.claude/skills/corpus-management/tools/cobit_iso31000_reference.py), so the cadence is reproducible against held ground truth rather than memory; the ISO/IEC 27001:2022 Annex A titles are not part of the matrix-fit ground truth. The same semantic-layer pattern covers normative-value attribution claims via the cadenced `/claim-fit` audit (the `claim-fit` procedure, [`.claude/skills/corpus-management/procedures/claim-fit.md`](../.claude/skills/corpus-management/procedures/claim-fit.md), over a worklist built by hand from the in-scope diff or document set): where this specification's scope sections note that what a standard REQUIRES is outside the mechanical gates' reach, that precision residual is instrumented by the claim-fit cadence rather than uninstrumented. The in-repo validator modules ([`.claude/skills/corpus-management/tools/ccm_aicm_reference.py`](../.claude/skills/corpus-management/tools/ccm_aicm_reference.py), [`.claude/skills/corpus-management/tools/nist_csf_reference.py`](../.claude/skills/corpus-management/tools/nist_csf_reference.py), [`.claude/skills/corpus-management/tools/iso_27001_reference.py`](../.claude/skills/corpus-management/tools/iso_27001_reference.py), [`.claude/skills/corpus-management/tools/cobit_iso31000_reference.py`](../.claude/skills/corpus-management/tools/cobit_iso31000_reference.py)) that gates 48/49/54/58/61 build on encode the control codes (and, for CCM/AICM, CSF 2.0, COBIT 2019, and ISO 31000:2018, their titles or clause headings); the reference base's extracts carry the full specification text.
 

@@ -3,10 +3,10 @@
 # Adopter-clone portability check.
 #
 # Guarantees the sibling-independence invariant: an adopter who clones ONLY the
-# public grc_library repo (reaching none of the maintainer's sibling repos) can
+# public grc_library repo (with no other folder beside it) can
 # still run every audit gate green AND run the public sibling-reaching tools in
 # the loop below without a spurious error. The public QA toolchain must not depend
-# on the maintainer's private sibling repos. The public probes are
+# on any folder beside the clone. The public probes are
 # build-reference-manifest.py, verify-reference-modules.py, and
 # scan-publication-instruction-content.py. Operator-only tools are outside
 # this public check's scope. SCOPE NOTE:
@@ -24,7 +24,7 @@
 #
 # This is the LOCAL reproduction of what CI already does implicitly (a GitHub Actions
 # runner checks out grc_library alone, with no siblings), surfaced as an explicit,
-# maintainer-runnable test. The maintainer's own working copy HAS the siblings, so a
+# runnable test. A working copy can have such folders beside it, so a
 # plain local `run_all_audits.sh` would NOT catch a newly-introduced sibling reach;
 # this check does.
 #
@@ -98,7 +98,7 @@ if [ "$rc" -eq 0 ] && [ "$adv_rc" -eq 0 ]; then
 else
   if [ "$rc" -ne 0 ]; then
     echo "PORTABILITY: FAIL (run_all_audits rc=$rc) -- a gate did not pass without the sibling repos."
-    echo "A gate likely reaches grc_library_ref / grc_library_scratch / grc_library_private at runtime; fix it to use in-repo data (e.g. the in-repo reference modules), so an adopter clone stays green."
+    echo "A gate likely reaches a folder beside the clone at runtime; fix it to use in-repo data (e.g. the in-repo reference modules), so an adopter clone stays green."
   fi
   if [ "$adv_rc" -ne 0 ]; then
     echo "PORTABILITY: FAIL -- a sibling-reaching advisory tool errored without its sibling; it should no-op and exit 0 per 1.19.2 (closing PR #996) (route its default sibling lookup through lint_common.resolve_sibling)."

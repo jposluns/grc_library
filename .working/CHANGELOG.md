@@ -1,6 +1,6 @@
 # Changelog
 
-This file records the GRC Library's changes as weekly summaries only, one section per ISO week that had changes, newest first; a week's summary is written once that week has ended, and summaries older than three months may be grouped by month. The record of each individual change is kept privately and is not published here. The library as a whole is versioned by Calendar Versioning (CalVer).
+This file records the GRC Library's changes as weekly summaries only, one section per ISO week that had changes, newest first; a week's summary is written once that week has ended, and summaries older than three months may be grouped by month. The library as a whole is versioned by Calendar Versioning (CalVer).
 
 ## Week of 2026-11-16
 

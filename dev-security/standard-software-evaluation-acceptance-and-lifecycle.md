@@ -2,8 +2,8 @@
 
 **Document Title:** Software Evaluation, Acceptance and Lifecycle Management Standard\
 **Document Type:** Standard\
-**Version:** 1.0.13\
-**Date:** 2026-09-24\
+**Version:** 1.0.14\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`security/policy-acceptance-into-service.md`](../security/policy-acceptance-into-service.md), [`dev-security/policy-secure-development-and-engineering.md`](policy-secure-development-and-engineering.md), [`ai/standard-ai-and-agentic-development-security.md`](../ai/standard-ai-and-agentic-development-security.md), [`operations/procedure-patch-management.md`](../operations/procedure-patch-management.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md)\
@@ -98,7 +98,7 @@ All deployment activities must comply with the Change Management and Configurati
 
 ## 8. Patch and update management
 
-Software patching and updates follow the Vulnerability and Patch Management Standard. Key requirements:
+Software patching and updates follow the [Vulnerability Management Procedure](../security/procedure-vulnerability-management.md) and the [Patch Management Procedure](../operations/procedure-patch-management.md). Key requirements:
 
 - Critical patches must be applied within the severity-based remediation SLAs in [`../security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md) section 2 (the single source of truth); that procedure governs on any discrepancy.
 - Major version changes require revalidation under the AIS process.

@@ -139,7 +139,7 @@ The Chief Information Security Officer needs policies, standards, and procedures
 - [Identity and Access Management Policy](../security/policy-identity-and-access-management.md) (maturity: Mature)
 - [Information Security Policy](../security/policy-information-security.md) (maturity: Mature)
 - [Network Communications Security Policy](../security/policy-network-communications-security.md) (maturity: Mature)
-- [Secure Development and Engineering Policy](../dev-security/policy-secure-development-and-engineering.md) (maturity: Baseline)
+- [Secure Development and Engineering Policy](../dev-security/policy-secure-development-and-engineering.md) (maturity: Mature)
 - [Workforce Network Monitoring Policy](../security/policy-workforce-network-monitoring.md) (maturity: Draft)
 
 ### Procedure
@@ -156,7 +156,7 @@ The Chief Information Security Officer needs policies, standards, and procedures
 - [OT Incident Response Procedure](../operations/ot/procedure-ot-incident-response.md) (maturity: Mature)
 - [Patch Management Procedure](../operations/procedure-patch-management.md) (maturity: Mature)
 - [Post-Quantum Cryptography Migration Procedure](../security/procedure-pqc-migration.md) (maturity: Draft)
-- [Release Management Procedure](../operations/procedure-release-management.md) (maturity: Baseline)
+- [Release Management Procedure](../operations/procedure-release-management.md) (maturity: Mature)
 - [Security Disciplinary Process Procedure](../security/procedure-security-disciplinary-process.md) (maturity: Baseline)
 - [Security Incident Response Procedure](../security/procedure-security-incident-response.md) (maturity: Mature)
 - [Security Monitoring and Alert Management Procedure](../operations/procedure-security-monitoring-and-alert-management.md) (maturity: Mature)
@@ -206,7 +206,7 @@ The Chief Information Security Officer needs policies, standards, and procedures
 - [Production Security Requirements](../operations/standard-production-security-requirements.md) (maturity: Mature)
 - [Quality Assurance and Testing Standard](../dev-security/standard-quality-assurance-and-testing.md) (maturity: Baseline)
 - [Remote Working Security Standard](../security/standard-remote-working-security.md) (maturity: Mature)
-- [SaaS Security Posture Management Standard](../security/standard-saas-security-posture-management.md) (maturity: Baseline)
+- [SaaS Security Posture Management Standard](../security/standard-saas-security-posture-management.md) (maturity: Mature)
 - [Security Awareness and Training Standard](../security/standard-security-awareness-and-training.md) (maturity: Baseline)
 - [Security Baseline and Standards Reference](../dev-security/standard-security-baseline-and-standards-reference.md) (maturity: Mature)
 - [Security Operations Centre Operating Model Standard](../security/standard-soc-operating-model.md) (maturity: Mature)
@@ -388,7 +388,7 @@ Security architects need the dev-security standards, the AI security guides, the
 - [AI Assurance Evidence and Attestation Framework](../ai/framework-ai-assurance-evidence.md) (maturity: Baseline)
 - [AI Governance and Risk Framework](../ai/framework-ai-governance-and-risk.md) (maturity: Mature)
 - [AI Maturity Model Framework](../ai/framework-ai-maturity-model.md) (maturity: Draft)
-- [AI Model Documentation and Transparency Framework](../ai/framework-ai-model-documentation-and-transparency.md) (maturity: Baseline)
+- [AI Model Documentation and Transparency Framework](../ai/framework-ai-model-documentation-and-transparency.md) (maturity: Mature)
 - [AI Model Risk Framework](../ai/framework-ai-model-risk.md) (maturity: Baseline)
 - [AI System Audit and Certification Framework](../ai/framework-ai-system-audit-certification.md) (maturity: Mature)
 - [AI Value and Decision-Governance Framework](../ai/framework-ai-value-and-decision-governance.md) (maturity: Draft)
@@ -418,7 +418,7 @@ Security architects need the dev-security standards, the AI security guides, the
 
 ### Policy
 
-- [Secure Development and Engineering Policy](../dev-security/policy-secure-development-and-engineering.md) (maturity: Baseline)
+- [Secure Development and Engineering Policy](../dev-security/policy-secure-development-and-engineering.md) (maturity: Mature)
 
 ### Procedure
 
@@ -426,8 +426,8 @@ Security architects need the dev-security standards, the AI security guides, the
 - [AI Audit Procedure](../ai/procedure-ai-audit.md) (maturity: Mature)
 - [AI Evaluation Procedure](../ai/procedure-ai-evaluation.md) (maturity: Mature)
 - [AI Model Lifecycle Management Procedure](../ai/procedure-ai-model-lifecycle-management.md) (maturity: Mature)
-- [AI Model Risk Assessment Procedure](../ai/procedure-ai-model-risk-assessment.md) (maturity: Baseline)
-- [AI System Impact Assessment Procedure](../ai/procedure-ai-system-impact-assessment.md) (maturity: Baseline)
+- [AI Model Risk Assessment Procedure](../ai/procedure-ai-model-risk-assessment.md) (maturity: Mature)
+- [AI System Impact Assessment Procedure](../ai/procedure-ai-system-impact-assessment.md) (maturity: Mature)
 - [Foundation Model Lifecycle Procedure](../ai/procedure-foundation-model-lifecycle.md) (maturity: Draft)
 - [Integrated AI and Privacy Assessment Procedure](../ai/procedure-integrated-ai-and-privacy-assessment.md) (maturity: Draft)
 - [Secure Code Review Procedure](../dev-security/procedure-secure-code-review.md) (maturity: Draft)
@@ -446,7 +446,7 @@ Security architects need the dev-security standards, the AI security guides, the
 - [AI Model Risk Standard](../ai/standard-ai-model-risk.md) (maturity: Mature)
 - [AI Model Succession and Identity Continuity Standard](../ai/standard-ai-model-succession-and-identity.md) (maturity: Draft)
 - [AI Security and Risk Standard](../ai/standard-ai-security-and-risk.md) (maturity: Mature)
-- [AI Testing, Validation and Documentation Standard](../ai/standard-ai-testing-validation-and-documentation.md) (maturity: Baseline)
+- [AI Testing, Validation and Documentation Standard](../ai/standard-ai-testing-validation-and-documentation.md) (maturity: Mature)
 - [AI Total Cost of Ownership Governance Standard](../ai/standard-ai-total-cost-of-ownership-governance.md) (maturity: Draft)
 - [AI and Agentic Development Security Standard](../ai/standard-ai-and-agentic-development-security.md) (maturity: Mature)
 - [API Security Standard](../dev-security/standard-api-security.md) (maturity: Draft)
@@ -477,7 +477,7 @@ Security architects need the dev-security standards, the AI security guides, the
 - [Privileged Access Management Standard](../security/standard-privileged-access-management.md) (maturity: Mature)
 - [Quality Assurance and Testing Standard](../dev-security/standard-quality-assurance-and-testing.md) (maturity: Baseline)
 - [Remote Working Security Standard](../security/standard-remote-working-security.md) (maturity: Mature)
-- [SaaS Security Posture Management Standard](../security/standard-saas-security-posture-management.md) (maturity: Baseline)
+- [SaaS Security Posture Management Standard](../security/standard-saas-security-posture-management.md) (maturity: Mature)
 - [Security Awareness and Training Standard](../security/standard-security-awareness-and-training.md) (maturity: Baseline)
 - [Security Baseline and Standards Reference](../dev-security/standard-security-baseline-and-standards-reference.md) (maturity: Mature)
 - [Security Operations Centre Operating Model Standard](../security/standard-soc-operating-model.md) (maturity: Mature)
@@ -766,7 +766,7 @@ Engineering leaders need the developer security standards, the DevOps and softwa
 
 ### Policy
 
-- [Secure Development and Engineering Policy](../dev-security/policy-secure-development-and-engineering.md) (maturity: Baseline)
+- [Secure Development and Engineering Policy](../dev-security/policy-secure-development-and-engineering.md) (maturity: Mature)
 
 ### Register
 
