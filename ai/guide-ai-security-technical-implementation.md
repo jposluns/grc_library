@@ -2,7 +2,7 @@
 
 **Document Title:** AI Security Technical Implementation Guide\
 **Document Type:** Guide\
-**Version:** 1.4.1\
+**Version:** 1.4.2\
 **Date:** 2026-12-30\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -249,7 +249,7 @@ steps:
 | `ci/ai-gates/package.json` and `package-lock.json` | promptfoo and `@cyclonedx/cdxgen` at exact versions | Versions from npmjs.com; `npm install --save-exact --package-lock-only` writes the lockfile; check it with `npm audit signatures` after `npm ci` |
 | `ci/ai-gates/semgrep/ai-rules.yml` | Semgrep rules in YAML for AI code (Section 19 of [`ai/standard-ai-and-agentic-development-security.md`](standard-ai-and-agentic-development-security.md)), copied at a commit you have reviewed, with their licence. Markdown rule files do not work here | `semgrep scan --validate --config` on the file |
 | `aiqt_rules.py`, `.claude/aiqt/`, `.claude/rules/` | The pinned AIQT rules and their check, installed as Section 9.2 of that standard says | The check itself: it fails when a rule file is missing or changed |
-| `<cloud-sign-in-action>`, `<cloud-sign-in-command>` | The cloud provider's own sign-in for workload identity federation, with an identity that can call only the test deployment | The provider's documentation |
+| `<cloud-sign-in-action>`, `<cloud-sign-in-command>` | The cloud provider's own sign-in for workload identity federation, with an identity that can call only the test deployment. If the provider offers none, a stored key, never in these files, needs an exception approved under section 4.2.2 of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) | The provider's documentation |
 
 The examples do not show every gate. Section 19 of that standard also requires prompt linting, adversarial prompt testing, container scanning, and IaC scanning, and A2.2 has no secret scan: add them.
 

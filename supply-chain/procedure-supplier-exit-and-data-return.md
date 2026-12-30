@@ -2,8 +2,8 @@
 
 **Document Title:** Supplier Exit and Data Return Procedure\
 **Document Type:** Procedure\
-**Version:** 1.0.7\
-**Date:** 2026-11-07\
+**Version:** 1.1.0\
+**Date:** 2026-12-30\
 **Owner:** Supplier Risk Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`supply-chain/README.md`](README.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](framework-supplier-and-cloud-governance.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md), [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](standard-supplier-security-and-privacy-assurance.md), [`supply-chain/standard-cloud-exit-and-data-portability.md`](standard-cloud-exit-and-data-portability.md), [`supply-chain/register-supplier-risk-template.md`](register-supplier-risk-template.md), [`supply-chain/register-subprocessor-template.md`](register-subprocessor-template.md), [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md), [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md), [`security/procedure-access-control.md`](../security/procedure-access-control.md)\
@@ -75,7 +75,7 @@ This procedure defines the steps for managing the termination of a supplier rela
 | 2.4 Identify transition dependencies: downstream systems, processes, or trade lanes affected | Operations / IT Operations | Within 5 business days |
 | 2.5 Develop transition runbook: step-by-step plan for cutover to new supplier or in-house | IT Operations / Operations | Before transition date |
 | 2.6 Schedule data return or export window with the supplier | Supplier Risk Manager | Before transition date |
-| 2.7 For cloud or SaaS suppliers: apply [`supply-chain/standard-cloud-exit-and-data-portability.md`](standard-cloud-exit-and-data-portability.md) requirements | IT Operations / DPO | During planning |
+| 2.7 For cloud or SaaS suppliers: apply [`supply-chain/standard-cloud-exit-and-data-portability.md`](standard-cloud-exit-and-data-portability.md) requirements; for AI suppliers: apply section 6.4 of [`supply-chain/procedure-third-party-ai-due-diligence.md`](procedure-third-party-ai-due-diligence.md) | IT Operations / DPO | During planning |
 
 ---
 
@@ -96,11 +96,11 @@ This procedure defines the steps for managing the termination of a supplier rela
 
 | Action | Responsible | Timeframe |
 |---|---|---|
-| 4.1 Issue formal instruction to the supplier to securely delete all copies of organization data (including personal data, test data, backup data) | DPO / Legal | Upon data return completion or at contract end |
-| 4.2 Request a written deletion certificate from the supplier confirming all data has been deleted | DPO / Supplier Risk Manager | Within 30 days of deletion instruction |
+| 4.1 Complete the hold check in section 8 of the [Records Retention and Destruction Standard](../governance/standard-records-retention-and-destruction.md), with Legal Counsel's written confirmation. Data that a hold or investigation covers stay with the supplier, protected, or come back to the organization, as Legal Counsel decides; no copy is deleted until Legal Counsel releases it in writing. For all other data, issue formal instruction to the supplier to securely delete all copies (including personal data, test data, backup data). If the contract, a law, or an authority sets a fixed day for deletion and the check is not complete by then, tell the supplier in writing to keep the data locked until it is; a day that a law or an order sets still binds, so "Late decision" in that section 8 applies | DPO / Legal | Hold check immediately before the instruction; instruction only once steps 3.2 and 3.3 confirm that the returned data are complete and readable. Cloud and SaaS services: also section 4, item 2, of the [Cloud Exit and Data Portability Standard](standard-cloud-exit-and-data-portability.md); AI suppliers: also section 6.4 of the [Third-Party AI Due Diligence Procedure](procedure-third-party-ai-due-diligence.md). Both let deletion start only after the export window |
+| 4.2 Request a written deletion certificate from the supplier confirming that all data under the instruction has been deleted | DPO / Supplier Risk Manager | Within 30 days of deletion instruction |
 | 4.3 For personal data: confirm deletion complies with DPA deletion obligations (GDPR Article 28(3)(g); UK GDPR) | DPO | Upon receipt of deletion certificate |
 | 4.4 Where deletion certificate cannot be obtained: document the gap and risk; escalate to Legal and the Contract Owner | DPO | If not received within 30 days |
-| 4.5 Retain deletion certificate per [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md) | DPO / Legal | Permanent retention recommended |
+| 4.5 Retain deletion certificate per [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md) | DPO / Legal | At least 7 years (section 8.2 of the [Records Retention and Destruction Standard](../governance/standard-records-retention-and-destruction.md)) |
 
 ---
 
@@ -149,6 +149,8 @@ This procedure defines the steps for managing the termination of a supplier rela
 ---
 
 ## Exit timeline summary
+
+For cloud and SaaS services, section 4 of the [Cloud Exit and Data Portability Standard](standard-cloud-exit-and-data-portability.md) sets the periods for data return and deletion instead, and for AI suppliers section 6.4 of the [Third-Party AI Due Diligence Procedure](procedure-third-party-ai-due-diligence.md), except where a regulatory instruction sets them.
 
 | Exit Type | Access Revocation | Data Return Deadline | Deletion Certificate Deadline |
 |---|---|---|---|

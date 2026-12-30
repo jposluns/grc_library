@@ -2,8 +2,8 @@
 
 **Document Title:** Adopter Decision Tree\
 **Document Type:** Guide\
-**Version:** 1.1.0\
-**Date:** 2026-12-29\
+**Version:** 1.1.1\
+**Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`.claude/skills/corpus-management/docs/adopter-guide.md`](../.claude/skills/corpus-management/docs/adopter-guide.md), [`governance/register-document-index-and-classification.md`](../governance/register-document-index-and-classification.md), [`README.md`](../README.md), [`governance/worked-example.md`](worked-example.md)\
@@ -252,7 +252,7 @@ Check each entry, whatever your sector, and read what is in scope:
   - **Who is bound:** whatever your sector and wherever you are established, you are bound if you make, import, rebrand, substantially modify, or commercially supply (by sale or otherwise, paid or free) a product with digital elements for the EU market, or are a steward of open-source software. With some exceptions, such a product is software or hardware whose intended or reasonably foreseeable use includes a direct or indirect, logical or physical data connection to a device or network.
   - **First time limit:** manufacturers send an early warning without undue delay and within 24 hours of becoming aware of an actively exploited vulnerability in the product, or of a severe incident that affects its security (Article 14). The page gives the later reports, to whom they go, and what users must be told.
   - **Dates:** the duty of manufacturers to report applies since 11 September 2026, also for products already on the market (Articles 69(3) and 71(2)). Chapter IV, on the bodies that assess conformity, applies since 11 June 2026, and the rest from 11 December 2027 (Article 71). The page says from when stewards and those who rebrand or substantially modify should report.
-- EU Data Act (Regulation (EU) 2023/2854): [`compliance/annex-eu-data-act.md`](../compliance/annex-eu-data-act.md)
+- EU Data Act (Regulation (EU) 2023/2854): [`compliance/annex-eu-data-act.md`](../compliance/annex-eu-data-act.md), and for requests for data [`compliance/procedure-eu-data-act-requests.md`](../compliance/procedure-eu-data-act-requests.md)
   - **Who is bound:** whatever your sector, you are bound if you have one of the roles in Section 1.4. Among them are makers of connected products, providers of related services, data holders, cloud providers with customers in the EU, firms with terms on data in contracts with other firms, public bodies that ask for data and those they ask, and data space participants.
   - **First time limit:** a cloud contract lets the customer start to leave with at most two months' notice. As a rule, the switch then takes at most 30 calendar days (Article 25). The page gives the exceptions and the other time limits.
   - **Dates:** the act applies since 12 September 2025. The duty to design products so that the user can access the data covers connected products, and services related to them, placed on the market after 12 September 2026 (Articles 3(1) and 50). The rules on unfair terms reach some older contracts from 12 September 2027 (Article 50). From 12 January 2027, cloud providers charge nothing for the switch (Article 29).

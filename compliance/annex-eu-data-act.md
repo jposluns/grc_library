@@ -2,8 +2,8 @@
 
 **Document Title:** EU Data Act Annex\
 **Document Type:** Annex\
-**Version:** 0.1.0\
-**Date:** 2026-12-29\
+**Version:** 0.1.1\
+**Date:** 2026-12-30\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/annex-eu-cyber-resilience-act.md`](annex-eu-cyber-resilience-act.md), [`supply-chain/standard-cloud-exit-and-data-portability.md`](../supply-chain/standard-cloud-exit-and-data-portability.md)\
@@ -333,9 +333,11 @@ Anyone wronged may complain to the authority where they live, work, or are estab
 
 ## Library pages that help
 
+For requests from users, public bodies, and foreign authorities: the [EU Data Act Requests Procedure](procedure-eu-data-act-requests.md) says who decides, by when, and what is recorded.
+
 For cloud customers only:
 
-- [Cloud Exit and Data Portability](../supply-chain/standard-cloud-exit-and-data-portability.md): contract terms, formats, exit plan. It asks for at least 90 days of export after termination and, for Tier 1 and 2, of exit help; it names no limits on notice, transition, or charges. The act gives customers in the EU the rights above in every tier.
+- [Cloud Exit and Data Portability](../supply-chain/standard-cloud-exit-and-data-portability.md): contract terms, formats, exit plan. It asks for at least 30 days of export after termination and, for Tier 1 and 2, of exit help, which the customer may extend once. Where the act applies, its limits on notice, transition, retrieval, and charges are the minimum in every tier (section 4, item 5).
 - [Supplier Exit and Data Return](../supply-chain/procedure-supplier-exit-and-data-return.md): steps for leaving.
 
 ## Limitations

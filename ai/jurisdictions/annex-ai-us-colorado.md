@@ -2,8 +2,8 @@
 
 **Document Title:** Colorado AI and Automated Decision-Making Technology Regulatory Requirements\
 **Document Type:** Annex\
-**Version:** 0.2.0\
-**Date:** 2026-12-29\
+**Version:** 0.2.1\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`ai/policy-ai-compliance.md`](../policy-ai-compliance.md), [`ai/jurisdictions/annex-ai-european-union.md`](annex-ai-european-union.md), [`privacy/jurisdictions/annex-privacy-united-states.md`](../../privacy/jurisdictions/annex-privacy-united-states.md), [`governance/register-canonical-citations.md`](../../governance/register-canonical-citations.md), [`compliance/register-global-regulatory-applicability.md`](../../compliance/register-global-regulatory-applicability.md)\
@@ -246,7 +246,7 @@ Colorado's automated-decision-making obligations intersect with the profiling an
   - the [Ethical AI Use Guideline](../guideline-ethical-ai-use.md): no consequential decision about an individual by AI without any human review;
   - the [Automated Decision-Making Register](../../privacy/register-automated-decision-making.md): rights for each registered activity, and a yearly assessment for bias; SB26-189 can also cover a decision that this register leaves out, for example one in which a human reviewer has material discretion;
   - the [Data Retention Schedule](../../governance/register-data-retention-schedule.md): longer periods for AI decision logs and impact assessments;
-  - the [Data Subject Rights Management Procedure](../../privacy/procedure-data-subject-rights-management.md): its own periods for a human review; keep the shorter of these and the periods in the rules. For a request under SB26-189, follow Rules 7.6 and 8.2 to 8.7 wherever a step of that procedure conflicts with them. Examples: its check of the identity can ask for photo identification or a notarized document, while Rule 8.5(A)(1) allows no method that places an unreasonable burden on the consumer, and Rule 8.5(G) allows a notarized document only if the deployer pays for the notarization; its section 4.2 asks for that check before any action, while Rule 8.5(I) forbids it for a request for more information; its section 4.2 suspends a request that is not verified within 10 business days, while the 45 days of Rule 8.6(A) run from receipt of the request; and its section 9.2 keeps the evidence of that check for three years, while Rule 8.5(E) has these data deleted as soon as practical after the review of the request; and
+  - the [Data Subject Rights Management Procedure](../../privacy/procedure-data-subject-rights-management.md): its own periods for a human review; keep the shorter of these and the periods in the rules. For a request under SB26-189, follow Rules 7.6 and 8.2 to 8.7 wherever a step of that procedure conflicts with them. Its section 4.2 asks for no proof of identity for a request for more information (Rule 8.5(I)), and its section 9.2 has the evidence of identity deleted as Rule 8.5(E) sets. Two limits to keep in mind: photo identification, its last resort, must place no unreasonable burden on the consumer (Rule 8.5(A)(1)), and a notarized document is possible only if the deployer pays for the notarization (Rule 8.5(G)). A request that it suspends after 10 business days is still answered within the 45 days of Rule 8.6(A), which run from receipt; and
   - the [Privacy Notice Template](../../privacy/template-privacy-notice.md): published before any data is collected.
 
 ## Framework alignment

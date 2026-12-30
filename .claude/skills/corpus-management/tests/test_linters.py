@@ -70961,9 +70961,9 @@ class IndexTitleParityTests(LinterTestCase):
         self.assertNotIn("WARNING:", r.stdout)
         # The row count follows the document index,
         # governance/register-document-index-and-classification.md, which grew
-        # to 373 rows when the EU Data Act annex added one index row.
+        # to 374 rows when the EU Data Act requests procedure added one index row.
         # The drift baseline above did not change.
-        self.assertIn("373 rows checked (373 title cells ratcheted)", r.stdout)
+        self.assertIn("374 rows checked (374 title cells ratcheted)", r.stdout)
 
     def test_index_only_change_fails_closed(self):
         with tempfile.TemporaryDirectory() as d:
@@ -71049,7 +71049,7 @@ class IndexTitleParityTests(LinterTestCase):
             header = engine.parse_metadata_block(
                 (_resolve_path(path)).read_text(encoding="utf-8")).fields[mod.TITLE_FIELD]
             self.assertEqual(header, expanded + " Privacy Regulatory Requirements")
-        for kind, total, retained in (("Standard", 80, 73), ("Procedure", 60, 55)):
+        for kind, total, retained in (("Standard", 80, 73), ("Procedure", 61, 56)):
             family = [c for c in by_path.values() if c[1] == kind]
             self.assertEqual(len(family), total)
             self.assertEqual(sum(c[mod.COL_TITLE].endswith(kind) for c in family), retained)
