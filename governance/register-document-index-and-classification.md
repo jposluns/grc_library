@@ -2,8 +2,8 @@
 
 **Document Title:** Document Index and Classification Register\
 **Document Type:** Register\
-**Version:** 1.31.0\
-**Date:** 2026-12-29\
+**Version:** 1.31.2\
+**Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/charter-governance-library.md`](charter-governance-library.md), [`governance/framework-document-architecture-and-interrelationship.md`](framework-document-architecture-and-interrelationship.md), [`NOTICE.md`](../NOTICE.md)\
@@ -181,7 +181,7 @@ Documents are classified by their **primary** disposition. The small number that
 | Privacy | Annex | UK Privacy Requirements | [`privacy/jurisdictions/annex-privacy-united-kingdom.md`](../privacy/jurisdictions/annex-privacy-united-kingdom.md) | Data Protection Officer | Annual | UK GDPR, DPA 2018 | template |
 | Privacy | Annex | Switzerland Privacy Requirements | [`privacy/jurisdictions/annex-privacy-switzerland.md`](../privacy/jurisdictions/annex-privacy-switzerland.md) | Data Protection Officer | Annual | nFADP/revDSG | template |
 | Privacy | Annex | Canada Privacy Requirements | [`privacy/jurisdictions/annex-privacy-canada.md`](../privacy/jurisdictions/annex-privacy-canada.md) | Data Protection Officer | Annual | PIPEDA, Quebec Law 25 (CPPA/AIDA lapsed) | template |
-| Privacy | Annex | US Privacy Requirements | [`privacy/jurisdictions/annex-privacy-united-states.md`](../privacy/jurisdictions/annex-privacy-united-states.md) | Data Protection Officer | Annual | FTC Act, CCPA/CPRA, state laws, BIPA | template |
+| Privacy | Annex | US Privacy Requirements | [`privacy/jurisdictions/annex-privacy-united-states.md`](../privacy/jurisdictions/annex-privacy-united-states.md) | Data Protection Officer | Annual | FTC Act, CCPA/CPRA, state laws (also on health data, monitoring, chatbots), BIPA, 28 CFR Part 202 (data deals) | template |
 | Privacy | Annex | Brazil Privacy Requirements | [`privacy/jurisdictions/annex-privacy-brazil.md`](../privacy/jurisdictions/annex-privacy-brazil.md) | Data Protection Officer | Annual | LGPD | template |
 | Privacy | Annex | Latin America Privacy Requirements | [`privacy/jurisdictions/annex-privacy-latin-america.md`](../privacy/jurisdictions/annex-privacy-latin-america.md) | Data Protection Officer | Annual | Law 1581, Law 25326, Law 19628, Law 21719, Law 29733 | template |
 | Privacy | Annex | Mexico Privacy Requirements | [`privacy/jurisdictions/annex-privacy-mexico.md`](../privacy/jurisdictions/annex-privacy-mexico.md) | Data Protection Officer | Annual | LFPDPPP (2025, DOF 20-03-2025) | template |
@@ -192,7 +192,7 @@ Documents are classified by their **primary** disposition. The small number that
 | Privacy | Annex | Singapore Privacy Requirements | [`privacy/jurisdictions/annex-privacy-singapore.md`](../privacy/jurisdictions/annex-privacy-singapore.md) | Data Protection Officer | Annual | PDPA 2012 (as amended, among others, in 2020 and 2025) | template |
 | Privacy | Annex | Australia Privacy Requirements | [`privacy/jurisdictions/annex-privacy-australia.md`](../privacy/jurisdictions/annex-privacy-australia.md) | Data Protection Officer | Annual | Privacy Act 1988, Privacy and Other Legislation Amendment Act 2024 | template |
 | Privacy | Annex | Japan Privacy Requirements | [`privacy/jurisdictions/annex-privacy-japan.md`](../privacy/jurisdictions/annex-privacy-japan.md) | Data Protection Officer | Annual | APPI (consolidated as of April 1, 2023) | template |
-| Privacy | Annex | South Korea Privacy Requirements | [`privacy/jurisdictions/annex-privacy-south-korea.md`](../privacy/jurisdictions/annex-privacy-south-korea.md) | Data Protection Officer | Annual | PIPA (as amended by Act No. 21445, mostly in force since 2026-09-11; the annex rests mainly on the text of Act No. 19234 of 2023) | template |
+| Privacy | Annex | South Korea Privacy Requirements | [`privacy/jurisdictions/annex-privacy-south-korea.md`](../privacy/jurisdictions/annex-privacy-south-korea.md) | Data Protection Officer | Annual | PIPA (as amended by Act No. 21445, mostly in force since 2026-09-11) and its Enforcement Decree (English translation as amended by Presidential Decree No. 36671; Korean text as last amended by No. 36804) | template |
 | Privacy | Annex | New Zealand Privacy Requirements | [`privacy/jurisdictions/annex-privacy-new-zealand.md`](../privacy/jurisdictions/annex-privacy-new-zealand.md) | Data Protection Officer | Annual | Privacy Act 2020 | template |
 | Privacy | Annex | UAE Privacy Requirements | [`privacy/jurisdictions/annex-privacy-uae.md`](../privacy/jurisdictions/annex-privacy-uae.md) | Data Protection Officer | Annual | UAE PDPL, DIFC DPL, ADGM DPR | template |
 | Privacy | Annex | Saudi Arabia Privacy Requirements | [`privacy/jurisdictions/annex-privacy-saudi-arabia.md`](../privacy/jurisdictions/annex-privacy-saudi-arabia.md) | Data Protection Officer | Annual | Saudi PDPL | template |

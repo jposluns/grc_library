@@ -2,8 +2,8 @@
 
 **Document Title:** Texas Responsible Artificial Intelligence Governance Act (TRAIGA) Regulatory Requirements\
 **Document Type:** Annex\
-**Version:** 0.0.11\
-**Date:** 2026-12-29\
+**Version:** 0.0.12\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`ai/policy-ai-compliance.md`](../policy-ai-compliance.md), [`ai/jurisdictions/annex-ai-us-colorado.md`](annex-ai-us-colorado.md), [`ai/jurisdictions/annex-ai-us-california.md`](annex-ai-us-california.md), [`ai/jurisdictions/annex-ai-us-new-york-city.md`](annex-ai-us-new-york-city.md), [`privacy/jurisdictions/annex-privacy-united-states.md`](../../privacy/jurisdictions/annex-privacy-united-states.md), [`governance/register-canonical-citations.md`](../../governance/register-canonical-citations.md), [`compliance/register-global-regulatory-applicability.md`](../../compliance/register-global-regulatory-applicability.md)\
@@ -81,12 +81,12 @@ The controlling text is the enrolled bill as codified. Version-sensitive facts (
 
 ## Relationship to the Texas privacy layer
 
-TRAIGA also amends adjacent Texas privacy statutes; this annex cross-references the privacy layer rather than duplicating it, per the other US-state annexes:
+TRAIGA also amends adjacent Texas privacy statutes; this annex gives only these amendments:
 - **SECTION 2** amends the Texas biometric-identifier statute (Business and Commerce Code Section 503.001): an individual has not consented to biometric capture based solely on the presence of media containing the individual's biometric identifiers on the internet or a publicly available source unless the individual made the media public; a new exemption covers biometrics used in developing, training, evaluating, or offering AI models or systems, unless a system is used to uniquely identify a specific individual; and a biometric identifier captured for AI training and then used for a non-exempt commercial purpose re-enters the statute's possession, destruction, and penalty provisions.
 - **SECTION 3** amends the processor-duty provision of the Texas Data Privacy and Security Act (Business and Commerce Code Section 541.104): the processor assists the controller with the security of personal data processed by an AI system (as defined by Section 551.001) and with breach notification.
 - A government-operations tail (SECTIONS 5 to 7) adds AI-use assessment to agency sunset review and to DIR's agency information-resources reviews and inventories.
 
-The broader US privacy posture is maintained in [`privacy/jurisdictions/annex-privacy-united-states.md`](../../privacy/jurisdictions/annex-privacy-united-states.md). That annex does not set out these two Texas statutes: read their sections named above.
+The broader US privacy posture is maintained in [`privacy/jurisdictions/annex-privacy-united-states.md`](../../privacy/jurisdictions/annex-privacy-united-states.md). That annex does not set out the two Texas statutes named above. Apart from their amendments in HB 149, the two statutes are not held in the reference base: read the current texts with Legal Counsel. <!-- ref-absence: Texas Data Privacy and Security Act | Business and Commerce Code 503.001 -->
 
 ## Limitations
 

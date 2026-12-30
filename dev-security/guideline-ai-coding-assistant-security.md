@@ -2,8 +2,8 @@
 
 **Document Title:** AI Coding Assistant Security Guideline\
 **Document Type:** Guideline\
-**Version:** 2.0.0\
-**Date:** 2026-12-29\
+**Version:** 2.0.1\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-security-baseline-and-standards-reference.md`](standard-security-baseline-and-standards-reference.md), [`ai/standard-ai-and-agentic-development-security.md`](../ai/standard-ai-and-agentic-development-security.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md), [`governance/policy-exception-and-risk-acceptance-management.md`](../governance/policy-exception-and-risk-acceptance-management.md)\
@@ -274,6 +274,7 @@ Report the following events to the security team immediately, and to the others 
 - An AI coding assistant that appears to have been influenced by a prompt injection.
 - AI-generated code that was committed containing a security vulnerability.
 - Unauthorized use of an unapproved AI coding assistant on organizational code.
+- A request to an AI coding assistant for code that bypasses, weakens, or evades security review or compliance controls, even if framed as "for testing" (see [Insider-bypass risk](#insider-bypass-risk)).
 
 ---
 
