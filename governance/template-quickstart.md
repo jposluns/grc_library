@@ -2,8 +2,8 @@
 
 **Document Title:** Adopter Quickstart Template\
 **Document Type:** Template\
-**Version:** 3.0.12\
-**Date:** 2026-11-08\
+**Version:** 3.0.13\
+**Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/template-startup-roadmap.md`](template-startup-roadmap.md), [`.claude/skills/corpus-management/docs/adopter-guide.md`](../.claude/skills/corpus-management/docs/adopter-guide.md), [`governance/decision-tree.md`](decision-tree.md), [`governance/template-implementation-roadmap.md`](template-implementation-roadmap.md), [`README.md`](../README.md)\
@@ -38,7 +38,7 @@ Every adopter needs these three things in the first session, regardless of size 
    - [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md) plus the relevant file from [`privacy/jurisdictions/`](../privacy/jurisdictions/) (privacy policy and home-jurisdiction annex)
    - [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md) (enterprise risk governance policy; aligns with the Tier 1 starter set in [`.claude/skills/corpus-management/docs/adopter-guide.md`](../.claude/skills/corpus-management/docs/adopter-guide.md))
 
-2. **Substitute the role names.** Every artefact in the library names roles, not people. Map each role to a real person in your organization in a private overlay. Do not edit named individuals into the artefacts themselves.
+2. **Substitute the role names.** Every artefact in the library names roles, not people. Map each role to a real person in your organization in a private overlay that you do not commit to a public fork. Do not edit named individuals into the artefacts themselves. Never commit a password, a key, or any other credential, in the overlay or anywhere else.
 
 3. **Point at the portal.** Browse [`governance/portal.md`](portal.md) to see which other documents fit your audience (CIO, CISO, DPO (Data Protection Officer), auditor, engineering team, etc.). Take only the documents that match your sector, jurisdiction, and operating model.
 

@@ -2,8 +2,8 @@
 
 **Document Title:** Adopting the Library Across a Group or Multi-Entity Structure\
 **Document Type:** Guide\
-**Version:** 0.0.1\
-**Date:** 2026-07-09\
+**Version:** 0.0.2\
+**Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`.claude/skills/corpus-management/docs/adopter-guide.md`](adopter-guide.md), [`governance/decision-tree.md`](../../../../governance/decision-tree.md), [`.claude/skills/corpus-management/docs/worked-example-adoption.md`](worked-example-adoption.md), [`governance/template-implementation-roadmap.md`](../../../../governance/template-implementation-roadmap.md), [`governance/register-role-authority.md`](../../../../governance/register-role-authority.md), [`privacy/annex-privacy-jurisdiction-index.md`](../../../../privacy/annex-privacy-jurisdiction-index.md)\
@@ -26,7 +26,7 @@ The concepts a group needs, group-wide scope, per-entity variance, new-entity on
 
 A group choosing how to adopt the library selects one of three topologies. The choice is not permanent; a group can migrate between them as it matures.
 
-1. **Single shared library, group-wide.** One fork or copy is operated centrally, and every entity consumes the same corpus. Per-entity variance is handled with private overlays and the existing sector and jurisdiction annexes rather than separate copies. This is the simplest topology and gives the strongest consistency, at the cost of the weakest per-entity autonomy. It reuses the corpus's own group-wide scope precedents (for example the enterprise governance and risk policy and the legal and regulatory compliance policy both state applicability across the organization's business units, subsidiaries, and entities).
+1. **Single shared library, group-wide.** One fork or copy is operated centrally, and every entity consumes the same corpus. Per-entity variance is handled with private overlays (never for credentials: passwords, keys, and other credentials are never committed, in an overlay or anywhere else, whatever a check reports) and the existing sector and jurisdiction annexes rather than separate copies. This is the simplest topology and gives the strongest consistency, at the cost of the weakest per-entity autonomy. It reuses the corpus's own group-wide scope precedents (for example the enterprise governance and risk policy and the legal and regulatory compliance policy both state applicability across the organization's business units, subsidiaries, and entities).
 
 2. **Per-entity forks with a group baseline.** The group maintains a baseline fork upstream, and each entity forks that baseline and adapts it. Entities pull baseline updates using the adopter guide's track-upstream step. This gives the strongest per-entity autonomy, at a real cost: each fork acquires its own version line the moment it diverges, so the group must actively track which entity is on which version (see the versioning section below).
 
@@ -44,10 +44,17 @@ The library carries a single library-wide Calendar Version (the `Library Version
 
 Roles in the library are organization-neutral and are customized per fork ([`governance/register-role-authority.md`](../../../../governance/register-role-authority.md)); the single-entity substitution walk is in [`.claude/skills/corpus-management/docs/worked-example-adoption.md`](worked-example-adoption.md). For a group, the same artefact's Approving Authority may be a group function in one topology and an entity function in another:
 
-- In topology 1 the group governance authority approves centrally, and every entity inherits that approval.
-- In topologies 2 and 3 each entity names its own Approving Authority (its own role-authority register rows), and the group decides which artefacts are group-reserved (approved once, group-wide) and which are entity-delegated (approved per entity).
+- In topology 1 the group governance authority approves the shared documents centrally, and every entity uses them. That approval does not replace one that the law requires from an entity's own management body.
+- In topologies 2 and 3 each entity names its own Approving Authority (its own role-authority register rows), and the group decides which artefacts are group-reserved (one text, approved at group level) and which are entity-delegated (approved per entity). A group-reserved artefact still needs the entity's own approval where the law requires it.
 
-The role-authority register's maintenance rule that one organization may combine roles extends naturally to the group case: the group decides which roles are held at the group level and which at the entity level. As in the single-entity case, the mapping of a neutral role to a named function lives in a private overlay; the public fork keeps the neutral role titles, and no named individual is written into a committed artefact.
+**Approvals that each entity gives itself.** In every topology, the law can require an approval from the management body of the regulated entity itself. Two examples from the European Union:
+
+- **DORA** (Regulation (EU) 2022/2554): under Article 5(2), the management body of the financial entity defines, approves, oversees, and is responsible for the implementation of all arrangements related to the ICT risk management framework. It bears the overall responsibility for setting and approving the digital operational resilience strategy (point (d)). It approves the entity's ICT business continuity policy and its ICT response and recovery plans (point (e)); its ICT internal audit plans, its ICT audits, and material modifications to them (point (f)); and its policy on the use of ICT services from third-party providers (point (h)). Article 16(1) takes certain entities, for example small and non-interconnected investment firms, out of Articles 5 to 15; for them, Article 28(2) of Delegated Regulation (EU) 2024/1774 states what their management body approves.
+- **NIS 2** (Directive (EU) 2022/2555): under Article 20(1), Member States ensure that the management bodies of essential and important entities approve the cybersecurity risk-management measures that those entities take to comply with Article 21, and oversee their implementation. The national law that applies to the entity gives effect to this duty.
+
+A group policy can be the basis for these approvals. The group writes the text once; the management body of each such entity then considers it for its own entity, has it changed where the entity needs something different, approves it, and records its decision. The two examples are not a full list: each entity checks which approvals the law of its own sector and jurisdiction requires from its own management body.
+
+The role-authority register's maintenance rule that one organization may combine roles extends naturally to the group case: within the limits above, the group decides which roles are held at the group level and which at the entity level. As in the single-entity case, the mapping of a neutral role to a named function lives in a private overlay; the public fork keeps the neutral role titles, and no named individual is written into a committed artefact.
 
 ## Jurisdictional layering
 

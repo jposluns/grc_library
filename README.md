@@ -1,12 +1,12 @@
 # Governance, Risk, and Compliance Documentation Library
 
-**Date:** 2026-12-29\
+**Date:** 2026-12-30\
 **Classification:** Public\
 **Confidentiality:** Public\
 **License:** CC BY-SA 4.0\
 **SPDX-License-Identifier:** CC-BY-SA-4.0\
-**Library Version:** 2026.12.40 (CalVer, library-wide; see [`governance/specification-master-project.md`](governance/specification-master-project.md) §4.5)\
-**README Version:** 1.12.4 (semantic per-document version for this file)
+**Library Version:** 2026.12.41 (CalVer, library-wide; see [`governance/specification-master-project.md`](governance/specification-master-project.md) §4.5)\
+**README Version:** 1.12.5 (semantic per-document version for this file)
 
 ---
 
@@ -79,7 +79,7 @@ The third mode is an emergent use that has been adopted by developers in practic
 ### Get the library
 
 1. **Clone or download the repository.** Clone it with `git clone https://github.com/jposluns/grc_library`, or download the main branch as a zip archive from https://github.com/jposluns/grc_library/archive/refs/heads/main.zip. Fork on GitHub if you intend to track upstream updates. Copy into a private repository if your organization cannot host a fork.
-2. **Start from the Day-1 floor.** Copy the six artefacts that [`governance/template-quickstart.md`](governance/template-quickstart.md) names, then map each role to a real person in your organization in a private overlay.
+2. **Start from the Day-1 floor.** Copy the six artefacts that [`governance/template-quickstart.md`](governance/template-quickstart.md) names, then map each role to a real person in your organization in a private overlay that you do not commit to a public fork. Never commit a password, a key, or any other credential, in the overlay or anywhere else.
 3. **Validate applicability.** Validate that each document's scope, jurisdictional references, and control requirements match your operating environment, sector, and regulatory obligations before adoption.
 4. **AI-assisted maintenance.** If you forked the whole repo and will maintain it with an AI coding assistant, run the library's `/adopt` command once before editing (see the Quick start in [`.claude/skills/corpus-management/docs/adopter-guide.md`](.claude/skills/corpus-management/docs/adopter-guide.md)).
 
@@ -175,8 +175,10 @@ Repository infrastructure directories (not used for governance artefacts):
                 audit programme (see `.claude/skills/corpus-management/specs/specification-audit-programme.md`
                 §4 for the subset and §6 for the canonical gate inventory) and the per-PR delta
                 checks, and the nightly sweep runs the full programme on main through
-                `.claude/skills/corpus-management/tools/run_all_audits.sh`. The local server runs the full
-                suite and posts the local-quality commit status that merge requires.
+                `.claude/skills/corpus-management/tools/run_all_audits.sh`. The original project's local server runs
+                the full suite and posts the local-quality commit status that merge requires
+                there. A fork does not have that server and adds a required check of its own
+                (see `.claude/skills/corpus-management/docs/adopter-guide.md`).
 /.claude/skills/corpus-management/data/taxonomy.yml
                 Auto-generated machine-readable registry of every active artefact's canonical
                 metadata, purpose, section outline, and framework alignment. Regenerated from document metadata and document structure by .claude/skills/corpus-management/tools/build-taxonomy.py.
@@ -387,7 +389,7 @@ Mappings must distinguish between:
 - Architectural recommendation.
 - Optional assurance evidence.
 
-Mappings must not imply certification, compliance, conformity, regulatory approval, or operating effectiveness unless the adopting organization has implemented controls, retained evidence, assigned accountable owners, completed review, and accepted residual risk.
+Mappings must not imply certification, compliance, conformity, regulatory approval, or operating effectiveness.
 
 ---
 

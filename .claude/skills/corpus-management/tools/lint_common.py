@@ -50,14 +50,18 @@ from __future__ import annotations
 
 import datetime
 import errno
+import hashlib
+import itertools
 import json
 import os
 import re
 import stat as _stat
 import subprocess
 import sys
+import tempfile
 from collections.abc import Iterable, Iterator, Sequence
 from pathlib import Path, PureWindowsPath
+from typing import NamedTuple
 
 # Repository root: four levels above this file
 # (``.claude/skills/corpus-management/tools/lint_common.py``).
@@ -175,7 +179,8 @@ PROJECT_DOCUMENT_FILES: tuple[str, ...] = (
 # PII, internal-reference and external-link-domain gates) scanned before the move
 # as ``tools/``, ``.corpus-management/``, ``tests/``, the data files and the vendored
 # AIQT pack. Admitted for those callers only, by the same rule as the
-# project-document roots.
+# project-document roots. The secrets gate also reads every tracked file, in any
+# folder (:func:`index_files`), so this list does not bound it.
 SAFETY_SOURCE_ROOTS: tuple[str, ...] = (
     f"{CORPUS_MANAGEMENT_DIR}/tools",
     f"{CORPUS_MANAGEMENT_DIR}/src",
@@ -311,7 +316,116 @@ def walk_files_pruned(top: Path, prune: Path) -> Iterator[Path]:
             yield base / name
 
 
-def scan_listed(scan, path: Path, vanished: list[Path]) -> list:
+# Variables that point git at another repository, work tree or index.
+_GIT_LOCATION_VARIABLES = frozenset({
+    "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
+    "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE",
+})
+
+
+class IndexFile(NamedTuple):
+    """One entry of a git index: its path in the work tree, and the object it holds."""
+
+    path: Path
+    mode: str
+    oid: str
+    env: dict[str, str]  # the environment in which git finds that index and its objects
+
+
+def _git_output(root: Path, env: dict[str, str], *args: str) -> bytes | None:
+    """The output of a git command run at ``root``; None when git is missing or refuses."""
+    try:
+        return subprocess.run(["git", "-C", str(root), *args], env=env, stdin=subprocess.DEVNULL,
+                              capture_output=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def index_files(repo_root: Path | None = None) -> list[IndexFile] | None:
+    """Every entry of the index of ``repo_root``'s own repository, whatever its ending,
+    then every entry of the index ``GIT_INDEX_FILE`` names that the first does not hold.
+
+    The own index is read without the inherited variables that name another repository or
+    index, so a hook started elsewhere cannot narrow the list. The second is the one a
+    hook is given: ``git commit <path>`` builds an index of its own. It is read in the
+    inherited environment as it stands. One that cannot be listed ends the run (exit 2).
+
+    None when the root has no index of its own to read: git is missing or refuses, or the
+    root is not the top level of a work tree (a downloaded copy, or one unpacked inside
+    another repository). The caller must then read all files, not fewer.
+    """
+    root = (REPO_ROOT if repo_root is None else Path(repo_root)).resolve()
+    inherited = dict(os.environ)
+    own = {k: v for k, v in inherited.items() if k not in _GIT_LOCATION_VARIABLES}
+    prefix = _git_output(root, own, "rev-parse", "--show-prefix")
+    if prefix is None or prefix.strip():
+        return None
+    found: dict[tuple[Path, str], IndexFile] = {}
+    for env in (own, inherited) if inherited.get("GIT_INDEX_FILE") else (own,):
+        listing = _git_output(root, env, "ls-files", "-s", "-z")
+        if listing is None:
+            if env is own:
+                return None
+            print(f"ERROR: {inherited['GIT_INDEX_FILE']}: git cannot list this index, which "
+                  f"GIT_INDEX_FILE names; refusing to pass.", file=sys.stderr)
+            raise SystemExit(2)
+        for record in filter(None, listing.split(b"\0")):
+            entry, _, name = record.partition(b"\t")
+            mode, oid, _stage = entry.decode("ascii").split()
+            path = root / os.fsdecode(name)
+            found.setdefault((path, oid), IndexFile(path, mode, oid, env))
+    return list(found.values())
+
+
+def _work_tree_holds(file: IndexFile, limit: int) -> bool:
+    """True when the file in the work tree is, byte for byte, the object the index holds."""
+    try:
+        if not file.path.is_file():
+            return False
+        with file.path.open("rb") as stream:
+            size = os.fstat(stream.fileno()).st_size
+            digest = hashlib.new("sha1" if len(file.oid) == 40 else "sha256",
+                                 b"blob %d\0" % size, usedforsecurity=False)
+            return size <= limit and hashlib.file_digest(
+                stream, lambda: digest).hexdigest() == file.oid
+    except OSError:
+        return False
+
+
+def staged_versions(
+    files: Iterable[IndexFile], limit: int, *, repo_root: Path | None = None,
+) -> Iterator[tuple[IndexFile, bytes | None]]:
+    """The content the index holds for each of ``files`` that the work tree does not hold.
+
+    That is one rule for a file that is missing, locked, marked skip-worktree or changed
+    since it was staged: what would be committed is read from git. At most ``limit`` + 1
+    bytes are returned, so a caller can tell a larger one; None means git cannot give it.
+    """
+    root = (REPO_ROOT if repo_root is None else Path(repo_root)).resolve()
+    differing = [f for f in files if not _work_tree_holds(f, limit)]
+    for env, group in itertools.groupby(differing, key=lambda f: f.env):
+        entries = list(group)
+        with tempfile.TemporaryFile() as wanted:
+            wanted.write(b"".join(f.oid.encode("ascii") + b"\n" for f in entries))
+            wanted.seek(0)
+            with subprocess.Popen(["git", "-C", str(root), "cat-file", "--batch"], env=env, stdin=wanted,
+                                  stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as git:
+                for file in entries:
+                    header = git.stdout.readline().split()
+                    if header[1:2] != [b"blob"]:
+                        yield file, None
+                        continue
+                    size = int(header[2])
+                    data = git.stdout.read(min(size, limit + 1))
+                    yield file, data if len(data) == min(size, limit + 1) else None
+                    rest = size + 1 - len(data)  # the unread part, and the newline after it
+                    while rest > 0 and (skipped := git.stdout.read(min(rest, 1 << 20))):
+                        rest -= len(skipped)
+
+
+def scan_listed(
+    scan, path: Path, vanished: list[Path], unread: list[tuple[Path, str]] | None = None,
+) -> list:
     """Run ``scan()`` for the listed file ``path``; record ``path`` if it vanished.
 
     A file the discovery walk listed can be removed before the gate reads it (a
@@ -319,7 +433,9 @@ def scan_listed(scan, path: Path, vanished: list[Path]) -> list:
     the file is appended to ``vanished`` and ``[]`` returned, so the caller ends
     with :func:`refuse_vanished` (fail closed, naming the file) instead of a
     FileNotFoundError traceback or a silent skip. Any other FileNotFoundError
-    (a different file) still raises.
+    (a different file) still raises. A caller that passes ``unread`` gets there, with
+    the reason, a file whose ``scan`` raises UnicodeError (it is not text) or another
+    OSError (no permission, too large), and ends with :func:`refuse_unread`.
     """
     try:
         return scan()
@@ -327,6 +443,12 @@ def scan_listed(scan, path: Path, vanished: list[Path]) -> list:
         if exc.filename is None or Path(exc.filename) != path:
             raise
         vanished.append(path)
+        return []
+    except (UnicodeError, OSError) as exc:
+        if unread is None:
+            raise
+        unread.append((path, exc.strerror or type(exc).__name__ if isinstance(exc, OSError)
+                       else "not UTF-8 text; save it as UTF-8, or remove it from the tree"))
         return []
 
 
@@ -387,6 +509,21 @@ def refuse_vanished(vanished: Iterable[Path], *, repo_root: Path | None = None) 
         print(f"ERROR: {shown}: listed for scanning but gone when read (removed "
               f"mid-scan); the scan is incomplete, refusing to pass. Rerun when "
               f"nothing is creating or deleting files in the tree.", file=sys.stderr)
+    return 2
+
+
+def refuse_unread(unread: Iterable[tuple[Path, str]], *, repo_root: Path | None = None) -> int:
+    """Name each file that could not be read, with the reason, on stderr; return exit code 2.
+
+    What such a file holds is unknown, so a safety gate cannot pass over it.
+    """
+    root = (REPO_ROOT if repo_root is None else Path(repo_root)).resolve()
+    for path, reason in unread:
+        try:
+            shown = path.relative_to(root).as_posix()
+        except ValueError:
+            shown = path.as_posix()
+        print(f"ERROR: {shown}: could not be checked, refusing to pass ({reason}).", file=sys.stderr)
     return 2
 
 
@@ -1093,8 +1230,9 @@ MARKDOWN_SUFFIXES: frozenset[str] = frozenset({".md"})
 
 # --- Adopter overlay-exemption config ---
 # An adopter forks the corpus and keeps organization-specific values (real names,
-# internal system names, credentials) in a private-overlay directory the content gates
-# (INCLUDING the PII/secrets/placeholder scanners) must not scan. Rather than source-edit
+# internal system names) in a private-overlay directory the content gates (INCLUDING the
+# PII and placeholder scanners) must not scan. The secrets gate reads the overlay all the
+# same: a credential is never committed, in any directory. Rather than source-edit
 # DEFAULT_EXEMPT_DIRS (a change that conflicts on every upstream pull), the adopter names
 # their overlay directory in the committed, non-source ``.claude/skills/corpus-management/adopter-config.json`` at the repo
 # root:  {"extra_exempt_dirs": ["my-org-overlay"]}
@@ -1174,9 +1312,9 @@ def is_adopter_exempt(path: "str | Path", *, repo_root: "Path | None" = None) ->
     is a validated ``.claude/skills/corpus-management/adopter-config.json`` entry AND ``name`` is the FIRST repo-relative
     path component matches. A nested directory or file merely named the same elsewhere is
     NOT matched, so an adopter entry can never blind a gate over shipped nested content.
-    Applies unconditionally (independent of ``exclude_default_roots``), so even the
-    safety gates (PII/secrets/placeholder) that retain the default exempt roots still skip
-    the adopter's overlay, which is the point.
+    Applies independently of ``exclude_default_roots``, so the PII and placeholder gates,
+    which retain the default exempt roots, still skip the adopter's overlay, which is the
+    point. The secrets gate does not honour it (``adopter_exempt=False``).
     """
     if not ADOPTER_EXTRA_EXEMPT_DIRS:
         return False
@@ -1207,6 +1345,7 @@ def is_target(
     exempt_files: Iterable[str] = (),
     repo_root: Path | None = None,
     exclude_default_roots: bool = True,
+    adopter_exempt: bool = True,
 ) -> bool:
     """Return True if ``path`` is a file the linter should scan.
 
@@ -1219,6 +1358,8 @@ def is_target(
         ``exclude_default_roots=False`` safety callers, of ``SAFETY_SOURCE_ROOTS``
         not counted;
       - it is outside the default exempt roots unless explicitly retained;
+      - it is outside the adopter's overlay (:func:`is_adopter_exempt`), unless
+        ``adopter_exempt`` is False;
       - it matches no ``exempt_files`` entry (:func:`is_exempt_file`).
 
     The caller passes its own suffix and exempt sets. The defaults are
@@ -1237,9 +1378,9 @@ def is_target(
     exempt_files_set = exempt_files if isinstance(exempt_files, (set, frozenset)) else set(exempt_files)
     if path.suffix not in suffixes_set:
         return False
-    # Adopter overlay-exemption: TOP-LEVEL-ANCHORED, applies to EVERY is_target
-    # caller including the safety gates, and independent of exclude_default_roots.
-    if is_adopter_exempt(path, repo_root=repo_root):
+    # Adopter overlay-exemption: TOP-LEVEL-ANCHORED, independent of
+    # exclude_default_roots; only the secrets gate opts out.
+    if adopter_exempt and is_adopter_exempt(path, repo_root=repo_root):
         return False
     # Test the exempt directories against the repository-relative
     # path, so a component above the repository root never exempts a file, and
@@ -1318,6 +1459,7 @@ def iter_targets(
     repo_root: Path | None = None,
     exclude_default_roots: bool = True,
     skip_test_scratch: bool = False,
+    adopter_exempt: bool = True,
 ) -> list[Path]:
     """Return deduplicated, ordered list of targets matching ``suffixes``.
 
@@ -1349,6 +1491,7 @@ def iter_targets(
                 exempt_files=exempt_files_set,
                 repo_root=repo_root,
                 exclude_default_roots=exclude_default_roots,
+                adopter_exempt=adopter_exempt,
             ):
                 if p not in seen:
                     targets.append(p)
@@ -1371,6 +1514,7 @@ def iter_targets(
                     exempt_files=exempt_files_set,
                     repo_root=repo_root,
                     exclude_default_roots=exclude_default_roots,
+                    adopter_exempt=adopter_exempt,
                 ):
                     if f not in seen:
                         targets.append(f)

@@ -51,8 +51,12 @@ Exemption layers:
     threat indicators or address examples.
   - .working/CHANGELOG.md is exempt because it can describe sanitization fixes
     that quote (now-removed) PII.
-  - Fenced code blocks are skipped so example syntax does not produce
-    false positives.
+  - An adopter's ``extra_exempt_dirs`` overlay is not read, so real role
+    holders can be named there.
+
+Every line is read, inside a fenced code block or not. A finding names the
+file, the line and the kind of data; the value itself is never printed, since
+a CI log would keep a second copy of it.
 
 Usage:
     python3 .claude/skills/corpus-management/tools/lint-pii-in-content.py
@@ -61,8 +65,9 @@ Usage:
 Exit codes:
     0   no findings
     1   one or more suspected PII patterns present
-    2   a listed file was gone when read (removed mid-scan); the scan is incomplete,
-        so it refuses to pass after reporting any findings in the files it read
+    2   a listed file was gone when read (removed mid-scan), cannot be read or is
+        not UTF-8 text; the scan is incomplete, so it names the file and refuses to pass after
+        reporting any findings in the files it read
 """
 
 from __future__ import annotations
@@ -72,7 +77,7 @@ import sys
 from pathlib import Path
 
 import aiqt_bootstrap  # noqa: E402,F401  # single shim: AIQT pack .claude/aiqt/tools/ (aiqt_corpus via sys.modules, not sys.path)
-from lint_common import guard_explicit_paths_cwd, REPO_ROOT, iter_targets, refuse_vanished, scan_listed  # noqa: E402  # grc-config/store, stays local
+from lint_common import guard_explicit_paths_cwd, REPO_ROOT, iter_targets, refuse_unread, refuse_vanished, scan_listed  # noqa: E402  # grc-config/store, stays local
 
 PACK_TOOLS = Path(__file__).resolve().parent.parent / "src" / "tools"
 
@@ -175,14 +180,19 @@ def main(argv: list[str]) -> int:
     )
     grouped: dict[Path, list[tuple[int, str, str]]] = {}
     vanished: list[Path] = []
+    unread: list[tuple[Path, str]] = []
     for t in targets:
         # The default walk lists tests/tmp, whose fixtures a concurrent run can remove mid-scan.
-        findings = scan_listed(lambda: scan(t), t, vanished)
+        findings = scan_listed(lambda: scan(t), t, vanished, unread)
         if findings:
             grouped[t] = findings
+    if unread:
+        refuse_unread(unread)
     if not grouped:
         if vanished:
             return refuse_vanished(vanished)
+        if unread:
+            return 2
         print(f"OK: no suspected PII patterns (scanned {len(targets)} files).")
         return 0
     total = 0
@@ -193,7 +203,7 @@ def main(argv: list[str]) -> int:
             rel = path
         print(f"=== {rel} ===")
         for lineno, label, value in findings:
-            print(f"  L{lineno} [pii-pattern] {label}: {value}")
+            print(f"  L{lineno} [pii-pattern] {label} (value not shown, {len(value)} characters)")
         total += len(findings)
     print(f"\nFAIL: {total} suspected PII finding(s) across {len(grouped)} file(s).")
     print(
@@ -205,7 +215,7 @@ def main(argv: list[str]) -> int:
     # The findings in the files read are reported first; a vanished file still refuses the pass.
     if vanished:
         return refuse_vanished(vanished)
-    return 1
+    return 2 if unread else 1
 
 
 if __name__ == "__main__":

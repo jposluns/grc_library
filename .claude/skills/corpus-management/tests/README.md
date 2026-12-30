@@ -2,8 +2,8 @@
 
 **Document Title:** Linter regression tests\
 **Document Type:** Guide\
-**Version:** 0.1.0\
-**Date:** 2026-12-23\
+**Version:** 0.1.1\
+**Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`CONTRIBUTING.md`](../../../../CONTRIBUTING.md)\
@@ -71,7 +71,11 @@ The pre-push guard's site-only fast path (see
 [`.claude/skills/corpus-management/tools/README.md`](../tools/README.md)) runs `.claude/skills/corpus-management/tests/test_web_draft.py` but no
 other part of gate 36; the local server runs gate 36 whole in the full suite behind
 the `local-quality` commit status that merge requires, and the nightly sweep runs it
-on `main`; the GitHub pull-request job does not run it.
+on `main`; the GitHub pull-request job does not run it. That server belongs to
+the original project, and its configuration is not in this repository. In a
+fork, gate 36 blocks a merge only when the fork runs the full suite as a
+required check of its own: see the "CI must pass" step in
+[`CONTRIBUTING.md`](../../../../CONTRIBUTING.md).
 A change to a `.py` file under `.web/` (`.web/build.py` among them) or
 `.web/site-card/` is not site-only, so the full guard runs gate 36 for it. `PrePushGuardFastPathTests` in
 `test_linters.py` pins both.

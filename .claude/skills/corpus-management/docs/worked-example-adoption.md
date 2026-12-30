@@ -2,8 +2,8 @@
 
 **Document Title:** Worked Example: Adopting the Library into a Running Programme\
 **Document Type:** Guide\
-**Version:** 1.0.4\
-**Date:** 2026-11-19\
+**Version:** 1.0.5\
+**Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/worked-example.md`](../../../../governance/worked-example.md), [`.claude/skills/corpus-management/docs/adopter-guide.md`](adopter-guide.md), [`governance/template-quickstart.md`](../../../../governance/template-quickstart.md), [`governance/template-startup-roadmap.md`](../../../../governance/template-startup-roadmap.md), [`governance/template-implementation-roadmap.md`](../../../../governance/template-implementation-roadmap.md), [`governance/decision-tree.md`](../../../../governance/decision-tree.md)\
@@ -43,7 +43,9 @@ For this adopter the privacy annex is chosen by where the company and its data s
 
 ## Step 3: Substitute roles and identifiers
 
-Every artefact names roles, never people. The adopter maps each role to a real function in a private overlay that it does not commit to the public fork. A worked mapping: [`security/policy-identity-and-access-management.md`](../../../../security/policy-identity-and-access-management.md) names an Owner of Chief Information Security Officer. This company has no CISO, so the part-time engineering-security lead holds that authority; the adopter records the mapping (Chief Information Security Officer to Head of Engineering Security, acting) in its private role-mapping overlay and leaves the artefact's role text unchanged. The library's role vocabulary is [`governance/register-role-authority.md`](../../../../governance/register-role-authority.md), and the overlay is keyed to it. To keep such real values out of the linted tree, the adopter follows the adopter guide's guidance on running the audit toolchain on a fork and keeps the overlay in a directory the linters skip. The adopter must ensure that no named individual is written into a committed artefact.
+One rule comes first and has no exception: the adopter never commits a password, a key, or any other credential, in an overlay or anywhere else, whatever a check reports. Credentials stay in the company's secret manager.
+
+Every artefact names roles, never people. The adopter maps each role to a real function in a private overlay that it does not commit to the public fork. A worked mapping: [`security/policy-identity-and-access-management.md`](../../../../security/policy-identity-and-access-management.md) names an Owner of Chief Information Security Officer. This company has no CISO, so the part-time engineering-security lead holds that authority; the adopter records the mapping (Chief Information Security Officer to Head of Engineering Security, acting) in its private role-mapping overlay and leaves the artefact's role text unchanged. The library's role vocabulary is [`governance/register-role-authority.md`](../../../../governance/register-role-authority.md), and the overlay is keyed to it. To keep such real values out of the linted tree, the adopter follows the adopter guide's guidance on running the audit toolchain on a fork and keeps the overlay in a directory that the PII gate skips; the secret gate reads it all the same. The adopter must ensure that no named individual is written into a committed artefact.
 
 ## Step 4: Phase 1 (days 1 to 90), reach the floor
 
@@ -63,7 +65,8 @@ To stay current with the library the adopter follows the adopter guide's guidanc
 
 - Copying more than the six-artefact floor on day 1. The floor is deliberately small; the Tier 1 (17-document) and sector-conditional sets are grown into, not taken all at once (see [`governance/template-quickstart.md`](../../../../governance/template-quickstart.md) and [`.claude/skills/corpus-management/docs/adopter-guide.md`](adopter-guide.md)).
 - Editing role names into named individuals inside the artefacts. Keep the artefact text role-based and map roles to people in a private overlay only.
-- Committing real role-holders, system names, or credentials into a public fork and tripping [`.claude/skills/corpus-management/tools/lint-pii-in-content.py`](../tools/lint-pii-in-content.py) or [`.claude/skills/corpus-management/tools/lint-secrets-in-content.py`](../tools/lint-secrets-in-content.py). Keep organization-specific values in an exempt overlay directory or out of the committed fork.
+- Committing a credential. A password, a key, or any other credential is never committed, in an overlay or anywhere else, in a public or a private repository. A pass from [`.claude/skills/corpus-management/tools/lint-secrets-in-content.py`](../tools/lint-secrets-in-content.py) does not change this: the check can miss a credential.
+- Committing the names of real role-holders or internal systems into a public fork. Whatever is committed there is published, also in an exempt overlay directory, and [`.claude/skills/corpus-management/tools/lint-pii-in-content.py`](../tools/lint-pii-in-content.py) does not look for names. Keep organization-specific values in an overlay that is not committed to the public fork.
 - Treating the roadmap dates as a contract. A roadmap is a forecast; the value is the sequence and the acceptance criteria, not the exact calendar dates.
 - Adopting the AI artefacts before the security and privacy floor is operating. AI governance is phase 2 and Tier 2 work: it sits on top of the floor, not instead of it.
 

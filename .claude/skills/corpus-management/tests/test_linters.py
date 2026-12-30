@@ -43503,8 +43503,8 @@ class LintCommonHelperTests(unittest.TestCase):
 
     # A call that must keep its caller's stdin, as its argv expression (the
     # HookDescendantIsolationTests.NONPYTHON spelling) mapped to the reason;
-    # such a call passes input= or stdin=subprocess.PIPE instead. None does.
-    STDIN_KEEPING_CALLS: dict[str, str] = {}
+    # such a call passes input=, stdin=subprocess.PIPE or a file of its own instead.
+    STDIN_KEEPING_CALLS: dict[str, str] = {"['git', '-C', str(root), 'cat-file', '--batch']": "reads the object names from the temporary file that staged_versions writes"}
 
     def test_every_subprocess_call_closes_stdin(self) -> None:
         """Every subprocess call in lint_common.py (run, check_output,
@@ -44729,9 +44729,11 @@ class VanishingScratchTests(LinterTestCase):
             and f".claude/skills/corpus-management/tools/{p.name}" not in self.GATES and p.name != "lint_common.py")
         self.assertEqual(others, [])
 
-    # Tools that call the pruned walk directly rather than through the opt-in.
+    # Tools that call the pruned walk directly rather than through the opt-in. The secrets
+    # gate prunes only .git with it, in a copy without a git index; it still reads tests/tmp.
     PRUNED_WALK_CALLERS = (
         "lint-orphan-documents.py",
+        "lint-secrets-in-content.py",
         "lint-stub-documents.py",
     )
 
@@ -49546,7 +49548,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-cobit-iso31000-citations.py CWD F bdb88516b2a7be63c386f9d302b931d8ab6c070b3837e9ea6e619babad61eeff
         lint-cobit-title-text.py CWD F effc72d7b5320bdfb6371840aa67de751c55f1f9d34f358909ac82092bedfba9
         lint-collection-enumeration-consistency.py NO_FS F be222202b9df1a9c628e982cbcbd1f104bca12c2948f6661119359494ee0d37f
-        lint-cross-destination-loads.py OWN F 4979c85bd7e0b78c5f0a42bcf3bccb9d9666cb49edb4593fd2d46ff10d48672d
+        lint-cross-destination-loads.py OWN F b0beb3aa2dcae8273c5b8d3e50d31f38afcb0b1a9fc6e63f053ee94e3decfcd3
         lint-cross-doc-numbers.py CWD F 1e52e0be3d4b626dbadcbb0dff30aaec11e63b6404ca5577ecf5f562ece2b94d
         lint-cross-file-section-names.py CWD F 6e20b7114ab82452d0d9711e80c85235882baae36e108bae7a8ab25eb5830283
         lint-cross-file-section-refs.py CWD F eeaf1d07db7c72f64660a0964614ccb4de1cbd648cfebf94ba96e940b0575c48
@@ -49589,7 +49591,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-narrative-vocabulary.py CWD F c8fa9fd041e2ea8ea7bc246efc1100795b8e69dcab5b218d5d72ae65ca6c66a0
         lint-nested-markdown-links.py ROOT F 36b09b7bb5221bf0c3589f22426453fee35a9744ce451cd54d3518880be0a5d8
         lint-orphan-documents.py NO_FS F de61adef06e991b75b527360833df9a086556eb7b197722c3e36daf5cd0fda56
-        lint-pii-in-content.py CWD F 286d96a428c153f484fe84fcf0142775eff985f1cc730adaf3726bed31599caf
+        lint-pii-in-content.py CWD F 2606afbf9c3c4a4234959c998c64fc0c3cd526affbf17589908c3d2a50297b78
         lint-placeholder-leakage.py CWD F d531485bd45d8e2d60b753835d565a5ebb1eb25903bf18bc16b408aea49987c7
         lint-positional-backlog-tokens.py ROOT F 014dc171dfd4511c153270b53577d62337fe3a5216dfc4f6f95b84d8e4cc80b1
         lint-ref-absence-claims.py ROOT F 40a94f99f24663c9ad01c26a194954d2ae3a5a41d23b8e5982d8c7d43ec44f90
@@ -49597,7 +49599,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-retention-consistency.py OWN F b88e1a9b80c7ec9f6a5dddd822d71b3bafd96c50c62e14c6c16d5e9adc6dd164
         lint-roles.py ROOT F fa17709c4bd944b4536afd791a756e53a0f3040860c813d9c9f2412acef6e886
         lint-scan-scope-parity.py OWN F 3896541e18c4a614d03a959b961b2c75481f3afa90d4c8b6cfb1bd19c3e94565
-        lint-secrets-in-content.py CWD F 1c210aa09247efe62684ddaef51f91693e10fef228562e275865d538898a5a4e
+        lint-secrets-in-content.py CWD F 1d02be5d9370904bd1427c6c0be025ab089789593fae242c0a3a3b5117ee3e9c
         lint-section-anchors.py CWD F 688cdc40949395d5ddbdd41d0e1712c50d08791a7293f259a212b37e81a67e52
         lint-section-placement.py CWD F 99618f1825b64c2734c116b941bc9d9ebc94ccdccd4011dc5a21a58714acf464
         lint-shall-near-uncertainty.py ROOT F 7626c8ce039ceb45128e291e462870551b04242ae6c1083899dcc51a827aeac0
@@ -49623,7 +49625,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-version-bump-recency.py CWD F 8fd558e8fb978be293e66ee1af301c13f517d582bf101f2969c94a8e771d5a72
         lint-version-date-consistency.py OWN F 1ec8a4a0672d9945863963761f009066842a2795459e5921a3c4bc42d8577b0a
         lint-web-corpus-links.py OWN F e69c56be54024ab612c87f8a39f39807334f029426e5e266f860f41ff251479f
-        lint_common.py PASSIVE F b7ef36815880ffe14bb1f4c2aa0b9adef710692977178677e34b0d96ac469802
+        lint_common.py PASSIVE F 54f2c21fdd03af33f88d77e5d58e64fded69d109bf843de338e5a50cb0f92f7e
         matrix_code_parse.py PASSIVE F 62df77ba801019b06afea2a1474836a90dc2e8385f7d99becef9d393c511f622
         measure-regression-timings.py WRITE F 1fca503f14f0629108324b120394fbb6cd21fc8f00e1db21bf3fde01241297be
         nist_csf_reference.py PASSIVE F 4ba36a9172b5e3c4cd873dc1ae2db7425db94310b801c8f343de55b59ee078c7
@@ -68479,7 +68481,8 @@ class CorpusManagementScanScopeTests(unittest.TestCase):
 
         def open_file(p, *args, **kwargs):
             if virtual(p):
-                return io.StringIO(read(p))
+                mode = kwargs.get("mode", args[0] if args else "r")
+                return io.BytesIO(read(p).encode("utf-8")) if "b" in mode else io.StringIO(read(p))
             return original_open(p, *args, **kwargs)
 
         self.stack.enter_context(patch.object(Path, "read_text", read))
@@ -69189,7 +69192,7 @@ class CorpusManagementPackActivationTests(unittest.TestCase):
         man = self._load("core/manifest.toml")
         self.assertEqual(man["schema_version"], 1)
         self.assertEqual(man["pack"]["state"], "active", "compile PR-2 activates the pack")
-        self.assertEqual(man["pack"]["version"], "0.24.1", "0.24.1 makes the engines of gates 3, 24, 39, 48, 54, 58 and 61 report shapes they passed without reading and states this in their clauses, with no public name added (PATCH); the level a changed value, a binding inside a function or class or an import alias needs is the matching row of _RELEASE_CASES in src/tools/pack_release_delta.py, which test_release_level_table runs through the check. The release history in src/README.md describes each version from 0.22.2")
+        self.assertEqual(man["pack"]["version"], "0.25.0", "0.25.0 makes gates 21 and 22 read fenced lines and refuse a file that is not UTF-8 text, adds the optional argument binary_ok to the secret scan, and changes the secret-content and pii-content clauses to state it (MINOR); the level a changed value, a binding inside a function or class or an import alias needs is the matching row of _RELEASE_CASES in src/tools/pack_release_delta.py, which test_release_level_table runs through the check. The release history in src/README.md describes each version from 0.22.2")
         addons = man["addons"]
         self.assertEqual(addons["available"], ["matrix-fit", "claim-fit", "reference-audit", "publication-screening"])
         self.assertEqual(addons["enabled"], [], "every add-on ships disabled in the skeleton")
@@ -72048,12 +72051,12 @@ def _rewrite_slot_share_fixture(test, source, path):
 
 
 class HookDescendantIsolationTests(unittest.TestCase):
-    # lint_common.py holds 17 subprocess call sites: _store_git_text, which held one of
-    # the earlier 18, was removed.
+    # lint_common.py holds 19 subprocess call sites; _git_output and staged_versions, which
+    # read the git index for the secrets gate, hold one each.
     # Each of the five Bash guard hooks starts one Python child of its own: the fail-closed
     # supervisor's decision process, which is the hook file itself under -I.
-    COUNTS = {'.claude/hooks/block-branch-to-main-edit.py': 3, '.claude/hooks/block-unbumped-version-commit.py': 5, '.claude/skills/corpus-management/tools/lint_common.py': 17, '.claude/hooks/block-bulk-git-add.py': 1, '.claude/hooks/block-repeated-tool-failure.py': 1, '.claude/hooks/block-stdin-interpreter.py': 1, '.claude/hooks/block-verification-pipes.py': 1}
-    NONPYTHON = {"['git', '-C', repo, *args]", "['git', '-C', repo_root, 'rev-parse', '--abbrev-ref', 'HEAD']", "['git', '-C', self.pd, 'rev-parse', 'HEAD']", "['git', '-C', str(repo), 'config', 'remote.origin.url', url]", "['git', '-C', str(repo_root), 'rev-parse', '--absolute-git-dir']", "['git', '-C', str(root), 'rev-parse', '--is-inside-work-tree']", "['git', '-C', str(root), *args]", "['git', '-c', 'core.warnAmbiguousRefs=false', '-c', 'trace2.normalTarget=', '-c', 'trace2.perfTarget=', '-c', 'trace2.eventTarget=', '-C', str(REPO), *args]", "['git', 'check-ref-format', '--allow-onelevel', name]", "['git', 'check-ref-format', text]", "['git', 'config', '--file', os.path.join(current, b'config'), '--get', 'core.worktree']", "['git', 'init', '-q', str(repo)]", "['git', 'ls-tree', '-z', '--full-tree', rev, '--', f':(literal){path}']", "['git', 'show', f'{ref}:{path}', '--']", "['git', 'show', f'{ref}:{path}']", "['git', *args]", "['git', *here, '-c', 'core.warnAmbiguousRefs=true', 'rev-parse', '--symbolic-full-name', name]", "['git', *here, 'rev-parse', '--absolute-git-dir']", "['git', *here, 'rev-parse', '--path-format=absolute', '--git-common-dir']", "['git', *here, 'rev-parse', '--path-format=absolute', '--git-path', 'index']", "['git', *here, 'rev-parse', '--show-object-format']", "['git', *here, 'rev-parse', '--show-toplevel']", "['git', *here, 'rev-parse', '--verify', '--quiet', '--end-of-options', name + '^{commit}']", "['git', *here, 'rev-parse', '--verify', '--quiet', '--end-of-options', name]", "['sleep', '60']", "['timeout', '60', 'sleep', '60']", "[git, 'init', '-q', os.path.join(parent, 'real')]", "[git, 'rev-parse', '--git-dir']", "command if command is not None else ['timeout', '60', 'sleep', '60']"}
+    COUNTS = {'.claude/hooks/block-branch-to-main-edit.py': 3, '.claude/hooks/block-unbumped-version-commit.py': 5, '.claude/skills/corpus-management/tools/lint_common.py': 19, '.claude/hooks/block-bulk-git-add.py': 1, '.claude/hooks/block-repeated-tool-failure.py': 1, '.claude/hooks/block-stdin-interpreter.py': 1, '.claude/hooks/block-verification-pipes.py': 1}
+    NONPYTHON = {"['git', '-C', repo, *args]", "['git', '-C', repo_root, 'rev-parse', '--abbrev-ref', 'HEAD']", "['git', '-C', self.pd, 'rev-parse', 'HEAD']", "['git', '-C', str(repo), 'config', 'remote.origin.url', url]", "['git', '-C', str(repo_root), 'rev-parse', '--absolute-git-dir']", "['git', '-C', str(root), 'rev-parse', '--is-inside-work-tree']", "['git', '-C', str(root), *args]", "['git', '-C', str(root), 'cat-file', '--batch']", "['git', '-c', 'core.warnAmbiguousRefs=false', '-c', 'trace2.normalTarget=', '-c', 'trace2.perfTarget=', '-c', 'trace2.eventTarget=', '-C', str(REPO), *args]", "['git', 'check-ref-format', '--allow-onelevel', name]", "['git', 'check-ref-format', text]", "['git', 'config', '--file', os.path.join(current, b'config'), '--get', 'core.worktree']", "['git', 'init', '-q', str(repo)]", "['git', 'ls-tree', '-z', '--full-tree', rev, '--', f':(literal){path}']", "['git', 'show', f'{ref}:{path}', '--']", "['git', 'show', f'{ref}:{path}']", "['git', *args]", "['git', *here, '-c', 'core.warnAmbiguousRefs=true', 'rev-parse', '--symbolic-full-name', name]", "['git', *here, 'rev-parse', '--absolute-git-dir']", "['git', *here, 'rev-parse', '--path-format=absolute', '--git-common-dir']", "['git', *here, 'rev-parse', '--path-format=absolute', '--git-path', 'index']", "['git', *here, 'rev-parse', '--show-object-format']", "['git', *here, 'rev-parse', '--show-toplevel']", "['git', *here, 'rev-parse', '--verify', '--quiet', '--end-of-options', name + '^{commit}']", "['git', *here, 'rev-parse', '--verify', '--quiet', '--end-of-options', name]", "['sleep', '60']", "['timeout', '60', 'sleep', '60']", "[git, 'init', '-q', os.path.join(parent, 'real')]", "[git, 'rev-parse', '--git-dir']", "command if command is not None else ['timeout', '60', 'sleep', '60']"}
     PYTHON_TARGETS = {'block-unbumped-version-commit.py': {"str(d5 / '.claude' / 'hooks' / 'hook.py')", '_fc_os.path.abspath(__file__)'}, 'block-bulk-git-add.py': {'_fc_os.path.abspath(__file__)'}, 'block-repeated-tool-failure.py': {'_fc_os.path.abspath(__file__)'}, 'block-stdin-interpreter.py': {'_fc_os.path.abspath(__file__)'}, 'block-verification-pipes.py': {'_fc_os.path.abspath(__file__)'}}
 
     def test_every_python_descendant_is_isolated(self):
@@ -81812,6 +81815,328 @@ class IntraDocRefsEngineTransferTests(unittest.TestCase):
 
 
 
+class SafetyGateCoverageTests(LinterTestCase):
+    """What the secret and personal data checks (gates 21 and 22) must read and must not print.
+
+    Each test runs a gate's real ``main`` in process against a private git repository in the
+    system temp dir. Every sample value is invented and put together at run time, so no
+    key-shaped or person-shaped text stands in this file.
+    """
+
+    SECRETS = ".claude/skills/corpus-management/tools/lint-secrets-in-content.py"
+    PII = ".claude/skills/corpus-management/tools/lint-pii-in-content.py"
+
+    @staticmethod
+    def _token() -> str:
+        return "gh" + "p_" + "Zq7" * 12
+
+    @staticmethod
+    def _ssn() -> str:
+        return "-".join(("9" * 3, "8" * 2, "7" * 4))
+
+    def _root(self, files, *, git=True) -> Path:
+        """A private root holding ``files`` (relative path to bytes), all tracked when ``git``."""
+        root = self._fixture_base("safety-gate-").resolve()
+        for rel, data in files.items():
+            path = root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        if git:
+            self._git(root, "init", "-q")
+            self._git(root, "add", "-f", "--", *files)
+        return root
+
+    @staticmethod
+    def _git(root, *args, **extra) -> bytes:
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")} | extra
+        return subprocess.run(["git", "-C", str(root), *args], check=True, env=env,
+                              capture_output=True).stdout
+
+    def _lock(self, path) -> None:
+        """Take every permission from ``path``; the fixture cleanup gives them back."""
+        if os.geteuid() == 0:
+            self.skipTest("the superuser reads a file without permission")
+        path.chmod(0)
+
+    def _run_gate(self, script, root, *paths, overlay=(), env=None):
+        """Run ``script``'s main with every root it reads pointed at ``root``."""
+        from contextlib import redirect_stderr, redirect_stdout
+        from unittest.mock import patch
+        mod = load_linter_module(script, "_safety_" + Path(script).stem.replace("-", "_"))
+        import lint_common
+        out, err = io.StringIO(), io.StringIO()
+        with patch.object(mod, "REPO_ROOT", root), \
+                patch.object(mod, "DEFAULT_PATHS", [str(root)]), \
+                patch.object(lint_common, "REPO_ROOT", root), \
+                patch.object(lint_common, "ADOPTER_EXTRA_EXEMPT_DIRS", frozenset(overlay)), \
+                patch.dict(os.environ, {k: v for k, v in os.environ.items()
+                                        if not k.startswith("GIT_")} | (env or {}), clear=True), \
+                redirect_stdout(out), redirect_stderr(err):
+            code = mod.main([script, *map(str, paths)])
+        return code, out.getvalue(), err.getvalue()
+
+    def test_secret_found_whatever_the_ending_or_folder(self):
+        body = f"token = {self._token()}\n".encode()
+        names = (".env", "deploy.sh", "Dockerfile", "conf/app.ini", ".claude/commands/run.md",
+                 ".claude/settings.local", ".working/notes.md", "references/a.md",
+                 "node_modules/x.js", "governance/plain.md")
+        root = self._root({name: body for name in names})
+        code, out, err = self._run_gate(self.SECRETS, root)
+        self.assertEqual(code, 1, out + err)
+        for name in names:
+            with self.subTest(name=name):
+                self.assertIn(f"=== {name} ===", out)
+
+    def test_named_file_is_read_whatever_its_ending(self):
+        root = self._root({"a.md": b"plain\n"})
+        named = root / "new.env"  # not tracked, only named
+        named.write_text(f"token = {self._token()}\n", encoding="utf-8")
+        code, out, err = self._run_gate(self.SECRETS, root, named)
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("=== new.env ===", out)
+
+    def test_secret_check_without_git_reads_every_file(self):
+        # A downloaded copy has no index to list, so the check reads all files and says so.
+        root = self._root({".env": f"k={self._token()}\n".encode(), "a.md": b"plain\n"}, git=False)
+        code, out, err = self._run_gate(self.SECRETS, root)
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("=== .env ===", out)
+        self.assertIn("NOTE:", err)
+
+    def test_secret_check_lists_its_own_repository(self):
+        # A GIT_DIR or index inherited from another repository must not narrow the listing.
+        root = self._root({".env": f"k={self._token()}\n".encode()})
+        other = self._root({"a.md": b"plain\n"})
+        code, out, err = self._run_gate(self.SECRETS, root, env={
+            "GIT_DIR": str(other / ".git"), "GIT_INDEX_FILE": str(other / ".git/index")})
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("=== .env ===", out)
+
+    def test_undecodable_file_is_refused_and_named(self):
+        for script, value in ((self.SECRETS, self._token()), (self.PII, self._ssn())):
+            for label, data in (("bad byte", b"caf\xe9\n"), ("NUL bytes", "plain\n".encode("utf-16-le"))):
+                with self.subTest(gate=Path(script).name, case=label):
+                    root = self._root({"docs2/bad.md": data, "good.md": b"plain\n"})
+                    code, out, err = self._run_gate(script, root)
+                    self.assertEqual(code, 2, out + err)
+                    self.assertIn("ERROR: docs2/bad.md:", err)
+                    self.assertNotIn("OK:", out)
+                    self.assertNotIn("good.md", err)
+            with self.subTest(gate=Path(script).name, case="findings are still reported"):
+                root = self._root({"bad.md": b"\xff\n", "hit.md": f"x {value} y\n".encode()})
+                code, out, err = self._run_gate(script, root)
+                self.assertEqual(code, 2, out + err)
+                self.assertIn("=== hit.md ===", out)
+                self.assertIn("ERROR: bad.md:", err)
+
+    def test_undecodable_file_with_another_ending_is_refused(self):
+        root = self._root({"run.sh": b"echo caf\xe9\n"})
+        code, out, err = self._run_gate(self.SECRETS, root)
+        self.assertEqual(code, 2, out + err)
+        self.assertIn("ERROR: run.sh:", err)
+
+    def test_binary_file_passes_but_a_key_in_it_is_found(self):
+        image = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\xff\xfe"
+        code, out, err = self._run_gate(self.SECRETS, self._root({"logo.png": image}))
+        self.assertEqual(code, 0, out + err)
+        wide = f"k={self._token()}\r\n".encode("utf-16")
+        root = self._root({"logo.png": image + self._token().encode() + b"\x00", "wide.env": wide})
+        code, out, err = self._run_gate(self.SECRETS, root)
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("=== logo.png ===", out)
+        self.assertIn("=== wide.env ===", out)
+
+    def test_key_joined_to_other_text_is_found(self):
+        import tarfile
+        token, key_id = self._token(), "AK" + "IA" + "Q7" * 8
+        held = io.BytesIO()
+        with tarfile.open(fileobj=held, mode="w") as tar:
+            member = tarfile.TarInfo("m")
+            member.size = len(token)
+            tar.addfile(member, io.BytesIO(token.encode()))
+        letter = "\u4e41"  # its low byte is an ASCII letter
+        samples = {
+            "elf.bin": b"\x7fELF\0name\0" + token.encode() + b"\0next\0",
+            "nul.env": f"K={key_id}\0x".encode(),
+            "plain.tar": held.getvalue(),
+            "utf8.env": f"{letter}{key_id}{letter}\n".encode(),
+        }
+        for encoding in ("utf-16", "utf-16-le", "utf-16-be", "utf-32-le", "utf-32-be"):
+            samples[f"{encoding}.env"] = f"{letter}{key_id}{letter}\n".encode(encoding)
+        code, out, err = self._run_gate(self.SECRETS, self._root(samples))
+        self.assertEqual(code, 1, out + err)
+        for name in samples:
+            with self.subTest(name=name):
+                self.assertIn(f"=== {name} ===", out)
+
+    def test_binary_file_without_a_nul_byte_is_read_as_bytes(self):
+        import bz2
+        import gzip
+        pdf = b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n1 0 obj\n<</Type/Catalog>>\nendobj\n%%EOF\n"
+        packed = gzip.compress(b"plain", mtime=0x01020304)
+        # The headers are what is tested, so the NUL bytes these samples may hold are taken out.
+        files = {"a.pdf": pdf, "a.gz": packed.replace(b"\0", b"\x01"),
+                 "a.bz2": bz2.compress(b"plain").replace(b"\0", b"\x01"),
+                 "a.zst": b"\x28\xb5\x2f\xfd\xff\xfe"}
+        code, out, err = self._run_gate(self.SECRETS, self._root(files))
+        self.assertEqual(code, 0, out + err)
+        root = self._root({"b.pdf": pdf + self._token().encode() + b"\n", "c.md": pdf})
+        code, out, err = self._run_gate(self.SECRETS, root)
+        self.assertEqual(code, 2, out + err)
+        self.assertIn("=== b.pdf ===", out)
+        self.assertIn("ERROR: c.md:", err)  # an ending that must be text
+
+    def test_staged_content_is_read_where_the_work_tree_does_not_hold_it(self):
+        body = f"k={self._token()}\n".encode()
+        root = self._root({name: body for name in ("gone.env", "skipped.env", "changed.env")})
+        (root / "gone.env").unlink()
+        self._git(root, "update-index", "--skip-worktree", "skipped.env")
+        (root / "skipped.env").unlink()
+        (root / "changed.env").write_bytes(b"plain\n")
+        code, out, err = self._run_gate(self.SECRETS, root)
+        self.assertEqual(code, 1, out + err)
+        for name in ("gone.env", "skipped.env", "changed.env"):
+            with self.subTest(name=name):
+                self.assertIn(f"=== {name} (staged content) ===", out)
+        self.assertNotIn(self._token(), out + err)
+        with self.subTest("a clean file that is gone passes"):
+            root = self._root({"a.sh": b"plain\n"})
+            (root / "a.sh").unlink()
+            self.assertEqual(self._run_gate(self.SECRETS, root)[0], 0)
+        with self.subTest("a submodule is named"):
+            root = self._root({"a.sh": b"plain\n"})
+            self._git(root, "update-index", "--add", "--cacheinfo", f"160000,{'1' * 40},sub")
+            code, out, err = self._run_gate(self.SECRETS, root)
+            self.assertEqual(code, 0, out + err)
+            self.assertIn("NOTE: sub: a submodule;", err)
+        with self.subTest("content git cannot give is refused and named"):
+            root = self._root({"a.sh": b"plain\n"})
+            (root / "a.sh").unlink()
+            oid = self._git(root, "ls-files", "-s").split()[1].decode()
+            (root / ".git/objects" / oid[:2] / oid[2:]).unlink()
+            code, out, err = self._run_gate(self.SECRETS, root)
+            self.assertEqual(code, 2, out + err)
+            self.assertIn("ERROR: a.sh (staged content):", err)
+
+    def test_staged_content_of_a_locked_folder_is_read(self):
+        root = self._root({"in/.env": f"k={self._token()}\n".encode()})
+        self._lock(root / "in")
+        code, out, err = self._run_gate(self.SECRETS, root)
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("=== in/.env (staged content) ===", out)
+
+    def test_the_index_a_hook_is_given_is_read_too(self):
+        root = self._root({"a.md": b"plain\n", "own.env": f"k={self._token()}\n".encode()})
+        index = root / ".git/hook-index"
+        (root / "hook.env").write_text(f"k={self._token()}\n", encoding="utf-8")
+        (root / "lost.env").write_text(f"k={self._token()}\n", encoding="utf-8")
+        self._git(root, "add", "-f", "hook.env", "lost.env", GIT_INDEX_FILE=str(index))
+        (root / "lost.env").unlink()
+        for given in (str(index), ".git/hook-index"):  # git gives either form
+            with self.subTest(index=given):
+                code, out, err = self._run_gate(self.SECRETS, root, env={"GIT_INDEX_FILE": given})
+                self.assertEqual(code, 1, out + err)
+                for name in ("own.env", "hook.env", "lost.env (staged content)"):
+                    self.assertIn(f"=== {name} ===", out)
+        index.write_bytes(b"no index")
+        with self.assertRaises(SystemExit) as refused:
+            self._run_gate(self.SECRETS, root, env={"GIT_INDEX_FILE": str(index)})
+        self.assertEqual(refused.exception.code, 2)
+
+    def test_file_without_read_permission_is_refused_and_named(self):
+        for script, value in ((self.SECRETS, self._token()), (self.PII, self._ssn())):
+            with self.subTest(gate=Path(script).name):
+                root = self._root({"a.md": b"plain\n", "hit.md": f"x {value} y\n".encode()})
+                self._lock(root / "a.md")
+                code, out, err = self._run_gate(script, root)
+                self.assertEqual(code, 2, out + err)
+                self.assertIn("ERROR: a.md:", err)
+                self.assertIn("=== hit.md ===", out)
+
+    def test_file_over_the_size_bound_is_refused_and_named(self):
+        from unittest.mock import patch
+        engine = load_linter_module(self.SECRETS, "_safety_bound")._engine()
+        root = self._root({"big.bin": b"\0" * 1001, "gone.bin": b"\0" * 1002, "full.bin": b"\0" * 1000,
+                           "hit.md": f"{self._token()}\n".encode()})
+        (root / "gone.bin").unlink()
+        with patch.object(engine, "MAX_BYTES", 1000):
+            code, out, err = self._run_gate(self.SECRETS, root)
+        self.assertEqual(code, 2, out + err)
+        self.assertIn("ERROR: big.bin:", err)
+        self.assertIn("ERROR: gone.bin (staged content):", err)
+        self.assertNotIn("full.bin", err)
+        self.assertIn("=== hit.md ===", out)
+
+    def test_copy_inside_another_repository_is_read_in_full(self):
+        # The outer index does not name the copy's files, so it must not stand in for a list.
+        outer = self._root({"a.md": b"plain\n"})
+        copy = outer / "copy"
+        copy.mkdir()
+        (copy / ".env").write_text(f"k={self._token()}\n", encoding="utf-8")
+        code, out, err = self._run_gate(self.SECRETS, copy)
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("=== .env ===", out)
+        self.assertIn("NOTE:", err)
+
+    def test_file_name_with_a_line_break_is_read(self):
+        name = "a\nb \u00e9.env"
+        code, out, err = self._run_gate(
+            self.SECRETS, self._root({name: f"k={self._token()}\n".encode()}))
+        self.assertEqual(code, 1, out + err)
+        self.assertIn(f"=== {name} ===", out)
+
+    def test_untracked_overlay_file_is_read_for_secrets(self):
+        root = self._root({"a.md": b"plain\n"})
+        (root / "my-overlay").mkdir()
+        (root / "my-overlay/new.md").write_text(f"{self._token()}\n", encoding="utf-8")
+        code, out, err = self._run_gate(self.SECRETS, root, overlay={"my-overlay"})
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("=== my-overlay/new.md ===", out)
+
+    def test_overlay_exemption_holds_for_personal_data_only(self):
+        body = f"{self._token()}\n{self._ssn()}\n".encode()
+        # The walk lists the first ending; only the git index names the second.
+        root = self._root({"my-overlay/a.md": body, "my-overlay/.env": body, "ai/a.md": b"plain\n"})
+        code, out, err = self._run_gate(self.SECRETS, root, overlay={"my-overlay"})
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("=== my-overlay/a.md ===", out)
+        self.assertIn("=== my-overlay/.env ===", out)
+        code, out, err = self._run_gate(self.PII, root, overlay={"my-overlay"})
+        self.assertEqual(code, 0, out + err)
+        code, out, err = self._run_gate(self.PII, root)
+        self.assertEqual(code, 1, out + err)
+
+    def test_no_found_value_is_printed(self):
+        personal = {
+            "email address": "pat.sample" + "@" + "invented-firm.io",
+            "US SSN pattern": self._ssn(),
+            "US phone number": "-".join(("212", "555", "0" * 4)),
+            "public IPv4 address": ".".join(("9",) * 4),
+            "postal address fragment": " ".join(("77", "Invented", "Street")),
+        }
+        root = self._root({"a.md": "".join(f"x {v} y\n" for v in personal.values()).encode()})
+        code, out, err = self._run_gate(self.PII, root)
+        self.assertEqual(code, 1, out + err)
+        for label, value in personal.items():
+            with self.subTest(label=label):
+                self.assertIn(label, out)
+                self.assertNotIn(value, out + err)
+        key_id = "AK" + "IA" + "Q7" * 8
+        root = self._root({"a.md": f"{self._token()}\n{key_id}\n".encode()})
+        code, out, err = self._run_gate(self.SECRETS, root)
+        self.assertEqual(code, 1, out + err)
+        for value in (self._token(), key_id):
+            self.assertNotIn(value[:len(value) // 2 + 1], out + err)
+
+    def test_commit_hook_runs_the_secret_check_for_every_file(self):
+        # A file filter on the hook would skip a commit that holds only, say, a .env file.
+        config = (REPO_ROOT / ".pre-commit-config.yaml").read_text(encoding="utf-8")
+        entry = config.split("- id: lint-secrets-in-content\n", 1)[1].split("- id: ", 1)[0]
+        self.assertIn("pass_filenames: false", entry)
+        self.assertIn("always_run: true", entry)
+        self.assertNotRegex(entry, r"(?m)^\s*(files|types|types_or|exclude):")
+
+
 class SecretsInContentEngineTransferTests(unittest.TestCase):
     """gate 21 engine after the engine/wrapper split (Pattern A):
     SECRET_PATTERNS + scan live in the pack engine; the wrapper keeps a
@@ -81833,9 +82158,7 @@ class SecretsInContentEngineTransferTests(unittest.TestCase):
         self.assertEqual(len(self.engine.SECRET_PATTERNS), 14)
 
     def _scan(self, doc):
-        from unittest.mock import patch
-        with patch.object(self.engine, "read_text_safe", return_value=doc):
-            return self.engine.scan(REPO_ROOT / "risk/d.md")
+        return self.engine.scan_bytes(doc.encode("utf-8"))
 
     def test_aws_key_detected_and_redacted(self):
         # AWS documentation-format example key (AKIA + 16); this test file is
@@ -81850,9 +82173,15 @@ class SecretsInContentEngineTransferTests(unittest.TestCase):
     def test_clean_content_no_finding(self):
         self.assertEqual(self._scan("just some ordinary prose, no secrets here.\n"), [])
 
-    def test_fenced_secret_skipped(self):
-        doc = "```\nAKIA" + "IOSFODNN7EXAMPLE" + "\n```\n"
-        self.assertEqual(self._scan(doc), [])
+    def test_fenced_secret_reported(self):
+        # Reverses test_fenced_secret_skipped, which pinned the fault: a key inside a
+        # code fence is a key, and a fence in a non-Markdown file hid the rest of it.
+        key = "AK" + "IA" + "Q7" * 8
+        for doc, line in ((f"```\n{key}\n```\n", 2), (f"~~~\nx\n{key}\n", 3),
+                          (f"``` {key}\n```\n", 1)):
+            with self.subTest(line=line):
+                self.assertEqual([(f[0], f[1]) for f in self._scan(doc)],
+                                 [(line, "AWS Access Key ID")])
 
     def test_one_finding_per_line(self):
         doc = "AKIA" + "IOSFODNN7EXAMPLE" + " ghp_" + ("a" * 36) + "\n"
@@ -82012,6 +82341,13 @@ class PiiInContentEngineTransferTests(unittest.TestCase):
             self.assertEqual(
                 [f for f in self._scan(doc) if f[1] == "email address"], [],
                 f"reserved email against a UTS-46-disallowed boundary must stay exempt: {doc!r}")
+
+    def test_fenced_personal_data_reported(self):
+        ssn = "-".join(("9" * 3, "8" * 2, "7" * 4))
+        for doc, line in ((f"```\n{ssn}\n```\n", 2), (f"~~~\nx\n{ssn}\n", 3)):
+            with self.subTest(line=line):
+                self.assertEqual([(f[0], f[1]) for f in self._scan(doc)],
+                                 [(line, "US SSN pattern")])
 
     def test_ssn_and_phone_flagged(self):
         found = self._scan("SSN 123-45-6789 phone (415) 555-0142 here.\n")

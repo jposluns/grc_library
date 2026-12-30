@@ -11,7 +11,9 @@ sign, "section(s)", "clause(s)" or a standard designator, or later in a list of
 four-part clause numbers one of these opens; a match with a port, a CIDR suffix or a
 URL scheme in the same token is never treated as a citation), and postal
 street-address fragments.
-Lines inside fenced code blocks are skipped (the shared fence-aware scan).
+Every line is read, inside a fenced code block or not. A file that is not UTF-8 text
+is never passed in silence: ``scan`` raises ``UnicodeError``. The findings hold the
+matched values, so a caller must not print them.
 
 Engine/wrapper split: this engine carries the detection regexes (``EMAIL_RE``, ``US_SSN_RE``,
 ``US_PHONE_RE``, ``IPV4_RE``, ``STREET_RE``), the IP filters (``is_documentation_ip``,
@@ -24,7 +26,8 @@ module-global ``scan`` shim delegating here so the scan-scope regression test (w
 ``example_domains`` as a keyword so the engine carries no grc-specific allow-list; the wrapper
 supplies it. The engine is scope-free and repository-root-free.
 
-Exit codes (the wrapper returns these): 0 clean; 1 one or more findings.
+Exit codes (the wrapper returns these): 0 clean; 1 one or more findings; 2 a file
+could not be read as text.
 """
 
 from __future__ import annotations
@@ -41,7 +44,7 @@ except ImportError:  # bare adopter clone without idna: degrade to the FN-safe a
     _HAVE_IDNA = False
 
 try:
-    from aiqt_corpus import iter_non_code_lines, read_text_safe
+    from aiqt_corpus import read_text_safe
 except ImportError as exc:  # fail loud: broken setup, never silently worked around
     raise SystemExit(
         "gate_lint_pii_in_content: cannot import the AIQT generic core (aiqt_corpus); "
@@ -253,11 +256,17 @@ def _email_domain_complete(line: str, end: int) -> bool:
 
 
 def scan(path: Path, *, example_domains) -> list[tuple[int, str, str]]:
+    """Findings in ``path`` as ``(line number, label, matched value)``.
+
+    Raises UnicodeError when the file is not UTF-8 text. A NUL byte counts as not
+    text: UTF-16 without a byte order mark decodes as UTF-8 with a NUL between the
+    letters, and no pattern would match it.
+    """
     findings: list[tuple[int, str, str]] = []
     text = read_text_safe(path)
-    if text is None:
-        return findings
-    for lineno, line in iter_non_code_lines(text):
+    if text is None or "\0" in text:
+        raise UnicodeError(f"{path}: not UTF-8 text")
+    for lineno, line in enumerate(text.splitlines(), start=1):
         # Email addresses
         for m in EMAIL_RE.finditer(line):
             local, domain = m.group(1), m.group(2).lower()
