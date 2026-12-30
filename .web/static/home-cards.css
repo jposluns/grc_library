@@ -1,22 +1,14 @@
-/* Keep the description aligned with the card's title and figure. */
-.entries .entry-with-link > a { padding-bottom: 0; }
-.entries .entry-with-link > .d { display: block; padding-bottom: 0.3rem; }
+/* A small gap between the two boxes beside "About this project". */
+.region .about + .about { margin-top: 0.6rem; }
 
-/* Use the baseline inline link style inside the description. */
-.entries .d > a {
-  display: inline;
-  padding: 0;
-  color: var(--link);
-  text-decoration: underline var(--rule-strong) 1px;
-  text-underline-offset: 0.18em;
-}
-.entries .d > a::before { content: none; }
-.entries .d > a:hover {
-  color: var(--link-hover);
-  text-decoration-color: currentColor;
-}
-
-@media (max-width: 1000px) {
-  .entries .entry-with-link > a { grid-template-areas: "n t" "n m"; }
-  .entries .entry-with-link > .d { margin-left: 3rem; }
-}
+/* Two cards keep a link in their text. The first link of the card draws the frame round the whole card, and a click
+   anywhere in the card opens it; the link in the text lies above it. */
+.entries .card-with-link { position: relative; align-content: start; }
+.entries .card-with-link > a { border: 0; padding: calc(1rem + 1px) calc(1.1rem + 1px) 0; }
+.entries .card-with-link > a::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--rule); border-radius: 4px; }
+.entries .card-with-link > a:hover::after { border-color: var(--rule-strong); }
+.entries .card-with-link > a:focus-visible { outline: none; }
+.entries .card-with-link > a:focus-visible::after { outline: 3px solid var(--focus); outline-offset: 2px; }
+.entries .card-with-link > .d { padding: 0 calc(1.1rem + 1px) calc(1.1rem + 1px); }
+.entries .card-with-link > .d a { display: inline; position: relative; z-index: 1; padding: 0; border: 0; color: var(--link); text-decoration: underline var(--rule-strong) 1px; text-underline-offset: 0.18em; }
+.entries .card-with-link > .d a:hover { color: var(--link-hover); text-decoration-color: currentColor; }

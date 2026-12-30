@@ -1,0 +1,23 @@
+/* The full text of a document on its own page (templates-draft/document.html).
+   The renderer (.web/md_render.py) sets classes and never a style attribute, so
+   the content policy (style-src 'self') holds. Colours come from the palette. */
+
+/* Column alignment of a Markdown table. */
+.doc-body .align-left { text-align: left; }
+.doc-body .align-center { text-align: center; }
+.doc-body .align-right { text-align: right; }
+
+/* A column keeps a readable width: a table with many columns grows past the
+   text and scrolls inside its own box. */
+.doc-body :is(th, td) { min-width: 7.5rem; }
+.doc-body :is(th, td):first-child { min-width: 5rem; }
+
+.doc-body hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
+.doc-body hr + h2 { margin-top: 0; }
+.doc-body > :last-child { margin-bottom: 0; }
+.doc-body :is(h5, h6) { font: 700 1rem/1.4 "Public Sans", system-ui, sans-serif; margin: 1.2rem 0 0.4rem; }
+
+/* The second link after a link to a document: the same document on GitHub. */
+a.origin { font-size: 0.85em; color: var(--text-muted); }
+.plan li a.origin { color: var(--text-muted); text-decoration: underline; }
+a.origin:hover, .plan li a.origin:hover { color: var(--link-hover); }

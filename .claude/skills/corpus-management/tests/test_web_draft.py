@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The promoted site tree (the rebuild on the shared family site template,
-baseline 1.18.0, flipped to the site root at the draft-site promotion).
+baseline 1.20.1, flipped to the site root at the draft-site promotion).
 
 What is locked here, each test failing without its feature:
 
@@ -58,7 +58,7 @@ What is locked here, each test failing without its feature:
    text, wired the way search.js expects; type and area are search.js facet
    groups (item 27), each type chip counting the corpus-area rows its type
    page shows; the root specifications open on GitHub under the one area label
-   the type pages give them; every document page's Next and the Browse page
+   the type pages give them; every document page's top bar and the Browse page
    lead to the index; the index and Browse prose about the list holds for the
    rendered rows.
 10. The executive layer (design D items D1 and D3, section 4.1 branch 2):
@@ -332,14 +332,15 @@ What is locked here, each test failing without its feature:
    1.7.0 changed, matrix.js and the overflow check, which 1.8.0 changes or
    adds, and the 1.10.0 card fonts), carry their releases' digests in the pin,
    in the repository and, for the served ones, in the draft copy, except
-   scheme.js, which the 1.18.0 move changes and which carries its 1.18.0
-   SHA256SUMS digest; the file
+   scheme.js, which the 1.18.0 and 1.20.1 moves change, and the overflow
+   check, which the 1.20.1 move changes: both carry their 1.20.1 SHA256SUMS
+   digests; the file
    RELEASE_1_11_0_DIGESTS pins (item 49) carries 1.11.0's, the files
-   RELEASE_1_12_4_DIGESTS pins (item 51) carry their 1.18.0 SHA256SUMS
+   RELEASE_1_12_4_DIGESTS pins (item 51) carry their 1.20.1 SHA256SUMS
    digests, which that table holds, RELEASE_1_16_0_DIGESTS (item 51)
-   holds the 1.18.0 SHA256SUMS digests of the 6 copied files the 1.16.0
-   move changes, and RELEASE_1_18_0_DIGESTS (item 51) holds the 1.18.0
-   SHA256SUMS digests of the 8 copied files the 1.18.0 move changes; the
+   holds the 1.20.1 SHA256SUMS digests of the 6 copied files the 1.16.0
+   move changes, and RELEASE_1_18_0_DIGESTS (item 51) holds the 1.20.1
+   SHA256SUMS digests of 7 of the 8 copied files the 1.18.0 move changed; the
    card builder and
    its fonts are never served, and the live card is unchanged (a card change
    waits for the owner's approval); the overflow check is pinned
@@ -376,7 +377,7 @@ What is locked here, each test failing without its feature:
    rail anchors equal the register's sections; the page sits under the
    Crosswalk bar section, carries the aligned-to-not-certified caveat, and is
    linked from the crosswalk caveats block, the comply Not listed section, and
-   the crosswalk card description on the landing page. The
+   the last words of the landing page's crosswalk card. The
    heading joins the ID and version only in the safe publisher forms (ISO/IEC
    colon and IEEE hyphen for a version that is exactly a four-digit year, the
    ID alone where the version repeats the ID or its last token); every other
@@ -385,7 +386,7 @@ What is locked here, each test failing without its feature:
    headings and lines, synthetic rule-edge rows, and a whole-register
    preservation test over all 257 rows; the scope sentence claims only what
    the register records and counts the main-table instruments; comply and
-   crosswalk wording names the register, and their links and the landing link
+   crosswalk wording names the register, and their links and the landing card
    use the "Standards & frameworks" label; no raw backtick reaches an entry; and the flat register
    view keeps its heading-free input contract while the section reader
    requires headings.
@@ -399,8 +400,8 @@ What is locked here, each test failing without its feature:
    that the no-JS list runs newest first; the landing page scopes its
    crosswalk card's count to the full table, glosses the governance rule pack,
    and holds four Start here cards in order: Browse the library, Meet an
-   obligation, Open the crosswalk, and Search the library, with inline links
-   to the domain list and standards register and only computed labels; the
+   obligation, Open the crosswalk, and Search the library, two of them with
+   one link more in their text (site standard 1.3) and only computed counts; the
    govern type clauses read
    generic singular; and the policies page names the domains with no policy or
    template of their own.
@@ -436,8 +437,8 @@ What is locked here, each test failing without its feature:
    before and after measurements were taken in a browser.
 47. The decision narratives index takes its kind's name,
    /decide/decision-narratives/, and the old /decide/choices/ address
-   redirects there; the domain pages label their tour steps "Next on the tour"
-   in the unchanged tour order; and every trade programme page the combined
+   redirects there; only the pages on which the reader does a task keep a Next
+   block (baseline 1.20.1); and every trade programme page the combined
    reverse section covers renders the shared control-area table.
 48. Five held instruments join the crosswalk: ISO/IEC 27002, ISO 31000,
    ISO/IEC 27701, the LGPD and the PIPL each have a page under Also in the
@@ -460,25 +461,25 @@ What is locked here, each test failing without its feature:
 50. Baseline 1.11.1, as item 51 updates it (CHANGELOG 1.11.1: every site
    moves, by replacing baseline.css, with no markup change; spec section
    7.19): 1.11.1 changed 2 files grc copies (baseline.css and the card
-   builder) and added no file; 1.12.4 changes both again, and the 1.16.0
-   and 1.18.0 moves each change both once more, so they carry the 1.18.0
+   builder) and added no file; 1.12.4 changes both again, and the 1.16.0,
+   1.18.0 and 1.20.1 moves each change both once more, so they carry the 1.20.1
    SHA256SUMS digests RELEASE_1_12_4_DIGESTS holds (item 51), which
    RELEASE_1_16_0_DIGESTS and RELEASE_1_18_0_DIGESTS also hold.
 51. Baseline 1.12.4 (maintainer decisions
    2026-11-14 16:06Z and 2026-11-15 13:14Z): the pin named 1.12.4, then
-   1.16.0 and, since the 1.18.0 move, names 1.18.0, and the
+   1.16.0, 1.18.0 and, since the 1.20.1 move, names 1.20.1, and the
    7 files grc copies whose 1.12.4 SHA256SUMS digest differs from 1.11.1's
    (NOTICE.md, baseline.css, fonts.css, palettes.css, the palette gate, the
    card builder and the new fonts/dancing-script-wght-normal.ttf,
-   RELEASE_1_12_4_DIGESTS, which holds their 1.18.0 SHA256SUMS digests)
+   RELEASE_1_12_4_DIGESTS, which holds their 1.20.1 SHA256SUMS digests)
    carry those digests in the pin, in the repository and, for the served
-   ones, in the served copy; RELEASE_1_16_0_DIGESTS holds the 1.18.0
+   ones, in the served copy; RELEASE_1_16_0_DIGESTS holds the 1.20.1
    SHA256SUMS digests of the 6 copied files the 1.16.0 move changes
    (LICENSE, NOTICE.md, marks/NOTICE.md, baseline.css, rail.js and the
-   card builder), and RELEASE_1_18_0_DIGESTS holds the 1.18.0 SHA256SUMS
-   digests of the 8 copied files the 1.18.0 move changes (NOTICE.md,
-   baseline.css, palettes.css, copy.js, scheme.js, select.js, the palette
-   gate and the card builder); the removed
+   card builder), and RELEASE_1_18_0_DIGESTS holds the 1.20.1 SHA256SUMS
+   digests of 7 of the 8 copied files the 1.18.0 move changed (NOTICE.md,
+   baseline.css, palettes.css, copy.js, scheme.js, the palette gate and the
+   card builder; the eighth, select.js, left at the 1.20.1 move); the removed
    fonts/dancing-script-latin-wght-normal.woff2 is neither pinned nor
    served, and every font the served fonts.css names is a pinned file. The
    files 1.12.4 adds that grc does not copy (tools/build_icons.py and the
@@ -495,6 +496,7 @@ import json
 import os
 import re
 import shutil
+import string
 import subprocess
 import sys
 import tempfile
@@ -513,7 +515,7 @@ from unittest import mock
 # (<root>/.claude/skills/corpus-management/tests/).
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
-# The draft CSP, copied from baseline 1.18.0 SPECIFICATION.md section 9
+# The draft CSP, copied from baseline 1.20.1 SPECIFICATION.md section 9
 # (unchanged since 1.3.1), the shared policy for draft pages; build.py must
 # carry it byte for byte.
 SPEC_SECTION_9_CSP = (
@@ -566,22 +568,24 @@ RELEASE_1_10_0_CARD_DIGESTS = {
 # that 1.11.0 to 1.12.4 leave byte-identical (matrix.js and
 # .claude/skills/corpus-management/tools/check_overflow.js, which the site pins beside the palette gate, spec
 # section 4 item 3), of search.js, which 1.7.0 changed, and of scheme.js,
-# which 1.6.0 added (since the 1.18.0 move, which changes scheme.js, its
-# entry is its 1.18.0 SHA256SUMS digest, which RELEASE_1_18_0_DIGESTS below
-# also holds); every other pinned file not named in this table, the
+# which 1.6.0 added (since the 1.20.1 move, which changes scheme.js and the
+# overflow check, their entries are their 1.20.1 SHA256SUMS digests;
+# RELEASE_1_18_0_DIGESTS below also holds that of scheme.js); every other
+# pinned file not named in this table, the
 # card-font table above, RELEASE_1_11_0_DIGESTS, RELEASE_1_12_4_DIGESTS,
 # RELEASE_1_16_0_DIGESTS or RELEASE_1_18_0_DIGESTS below is unchanged from
-# 1.6.1. 1.9.2 itself changes only
+# 1.6.1, except logos/cleanlanguage.svg, which 1.20.1 changes and
+# SiteBaseline1201Tests pins. 1.9.2 itself changes only
 # .claude/skills/corpus-management/tools/build_card.js and the documents, none of which grc copied then.
 RELEASE_1_9_2_DIGESTS = {
     ".web/baseline/scheme.js":
-        "c6848645322d3907b76062078103af02b525c857b0ad6465d92bd20de630ac5f",
+        "f19e96b8f5fa927b3cd540dc91edeba00bbb96a9817297d6287b8bbad1c8c9f8",
     ".web/baseline/search.js":
         "ff39a504d988c51510be466b2ad7e5eb2edf8299eead35b4070a20ac768359bb",
     ".web/baseline/matrix.js":
         "ae3641b09640f76ee67acb371327f3158fe4c8ec11977c5fbb9f442183dd1ebf",
     ".web/site-card/check_overflow.js":
-        "8e50e8f311516ae4ed7ed653ce24d4c727530e081f44ba9f55af32e9c0d4ba01",
+        "91b04ec02b80a430738f3d50ec79efbb2d5e403e99a2bb2d39c570263c67c313",
 }
 # The baseline 1.11.0 SHA256SUMS digest of the 1 file grc copies that
 # 1.11.0 adds and 1.11.1 to 1.12.4 leave byte-identical (CHANGELOG 1.11.0):
@@ -600,10 +604,10 @@ RELEASE_1_11_0_DIGESTS = {
 # TrueType file), palettes.css, the palette gate, the card builder, and
 # fonts/dancing-script-wght-normal.ttf, which replaces the removed
 # fonts/dancing-script-latin-wght-normal.woff2. The table keeps the name
-# it took at the 1.12.4 move, but since the 1.18.0 move each digest in it
-# is its file's entry in the 1.18.0 SHA256SUMS: NOTICE.md, baseline.css,
+# it took at the 1.12.4 move, but since the 1.20.1 move each digest in it
+# is its file's entry in the 1.20.1 SHA256SUMS: NOTICE.md, baseline.css,
 # palettes.css, the palette gate and the card builder carry the digests
-# 1.18.0 gives them (they differ from the ones the 1.16.0 pin held, and
+# 1.20.1 gives them (they differ from the ones the 1.18.0 pin held, and
 # RELEASE_1_18_0_DIGESTS below checks them again with the other copied
 # files the 1.18.0 move changes), and the other 2 digests (fonts.css and
 # the Dancing Script font) are unchanged from the 1.12.4 pin.
@@ -611,75 +615,76 @@ RELEASE_1_11_0_DIGESTS = {
 # RELEASE_1_16_0_DIGESTS, RELEASE_1_11_0_DIGESTS,
 # RELEASE_1_10_0_CARD_DIGESTS, RELEASE_1_9_2_DIGESTS or the set the 1.9.2
 # comment above names as unchanged from 1.6.1, and every digest in the pin
-# equals its file's entry in the 1.18.0 SHA256SUMS, so the pin's version
-# is 1.18.0.
+# equals its file's entry in the 1.20.1 SHA256SUMS, so the pin's version
+# is 1.20.1.
 RELEASE_1_12_4_DIGESTS = {
     ".web/baseline/NOTICE.md":
-        "05efd4d0ca2b590a77f011a98e965946931d7042f5e2d6b12a1d793840b628c8",
+        "c944a8469f2b05c300d9c5d5515c9ef6cebca1191e482ba537f9afefeebe3388",
     ".web/baseline/baseline.css":
-        "f08a798627fccf12b3b46e51900dbd69bb4035f5a2e9d5667e8b3717ff6653bf",
+        "3df5cd4e8b9cc7726f18e27f13264e018e8ab1e159e7054d2bba945b8b1153db",
     ".web/baseline/fonts.css":
         "b9573d444f52dc81cae6e2620aedfe819976858bd7224bfa721ec00b8880dfad",
     ".web/baseline/fonts/dancing-script-wght-normal.ttf":
         "21808625578fe8d8cd10cb684be546dca077b27cd03a53a2f1ec11dc743c924c",
     ".web/baseline/palettes.css":
-        "437e709fb66b33a9109cb0a47ab8865f3d403d6fc7011354d182e56d9313f40e",
+        "2fc4a2d1502653c8f4b57e32f630cead8cc3ac26a2dc1452c3f47ffab7567cb6",
     ".web/site-card/build_card.js":
-        "57e3463d46736b1104a54dab7f5dd27bed9295a528a9ce633c330a2281279b65",
+        "42417495c9ee86b8bf60aaf0a563420705e823842964f787a84136b5fca1ae0d",
     ".web/site-card/check_palette.py":
-        "ccee1e18fec8c0c9af400dbb6fd951ae2e3b91c0e05223efd69e8390d76d7c17",
+        "06e505137a8a5ed1e6d24663de252ef7aadcb99c0fe20e44e40a7bdc22198c9c",
 }
 # The 6 copied files whose digest the move from the 1.12.4 pin to 1.16.0
 # changes. The table keeps the name it took at the 1.16.0 move, but since
-# the 1.18.0 move each digest in it is the entry of that file in the
-# 1.18.0 SHA256SUMS: LICENSE (line 3), NOTICE.md (line 4), marks/NOTICE.md
+# the 1.20.1 move each digest in it is the entry of that file in the
+# 1.20.1 SHA256SUMS: LICENSE (line 3), NOTICE.md (line 4), marks/NOTICE.md
 # (line 70), baseline.css (line 7), rail.js (line 78) and the card builder
 # (tools/build_card.js, line 126). NOTICE.md, baseline.css and the card builder
-# carry the digests 1.18.0 gives them, which RELEASE_1_18_0_DIGESTS below
-# also holds, and the other 3 are unchanged from the 1.16.0 pin. The pin
+# carry the digests 1.20.1 gives them, which RELEASE_1_18_0_DIGESTS below
+# also holds, marks/NOTICE.md carries its 1.20.1 digest, and the other 2 are
+# unchanged from the 1.16.0 pin. The pin
 # linter checks only that the pin and the copies agree with each other;
 # this table ties each copy to the release itself.
 RELEASE_1_16_0_DIGESTS = {
     ".web/baseline/LICENSE":
         "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     ".web/baseline/NOTICE.md":
-        "05efd4d0ca2b590a77f011a98e965946931d7042f5e2d6b12a1d793840b628c8",
+        "c944a8469f2b05c300d9c5d5515c9ef6cebca1191e482ba537f9afefeebe3388",
     ".web/baseline/marks/NOTICE.md":
-        "50ad83e823faacee589bc3bbb88b7f3fc77efbdd270a89d7584d1bbd421cd04e",
+        "4aff03bb8a7d2b48d49801867df4ec0eeacb2fa3f333cdb77c52f06b503e31c5",
     ".web/baseline/baseline.css":
-        "f08a798627fccf12b3b46e51900dbd69bb4035f5a2e9d5667e8b3717ff6653bf",
+        "3df5cd4e8b9cc7726f18e27f13264e018e8ab1e159e7054d2bba945b8b1153db",
     ".web/baseline/rail.js":
         "83a27465fe49c60282e31306a64d3c19c98bd13dc8125fa75fb2a3c9c74d3bc2",
     ".web/site-card/build_card.js":
-        "57e3463d46736b1104a54dab7f5dd27bed9295a528a9ce633c330a2281279b65",
+        "42417495c9ee86b8bf60aaf0a563420705e823842964f787a84136b5fca1ae0d",
 }
-# The baseline 1.18.0 SHA256SUMS digests of the 8 copied files whose
-# digest the move from the 1.16.0 pin to 1.18.0 changes (the template
-# owner's 1.18.0 notice, its From 1.16.0 row; grc has not adopted the
-# shared install steps, so the row's steps/ folder is not copied), each
-# the entry of that file in the 1.18.0 SHA256SUMS: NOTICE.md (line 4),
-# baseline.css (line 7), copy.js (line 9), palettes.css (line 77), scheme.js
-# (line 102), select.js (line 104), the card builder (tools/build_card.js,
-# line 126) and the palette gate (tools/check_palette.py, line 134). The pin
-# linter checks only that the pin and the copies agree with each other;
-# this table ties each copy to the release itself.
+# The 1.20.1 SHA256SUMS digests of 7 of the 8 copied files whose digest the
+# move from the 1.16.0 pin to 1.18.0 changed (the template owner's 1.18.0
+# notice, its From 1.16.0 row). The eighth was select.js: no page of this
+# site loads it, so it left the pin at the 1.20.1 move, as step 1 of the
+# 1.20.0 notice says. The table keeps the name it took at the 1.18.0 move,
+# but since the 1.20.1 move each digest in it is the entry of that file in
+# the 1.20.1 SHA256SUMS: NOTICE.md (line 4), baseline.css (line 7), copy.js
+# (line 9, unchanged from 1.18.0), palettes.css (line 77), scheme.js (line
+# 98), the card builder (tools/build_card.js, line 126) and the palette gate
+# (tools/check_palette.py, line 134). The pin linter checks only that the
+# pin and the copies agree with each other; this table ties each copy to the
+# release itself.
 RELEASE_1_18_0_DIGESTS = {
     ".web/baseline/NOTICE.md":
-        "05efd4d0ca2b590a77f011a98e965946931d7042f5e2d6b12a1d793840b628c8",
+        "c944a8469f2b05c300d9c5d5515c9ef6cebca1191e482ba537f9afefeebe3388",
     ".web/baseline/baseline.css":
-        "f08a798627fccf12b3b46e51900dbd69bb4035f5a2e9d5667e8b3717ff6653bf",
+        "3df5cd4e8b9cc7726f18e27f13264e018e8ab1e159e7054d2bba945b8b1153db",
     ".web/baseline/copy.js":
         "859cec0e53aa18d38455c9109466b1adde230a16fb856b93734b72a4e18b8822",
     ".web/baseline/palettes.css":
-        "437e709fb66b33a9109cb0a47ab8865f3d403d6fc7011354d182e56d9313f40e",
+        "2fc4a2d1502653c8f4b57e32f630cead8cc3ac26a2dc1452c3f47ffab7567cb6",
     ".web/baseline/scheme.js":
-        "c6848645322d3907b76062078103af02b525c857b0ad6465d92bd20de630ac5f",
-    ".web/baseline/select.js":
-        "332deb77643169d1a4fb41c87e528d6c411469fea175cfedfdd7b5574c80b7e8",
+        "f19e96b8f5fa927b3cd540dc91edeba00bbb96a9817297d6287b8bbad1c8c9f8",
     ".web/site-card/build_card.js":
-        "57e3463d46736b1104a54dab7f5dd27bed9295a528a9ce633c330a2281279b65",
+        "42417495c9ee86b8bf60aaf0a563420705e823842964f787a84136b5fca1ae0d",
     ".web/site-card/check_palette.py":
-        "ccee1e18fec8c0c9af400dbb6fd951ae2e3b91c0e05223efd69e8390d76d7c17",
+        "06e505137a8a5ed1e6d24663de252ef7aadcb99c0fe20e44e40a7bdc22198c9c",
 }
 # The self-hosted fonts grc copies from 1.12.4 (the 1.12.4
 # SHA256SUMS fonts/ entries): Dancing Script is now the upstream .ttf, and
@@ -1173,6 +1178,19 @@ def _replay_live_counts(rows, groups, query="", active=None):
             for v in dict.fromkeys(row["tokens"][g]):
                 tally[g]["v"][v] = tally[g]["v"].get(v, 0) + 1
     return tally
+
+
+# The full text of a document on its page: from its wrapper to the wrapper's
+# end, which the page's own sections or the end of the page follow.
+_DOC_BODY_RE = re.compile(
+    r'<div class="doc-body">\n(.*?)</div>\n(?=\n*(?:<h2>(?:Frameworks it maps '
+    r"to|Related documents)</h2>|</div></div>\n</main>))", re.S)
+
+
+def _site_words(html):
+    """A page without the full text of a document: the site's own words,
+    which the rules on wording are about."""
+    return _DOC_BODY_RE.sub('<div class="doc-body"></div>\n', html)
 
 
 class RepoLinkAllowListTests(unittest.TestCase):
@@ -2769,119 +2787,94 @@ class RepoLinkAllowListTests(unittest.TestCase):
                           {rel: [(copy, self.mod._LEDGER_OTHER, None, 1)]})
         self.assertIn(f"output {rel}: line 3 column", str(ctx.exception))
 
-    def _relinked_body(self, onsite, kept):
-        """One draft narrative body citing ``onsite`` (a page in the
-        lookup) and ``kept`` (no page), rendered and recorded as
-        render_narrative_body does, then adapted by draft_narrative_body;
-        returns the adapted body and the pending emissions left."""
+    ONSITE = "ai/guide-ai-board-oversight.md"
+    ONSITE_DOC = {"domain": "ai", "title": "Board Guide"}
+
+    def _pending(self):
+        """The recorded emissions not yet tied to an output, emptied."""
         self.mod._PENDING_REPO_EMISSIONS.clear()
         self.addCleanup(self.mod._PENDING_REPO_EMISSIONS.clear)
-        source_rel = "executive/synthetic-brief.md"
-        links = self.mod._render_narrative_links(
-            f"See [board guide](../{onsite}) and [overview](../{kept}).",
-            source_rel)
-        body = self.mod.draft_narrative_body(
-            f"<p>{links}</p>", source_rel, {onsite: {"domain": "ai"}})
-        return body, list(self.mod._PENDING_REPO_EMISSIONS)
+        return self.mod._PENDING_REPO_EMISSIONS
 
-    def test_relinked_narrative_citation_leaves_no_ledger_entry(self):
-        # Relink retraction (flip: drop the _retract_repo_emission call in
-        # draft_narrative_body's relink, and the blob URL
-        # render_narrative_body recorded stays among the pending entries
-        # although the page now carries the on-site URL; in the build that
-        # stale entry is the "never reached the output" failure on
-        # decisions/briefs/brief-ai-data-governance/index.html): a body
-        # citation relinked to its on-site document page withdraws its own
-        # counted entry, and a citation with no page keeps its blob link
-        # and its entry.
-        onsite, kept = "ai/guide-ai-board-oversight.md", "README.md"
-        body, pending = self._relinked_body(onsite, kept)
-        self.assertNotIn(self.mod.GITHUB_BLOB_BASE + onsite, body)
-        self.assertIn(self.mod.GITHUB_BLOB_BASE + kept, body)
+    def _relinked_body(self, text, pages=None):
+        """One draft narrative body of ``text``, rendered and recorded as
+        render_narrative_body does, then adapted by draft_narrative_body."""
+        source_rel = "executive/synthetic-brief.md"
+        links = self.mod._render_narrative_links(text, source_rel)
+        return self.mod.draft_narrative_body(
+            f"<p>{links}</p>", source_rel,
+            pages or {self.ONSITE: self.ONSITE_DOC})
+
+    def _origin(self, path, title):
+        """The one second link, made by the document text's own code."""
+        return self.mod._load_markdown_renderer().origin_link(
+            self.mod.GITHUB_BLOB_BASE + path, title)
+
+    def test_relinked_narrative_citation_keeps_its_ledger_entry(self):
+        # A citation relinked to its on-site document page keeps the GitHub
+        # address render_narrative_body recorded, on the "(origin document)"
+        # link right after it, so the one counted entry stays and the
+        # manifest has a row for it; a citation with no page keeps its blob
+        # link and its entry.
+        pending, kept = self._pending(), "README.md"
+        body = self._relinked_body(
+            f"See [board guide](../{self.ONSITE}) and [overview](../{kept}).")
+        url = self.mod._esc(self.mod._doc_page_url("{{BASE}}", self.ONSITE))
+        self.assertIn(f'<a href="{url}">board guide</a>'
+                      + self._origin(self.ONSITE, "Board Guide") + " and ",
+                      body)
+        self.assertEqual(body.count('class="origin"'), 1)
         self.assertEqual([e[:3] for e in pending],
-                         [(self.mod.GITHUB_BLOB_BASE + kept,
-                           self.mod._LEDGER_COUNTED, kept)])
+                         [(self.mod.GITHUB_BLOB_BASE + path,
+                           self.mod._LEDGER_COUNTED, path)
+                          for path in (self.ONSITE, kept)])
         rel = "synthetic/index.html"
         text = self.manifest([(rel, body.replace("{{BASE}}", ""))],
-                             {rel: pending})
+                             {rel: list(pending)})
         self.assertIn(f"| {kept} | /synthetic/ |", text)
-        self.assertNotIn(f"| {onsite} |", text)
+        self.assertIn(f"| {self.ONSITE} | /synthetic/ |", text)
 
-    def test_retracting_an_unrecorded_emission_fails(self):
-        # Unrecorded retraction (flip: let _retract_repo_emission
-        # return when no pending entry is equal): a relink whose blob
-        # URL was never recorded fails the build instead of passing
-        # silently, so a retraction can only withdraw a recorded entry.
-        self.mod._PENDING_REPO_EMISSIONS.clear()
-        self.addCleanup(self.mod._PENDING_REPO_EMISSIONS.clear)
-        onsite = "ai/guide-ai-board-oversight.md"
-        url = self.mod.GITHUB_BLOB_BASE + onsite
-        body = (f'<p><a href="{url}" target="_blank" rel="noopener">'
-                "board guide</a></p>")
-        with self.assertRaises(self.mod.BuildError) as ctx:
-            self.mod.draft_narrative_body(
-                body, "executive/synthetic-brief.md",
-                {onsite: {"domain": "ai"}})
-        self.assertIn("retraction of a repository emission that was never "
-                      "recorded", str(ctx.exception))
-
-    def test_document_cited_twice_is_retracted_once_per_citation(self):
-        # One retraction per citation (flip: let _retract_repo_emission
-        # remove every pending entry equal to the key, not the first one):
-        # one on-site document cited twice in one body records two equal
-        # entries, and each relinked citation withdraws exactly one, so the
-        # buffer ends empty. A retraction that removed both equal entries
-        # leaves too few: the direct retraction below keeps one of two, and
-        # an equal entry recorded elsewhere on the page (a link that stays)
-        # survives the body's two retractions.
-        self.mod._PENDING_REPO_EMISSIONS.clear()
-        self.addCleanup(self.mod._PENDING_REPO_EMISSIONS.clear)
-        onsite = "ai/guide-ai-board-oversight.md"
-        blob = self.mod.GITHUB_BLOB_BASE + onsite
-        key = (blob, self.mod._LEDGER_COUNTED, onsite)
-        source_rel = "executive/synthetic-brief.md"
-        lookup = {onsite: {"domain": "ai"}}
-        text = (f"See [board guide](../{onsite}) and again "
-                f"[the same guide](../{onsite}).")
+    def test_second_link_of_an_unrecorded_citation_fails(self):
+        # The second link records nothing itself: a body whose blob address
+        # was never recorded is refused by the guard, not let through.
+        pending = self._pending()
+        blob = self.mod.GITHUB_BLOB_BASE + self.ONSITE
         body = self.mod.draft_narrative_body(
-            "<p>" + self.mod._render_narrative_links(text, source_rel)
-            + "</p>", source_rel, lookup)
-        self.assertNotIn(blob, body)
-        self.assertEqual(body.count('<a href="'), 2)
-        self.assertEqual(self.mod._PENDING_REPO_EMISSIONS, [])
-        self.mod.repo_blob_url(onsite)
-        self.mod.repo_blob_url(onsite)
-        self.mod._retract_repo_emission(*key)
-        self.assertEqual([e[:3] for e in self.mod._PENDING_REPO_EMISSIONS],
-                         [key])
-        self.mod._PENDING_REPO_EMISSIONS.clear()
-        self.mod.repo_blob_url(onsite)
-        self.mod.draft_narrative_body(
-            "<p>" + self.mod._render_narrative_links(text, source_rel)
-            + "</p>", source_rel, lookup)
-        self.assertEqual([e[:3] for e in self.mod._PENDING_REPO_EMISSIONS],
-                         [key])
+            f'<p><a href="{blob}" target="_blank" rel="noopener">'
+            "board guide</a></p>", "executive/synthetic-brief.md",
+            {self.ONSITE: self.ONSITE_DOC})
+        self.assertEqual(pending, [])
+        with self.assertRaisesRegex(self.mod.BuildError,
+                                    "no ledger entry"):
+            self.manifest([("synthetic/index.html",
+                            body.replace("{{BASE}}", ""))])
 
-    def test_retraction_key_reads_the_unescaped_href_once(self):
-        # The unescaped retraction key (flip: take the target from the
-        # escaped href while the emission is unescaped): a page whose
-        # path carries a character the href escapes (``&`` as ``&amp;``)
-        # is found in the lookup and its recorded entry is withdrawn,
-        # because the emission and the target are both read from the one
-        # unescaped value. The mixed key looked up ``a&amp;b.md``, missed
-        # the page and left the blob link and its entry in place.
-        self.mod._PENDING_REPO_EMISSIONS.clear()
-        self.addCleanup(self.mod._PENDING_REPO_EMISSIONS.clear)
+    def test_document_cited_twice_has_two_second_links_and_entries(self):
+        pending = self._pending()
+        body = self._relinked_body(
+            f"See [board guide](../{self.ONSITE}) and again "
+            f"[the same guide](../{self.ONSITE}).")
+        self.assertEqual(
+            body.count(self._origin(self.ONSITE, "Board Guide")), 2)
+        self.assertEqual(body.count("<a "), 4)
+        self.assertEqual([e[2] for e in pending], [self.ONSITE] * 2)
+
+    def test_relinked_href_is_unescaped_once(self):
+        # A page whose path carries a character the href escapes (``&`` as
+        # ``&amp;``) is found in the lookup, and both links escape it once.
+        self._pending()
         onsite = "ai/a&b.md"
         url = self.mod.repo_blob_url(onsite)
         body = self.mod.draft_narrative_body(
             f'<p><a href="{self.mod._esc(url)}" target="_blank" '
-            'rel="noopener">guide</a></p>',
-            "executive/synthetic-brief.md", {onsite: {"domain": "ai"}})
-        self.assertNotIn(self.mod._esc(url), body)
-        self.assertIn(
-            self.mod._esc(self.mod._doc_page_url("{{BASE}}", onsite)), body)
-        self.assertEqual(self.mod._PENDING_REPO_EMISSIONS, [])
+            'rel="noopener">guide</a></p>', "executive/synthetic-brief.md",
+            {onsite: {"domain": "ai", "title": "A & B"}})
+        self.assertIn('<a href="'
+                      + self.mod._esc(self.mod._doc_page_url(
+                          "{{BASE}}", onsite)) + '">guide</a>'
+                      + self._origin(onsite, "A & B"), body)
+        self.assertIn(f'href="{self.mod._esc(url)}"', body)
+        self.assertNotIn("&amp;amp;", body)
 
 
 class DraftSiteRenderTests(unittest.TestCase):
@@ -3032,6 +3025,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         main = html.split('<main id="main-content">', 1)[1].split("</main>", 1)[0]
         body = re.fullmatch(
             r'\s*<div class="wrap"><div class="doc measure-full">\n'
+            r'<p class="full"><a href="/">Home</a></p>\n'
             r'<h1 class="full">Install the GRC Documentation Library</h1>\n'
             r'(.*?)<ol class="num full">\n(.*?)\n</ol>\n</div></div>\s*', main, re.S)
         self.assertIsNotNone(body)
@@ -3110,6 +3104,16 @@ class DraftSiteRenderTests(unittest.TestCase):
         differences = []
         for rel in sorted(files.keys() | expected.keys()):
             data = files[rel].read_bytes() if rel in files else b""
+            if rel.startswith("documents/") and rel in files:
+                # The words of a document are not the site's own, and many
+                # say "install": the text is read apart, link by link.
+                page = data.decode("utf-8")
+                for text in _DOC_BODY_RE.findall(page):
+                    for link in _parse_document_text(text).links:
+                        path = urllib.parse.unquote(
+                            urllib.parse.urlsplit(link["href"]).path)
+                        self.assertNotRegex(path, r"^/*install(?:/|$)", rel)
+                data = _site_words(page).encode("utf-8")
             decoded = _decode_install_mentions(data)
             matches = list(_INSTALL_MENTION_PATTERN.finditer(decoded))
             count = expected.get(rel, 0)
@@ -3417,7 +3421,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertIn(f"| {target} | /synthetic/ | probe |", text)
 
     def test_dot_suffixed_sibling_repository_is_not_matched(self):
-        # No grc_library-prefixed sibling repository ever gains a manifest
+        # No repository whose name only starts with grc_library gains a manifest
         # row (the repository segment must be exactly grc_library);
         # ledgered as a deliberate same-owner emission (kind other), each
         # passes. Each link is an HTML anchor (a synthetic .txt output is
@@ -3831,19 +3835,21 @@ class DraftSiteRenderTests(unittest.TestCase):
                 "in-page sections",
             )
 
-    def test_footer_marks_home_as_current_page_on_every_page(self):
-        """In the earlier repository, a split (aria-current="true" off the
-        home page) dropped the visual current-site marker, because
-        baseline.css styles only the "page" form on .family .card. Every
-        page's footer home card carries aria-current="page"; a template
-        request asks the baseline to style the "true" form so grc can
-        switch to the semantically exact value later (the card marks the
-        current SITE of the 7-site set)."""
+    def test_footer_marks_this_site_on_every_page(self):
+        """The footer card of this site says "page" on the home page and
+        "true" (the current site of the 7) on every other page, as the
+        reference pages of baseline 1.20.1 do. The served baseline.css draws
+        the marker for both forms: with the rule for "page" alone, which it
+        had until 1.20.0, the marker was gone off the home page."""
+        css = self.draft_all["assets/baseline/baseline.css"].decode("utf-8")
+        self.assertIn(".family .card[aria-current] { box-shadow:", css)
+        self.assertNotIn('.family .card[aria-current="', css)
         for rel, html in self.draft_html.items():
             footer = html[html.index("<footer"):]
             marks = re.findall(r'<a class="card" href="/"([^>]*)>', footer)
             self.assertEqual(len(marks), 1, f"{rel}: one footer home link")
-            self.assertIn(' aria-current="page"', marks[0], rel)
+            value = "page" if rel == "index.html" else "true"
+            self.assertEqual(marks[0], f' aria-current="{value}"', rel)
 
     _FAMILY_LIST_RE = re.compile(
         r'<ul class="cards rainbow" aria-label="([^"]*)">(.*?)</ul>', re.S)
@@ -4053,8 +4059,9 @@ class DraftSiteRenderTests(unittest.TestCase):
     def test_document_pages_use_the_logo_only_rail_and_a_body_outline(self):
         """The template allows two rails only, so a document page carries
         the logo-only rail and never a nav rail; the source document's
-        outline is a plain list under an Outline heading in the page body,
-        and rail.js stays off document pages."""
+        outline is a list under an Outline heading in the page body, each
+        item a link to that heading in the full text below it, and rail.js
+        stays off document pages."""
         full = self.mod.parse_taxonomy_full(
             self.mod.TAXONOMY.read_text(encoding="utf-8")
         )
@@ -4086,19 +4093,24 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertIsNotNone(
                     outline,
                     f"{rel}: the outline list appears in the page body")
-                self.assertNotIn(
-                    "<a", outline.group(1),
-                    f"{rel}: outline items are plain text, not links")
                 body = html.split('<main id="main-content">', 1)[1]
                 self.assertIn(
                     "<h2>Outline</h2>", body,
                     f"{rel}: the Outline heading sits in the page body")
-                for section in doc["sections"]:
-                    expected = self.mod._esc(re.sub(
+                expected = [
+                    self.mod._esc(re.sub(
                         r"\*\*([^*]+)\*\*", r"\1", section.replace("`", "")))
-                    self.assertIn(
-                        f"<li>{expected}</li>", outline.group(1),
-                        f"{rel}: outline lists the heading {section!r}")
+                    for section in doc["sections"]]
+                items = re.findall(r'<li><a href="#([^"]+)">(.*?)</a></li>',
+                                   outline.group(1))
+                self.assertEqual([text for _, text in items], expected,
+                                 f"{rel}: outline lists every heading")
+                self.assertEqual(outline.group(1).count("<li>"), len(items))
+                self.assertEqual(
+                    [anchor for anchor, _ in items],
+                    re.findall(r'<h2 id="([^"]+)">',
+                               body.split('<div class="doc-body">', 1)[1]),
+                    f"{rel}: each item links its heading, in order")
             else:
                 self.assertIsNone(
                     outline,
@@ -4402,8 +4414,8 @@ class DraftSiteRenderTests(unittest.TestCase):
             "no endorsement may be implied",
             "Third-party material and its own terms",
             "the vendored AIQT corpus-tool subset",
-            "The licence text governs",
-            "legal advice",
+            "this is a summary, not legal advice",
+            "What you may do",
             "open source licences for software",
             "Creative Commons licences for documentation and content",
         ):
@@ -4557,7 +4569,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         )
         for path, phrases in omitted.items():
             source = (REPO_ROOT / path).read_text(encoding="utf-8")
-            text = " ".join(source.casefold().split())
+            text = _outside_licence_form(path, " ".join(source.casefold().split()))
             for phrase in phrases:
                 with self.subTest(path=path, phrase=phrase):
                     self.assertNotIn(phrase.casefold(), text)
@@ -4604,7 +4616,7 @@ class DraftSiteRenderTests(unittest.TestCase):
 
     def test_rendered_pages_omit_overbroad_licence_and_inventory_claims(self):
         for rel, page in self.draft_html.items():
-            text = page.lower()
+            text = _site_words(page).lower()
             for phrase in (
                 "<dt>licence</dt>",
                 "keeps its source licence",
@@ -4703,12 +4715,22 @@ class DraftSiteRenderTests(unittest.TestCase):
     def test_licence_page_pins_the_whole_page_and_checks_licence_identifiers(self):
         """Check licence identifiers and pin the complete rendered page."""
         page = self.draft_html["license/index.html"]
+        # Only the callout, held word for word, may name another licence.
+        self.assertEqual(page.count(LICENCE_CALLOUT), 1,
+                         "the callout of baseline 1.20.1 spec 7.16")
+        rest = page.replace(LICENCE_CALLOUT, "")
         for name, pattern, sample in self._OTHER_LICENCES:
             with self.subTest(licence=name):
                 self.assertRegex(sample, pattern, f"{name} pattern catches its sample")
-                self.assertNotRegex(page, pattern, f"the licence page names {name}")
-
+                self.assertNotRegex(rest, pattern, f"the licence page names {name}")
         self.assertNotIn("Parts under a different licence", page)
+        # Site standard 1.3: plain words on what is under which licence.
+        text = " ".join(unescape(re.sub(r"<[^>]+>", "", rest)).split())
+        self.assertIn(LICENCE_SCOPE_SENTENCES, text)
+        self.assertNotIn("except the parts listed below", text)
+        self.assertNotRegex(
+            text, r"(?i)\b(?:baseline|template)\s+(?:version\s+)?\d+\.\d+")
+        self.assertNotRegex(text, r"(?i)\b(?:formerly|previously|until|used to)\b")
         for sample in self._DIFFERENT_LICENCE_HEADING_SAMPLES:
             with self.subTest(heading_sample=sample):
                 self.assertRegex(sample, self._DIFFERENT_LICENCE_HEADING)
@@ -4781,21 +4803,18 @@ class DraftSiteRenderTests(unittest.TestCase):
             self.assertNotIn(("p", set()), children[title + 1:rail])
         with self.subTest(markup="callout count"):
             self.assertEqual(parser.callout_count, 1)
-        with self.subTest(markup="closing callout placement"):
+        with self.subTest(markup="the order of baseline 1.20.1 spec 7.16"):
+            section = [("p", {"lbl", "sec"}), ("h2", set()), ("p", set())]
             self.assertEqual(
-                parser.doc_children[-2:], [("div", {"next"}), ("div", {"callout"})]
-            )
-        with self.subTest(markup="closing callout text"):
-            closing_callout = re.search(
-                r'<div class="callout"><p>([^<]*)</p></div>\s*</div>\s*</div>\s*</main>',
-                page,
-            )
-            self.assertIsNotNone(closing_callout, "the callout closes the licence page")
-            self.assertEqual(
-                unescape(closing_callout.group(1)),
-                "Jeff Posluns prefers to publish openly and releases each project under "
-                "the licence that best fits it.",
-            )
+                parser.doc_children,
+                [("p", set()), ("p", {"lbl", "first"}), ("h1", set()),
+                 ("div", {"rail"}), ("div", {"callout"}),
+                 *section, *section, ("p", set())])
+        with self.subTest(markup="Home first, closing line last"):
+            self.assertIn('<div class="doc"><p><a href="/">Home</a></p>\n', page)
+            self.assertIn("<p>The licence text governs; this page is not legal "
+                          "advice.</p>\n</div></div>\n</main>", page)
+            self.assertEqual(page.count("legal advice"), 1)
         with self.subTest(markup="Note label"):
             labels = {" ".join("".join(parts).casefold().split()) for parts in parser.labels}
             self.assertNotIn("note", labels, "the licence page has a Note label")
@@ -6771,7 +6790,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         never = re.compile(r"\b(stays? the same|never change|do(?:es)? not "
                            r"change|unchanged|fixed|static)\b", re.I)
         for rel, html in self.draft_html.items():
-            text = re.sub(r"<[^>]+>", " ", html)
+            text = re.sub(r"<[^>]+>", " ", _site_words(html))
             for sentence in re.split(r"(?<=[.;:])\s", text):
                 if re.search(r"\bcounts?\b", sentence, re.I):
                     self.assertIsNone(
@@ -6949,15 +6968,15 @@ class DraftSiteRenderTests(unittest.TestCase):
 
     def test_documents_index_is_named_all_documents(self):
         """The index is All Documents, in its title, label and heading, and
-        in the Next label of every document page."""
+        in the top bar of every document page."""
         index = self.draft_html[self._INDEX_REL]
         self.assertIn("<title>All Documents | grclibrary.ai</title>", index)
         self.assertIn('<p class="lbl first">All Documents</p>', index)
         self.assertIn("<h1>All Documents</h1>", index)
         for rel in self._doc_pages():
             self.assertIn(
-                '<p class="lbl">Next</p><a class="start" '
-                'href="/documents/">All Documents <span',
+                '<a href="/documents/" aria-current="page">'
+                "All Documents</a>",
                 self.draft_html[rel], rel)
 
     def test_browse_links_all_documents_outside_the_top_bar(self):
@@ -7089,15 +7108,15 @@ class DraftSiteRenderTests(unittest.TestCase):
             self.assertNotIn(self.mod.GITHUB_BLOB_BASE + d["path"], scope,
                              "root specifications stay out of the filter rows")
 
-    def test_document_pages_next_leads_to_the_documents_index(self):
-        """Design A: a document page's Next is the documents index, not
-        the search page."""
-        for rel in self._doc_pages():
-            nxt = re.search(
-                r'<div class="next"><p class="lbl">Next</p>'
-                r'<a class="start" href="([^"]*)">', self.draft_html[rel])
-            self.assertIsNotNone(nxt, rel)
-            self.assertEqual(nxt.group(1), "/documents/", rel)
+    def test_document_pages_have_no_next_block(self):
+        """Baseline 1.20.1 spec 7.15: a document page is one to look
+        something up in, so it has no Next block. Its marked top bar link
+        is the way to the documents index (the test above)."""
+        rels = list(self._doc_pages())
+        self.assertTrue(rels)
+        for rel in rels:
+            self.assertNotIn('class="next"', self.draft_html[rel], rel)
+            self.assertNotIn('<p class="lbl">Next', self.draft_html[rel], rel)
 
     # -- 10. the executive layer ----------------------------------------------
 
@@ -7139,9 +7158,11 @@ class DraftSiteRenderTests(unittest.TestCase):
         although the site renders a page for each. In every reading-room
         body section, a citation whose blob target is a corpus or adopter
         document with a page outside the root domain links that on-site
-        page (and the page renders); a target with no page keeps its GitHub
-        form; and the shell's explicit "Read the source on GitHub" link
-        stays."""
+        page (and the page renders), and GitHub only by the second link
+        after it
+        (FullDocumentTextTests.test_decision_pages_carry_the_same_second_link);
+        a target with no page keeps its GitHub form; and the shell's
+        explicit "Read the source on GitHub" link stays."""
         full = self.mod.parse_taxonomy_full(
             self.mod.TAXONOMY.read_text(encoding="utf-8"))
         merged = {d["path"]: d for d in full}
@@ -7152,7 +7173,8 @@ class DraftSiteRenderTests(unittest.TestCase):
             html = self.draft_html[rel]
             body = "".join(re.findall(
                 r'<section class="narr">.*?</section>', html, re.S))
-            for href in _HREF_RE.findall(body):
+            first = re.sub(r'<a class="origin"[^>]*>', "", body)
+            for href in _HREF_RE.findall(first):
                 if not href.startswith(self.mod.GITHUB_BLOB_BASE):
                     if href.startswith("/documents/"):
                         internal += 1
@@ -7285,7 +7307,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.mod.TAXONOMY.read_text(encoding="utf-8"))
         }
         values = self.mod.draft_domain_values(
-            dp, docs_by_path, "{{BASE}}/browse/", "Browse", leadership=True)
+            dp, docs_by_path, leadership=True)
         sections = values["DOMAIN_SECTIONS"]
         self.assertIn('<p class="lbl sec">Leadership, 0</p>', sections)
         leadership = sections.split('<h2 id="leadership">', 1)[1]
@@ -8575,7 +8597,10 @@ class DraftSiteRenderTests(unittest.TestCase):
                              f"{rel}: the logo appears once")
             self.assertRegex(
                 main,
-                r'<div class="doc left-rail"><p class="lbl first">Crosswalk'
+                r'<div class="doc left-rail"><p><a href="/">Home</a></p>\s*'
+                + ("" if rel == "crosswalk/index.html" else
+                   r'<p><a href="/crosswalk/">The full crosswalk</a></p>\s*')
+                + r'<p class="lbl first">Crosswalk'
                 r'</p>\s*<h1>[^<]+</h1>\s*<div class="lrail"><img '
                 r'class="rail-logo" [^>]*><nav aria-label="[^"]+">\s*'
                 r'<p class="lbl">Views</p><ul>',
@@ -10933,10 +10958,10 @@ class DraftSiteRenderTests(unittest.TestCase):
             "fonts are never served")
 
     def test_pinned_scripts_are_the_release_script_set(self):
-        """Baseline 1.7.0 SPECIFICATION.md section 8: "The 6 scripts are the
-        whole set", and section 4 step 2 copies each of them, matrix.js and
-        scheme.js included; the pin and the draft asset copy carry exactly
-        that set."""
+        """The release has 6 scripts (baseline 1.7.0 SPECIFICATION.md section
+        8). This site copies 5: step 1 of the 1.20.0 notice deletes
+        select.js where no page loads it, and none does. The pin and the
+        draft asset copy carry exactly the 5."""
         import tomllib
         pin = tomllib.loads(
             (REPO_ROOT / ".web" / "site-card" / "pin.toml").read_text(encoding="utf-8")
@@ -10946,9 +10971,9 @@ class DraftSiteRenderTests(unittest.TestCase):
                    if key.startswith(prefix) and key.endswith(".js")}
         self.assertEqual(
             scripts,
-            {"copy.js", "select.js", "search.js", "rail.js", "matrix.js",
-             "scheme.js"},
-            "the pin carries the release's whole script set")
+            {"copy.js", "search.js", "rail.js", "matrix.js", "scheme.js"},
+            "the pin carries the release's scripts without select.js")
+        self.assertNotIn("select.js", "".join(self.draft_html.values()))
         for name in sorted(scripts):
             self.assertIn(f"assets/baseline/{name}", self.draft_all,
                           f"{name} is copied into the draft asset tree")
@@ -10990,7 +11015,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         contents; }`` overrode the browser's own ``[hidden]`` rule, so the
         release adds 1 global rule that outranks any component's display
         rule. The stylesheet the draft serves carries it, so what search.js,
-        select.js, matrix.js or copy.js hides stays off screen."""
+        matrix.js or copy.js hides stays off screen."""
         css = self.draft_all["assets/baseline/baseline.css"].decode(
             "utf-8")
         self.assertEqual(
@@ -11029,18 +11054,18 @@ class DraftSiteRenderTests(unittest.TestCase):
         to 1.9.2 instead, with the same steps), the move to 1.10.0, which
         changed no copied file but the card builder, the move to 1.11.0, then
         the move to 1.11.1 (CHANGELOG 1.11.1: every site moves, by replacing
-        baseline.css), then the move to 1.12.4, the move to 1.16.0 and the
-        move to 1.18.0: the pin names 1.18.0; the 7 files grc copies whose
+        baseline.css), then the moves to 1.12.4, 1.16.0, 1.18.0 and
+        1.20.1: the pin names 1.20.1; the 7 files grc copies whose
         digest 1.12.4 changes or adds (RELEASE_1_12_4_DIGESTS, named for the
-        1.12.4 move) carry their 1.18.0 SHA256SUMS digests, 5 of which
+        1.12.4 move) carry their 1.20.1 SHA256SUMS digests, 5 of which
         (NOTICE.md, baseline.css, palettes.css, the palette gate and the card
-        builder) the 1.18.0 move changed, the file
+        builder) the 1.20.1 move changed, the file
         1.11.0 adds that 1.11.1 to 1.12.4 leave byte-identical
         (logos/vendorreplies.png, RELEASE_1_11_0_DIGESTS) carries 1.11.0's,
         and the files RELEASE_1_9_2_DIGESTS and
         RELEASE_1_10_0_CARD_DIGESTS pin, which 1.11.0 to 1.12.4 leave as they
-        were, carry their releases' (scheme.js, which the 1.18.0 move
-        changed, its 1.18.0 digest), each in the pin, in the repository and,
+        were, carry their releases' (scheme.js and the overflow check, which
+        the 1.20.1 move changed, their 1.20.1 digests), each in the pin, in the repository and,
         for the served ones, in the draft copy; the card builder and its fonts
         (spec 7.35) are pinned and never served, while the data file template
         is not copied and the site's data file is not pinned (the live card
@@ -11050,7 +11075,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         pin = tomllib.loads(
             (REPO_ROOT / ".web" / "site-card" / "pin.toml").read_text(encoding="utf-8")
         )
-        self.assertEqual(pin["version"], "1.18.0")
+        self.assertEqual(pin["version"], "1.20.1")
         for key, digest in {**RELEASE_1_12_4_DIGESTS,
                             **RELEASE_1_11_0_DIGESTS}.items():
             self.assertEqual(pin["files"].get(key), digest, f"{key} pin")
@@ -11342,6 +11367,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     # page has it (None: every document page has it).
     _DOC_PAGE_PARTS = {
         "record": (re.compile(r'<dl class="record side">\s*<dt>'), None),
+        "full text": (re.compile(r'<div class="doc-body">\n<\w'), None),
         "outline": (re.compile(r"<h2>Outline</h2>"), "sections"),
         "frameworks": (re.compile(r"<h2>Frameworks it maps to</h2>"),
                        "frameworks"),
@@ -11357,8 +11383,9 @@ class DraftSiteRenderTests(unittest.TestCase):
 
     @staticmethod
     def _named_parts(clause):
-        """'outline, frameworks, and related documents' -> the three names."""
-        return [p for p in re.split(r",\s*(?:and\s+)?|\s+and\s+", clause or "")
+        """'outline, frameworks, and related documents' -> the three names;
+        an article is no part of a name."""
+        return [re.sub(r"^the ", "", p) for p in re.split(r",\s*(?:and\s+)?|\s+and\s+", clause or "")
                 if p]
 
     def test_type_page_prose_is_true_for_every_row(self):
@@ -11396,8 +11423,8 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertIn(
                     "; a title in the "
                     f"{root_label} area is a library specification with no "
-                    "page and opens its source on GitHub. The full text of "
-                    "every document is read on GitHub.", text)
+                    "page and opens its source on GitHub.", text)
+                self.assertNotIn("read on GitHub", text)
                 holds = self._HOLDS_RE.search(text)
                 self.assertIsNotNone(holds, text)
                 always = self._named_parts(holds.group(1))
@@ -11438,10 +11465,10 @@ class DraftSiteRenderTests(unittest.TestCase):
                                   f"{href}: a corpus row opens its page")
                     doc_page = self.draft_html[_page_rel_for(href)]
                     self.assertIn(
-                        'href="' + self.mod._esc(
+                        '<dt>Origin document</dt><dd><a href="' + self.mod._esc(
                             self.mod.GITHUB_BLOB_BASE + doc["path"])
-                        + '" target="_blank" rel="noopener noreferrer">'
-                        "Read the full text on GitHub", doc_page, href)
+                        + '" target="_blank" rel="noopener noreferrer">',
+                        doc_page, href)
                     for name in always:
                         found, _ = self._DOC_PAGE_PARTS[name]
                         self.assertRegex(
@@ -11562,7 +11589,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                    "type": "Specification"},
                   {"path": "specification-b.md", "domain": root,
                    "title": "B", "type": "Specification"}]}
-        values = self.mod.draft_type_values(tp, {}, "/next/", "Next")
+        values = self.mod.draft_type_values(tp, {})
         self.assertEqual(
             values["TYPE_FILTER_SECTION"],
             '<p>With script, <a href="{{BASE}}/documents/?type=specification">'
@@ -11578,9 +11605,8 @@ class DraftSiteRenderTests(unittest.TestCase):
     # rendered document page (the unqualified form claimed an outline,
     # frameworks and related documents every page does not have).
     BROWSE_SCOPE_SENTENCE = (
-        "A document page holds the record and, where the document has them, "
-        "its outline, frameworks, and related documents; the full text is "
-        "read on GitHub."
+        "A document page holds the record, the full text and, where the "
+        "document has them, its outline, frameworks, and related documents."
     )
 
     def test_browse_by_need_links_the_five_need_pages(self):
@@ -11646,7 +11672,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         """The page prose rule on the pre-existing Browse Scope sentence:
         the qualified form is on the page, the unqualified form is gone,
         and the claim is checked against every rendered document page: the
-        record on every page, and the outline, frameworks and related
+        record and the full text on every page, and the outline, frameworks and related
         documents exactly where the taxonomy carries them."""
         browse = self.draft_html["browse/index.html"]
         self.assertIn(self.BROWSE_SCOPE_SENTENCE, browse)
@@ -12335,8 +12361,8 @@ class DraftSiteRenderTests(unittest.TestCase):
         record on every page, the outline and related documents exactly
         where the document has them, and no frameworks section (the
         sentence names none, as no adopter document maps one); the page's
-        opening prose holds too (each row's area and purpose, the full
-        text read on GitHub). A type with no adopter document has no
+        opening prose holds too (each row's area and purpose, the link to
+        the origin document). A type with no adopter document has no
         block, and every adopter document is on exactly one type page."""
         adopter = self.mod.parse_adopter_docs()
         self.assertTrue(adopter)
@@ -12371,8 +12397,8 @@ class DraftSiteRenderTests(unittest.TestCase):
                     f"{'its entry is' if n == 1 else 'each entry is'} read "
                     "from the leading metadata block of its file at build "
                     f"time. {each} the document's page, which holds the "
-                    "record and, where the document has them, its outline "
-                    "and related documents.")
+                    "record, the full text and, where the document has them, "
+                    "its outline and related documents.")
                 self.assertLess(page.index("Every document of this type"),
                                 block.start(), "the block sits under the "
                                 "heading that says every document")
@@ -12390,8 +12416,9 @@ class DraftSiteRenderTests(unittest.TestCase):
                         purpose, self.mod._esc(self.mod.draft_doc_purpose(g)),
                         f"{href}: the row carries its purpose")
                     doc_page = self.draft_html[_page_rel_for(unescape(href))]
-                    record, _ = self._DOC_PAGE_PARTS["record"]
-                    self.assertRegex(doc_page, record, href)
+                    for part in ("record", "full text"):
+                        self.assertRegex(
+                            doc_page, self._DOC_PAGE_PARTS[part][0], href)
                     for name, field in (("outline", "sections"),
                                         ("related documents",
                                          "related_documents")):
@@ -12401,10 +12428,10 @@ class DraftSiteRenderTests(unittest.TestCase):
                     found, _ = self._DOC_PAGE_PARTS["frameworks"]
                     self.assertIsNone(found.search(doc_page), href)
                     self.assertIn(
-                        'href="' + self.mod._esc(
+                        '<dt>Origin document</dt><dd><a href="' + self.mod._esc(
                             self.mod.GITHUB_BLOB_BASE + g["path"])
-                        + '" target="_blank" rel="noopener noreferrer">'
-                        "Read the full text on GitHub", doc_page, href)
+                        + '" target="_blank" rel="noopener noreferrer">',
+                        doc_page, href)
         self.assertEqual(sorted(listed), sorted(g["path"] for g in adopter),
                          "every adopter document is on exactly one type page")
 
@@ -17082,8 +17109,8 @@ class DraftSiteRenderTests(unittest.TestCase):
     def test_standards_page_caveat_nav_and_crosslinks(self):
         """The standards page carries the aligned-to-not-certified caveat
         and marks the Crosswalk bar section; the crosswalk caveats block,
-        the comply Not listed section and the landing crosswalk description
-        link /standards/."""
+        the comply Not listed section and the last words of the landing
+        crosswalk card link /standards/."""
         html = self.draft_html["standards/index.html"]
         self.assertIn("aligned to these instruments, not certified against "
                       "them", html)
@@ -17103,9 +17130,10 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertIsNotNone(entries)
         self.assertRegex(
             entries.group(1),
-            r'<li\b[^>]*><a href="/crosswalk/">[^\n]*?</a>'
-            r'<span class="d">[^<]*'
-            r'<a href="/standards/">Standards &amp; frameworks</a></span></li>',
+            r'<li class="card-with-link"><a href="/crosswalk/">'
+            r'<span class="t">[^<]*</span><span class="n">[^<]*</span></a>'
+            r'<span class="d">[^<]* in the full table\. You can also read the list of '
+            r'<a href="/standards/">standards and frameworks</a>\.</span></li>',
         )
         self.assertEqual(entries.group(1).count('href="/standards/"'), 1)
 
@@ -18222,20 +18250,23 @@ class DraftNarrativeShellTests(unittest.TestCase):
             "new tab)</span></a>", adapted)
         # With the merged page lookup supplied, a citation of a document
         # that has an on-site page outside the root domain lands on that
-        # page (no new-tab hint, an internal link), while a root-domain
-        # target keeps its GitHub form.
+        # page (no new-tab hint, an internal link), and the second link to
+        # the GitHub document follows it, while a root-domain target keeps
+        # its GitHub form and has no second link.
         routed = mod.draft_narrative_body(
             html, "executive/briefs/x.md",
-            {"README.md": {"domain": "governance"}})
-        self.assertIn('<a href="{{BASE}}/documents/README/">policy</a>',
-                      routed)
-        self.assertNotIn(mod.GITHUB_BLOB_BASE + "README.md", routed)
+            {"README.md": {"domain": "governance", "title": "Read Me"}})
+        self.assertIn(
+            '<a href="{{BASE}}/documents/README/">policy</a>'
+            + mod._load_markdown_renderer().origin_link(
+                mod.GITHUB_BLOB_BASE + "README.md", "Read Me")
+            + ".", routed)
+        self.assertEqual(
+            routed.count(mod.GITHUB_BLOB_BASE + "README.md"), 1)
         rooted = mod.draft_narrative_body(
             html, "executive/briefs/x.md",
-            {"README.md": {"domain": mod.ROOT_DOMAIN}})
-        self.assertIn(
-            f'<a href="{mod.GITHUB_BLOB_BASE}README.md" target="_blank" ',
-            rooted)
+            {"README.md": {"domain": mod.ROOT_DOMAIN, "title": "Read Me"}})
+        self.assertEqual(rooted, adapted)
         with self.assertRaisesRegex(mod.BuildError, "renderer change"):
             mod.draft_narrative_body(
                 html.replace('class="narr" id=', 'class="narr x" id=', 1),
@@ -18370,7 +18401,7 @@ class DraftConcernMappingTests(unittest.TestCase):
         original = mod.DRAFT_CONCERNS
         doctored = [dict(c) for c in original]
         mapped = next(c for c in doctored if c["pages"])
-        mapped["corpus"] = (mod.DRAFT_EXAMPLE_DOC,)
+        mapped["corpus"] = (sorted(self.docs_by_path)[0],)
         try:
             mod.DRAFT_CONCERNS = tuple(doctored)
             with self.assertRaisesRegex(mod.BuildError,
@@ -20393,20 +20424,20 @@ class DraftTemplateTypedCountTests(unittest.TestCase):
 class SiteBaseline1160Tests(unittest.TestCase):
     """The move to baseline 1.16.0, each test failing without its fix:
     no draft template says the site template is under CC0, the copied
-    files the move changes carry the pinned 1.18.0 release's digests, the
+    files the move changes carry the pinned 1.20.1 release's digests, the
     footer signature keeps the plain-address form, and neither the licence
     page nor the disclosure page restates the site template's terms, which
     live only in the template's own served LICENSE and NOTICE.md."""
 
     # Baseline 1.16.0 SPECIFICATION.md line 148: the footer signature
-    # renders the plain-address form, and the spans and the signature
-    # link's aria-label are unchanged.
+    # renders the plain-address form. From 1.20.1 the link's aria-label
+    # begins with the words that it shows.
     SIGNATURE_SPANS = (
         '<span class="pre">A </span>jeff<span class="gold">@</span>'
         'posluns<span class="gold">.ca</span><span class="post"> '
         'Project</span>')
     SIGNATURE_ARIA_LABEL = (
-        "A Jeff at Posluns dot ca project: posluns.ca (opens in a new tab)")
+        "A jeff@posluns.ca Project: posluns.ca (opens in a new tab)")
 
     @staticmethod
     def _cc0_template_sentences(source):
@@ -20443,7 +20474,7 @@ class SiteBaseline1160Tests(unittest.TestCase):
     def test_copied_files_carry_the_1_16_0_release_digests(self):
         """Each copied file the move to 1.16.0 changes is byte for byte
         its file in the pinned release (RELEASE_1_16_0_DIGESTS, from the
-        1.16.0 SHA256SUMS until the 1.18.0 move and from the 1.18.0
+        1.16.0 SHA256SUMS at first and now from the pinned 1.20.1
         SHA256SUMS since); the pin linter checks only that the pin and
         the copies agree with each other."""
         self.assertEqual(len(RELEASE_1_16_0_DIGESTS), 6)
@@ -20451,12 +20482,12 @@ class SiteBaseline1160Tests(unittest.TestCase):
             with self.subTest(key=key):
                 self.assertEqual(
                     hashlib.sha256((REPO_ROOT / key).read_bytes()).hexdigest(),
-                    digest, f"{key} is not the 1.18.0 release's file")
+                    digest, f"{key} is not the 1.20.1 release's file")
 
     def test_footer_signature_is_the_plain_address_form(self):
         """The footer's signature link carries the 1.16.0 plain-address
         span sequence, from the pre span to the post span, and the
-        aria-label it carried before the move."""
+        aria-label of 1.20.1, which begins with the text shown."""
         footer = (REPO_ROOT / ".web" / "templates-draft" / "partials"
                   / "footer.html").read_text(encoding="utf-8")
         links = re.findall(r'<a class="sig" ([^>]*)>(.*?)</a>', footer,
@@ -20466,6 +20497,8 @@ class SiteBaseline1160Tests(unittest.TestCase):
         self.assertEqual(re.findall(r'aria-label="([^"]*)"', attributes),
                          [self.SIGNATURE_ARIA_LABEL])
         self.assertEqual(text, self.SIGNATURE_SPANS)
+        self.assertTrue(self.SIGNATURE_ARIA_LABEL.startswith(
+            re.sub(r"<[^>]+>", "", text) + ":"))
 
     def test_licence_and_disclosure_pages_restate_no_template_terms(self):
         """The site template's terms live only in its own served LICENSE
@@ -20483,6 +20516,11 @@ class SiteBaseline1160Tests(unittest.TestCase):
         template_root = REPO_ROOT / ".web" / "templates-draft"
         for name in ("license.html", "disclosure.html"):
             source = (template_root / name).read_text(encoding="utf-8")
+            if name == "license.html":
+                # Spec 7.16 gives these two texts; nothing else may name them.
+                for given in (LICENCE_CALLOUT, LICENCE_TEMPLATE_SENTENCE):
+                    self.assertEqual(source.count(given), 1)
+                    source = source.replace(given, "")
             for phrase in phrases:
                 with self.subTest(page=name, phrase=phrase):
                     self.assertNotIn(
@@ -20491,28 +20529,22 @@ class SiteBaseline1160Tests(unittest.TestCase):
 
 
 class SiteBaseline1180Tests(unittest.TestCase):
-    """The move to baseline 1.18.0 (the template owner's 1.18.0 notice, its
-    From 1.16.0 row), failing without it: the 8 copied files the move
-    changes carry the 1.18.0 release digests in the repository and in the
-    pin, and the pin names 1.18.0."""
+    """The files the move to baseline 1.18.0 changed carry the digests of the
+    pinned release, 1.20.1, in the repository and in the pin."""
 
     def test_copied_files_carry_the_1_18_0_release_digests(self):
-        """Each copied file the move to 1.18.0 changes is byte for byte
-        its file in the 1.18.0 release (RELEASE_1_18_0_DIGESTS, from the
-        1.18.0 SHA256SUMS), and the pin, which names 1.18.0, records that
-        digest; the pin linter checks only that the pin and the copies
-        agree with each other."""
+        """Each file has its RELEASE_1_18_0_DIGESTS digest, in the pin too."""
         import tomllib
         pin = tomllib.loads(
             (REPO_ROOT / ".web" / "site-card" / "pin.toml").read_text(
                 encoding="utf-8"))
-        self.assertEqual(pin["version"], "1.18.0")
-        self.assertEqual(len(RELEASE_1_18_0_DIGESTS), 8)
+        self.assertEqual(pin["version"], "1.20.1")
+        self.assertEqual(len(RELEASE_1_18_0_DIGESTS), 7)
         for key, digest in RELEASE_1_18_0_DIGESTS.items():
             with self.subTest(key=key):
                 self.assertEqual(
                     hashlib.sha256((REPO_ROOT / key).read_bytes()).hexdigest(),
-                    digest, f"{key} is not the 1.18.0 release's file")
+                    digest, f"{key} is not the 1.20.1 release's file")
                 self.assertEqual(pin["files"].get(key), digest,
                                  f"{key} pin")
 
@@ -20615,7 +20647,7 @@ class SiteB5FixTests(unittest.TestCase):
         self.assertEqual(
             re.findall(r'<li\b[^>]*>.*?</li>', cards, re.S),
             [
-                '<li class="entry-with-link"><a href="/browse/">'
+                '<li class="card-with-link"><a href="/browse/">'
                 '<span class="t">Browse the library</span>'
                 f'<span class="n">{figures["total"]} documents</span></a>'
                 f'<span class="d">{len(self.mod.DRAFT_NEEDS)} paths by need, '
@@ -20631,18 +20663,21 @@ class SiteB5FixTests(unittest.TestCase):
                 'the mappings, the documents, and the evidence an audit will '
                 'ask for.</span></a></li>',
 
-                '<li class="entry-with-link"><a href="/crosswalk/">'
+                '<li class="card-with-link"><a href="/crosswalk/">'
                 '<span class="t">Open the crosswalk</span>'
                 f'<span class="n">{instruments} instruments</span></a>'
                 f'<span class="d">The corpus domains set against {instruments} '
                 'standards, laws, frameworks, and programmes in the full table. '
-                '<a href="/standards/">Standards &amp; frameworks</a></span></li>',
+                'You can also read the list of <a href="/standards/">standards and '
+                'frameworks</a>.</span></li>',
 
                 '<li><a href="/search/"><span class="t">Search the library</span>'
                 '<span class="d">Filter by title, type, area, purpose, and the '
                 'frameworks a document maps to.</span></a></li>',
             ],
         )
+        self.assertEqual(cards.count("<a "), 6,
+                         "two whole links, two cards with a link more")
         self.assertNotRegex(cards, r'(?i)\b(?:every|all)\b')
         self.assertIn('<h2 id="domains">By domain</h2>',
                       self.draft_html["browse/index.html"])
@@ -20736,8 +20771,8 @@ class SiteB5FixTests(unittest.TestCase):
 
 
 class SiteB8FixTests(unittest.TestCase):
-    """47: the decision narratives index takes its kind's name, the domain
-    pages label their tour steps, and every trade programme page renders
+    """47: the decision narratives index takes its kind's name, only the
+    task pages keep a Next block, and every trade programme page renders
     the shared control-area table; one test per finding, each failing
     without its fix on the rendered pages."""
 
@@ -20793,36 +20828,37 @@ class SiteB8FixTests(unittest.TestCase):
             self.assertIn('href="/decide/decision-narratives/"',
                           self.draft_html[rel], rel)
 
-    def test_f29_domain_pages_label_their_tour_steps(self):
-        """Each domain page's Next is the next stop of the site tour, and in
-        the earlier repository the last domain's jump to a document read as
-        unrelated. Every domain page labels the link "Next on the tour"; the
-        order is unchanged: Browse opens the first domain, each domain the
-        next, and the last the example document."""
+    def test_f29_only_task_pages_keep_a_next_block(self):
+        """Baseline 1.20.1 spec 7.15: the home page, the 404 page, reference
+        pages and last pages have no Next block. The domain pages are lists
+        to look something up in, so their "Next on the tour" left too. The
+        three pages on which the reader works through steps keep the block,
+        and each link names the project in full."""
         mod = self.mod
-        seq = [dp["domain"] for dp in self.figures["domain_pages"]]
-        self.assertGreater(len(seq), 1)
-        browse = self.draft_html["browse/index.html"]
-        self.assertIn(
-            f'<a class="start" href="/{seq[0]}/">Open a domain: '
-            f"{mod._esc(mod.draft_domain_label(seq[0]))} <span", browse)
-        title = next(
-            d["title"] for d in mod.parse_taxonomy_full(
-                mod.TAXONOMY.read_text(encoding="utf-8"))
-            if d["path"] == mod.DRAFT_EXAMPLE_DOC)
-        for idx, domain in enumerate(seq):
-            if idx + 1 < len(seq):
-                href = f"/{seq[idx + 1]}/"
-                text = "Open a domain: " + mod._esc(
-                    mod.draft_domain_label(seq[idx + 1]))
-            else:
-                href = mod._doc_page_url("", mod.DRAFT_EXAMPLE_DOC)
-                text = "Open a document: " + mod._esc(title)
-            with self.subTest(domain=domain):
+        maturity = next(c for c in mod.DRAFT_CONCERNS
+                        if c["slug"] == mod.DRAFT_GOVERN_CONCERN)
+        kept = {
+            "comply/index.html":
+                ("/crosswalk/", "Open the GRC Library crosswalk"),
+            "govern/index.html":
+                (f"/decide/{maturity['slug']}/",
+                 "Read on in the GRC Library: "
+                 + mod._esc(maturity["question"])),
+            "policies/index.html":
+                ("/documents/", "See all GRC Library documents"),
+        }
+        self.assertLessEqual(set(kept), set(self.draft_html))
+        for rel, html in self.draft_html.items():
+            with self.subTest(page=rel):
+                if rel not in kept:
+                    self.assertNotIn('class="next"', html)
+                    self.assertNotIn("Next on the tour", html)
+                    continue
+                href, text = kept[rel]
+                self.assertEqual(html.count('class="next"'), 1)
                 self.assertIn(
-                    '<div class="next"><p class="lbl">Next on the tour</p>'
-                    f'<a class="start" href="{href}">{text} <span',
-                    self.draft_html[f"{domain}/index.html"])
+                    '<div class="next"><p class="lbl">Next</p>'
+                    f'<a class="start" href="{href}">{text} <span', html)
 
     def test_f34_trade_programme_pages_render_the_shared_table(self):
         """In the earlier repository, the /crosswalk/aeo/ page said its
@@ -21192,10 +21228,10 @@ class PromotedRouteCoverageTests(unittest.TestCase):
     })
     # The baseline assets a site template release replaced, retired by
     # maintainer decision (2026-11-15 22:39Z) with no redirect: baseline
-    # 1.12.4 replaced the Dancing Script woff2 with
-    # fonts/dancing-script-wght-normal.ttf, so the old draft font address
-    # stops resolving.
+    # 1.12.4 replaced the Dancing Script woff2 with a ttf, and 1.20.1 dropped
+    # select.js, which no page loads: both old draft addresses stop resolving.
     RETIRED_ASSETS = frozenset({
+        "draft/assets/baseline/select.js",
         "draft/assets/baseline/fonts/dancing-script-latin-wght-normal.woff2",
     })
     # The baseline assets that replaced a retired one, pinned as literals. They are
@@ -21230,10 +21266,10 @@ class PromotedRouteCoverageTests(unittest.TestCase):
         ]
         # The whole pinned tree: 494 pages and files plus the 37 copied
         # baseline assets of the pre-promotion draft render, less the 14
-        # retired routes and the 1 retired baseline asset (480 pages and
-        # files, 36 assets).
+        # retired routes and the 2 retired baseline assets (480 pages and
+        # files, 35 assets).
         self.assertEqual(len(self.RETIRED), 14)
-        self.assertEqual(len(self.RETIRED_ASSETS), 1)
+        self.assertEqual(len(self.RETIRED_ASSETS), 2)
         self.assertEqual(len(inventory),
                          531 - len(self.RETIRED) - len(self.RETIRED_ASSETS))
         self.assertEqual(len(inventory), len(set(inventory)))
@@ -21558,7 +21594,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
     def _held_root():
         """The reference folder, looked for as
         .claude/skills/corpus-management/tools/verify-reference-modules.py does: GRC_REF_PATH, then the
-        sibling ../grc_library_ref. None when neither is present (CI holds
+        folder beside this one. None when neither is present (CI holds
         no reference corpus)."""
         for candidate in (os.environ.get("GRC_REF_PATH"),
                           REPO_ROOT.parent / "grc_library_ref"):
@@ -27386,7 +27422,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
     test_held_sections_name_no_unsupported_route and
     test_held_sections_bear_out_kept_absences) read the held extracts, so
     they run only when the reference corpus is present (GRC_REF_PATH or a
-    sibling grc_library_ref checkout) and skip without it.
+    folder beside this one) and skip without it.
 
     Section 1.1 (held introduction line 22) says the UK AEO Programme is
     based on the WCO SAFE Framework standards, so the two lines that called
@@ -32505,6 +32541,1122 @@ class MarkdownReadingTableTests(unittest.TestCase):
             self.assertIn("__planted_name",
                           set(re.findall(plain_name,
                                          "It calls __planted_name here.")))
+
+
+# Baseline 1.20.1 SPECIFICATION.md section 7.16: the callout of a licence
+# page, word for word, and the sentence that says the page does not cover the
+# shared site template.
+LICENCE_CALLOUT = (
+    "Jeff Posluns and the project teams prefer to publish openly. "
+    "Under their policy, a project focused on tooling, skills, plugins "
+    "or capabilities licenses its own work under the Apache License "
+    "2.0 by default. A project focused on written content licenses its "
+    "own written content under Creative Commons Attribution-ShareAlike "
+    "4.0 (CC BY-SA 4.0) and its own tooling under the Apache License "
+    "2.0, again by default. For a particular project, file or release, "
+    "check its licence files and notices and the project's licence "
+    "page where there is one; this policy does not itself grant any "
+    "permission. The exceptions are separately stated terms, "
+    "public-domain dedications, and rights the licences do not grant, "
+    "such as names and marks. A later licensing change does not revoke "
+    "permissions already granted under the Apache License 2.0 or CC "
+    "BY-SA 4.0, and those grants keep their conditions; other terms "
+    "govern themselves."
+)
+LICENCE_TEMPLATE_SENTENCE = (
+    "The shared site template that the site is built on is not covered by "
+    "this statement.")
+# Site standard 1.3: the scope sentence says in plain words what is under
+# which licence. The two openings are approved words. What stands after them
+# is what LICENSE and NOTICE.md say.
+LICENCE_SCOPE_SENTENCES = (
+    "These are under Creative Commons Attribution-ShareAlike 4.0 "
+    "International: the original content of the GRC Documentation Library, "
+    "and that of its site. These are under their own licences: the files from other projects, "
+    "described under Other parts. "
+    + LICENCE_TEMPLATE_SENTENCE)
+
+
+def _outside_licence_form(path, text):
+    """Take the fixed wording of specification 7.16 out of the licence page.
+
+    Each piece must be there exactly once, so the omitted phrases stay
+    banned everywhere else on the page."""
+    if path != ".web/templates-draft/license.html":
+        return text
+    for piece in (
+            '<p class="lbl first">licence</p> <h1>licence</h1>',
+            "<p>the licence text governs; this page is not legal advice.</p>"):
+        if text.count(piece) != 1:
+            raise AssertionError(f"{path}: expected exactly once: {piece}")
+        text = text.replace(piece, "")
+    return text
+
+
+class SiteBaseline1201Tests(unittest.TestCase):
+    """The move from baseline 1.18.0 to 1.20.1 in one step (the template
+    owner's notices for 1.20.0, its From 1.18.0 row without its step 4, and
+    for 1.20.1): the replaced files, the one file that left, the site's own
+    card rules, the Home link below the bar, and the install page, which
+    stays until the owner has decided on a new one."""
+
+    # The entries of the 9 replaced files in the 1.20.1 SHA256SUMS.
+    REPLACED = {
+        ".web/baseline/NOTICE.md":
+            "c944a8469f2b05c300d9c5d5515c9ef6cebca1191e482ba537f9afefeebe3388",
+        ".web/baseline/baseline.css":
+            "3df5cd4e8b9cc7726f18e27f13264e018e8ab1e159e7054d2bba945b8b1153db",
+        ".web/baseline/palettes.css":
+            "2fc4a2d1502653c8f4b57e32f630cead8cc3ac26a2dc1452c3f47ffab7567cb6",
+        ".web/baseline/scheme.js":
+            "f19e96b8f5fa927b3cd540dc91edeba00bbb96a9817297d6287b8bbad1c8c9f8",
+        ".web/site-card/build_card.js":
+            "42417495c9ee86b8bf60aaf0a563420705e823842964f787a84136b5fca1ae0d",
+        ".web/site-card/check_palette.py":
+            "06e505137a8a5ed1e6d24663de252ef7aadcb99c0fe20e44e40a7bdc22198c9c",
+        ".web/baseline/logos/cleanlanguage.svg":
+            "e85d10ebdfb66d95d2b081d164bb36730784299647aa27b78539bbe42f29c7e8",
+        ".web/baseline/marks/NOTICE.md":
+            "4aff03bb8a7d2b48d49801867df4ec0eeacb2fa3f333cdb77c52f06b503e31c5",
+        ".web/site-card/check_overflow.js":
+            "91b04ec02b80a430738f3d50ec79efbb2d5e403e99a2bb2d39c570263c67c313",
+    }
+    HOME = '<a href="/">Home</a></p>\n'
+
+    @classmethod
+    def setUpClass(cls):
+        cls.mod = _load_build()
+        rendered = cls.mod.render_variant(
+            cls.mod.compute_figures(),
+            next(v for v in cls.mod.VARIANTS if v.draft_rules))
+        cls.outputs = dict(rendered)
+        cls.html = {rel: page for rel, page in rendered
+                    if rel.endswith(".html")}
+
+    def test_replaced_files_are_the_release_files(self):
+        import tomllib
+        pin = tomllib.loads(
+            (REPO_ROOT / ".web" / "site-card" / "pin.toml").read_text(
+                encoding="utf-8"))
+        self.assertEqual(pin["version"], "1.20.1")
+        self.assertEqual(len(self.REPLACED), 9)
+        for key, digest in self.REPLACED.items():
+            with self.subTest(key=key):
+                self.assertEqual(
+                    hashlib.sha256((REPO_ROOT / key).read_bytes()).hexdigest(),
+                    digest)
+                self.assertEqual(pin["files"].get(key), digest)
+        self.assertNotIn(".web/baseline/select.js", pin["files"])
+        self.assertFalse((REPO_ROOT / ".web/baseline/select.js").exists())
+
+    def test_notice_entry_names_the_pinned_version(self):
+        notice = (REPO_ROOT / "NOTICE.md").read_text(encoding="utf-8")
+        self.assertEqual(
+            re.findall(r"shared site template \(baseline (\d+\.\d+\.\d+),",
+                       notice), ["1.20.1"])
+
+    def test_home_link_opens_every_page_but_home_and_404(self):
+        """The Home link is the first element of the document on every page
+        but the home page itself; the 404 page has it after its text."""
+        found = {
+            rel for rel, page in self.html.items()
+            if re.search(r'<div class="doc(?: left-rail| measure-full)?">\n?'
+                         r'<p(?: class="full")?>' + re.escape(self.HOME),
+                         page)}
+        self.assertEqual(set(self.html) - found, {"index.html", "404.html"})
+        self.assertGreater(len(found), 400)
+
+    def test_every_deeper_page_links_the_page_one_level_up(self):
+        """Site standard 1.3, "Way back": the link to the page one level up
+        stands below the bar, on this site right after the Home link. Each
+        target is a page of the site that links the page back."""
+        kinds = {slug: (f"/decide/{slug}/", f"All {label.lower()}")
+                 for slug, label, _
+                 in self.mod.DRAFT_NARRATIVE_SUBTYPES.values()}
+        folder = {"oversight-question-sets": "question-sets"}
+        seen = Counter()
+        for rel, page in self.html.items():
+            parts = rel.split("/")
+            if parts[0] == "documents" and len(parts) > 2:
+                up = (("/browse/#adopter-documents", "Adopter documents")
+                      if parts[1] == "adopter"
+                      else ("/documents/", "All Documents"))
+            elif parts[0] == "crosswalk" and len(parts) > 2:
+                up = ("/crosswalk/", "The full crosswalk")
+            elif parts[0] == "decide" and len(parts) > 2:
+                up = ("/decide/", "All leadership concerns")
+            elif parts[0] == "decisions":
+                up = kinds[folder.get(parts[1], parts[1])]
+            elif parts[0] == "types" or '<p class="lbl first">Domain</p>' in page:
+                up = ("/browse/", "Browse")
+            else:
+                continue
+            seen[parts[0]] += 1
+            with self.subTest(page=rel):
+                self.assertIn(
+                    self.HOME + f'<p><a href="{up[0]}">{up[1]}</a></p>\n'
+                    '<p class="lbl first">', page)
+                target = up[0].split("#")[0].strip("/") + "/index.html"
+                own = "/" + rel[:-len("index.html")]
+                self.assertIn(f'href="{own}"', self.html[target])
+        self.assertLessEqual(
+            {"documents", "crosswalk", "decide", "decisions", "types", "ai"},
+            set(seen))
+
+    def test_404_page_links_home_in_plain_text(self):
+        page = self.html["404.html"]
+        self.assertTrue(page.split("</main>")[0].endswith(
+            '<p><a href="/">Home</a></p></div></div>\n'))
+
+    def test_site_card_rules_are_only_for_the_two_cards_with_a_link(self):
+        """The template has the rules of the cards. The site's own style
+        sheet holds the gap between the two boxes beside "About this
+        project" and the rules of the two cards that keep a link in their
+        text (site standard 1.3): the first link draws the frame round the
+        whole card, with the template's own border, and no rule reaches a
+        card that is one whole link."""
+        css = self.outputs["assets/home-cards.css"].decode("utf-8")
+        rules = re.findall(r"([^{}]+)\{([^{}]*)\}",
+                           re.sub(r"/\*.*?\*/", "", css, flags=re.S))
+        rules = [(s.strip(), d.strip()) for s, d in rules]
+        self.assertEqual(
+            rules[0], (".region .about + .about", "margin-top: 0.6rem;"))
+        self.assertGreater(len(rules), 1)
+        for selector, _ in rules[1:]:
+            with self.subTest(selector=selector):
+                self.assertTrue(
+                    selector.startswith(".entries .card-with-link"))
+        frame = dict(rules)[".entries .card-with-link > a::after"]
+        baseline = self.outputs["assets/baseline/baseline.css"].decode("utf-8")
+        whole = re.search(r"^\.entries a \{([^}]*)\}", baseline, re.M).group(1)
+        for part in ("border: 1px solid var(--rule);", "border-radius: 4px;"):
+            self.assertIn(part, whole)
+            self.assertIn(part, frame)
+        self.assertIn("position: absolute; inset: 0;", frame)
+        landing = self.html["index.html"]
+        self.assertIn('href="/assets/home-cards.css"', landing)
+        self.assertEqual(landing.count('<li class="card-with-link">'), 2)
+
+    def test_install_page_stays_until_the_owner_decides(self):
+        """Step 4 of the 1.20.0 notice waits: the page keeps its address,
+        and nothing leads to /adopt/ yet."""
+        self.assertIn("install/index.html", self.html)
+        self.assertNotIn("adopt/index.html", self.html)
+        self.assertNotIn("/adopt/", self.mod.REDIRECTS_FILE)
+
+
+class _DocumentTextParser(HTMLParser):
+    """The words and links of one rendered document text, read from the
+    page and not from the renderer. What the page adds is left out by name:
+    the "(origin document)" link with the space before it and the hidden
+    new-tab hint. The number of an ordered list item, which the browser
+    draws, is put back. ``strange`` holds what no page may have: a comment,
+    a declaration, or an end tag that does not close the last open one."""
+
+    _INLINE = {"a", "code", "em", "span", "strong", "wbr"}
+    _VOID = {"br", "col", "hr","img", "input", "link", "meta", "wbr"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.text, self.skip, self.lists = [], 0, []
+        self.tags, self.links, self.gap = [], [], None
+        self.open, self.strange = [], []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        self.tags.append((tag, attrs))
+        if tag not in self._VOID:
+            self.open.append(tag)
+        if tag == "a":
+            before = "" if self.gap is None else "".join(self.gap)
+            self.links.append({**attrs, "before": before, "text": "",
+                               "words": ""})
+            self.gap = None
+        if self.skip or (tag, attrs.get("class")) in (
+                ("a", "origin"), ("span", "vh")):
+            if tag == "a" and self.text[-1:] == [" "]:
+                self.text.pop()
+            self.skip += tag not in ("br", "wbr")
+            return
+        if tag not in self._INLINE:
+            self.text.append(" ")
+        if tag == "ol":
+            self.lists.append(int(attrs.get("start", 1)))
+        elif tag == "ul":
+            self.lists.append(None)
+        elif tag == "li" and self.lists[-1] is not None:
+            self.text.append(f" {self.lists[-1]} ")
+            self.lists[-1] += 1
+
+    def handle_endtag(self, tag):
+        if self.open[-1:] == [tag]:
+            self.open.pop()
+        else:
+            self.strange.append(f"</{tag}>")
+        if tag == "a":
+            self.gap = []
+        if self.skip:
+            self.skip -= 1
+            return
+        if tag not in self._INLINE:
+            self.text.append(" ")
+        if tag in ("ol", "ul") and self.lists:
+            self.lists.pop()
+
+    def handle_data(self, data):
+        if self.gap is not None:
+            self.gap.append(data)
+        elif self.links:
+            self.links[-1]["text"] += data
+            self.links[-1]["words"] += "" if self.skip else data
+        if not self.skip:
+            self.text.append(data)
+
+    def handle_comment(self, data):
+        self.strange.append(f"<!--{data}-->")
+
+    def handle_decl(self, decl):
+        self.strange.append(f"<!{decl}>")
+
+    unknown_decl = handle_decl
+
+    def handle_pi(self, data):
+        self.strange.append(f"<?{data}>")
+
+
+def _parse_document_text(fragment):
+    parser = _DocumentTextParser()
+    parser.feed(fragment)
+    parser.close()
+    parser.strange += [f"<{tag}> left open" for tag in parser.open]
+    return parser
+
+
+def _shield(text):
+    """``text`` with its ASCII characters moved to a private range, so that no
+    later step takes one of them for markup; _unshield moves them back."""
+    return "".join(chr(0xE000 + ord(c)) if c < "\x80" else c for c in text)
+
+
+def _unshield(text):
+    return re.sub("[\ue000-\ue07f]",
+                  lambda m: chr(ord(m.group()) - 0xE000), text)
+
+
+# What stands for other text, or for none, inside a paragraph or a cell.
+_SOURCE_STANDS_FOR_RE = re.compile(
+    r"(?<!`)(?P<ticks>`+)(?!`)(?P<code>.+?)(?<!`)(?P=ticks)(?!`)"
+    r"|(?P<comment><!--.*?-->)"
+    r"|(?P<br><br ?/?>)"
+    r"|(?P<ref>&(?:#\w+|\w+);)"
+    r"|\\(?:(?P<escape>[!-/:-@\[-`{-~])|(?P<newline>\n))", re.S)
+_SOURCE_LINK_RE = re.compile(
+    r"\[(?P<text>(?:[^\[\]]|\[[^\[\]]*\])+)\]"
+    r"\((?P<href>[^()\s]*(?:\([^()\s]*\)[^()\s]*)*)\)"
+    r"|(?<![^\W_])(?P<url>https?://[^\s<]+)")
+# A pair of equal marks close to the text they enclose, the longest first.
+# An underscore inside a word is a letter of it.
+_SOURCE_EMPHASIS_RES = [
+    re.compile(rf"{before}(?<!\{m[0]}){re.escape(m)}(?=[^\s{m[0]}])(.+?)"
+               rf"(?<=[^\s{m[0]}]){re.escape(m)}(?!\{m[0]}){after}", re.S)
+    for m, before, after in (
+        ("***", "", ""), ("**", "", ""), ("*", "", ""),
+        ("___", r"(?<![^\W_])", r"(?![^\W_])"),
+        ("__", r"(?<![^\W_])", r"(?![^\W_])"),
+        ("_", r"(?<![^\W_])", r"(?![^\W_])"))]
+
+
+def _source_inline(text, links):
+    """The text of one paragraph, heading or cell as a reader sees it. Its
+    links, ``(address, words)`` each, go to ``links``."""
+    def stands_for(m):
+        if m["code"]:
+            code = m["code"].replace("\n", " ")
+            if code[0] == code[-1] == " " and code.strip():
+                code = code[1:-1]
+            return _shield(code)
+        if m["ref"]:
+            return _shield(unescape(m["ref"]))
+        if m["escape"]:
+            return _shield(m["escape"])
+        return "" if m["comment"] else " "
+
+    def without_emphasis(text):
+        for pattern in _SOURCE_EMPHASIS_RES:
+            text = pattern.sub(r"\1", text)
+        return text
+
+    def link(m):
+        if m["url"] is None:
+            links.append((_unshield(m["href"]), " ".join(
+                _unshield(without_emphasis(m["text"])).split())))
+            return m["text"]
+        url = m["url"].rstrip("?!.,:;*_~'\"")
+        while url.endswith(")") and url.count(")") > url.count("("):
+            url = url[:-1].rstrip("?!.,:;*_~'\"")
+        links.append((_unshield(url), _unshield(url)))
+        return _shield(url) + m["url"][len(url):]
+
+    text = _SOURCE_STANDS_FOR_RE.sub(stands_for, text)
+    return _unshield(without_emphasis(_SOURCE_LINK_RE.sub(link, text)))
+
+
+# The mark that opens a block: a quote, a heading, a list item, a comment or
+# the fence of a code block. It is one only at the start of a line.
+_SOURCE_BLOCK_RE = re.compile(
+    r"(?P<quote>>)|(?P<heading>#{1,6})(?=\s|$)|(?P<comment><!--)"
+    r"|(?:[-*+]|(?P<number>\d{1,9})[.)])(?=\s|$)"
+    r"|(?P<fence>`{3,}(?!.*`)|~{3,})")
+_SOURCE_RULE_RE = re.compile(r"([-*_])(?:\s*\1){2,}\s*")
+_SOURCE_TABLE_RULE_RE = re.compile(
+    r"\s*\|?(?:\s*:?-+:?\s*\|)+(?:\s*:?-+:?\s*)?")
+
+
+def _source_document_text(source):
+    """``(text, links)`` of one document's Markdown as a reader sees it,
+    worked out here and not by the renderer. A character is left out only
+    where it is markup: the title line and the metadata block with its rule
+    (the page shows them itself), a comment, the "#" of a heading, the ">" of
+    a quote, the bullet of a list item and the sign after its number, a rule,
+    the fence of a code block with its language word, the borders and the
+    delimiter row of a table, the backslash of an escape or a line break, the
+    ticks of a code span, the marks of emphasis, and the brackets and the
+    address of a link. Everything else is text."""
+    lines = source.split("\n")
+    at = 2
+    while lines[at].startswith("**"):
+        at += 1
+    if lines[at + 1:at + 2] == ["---"]:
+        at += 2
+    out, links, prose = [], [], []
+    fence, table, comment, quoted, item = None, None, False, False, False
+
+    def add(text):
+        out.append(_source_inline(text, links))
+
+    def flush():
+        nonlocal item
+        if prose:
+            add("\n".join(prose))
+        prose.clear()
+        item = False
+
+    def row(line):
+        flush()
+        for cell in re.sub(r"\\(.)", lambda m: _shield("|") if m[1] == "|"
+                           else m[0], line).split("|"):
+            add(cell)
+
+    for following, line in zip(lines[at + 1:] + [""], lines[at:]):
+        if fence is not None:
+            line = re.sub(r"^\s*> ?", "", line) if quoted else line
+            if line.strip() == fence:
+                fence = None
+            else:
+                out.append(line)
+            continue
+        if comment:
+            _, end, line = line.partition("-->")
+            comment = not end
+        table = line.strip() and table
+        if table == "head":  # this line is the delimiter row
+            table = "body"
+            continue
+        if table:
+            row(line)
+            continue
+        was_quoted, quoted = quoted, False
+        while True:
+            line = line.lstrip()
+            mark = _SOURCE_BLOCK_RE.match(line)
+            if _SOURCE_RULE_RE.fullmatch(line):
+                flush()
+                line = ""
+            if not line or mark is None or (
+                    mark["number"] and prose and not item
+                    and int(mark["number"]) != 1):
+                break
+            line = line[mark.end():]
+            if mark["quote"]:
+                quoted = True
+                if was_quoted:
+                    continue
+            flush()
+            if mark["heading"]:
+                add(re.sub(r"(?:^|\s+)#+\s*$", "", line))
+                line = ""
+            elif mark["comment"]:
+                _, end, line = ("--" + line).partition("-->")
+                comment = not end
+            elif mark["fence"]:
+                fence, line = mark["fence"], ""
+            elif not mark["quote"]:
+                out.append(mark["number"] or "")
+                item = True
+        if not line:
+            if fence is None:
+                flush()
+        elif "|" in line and _SOURCE_TABLE_RULE_RE.fullmatch(following):
+            table = "head"
+            row(line)
+        else:
+            prose.append(line)
+    flush()
+    return "\n".join(out), links
+
+
+def _document_words(text):
+    return re.findall(r"[^\W_]+", text)
+
+
+def _document_signs(text):
+    """Every character of a text that is no letter, digit or space, in
+    order: the "<" before "5%" counts as much as the "%"."""
+    return re.findall(r"[^\w\s]|_", text)
+
+
+def _document_places(text):
+    """The words and signs with the spaces between them, each run of white
+    space as one, so that a sign that moved to another word shows too."""
+    return re.findall(r"[^\W_]+|[^\w\s]|_| ", " ".join(text.split()))
+
+
+class FullDocumentTextTests(unittest.TestCase):
+    """Every document that has a page shows its whole text there (the
+    owner, 2026-12-30), its links to documents stay on the site with a
+    second link "(origin document)" to GitHub, and nothing from a source
+    reaches the page as markup."""
+
+    # Every element and attribute the rendered text may hold.
+    TAGS = {"a", "blockquote", "br", "code", "div", "em", "h2", "h3", "h4",
+            "h5", "h6", "hr", "li", "ol", "p", "pre", "span", "strong",
+            "table", "tbody", "td", "th", "thead", "tr", "ul", "wbr"}
+    ATTRIBUTES = {"aria-label", "class", "href", "id", "rel", "role",
+                  "scope", "start", "tabindex", "target"}
+    # The row of the record that shows each field of the metadata block;
+    # the title is the h1, the related documents have their own section.
+    RECORD_ROWS = {
+        "Document Type": "Type", "Version": "Version", "Date": "Date",
+        "Owner": "Owner", "Approving Authority": "Approving authority",
+        "Classification": "Classification", "Category": "Category",
+        "Review Frequency": "Review frequency",
+        "Confidentiality": "Confidentiality",
+        "License": "Licence of its own text",
+        "Repository Path": "Origin document",
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        cls.mod = _load_build()
+        cls.figures = cls.mod.compute_figures()
+        rendered = cls.mod.render_variant(
+            cls.figures,
+            next(v for v in cls.mod.VARIANTS if v.draft_rules))
+        cls.html = {rel: page for rel, page in rendered
+                    if rel.endswith(".html")}
+        full = cls.mod.parse_taxonomy_full(
+            cls.mod.TAXONOMY.read_text(encoding="utf-8"))
+        cls.docs = [d for d in full if d["domain"] != cls.mod.ROOT_DOMAIN]
+        cls.unpaged = [d for d in full if d["domain"] == cls.mod.ROOT_DOMAIN]
+        cls.docs += cls.mod.parse_adopter_docs()
+        cls.source, cls.body, cls.parsed = {}, {}, {}
+        for d in cls.docs:
+            path = d["path"]
+            cls.source[path] = (REPO_ROOT / path).read_text(encoding="utf-8")
+            found = _DOC_BODY_RE.findall(cls.page(path))
+            if len(found) != 1:
+                raise AssertionError(f"{path}: {len(found)} document texts")
+            cls.body[path] = found[0]
+            cls.parsed[path] = _parse_document_text(found[0])
+
+    @classmethod
+    def page(cls, path):
+        return cls.html[cls.mod._doc_route_rel(path)]
+
+    def difference(self, source, body):
+        """None, or where the words, the signs or the places of the two
+        first differ."""
+        want = _source_document_text(source)[0]
+        got = "".join(_parse_document_text(body).text)
+        for kind, of in (("words", _document_words),
+                         ("signs", _document_signs),
+                         ("places", _document_places)):
+            a, b = of(want), of(got)
+            if a != b:
+                at = next((i for i, (x, y) in enumerate(zip(a, b))
+                           if x != y), min(len(a), len(b)))
+                return (f"{kind} differ at {at}: source "
+                        f"{a[max(0, at - 5):at + 8]}, page "
+                        f"{b[max(0, at - 5):at + 8]}")
+        return None
+
+    def test_every_document_with_a_page_shows_its_whole_text(self):
+        doc_pages = {rel for rel in self.html if rel.startswith("documents/")
+                     and rel != "documents/index.html"}
+        self.assertEqual(
+            {self.mod._doc_route_rel(d["path"]) for d in self.docs},
+            doc_pages)
+        self.assertGreater(len(doc_pages), 370)
+        for path, source in self.source.items():
+            with self.subTest(document=path):
+                self.assertIsNone(self.difference(source, self.body[path]))
+
+    def test_the_comparison_sees_a_lost_or_changed_word(self):
+        path = "governance/template-quickstart.md"
+        source, body = self.source[path], self.body[path]
+        word = re.search(r">([A-Z][a-z]{4,}) ", body)
+        lost = body[:word.start(1)] + body[word.end(1):]
+        self.assertIn("words differ", self.difference(source, lost))
+        number = re.search(r"<ol>", body)
+        moved = (body[:number.start()] + '<ol start="2">'
+                 + body[number.end():])
+        self.assertIn("words differ", self.difference(source, moved))
+        self.assertIn("signs differ", self.difference(
+            source, body.replace(".</p>", "</p>", 1)))
+        self.assertIsNone(self.difference(source, body))
+
+    # One place for a sign in each kind of block, and in running text both
+    # escaped and as it stands.
+    SIGN_TEXT = (
+        "## One\\{0}two\n\nWell\\{0}known, \\{0} 5% and a \\{0} b.\n\n"
+        "Well{0}known, a {0} 5% b.\n\n- item\\{0}end\n\n1. step\\{0}end\n\n"
+        "> said\\{0}so\n\n| A\\{0}b |\n| --- |\n| c \\{0} d |\n\n"
+        "`` p{0}q ``\n\n```\nr {0} s\n```\n")
+    SIGN_PLACES = 11  # 13, but two bare ticks in one line are a code span
+
+    @staticmethod
+    def doctored(body, sign):
+        """``body`` with one ``sign`` of its text lost, doubled, or changed
+        to a space or to another sign, for each place of the sign."""
+        other = "+" if sign == "=" else "="
+        for m in re.finditer(r"<[^>]+>|&#?\w+;|.", body, re.S):
+            if unescape(m.group()) == sign:
+                for what, new in (("lost", ""), ("added", m.group() * 2),
+                                  ("a space", " "), ("changed", other)):
+                    yield what, body[:m.start()] + new + body[m.end():]
+
+    def test_the_comparison_sees_each_lost_added_or_changed_sign(self):
+        """Each sign of the keyboard, also the ones that are Markdown
+        somewhere else, in each kind of block."""
+        for sign in string.punctuation:
+            source = "\n\n" + self.SIGN_TEXT.format(sign)
+            body = self.fixture(source[2:])
+            with self.subTest(sign=sign):
+                self.assertIsNone(self.difference(source, body))
+                seen = Counter()
+                for what, changed in self.doctored(body, sign):
+                    seen[what] += 1
+                    # A sign lost inside a word joins its two halves.
+                    self.assertRegex(
+                        self.difference(source, changed) or "none",
+                        "^(?:words|signs) differ" if what == "lost"
+                        else "^signs differ", what)
+                self.assertEqual(len(seen), 4)
+                self.assertGreaterEqual(min(seen.values()), self.SIGN_PLACES)
+
+    def test_the_comparison_sees_a_sign_that_moved(self):
+        source = "\n\nless than a < 5% b\n"
+        body = self.fixture(source[2:])
+        self.assertIsNone(self.difference(source, body))
+        for moved in ("&lt; a 5% b", "a 5% &lt; b", "a <5% b", "a &lt;5% b"):
+            self.assertIsNotNone(self.difference(
+                source, body.replace("a &lt; 5% b", moved)), moved)
+
+    def test_the_comparison_leaves_out_markup_only(self):
+        """The reader of the sources by itself, without the renderer."""
+        for source, text in (
+                ("## A # b ##", "A # b"), ("#1 is", "#1 is"),
+                ("- a - b", "a - b"), ("-5 to +5", "-5 to +5"),
+                ("+ a + b", "a + b"), ("* a * b", "a * b"),
+                ("2. a 3. b", "2 a 3. b"), ("in\n2027. So", "in 2027. So"),
+                ("> a > b\n> c", "a > b c"), (">5 < 6", "5 < 6"),
+                ("a\n\n---\n\nb", "a b"), ("a | b", "a | b"),
+                ("| a \\| b | `c \\| d` |\n| --- | :-: |\n| - | -- |",
+                 "a | b c | d - --"),
+                ("**a**, *b*, ***c***, _d_ and __e__", "a, b, c, d and e"),
+                ("**a *b* c** 2 * 3 * 4", "a b c 2 * 3 * 4"),
+                ("a_b_c \\_d\\_ \\*e\\*", "a_b_c _d_ *e*"),
+                ("`*a* _b_ [c](d) \\- <!-- e -->`",
+                 "*a* _b_ [c](d) \\- <!-- e -->"),
+                ("a <!-- b --> c<br>d <br class=e>", "a c d <br class=e>"),
+                ("a\n<!-- b\n- c\n--> d", "a d"),
+                ("[a] (b) [c [d]](e.md)! ![", "[a] (b) c [d]! !["),
+                ("~a ~5% &lt;b&gt; c:\\d", "~a ~5% <b> c:\\d"),
+                ("a\\\nb", "a b"), ("```md\n# *a* | b\n```", "# *a* | b")):
+            with self.subTest(source=source):
+                got = _source_document_text(f"\n\n\n{source}\n")[0]
+                self.assertEqual(" ".join(got.split()), text)
+
+    def link_faults(self, path, source, body):
+        """Each link of ``source`` that ``body`` does not show at its place
+        with its own words and address. A link to a document with a page
+        leads to that page, any other link into the repository to GitHub,
+        and an address elsewhere stays as it is written."""
+        pages = {d["path"]: self.mod._doc_page_url("", d["path"])
+                 for d in self.docs}
+        want = []
+        for href, words in _source_document_text(source)[1]:
+            name, _, part = href.partition("#")
+            if name and not re.match(r"[a-z]+:", href):
+                target = os.path.normpath(
+                    os.path.join(os.path.dirname(path), name))
+                part = f"#{part}" if part else ""
+                if target == path:
+                    href = part or pages[path]
+                elif target in pages:
+                    href = pages[target] + part
+                elif (REPO_ROOT / target).is_dir():
+                    href = f"{self.mod.GITHUB_TREE_BASE}{target}/"
+                else:
+                    href = self.mod.GITHUB_BLOB_BASE + target + part
+            want.append((href, words))
+        got = [(link["href"], " ".join(link["words"].split()))
+               for link in _parse_document_text(body).links
+               if link.get("class") != "origin"]
+        faults = [f"source {a}, page {b}" for a, b in zip(want, got) if a != b]
+        if len(want) != len(got):
+            faults.append(f"source {len(want)} links, page {len(got)}")
+        return len(want), faults
+
+    def test_every_link_has_the_address_and_words_of_its_source(self):
+        total = 0
+        for path, source in self.source.items():
+            with self.subTest(document=path):
+                count, faults = self.link_faults(
+                    path, source, self.body[path])
+                self.assertEqual(faults, [])
+                total += count
+        self.assertGreater(total, 5000)
+
+    def test_a_lost_added_or_changed_link_is_seen(self):
+        """In the shortest document that has links of each kind: to an
+        address elsewhere, to a part of itself, and to another page."""
+        path = min((p for p, body in self.body.items()
+                    if re.search(r'<a href="https://(?!github)', body)
+                    and '<a href="#' in body and '<a href="/' in body),
+                   key=lambda p: len(self.body[p]))
+        source, body = self.source[path], self.body[path]
+        self.assertEqual(self.link_faults(path, source, body)[1], [])
+        links = [m for m in re.finditer(
+            r'<a (?!class="origin")[^>]*href="([^"]+)"[^>]*>(.*?)</a>',
+            body, re.S)]
+        self.assertGreater(len(links), 5)
+        for m in links:
+            for new in (m.group(2), m.group() * 2,
+                        m.group().replace(m.group(1), m.group(1) + "x", 1),
+                        m.group().replace("</a>", "x</a>")):
+                self.assertTrue(self.link_faults(
+                    path, source, body[:m.start()] + new + body[m.end():])[1])
+
+    # Raw HTML as an author could write it; none of it may work on a page.
+    RAW_HTML = (
+        "<b>x</b>", "</p></div></main>", "<BR>", '<br class="x">', "</br>",
+        "<svg/onload=a()>", '<img src=x onerror="a()">', "<!DOCTYPE html>",
+        "<?php x ?>", "<style>p{}</style>",
+        "<script>a()</script>", "<iframe src=x>", "<a href=x", "< b>",
+        "&lt;b&gt;x&lt;/b&gt;", "&#60;script&#62;", "&lt;!-- x --&gt;",
+        "\\<b>x\\</b>", "x --> y", "<!- x ->")
+    BLOCKS = ("{0}\n", "a {0} b\n", "a\n{0}\nb\n", "## H {0} h\n",
+              "- {0}\n", "1. a\n   - b {0}\n", "> {0}\n", "**a {0} b**\n",
+              "| A {0} |\n| --- |\n| b {0} |\n", "[a {0} b](sample.md)\n")
+    CODE = ("`{0}`\n", "- `{0}`\n", "| A |\n| --- |\n| `{0}` |\n",
+            "```\n{0}\n```\n", "- a\n\n  ```html\n  {0}\n  ```\n")
+
+    def assertOnlyText(self, text, body):
+        """``body`` is the text of ``text``, in elements that the renderer
+        makes for these blocks and in no other one."""
+        parsed = _parse_document_text(body)
+        self.assertEqual(parsed.strange, [])
+        self.assertLessEqual(
+            {tag for tag, _ in parsed.tags},
+            {"a", "blockquote", "br", "code", "div", "h2", "li", "ol", "p",
+             "pre", "span", "strong", "table", "tbody", "td", "th", "thead",
+             "tr", "ul", "wbr"})
+        for tag, attrs in parsed.tags:
+            self.assertLessEqual(set(attrs), self.ATTRIBUTES)
+            self.assertFalse(tag == "br" and attrs)
+        self.assertIsNone(self.difference("\n\n\n" + text, body))
+
+    def test_raw_html_of_a_source_never_works_on_the_page(self):
+        for raw in self.RAW_HTML:
+            for block in self.BLOCKS + self.CODE:
+                text = block.format(raw)
+                with self.subTest(text=text):
+                    body = self.fixture(text)
+                    self.assertOnlyText(text, body)
+                    self.assertNotIn("<br", body)
+                    shown = raw if block in self.CODE else unescape(
+                        raw.replace("\\", ""))
+                    self.assertIn(shown, "".join(
+                        _parse_document_text(body).text))
+        with self.assertRaisesRegex(self.mod.BuildError, "image"):
+            self.fixture("<![CDATA[x]]>\n")
+        for tag in ("<br>", "<br/>", "<br />"):
+            self.assertEqual(self.fixture(f"a{tag}b\n"), "<p>a<br>b</p>\n")
+
+    def test_a_comment_of_a_source_never_reaches_the_page(self):
+        """A comment is a note of the author: gone from the text, shown as
+        it is written in code, and refused when it never ends."""
+        for note in ("<!-- note -->", "<!-- <b>note</b> -->", "<!--note-->",
+                     "<!-- note > -- note -->", "<!-- note --><!-- note -->"):
+            for block in self.BLOCKS[1:]:
+                text = block.format(note)
+                with self.subTest(text=text):
+                    body = self.fixture(text)
+                    self.assertOnlyText(text, body)
+                    self.assertNotIn("note", body)
+            for block in self.CODE:
+                text = block.format(note)
+                with self.subTest(text=text):
+                    body = self.fixture(text)
+                    self.assertOnlyText(text, body)
+                    self.assertIn(note, "".join(
+                        _parse_document_text(body).text))
+        self.assertEqual(self.fixture("<!-- one\n\n- <b>two</b>\n-->\n"), "")
+        with self.assertRaisesRegex(self.mod.BuildError, "unterminated"):
+            self.fixture("a\n\n<!-- never closed\n")
+
+    def test_the_parts_around_the_text_show_no_markup_of_a_source(self):
+        """The title, the summary, the outline, the record and the names of
+        the tables come from a source as well."""
+        raw = "<b>x</b> <!-- y --> <script>"
+        body = self.mod._load_markdown_renderer().render_document(
+            "## A <b>x</b> `<!-- y -->` <script>\n\n| a |\n| --- |\n| b |\n",
+            source_rel="governance/sample.md")
+        doc = {key: raw for _, key in self.mod.DRAFT_RECORD_FIELDS}
+        doc.update(path="governance/sample.md", title=raw, purpose=raw,
+                   domain="governance", type="Policy",
+                   related_documents=["governance/sample.md"])
+        values = self.mod.draft_document_values(
+            doc, {doc["path"]: doc}, body)
+        for name in ("DOC_TITLE", "DOC_HEADING", "DOC_LEAD", "DOC_RECORD",
+                     "DOC_OUTLINE_SECTION", "DOC_BODY",
+                     "DOC_RELATED_SECTION"):
+            with self.subTest(part=name):
+                self.assertIn("&lt;script&gt;", values[name])
+                parsed = _parse_document_text(values[name])
+                self.assertEqual(parsed.strange, [])
+                self.assertFalse(
+                    {tag for tag, _ in parsed.tags} & {"b", "script"})
+        self.assertIn('aria-label="A &lt;b&gt;x&lt;/b&gt;',
+                      values["DOC_BODY"])
+
+    def test_no_page_has_a_comment_or_an_open_element(self):
+        for rel, page in self.html.items():
+            with self.subTest(page=rel):
+                self.assertEqual([
+                    part.lower() for part in _parse_document_text(page).strange
+                ], ["<!doctype html>"])
+        for strange in ("a<!-- b -->", "</div>", "<div>", "<?a>"):
+            self.assertTrue(_parse_document_text(strange).strange)
+
+    def test_the_metadata_block_is_shown_field_by_field(self):
+        """The one part of a source that the text leaves out: each of its
+        13 fields has its place on the page."""
+        for d in self.docs:
+            path = d["path"]
+            with self.subTest(document=path):
+                lines = self.source[path].split("\n")
+                fields = dict(
+                    re.match(r"\*\*([^*:]+):\*\* (.*?)\\?$", line).groups()
+                    for line in lines[2:15])
+                self.assertEqual(sorted(fields),
+                                 sorted(self.mod.DOC_METADATA_FIELDS))
+                self.assertEqual(lines[15], "")
+                page = self.page(path)
+                h1 = unescape(re.search(r"<h1>(.*?)</h1>", page).group(1))
+                h1 = h1.replace("\u00ad", "")
+                self.assertEqual(h1, fields["Document Title"])
+                self.assertEqual("# " + h1.lower(), lines[0].lower())
+                rows = {
+                    unescape(name): unescape(re.sub(
+                        r'<span class="vh">.*?</span>|<[^>]+>', "", value))
+                    for name, value in re.findall(
+                        r"<dt>(.*?)</dt><dd>(.*?)</dd>", page)}
+                for field, row in self.RECORD_ROWS.items():
+                    want = _source_document_text("\n\n" + fields[field])[0]
+                    if field == "Repository Path":
+                        self.assertEqual(want, path)
+                        want += " on GitHub"
+                    self.assertEqual(rows[row], want, field)
+                related = page.split("<h2>Related documents</h2>")
+                hrefs = re.findall(
+                    re.escape(f'href="{self.mod.GITHUB_BLOB_BASE}')
+                    + r'([^"]+)"', related[1]) if len(related) == 2 else []
+                self.assertEqual(
+                    sorted(hrefs), sorted(set(self.targets(
+                        path, fields["Related Documents"]))))
+
+    def targets(self, path, markdown):
+        """The repository path of each relative link in ``markdown``."""
+        folder = os.path.dirname(path)
+        links = _source_document_text("\n\n" + markdown)[1]
+        return [os.path.normpath(os.path.join(folder, href.split("#")[0]))
+                if href.split("#")[0] else path
+                for href, _ in links if not re.match(r"[a-z]+:", href)]
+
+    def test_document_links_stay_on_the_site_with_a_second_link(self):
+        """Every link to another document that has a page leads to that
+        page, and to the heading it names; right after it stands the link
+        to the same document on GitHub, whose name says which document. A
+        file or folder without a page has one link, to GitHub."""
+        by_url = {self.mod._doc_page_url("", d["path"]): d for d in self.docs}
+        paged = {d["path"] for d in self.docs}
+        ids = {path: {a["id"] for _, a in parsed.tags if "id" in a}
+               for path, parsed in self.parsed.items()}
+        pairs = parts = 0
+        for path, parsed in self.parsed.items():
+            related = self.page(path).split("<h2>Related documents</h2>")
+            related = _parse_document_text(
+                related[1].split("</ul>")[0]).links if len(related) == 2 \
+                else []
+            with self.subTest(document=path):
+                body = self.source[path].split("\n", 15)[15]
+                wanted = Counter(self.targets(path, body))
+                seen = Counter()
+                for links in (parsed.links, related):
+                    for i, link in enumerate(links):
+                        href = link["href"]
+                        if link.get("class") == "origin":
+                            self.assertIn(links[i - 1]["href"].split("#")[0],
+                                          by_url, "a second link alone")
+                            continue
+                        if href.startswith("#"):
+                            self.assertIn(href[1:], ids[path])
+                            seen[path] += links is parsed.links
+                            continue
+                        url, _, part = href.partition("#")
+                        if url not in by_url:
+                            self.assertTrue(href.startswith("https://"), href)
+                            target = re.match(
+                                r"https://github\.com/jposluns/grc_library/"
+                                r"(?:blob|tree)/main/([^#]*)", href)
+                            if target:
+                                name = target.group(1).rstrip("/")
+                                self.assertNotIn(name, paged)
+                                seen[name] += links is parsed.links
+                            continue
+                        doc = by_url[url]
+                        seen[doc["path"]] += links is parsed.links
+                        if part:
+                            parts += 1
+                            self.assertIn(part, ids[doc["path"]], href)
+                        if doc["path"] == path:
+                            continue
+                        second = links[i + 1]
+                        self.assertEqual(second.get("class"), "origin", href)
+                        self.assertEqual(second["before"], " ")
+                        self.assertEqual(
+                            second["href"],
+                            self.mod.GITHUB_BLOB_BASE + doc["path"])
+                        self.assertEqual(
+                            second["text"], "(origin document): "
+                            f"{doc['title']}, on GitHub (opens in a new tab)")
+                        pairs += 1
+                self.assertEqual(+seen, wanted, "each link of the source")
+        self.assertGreater(pairs, 7000)
+        self.assertGreater(parts, 100)
+
+    def test_the_two_library_specifications_have_no_page(self):
+        """The ingestion and the master project specification stay on GitHub
+        only (the owner, 2026-12-30): no page, so no address in the sitemap,
+        which lists the pages, and no row in the search; every link to them
+        leads to GitHub and has no second link after it."""
+        self.assertEqual({d["path"] for d in self.unpaged},
+                         {"governance/specification-ingestion.md",
+                          "governance/specification-master-project.md"})
+        for d in self.unpaged:
+            url = self.mod._doc_page_url("", d["path"])
+            blob = self.mod.GITHUB_BLOB_BASE + d["path"]
+            self.assertNotIn(self.mod._doc_route_rel(d["path"]), self.html)
+            self.assertNotIn(blob, self.html["search/index.html"])
+            linked = 0
+            for rel, page in self.html.items():
+                self.assertNotIn(f'href="{url}', page, rel)
+                for link in re.findall(
+                        rf'<a [^>]*href="{re.escape(blob)}[#"][^>]*>', page):
+                    linked += 1
+                    self.assertNotIn('class="origin"', link, rel)
+                    self.assertIn('target="_blank"', link, rel)
+            self.assertGreater(linked, 0, d["path"])
+
+    def second_link_faults(self, body):
+        """``(pairs, faults)`` of one decision page's text: the paths its
+        links to documents name, and each link without the one right second
+        link after it, or second link without its document link."""
+        by_url = {self.mod._doc_page_url("", d["path"]): d for d in self.docs}
+        links, pairs, faults = _parse_document_text(body).links, [], []
+        for i, link in enumerate(links):
+            url = link["href"].split("#")[0]
+            if link.get("class") == "origin":
+                if i == 0 or links[i - 1]["href"].split("#")[0] not in by_url:
+                    faults.append(f"alone: {url}")
+            elif url in by_url:
+                doc = by_url[url]
+                pairs.append(doc["path"])
+                second = links[i + 1] if i + 1 < len(links) else {}
+                blob = self.mod.GITHUB_BLOB_BASE + doc["path"]
+                markup = self.mod._load_markdown_renderer().origin_link(
+                    blob, doc["title"])
+                if (second.get("class") != "origin"
+                        or second["before"] != " " or second["href"] != blob
+                        or second["text"] != "(origin document): "
+                        f"{doc['title']}, on GitHub (opens in a new tab)"
+                        or f"</a>{markup}" not in body):
+                    faults.append(f"no second link: {url}")
+        return pairs, faults
+
+    def test_decision_pages_carry_the_same_second_link(self):
+        """Every link to a document in the sentences of a decision page is
+        followed by the second link of the document text: the same markup,
+        from the same code, with the same stylesheet. Lists and overviews
+        have no second link."""
+        paged = {d["path"] for d in self.docs}
+        decisions, total, with_links = {}, 0, 0
+        for page in self.figures["narratives"]:
+            rel = _page_rel_for(_reading_room_href(page))
+            source = (REPO_ROOT / page["path"]).read_text(encoding="utf-8")
+            body = "".join(re.findall(
+                r'<section class="narr">.*?</section>', self.html[rel], re.S))
+            decisions[rel] = body
+            with self.subTest(page=rel):
+                pairs, faults = self.second_link_faults(body)
+                self.assertEqual(faults, [])
+                wanted = [t for t in self.targets(
+                    page["path"], source.split("\n---\n", 1)[1])
+                    if t in paged]
+                self.assertEqual(Counter(pairs), Counter(wanted),
+                                 "each document link of the source")
+                self.assertEqual(self.html[rel].count('class="origin"'),
+                                 len(pairs), "no second link elsewhere")
+                total += len(pairs)
+                with_links += bool(pairs)
+        self.assertGreater(total, 800)
+        self.assertGreater(with_links, 30)
+        documents = {self.mod._doc_route_rel(d["path"]) for d in self.docs}
+        for rel, page in self.html.items():
+            text_page = rel in decisions or rel in documents
+            self.assertEqual('href="/assets/doc-body.css"' in page,
+                             text_page, rel)
+            if not text_page:
+                self.assertNotIn('class="origin"', page, rel)
+                self.assertNotIn("(origin document)", page, rel)
+
+    def test_a_decision_page_without_a_second_link_is_seen(self):
+        body = max((
+            "".join(re.findall(r'<section class="narr">.*?</section>',
+                               page, re.S))
+            for rel, page in self.html.items()
+            if rel.startswith("decisions/")), key=len)
+        pairs, faults = self.second_link_faults(body)
+        self.assertTrue(pairs)
+        self.assertEqual(faults, [])
+        second = re.search(r' ?<a class="origin".*?</a>', body, re.S).group(0)
+        for doctored in (
+                body.replace(second, "", 1),
+                body.replace(second, second.replace("/blob/main/",
+                                                    "/blob/main/x"), 1),
+                second + body):
+            self.assertTrue(self.second_link_faults(doctored)[1])
+
+    def test_the_renderer_tests_pass(self):
+        """.web/tools/test_md_render.py tests the renderer by itself; it is
+        run here, so that the gate that runs the page tests runs it."""
+        run = subprocess.run(
+            [sys.executable, "-B",
+             str(REPO_ROOT / ".web" / "tools" / "test_md_render.py")],
+            cwd=REPO_ROOT, capture_output=True, text=True, timeout=120)
+        self.assertEqual(run.returncode, 0, run.stderr[-4000:])
+        ran = re.search(r"^Ran (\d+) tests? in ", run.stderr, re.M)
+        self.assertIsNotNone(ran, run.stderr[-4000:])
+        self.assertGreater(int(ran.group(1)), 0)
+        self.assertRegex(run.stderr, r"(?m)^OK$", "no test is skipped")
+
+    def test_ids_are_unique_on_every_document_page(self):
+        for d in self.docs:
+            ids = re.findall(r'\sid="([^"]*)"', self.page(d["path"]))
+            self.assertEqual(len(ids), len(set(ids)), d["path"])
+
+    def test_every_table_box_is_reachable_and_named(self):
+        for path, body in self.body.items():
+            boxes = re.findall(r'<div class="tablewrap" tabindex="0" '
+                               r'role="region" aria-label="([^"]+)">\n<table>',
+                               body)
+            self.assertEqual(len(boxes), body.count("<table"), path)
+            self.assertEqual(len(boxes), len(set(boxes)), path)
+
+    def test_nothing_from_a_source_is_markup(self):
+        """Only the renderer's own elements and attributes, only http,
+        https and site addresses, and no script of its own on the page."""
+        for path, parsed in self.parsed.items():
+            with self.subTest(document=path):
+                self.assertLessEqual({t for t, _ in parsed.tags}, self.TAGS)
+                self.assertLessEqual(
+                    {name for _, attrs in parsed.tags for name in attrs},
+                    self.ATTRIBUTES)
+                for link in parsed.links:
+                    self.assertRegex(link["href"], r"^(?:https?://|/|#)")
+                self.assertEqual(
+                    re.findall(r'<script\b[^>]*src="([^"]*)"',
+                               self.page(path)),
+                    ["/assets/baseline/scheme.js"])
+                self.assertEqual(self.page(path).count("<script"), 1)
+
+    def fixture(self, text, title="Sample",
+                related="[`governance/sample.md`](sample.md)"):
+        """One document of ``text`` below a valid head, through the build's
+        own reader."""
+        head = "\n".join(
+            f"**{f}:** " + (related if f == "Related Documents" else "x")
+            + "\\" for f in self.mod.DOC_METADATA_FIELDS)
+        doc = {"path": "governance/sample.md", "title": title,
+               "domain": "governance"}
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "governance").mkdir()
+            (Path(tmp) / doc["path"]).write_text(
+                text if text.startswith("# ")
+                else f"# Sample\n\n{head[:-1]}\n\n---\n\n{text}",
+                encoding="utf-8")
+            with mock.patch.object(self.mod, "REPO_ROOT", Path(tmp)), \
+                    mock.patch.object(self.mod, "_tracked_repo_files",
+                                      return_value={doc["path"]}):
+                return self.mod.render_document_bodies(
+                    [doc], {doc["path"]: doc})[doc["path"]].html
+
+    def test_an_unknown_construct_or_a_dead_link_stops_the_build(self):
+        self.assertEqual(self.fixture("## A\n\nb\n"),
+                         '<h2 id="a">A</h2>\n<p>b</p>\n')
+        for text, why in (
+                ("see ![alt](x.png)\n", "image"),
+                ("text[^1]\n", "footnote"),
+                ("Title\n=====\n", "setext"),
+                ("[x](gone.md)\n", "no tracked file or folder"),
+                ("[x](#gone)\n", "names no heading"),
+                ("[x](javascript:alert(1))\n", "link scheme"),
+                ("x\n\n# Second title\n", "a second '# ' heading"),
+                ("# Sample\n\n**Version:** 1\n\n---\n\ntext\n",
+                 "other fields"),
+                ("# Sample\n\nlost words\n\n---\n", "metadata block"),
+                ("# Other\n\n**Version:** 1\n", "line 1")):
+            with self.subTest(text=text):
+                with self.assertRaisesRegex(self.mod.BuildError, why) as cm:
+                    self.fixture(text)
+                self.assertIn("governance/sample.md", str(cm.exception))
+        for related, why in (("[`a`](gone.py)", "is no tracked file"),
+                             ("[`a`](sample.md), lost words", "no link")):
+            with self.assertRaisesRegex(self.mod.BuildError, why):
+                self.fixture("x\n", related=related)
+
+    def test_hostile_text_stays_text(self):
+        body = self.fixture(
+            '<script>alert(1)</script> <img src=x onerror="a()"> {{BASE}}\n\n'
+            "`<style>` [<b>](https://aiqt.ai/{{BASE}})\n")
+        parsed = _parse_document_text(body)
+        self.assertEqual({t for t, _ in parsed.tags}, {"p", "code", "a",
+                                                       "span"})
+        self.assertNotIn("{{", body)
+        self.assertIn('<script>alert(1)</script> <img src=x onerror="a()"> '
+                      "{{BASE}}", "".join(parsed.text))
 
 
 if __name__ == "__main__":

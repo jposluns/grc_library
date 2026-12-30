@@ -58,6 +58,7 @@ test_web_draft.DraftNarrativeShellTests
 test_web_draft.DraftRefusalGuardTests
 test_web_draft.DraftRootTypeTests
 test_web_draft.DraftSiteRenderTests
+test_web_draft.FullDocumentTextTests
 test_web_draft.HmrcHandbookClaimsTests
 test_web_draft.MatrixPurposeCorpusTextTests
 test_web_draft.MscRegisterClaimPinTests

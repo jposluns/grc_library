@@ -3,8 +3,8 @@
 
    Loads each page in headless Chromium at each width (default 320, 360, 390 and 1512 px), in the light and the
    dark colour scheme, and fails a page that scrolls sideways: the document is wider than the window, or a
-   .tablewrap box (whose table may scroll inside it, by design) is itself wider than the window. It also fails a
-   page that throws a script error or answers with an HTTP error. Requests to any origin other than --base are
+   .tablewrap box (whose table may scroll inside it, by design) goes past the right edge of the window or is itself
+   wider than the window. It also fails a page that throws a script error or answers with an HTTP error. Requests to any origin other than --base are
    refused and counted, so the check never reaches the network and no outside service can change its answer.
 
    Requires Node.js 18 or later and the playwright package with its Chromium (npm install playwright, then
@@ -72,7 +72,7 @@ function parse(argv) {
         if (res) {
           m = await page.evaluate(() => {
             const vw = document.documentElement.clientWidth;
-            const boxes = [...document.querySelectorAll(".tablewrap")].map((b) => Math.round(b.getBoundingClientRect().right - vw)).filter((d) => d > 0);
+            const boxes = [...document.querySelectorAll(".tablewrap")].map((b) => b.getBoundingClientRect()).map((r) => Math.round(Math.max(r.right, r.width) - vw)).filter((d) => d > 0);
             return { doc: document.documentElement.scrollWidth, vw, boxes };
           });
         }
@@ -82,7 +82,7 @@ function parse(argv) {
           failing++;
           const what = [];
           if (over > 0) { what.push("page " + m.doc + " px wide in a " + m.vw + " px window"); }
-          if (m && m.boxes.length) { what.push(m.boxes.length + " table box(es) past the window edge by " + m.boxes.join(", ") + " px"); }
+          if (m && m.boxes.length) { what.push(m.boxes.length + " table box(es) past the window edge, or wider than the window, by " + m.boxes.join(", ") + " px"); }
           what.push(...errors);
           console.log("FAIL " + path + " " + w + " px " + scheme + ": " + what.join("; "));
         }
