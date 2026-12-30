@@ -81,7 +81,7 @@ NOT_TRIGGERED_BY_NEW_DOCUMENT = {
     ".claude/skills/corpus-management/tools/build-corpus-management.py": "reads the .claude/skills/corpus-management/src/ sources",
     ".claude/skills/corpus-management/tools/build-citation-publishers.py": "reads the citation-publishers block of "
     "governance/specification-citation-verification.md",
-    ".claude/skills/corpus-management/tools/build-reference-manifest.py": "advisory guard check over the grc_library_ref sibling; never blocks",
+    ".claude/skills/corpus-management/tools/build-reference-manifest.py": "advisory guard check over the reference base; never blocks",
 }
 # Generators whose inputs are executive/ narrative pages only, and those whose
 # inputs are corpus documents only (.claude/skills/corpus-management/data/taxonomy.yml is corpus-only by construction).

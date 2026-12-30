@@ -3352,7 +3352,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertIn(bad, str(ctx.exception))
 
     def test_sibling_repository_link_does_not_trigger_the_check(self):
-        # A link to the grc_library_ref sibling never gains a manifest row
+        # A link to the reference folder never gains a manifest row
         # (the repository segment must be exactly grc_library). The
         # allow-list counts the OWNER token, so a same-owner sibling link
         # is itself an emission: ledgered (kind other) it passes and stays
@@ -14674,8 +14674,8 @@ class DraftSiteRenderTests(unittest.TestCase):
          "customs-trade partnership programs apply similar security "
          "standards and site validation practices when approving "
          "businesses for membership in their respective programs\" "
-         "(`grc_library_ref/programs/PIP-Canada/PIP-Canada-memo-d23-1-1-"
-         "pip--full-text.md`, lines 223 to 225); requirement-level overlap "
+         "(lines 223 to 225); "
+         "requirement-level overlap "
          "between their security requirements is not confirmed by a held "
          "source, so the table below is the organization's own candidate "
          "mapping, each row subject to CBSA acceptance requirement by "
@@ -21424,8 +21424,8 @@ class ProgrammeClaimsTests(unittest.TestCase):
 
     The held-source consistency checks are the tests in _HELD_SOURCE_CHECKS.
     They read the held extracts or the reference catalogue, so they run
-    only when the reference corpus is present (GRC_REF_PATH or a sibling
-    grc_library_ref checkout) and skip without it; CI holds no reference
+    only when the reference corpus is present (GRC_REF_PATH or a
+    reference folder) and skip without it; CI holds no reference
     corpus, so they run locally only. Four of them read only the
     extracts, so reverting a corpus correction cannot make them fail: they
     test what the corpus's citations rest on.
@@ -21469,7 +21469,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
     UK_ANNEX = LOGISTICS + "annex-aeo-united-kingdom-cybersecurity.md"
     UK_PROCEDURE = (LOGISTICS + "procedure-aeo-united-kingdom-self-"
                     "assessment.md")
-    # Held extracts, relative to the grc_library_ref root.
+    # Held extracts, relative to the root of the reference base.
     HELD_HMRC = ("programs/UK-AEO/UK-HMRC-Customs-Technical-Handbook-AEO-"
                  "AEOS-security-and-safety-criteria--full-text.md")
     COMPENDIUM = ("programs/WCO-AEO-Compendium/WCO-AEO-Compendium-2020--"
@@ -21556,7 +21556,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
 
     @staticmethod
     def _held_root():
-        """The grc_library_ref checkout, looked for as
+        """The reference folder, looked for as
         .claude/skills/corpus-management/tools/verify-reference-modules.py does: GRC_REF_PATH, then the
         sibling ../grc_library_ref. None when neither is present (CI holds
         no reference corpus)."""
@@ -21571,8 +21571,8 @@ class ProgrammeClaimsTests(unittest.TestCase):
         the reference corpus is not present."""
         root = self._held_root()
         if root is None:
-            self.skipTest("grc_library_ref not present (set GRC_REF_PATH "
-                          "or check it out beside this repository)")
+            self.skipTest("needs the reference base, which is not part of this library (set "
+                          "GRC_REF_PATH or put one beside this clone)")
         return (root / rel).read_text(encoding="utf-8").split("\n")
 
     # -- BASC recognition within WCO SAFE.
@@ -21790,8 +21790,8 @@ class ProgrammeClaimsTests(unittest.TestCase):
             "HMRC's AEO Program and says that, by signing an arrangement, "
             "both administrations acknowledge that their trusted trader "
             "programs are compatible (held CBSA page \"Partners in "
-            "Protection: What the program offers\", `grc_library_ref/"
-            "programs/PIP-Canada/PIP-Canada-pip-benefits--full-text.md`, "
+            "Protection: What the program "
+            "offers\", "
             "lines 75 to 79 and 134 to 139); requirement-level comparability "
             "of UK AEO-S certification with PIP is not confirmed by a held "
             "source; the WCO AEO Compendium (2020) lists both programmes "
@@ -21947,8 +21947,8 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "version of our security standards and underlines the importance "
         "of our history of partnership with Customs by including all the "
         "C-TPAT minimum security criteria adopted in 2020\" "
-        "(`grc_library_ref/frameworks/BASC/BASC-International-Norm-V6-2022"
-        "--CSMS--full-text.md`, lines 191 to 194), but no held CBP text "
+        "(held text, "
+        "lines 191 to 194), but no held CBP text "
         "confirms that BASC's IT controls are comparable to CTPAT's; the "
         "table below lists candidate overlaps the organization identifies, "
         "each to be confirmed against the applicable BASC standard before "
@@ -26253,8 +26253,8 @@ class MscRegisterClaimsAndStatusTests(unittest.TestCase):
     and AEO-S table fixes carried onto the programme-claims wording, the
     retitle, the status sweep and the held HMRC lines the AEO-S table
     cites. Each corpus test fails when its fix is reverted. The
-    held-source test reads the reference corpus (GRC_REF_PATH or a sibling
-    grc_library_ref checkout) and skips without it. Held line numbers
+    held-source test reads the reference corpus (GRC_REF_PATH or a
+    reference folder) and skips without it. Held line numbers
     count only LF as a line end."""
 
     LOGISTICS = "compliance/logistics/"
@@ -26483,8 +26483,8 @@ class MscRegisterClaimsAndStatusTests(unittest.TestCase):
                 root = Path(candidate)
                 break
         if root is None:
-            self.skipTest("grc_library_ref not present (set GRC_REF_PATH "
-                          "or check it out beside this repository)")
+            self.skipTest("needs the reference base, which is not part of this library (set "
+                          "GRC_REF_PATH or put one beside this clone)")
         held = (root / self.HELD_HMRC).read_text(encoding="utf-8").split("\n")
         for number, excerpt in self._HMRC_CITATIONS:
             with self.subTest(line=number):
@@ -26529,7 +26529,7 @@ class MscRegisterClaimPinTests(unittest.TestCase):
     deletion also removes the comma and article after it (" for employment
     purposes, the"). The held-line test checks that each source line the pins
     rest on carries the cited text; it reads the reference corpus
-    (GRC_REF_PATH or a sibling grc_library_ref checkout) and skips without
+    (GRC_REF_PATH or a reference folder) and skips without
     it. Held line numbers count only LF as a line end."""
 
     MSC_REGISTER = ("compliance/logistics/"
@@ -27357,8 +27357,8 @@ class MscRegisterClaimPinTests(unittest.TestCase):
                 root = Path(candidate)
                 break
         if root is None:
-            self.skipTest("grc_library_ref not present (set GRC_REF_PATH "
-                          "or check it out beside this repository)")
+            self.skipTest("needs the reference base, which is not part of this library (set "
+                          "GRC_REF_PATH or put one beside this clone)")
         self.assertEqual(
             sorted({claim for claim, *_ in self._HELD_CITATIONS}),
             sorted(self._CLAIMS))
@@ -27480,7 +27480,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
     THIRD_PARTY_STANDARD = "risk/standard-third-party-and-supply-chain-risk.md"
     BASC_REGISTER = ("compliance/logistics/register-basc-it-"
                      "responsibilities.md")
-    # Held extracts, relative to the grc_library_ref root.
+    # Held extracts, relative to the root of the reference base.
     _HANDBOOK = "programs/UK-AEO/UK-HMRC-Customs-Technical-Handbook-AEO-"
     HELD_INTRO = _HANDBOOK + "introduction--full-text.md"
     HELD_GENERAL = _HANDBOOK + "general-information--full-text.md"
@@ -27803,8 +27803,8 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
         the reference corpus is not present."""
         root = ProgrammeClaimsTests._held_root()
         if root is None:
-            self.skipTest("grc_library_ref not present (set GRC_REF_PATH "
-                          "or check it out beside this repository)")
+            self.skipTest("needs the reference base, which is not part of this library (set "
+                          "GRC_REF_PATH or put one beside this clone)")
         return (root / rel).read_text(encoding="utf-8").split("\n")
 
     def _row(self, rel, prefix):

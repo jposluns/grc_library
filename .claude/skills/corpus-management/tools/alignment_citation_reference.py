@@ -4,9 +4,9 @@
 Each entry is an edition-pinned, provenance-stamped catalogue of the control/section
 identifiers the held editions of a framework actually define. The existence gate
 (`lint-alignment-citation-existence.py`) consumes ONLY this committed registry, never the
-held reference repository at run time, so the gate works in a sibling-free clone
+reference base at run time, so the gate works in a clone with no other folder beside it
 (portability requirement, same design as `lint-ssdf-control-ids.py`). A maintainer-only
-parity check of these committed sets against the held `grc_library_ref` NIST Privacy Framework
+parity check of these committed sets against the held NIST Privacy Framework
 sources is a planned follow-up; it is NOT yet wired into `verify-reference-modules.py`,
 whose current coverage is CCM, AICM, CSF, COBIT, and ISO 31000 only. The sets here were extracted
 deterministically from the held sources and verified by count (PF 1.0: 18 categories, 100
@@ -29,7 +29,7 @@ else is advisory or out of scope.
 from __future__ import annotations
 
 # --- NIST Privacy Framework 1.0 (CSWP 01162020) ---------------------------------
-# Provenance: grc_library_ref/standards/NIST/NIST-Privacy-Framework-1.0--CSWP-01162020--full-text.md
+# Provenance: reference base, standards/NIST/NIST-Privacy-Framework-1.0--CSWP-01162020--full-text.md
 # Extraction: deterministic grep of the Core (Function/Category/Subcategory) identifiers.
 # Structural invariants: 5 Functions, 18 Categories, 100 Subcategories (verified).
 PF10_CATEGORIES = {
@@ -72,7 +72,7 @@ PF10 = {
 }
 
 # --- NIST Privacy Framework 1.1 (CSWP 40, Initial Public Draft) -------------------
-# Provenance: grc_library_ref/standards/NIST/NIST-Privacy-Framework-1.1--CSWP-40-ipd-draft--full-text.md
+# Provenance: reference base, standards/NIST/NIST-Privacy-Framework-1.1--CSWP-40-ipd-draft--full-text.md
 # Extraction: deterministic grep of the draft Core identifiers. status="draft" (an IPD, not final),
 # held so the existence check validates against the UNION of held editions and does not false-flag a
 # 1.1-only code (e.g. the new GV.RR-P GOVERN structure) as fabricated. Counts: 24 categories, 138 subcategories.
@@ -135,7 +135,7 @@ REGISTRY = {
 
 # --- OWASP ASVS 5.0.0 and MITRE CWE 4.20 ---
 # Loaded from the GENERATED .claude/skills/corpus-management/tools/alignment_citation_ids.json (.claude/skills/corpus-management/tools/build-alignment-citation-registry.py
-# extracts it from the held grc_library_ref CSVs; its --check is the maintainer parity aid). The expected
+# extracts it from the held CSVs; its --check is the maintainer parity aid). The expected
 # metadata, counts and SHA-512 digests are PINNED here, in code, so a JSON-only edit (even one that also
 # recomputes the digest stored in the JSON) or a truncated file fails loudly at load instead of silently
 # weakening the gate. After regenerating for a new held edition, update these pins from the values the

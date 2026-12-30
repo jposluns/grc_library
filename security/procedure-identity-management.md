@@ -2,8 +2,8 @@
 
 **Document Title:** Identity Management Procedure\
 **Document Type:** Procedure\
-**Version:** 2.0.8\
-**Date:** 2026-10-13\
+**Version:** 2.1.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`security/procedure-access-control.md`](procedure-access-control.md), [`security/procedure-onboarding-and-offboarding.md`](procedure-onboarding-and-offboarding.md), [`security/standard-privileged-access-management.md`](standard-privileged-access-management.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md)\
@@ -76,7 +76,7 @@ Applies to all user identities, service accounts, and machine identities across 
 - Minimum 14 characters for standard accounts; 20 characters for privileged accounts, per [`security/standard-authentication-and-password-management.md`](standard-authentication-and-password-management.md) (the authoritative password standard).
 - Complexity: characters from at least three of upper case, lower case, numbers, special characters, per Section 4 of the authoritative standard.
 - No reuse of the last 12 passwords.
-- No periodic forced rotation of human (interactive) passwords unless compromise is suspected; service account passwords must be rotated as Section 7 of the authoritative standard requires (at least annually, upon a change of any person who knows the password, and immediately upon suspected compromise).
+- No periodic forced rotation of human (interactive) passwords unless compromise is suspected; service account passwords must be rotated as Section 7 of the authoritative standard requires (at least annually, upon a change of any person who knows the password, and immediately upon suspected compromise). Where safety or care depends on an account, or may depend on it, people come first, as the last paragraph of that section sets.
 - Passwords must not appear in known breach databases (checked via enterprise password protection service).
 
 2.4 Passwordless authentication is preferred and actively implemented for new systems.
@@ -88,7 +88,7 @@ Applies to all user identities, service accounts, and machine identities across 
 3.1 Privileged identities (domain admin, cloud admin, root, sudo, security platform admin) are managed through the Privileged Identity Management (PIM) system.
 
 3.2 PIM controls:
-- Just-in-time activation required: no standing privileged access, except where just-in-time activation is genuinely unavailable and standing access is authorized through the formal exception process governed by the [Policy Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (Section 4), per [procedure-access-control.md](procedure-access-control.md) 6.2.
+- Just-in-time activation required: no standing privileged access, except for the break-glass accounts in [procedure-access-control.md](procedure-access-control.md) 6.3, and except where just-in-time activation is genuinely unavailable and standing access is authorized through the formal exception process governed by the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (Section 4), per [procedure-access-control.md](procedure-access-control.md) 6.2.
 - Time-limited sessions: the maximum duration of a privileged-role activation is governed by the [Privileged Access Management Standard](standard-privileged-access-management.md) §4.2 (the single authoritative source).
 - Approval workflow required for activation.
 - Full session recording and logging.
@@ -116,8 +116,9 @@ Applies to all user identities, service accounts, and machine identities across 
 
 5.1 Access certifications confirm that each identity's access remains appropriate.
 
-5.2 Certification frequency:
-- All accounts: annual certification.
+5.2 Certification frequency, as item 4.3.4 of the [Identity and Access Management Policy](policy-identity-and-access-management.md) sets (that item is authoritative):
+- All accounts: at least annual certification.
+- Access to high-sensitivity systems, as that item defines them: semi-annual certification.
 - Privileged accounts: quarterly certification.
 - Third-party accounts: on contract renewal and at minimum annually.
 

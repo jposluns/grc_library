@@ -15,8 +15,8 @@ read, not by this scan. A clean scan is one input to the screening verdict, not 
 verdict: semantic poisoning (biased framing, false claims, misattributed standards
 content) has no lexical shape and is the skill's step-4 corroboration read.
 
-Scope: the ``publications/`` bucket's ``*--full-text.md`` extracts in the sibling
-``grc_library_ref`` checkout by default; ``--files`` scans named files instead
+Scope: the ``publications/`` bucket's ``*--full-text.md`` extracts in the
+reference base by default; ``--files`` scans named files instead
 (any text file). ``--all-buckets`` widens to every extract in the reference base
 (useful before trusting a new ingest in any bucket).
 
@@ -96,13 +96,13 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     # Adopter graceful-degradation: no explicit --files and the default ref-base (no
-    # --ref-base override) with no grc_library_ref dir -> no-op exit 0, so a bare adopter
-    # clone runs this maintainer-only advisory green rather than crashing. An explicit
+    # --ref-base override) with no reference base -> no-op exit 0, so a bare adopter
+    # clone runs this advisory green rather than crashing. An explicit
     # --files or --ref-base still proceeds (and errors below on a bad path).
     if (not args.files and args.ref_base == DEFAULT_REF_BASE
             and not args.ref_base.is_dir()):
-        print("scan-publication-instruction-content: grc_library_ref not present; no-op "
-              "(publication-scan is a maintainer-only advisory, nothing to report).")
+        print("scan-publication-instruction-content: skipped, the reference base is not present (it is not part of this library); no-op "
+              "(publication-scan is an advisory, nothing to report).")
         return 0
 
     if args.files:

@@ -153,7 +153,7 @@ installed, ``SKIP=`` or ``--no-verify``); which python3 is found on PATH; and wh
 gate script does once started.
 
 CI subset (maintainer decision 2026-11-09): GitHub Actions runs one small
-pull-request job, and the full gate suite runs on the local server, which posts
+pull-request job, and a run of the full gate suite posts
 the local-quality commit status that merge requires. The specification's section
 4 names the gates that job runs in a machine-read block: the one line of the
 specification that starts with ``ci-pr-subset:``, at column 0, alone inside a
@@ -176,7 +176,7 @@ exactly WORKFLOW_SETUP_STEP_ORDER, each once, in order; any other trigger or job
 (the retired gate-36 shard and summary jobs included) and any workflow line that
 names ``run-linter-regression.py`` (a regression-shard or partition step, or a
 comment naming it) are parse errors (exit 2). Residue: whether GitHub Actions
-runs the job, what the pinned action SHAs resolve to, the local server run, the
+runs the job, what the pinned action SHAs resolve to, the full-suite run, the
 local-quality status and branch-protection settings stay outside this audit, as
 for every gate.
 
@@ -341,8 +341,8 @@ WORKFLOW_NON_GATE_CHECK_STEPS = {
 # prose where a recycled number would silently mis-resolve. D6 (pack-README
 # version-history co-bump) was retired 2026-08-03 when the pack README's
 # ``## Version history`` section was removed; D14 (class-completeness
-# attestation) was retired 2026-11-08 when the open-findings ledger it read
-# moved to the private operational store; D8 (daily-changelog-rollup
+# attestation) was retired 2026-11-08 because the open-findings ledger it read
+# is not part of this library; D8 (daily-changelog-rollup
 # reminder) was retired 2026-11-13 when the public CHANGELOG became weekly
 # summaries only, leaving no per-PR entry for a daily roll-up to collapse.
 # The contiguity guard below tolerates these gaps.
@@ -507,7 +507,7 @@ FRESHNESS_GATES = (31, 40)
 
 # Pin the shell source, including its control flow around the literal dispatch.
 # After reviewing changes to that flow, refresh this with sha256sum of the runner.
-SERIAL_RUNNER_SHA256 = "ffe131d347509ed40a7b8a97a035a56988e27fd737b9cf3383284c022eeedd22"
+SERIAL_RUNNER_SHA256 = "34822a62c9bf3d65adacb2a3a7c679b5459a86fee49e7a4ad573e9dd98ae5c07"
 WORKFLOW_GATE_STEP_KEYS = ("name", "run")
 PRECOMMIT_GATE_HOOK_KEYS = frozenset({"id", "name", "entry", "language", "pass_filenames",
                                       "always_run", "types", "types_or", "files", "verbose"})
@@ -1070,7 +1070,7 @@ def verify_ci_subset(lineno: int, subset: list[int], live: list[int]) -> list[st
 
 def _check_no_regression_step(path: Path) -> None:
     """Raise a ParseError for any workflow line naming REGRESSION_SCRIPT_NAME: the
-    gate-36 suite, sharded or whole, runs on the local server, not in the workflow."""
+    gate-36 suite, sharded or whole, runs in the full suite, not in the workflow."""
     for lineno, raw in enumerate(_lf_lines(path), 1):
         if REGRESSION_SCRIPT_NAME in raw:
             raise ParseError(f"{display_path(path)}:{lineno}: names "

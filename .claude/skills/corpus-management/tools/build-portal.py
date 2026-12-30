@@ -39,7 +39,7 @@ SCORECARD = REPO_ROOT / "governance" / "maturity-scorecard.md"
 # PR that bumps the library version. Bump this constant manually when
 # the metadata schema itself changes (e.g. a new required field, a
 # rewritten Overview, an audience added or removed) and record the
-# bump in the change's private per-change entry (the public
+# bump in the change's per-change entry (the public
 # .working/CHANGELOG.md carries weekly summaries only).
 PORTAL_METADATA_VERSION = "1.3.2"
 SCORECARD_METADATA_VERSION = "1.0.2"

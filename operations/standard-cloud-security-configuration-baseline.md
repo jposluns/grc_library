@@ -2,8 +2,8 @@
 
 **Document Title:** Cloud Security Configuration Baseline\
 **Document Type:** Standard\
-**Version:** 1.4.23\
-**Date:** 2026-10-27\
+**Version:** 1.5.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](../security/policy-information-security.md), [`security/standard-privileged-access-management.md`](../security/standard-privileged-access-management.md), [`security/standard-authentication-and-password-management.md`](../security/standard-authentication-and-password-management.md), [`security/standard-data-classification-and-handling.md`](../security/standard-data-classification-and-handling.md), [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`operations/standard-network-security-and-segmentation.md`](standard-network-security-and-segmentation.md), [`compliance/public-sector/annex-canada-public-sector-requirements.md`](../compliance/public-sector/annex-canada-public-sector-requirements.md)\
@@ -50,7 +50,7 @@ A workload built on a cloud provider must conform to both: the enterprise-tenant
 
 | Role | Responsibility |
 |---|---|
-| Chief Information Security Officer (CISO) | Owns this standard; defines baseline requirements; co-approves security-related exceptions per the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) |
+| Chief Information Security Officer (CISO) | Owns this standard; defines baseline requirements; co-approves security-related exceptions (in an area of the CISO, the CISO's superior does) per the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) |
 | IT Operations / Cloud Team | Implements and maintains baseline configurations; remediates configuration drift |
 | Infrastructure Programme Team | Ensures that all new infrastructure deployments conform to this standard from initial build |
 | Internal Audit | Reviews compliance against baseline using the cloud security posture score and cloud security posture management (CSPM) tooling |
@@ -74,7 +74,7 @@ A workload built on a cloud provider must conform to both: the enterprise-tenant
 ### 4.3 Just-in-time privileged role activation
 
 - Just-in-time activation is enabled for all tenant administrator, privileged role administrator, and cloud resource Owner roles.
-- Standing (permanent) assignment to these roles is prohibited; time-bound activation is required.
+- Standing (permanent) assignment to these roles is prohibited, except for the monitored break-glass accounts; time-bound activation is required for all others.
 - See the Privileged Access Management Standard for full requirements.
 
 ### 4.4 Enterprise password protection service
@@ -134,7 +134,7 @@ A workload built on a cloud provider must conform to both: the enterprise-tenant
 | Control | Requirement |
 |---|---|
 | Identity and access management | Governed by enterprise identity provider RBAC |
-| Privileged roles | Owner and Contributor roles at subscription scope require PIM activation |
+| Privileged roles | Owner and Contributor roles at subscription scope require PIM activation, except for the break-glass accounts (section 4.3) |
 | Resource locks | Applied to all production resource groups to prevent accidental deletion or modification |
 
 ### 6.2 Network security

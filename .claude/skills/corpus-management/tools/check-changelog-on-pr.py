@@ -8,8 +8,8 @@ PR's merge-base and reads the lines the PR adds to .working/CHANGELOG.md.
 The public .working/CHANGELOG.md carries weekly summaries only (maintainer-directed
 2026-11-13): a weekly paragraph headed ``**Week of YYYY-MM-DD (PRs #FIRST-#LAST)**`` and, for
 periods older than 3 months, a monthly paragraph headed ``**YYYY-MM (PRs #FIRST-#LAST)**``.
-Each change's own record (its per-change entry and its detailed entry) goes to the private
-per-change record, outside this repository. So a pull request no longer has to touch the
+Each change's own record (its per-change entry and its detailed entry) goes to the
+per-change record, which is not part of this library. So a pull request no longer has to touch the
 public file, and no ``Changelog:`` trailer is needed or read: a trailer cannot excuse a
 refused line.
 
@@ -32,7 +32,7 @@ Blank lines, weekly and monthly headings and the lines of their paragraphs, line
 legacy weekly sections and preamble lines pass.
 
 NOT COVERED: whether a weekly or monthly range names exactly the PRs of its period (gate 59
-checks that when the private mirror is present), a paragraph's length (D7) and its dashes
+checks that when the detailed mirror is present), a paragraph's length (D7) and its dashes
 (D3), a line the PR removes or leaves unchanged, and a date or PR number written with digits
 outside 0-9 (the shapes are ASCII-only; gate 59's strict character rule refuses such a
 character in the public file).
@@ -78,7 +78,7 @@ CHANGELOG_PATH = ".working/CHANGELOG.md"
 PARAGRAPH_SECTIONS = (None, "title", "weekly", "monthly", "legacy-weekly")
 
 REASONS = {
-    "per-change": "per-change entry (it belongs in the private per-change record, not the "
+    "per-change": "per-change entry (it belongs in the per-change record, not the "
                   "public weekly record)",
     "daily": "daily summary heading (the public record carries weekly and monthly summaries "
              "only)",
@@ -217,7 +217,7 @@ def main(argv: list[str]) -> int:
         "public record. The public changelog carries only weekly paragraphs "
         "(**Week of YYYY-MM-DD (PRs #FIRST-#LAST)**) and, older than 3 months, monthly "
         "paragraphs (**YYYY-MM (PRs #FIRST-#LAST)**); write each change's own entry to the "
-        "private per-change record instead:",
+        "per-change record instead:",
         file=sys.stderr,
     )
     for row in refused:

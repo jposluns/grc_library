@@ -2,8 +2,8 @@
 
 **Document Title:** Information Security Domain README\
 **Document Type:** Register\
-**Version:** 1.3.0\
-**Date:** 2026-12-08\
+**Version:** 1.3.1\
+**Date:** 2026-12-30\
 **Owner:** Information Security Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](../README.md), [`governance/register-document-index-and-classification.md`](../governance/register-document-index-and-classification.md), [`security/policy-information-security.md`](policy-information-security.md)\
@@ -46,7 +46,7 @@ This directory contains organization-neutral information security governance art
 | Standard | Penetration Testing and Red Team Standard | [`security/standard-penetration-testing-and-red-team.md`](standard-penetration-testing-and-red-team.md) |
 | Standard | Threat Modelling Standard | [`security/standard-threat-modelling.md`](standard-threat-modelling.md) |
 | Standard | Remote Working Security Standard | [`security/standard-remote-working-security.md`](standard-remote-working-security.md) |
-| Procedure | Onboarding and Offboarding Procedure | [`security/procedure-onboarding-and-offboarding.md`](procedure-onboarding-and-offboarding.md) |
+| Procedure | IT Onboarding and Offboarding Procedure | [`security/procedure-onboarding-and-offboarding.md`](procedure-onboarding-and-offboarding.md) |
 | Policy | Acceptance Into Service Policy | [`security/policy-acceptance-into-service.md`](policy-acceptance-into-service.md) |
 | Framework | Cryptographic Key Lifecycle Management Framework | [`security/framework-cryptographic-key-lifecycle.md`](framework-cryptographic-key-lifecycle.md) |
 | Procedure | Access Control Procedure | [`security/procedure-access-control.md`](procedure-access-control.md) |

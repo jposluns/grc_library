@@ -2,8 +2,8 @@
 
 **Document Title:** Children's Data Framework\
 **Document Type:** Framework\
-**Version:** 2.0.0\
-**Date:** 2026-12-29\
+**Version:** 2.0.1\
+**Date:** 2026-12-30\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/framework-consent-management.md`](framework-consent-management.md), [`privacy/template-privacy-notice.md`](template-privacy-notice.md), [`privacy/register-automated-decision-making.md`](register-automated-decision-making.md), [`privacy/annex-privacy-jurisdiction-index.md`](annex-privacy-jurisdiction-index.md), [`ai/framework-ai-governance-and-risk.md`](../ai/framework-ai-governance-and-risk.md), [`security/standard-data-classification-and-handling.md`](../security/standard-data-classification-and-handling.md)\
@@ -30,7 +30,7 @@ This framework defines the safeguards that apply when the organization processes
 
 This framework applies wherever the organization knowingly processes personal data of children, where there is reason to believe the user base includes children, or where a product is directed to children. It applies across all channels and product surfaces.
 
-The framework deliberately uses "child" rather than a single age threshold because the threshold varies by jurisdiction. Adopting organizations populate the per-jurisdiction threshold from the jurisdiction index annex.
+The framework deliberately uses "child" rather than a single age threshold because the threshold varies by jurisdiction. Adopting organizations take the threshold for each jurisdiction from the table below, and from the page of that jurisdiction, which the [Privacy Jurisdiction Index](annex-privacy-jurisdiction-index.md) links.
 
 ---
 
@@ -50,7 +50,7 @@ The framework deliberately uses "child" rather than a single age threshold becau
 | Japan: APPI | No fixed statutory numeric age; guardian involvement for minors is common practice, but specific PPC guidance on it is not held in the reference base <!-- ref-absence: PPC guidance on children --> | Adopters confirm the current PPC position |
 | South Korea: PIPA | Under 14 | Parental consent required |
 
-Adopting organizations validate these against the jurisdiction index and applicable legal advice at the time of processing.
+Adopting organizations validate these against the page of each jurisdiction, which the [Privacy Jurisdiction Index](annex-privacy-jurisdiction-index.md) links, and applicable legal advice at the time of processing.
 
 ---
 

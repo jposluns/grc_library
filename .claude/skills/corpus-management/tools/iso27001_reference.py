@@ -13,7 +13,7 @@ this module is not a substitute for the licensed standard.
 Provenance: the 93 code -> title pairs are the ISO/IEC 27001:2022 Annex A
 (Table A.1) controls, cross-checked against the reference base's held
 full-text extract
-(``grc_library_ref/standards/ISO/ISO-IEC-27001-2022--ISMS-requirements--full-text.md``,
+(reference base, ``standards/ISO/ISO-IEC-27001-2022--ISMS-requirements--full-text.md``,
 the Annex A control table beginning around line 879) and independently
 re-verified by a triple-family panel against the canonical Annex A control
 list. The four themes are closed and contiguous: Organizational A.5.1-A.5.37

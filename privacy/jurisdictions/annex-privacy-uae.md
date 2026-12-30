@@ -2,8 +2,8 @@
 
 **Document Title:** United Arab Emirates Privacy Regulatory Requirements\
 **Document Type:** Annex\
-**Version:** 1.0.10\
-**Date:** 2026-10-01\
+**Version:** 1.0.11\
+**Date:** 2026-12-30\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/annex-privacy-jurisdiction-index.md`](../annex-privacy-jurisdiction-index.md), [`privacy/policy-privacy-and-data-governance.md`](../policy-privacy-and-data-governance.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](../procedure-privacy-impact-and-cross-border-transfer.md), [`compliance/register-global-regulatory-applicability.md`](../../compliance/register-global-regulatory-applicability.md)\
@@ -53,7 +53,7 @@ This annex defines privacy and AI regulatory requirements applicable to the proc
 ## Enforcement and fines
 
 - **UAE PDPL:** Administrative penalties are set by a Cabinet (Council of Ministers) decision under Article 26; the PDPL itself does not prescribe a fine ceiling, leaving the violations and their penalties to that Cabinet decision. The federal PDPL itself does not create a criminal offence for unauthorized disclosure of sensitive personal data; any criminal exposure would arise under a separate statute, not this Decree-Law.
-- **DIFC:** Fines up to USD 100,000 for significant violations.
+- **DIFC (DIFC Law No. 5 of 2020, as consolidated in March 2022):** For a contravention that Schedule 2 lists, the Commissioner may issue an administrative fine up to the amount given there for it, at most USD 100,000 for each contravention (Art. 62(2)). In addition, the Commissioner may issue a general fine that is not limited to the amounts in Schedule 2. It is an amount that the Commissioner considers appropriate and proportionate, taking into account the seriousness of the contravention and the risk of actual harm to any relevant data subject (Art. 62(3)). So USD 100,000 is not a ceiling. Confirm later amendments directly.
 
 ---
 

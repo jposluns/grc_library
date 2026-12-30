@@ -2,8 +2,8 @@
 
 **Document Title:** Security Quick Reference\
 **Document Type:** Standard\
-**Version:** 3.0.0\
-**Date:** 2026-12-29\
+**Version:** 3.1.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`dev-security/standard-security-baseline-and-standards-reference.md`](standard-security-baseline-and-standards-reference.md), [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`security/standard-authentication-and-password-management.md`](../security/standard-authentication-and-password-management.md), [`ai/standard-ai-and-agentic-development-security.md`](../ai/standard-ai-and-agentic-development-security.md)\
@@ -32,7 +32,7 @@ If you are unsure whether something is allowed, check this guide first. If the a
 
 ## 2. NEVER do these things
 
-Prohibited by default. Most carry no exception path at all; where a row is exceptionable, the exception is granted ONLY in advance through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (with CISO co-approval for security-related exceptions) or the specific approval the row names, never by unilateral action.
+Prohibited by default. Most carry no exception path at all; where a row is exceptionable, the exception is granted ONLY in advance through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (with CISO co-approval, or in an area of the CISO that of the CISO's superior, for security-related exceptions) or the specific approval the row names, never by unilateral action.
 
 | # | Prohibition | Why |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ Prohibited by default. Most carry no exception path at all; where a row is excep
 | 7 | Use SAMAccountName-only authentication in new code | LDAPS and UPN/SSO are the required patterns. |
 | 8 | Use MD5, SHA-1, RC4, 3DES, SSL, or TLS 1.0/1.1/1.2 | All deprecated. AES-256, SHA-512 or BLAKE2b-512 for integrity hashing, and for TLS only version 1.3 or stronger. For 3DES in an old IPsec tunnel, the In Transit row in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets the only way to an exception. |
 | 9 | Send personal or Confidential data to an external AI service (also a provider's model in the organization's own cloud account) without a data processing agreement and CIO approval (personal data never to an [AI coding assistant](guideline-ai-coding-assistant-security.md)), or Restricted data except as DATA-SEC-01 of the [AI and Agentic Development Security Standard](../ai/standard-ai-and-agentic-development-security.md) allows | Violates privacy law and organizational policy. |
-| 10 | Bypass a pipeline security gate | Gates exist for a reason. Disable nothing without approval per the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) §4.2.2 pathway (CISO co-approval). |
+| 10 | Bypass a pipeline security gate | Gates exist for a reason. Disable nothing without approval per the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) §4.2.2 pathway (CISO co-approval, or in an area of the CISO that of the CISO's superior). |
 | 11 | Reimage or modify a system you suspect is compromised | Preserve evidence. Alert the security team first. |
 | 12 | Use `:latest` as a container image tag in Test or Production | Production pins by digest; specific version tags only in non-production. |
 | 13 | Create a shadow IT system or unapproved cloud resource | All resources must be under organizational governance and in approved cloud environments. |
@@ -62,7 +62,7 @@ Prohibited by default. Most carry no exception path at all; where a row is excep
 | 24 | Modify a production workflow that is a critical financial or operational gate without CIO approval and a formal risk assessment | Any latency or logic change to a financial approval or operational gate carries direct financial exposure. |
 | 25 | Use wildcard CORS origins (`origins: "*"`) in any production API, web app, or automation platform HTTP trigger | Wildcard CORS allows any origin to make credentialed requests. Use an explicit allow-list only. |
 | 26 | Download or save corporate data to local device storage or personal cloud storage | Violates acceptable use policy and remote working security standard. Corporate data must stay in company-managed storage. |
-| 27 | Connect unapproved USB drives or external storage to company devices | Exceptions require approval per the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) §4.2.2 pathway (CISO co-approval). |
+| 27 | Connect unapproved USB drives or external storage to company devices | Exceptions require approval per the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) §4.2.2 pathway (CISO co-approval, or in an area of the CISO that of the CISO's superior). |
 | 28 | Promote to production without an approved change record | Every production change requires a documented, approved change request. An Emergency change is authorized by the CIO or equivalent before implementation, with the change request created retrospectively within 4 hours and retrospective CAB review within 5 business days. |
 | 29 | Allow a critical or high vulnerability to remain unpatched beyond its SLA | Unpatched critical vulnerabilities are an active security risk. Patch SLAs are mandatory, not targets. |
 
@@ -305,7 +305,7 @@ Personal data breach? The DPO must be notified immediately. Quebec Law 25 requir
 | Data retention requirements | Data Retention Schedule Register |
 | Privacy programme | Privacy and Data Governance Policy |
 | Cloud exit and portability | Cloud Exit and Data Portability Standard |
-| Exception request | Per [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) §4.2.2 risk-tier pathway (CISO co-approval for security-related): document in Exception Register |
+| Exception request | Per [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) §4.2.2 risk-tier pathway (CISO co-approval, or in an area of the CISO that of the CISO's superior, for security-related): document in Exception Register |
 | Privacy Impact Assessment | Data Protection Officer / Legal |
 
 ---

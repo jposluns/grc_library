@@ -2,8 +2,8 @@
 
 **Document Title:** Supplier Security and Privacy Assurance Standard\
 **Document Type:** Standard\
-**Version:** 1.1.15\
-**Date:** 2026-10-16\
+**Version:** 1.2.0\
+**Date:** 2026-12-30\
 **Owner:** Supplier Risk Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`supply-chain/README.md`](README.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](framework-supplier-and-cloud-governance.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md), [`supply-chain/procedure-supplier-due-diligence.md`](procedure-supplier-due-diligence.md), [`supply-chain/procedure-supplier-audit.md`](procedure-supplier-audit.md), [`supply-chain/procedure-supplier-onboarding-security-review.md`](procedure-supplier-onboarding-security-review.md), [`supply-chain/procedure-supplier-ongoing-monitoring.md`](procedure-supplier-ongoing-monitoring.md), [`supply-chain/template-supplier-security-questionnaire.md`](template-supplier-security-questionnaire.md), [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md), [`security/policy-information-security.md`](../security/policy-information-security.md), [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md)\
@@ -44,7 +44,7 @@ The tier classification in [`risk/standard-third-party-and-supply-chain-risk.md`
 | Access control: least privilege, MFA for remote access | Documented access control policy and procedures | Policy documentation; MFA configuration attestation |
 | Vulnerability management: critical patches within 7 days, high within 30 days | Documented patch management procedure | Patch management records; vulnerability scan summary |
 | Incident response capability: 24-hour detection target; documented escalation | Documented IRP with notification timelines | IRP document; evidence of testing |
-| Security incident notification to the organization | Within 24 hours of confirmed incident affecting organization data or services | Contractual notification obligation; test notification record |
+| Security incident notification to the organization | Within 24 hours of becoming aware of any incident, or suspected incident, that touches organization data or services | Contractual notification obligation; test notification record |
 | Penetration testing | Annual external penetration test by qualified provider | Pen test report or letter of attestation (last 12 months) |
 | Security operations monitoring | 24/7 or business-hours SIEM/SOC capability | SOC capability statement; monitoring evidence |
 | Business continuity: documented BCP covering service delivery | Tested BCP with RTO/RPO aligned to contractual SLAs | BCP document; test results |
@@ -59,7 +59,7 @@ The tier classification in [`risk/standard-third-party-and-supply-chain-risk.md`
 | Access control: least privilege | Documented procedures | Policy; access review evidence |
 | Vulnerability management: critical patches within 60 days | Documented process | Self-attestation or scan summary |
 | Incident response: documented procedure | Written IRP | IRP document |
-| Incident notification | Within 24 hours | Contractual obligation |
+| Incident notification | Within 24 hours; also within 24 hours of becoming aware of any incident, or suspected incident, that touches organization data or services | Contractual obligation |
 | Penetration testing | Annual or most recent within 18 months | Attestation letter or abbreviated report |
 | Business continuity plan | Documented | BCP document |
 | Sub-contractor disclosure | Notify organization of material sub-contractors | Notification commitment |
@@ -72,6 +72,14 @@ The tier classification in [`risk/standard-third-party-and-supply-chain-risk.md`
 | Access controls: basic | Described | Self-declaration |
 | Incident notification | Within 72 hours (24 hours where personal data is in scope, per the privacy-assurance table below; and 24 hours for any AI supplier regardless of tier, per [`procedure-third-party-ai-due-diligence.md`](procedure-third-party-ai-due-diligence.md) Section 6.3) | Contractual obligation |
 | Data breach response procedure | Documented | Self-attestation |
+
+### 3.4 Known flaws and existing contracts: Tier 1 and Tier 2 suppliers
+
+1. **A flaw that attackers already use:** the supplier protects its systems within 48 hours and installs the patch within 7 days, also where section 3.1 or 3.2 gives more time. Taking a system off the network counts as protection. Both numbers are the organization's own.
+2. **Start of the time:** every patch time in section 3 runs from when the supplier knows of the flaw, at the latest from when the maker or a public list has published it.
+3. **No patch yet:** the supplier protects its systems within the same time and proves it. The patch follows within the same number of days after it appears.
+4. **Different ratings:** the higher rating of a flaw counts.
+5. **Existing contracts:** the incident times in sections 3.1 and 3.2 go into an existing contract at its next renewal.
 
 ---
 
@@ -176,7 +184,7 @@ The following metrics must be tracked and reported to the CISO at least quarterl
 | Tier 1 and Tier 2 suppliers with current penetration test attestation | At least 90% |
 | Supplier corrective actions closed within their agreed deadline | At least 90% |
 
-Metric definitions and supporting data collection are operationalized in [`supply-chain/procedure-supplier-ongoing-monitoring.md`](procedure-supplier-ongoing-monitoring.md).
+The monitoring activities and records that supply data for these metrics are set in [`supply-chain/procedure-supplier-ongoing-monitoring.md`](procedure-supplier-ongoing-monitoring.md).
 
 ---
 

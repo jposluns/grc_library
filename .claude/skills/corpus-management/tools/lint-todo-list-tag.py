@@ -3,7 +3,7 @@
 tags (gate 81).
 
 Every open item (a ``| id | ... |`` index row in ``.working/TODO.md``, and a
-``### `` heading in the private sibling's backlog file, ``PTODO_REL``) must
+``### `` heading in the companion folder's backlog file, ``PTODO_REL``) must
 carry EXACTLY ONE ``[public]`` or ``[private]`` tag, the list-membership axis.
 Without a mechanical check, a new item could ship untagged, or a copy-edit could
 accidentally leave both tags on a line; this gate is that check.
@@ -17,7 +17,7 @@ lettered sub-heading (``### N.M.a ...``, ``### N.M.b ...``, ``### N.M.c ...`` al
 capture id ``"N.M"``), so keying off the captured id could hide two untagged
 siblings behind one tagged one.
 
-Adopter-graceful: when the private sibling is absent (public-only clone /
+Adopter-graceful: when the companion folder is absent (public-only clone /
 adopter checkout) the private list is simply not scanned; that is a no-op, not
 an error. A default-lookup sibling that is present but unusable (not a
 directory, a dangling link, or one that cannot be examined) is not absent: it
@@ -112,7 +112,7 @@ def main(argv: list[str]) -> int:
         try:
             private = resolve_sibling("private", strict=True)
         except InaccessiblePath as exc:
-            print(f"ERROR: the private sibling is present but unusable ({exc}); refusing "
+            print(f"ERROR: the companion folder is present but unusable ({exc}); refusing "
                   f"the degraded path it would silently select.", file=sys.stderr)
             return 2
         cand = (private / PTODO_REL) if private is not None else None
@@ -125,11 +125,11 @@ def main(argv: list[str]) -> int:
                 os.listdir(private)
                 kind = strict_kind(cand)
             except OSError as exc:
-                print(f"ERROR: the private sibling is present but unusable: cannot examine "
+                print(f"ERROR: the companion folder is present but unusable: cannot examine "
                       f"{exc.filename or cand} ({exc.strerror}).", file=sys.stderr)
                 return 2
             if kind not in (None, "file"):
-                print(f"ERROR: the private sibling is present but unusable: {cand} is present "
+                print(f"ERROR: the companion folder is present but unusable: {cand} is present "
                       f"but is not a regular file.", file=sys.stderr)
                 return 2
             ptodo_path = cand if kind == "file" else None
@@ -155,11 +155,11 @@ def main(argv: list[str]) -> int:
         # The default lookup skips for an absent sibling AND for a usable sibling with no private
         # backlog file in it; name the one that applies (a --root run keeps the first wording).
         if private is None:
-            where = "no private sibling; public-only clone / adopter checkout"
-            why = "no private sibling supplies it"
+            where = "no companion folder; public-only clone / adopter checkout"
+            why = "no companion folder supplies it"
         else:
-            where = f"the private sibling {private} has no {PTODO_REL}"
-            why = f"the private sibling has no {PTODO_REL}"
+            where = f"the companion folder {private} has no {PTODO_REL}"
+            why = f"the companion folder has no {PTODO_REL}"
         print(f"OK: {PTODO_REL} not present ({where}). Scanning {TODO_REL} only.")
         if args.root is None:
             # The DEFAULT lookup's skip exits 0, so a green full-suite run must not read as a pass.

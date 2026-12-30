@@ -2,7 +2,7 @@
 
 **Document Title:** Linter regression tests\
 **Document Type:** Guide\
-**Version:** 0.1.1\
+**Version:** 0.1.2\
 **Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -69,10 +69,10 @@ python3 -I .claude/skills/corpus-management/tests/test_portability.py
 
 The pre-push guard's site-only fast path (see
 [`.claude/skills/corpus-management/tools/README.md`](../tools/README.md)) runs `.claude/skills/corpus-management/tests/test_web_draft.py` but no
-other part of gate 36; the local server runs gate 36 whole in the full suite behind
+other part of gate 36; gate 36 runs whole in the full suite behind
 the `local-quality` commit status that merge requires, and the nightly sweep runs it
-on `main`; the GitHub pull-request job does not run it. That server belongs to
-the original project, and its configuration is not in this repository. In a
+on `main`; the GitHub pull-request job does not run it. That status belongs to
+the original project, and its configuration is not part of this library. In a
 fork, gate 36 blocks a merge only when the fork runs the full suite as a
 required check of its own: see the "CI must pass" step in
 [`CONTRIBUTING.md`](../../../../CONTRIBUTING.md).
@@ -370,8 +370,8 @@ pre-push guard therefore runs its six shards without the variable and
 then `--extra-suite` as its own step, against its checkout of the
 commit being pushed. `--verify-shards` runs no test and ignores the
 variable. Unset, nothing changes. This repository ships no such suite
-and reads no private file; the maintainer's private suite is the
-intended user. A refusal from the second run still names
+and reads no private file; it is for a suite that is not part
+of this library. A refusal from the second run still names
 `.claude/skills/corpus-management/tests/` in its message; the preceding
 `Extra suite root` line names the directory. The ownership and mode
 checks do not cover the directory's ancestors, and a test that loads a

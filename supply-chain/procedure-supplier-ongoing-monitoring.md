@@ -2,8 +2,8 @@
 
 **Document Title:** Supplier Ongoing Monitoring Procedure\
 **Document Type:** Procedure\
-**Version:** 1.0.6\
-**Date:** 2026-11-07\
+**Version:** 1.1.0\
+**Date:** 2026-12-30\
 **Owner:** Supplier Risk Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`supply-chain/README.md`](README.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](framework-supplier-and-cloud-governance.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md), [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](standard-supplier-security-and-privacy-assurance.md), [`supply-chain/procedure-supplier-audit.md`](procedure-supplier-audit.md), [`supply-chain/register-supplier-risk-template.md`](register-supplier-risk-template.md), [`risk/register-key-risk-indicators.md`](../risk/register-key-risk-indicators.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md), [`supply-chain/procedure-supplier-exit-and-data-return.md`](procedure-supplier-exit-and-data-return.md)\
@@ -62,14 +62,14 @@ This procedure defines the activities, frequencies, and escalation steps for ong
 | Contract compliance review | Semi-annually | Key clause verification | Contract Owner |
 | Full periodic reassessment | Annually | All domains | Supplier Risk Manager |
 
-### Tier 3: moderate suppliers (where data access exists)
+### Tier 3: moderate suppliers (where data access exists; the full periodic reassessment covers all of them)
 
 | Activity | Frequency | Method | Responsible |
 |---|---|---|---|
 | Security questionnaire refresh | Annually | Updated questionnaire | Supplier Risk Manager |
 | SLA review | Semi-annually | Performance report | Contract Owner |
 | Access review | Annually | Account inventory | IT Operations |
-| Full periodic reassessment | Every 2 years (or at contract renewal) | Scoped reassessment | Supplier Risk Manager |
+| Full periodic reassessment | At least annually (or at contract renewal, if that comes first), for every Tier 3 supplier, also one without data access, as section 3 of the [Third-Party and Supply Chain Risk Standard](../risk/standard-third-party-and-supply-chain-risk.md) sets | Scoped reassessment | Supplier Risk Manager |
 
 ### Tier 4: low suppliers
 

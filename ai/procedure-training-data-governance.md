@@ -2,8 +2,8 @@
 
 **Document Title:** Training Data Governance Procedure\
 **Document Type:** Procedure\
-**Version:** 0.0.17\
-**Date:** 2026-11-14\
+**Version:** 0.1.0\
+**Date:** 2026-12-30\
 **Owner:** AI Data Steward\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/standard-ai-security-and-risk.md`](standard-ai-security-and-risk.md), [`ai/standard-ai-model-risk.md`](standard-ai-model-risk.md), [`ai/template-dataset-datasheet.md`](template-dataset-datasheet.md), [`ai/register-model-registry.md`](register-model-registry.md), [`ai/procedure-ai-system-impact-assessment.md`](procedure-ai-system-impact-assessment.md), [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md), [`privacy/standard-pseudonymization-and-anonymization.md`](../privacy/standard-pseudonymization-and-anonymization.md), [`privacy/procedure-data-subject-rights-management.md`](../privacy/procedure-data-subject-rights-management.md)\
@@ -109,11 +109,13 @@ When a data subject exercises a right to deletion, or when a corpus is retired u
 | Step | Action | SLA |
 | --- | --- | --- |
 | 1 | Identify all dataset versions containing the subject's data | Within 7 calendar days |
-| 2 | Remove or pseudonymize per the dataset's policy; produce a new dataset version | Within 14 calendar days of identification |
+| 2 | Delete the data and produce a new dataset version. Making the data anonymous counts as deletion only where Legal Counsel confirms this for the country concerned (section 9 of the [Records Retention and Destruction Standard](../governance/standard-records-retention-and-destruction.md)) | Within 14 calendar days of identification |
 | 3 | Identify all derived models, fine-tunes, and embeddings | Within 21 calendar days |
 | 4 | Treat per the derived-artefact policy: retrain from cleaned dataset where economically feasible; otherwise document the residual exposure and risk-accept per the exception process | Per the retraining schedule; risk acceptance within 30 calendar days |
-| 5 | Confirm deletion to the subject through the DSAR workflow | Within the subject-rights regulatory window |
+| 5 | Confirm the deletion and its scope to the subject through the DSAR workflow, or explain what is kept and on what legal basis, as section 6.4 of the [Data Subject Rights Management Procedure](../privacy/procedure-data-subject-rights-management.md) sets | Within the subject-rights regulatory window |
 | 6 | Update the AI risk register where derived-artefact retention is risk-accepted | Same cycle as step 4 |
+
+Whoever is responsible for the data use decides whether a derived model still holds the person's data, after the written advice of the Data Protection Officer.
 
 The procedure recognizes that derived models often cannot be perfectly "unlearned" today. Where retraining is not feasible, the residual exposure is documented and the risk acceptance is reviewed at every model lifecycle event.
 

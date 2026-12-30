@@ -2,8 +2,8 @@
 
 **Document Title:** IT Security Operations Register\
 **Document Type:** Register\
-**Version:** 1.0.4\
-**Date:** 2026-09-24\
+**Version:** 1.1.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`operations/register-asset-inventory.md`](register-asset-inventory.md), [`security/framework-cryptographic-key-lifecycle.md`](../security/framework-cryptographic-key-lifecycle.md), [`security/procedure-access-control.md`](../security/procedure-access-control.md), [`operations/procedure-patch-management.md`](procedure-patch-management.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md)\
@@ -89,7 +89,7 @@ Records all systems and runtimes that have passed their vendor-supported end-of-
 - Owner.
 - Remediation target date and status.
 
-Class 1 EOL violations require remediation within 30 days. Class 2 within 90 days. All EOL items are escalated to the CIO monthly.
+Class 1 EOL violations require remediation within 30 days. Class 2 within 90 days. Where the deadline of a vulnerability in the system ends sooner than these periods, that deadline counts, as section 11.1 of the [Security Baseline and Standards Reference](../dev-security/standard-security-baseline-and-standards-reference.md) sets. All EOL items are escalated to the CIO monthly.
 
 ### Section 6: active security findings
 

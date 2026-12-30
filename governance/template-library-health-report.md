@@ -2,8 +2,8 @@
 
 **Document Title:** Library Health Report Template\
 **Document Type:** Template\
-**Version:** 1.0.11\
-**Date:** 2026-11-10\
+**Version:** 1.0.12\
+**Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/procedure-library-quality-and-review-cadence.md`](procedure-library-quality-and-review-cadence.md), [`governance/template-document-review-record.md`](template-document-review-record.md), [`governance/register-document-index-and-classification.md`](register-document-index-and-classification.md)\
@@ -28,7 +28,7 @@ The objective is that the library's maintainer (and, where applicable, contribut
 
 This template applies to:
 
-1. The quarterly library health report itself (the deliverable described in [`governance/procedure-library-quality-and-review-cadence.md`](procedure-library-quality-and-review-cadence.md) Section 7).
+1. The quarterly library health report itself (the deliverable described in [`governance/procedure-library-quality-and-review-cadence.md`](procedure-library-quality-and-review-cadence.md) Step 7).
 2. Ad-hoc health reports produced in response to a material event.
 3. The annual health-summary report combining the four quarterly reports.
 

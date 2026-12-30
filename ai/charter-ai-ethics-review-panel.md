@@ -2,8 +2,8 @@
 
 **Document Title:** AI Ethics Review Panel Charter\
 **Document Type:** Charter\
-**Version:** 1.0.6\
-**Date:** 2026-10-27\
+**Version:** 1.0.7\
+**Date:** 2026-12-30\
 **Owner:** Chief Risk Officer\
 **Approving Authority:** Chief Risk Officer\
 **Related Documents:** [`ai/charter-ai-governance-council.md`](charter-ai-governance-council.md), [`ai/guideline-ethical-ai-use.md`](guideline-ethical-ai-use.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/procedure-ai-system-impact-assessment.md`](procedure-ai-system-impact-assessment.md), [`ai/procedure-ai-audit.md`](procedure-ai-audit.md), [`governance/register-role-authority.md`](../governance/register-role-authority.md), [`ai/charter-ai-actor-role-and-forum-standing.md`](charter-ai-actor-role-and-forum-standing.md)\
@@ -66,7 +66,7 @@ The Panel does not hold deployment-approval, remediation-ordering, or decommissi
 | **Member** | Chief Risk Officer |
 | **Member** | General Counsel |
 | **Member** | Data Protection Officer |
-| **Member** | Responsible-AI / Ethics Lead (per the role authority register) |
+| **Member** | Responsible-AI / Ethics Lead (not a role in the role authority register; for how to fill the seat, see below this table) |
 | **Member** | Affected-stakeholder or employee representative |
 | **Member** | Domain or technical expert (rotating; appointed for the system under review) |
 | **Standing observer** | AI Governance Lead (the AIGC secretariat, for liaison; non-voting) |

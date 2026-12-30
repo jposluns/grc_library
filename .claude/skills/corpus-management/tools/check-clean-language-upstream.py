@@ -4,8 +4,8 @@
 github.com/jposluns/cleanlanguage, so a maintainer-invisible upstream update is surfaced.
 
 The skill is Jeff Posluns's, vendored into this repo (see the skill's PROVENANCE.md). Upstream
-advances without a heads-up, so a monthly time-bounded follow-up in the maintainer's private
-backlog runs this check in the maintainer's own workflow. It compares each vendored file's git
+advances without a heads-up, so a monthly time-bounded follow-up
+runs this check in the maintainer's own workflow. It compares each vendored file's git
 blob SHA (``git hash-object``) against the upstream blob SHA (``gh api ... contents ... --jq
 .sha``); a mismatch is DRIFT, which this check REPORTS ONLY.
 

@@ -2,8 +2,8 @@
 
 **Document Title:** Standard Version Upgrade Procedure\
 **Document Type:** Procedure\
-**Version:** 1.0.6\
-**Date:** 2026-11-19\
+**Version:** 1.0.7\
+**Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/register-canonical-citations.md`](register-canonical-citations.md), [`governance/specification-citation-verification.md`](specification-citation-verification.md), [`governance/procedure-library-quality-and-review-cadence.md`](procedure-library-quality-and-review-cadence.md), [`.claude/skills/corpus-management/specs/specification-audit-programme.md`](../.claude/skills/corpus-management/specs/specification-audit-programme.md), [`governance/specification-ingestion.md`](specification-ingestion.md), [`README.md`](../README.md)\
@@ -82,7 +82,7 @@ Run the standards-currency audit ([`.claude/skills/corpus-management/tools/lint-
 
 ### Step 7: Record the campaign
 
-Record the upgrade in the change's entry in the private per-change record, per the change-tracking discipline; the public [`.working/CHANGELOG.md`](../.working/CHANGELOG.md) carries weekly summaries only, and the week's summary covers the upgrade once the week has ended. Where the substantive rewrites span more than one commit or pull request, the campaign is multi-PR: record a backlog item tracking the remaining locations so the campaign is not left half-applied. When the last location lands, close the backlog item and rotate it to the closed-item ledger. A single positional-only bump that touches one register row and a handful of markers is a single PR and needs only its change entry.
+Record the upgrade in the change's own entry, per the change-tracking discipline; the public [`.working/CHANGELOG.md`](../.working/CHANGELOG.md) carries weekly summaries only, and the week's summary covers the upgrade once the week has ended. Where the substantive rewrites span more than one commit or pull request, the campaign is multi-PR: record a backlog item tracking the remaining locations so the campaign is not left half-applied. When the last location lands, close the backlog item and rotate it to the closed-item ledger. A single positional-only bump that touches one register row and a handful of markers is a single PR and needs only its change entry.
 
 ---
 

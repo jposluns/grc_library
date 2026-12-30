@@ -6,7 +6,7 @@ The public ``.working/CHANGELOG.md`` (the root below) carries weekly summaries o
 ``**Week of YYYY-MM-DD (PRs #FIRST-#LAST)**`` for each completed ISO week, and, for periods
 older than 3 months, a monthly paragraph headed ``**YYYY-MM (PRs #FIRST-#LAST)**``. The
 weekly sections written before then (``## Week of YYYY-MM-DD`` with ``- `` bullets) stay as
-history. Each change's own entry lives in the private per-change record, whose detailed mirror
+history. Each change's own entry lives in the per-change record, whose detailed mirror
 (resolved from the operational store) holds one header per PR. Delta check D1 reads only the
 lines a PR adds to the root; it does not check that a weekly or monthly range names the PRs of
 its period.
@@ -15,7 +15,7 @@ This gate closes that gap. With the detailed mirror present, every root weekly o
 heading whose period the mirror holds must name, as its first and last PR, exactly the lowest
 and the highest PR the mirror dates in that period (a week runs Monday to Sunday; a month from
 its first day to its last), so a summary that drops or adds a PR at either end of its range
-fails. A heading whose period the mirror holds no entry for (swept to the private archive, or
+fails. A heading whose period the mirror holds no entry for (archived, or
 never held) is not compared, with a printed note. Without the mirror (public CI, an adopter
 clone), only the root's own checks run.
 
@@ -98,7 +98,7 @@ names one pull request. The gate therefore reads dates as well as numbers:
   ``1.0.2`` is allowed there. In the mirror a canonical line whose summary tail holds an
   ``X.Y.Z`` version and a labelled PR identity naming a number other than the header's PR
   fails. A canonical per-PR line in the root fails there as a per-change line
-  (``per_change``): each change's own entry belongs in the private per-change record. Its
+  (``per_change``): each change's own entry belongs in the per-change record. Its
   summary tail is still read by the CalVer rule, so a tail that holds a CalVer library version
   is named too. The mirror compares only the PR number, the date and the version of a
   canonical line, not the whole line, so every mirror canonical line (a mirror line that
@@ -274,7 +274,7 @@ names one pull request. The gate therefore reads dates as well as numbers:
 - Classification runs on both raw surfaces before any comparison, so an
   old or unreadable record (by date or by ``VERSION_FLOOR``) can never pass silently, and
   failing lines are left out of the comparison. Old records must be archived out of both
-  surfaces (the mirror's go to the private ``changelog-archive/``).
+  surfaces (the mirror's go to its ``changelog-archive/``).
 - A root or mirror file that cannot be read or is not valid UTF-8 fails the
   gate, naming the file, rather than reading as empty text.
 
@@ -599,7 +599,7 @@ WEEK_PREFIX = "## Week of"
 ROOT_EXPECTED_SHAPE = ("a weekly heading **Week of YYYY-MM-DD (PRs #A-#B)** or a monthly heading "
                        "**YYYY-MM (PRs #A-#B)**, with its paragraph; the root accepts no per-PR "
                        "shape, not even the canonical **YYYY-MM-DD | X.Y.Z | PR #N** at column 0, "
-                       "since each change's own entry belongs in the private per-change record")
+                       "since each change's own entry belongs in the per-change record")
 ROOT_GRAMMAR = ("the # Changelog title as the first non-blank line, the intro paragraph directly "
                 "after it (lines that start "
                 "with a letter and hold no date-like token, no X.Y.Z version, no CalVer library "
@@ -1313,7 +1313,7 @@ def print_entry_failures(where: str, found: EntryFindings,
         print(
             f"FAIL: per-PR line(s) in {where} sit in the public weekly record; it carries weekly "
             "and monthly summaries only (maintainer-directed 2026-11-13), and each change's own "
-            "entry belongs in the private per-change record: "
+            "entry belongs in the per-change record: "
             + ", ".join(f"line {lineno} ({line!r})" for lineno, line in found.per_change)
         )
     if found.late:
@@ -1507,9 +1507,9 @@ def main(argv: list[str]) -> int:
             return 2
         print_no_store("gate 59")
         if resolved is None:
-            # The detailed mirror is maintainer-only working state, absent in public CI and
-            # adopter clones; on the maintainer's machine the operational store (or the
-            # private-sibling fallback) supplies it and the range comparison and the mirror's
+            # The detailed mirror is not part of this library, absent in public CI and
+            # adopter clones; where one is present, the operational store (or the
+            # companion-folder fallback) supplies it and the range comparison and the mirror's
             # own checks run. Every root check that needs no mirror runs here too (a readable
             # UTF-8 root that follows its grammar), so a bad root fails in CI.
             root_text, root_err = read_surface(root_changelog)
@@ -1530,7 +1530,7 @@ def main(argv: list[str]) -> int:
                 return 1
             print(
                 "OK: the detailed CHANGELOG mirror is not present "
-                "(maintainer-only working state; skipping the weekly-range comparison "
+                "(it is not part of this library; skipping the weekly-range comparison "
                 "in public CI / adopter clone). The root CHANGELOG passed the "
                 "weekly-record grammar, epoch and period-order checks."
             )

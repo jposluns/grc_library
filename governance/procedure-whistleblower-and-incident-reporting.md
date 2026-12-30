@@ -2,8 +2,8 @@
 
 **Document Title:** Whistleblower and Incident Reporting Procedure\
 **Document Type:** Procedure\
-**Version:** 2.0.0\
-**Date:** 2026-12-29\
+**Version:** 2.0.1\
+**Date:** 2026-12-30\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`governance/framework-human-capital-and-ethical-conduct.md`](framework-human-capital-and-ethical-conduct.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../compliance/policy-legal-and-regulatory-compliance.md), [`security/procedure-security-disciplinary-process.md`](../security/procedure-security-disciplinary-process.md)\
@@ -180,7 +180,7 @@ The Chief Compliance Officer reviews the whistleblower programme annually and re
 | ISO 37301:2021 | §8.3: Raising concerns | Compliance reporting channels |
 | EU Whistleblowing Directive (2019/1937) | Articles 4 and 6: Personal scope and conditions for protection; Articles 7 to 9: Internal reporting and follow-up; Articles 10 and 11: External reporting and follow-up by competent authorities; Article 15: Public disclosures; Articles 16 to 18: Confidentiality, personal data and record keeping; Article 19: Prohibition of retaliation; Article 22: Protection of persons concerned; Article 24: No waiver of rights and remedies | EU member state transposition requirements; who is protected and how; reporting channels; internal-channel acknowledgment of receipt timeframe; internal reporting feedback timeframe, and the separate timeframe for competent authorities; records of reports |
 | PIPEDA (Canada) | S.C. 2000, c. 5, sections 27.1 and 28 | Protection of employees who report, refuse or prevent a contravention; offence |
-| GDPR (2018) | Article 33: Notification of Breach; Article 34: Communication to the data subject | Personal data breach notification |
+| GDPR (Regulation (EU) 2016/679) | Article 33: Notification of Breach; Article 34: Communication to the data subject | Personal data breach notification |
 | ISO/IEC 27001:2022 | Annex A.6.8 and A.6.4 | Incident reporting and disciplinary process |
 | ISO/IEC 27002:2022 | §5.4 g); §6.8 | Confidential whistleblowing channel, where practicable, which can allow for anonymous reporting or restrict knowledge of the reporter's identity to those who need to deal with such reports; personnel event reporting |
 | ISO/IEC 27035-1:2023 | §4.5.3 b): Point of contact | Incident reporting points of contact |

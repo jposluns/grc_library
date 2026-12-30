@@ -2,8 +2,8 @@
 
 **Document Title:** SaaS Security Posture Management Standard\
 **Document Type:** Standard\
-**Version:** 1.0.9\
-**Date:** 2026-09-25\
+**Version:** 1.1.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/policy-identity-and-access-management.md`](policy-identity-and-access-management.md), [`security/standard-data-classification-and-handling.md`](standard-data-classification-and-handling.md), [`security/standard-data-loss-prevention.md`](standard-data-loss-prevention.md), [`operations/standard-cloud-security-configuration-baseline.md`](../operations/standard-cloud-security-configuration-baseline.md), [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](../supply-chain/standard-supplier-security-and-privacy-assurance.md), [`supply-chain/procedure-supplier-ongoing-monitoring.md`](../supply-chain/procedure-supplier-ongoing-monitoring.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md), [`security/policy-byod.md`](policy-byod.md)\
@@ -31,7 +31,7 @@ This standard applies to every SaaS application used by the organization, regard
 3. Authentication path (federated SSO, social login, password-based).
 4. Data sensitivity (personal data, business-sensitive, public).
 
-It does not duplicate the cloud security configuration baseline standard (which covers IaaS and PaaS); it overlays SaaS-specific requirements on the broader cloud posture.
+It does not duplicate the [Cloud Security Configuration Baseline](../operations/standard-cloud-security-configuration-baseline.md), which covers IaaS and PaaS and also, by its section 2.1, the tenant administration of productivity SaaS, email, and collaboration platforms; it overlays SaaS-specific requirements on the broader cloud posture.
 
 ---
 
@@ -78,7 +78,7 @@ The configuration baseline is captured per application; deviation requires risk 
 | --- | --- |
 | Posture management capability | SSPM tooling deployed against Tier 1 and Tier 2 SaaS; manual posture verification for Tier 3 |
 | Drift detection | Configuration drift from baseline detected and alerted within the SLA defined per tier |
-| Remediation SLA | Tier 1 drift remediated within 5 business days; Tier 2 within 10 business days; Tier 3 within 20 business days |
+| Remediation SLA | High-risk drift on a platform that the Cloud Security Configuration Baseline covers (section 2): treated as a P2 incident and remediated within 48 hours, as section 7 of that baseline sets. Otherwise: Tier 1 drift remediated within 5 business days; Tier 2 within 10 business days; Tier 3 within 20 business days |
 | Posture report | Quarterly posture report per Tier 1 and Tier 2 application reviewed by the application owner and the security architecture function |
 | Trend monitoring | Drift frequency per application is a leading indicator of configuration discipline; trend reviewed at the annual application review |
 | User-onboarded automations | Tracking of user-created automations (Power Automate flows, Zapier, native automation) where they can affect data movement |
@@ -197,7 +197,7 @@ Where employees, contractors, or partners use third-party applications to access
 | CSA Cloud Controls Matrix v4.1 | Multiple domains | Cloud control baseline |
 | CSA Security Trust Assurance and Risk (STAR) | CSA | SaaS provider assurance |
 | NIST CSF 2.0 | PR.PS-01, DE.CM-06 | Posture and monitoring |
-| NIST SP 800-204D | Strategies for Integrating Software Supply Chain Security | Supply-chain context |
+| NIST SP 800-204D | Strategies for the Integration of Software Supply Chain Security in DevSecOps CI/CD Pipelines | Supply-chain context |
 | NIST SP 800-210 | General Access Control Guidance for Cloud Systems (§§ 5.3, 5.6, 5.8) | SaaS privilege management, role and attribute design, and API authorization |
 | OWASP SaaS Application Security Checklist | OWASP | Practical checklist alignment |
 | MITRE ATT&CK (Cloud) | Tactics and techniques | Threat coverage |

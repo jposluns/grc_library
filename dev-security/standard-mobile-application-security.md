@@ -2,8 +2,8 @@
 
 **Document Title:** Mobile Application Security Standard\
 **Document Type:** Standard\
-**Version:** 1.2.0\
-**Date:** 2026-12-29\
+**Version:** 1.3.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`dev-security/policy-secure-development-and-engineering.md`](policy-secure-development-and-engineering.md), [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-software-composition-analysis.md`](standard-software-composition-analysis.md), [`dev-security/standard-api-security.md`](standard-api-security.md), [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md), [`security/standard-authentication-and-password-management.md`](../security/standard-authentication-and-password-management.md), [`security/standard-data-classification-and-handling.md`](../security/standard-data-classification-and-handling.md), [`security/standard-endpoint-hardening.md`](../security/standard-endpoint-hardening.md), [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md), [`privacy/framework-childrens-data.md`](../privacy/framework-childrens-data.md), [`security/policy-byod.md`](../security/policy-byod.md)\
@@ -167,7 +167,7 @@ Resilience controls reduce ease of attack; they do not replace fundamental secur
 | App-store-specific posture | iOS App Store and Google Play policy compliance; per-store privacy labels accurate |
 | Build signing | Production signing keys held in the secrets management service or platform key vault; release signing privileged action |
 | Enterprise distribution | Enterprise certificates managed with the same rigour as code-signing root keys |
-| Update mechanism | Updates delivered via the store; no side-channel updates that bypass store review |
+| Update mechanism | Updates delivered via the store; no side-channel updates that bypass store review, and none through a framework over-the-air channel. Where an approved exception allows such a channel, every safeguard in the row "Over-the-air update integrity" of section 15 still applies |
 | Forced upgrade | Tier 1 apps support forced upgrade for security-critical releases |
 | Beta and TestFlight | Beta builds excluded from production data; testers are organization-managed |
 
@@ -221,7 +221,7 @@ Hybrid and cross-platform mobile frameworks (React Native, Flutter, .NET MAUI, C
 | JS or Dart bridge boundary | The bridge between native modules and the JS or Dart layer treated as a trust boundary; native modules validate all bridge inputs; the framework's eval-like APIs (where present) are not invoked on attacker-influenced strings |
 | Native module review | Custom native modules reviewed for the same controls applied to fully-native code; framework-provided native modules treated as third-party SDKs per §10 |
 | Debug-tooling exclusion | Framework-specific debug tools (React Native Flipper or react-native-debugger, Flutter Dart DevTools, MAUI hot reload, Capacitor or Ionic WebView inspector) excluded from release builds; the build process verifies exclusion |
-| Over-the-air update integrity | Framework over-the-air update channels (CodePush, EAS Update, Shorebird, Appflow Live Updates) deliver signed payloads only; signature verification non-bypassable; updates cannot modify native binary or grant capabilities the app did not have at install time |
+| Over-the-air update integrity | Used only under an approved exception to the row "Update mechanism" of section 11. Framework over-the-air update channels (CodePush, EAS Update, Shorebird, Appflow Live Updates) deliver signed payloads only; signature verification non-bypassable; updates cannot modify native binary or grant capabilities the app did not have at install time |
 | Content Security Policy in wrapped WebViews | For WebView-wrapped hybrid frameworks (Capacitor, Ionic, MAUI Blazor), CSP enforced inside the WebView; local resources allow-listed; `unsafe-inline` and `unsafe-eval` prohibited |
 | Framework currency | Framework version is within the vendor's supported range; security patches applied per the patch management procedure; deprecated framework versions migrated within the vendor support window |
 | Framework-specific build hardening | iOS and Android release builds include the framework's documented production-hardening settings (`enableHermes` plus minification on React Native, `--obfuscate --split-debug-info` on Flutter, `<Optimize>true</Optimize>` and ProGuard on MAUI, Capacitor production CSP) |

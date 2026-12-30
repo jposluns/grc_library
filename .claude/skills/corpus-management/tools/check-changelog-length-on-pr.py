@@ -10,7 +10,7 @@ THE WEEKLY PUBLIC RECORD. The public .working/CHANGELOG.md carries weekly summar
 (maintainer-directed 2026-11-13): one paragraph per completed ISO week, headed
 ``**Week of YYYY-MM-DD (PRs #FIRST-#LAST)**``, and, for periods older than 3 months, one per
 calendar month, headed ``**YYYY-MM (PRs #FIRST-#LAST)**``, each an accomplishments summary of
-at most 4 sentences. Each change's own entry lives in the private per-change record; D1
+at most 4 sentences. Each change's own entry lives in the per-change record; D1
 refuses a per-change entry in the public file, so D7 does not measure one.
 
 WHAT IT CHECKS. A paragraph is its heading and every line below it up to the next heading of
@@ -38,8 +38,8 @@ section. A diff the parser cannot read exactly, or a head file that is not UTF-8
 not a pass. The diff names ``:(top).working/CHANGELOG.md``, so a run from a subdirectory reads
 the root file.
 
-NOT COVERED: the legacy ``## Week of YYYY-MM-DD`` sections written before the per-change
-record moved out of the public file (their bullets are history and are not re-measured), a
+NOT COVERED: the legacy ``## Week of YYYY-MM-DD`` sections written before the public
+file became weekly summaries only (their bullets are history and are not re-measured), a
 paragraph the PR does not touch, and sentence boundaries the crude splitter misses (an internal
 period such as ``e.g.`` under-splits, which can only shorten a counted sentence or lower the
 sentence count). The authoring preflight (``preflight-changelog.py``) imports
@@ -237,7 +237,7 @@ def run_git_mode(base: str | None, head: str, word_max: int, sentence_max: int,
         f"FAIL: {len(offending)} added or changed {CHANGELOG_PATH} paragraph(s) exceed the "
         f"length ceiling. A weekly or monthly summary is at most {count_max} sentences and "
         f"{word_max} words, with no sentence over {sentence_max} words; the detail belongs in "
-        f"the private per-change record:",
+        f"the per-change record:",
         file=sys.stderr,
     )
     for row in offending:

@@ -57,7 +57,7 @@ links are navigation, not startup imports), and the always-loaded language conve
 
 Gate source of truth: audit spec section 6. `run_all_audits.sh` and `.pre-commit-config.yaml`
 must run every gate; `quality.yml` runs the section 4 CI subset (the gate-parity audit enforces
-both). Merge also needs the `local-quality` status, which the local server posts (full suite).
+both). Merge also needs the `local-quality` status (full suite).
 
 ## Structure
 

@@ -6,7 +6,7 @@ A maintainer dev-aid that confirms the in-repo control-reference modules
 [`.claude/skills/corpus-management/tools/cobit_iso31000_reference.py`], [`.claude/skills/corpus-management/tools/iso27001_reference.py`], and
 [`.claude/skills/corpus-management/tools/tsc_reference.py`])
 still match the authoritative source
-extracts in the ``grc_library_ref`` reference repo (buckets at its root): the
+extracts in the reference base (buckets at its root): the
 CSA CCM v4.1.0 / AICM v1.1.0 catalogue CSVs under ``frameworks/CSA/``, the
 NIST CSWP-29 CSF 2.0 full text and the NIST CSF 2.0 OSCAL catalogue under
 ``standards/NIST/``, the COBIT 2019
@@ -25,9 +25,9 @@ It is a developer AID, not an audit gate: it is named ``verify-*`` (not
 ``lint-*``) so the gate machinery (the four-surface parity gate 35, the
 regression suite gate 36) does not auto-discover it, and it is NOT wired into
 ``run_all_audits.sh`` / CI. The reason it cannot be a CI gate: the reference
-source lives in the separate ``grc_library_ref`` repo, which is
+source lives in the reference base, which is
 not present in this repo's CI environment. Run it manually when doing
-standards / control-code work, or when the ``grc_library_ref`` reference base is refreshed.
+standards / control-code work, or when the reference base is refreshed.
 
 What it checks, per catalogue:
 
@@ -95,17 +95,17 @@ code number) is the reviewing author's own obligation at apply time; this
 aid is the code-set parity backstop under it.
 
 Locating the reference source (first match wins). The resolved directory is the
-``grc_library_ref`` ROOT (the buckets sit at it); a CLI path ending in a bucket
+reference base ROOT (the buckets sit at it); a CLI path ending in a bucket
 dir (``standards``) is accepted for back-compat and resolved to its parent:
 
   1. a path given as the first CLI argument (an explicit path that does not
      resolve is an ERROR, exit 2, never a fallthrough to the defaults),
   2. the ``GRC_REF_PATH`` environment variable (same error contract as
      the CLI path: a set-but-nonexistent value exits 2),
-  3. ``../grc_library_ref`` relative to this repository's root (the sibling-checkout
-     case; the root is four levels above this file, ``.claude/skills/corpus-management/tools/``).
+  3. ``../grc_library_ref`` relative to this repository's root (a folder beside the
+     clone; the root is four levels above this file, ``.claude/skills/corpus-management/tools/``).
 
-If none resolve, the aid SKIPS (prints a NOT CHECKED notice naming the sibling path it looked
+If none resolve, the aid SKIPS (prints a NOT CHECKED notice naming the path it looked
 at, and exits 0): the reference base
 is legitimately absent in many environments, and a dev-aid must not fail a
 workflow for an environment it cannot see.
@@ -116,8 +116,8 @@ present but a required file is missing, unreadable or unparseable.
 
 Usage:
     python3 .claude/skills/corpus-management/tools/verify-reference-modules.py
-    python3 .claude/skills/corpus-management/tools/verify-reference-modules.py /path/to/grc_library_ref
-    GRC_REF_PATH=/path/to/grc_library_ref python3 .claude/skills/corpus-management/tools/verify-reference-modules.py
+    python3 .claude/skills/corpus-management/tools/verify-reference-modules.py /path/to/reference-base
+    GRC_REF_PATH=/path/to/reference-base python3 .claude/skills/corpus-management/tools/verify-reference-modules.py
 """
 
 from __future__ import annotations
@@ -144,7 +144,7 @@ from nist_csf_reference import (
 from iso27001_reference import ISO27001_2022_ANNEX_A
 from tsc_reference import TSC_CRITERIA, TSC_GROUP_HEADINGS
 
-# Source-extract paths, relative to the grc_library_ref root.
+# Source-extract paths, relative to the root of the reference base.
 CCM_CSV = "frameworks/CSA/CCM/CSA-CCM-v4.1.0-catalogue__CCM.csv"
 AICM_CSV = "frameworks/CSA/AICM/CSA-AICM-v1.1.0-catalogue__AICM.csv"
 CSF_MD = "standards/NIST/NIST-CSF-2.0--CSWP-29--full-text.md"
@@ -173,7 +173,7 @@ SIBLING_REF = REPO_ROOT.parent / "grc_library_ref"
 
 
 def locate_source(argv: list[str]) -> Path | None:
-    """Return the ``grc_library_ref`` root directory, or ``None`` if not found.
+    """Return the root directory of the reference base, or ``None`` if not found.
 
     An EXPLICIT CLI path that does not resolve raises ``SystemExit(2)``
     rather than silently falling through to the default locations (a typo'd
@@ -183,7 +183,7 @@ def locate_source(argv: list[str]) -> Path | None:
     if len(argv) > 2 or (len(argv) > 1 and (argv[1].startswith("-") or not argv[1].strip())):
         # one optional source directory only; a surplus, option-like or empty argument
         # used to be ignored or read as the current directory.
-        print("usage: verify-reference-modules.py [<grc_library_ref directory>]", file=sys.stderr)
+        print("usage: verify-reference-modules.py [<reference base directory>]", file=sys.stderr)
         raise SystemExit(2)
     if len(argv) > 1:
         given = Path(argv[1])
@@ -540,7 +540,7 @@ def iso27001_drift(path: Path) -> list[str]:
     title-substring match is not mechanically available and a title check here
     would false-fail on the layout. The 93 canonical titles are instead
     cross-checked against the held extract at authoring time; this backstop
-    guards against a code drifting out of the Annex A set on a future _ref
+    guards against a code drifting out of the Annex A set on a future reference-base
     refresh.
     """
     text = path.read_text(encoding="utf-8")
@@ -584,8 +584,8 @@ def main(argv: list[str]) -> int:
     source = locate_source(argv)
     if source is None:
         print(
-            "SKIP: NOT CHECKED, grc_library_ref base not found (looked at the CLI "
-            f"argument, GRC_REF_PATH and the sibling {SIBLING_REF}); no reference "
+            "SKIP: NOT CHECKED, the reference base is not present (it is not part of this library; "
+            f"looked at the CLI argument, GRC_REF_PATH and {SIBLING_REF}); no reference "
             "module was compared. This is a dev-aid, not a gate; absence of the "
             "reference base is not an error."
         )
@@ -683,14 +683,14 @@ def main(argv: list[str]) -> int:
         print(
             f"\nFAIL: {len(drift)} reference-module/source drift issue(s). The "
             f"in-repo modules (which gates 48/49/54/58/61 enforce against) have "
-            f"diverged from the authoritative grc_library_ref source extracts. "
+            f"diverged from the source extracts in the reference base. "
             f"Reconcile the module to the source before relying on the gates.",
             file=sys.stderr,
         )
         return 1
 
     print(
-        f"\nOK: all reference modules match the grc_library_ref source "
+        f"\nOK: all reference modules match the reference base's source "
         f"extracts at {source} (CCM v4.1.0, AICM v1.1.0, NIST CSF 2.0 Categories "
         f"and OSCAL Subcategories, COBIT 2019, ISO 31000:2018, ISO/IEC 27001:2022, AICPA TSC 2017)."
     )

@@ -2,8 +2,8 @@
 
 **Document Title:** Architecture Review Procedure\
 **Document Type:** Procedure\
-**Version:** 1.0.4\
-**Date:** 2026-09-14\
+**Version:** 1.1.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Technology Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`architecture/framework-enterprise-architecture.md`](framework-enterprise-architecture.md), [`architecture/standard-architecture-decision-records.md`](standard-architecture-decision-records.md), [`architecture/standard-reference-architecture.md`](standard-reference-architecture.md), [`architecture/standard-technology-radar.md`](standard-technology-radar.md), [`dev-security/procedure-secure-code-review.md`](../dev-security/procedure-secure-code-review.md), [`security/policy-acceptance-into-service.md`](../security/policy-acceptance-into-service.md), [`risk/standard-enterprise-risk-management.md`](../risk/standard-enterprise-risk-management.md)\
@@ -116,6 +116,8 @@ Reviewers select one of:
 | Refer | Outside this forum's competence; routed elsewhere |
 
 A block can only be issued for substantive reasons recorded in writing; the proposer has a right to appeal.
+
+**Privacy-by-design checkpoint.** A design that processes personal data does not pass review before this checkpoint is completed. The reviewers check the design against the control points in "Mapping the principles to architecture workflows" of the [Privacy by Design Framework](../privacy/framework-privacy-by-design.md) and record the outcome with the decision (Step 6). For a material change to an existing system, the checkpoint covers the change. The other rules in "Operating expectations" of that framework apply too, such as a completed DPIA before approval where the processing is likely high-risk.
 
 ### Step 6: Recording the decision
 

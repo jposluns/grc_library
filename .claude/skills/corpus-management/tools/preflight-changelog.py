@@ -41,7 +41,7 @@ mirror contain any of:
     ``check-changelog-length-on-pr.py`` (the D7 delta-gate authority) so the two never drift,
     catching the finding at authoring rather than at the guard. D1's section rule (a text line
     under a per-change entry or a daily heading) is left to D1. The detailed mirror is the
-    private per-change record and is neither refused nor measured here.
+    per-change record and is neither refused nor measured here.
 
 In addition to the added-line checks above, a FULL-MIRROR link-resolution pass
 scans EVERY in-repo relative markdown link in the whole detailed mirror (not
@@ -109,7 +109,7 @@ Exit codes:
     0   no spelling, dash, unlinked-reference, dangling-link, weekly-record or D7-over-length issue in the added CHANGELOG lines
     1   one or more issues (do not commit until fixed)
     2   git invocation error: a ``git diff`` that fails (an unborn HEAD, or a directory that
-        is not a repository, including the operational store or the private sibling, whenever
+        is not a repository, including the operational store or the companion folder, whenever
         its directory exists) exits 2 instead of reporting 0 added lines and passing (fail
         closed); or the gate-2 language-engine child did not deliver a valid result (a load
         failure, an engine API violation, a crash, a timeout, exit 0 without the marked result
@@ -136,10 +136,10 @@ Exit codes:
         makes git read every path under another prefix); and a failed ``git rev-parse``,
         ``ls-files`` or ``ls-tree`` that these checks run (a bare repository or none, for
         example), named as that command. The external mirrors are the operational store's
-        (``changelog-details/...`` at the store root) and the private sibling's
-        (``.working/changelog-details/...`` in the private sibling repository); each is diffed
+        (``changelog-details/...`` at the store root) and the companion folder's
+        (``.working/changelog-details/...`` in the companion folder); each is diffed
         when its repository's index holds it or its work-tree file exists, so a store
-        directory that is not a repository, or a private sibling directory that is not one or
+        directory that is not a repository, or a companion folder directory that is not one or
         that git cannot enter, exits 2 too, and a failed git query there names that directory.
         The index is asked for the mirror at its expected path only: as git names it from the
         store or sibling directory, or, when that directory holds its repository's ``.git``
@@ -149,7 +149,7 @@ Exit codes:
         example) is ignored. So does a detailed mirror that the full-mirror scan cannot read
         or decode, named as that file. So does an operational store path that may exist but
         that this account cannot examine, search or read, or that is not a directory, named as
-        the store, and such a private sibling path, named as the private sibling: a committing
+        the store, and such a companion folder path, named as the companion folder: a committing
         account without access to either is therefore refused (exit 2) whenever the aid runs,
         in the commit hook too, rather than having that mirror skipped. An unknown
         command-line argument is argparse's usage error, also exit 2.
@@ -549,7 +549,7 @@ _PUBLIC_CHANGELOG = ".working/CHANGELOG.md"
 
 # D1's line-local refusals in the public weekly record, by changelog_diff.public_line_kind.
 _WEEKLY_RECORD_REFUSALS = {
-    "per-change": "per-change entry in the public weekly record (D1: it belongs in the private "
+    "per-change": "per-change entry in the public weekly record (D1: it belongs in the "
                   "per-change record)",
     "daily": "daily summary heading in the public weekly record (D1)",
     "scaffold": "unauthored scaffold marker in the public weekly record (D1)",
@@ -569,7 +569,7 @@ def d7_length_findings(lines, public_text=None, public_added=None):
     ``public_text`` is the root file's new text and ``public_added`` its added line numbers;
     each paragraph is measured whole from that text. Without them (a caller that has only the
     added lines), the root's added lines are read as the file, in order. The detailed mirror is
-    the private per-change record: none of its lines is refused or measured."""
+    the per-change record: none of its lines is refused or measured."""
     d7 = _load_d7()
     findings = []
     public = [text for path, text in lines if path == _PUBLIC_CHANGELOG]
@@ -714,7 +714,7 @@ def unresolved_link_targets(
     a divergent reimplementation. ``source_path`` is the PHYSICAL on-disk location
     of the source file when it differs from its logical ``root``/``source_rel_path``
     location (the post-.working-move case: the mirror is read from the operational
-    store or private-sibling fallback). Link CLASSIFICATION stays logical against
+    store or companion-folder fallback). Link CLASSIFICATION stays logical against
     the public ``root``; link EXISTENCE follows the physical working tree for a
     target that stays inside logical ``.working/``, and the public ``root`` for a
     target that leaves ``.working/`` into the public corpus."""
@@ -811,7 +811,7 @@ def unresolved_links_in_mirror(root: Path | None = None, *,
     """Every in-repo relative markdown-link target in the WHOLE detailed mirror that does
     NOT resolve. Returns ``(line_no, target, line_text)`` per dangling link. Reuses
     ``unresolved_link_targets`` (same rules). ``root=None`` (the default) resolves the
-    mirror via ``resolve_working`` (operational store first, then private sibling, then
+    mirror via ``resolve_working`` (operational store first, then companion folder, then
     in-repo); an explicit ``root`` preserves the temp-fixture behaviour. Link targets
     resolve against ``REPO_ROOT`` in the default case, since the mirror's references are
     authored relative to the public corpus. ``mirror`` names the physical mirror file to
@@ -879,7 +879,7 @@ def _check_mirror_work_tree(private_root: Path, env: dict[str, str]) -> None:
     of the public repository), holds ``private_root``. In the earlier repository, before this
     check, the mirror's repository's own ``core.worktree`` naming an empty sibling made the
     working-tree diff read that directory, so a mirror addition passed with "0 added".
-    ``private_root`` may be a subdirectory of that work tree (the private sibling's
+    ``private_root`` may be a subdirectory of that work tree (the companion folder's
     ``.working``). A bare repository, or none, raises ``GitQueryFailed``."""
     top, _ = git_selection(private_root, env)
     if not private_root.resolve().is_relative_to(top.resolve()):
@@ -916,8 +916,8 @@ def _mirror_in_index(private_root: Path, rel: str, env: dict[str, str]) -> bool:
     ``core.worktree`` names a directory above it read every path under a wrong prefix, found no
     entry, and with the mirror file deleted was skipped ("OK: 0 added") before
     :func:`_check_mirror_tracked` could refuse it. A later version there asked for ``**/<rel>``
-    at any depth, so a tracked copy elsewhere (an archived copy of the mirror in the private
-    sibling) made the tracked check refuse every run; a copy at any other path is ignored.
+    at any depth, so a tracked copy elsewhere (an archived copy of the mirror in the companion
+    folder) made the tracked check refuse every run; a copy at any other path is ignored.
     The names are read with ``--full-name``. A git failure (no repository, for example) raises
     ``GitQueryFailed``, and a ``.git`` that cannot be examined raises ``OSError``."""
     prefix = _git_query(["rev-parse", "--show-prefix"], cwd=private_root,
@@ -942,7 +942,7 @@ class StoreInaccessible(RuntimeError):
 
 
 class SiblingInaccessible(RuntimeError):
-    """The private sibling may exist but this account cannot examine, search or read it, or it is
+    """The companion folder may exist but this account cannot examine, search or read it, or it is
     not a directory; main() prints the message and exits 2."""
 
 
@@ -1002,7 +1002,7 @@ def _print_unused_entry(root: Path) -> None:
 
 
 def _private_sibling(root: Path) -> Path | None:
-    """The private sibling (``_SIBLING_REPO_DIRS["private"]`` in ``<root's parent>``), or None
+    """The companion folder (``_SIBLING_REPO_DIRS["private"]`` in ``<root's parent>``), or None
     when no entry is there (``lint_common._strict_is_dir``, as
     ``resolve_sibling(strict=True)`` probes it). A sibling path that may exist but cannot be
     examined (a symbolic link into a directory this account cannot search, for example) or is
@@ -1016,12 +1016,12 @@ def _private_sibling(root: Path) -> Path | None:
             return None
     except InaccessiblePath as exc:
         raise SiblingInaccessible(
-            f"the private sibling {exc.filename} {_inaccessible_reason(exc)}, so its CHANGELOG "
+            f"the companion folder {exc.filename} {_inaccessible_reason(exc)}, so its CHANGELOG "
             "mirror cannot be checked") from None
     if not os.access(sibling, os.R_OK | os.X_OK,
                      effective_ids=os.access in os.supports_effective_ids):
         raise SiblingInaccessible(
-            f"the private sibling {sibling} exists but this account cannot search or read it, so "
+            f"the companion folder {sibling} exists but this account cannot search or read it, so "
             "its CHANGELOG mirror cannot be checked")
     return sibling
 
@@ -1149,9 +1149,9 @@ def added_lines(staged: bool, root: Path = REPO_ROOT,
                 diffed: list[tuple[str, Path]] | None = None,
                 origins: list[tuple[Path, dict[str, str] | None, bool, str, int]] | None = None,
                 ) -> list[tuple[str, str]]:
-    """Added CHANGELOG lines across the public repo AND the (post-move) private detailed
+    """Added CHANGELOG lines across the public repo AND the detailed
     mirror. The public root .working/CHANGELOG.md (and, pre-move, the in-repo mirror)
-    come from this repo's diff; a mirror in the operational store or the private sibling
+    come from this repo's diff; a mirror in the operational store or the companion folder
     gets its OWN repository-local ``git diff`` so private additions still receive the
     dash and unlinked-path checks. That diff runs without this repository's local git
     variables (:func:`_foreign_repo_env`), so ``--staged`` reads THAT repository's index.
@@ -1167,7 +1167,7 @@ def added_lines(staged: bool, root: Path = REPO_ROOT,
     deleted, passed with "0 added". For the same reason each external mirror is
     chosen by its repository's index, not by its working-tree file: the operational
     store's mirror (``<store>/changelog-details/...``, found by :func:`_operational_store`)
-    and the private sibling's (``.working/changelog-details/...`` in the private sibling,
+    and the companion folder's (``.working/changelog-details/...`` in the companion folder,
     whenever that directory exists) are EACH diffed when ``git ls-files`` there holds
     the mirror, or its working-tree file exists. In the earlier repository, a version
     diffed the store alone whenever it existed, so a staged sibling-mirror addition
@@ -1194,7 +1194,7 @@ def added_lines(staged: bool, root: Path = REPO_ROOT,
         external.append((store, DETAILED_MIRROR_REL[len(".working/"):]))
     sibling = _private_sibling(root.resolve())
     if sibling is not None:
-        # The private sibling's repository, at its root: the mirror is under its .working/.
+        # The companion folder's repository, at its root: the mirror is under its .working/.
         external.append((sibling, DETAILED_MIRROR_REL))
     if not external:
         return results
@@ -1309,7 +1309,7 @@ def main(argv: list[str]) -> int:
             )
         # That scan reads only the mirror resolve_working finds first, the store's whenever
         # it exists, so, in the earlier repository, before this loop, a dangling link added to
-        # the private sibling's mirror went unchecked. Every other external mirror whose diff
+        # the companion folder's mirror went unchecked. Every other external mirror whose diff
         # added a line is scanned too, from its own file.
         for label, mirror in diffed:
             if mirror == first:
@@ -1356,7 +1356,7 @@ def main(argv: list[str]) -> int:
         f"colons, or parentheses), wrap path-shaped references as "
         f"[`path`](path), fix any dangling in-repo link target (or exclude "
         f"a cross-repo / illustrative link), keep the root to weekly and monthly "
-        f"paragraphs (each change's own entry goes to the private per-change record), and "
+        f"paragraphs (each change's own entry goes to the per-change record), and "
         f"shorten any paragraph over the D7 ceilings (4 sentences, 140 words, or a sentence "
         f"over 45 words). "
         f"This aid mirrors gate 2 spelling, delta gate D3, the D7 length check, the "

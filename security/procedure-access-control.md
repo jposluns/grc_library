@@ -2,8 +2,8 @@
 
 **Document Title:** Access Control Procedure\
 **Document Type:** Procedure\
-**Version:** 1.4.1\
-**Date:** 2026-10-27\
+**Version:** 1.5.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`security/procedure-identity-management.md`](procedure-identity-management.md), [`security/procedure-onboarding-and-offboarding.md`](procedure-onboarding-and-offboarding.md), [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`risk/procedure-risk-assessment-methodology.md`](../risk/procedure-risk-assessment-methodology.md), [`governance/standard-emergency-authority.md`](../governance/standard-emergency-authority.md)\
@@ -151,10 +151,10 @@ Access that does not meet all four criteria is treated as unjustified. The revie
 6.1 Privileged access is subject to the following additional controls:
 - All privileged sessions are recorded and logged.
 - Privileged accounts require MFA at every authentication.
-- Just-in-time access activation required for all domain and cloud administrative roles, except where just-in-time activation is genuinely unavailable and standing access is authorized through the formal exception process (see 6.2).
+- Just-in-time access activation required for all domain and cloud administrative roles, except for the break-glass accounts (see 6.3), and except where just-in-time activation is genuinely unavailable and standing access is authorized through the formal exception process (see 6.2).
 - Privileged activity is reviewed by the CISO quarterly.
 
-6.2 Standing privileged access is prohibited where just-in-time activation is available. Where just-in-time activation is genuinely unavailable, standing privileged access is permitted only through the formal exception process governed by the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (Section 4), with a documented business justification, a compensating control, and a time-bound review, and it remains subject to the controls in the [Privileged Access Management Standard](../security/standard-privileged-access-management.md). Certificate Authority administrative privilege admits no standing-access exception and is always activated just-in-time (see the [Certificate Authority Management Standard](../operations/standard-certificate-authority-management.md), Section 11.2).
+6.2 Standing privileged access is prohibited where just-in-time activation is available, except for the break-glass accounts (see 6.3). Where just-in-time activation is genuinely unavailable, standing privileged access is permitted only through the formal exception process governed by the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (Section 4), with a documented business justification, a compensating control, and a time-bound review, and it remains subject to the controls in the [Privileged Access Management Standard](../security/standard-privileged-access-management.md). Certificate Authority administrative privilege admits no standing-access exception and is always activated just-in-time (see the [Certificate Authority Management Standard](../operations/standard-certificate-authority-management.md), Section 11.2).
 
 6.3 Break-glass (emergency) accounts are sealed, inventoried, and their use triggers an immediate security alert.
 

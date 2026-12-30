@@ -2,8 +2,8 @@
 
 **Document Title:** Project Governance README\
 **Document Type:** Register\
-**Version:** 1.0.4\
-**Date:** 2026-11-08\
+**Version:** 1.0.5\
+**Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](../../../../README.md), [`.claude/skills/corpus-management/specs/specification-project-governance-separation.md`](../specs/specification-project-governance-separation.md), [`governance/register-document-index-and-classification.md`](../../../../governance/register-document-index-and-classification.md)\
@@ -20,7 +20,7 @@
 
 This directory holds **project governance registers**: the operational records of running *this* library that remain useful to a public reader, as distinct from the **corpus governance** the library publishes as its deliverable. The distinction, the classifying criterion, and the migration procedure are defined in [`.claude/skills/corpus-management/specs/specification-project-governance-separation.md`](../specs/specification-project-governance-separation.md).
 
-An adopter who clones the library for its governance, risk, and compliance content does not consume these artefacts as their own governance; they document how the maintainer operates and audits the corpus, and they double as worked examples of the reusable patterns in `governance/` (the citation-verification specification, the worklist template) executed against this specific corpus. Purely operational campaign instances (the per-batch citation-verification worklists and the campaign bundle record) are held in the maintainer's private operational store and are not part of the public tree; this README indexes only the public registers below.
+An adopter who clones the library for its governance, risk, and compliance content does not consume these artefacts as their own governance; they document how the maintainer operates and audits the corpus, and they double as worked examples of the reusable patterns in `governance/` (the citation-verification specification, the worklist template) executed against this specific corpus. Purely operational campaign instances (the per-batch citation-verification worklists and the campaign bundle record) are not part of this library; this README indexes only the public registers below.
 
 This README is the project-side index, the counterpart to the corpus index [`governance/register-document-index-and-classification.md`](../../../../governance/register-document-index-and-classification.md). It exists so the corpus index can stay corpus-only under the one-way dependency rule (project governance may cite corpus governance; corpus governance must not cite project governance).
 

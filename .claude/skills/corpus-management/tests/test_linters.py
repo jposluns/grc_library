@@ -620,7 +620,7 @@ class LinterTestCase(unittest.TestCase):
         return, or an earlier probe failure). The static _runs_scope_probes scan is only a
         pre-screen. Residue: a class- or module-level skip (setUpClass, setUpModule) or a direct
         debug() call never reaches run() and is not guarded, and a test excluded by selection (a
-        -k filter or load_tests) simply does not run in that invocation; the local server and the
+        -k filter or load_tests) simply does not run in that invocation; the run before merge and the
         nightly sweep run the full suite."""
         self._scope_probes_completed = False
         if self._testMethodName in getattr(type(self), "IDENTIFIER_SCOPE_PROBES", {}):
@@ -9026,7 +9026,7 @@ class ChangelogOnPrTests(DeltaGateRepoTestCase):
 
     def test_content_change_without_changelog_passes(self) -> None:
         # The weekly model: a pull request need not touch the public changelog; its record goes
-        # to the private per-change record.
+        # to the per-change record.
         result = self._gate()
         self._assert_passes(result)
         self.assertIn(".working/CHANGELOG.md not modified", result.stdout)
@@ -12494,9 +12494,9 @@ class TodoRotationOnPrDeltaTests(DeltaGateRepoTestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
     def test_index_only_rotation_passes(self) -> None:
-        # The per-item DETAIL (TODO-REFERENCE.md) lives in the private sibling, so a public closure
-        # rotates ONLY the .working/TODO.md index row; the detail block and the DONE ledger rotate
-        # cross-repo, outside the public diff. A closure that touches .working/TODO.md (index row)
+        # The per-item DETAIL (TODO-REFERENCE.md) is not part of this library, so a public closure
+        # rotates ONLY the .working/TODO.md index row; the detail block and the DONE ledger are
+        # not in the public diff. A closure that touches .working/TODO.md (index row)
         # therefore PASSES D5, even with no public detail edit.
         tmp, base_sha, shutil = self._build_repo(
             self.BASE,
@@ -12510,7 +12510,7 @@ class TodoRotationOnPrDeltaTests(DeltaGateRepoTestCase):
             self.assertEqual(
                 result.returncode, 0,
                 f"D5 should PASS on a closure that rotates the .working/TODO.md index row (the detail "
-                f"block rotates in the private sibling); got "
+                f"block is not part of this library); got "
                 f"{result.returncode}.\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}",
             )
         finally:
@@ -25164,18 +25164,18 @@ class PrePushGuardMaintainerSiblingTests(unittest.TestCase):
                 self.assertEqual(landed, head, output)
 
     def test_maintainer_push_without_reference_corpus_refused(self):
-        """Reference rule: no grc_library_ref sibling refuses, before any runner, naming it."""
+        """Reference rule: no reference folder refuses, before any runner, naming it."""
         repo, env, origin = self._fixture(store="env", ref=False)
         rc, out = self._guard(repo, env)
         self.assertEqual(rc, 4, out)
         for needle in ("REFUSING", "REFUSING to push (ref-required):",
-                       "the grc_library_ref sibling", "is absent",
+                       "the reference folder", "is absent",
                        "Clone it beside this clone"):
             self.assertIn(needle, out)
         self.assertNotIn("STUB RUNNER RAN", out)
         code, output, _head, landed = self._push(repo, env, origin)
         self.assertNotEqual(code, 0, output)
-        self.assertIn("the grc_library_ref sibling", output)
+        self.assertIn("the reference folder", output)
         self.assertIsNone(landed, output)
 
     def test_adopter_push_unaffected_by_store_and_reference_rules(self):
@@ -26205,14 +26205,14 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("pre-push guard FAST PATH", result.stdout)
         self.assertIn("without the linter regression suite (gate 36)", result.stdout)
-        self.assertIn("the full suite still runs on the local server before merge",
+        self.assertIn("the full suite still runs before merge",
                       result.stdout)
         self.assertIn("Changed paths (3): .web/templates-draft/landing.html .working/CHANGELOG.md "
                       "README.md", result.stdout)
         self.assertIn("PASS (FAST PATH", result.stdout)
         self.assertNotIn(".claude/skills/corpus-management/tools/run_all_audits.sh", ran)
         self.assertNotIn(self.REGRESSION_SCRIPT, ran)
-        # The fast path leaves gate 36 to the local server's full-suite run (the
+        # The fast path leaves gate 36 to the full-suite run (the
         # local-quality status): no local shard runs.
         self.assertEqual(self.shard_runs(), [])
         self.assertNotIn("local shards", result.stdout)
@@ -31364,7 +31364,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
     def test_ci_path_skips_nothing(self):
         # The skip lives in the guard alone: the real runner carries no skip
         # option and runs gate 36 whole; quality.yml runs only the CI subset
-        # and no part of gate 36 (the local server runs the full suite for
+        # and no part of gate 36 (the full suite runs for
         # the local-quality status); the
         # nightly sweep runs the whole runner and both guard paths validate the roster.
         runner = (SKILL_ROOT / "tools" / "run_all_audits.sh").read_text(encoding="utf-8")
@@ -32705,7 +32705,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         --root, or None when no mirror is present.
 
         The mirror is the one resolve_working finds; its caller sets GRC_STORE=none, so that is
-        the private sibling's or the in-repo .working's, never the store's, and the weekly-range
+        the companion folder's or the in-repo .working's, never the store's, and the weekly-range
         coverage of the checkout's root against it is checked. The root is the weekly public
         record (maintainer-directed 2026-11-13); a range is compared only for a period the
         mirror holds, so no bound on the mirror is needed."""
@@ -32835,7 +32835,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertIn("sit in the public weekly record", out)
 
     def test_runs_clean_on_corpus_at_head(self) -> None:
-        # Smoke test of the checkout's root against a detailed mirror in the private sibling or the
+        # Smoke test of the checkout's root against a detailed mirror in the companion folder or the
         # in-repo .working, by exit code only (a mirror with none of the root's periods passes). The
         # host's store is not read (GRC_STORE=none): gate 59's own run compares the store's mirror.
         from unittest import mock
@@ -33020,8 +33020,8 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
             moved_away = Path(tmp) / "legacy-mirror-moved-away"
 
             def resolve(relpath, **kwargs):
-                # The temporary repository stands in for the checkout, so no private
-                # sibling or in-repo mirror of the real checkout can be resolved instead.
+                # The temporary repository stands in for the checkout, so no companion
+                # folder or in-repo mirror of the real checkout can be resolved instead.
                 looked_up.append(relpath)
                 return real_resolve(relpath, repo_root=repo, **kwargs)
 
@@ -49468,54 +49468,54 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
     # Exact path, policy, mode, sha256. Update only after path-argument review.
     INVENTORY = """
         detect-collection-candidates.py NO_FS F d18a8090aa251bae2b14d4aeaf740fd96314cb2628f26c4f8f33f2f714acbb60
-        README.md DATA M 8ce26b89ff8f885e65ffb5e50e99dff76bac6e6fdbb7dbb8de103c46edbc6f50
-        adopt-bootstrap-ref.py OWN F ec19e2c45233ad02ca422349c0778a3c17463e6fc23fe9bf0591d822ac8d531c
+        README.md DATA M dc445c497558436ba8e534284cefe2f739fca23057a144c8f8c096ffc3af198f
+        adopt-bootstrap-ref.py OWN F 44d811d15ac6358a37f8c9b50649623e65bfd8720a89dcfb22780c8310f0f17e
         adopt-preflight-guard.py FIXED F 73ab980af0fa53c8a485af18b7bdaee1b7bfef218c37982593e30c66d7f85f66
         aiqt_bootstrap.py PASSIVE F 1f617d3d14213da6e225dabc21c49c253a3738531304e5c7924e87878c1d2206
         aiqt_rules.py NO_FS F dda2a6a5a217513fc2848e59029e111402fe85e8e765d6b9de7186bd8d9472d9
         alignment-register-aliases.json DATA F 7d9b0be1db9dcc1f81870c96309e2837cdf7da6fc16a78ea4f4b4ccca4e7b7e8
         alignment-register-exclusions.json DATA F 391924062319d3d5a618b1750b37dec6c0ee0c0d21b77b26518b16e51a418f19
-        alignment_citation_ids.json DATA F d0b0715098bebee865866404e4045980625b3f6e2b42ccf4b91c8b7d620e60ac
-        alignment_citation_reference.py PASSIVE F 06b70dfa9cff225ff5d5ddce6e46f556ec8ce7400d5e77acebbab846ef311cd0
-        build-alignment-citation-registry.py NO_FS F cd586fab699580471f86d542136c947e2b2229fe2cefa2ba5da09676b7a3f009
+        alignment_citation_ids.json DATA F a06db5808954104519b3505688e73f12ae8a77872aee0a03b236abad28b2cfa5
+        alignment_citation_reference.py PASSIVE F 3719f5c8b3f5517b9e010155b080389278d516205de59835f9aea11bb8fa79cc
+        build-alignment-citation-registry.py NO_FS F e0ec487dba930e61ee4ca39e596bc4caceb9c654aa77bfcd49f059d7e62e791f
         build-citation-publishers.py NO_FS F a6947aa364eb29279683abb8c4da57d48a2dfc7e2ea811ce68677a83d1572105
         build-corpus-management.py OWN F 99b180645666face6dd915ae22373c669aec0c388462690a3f3f86ee61caa1b7
         build-historical-citation-exceptions.py OWN F af5228d9ba0f537f6aa8f338b3c8975dbab27ddcc2b505f9de484106dfc31abd
         build-narrative-registry.py NO_FS F 8c68374bcddb319e009ef9845357c98560faa038cf27b9dfa0ef904b58a8e5ae
-        build-portal.py NO_FS F cb349a581b9379f4fb021aa0fdd7a3ef17a5d6ede757dc5d309aa95367772e7f
+        build-portal.py NO_FS F 0a00dbef2a996d85c65d0491ba938fe8912d0e93c0c99f8589b5dc84ca30ee87
         build-provision-index.py ROOT F beedab0b6d018c4c7d583e63b40c35704a65322b1b1203048d1062f8748e899a
-        build-public-changelog.py OWN F c241ee3b08561b3f761a7214ecea2c4bad5b01cfeb18cd9b5e014bd7d0f1387c
-        build-reference-manifest.py NO_FS F 91a2207f9721f1783979824b35f4aeada9c0ff3d47b6fa2da252261e7bf0fa72
+        build-public-changelog.py OWN F 821bf591a35d5821022056eaf9e34fe8094915c7d308e0aad75c6a0373fad68e
+        build-reference-manifest.py NO_FS F 7287dff2d157a0c024554a61df85a96719da8109e0144a7c64e2ea6b2079fa59
         build-relationship-model.py NO_FS F 6ee11b5a32fad3b6c3c7968b39f0c3f5df1aaec52cb05cd88371b0562975868c
         build-taxonomy.py NO_FS F 79af52afff1f6e27a6e35856c8526004e84cddfc0bb87131be4e9f4267bf3712
-        build-todo-number-allocation.py NO_FS F 5f5cb253b442fa4b5d0e5781157ba2ecf666771f47eac3a4f5249513ae4136e7
-        ccm_aicm_reference.py PASSIVE F 0d3218cfad279bd8f196c0d26241380220a3fc91fdb70505622fdedb5eba4733
-        changelog_diff.py PASSIVE F 075ea42a31b56d1bdf61ddeef704f8e1c9e6939a78a2ed2910363db14fc08839
+        build-todo-number-allocation.py NO_FS F e98cde3d4df066acf934b7e57bcb4e4463d5138b858b1265772a6d80551a3649
+        ccm_aicm_reference.py PASSIVE F b04c7900274737516041fe496613d4fbe675bce3ca54f1567fcaa5d1b5f17647
+        changelog_diff.py PASSIVE F 9874ed26e78897b5934ac7e6ad8c5bbfb277508161826cee3ac998ea38dbd2de
         check-alignment-register-on-pr.py NO_FS F f0eedf41e2ef710f8d5f8df379f654a40b96026696af156550396ef799f38915
-        check-changelog-dash-on-pr.py NO_FS F 02f7a615c905ca17326fbfcf9a7181f2f1d36092124ee0d3fe65b3b2d60c0f22
-        check-changelog-length-on-pr.py NO_FS F e1a3cffc6031c81d63233a67f4bfba4f77f1f4b99715175eea013268cb5c1d28
-        check-changelog-on-pr.py NO_FS F ee66330940fa8c41c22d18d7a22a21daf1fb3865ad62556b482d7a96e1faf32d
-        check-changelog-preflight-commit.py NO_FS F bd5231f41262a9e08e0aa9cc053326315a4ee527ff4fd699809415b98d64f93f
+        check-changelog-dash-on-pr.py NO_FS F 2bfc7a1c0c67d88f172023cf33c2be40fa87f6310f0eec3aa3264415a19a729a
+        check-changelog-length-on-pr.py NO_FS F 9a0e5b2b01a256238866ad289c9cfe17c078acf75c2401b59b17861e56dddbe8
+        check-changelog-on-pr.py NO_FS F 34291e0bef062bb675899826bc819bd4ab62a1556bcb4f30e0a6bb30167aa8d3
+        check-changelog-preflight-commit.py NO_FS F 06f87fb021dacfcc805a612e5b3c6b2ed6e699e92f1864ad640a93db075f2511
         check-class-completeness.py NO_FS F dd060e4b9474d3ad7d65d720224294fae4efff2310d49b75384c821c021ccd00
         check-claude-md-size.py NO_FS F 3bfd6751e841ef19f398ed3bf3ce6223c3ac91383494728a4e3330c7dd872fd4
         check-clause-preservation.py OWN F 96d156bb17eb92ea45d096dae64345313ba8962de62b38a413a988aa7f8c8737
-        check-clean-language-upstream.py NO_FS F 2b6dd023f3563aa222e15c54bfae54af441d4ae258a0ed170279fb01333cdb41
+        check-clean-language-upstream.py NO_FS F 7cfe2bdf15ade7552d779f43d6774eb5c137261dd35c95a95813247d3d65c3d1
         check-commit-on-main.py NO_FS F 9bb408de0980e1efd4bd77383110d246d57a5a8a9246857ab4da2c531484b703
         check-date-cobump-on-pr.py NO_FS F 302cb52aff2cc9b7a4c2a9c5f8c3646d6270bd4932dea572dcbe08e762292cb9
         check-dirty-tree-push.py TRANSPORT F 55222e921472f5297afb9c5f98e0f5efb8f5c8d0adcca8dbe84f30012ac0f8fb
         check-generated-commit.py NO_FS F 05dd2433e9b35e03ec41f55d0e05a7df69261fc5fd9a7adbecf47bb4378d6dd2
         check-narrative-corpus-mixed-diff-on-pr.py NO_FS F 3260adf3c9d26de4dd19d6414c39d893bbe78ba336c96e31eefccbb4cae9e7da
-        check-portability.sh FIXED F 66f7611fc40ae9bf662937e748e3776ec06c13d0bc17fa800fb21e89fe156626
+        check-portability.sh FIXED F dbcf60542552aa3b415358d29c916794460475e8cba55a4cf592ed2aa9731e52
         check-pr-attribution.py OWN F a926f479d86540bdb68ef86bb9d906e39373e9c85e168265e5e5052587809949
-        check-retired-section-orphan-on-pr.py NO_FS F 0d710f974f62cd7b1cf9e80d7b8b03ce51f05784c34e6ead05db22f157d5428b
+        check-retired-section-orphan-on-pr.py NO_FS F 22c819b96a8d2e48c4ee8c36b4a36379bfafccedc7671d642202359f764b5a71
         check-review-cadence.py ROOT F bcd4b92ee9be87833a2905a2f9aea484fec84520c85ff1aa07e85aff956b0cc1
         check-staged-paths.py OWN F 5aaa44aaccfcf2348e87a18c6782e4e5fe73c6c779038fe45fffe7c1bded4bf6
         check-stranded-control-code-on-pr.py NO_FS F 8268252a967433efd385b3b3a99da1bcb63e56925177b106989f9451bb496208
         check-todo-floor-monotonic-on-pr.py NO_FS F 3d8a8e64f47f3055e85fff8a27fd741b8e84ff6a6c29046576c3331cf2889bd3
-        check-todo-rotation-on-pr.py NO_FS F 0e97e2267ce265155213bb0e37fe38524217929d395b870aa7dc0dbac500fb5d
+        check-todo-rotation-on-pr.py NO_FS F e68eba9a567eaf709c272135ae24cf5b6536f9efb4ded308bb767478206e39e9
         check-version-date-commit.py NO_FS F 55791101ae3a433ba3bb6e23a859983112c78d3a0e5e851fae8a6cd51db9e596
         check-version-bump-commit.py MESSAGE F 4acaf245762e1acb3b90954d04b515bce1a904e7ee7f457292990956b3177863
-        check-version-bump-on-pr.py NO_FS F 1069c4b6eb45bec98e1ead344eccd91ddb1daa73e9af16149263ec92db3558c7
+        check-version-bump-on-pr.py NO_FS F 27eed68eae3b03bb6cbeb450464eeaa671fb93168d212e892b202932375fc4ac
         citation_publishers.py PASSIVE F 8f367f75830d8b235e1019615b4e876c0ee562c6c5819e4bf4118325f1bb5dff
         cobit_iso31000_reference.py PASSIVE F 396aa674262ec1a794c27adb7ce50f8b2adbfe863eec66e7845a45a07fbd2c61
         fleet_owner_report.py PASSIVE F 6cb66051f8337eb0c0798f7f47a308da17d2aff2c212bb7fb04162dd03a5701b
@@ -49527,20 +49527,20 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         git-hooks/pre-push TRANSPORT F a7e4da49d2f18e10ab2f88f31bf5264485486bd206f77aed0ed68c63bbb59a33
         historical_citation_register.py PASSIVE F ffa6d49a55cae8e0945fb64c79fc8318f10630064311772ee367d2a0e6c2cb66
         install-git-hooks.sh FIXED F 0a6850dd06fd92b8230fab31e0e70a5289f5dd1dcca6d593d2c8845ffbf44ede
-        iso27001_reference.py PASSIVE F 01119eacf328d0bfe36ae40f9800a6c7fe37ef895bca70b219341ac07aec53e3
+        iso27001_reference.py PASSIVE F e30a3492e8cdac5e4f97bd93f5e0bc37758bfffd375e87218a8ace5577c8acd5
         iso_27001_reference.py PASSIVE F e8789346ac57b557de2f5c93c7fc2b31651b49be25bc8180e8bdc84310b21418
         lint-acronym-consistency.py CWD F b5ef8c043946b895b5b8be67a58e7067ce0a4ce36737174266511ca504353055
         lint-aiqt-vendor-digest.py NO_FS F 49f26e0c53d3c6c5b88c455204bec8a092ddca252890e189f4dc988baf0e7c8d
         lint-alignment-citation-existence.py CWD F e7792b9664730a6b542285fa654de20ec9d39af7aa6cb553813ff2efa865152c
         lint-allowlist-spec-parity.py NO_FS F e8f452096456f55cd880fdb79b01ac18cadbcbfc966b67e1ab9b9ef43e8ea1db
-        lint-audit-gate-parity.py OWN F a16cf48ade098b690b9b59e86281811e812485e44f8fdd66d237e18f9d829764
+        lint-audit-gate-parity.py OWN F 7cd6f898900693d79fae390bf9bde3c646edd4a0c9a21978cbb894de1fbce2b7
         lint-audit-spec-detailed-prose.py OWN F b50bfba4fa73e0e52ff7f95d4059a793a0e760844e769dd437314b86aeaae54a
         lint-bare-normative-shall.py ROOT F 0de8d8f46a8d953aa02ca38c8b86d8f08a5c642e1b900483f3008c2c3983e203
         lint-baseline-pin.py OWN F 33cbe14512f04fb1da1c9c0a44e53ecaef7e618968e8314a48b812b30595035a
         lint-ccm-aicm-citations.py CWD F b2c3b6225f1d68dcc904b167ef69963c35ac03b169d87478ac39e1f94edb6242
         lint-ccm-provider-member-in-range.py CWD F 3b6aed2769f3d8eb23d754862c355f16e760518d051462b6a217b62a9a31ac7b
         lint-changelog-link-coverage.py CWD F 5e0c2e8520be9e8418bf0835decd744ff234ed93b9c3a707255121120cdf9437
-        lint-changelog-mirror-header-parity.py OWN F 465ac1443a08c0f332cdebe87cb45fe35675d2c675933ec0c5289c94c45e3afc
+        lint-changelog-mirror-header-parity.py OWN F cea5a5a6b364c44b54c23c1fdf419e89f4169294f6a1d80ad9b4484f04bd829e
         lint-citation-currency-cadence.py NO_FS F 01bc84108f08b8d88711e0e8a9bb7bd5aec5b27b24e67594697dbd4d2ddbc7eb
         lint-citation-verification-freshness.py OWN F 79cb0052bf58680bc98f3d8ca9efd21ea06d2eedecee4ca500df567ffd0a6d0d
         lint-citations.py ROOT F 223b54a1983967480c8ae2b80e3d59c98c2921d9bf7c411913470505a7f9b060
@@ -49548,7 +49548,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-cobit-iso31000-citations.py CWD F bdb88516b2a7be63c386f9d302b931d8ab6c070b3837e9ea6e619babad61eeff
         lint-cobit-title-text.py CWD F effc72d7b5320bdfb6371840aa67de751c55f1f9d34f358909ac82092bedfba9
         lint-collection-enumeration-consistency.py NO_FS F be222202b9df1a9c628e982cbcbd1f104bca12c2948f6661119359494ee0d37f
-        lint-cross-destination-loads.py OWN F b0beb3aa2dcae8273c5b8d3e50d31f38afcb0b1a9fc6e63f053ee94e3decfcd3
+        lint-cross-destination-loads.py OWN F 90ad3fd0f1ef07bbe36ebb0631d554b6a330826262d6433fb90eeae855289ff6
         lint-cross-doc-numbers.py CWD F 1e52e0be3d4b626dbadcbb0dff30aaec11e63b6404ca5577ecf5f562ece2b94d
         lint-cross-file-section-names.py CWD F 6e20b7114ab82452d0d9711e80c85235882baae36e108bae7a8ab25eb5830283
         lint-cross-file-section-refs.py CWD F eeaf1d07db7c72f64660a0964614ccb4de1cbd648cfebf94ba96e940b0575c48
@@ -49573,7 +49573,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-hooks-syntax.py OWN F 188cc8b3d6d73a94d5ff32fa02a37eb24539cb975933f7be8d8ddc4420a5a185
         lint-index-header-parity.py OWN F 939dbbc98052f583961522b2bda795a4513f8caef9b32330644ebd5ac387f790
         lint-internal-references.py CWD F e13572ec28ae1327efcfdf3c25540ce89e020ce9364023d725a08900fe9c5e45
-        lint-internal-work-refs.py OWN F ec24cae22f04b6bf89b40efd6a5b42abe8cf60f979c934d2719d35c40629e4bd
+        lint-internal-work-refs.py OWN F bf97d16b7b8d98b61913b13da7759a573ba12437d0bde03e753c0d54d2733c27
         lint-intra-doc-refs.py CWD F 221b24c6f3a5e9b788349f773792cb595f7e42ef0659504d51a29335045f82e3
         lint-isolated-launch.py NO_FS F 2b66439ac337295081997569b59536c7eaea6b072e1aad129fa6b5f60b99980b
         lint-language.py ROOT F 1860b2f568b226210676a0cf5746b2d04b83f6d6627658cf0e05175c25fcf7bc
@@ -49594,7 +49594,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-pii-in-content.py CWD F 2606afbf9c3c4a4234959c998c64fc0c3cd526affbf17589908c3d2a50297b78
         lint-placeholder-leakage.py CWD F d531485bd45d8e2d60b753835d565a5ebb1eb25903bf18bc16b408aea49987c7
         lint-positional-backlog-tokens.py ROOT F 014dc171dfd4511c153270b53577d62337fe3a5216dfc4f6f95b84d8e4cc80b1
-        lint-ref-absence-claims.py ROOT F 40a94f99f24663c9ad01c26a194954d2ae3a5a41d23b8e5982d8c7d43ec44f90
+        lint-ref-absence-claims.py ROOT F 0e0bfd04132478147f8c5d53e09a8a2690dadba64c837438bf870f0d8a9771b9
         lint-required-sections.py CWD F d4b84278b59d2e8cb78de9953424f45417127e5ebc8d189431bc7d66f0132cd2
         lint-retention-consistency.py OWN F b88e1a9b80c7ec9f6a5dddd822d71b3bafd96c50c62e14c6c16d5e9adc6dd164
         lint-roles.py ROOT F fa17709c4bd944b4536afd791a756e53a0f3040860c813d9c9f2412acef6e886
@@ -49603,7 +49603,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-section-anchors.py CWD F 688cdc40949395d5ddbdd41d0e1712c50d08791a7293f259a212b37e81a67e52
         lint-section-placement.py CWD F 99618f1825b64c2734c116b941bc9d9ebc94ccdccd4011dc5a21a58714acf464
         lint-shall-near-uncertainty.py ROOT F 7626c8ce039ceb45128e291e462870551b04242ae6c1083899dcc51a827aeac0
-        lint-sibling-placeholders.py NO_FS F 71e2d7087eaff47ca5a57e9f5ba1f9048d577bf08781069511b73c31fdd45fa8
+        lint-sibling-placeholders.py NO_FS F 0da80d74192dc880e6eab41a82e9f60345db66bbb1d25c07abf0d28d9244d90f
         lint-skill-verdict-carrier-completeness.py OWN F 972851a3cc7dfcd4751e57520bd29691b4125abda340fba62cb1761759abcd60
         lint-ssdf-control-ids.py CWD F 15fe8459dc1a29286d72dd6fafd50687b7cfacc0bf52895f97d57aa8fdd3d051
         lint-standards-currency.py OWN F efd89c4c4397bd6c05e993d541b5f6a97861abe5705e44fabb9517d2944d1d10
@@ -49612,49 +49612,49 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-structure.py OWN F de53071ea54f72ec560227d6779f4fccb282bdf97b840f11343352566a0f5bc9
         lint-stub-documents.py CWD F f6a84d2355991104d7f59180c710bde8a63b97da42cef89b8a3fcceb29294982
         lint-table-cell-count.py OWN F 9d69877115bda788933b991e9b23e31b1029009da5b7978c7cf68ae8b6c7fce2
-        lint-todo-index-reference-parity.py OWN F 46ffb499a50fa6b5d64ac594776e5a26ad4e3c696fc48d8b5e4fc8b4646a2b22
-        lint-todo-list-tag.py OWN F 10ee5371268378b28c9097a588515231d625ab63b5e5b1b9f3533f4d85db9b2d
-        lint-todo-marked-done.py ROOT F 9d5f28f83917e26a4cd0bffde756fded4a2bf4259b809472bc1757a6dbc1b212
-        lint-todo-number-permanence.py OWN F 9b67c2b62b09ef83bcc68abfecbd6858c3635191ff20856b919992262ae17201
-        lint-todo-staleness.py NO_FS F 5ee229ad620312fa2ec0b6b4d4e01cf9c1d1fdeab4b1608380f4328d2ca216ec
-        lint-tooling-backlog-refs.py OWN F be54fcdef171bc30e7d0393ca2c097904f464cad7bde9a233f7ee663edd741a5
+        lint-todo-index-reference-parity.py OWN F 218d2a976dca0777f97b507fa19115e3ef458a5504bac9c787ae3a0ab15953aa
+        lint-todo-list-tag.py OWN F 9205246a665870f04e0822d9fc13f26386e6f0c19ccbb41b186031053ef5b204
+        lint-todo-marked-done.py ROOT F 40fafd34c2c53bb3424454d0f91f9e9d43b9dd109d08ea4182413dc8cf0105e9
+        lint-todo-number-permanence.py OWN F 9832467e6e4644720c5b964cb53217bfb21cc81368df0dfd92c0156752cdf2f9
+        lint-todo-staleness.py NO_FS F 9579c5d742aff824c6cd0f0c54c112eb092fe8e165a6791075d09068289b566b
+        lint-tooling-backlog-refs.py OWN F 941037896f328c5daa6b43cfd2a84a37020abf16474d53f79ba20b4007c7edd6
         lint-tooling-provenance-freshness.py OWN F 3cbe09457409ca4412da100b37b473b2c08b39fe50463cde8a86582330cd117c
         lint-unbalanced-fences.py ROOT F be18adf8de595de46e7d2149a9e6c0053288f41fdecc3b8748c3a609f94ff294
         lint-ungated-dashes.py NO_FS F 81bd8a51ed9d04864b908024f4cd4bf9d45b123075b626e2b3540accfcaedbec
         lint-unused-imports.py CWD F ca0774461f0ea6a973bc510a7b68f51790eb3c21e2e580470af4fc64c9060b2e
-        lint-version-bump-recency.py CWD F 8fd558e8fb978be293e66ee1af301c13f517d582bf101f2969c94a8e771d5a72
+        lint-version-bump-recency.py CWD F 9e0e04c3d1ae20ee8233508624cb1758b0812cfa4e721fd6806bc35adbc7f90c
         lint-version-date-consistency.py OWN F 1ec8a4a0672d9945863963761f009066842a2795459e5921a3c4bc42d8577b0a
         lint-web-corpus-links.py OWN F e69c56be54024ab612c87f8a39f39807334f029426e5e266f860f41ff251479f
-        lint_common.py PASSIVE F 54f2c21fdd03af33f88d77e5d58e64fded69d109bf843de338e5a50cb0f92f7e
+        lint_common.py PASSIVE F 01a789e7f8bc0f02390cec4846384011edd7daf9e3533f8163a9b6ed1035dd28
         matrix_code_parse.py PASSIVE F 62df77ba801019b06afea2a1474836a90dc2e8385f7d99becef9d393c511f622
         measure-regression-timings.py WRITE F 1fca503f14f0629108324b120394fbb6cd21fc8f00e1db21bf3fde01241297be
         nist_csf_reference.py PASSIVE F 4ba36a9172b5e3c4cd873dc1ae2db7425db94310b801c8f343de55b59ee078c7
-        pre-push-guard.sh FIXED F e49d66194d83e36c364933112db8bdeb784b3e2c9264243f582f785d924f1011
+        pre-push-guard.sh FIXED F a81e35f3065cb9635d8104b5858bef20dc1ab2ec21c23a4d8a9bc30ccc8dcb65
         pre-push-hook.py TRANSPORT F eb8396b1b42fb5d4f2f4e2d2b36ec54879dabad6a7816619ee7a93317fb3fba0
-        preflight-changelog.py NO_FS F 07b47955e0d7d26afdbe5e93eedc8c48d59d1e9f4a0fa2373da2f3bf94ef8503
+        preflight-changelog.py NO_FS F dccfb50766b255abd33fa74ab17b5e4155d7270ca72926fde0ba6e139cb49916
         preflight-version-date.py NO_FS F 31cfe7d03173f406ba0d5b2ff2dfd0fcdf59686c94150aba3a597b3a714e0879
         preflight_language_runner.py CHILD F 7040c5428e5838a4ceaae070e632c4a94fc8035b63a04203ade4adc2fcb33403
         provision_citations.py PASSIVE F a65bc1c1df6d285f6a081f121762853a6eb5ef9e894ef864b5a5a7a758d8e6e7
         quick-guard.sh FIXED F fa39b318206b44b249142e3ea7c59501c2a988ad91158855253da43d6c4b098a
-        reconcile-regression-shards.py OWN F 397fea486ab474661a089a4743158522729150686312b113a9319a88e092c761
-        residual-scan.py NO_FS F 47f44e96b241a60d20a8ebaa3de7312d7b2f4a662633dd7525a371f411c0b6b5
-        run-linter-regression.py WRITE F 5d0d3dd9e4393614ac24ff70cf62b4ea254f7729342615a9c308955045e119c5
+        reconcile-regression-shards.py OWN F bc15e4dcda69a253af7211a0f43e30500a6db778a736c2a6db961c098f223059
+        residual-scan.py NO_FS F 646a56a283be25a51752826faa7b9da08914c59fc5e5f9ab5e154e274b4fbcc3
+        run-linter-regression.py WRITE F dc0fb6c8163a72815ecbca3c822ec1d9207f3e5662974172a711a181418f3566
         run-pr-time-checks.sh FIXED F 1c07008870b9cf5b7fe0febe7bbd05c38678701d9ff9bf010350cc0fd440e372
         run-shell-stubbed.py NO_FS F 69daf6c9516b9e0b352f9e1de245d2b9e7f1b9fc356eaf85c91c90288dc6bc58
-        run_all_audits.sh FIXED F ffe131d347509ed40a7b8a97a035a56988e27fd737b9cf3383284c022eeedd22
+        run_all_audits.sh FIXED F 34822a62c9bf3d65adacb2a3a7c679b5459a86fee49e7a4ad573e9dd98ae5c07
         run_all_audits_parallel.py NO_FS F c680a10e21eb55908d84179e82efd1fa96e1bedbe01bd5c8208408c1c2ed5f81
         safe_fs.py PASSIVE F 13c29f1625ffc04ba289a42a2ba241e2d68a77c9420b114f2a96e58c4b5ad35a
-        scan-publication-instruction-content.py OWN F 62fd62e2345b14ae59e33db7ef62cf131bdbdb9eb2f75cc3f5bab3391cbdd17f
+        scan-publication-instruction-content.py OWN F 54bb582d79f046fc635a0b9bd66f117056a7c4fab96ec48e62c4071dd2a1220c
         skill-verdict-fields.json DATA F 3a9c5b89ed3acc1a7bdbda02b5630379c1ef016fc58b34e4338a485ad3fd4cb8
         standards-currency-unpinned-baseline.json DATA F 70d5e11c04963cea8692aaae4681d6609b21adbb5aa02b79b6b7cc78d55e77f4
-        suggest-listing-surfaces.py SKIP F 98724a22d650cb65c173626155c3010793c3736af85f3fdc80ea1e0cd56f3349
+        suggest-listing-surfaces.py SKIP F 96527c70ac8dedfbda5a8970c938cb72881f13be9748f0aa3385915d436e3608
         sweep-preflight-exemptions.json DATA F 2c11643eb1082a34c9d2cafed9cf04c6481c3e8322a44f426aa0f55729ad75df
         sweep-preflight-scanner.py NO_FS F 0354f7c93485b246f46fdb4e10facb822349f38f813332215d16c92f635c9d5e
         tail-safe.sh COMMAND F 1a847b4353a77cf809372510d4c51256299d456870e4a41d8f70c7332ca05a75
         todo-number-floor.json DATA F 04d57f011e4db00befe75a085b2b9d46b8dda72fa93c1969b6b193c5d167b7cf
         todo_index_rows.py PASSIVE F 924d3914992a9452035f1cf4f347e1843ca2f26f172d556586623420fae5affa
-        tsc_reference.py PASSIVE F e8452e3c68c8fa8b3ac8cf34eaad1a4a9dbf1bf2c1bc26f49411c5a79e77d5d4
-        verify-reference-modules.py OWN F 98c85d7fd833d86c55e443381e104bad155acd92ea785c08de946ac879235caa
+        tsc_reference.py PASSIVE F 055179920d91c1e9a4e977ce5d6d3c4d3a72c612243c5774ae7db26a7ab424fb
+        verify-reference-modules.py OWN F 02adbfa6535a15452171a9929678dea441eac6085c491b09a4c643c945cd0e84
     """
 
     # Repository-relative argument-handling dependencies outside .claude/skills/corpus-management/tools/.
@@ -57011,7 +57011,7 @@ class BrokenSiblingCallerTests(unittest.TestCase):
         self._check("registry", "py311")
 
     def _ledger(self) -> Path:
-        """A usable private sibling holding a .working directory, for gate 78's DONE.md lookup."""
+        """A usable companion folder holding a .working directory, for gate 78's DONE.md lookup."""
         working = self.base / "grc_library_private" / ".working"
         working.mkdir(parents=True)
         return working
@@ -57446,7 +57446,7 @@ class ResolveSiblingTests(unittest.TestCase):
                 (priv / "x.md").write_text("private", encoding="utf-8")
                 self.assertEqual(lc.resolve_working("x.md"), priv / "x.md")
                 # A rel present only in local (not private) -> local fallback,
-                # even with the private sibling present.
+                # even with the companion folder present.
                 (root / ".working" / "y.md").write_text("local-y", encoding="utf-8")
                 self.assertEqual(
                     lc.resolve_working("y.md"), root / ".working" / "y.md")
@@ -57455,7 +57455,7 @@ class ResolveSiblingTests(unittest.TestCase):
 
     def test_resolve_working_prefers_store_over_private_and_local(self) -> None:
         # adopt-with-overlay migration: the fleet-standard store <repo-parent>/private is
-        # preferred over both the private sibling .working/ and the in-repo .working/.
+        # preferred over both the companion folder .working/ and the in-repo .working/.
         lc = self._lc()
         with tempfile.TemporaryDirectory() as td:
             root = Path(td) / "grc_library"
@@ -57568,8 +57568,8 @@ class ResolveSiblingTests(unittest.TestCase):
                 lc.REPO_ROOT = orig
 
     def test_resolve_working_for_write_existing_then_private_then_local(self) -> None:
-        # resolve_working_for_write: an existing file wins; else the private
-        # sibling when that repo dir exists; else the in-repo .working. Never None.
+        # resolve_working_for_write: an existing file wins; else the companion
+        # folder when that repo dir exists; else the in-repo .working. Never None.
         lc = self._lc()
         with tempfile.TemporaryDirectory() as td:
             root = (Path(td) / "grc_library")
@@ -57579,11 +57579,11 @@ class ResolveSiblingTests(unittest.TestCase):
             orig = lc.REPO_ROOT
             try:
                 lc.REPO_ROOT = root
-                # No private sibling, file absent -> in-repo .working target.
+                # No companion folder, file absent -> in-repo .working target.
                 self.assertEqual(
                     lc.resolve_working_for_write("new.md"),
                     root_r / ".working" / "new.md")
-                # Existing in-repo file wins, even once the private sibling appears.
+                # Existing in-repo file wins, even once the companion folder appears.
                 (root / ".working" / "log.md").write_text("x", encoding="utf-8")
                 priv = (Path(td) / "grc_library_private" / ".working")
                 priv.mkdir(parents=True)
@@ -57603,16 +57603,14 @@ class ResolveSiblingTests(unittest.TestCase):
                 lc.REPO_ROOT = orig
 
     def test_resolve_working_for_write_no_split_when_private_working_absent(self) -> None:
-        # The split-tree guard: the private REPO exists but its `.working/` does NOT
-        # (the state on the maintainer machine before the content move). A NEW file
-        # must resolve IN-REPO, never split off into the private sibling ahead of
-        # that move.
+        # The split-tree guard: the companion folder exists but its `.working/` does NOT.
+        # A NEW file must resolve IN-REPO, never split off into the companion folder.
         lc = self._lc()
         with tempfile.TemporaryDirectory() as td:
             root = (Path(td) / "grc_library")
             root.mkdir()
             (root / ".working").mkdir()
-            (Path(td) / "grc_library_private").mkdir()  # private REPO present, .working ABSENT
+            (Path(td) / "grc_library_private").mkdir()  # companion folder present, .working ABSENT
             root_r = root.resolve()
             orig = lc.REPO_ROOT
             try:
@@ -57627,8 +57625,8 @@ class ResolveSiblingTests(unittest.TestCase):
 class WorkingResolveNoOpTests(unittest.TestCase):
     """The six .working-reading gates that read through resolve_working
     (50/59/78/60/43/51) must NO-OP with exit 0 and an honest skip line when
-    resolve_working returns None (the .working move to the private sibling and then
-    the operational store: the tree is absent in public CI and in an adopter clone).
+    resolve_working returns None (no store, companion folder or in-repo tree holds the
+    file, as in public CI and in an adopter clone).
     The other fixtures exercise only the EXPLICIT --root path; this class binds the
     DEFAULT resolve_working path so a broken default resolver, or a missing no-op
     branch, cannot pass silently.
@@ -57868,7 +57866,7 @@ class StoreDegradedNoticeTests(unittest.TestCase):
 
     def test_gate90_root_run_prints_no_degraded_line(self) -> None:
         # Gate 90 is aligned with gates 78 and 81: a --root run is a fixture run, so an absent
-        # private sibling prints neither the line nor the annotation, even under GitHub Actions.
+        # companion folder prints neither the line nor the annotation, even under GitHub Actions.
         root = self.store / "root"
         root.mkdir()
         (root / ".working").mkdir(parents=True, exist_ok=True)
@@ -58235,7 +58233,7 @@ class ReferenceManifestGeneratorTests(unittest.TestCase):
     MAINTAINER_URLS = ("https://github.com/jposluns/grc_library.git",
                        "git@github.com:jposluns/grc_library.git")
     FORK_URL = "https://github.com/some-adopter/grc_library.git"
-    REGENERATE_NOOP = ("build-reference-manifest: grc_library_ref not present; "
+    REGENERATE_NOOP = ("build-reference-manifest: skipped, the reference base is not present (it is not part of this library); "
                        "no-op (the committed manifest ships statically for adopters).\n")
     CATALOGUE = 'standards:\n  - title: "A Standard"\n    origin: "ISO"\n    acquisition: "free"\n'
     CM_TOOLS = ".claude/skills/corpus-management/tools"
@@ -58316,7 +58314,7 @@ class ReferenceManifestGeneratorTests(unittest.TestCase):
         self.assertEqual(r.stdout, "")
         self.assertEqual(len(r.stderr.splitlines()), 1, r.stderr)
         self.assertIn("CANNOT EVALUATE", r.stderr)
-        self.assertIn("grc_library_ref sibling is missing", r.stderr)
+        self.assertIn("reference folder is missing", r.stderr)
         self.assertIn(phrase, r.stderr)
         self.assertNotIn("Traceback", r.stderr)
         if reason is not None:
@@ -58327,7 +58325,7 @@ class ReferenceManifestGeneratorTests(unittest.TestCase):
     def _assert_adopter_noop(self, r: subprocess.CompletedProcess) -> None:
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(len(r.stdout.splitlines()), 1, r.stdout)
-        self.assertIn("grc_library_ref not present; no-op, did not check", r.stdout)
+        self.assertIn("skipped, the reference base is not present (it is not part of this library); no-op, did not check", r.stdout)
         self.assertEqual(r.stderr, "")
 
     # The cause for a second origin read (_read_origin_plain, no GIT_ variable) that exits 0
@@ -58376,7 +58374,7 @@ class ReferenceManifestGeneratorTests(unittest.TestCase):
                 r = self._tool(self._checkout(url), "--check")
                 self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
                 self.assertEqual(len(r.stdout.splitlines()), 1, r.stdout)
-                self.assertIn("grc_library_ref not present; no-op, did not check", r.stdout)
+                self.assertIn("skipped, the reference base is not present (it is not part of this library); no-op, did not check", r.stdout)
                 self.assertEqual(r.stderr, "")
 
     def test_check_unplaced_origin_without_sibling_cannot_evaluate(self) -> None:
@@ -61342,12 +61340,12 @@ class PreflightChangelogMirrorTests(unittest.TestCase):
         # The public .working/CHANGELOG.md carries weekly summaries only: d7_length_findings refuses
         # a per-change entry added there (D1's line-local refusal) and measures an added weekly or
         # monthly paragraph with D7's own paragraph functions; a short paragraph is clean, and a
-        # detailed-mirror line is out of scope (the mirror is the private per-change record).
+        # detailed-mirror line is out of scope (the mirror is the per-change record).
         mod = self._load("_pcl_d7")
         entry = "**2026-08-01 | 2026.08.21 | PR #1324** - Short summary. Two sentences here."
         found = mod.d7_length_findings([(".working/CHANGELOG.md", entry)])
         self.assertEqual([issue for _, issue, _ in found], [
-            "per-change entry in the public weekly record (D1: it belongs in the private "
+            "per-change entry in the public weekly record (D1: it belongs in the "
             "per-change record)"], found)
         heading = "**Week of 2026-07-27 (PRs #1320-#1324)**"
         long_body = ("word " * 150).strip() + "."
@@ -62053,7 +62051,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
                                  r"CHANGELOG\.md'\n$")
 
     def _sibling(self, td, env, added=None):
-        """The private sibling repository ``<td>/grc_library_private``: a committed
+        """The companion folder ``<td>/grc_library_private``: a committed
         ``.working`` detailed mirror, then ``added`` (default ADDED) appended and staged. Returns
         the sibling and its mirror."""
         sibling = Path(td) / "grc_library_private"
@@ -62073,7 +62071,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
     def test_a_sibling_mirror_is_read_when_the_store_mirror_file_is_gone(self):
         # In the earlier repository, the aid diffed the store's mirror alone whenever the store
         # existed, so with the store's mirror deleted from its work tree (or removed by
-        # `git rm`), a staged dash in the private sibling's mirror was never read and passed with
+        # `git rm`), a staged dash in the companion folder's mirror was never read and passed with
         # "OK: 0 added" in both modes, where the same case on that repository's main branch
         # exited 1. Each external mirror is now chosen by its own repository's index. The
         # working-tree rows are the control: the sibling's work tree holds the line, so both
@@ -62101,7 +62099,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
                     self.assertIn(f"FAIL {self.MIRROR}: em/en dash in prose", report)
 
     def test_a_sibling_mirror_deleted_after_staging_is_read(self):
-        # In the earlier repository, with no store, the private sibling's mirror was found by its
+        # In the earlier repository, with no store, the companion folder's mirror was found by its
         # working-tree file, so a staged sibling-mirror dash whose file was then deleted passed with
         # "OK: 0 added" (staged). The sibling is now chosen by `git ls-files` in its repository. The
         # working-tree row is the control: the sibling's work tree holds no mirror, so nothing is
@@ -62221,7 +62219,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
         # Lines added to a .working mirror get no per-line link check, and in the earlier
         # repository the full-mirror scan read only resolve_working's first hit, the store's
         # mirror whenever it existed. So with a clean store mirror, a dangling link added to the
-        # private sibling's mirror passed with "OK: 1 added" in both modes. Each external mirror
+        # companion folder's mirror passed with "OK: 1 added" in both modes. Each external mirror
         # whose added lines were diffed is now scanned from its own file; the working-tree row is
         # the second mode, and the no-store row the control (the sibling is the first hit there).
         # Mutation killed (store rows): scanning resolve_working's first hit alone.
@@ -62315,7 +62313,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
                     report = result.stdout + result.stderr
                     if locked:
                         self.assertEqual(result.returncode, 2, report)
-                        self.assertRegex(result.stderr, r"^ERROR: the private sibling "
+                        self.assertRegex(result.stderr, r"^ERROR: the companion folder "
                                          r".*/grc_library_private "
                                          + {"linked": "may exist but this account cannot "
                                                       "examine it",
@@ -65587,7 +65585,7 @@ class TodoNumberPermanenceTests(LinterTestCase):
 
     def test_ok_line_names_only_lists_read(self) -> None:
         """The OK line names only the lists actually read. With no P-TODO.md (under --root, or on a default run with
-        no private sibling or no P-TODO.md in it) it says .working/TODO.md alone and prints gate 81's explicit
+        no companion folder or no P-TODO.md in it) it says .working/TODO.md alone and prints gate 81's explicit
         not-present line; with P-TODO.md present it names both. Exit status is 0 throughout."""
         import contextlib
         todo = "# TODO\n\n## Priority 2\n\n### 2.3 A public item\n\nBody.\n"
@@ -65611,7 +65609,7 @@ class TodoNumberPermanenceTests(LinterTestCase):
             self.assertNotIn(absent, result.stdout)
         finally:
             shutil.rmtree(root, ignore_errors=True)
-        # Default run (no --root): no private sibling, then a private sibling with no P-TODO.md in it.
+        # Default run (no --root): no companion folder, then a companion folder with no P-TODO.md in it.
         root = Path(tempfile.mkdtemp(prefix="perm-default-sibling-", dir=FIXTURE_DIR))
         try:
             (root / ".working").mkdir(parents=True, exist_ok=True)
@@ -65636,9 +65634,9 @@ class TodoNumberPermanenceTests(LinterTestCase):
             shutil.rmtree(root, ignore_errors=True)
 
     def test_skip_and_degraded_name_which_absence(self) -> None:
-        """The default run skips P-TODO.md for an absent private sibling AND for a usable sibling
+        """The default run skips P-TODO.md for an absent companion folder AND for a usable sibling
         with no P-TODO.md in it. The skip line and the DEGRADED notice each name the case that
-        applies, so the second never reads as "no private sibling". An explicit --root run whose
+        applies, so the second never reads as "no companion folder". An explicit --root run whose
         directory lacks P-TODO.md prints the fixed phrase "not in the --root directory" (not the
         directory's path) and no DEGRADED notice, since the caller chose the root and no default
         lookup was degraded. Exit status is 0 in all three."""
@@ -65653,16 +65651,16 @@ class TodoNumberPermanenceTests(LinterTestCase):
             sibling.mkdir()
             cases = (
                 (None,
-                 "OK: P-TODO.md not present (no private sibling; public-only clone / adopter checkout). "
+                 "OK: P-TODO.md not present (no companion folder; public-only clone / adopter checkout). "
                  "Scanning .working/TODO.md only.",
-                 "the P-TODO.md live ids and cross-list duplicate check (no private sibling supplies it)",
+                 "the P-TODO.md live ids and cross-list duplicate check (no companion folder supplies it)",
                  "has no P-TODO.md"),
                 (sibling,
-                 f"OK: P-TODO.md not present (the private sibling {sibling} has no P-TODO.md). "
+                 f"OK: P-TODO.md not present (the companion folder {sibling} has no P-TODO.md). "
                  f"Scanning .working/TODO.md only.",
                  "the P-TODO.md live ids and cross-list duplicate check "
-                 "(the private sibling has no P-TODO.md)",
-                 "no private sibling"),
+                 "(the companion folder has no P-TODO.md)",
+                 "no companion folder"),
             )
             for resolved, skip, degraded, wrong in cases:
                 m = self._perm_module()
@@ -65690,7 +65688,7 @@ class TodoNumberPermanenceTests(LinterTestCase):
             self.assertIn("OK: P-TODO.md not present (not in the --root directory). "
                           "Scanning .working/TODO.md only.", result.stdout.splitlines())
             self.assertNotIn("DEGRADED:", both)
-            self.assertNotIn("no private sibling", both)
+            self.assertNotIn("no companion folder", both)
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
@@ -65761,7 +65759,7 @@ class TodoNumberPermanenceTests(LinterTestCase):
         finally:
             import shutil; shutil.rmtree(root, ignore_errors=True)
 
-    # A fixture private store's exemption rows, in the format the private sibling's
+    # A fixture private store's exemption rows, in the format the companion folder's
     # todo-number-exempt.json holds: a family row and a single-entry row, each keyed by a
     # private backlog id, which the public tool no longer carries.
     PEXEMPT_FIXTURE = {"rows": [
@@ -65831,7 +65829,7 @@ class TodoNumberPermanenceTests(LinterTestCase):
             shutil.rmtree(root, ignore_errors=True)
 
     def test_private_exempt_store_read_through_the_sibling_resolver(self) -> None:
-        """The default lookup reads the exemption rows from the private sibling that
+        """The default lookup reads the exemption rows from the companion folder that
         resolve_sibling returns, the resolver the private list is read through. With the
         store absent the private list and its rows are skipped together (exit 0, one
         DEGRADED notice); with the store present the fixture rows exempt both partial
@@ -67131,7 +67129,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
         # exit 2 naming it and saying to remove it or pass --private-root.
         rc, out, err, priv = self._run_default("empty", {})
         self._assert_sibling_error(rc, out, err,
-                                   f"ERROR: the private sibling {priv} is an empty directory, so no "
+                                   f"ERROR: the companion folder {priv} is an empty directory, so no "
                                    "private store supplies P-TODO.md and P-TODO-REFERENCE.md; it is "
                                    "likely stray: remove it, or pass --private-root naming the private store")
 
@@ -67143,7 +67141,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
         rc, out, err, priv = self._run_default("refonly", {"TODO-REFERENCE.md": self.REF,
                                                            "notes.md": "kept\n"})
         self._assert_sibling_error(rc, out, err,
-                                   f"ERROR: no private P-TODO pair was found in the private sibling {priv} "
+                                   f"ERROR: no private P-TODO pair was found in the companion folder {priv} "
                                    "(it holds TODO-REFERENCE.md but neither P-TODO.md nor "
                                    "P-TODO-REFERENCE.md); restore the pair there;")
         self.assertNotIn("remove it", err)
@@ -67168,7 +67166,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
         rc, out, err, priv = self._run_default("store", {".working/handoff.md": "handoff\n"})
         self.assertEqual(rc, 0, out + err)
         lines = [ln for ln in out.splitlines() if self.NOT_CHECKED in ln]
-        self.assertEqual(lines, [f"OK: {self.NOT_CHECKED}: the private sibling {priv} holds none of "
+        self.assertEqual(lines, [f"OK: {self.NOT_CHECKED}: the companion folder {priv} holds none of "
                                  "TODO-REFERENCE.md, P-TODO.md or P-TODO-REFERENCE.md (a private store "
                                  "without a backlog)."], out)
         self.assertNotIn("ERROR", out + err)
@@ -67315,7 +67313,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
             with self.subTest(case=label):
                 rc, out, err, priv = self._run_default("records-ok", {}, setup=build)
                 self.assertEqual(rc, 0, out + err)
-                self.assertIn(f"OK: {self.NOT_CHECKED}: the private sibling {priv} holds none of", out)
+                self.assertIn(f"OK: {self.NOT_CHECKED}: the companion folder {priv} holds none of", out)
                 self.assertNotIn("ERROR", out + err)
 
     def _mksock(self, path):
@@ -67452,7 +67450,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
         # In the earlier repository, .working/TODO.md and the root TODO-REFERENCE.md were probed with
         # Path.is_file(), so a present but unreadable, dangling or wrong-kind file read as absent
         # (.working/TODO.md as "required file missing", TODO-REFERENCE.md as no reference at all). Each now
-        # fails with exit 2 naming the path. No private sibling, so the root TODO-REFERENCE.md is the one
+        # fails with exit 2 naming the path. No companion folder, so the root TODO-REFERENCE.md is the one
         # read.
         def mode000(path, base):
             path.write_text("x\n", encoding="utf-8")
@@ -67530,7 +67528,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
         rc, out, err, priv = self._run_default("legacy", {"TODO-REFERENCE.md": self.REF, "P-TODO.md": legacy})
         self.assertEqual(rc, 0, out + err)
         lines = [ln for ln in out.splitlines() if self.NOT_CHECKED in ln]
-        self.assertEqual(lines, [f"OK: {self.NOT_CHECKED}: the private sibling {priv} holds a legacy "
+        self.assertEqual(lines, [f"OK: {self.NOT_CHECKED}: the companion folder {priv} holds a legacy "
                                  "### -block P-TODO.md and no P-TODO-REFERENCE.md (backlog not yet split)."],
                          out)
         self.assertNotIn("ERROR", out + err)
@@ -67562,45 +67560,45 @@ class TodoIndexReferenceParityTests(LinterTestCase):
         # (CI) lookup raises PermissionError instead of returning None; each case runs as 3.11 too.
         def regular_file(base, priv):
             priv.write_text("store\n", encoding="utf-8")
-            return f"the private sibling {priv} is present but is not a directory (it is a regular file);"
+            return f"the companion folder {priv} is present but is not a directory (it is a regular file);"
 
         def fifo(base, priv):
             os.mkfifo(priv)
-            return f"the private sibling {priv} is present but is not a directory (it is a FIFO);"
+            return f"the companion folder {priv} is present but is not a directory (it is a FIFO);"
 
         def sock(base, priv):
             self._mksock(priv)
-            return f"the private sibling {priv} is present but is not a directory (it is a socket);"
+            return f"the companion folder {priv} is present but is not a directory (it is a socket);"
 
         def device(base, priv):
             if not os.path.exists("/dev/null"):
                 self.skipTest("/dev/null is not present, so there is no character device to link to")
             priv.symlink_to("/dev/null")
-            return (f"the private sibling {priv} is present but is not a directory "
+            return (f"the companion folder {priv} is present but is not a directory "
                     "(it is a character device);")
 
         def dangling_link(base, priv):
             priv.symlink_to(base / "missing")
-            return f"the private sibling {priv} is a link that does not resolve ("
+            return f"the companion folder {priv} is a link that does not resolve ("
 
         def looping_link(base, priv):
             priv.symlink_to(priv.name)
-            return f"the private sibling {priv} is a link that does not resolve ("
+            return f"the companion folder {priv} is a link that does not resolve ("
 
         def link_under_unreadable_parent(base, priv):
             (base / "locked" / "store").mkdir(parents=True)
             self._lock(base / "locked")
             priv.symlink_to(base / "locked" / "store")
-            return f"cannot examine the private sibling {priv} ("
+            return f"cannot examine the companion folder {priv} ("
 
         def parent_without_search(base, priv):
             priv.mkdir()
             self._lock(base)
-            return f"cannot examine the private sibling {priv} ("
+            return f"cannot examine the companion folder {priv} ("
 
         def directory(base, priv):
             priv.mkdir()
-            return (f"the private sibling {priv} is a directory, but the default lookup found no "
+            return (f"the companion folder {priv} is a directory, but the default lookup found no "
                     "usable directory there (it changed during the lookup);")
 
         for label, build, perm, real_lookup in (
@@ -67687,7 +67685,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
                                                            setup=setup)
                 except OSError as exc:
                     self.fail(f"{label}: the default lookup raised {exc!r}, a traceback, not exit 2")
-                self._assert_sibling_error(rc, out, err, f"ERROR: cannot examine the private sibling {priv} (")
+                self._assert_sibling_error(rc, out, err, f"ERROR: cannot examine the companion folder {priv} (")
                 self.assertIn("a present but unusable private store is not an absent one", err)
                 self.assertNotIn("Traceback", err)
 
@@ -67924,9 +67922,9 @@ class TagGateTests(LinterTestCase):
         return root, result
 
     def test_skip_and_degraded_name_which_absence(self):
-        """The default run skips P-TODO.md for an absent private sibling AND for a usable sibling
+        """The default run skips P-TODO.md for an absent companion folder AND for a usable sibling
         with no P-TODO.md in it. The skip line and the DEGRADED notice each name the case that
-        applies, so the second never reads as "no private sibling". Exit status is 0 in both."""
+        applies, so the second never reads as "no companion folder". Exit status is 0 in both."""
         import contextlib
         import importlib.util
         root = Path(tempfile.mkdtemp(prefix="tag-skip-reason-", dir=FIXTURE_DIR))
@@ -67939,17 +67937,17 @@ class TagGateTests(LinterTestCase):
             sibling.mkdir()
             cases = (
                 (None,
-                 "OK: P-TODO.md not present (no private sibling; public-only clone / adopter checkout). "
+                 "OK: P-TODO.md not present (no companion folder; public-only clone / adopter checkout). "
                  "Scanning .working/TODO.md only.",
-                 "DEGRADED: gate 81 skipped the P-TODO.md list-tag check (no private sibling supplies "
+                 "DEGRADED: gate 81 skipped the P-TODO.md list-tag check (no companion folder supplies "
                  "it); this pass attests nothing about it.",
                  "has no P-TODO.md"),
                 (sibling,
-                 f"OK: P-TODO.md not present (the private sibling {sibling} has no P-TODO.md). "
+                 f"OK: P-TODO.md not present (the companion folder {sibling} has no P-TODO.md). "
                  f"Scanning .working/TODO.md only.",
-                 "DEGRADED: gate 81 skipped the P-TODO.md list-tag check (the private sibling has no "
+                 "DEGRADED: gate 81 skipped the P-TODO.md list-tag check (the companion folder has no "
                  "P-TODO.md); this pass attests nothing about it.",
-                 "no private sibling"),
+                 "no companion folder"),
             )
             for resolved, skip, degraded, wrong in cases:
                 spec = importlib.util.spec_from_file_location(
@@ -69192,7 +69190,7 @@ class CorpusManagementPackActivationTests(unittest.TestCase):
         man = self._load("core/manifest.toml")
         self.assertEqual(man["schema_version"], 1)
         self.assertEqual(man["pack"]["state"], "active", "compile PR-2 activates the pack")
-        self.assertEqual(man["pack"]["version"], "0.25.0", "0.25.0 makes gates 21 and 22 read fenced lines and refuse a file that is not UTF-8 text, adds the optional argument binary_ok to the secret scan, and changes the secret-content and pii-content clauses to state it (MINOR); the level a changed value, a binding inside a function or class or an import alias needs is the matching row of _RELEASE_CASES in src/tools/pack_release_delta.py, which test_release_level_table runs through the check. The release history in src/README.md describes each version from 0.22.2")
+        self.assertEqual(man["pack"]["version"], "0.25.1", "0.25.1 changes the message of gate 57 and nothing that the gate finds (PATCH); 0.25.0 makes gates 21 and 22 read fenced lines and refuse a file that is not UTF-8 text, adds the optional argument binary_ok to the secret scan, and changes the secret-content and pii-content clauses to state it (MINOR); the level a changed value, a binding inside a function or class or an import alias needs is the matching row of _RELEASE_CASES in src/tools/pack_release_delta.py, which test_release_level_table runs through the check. The release history in src/README.md describes each version from 0.22.2")
         addons = man["addons"]
         self.assertEqual(addons["available"], ["matrix-fit", "claim-fit", "reference-audit", "publication-screening"])
         self.assertEqual(addons["enabled"], [], "every add-on ships disabled in the skeleton")
@@ -72413,7 +72411,7 @@ class HookProjectAnchorGrammarTests(unittest.TestCase):
                     if content is not None:
                         fleet.write_text(content)
                     # Exact expected sets. No shipped hook blocks Bash pwd or an Edit outside
-                    # the project in any mode, with or without the private sibling.
+                    # the project in any mode, with or without the companion folder.
                     # block-bulk-git-add alone blocks a bulk stage (Bash git add -A, with the
                     # same Edit), and block-stdin-interpreter alone blocks a shell reading its
                     # commands from standard input (Bash bash -s), so this test fails if
@@ -89061,7 +89059,7 @@ class ToolingBacklogRefsTests(LinterTestCase):
 
     PRIVATE_MINIMAL = {"TODO-REFERENCE.md": "# reference detail\n"}
 
-    # A private sibling holding a P-TODO.md index, so the private lists resolve
+    # A companion folder holding a P-TODO.md index, so the private lists resolve
     # and the run is enforcing; none of the fixture pointers below is live.
     PRIVATE_P_TODO = {"P-TODO.md": (
         "# P-TODO\n\n## Priority 1\n\n"
@@ -89207,7 +89205,7 @@ class ToolingBacklogRefsTests(LinterTestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_degraded_skip_exits_zero_with_note(self) -> None:
-        # No private sibling: the unresolved id is skipped with the gate-78-style
+        # No companion folder: the unresolved id is skipped with the gate-78-style
         # note, never failed (public CI / adopter clone behaviour).
         root = self.make_repo("# Shaped by (TODO 3.99) back then.\n")
         result = self.check(root)
@@ -89445,7 +89443,7 @@ class ToolingBacklogRefsTests(LinterTestCase):
             root.parent / "no-such-checkout")
         result = self.check(root)
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
-        self.assertIn("sibling", result.stderr)
+        self.assertIn("companion folder", result.stderr)
 
     def test_short_docstring_pointer_flagged(self) -> None:
         # In the earlier repository, the cross-line double-quote pairing read
@@ -90152,8 +90150,8 @@ class ToolingBacklogRefsTests(LinterTestCase):
         # in this repository's own tooling text must not
         # fail the suite, and gate 107 still runs on the real tree. Every
         # pointer in the fixture is live (3.50 in .working/TODO.md, 3.51 in the
-        # private P-TODO.md), so the gate is green with the private sibling
-        # (the maintainer environment), without it (sibling-less public CI,
+        # private P-TODO.md), so the gate is green with the companion folder
+        # present, without it (public CI and an adopter clone,
         # where only the private pointer is skipped), and through the
         # default-root branch (no --root) that the live run took. The EXEMPT
         # rows are pinned separately by test_exempt_rows_suppress_their_lines.

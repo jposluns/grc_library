@@ -2,8 +2,8 @@
 
 **Document Title:** Google Cloud Platform Hardening Baseline Standard\
 **Document Type:** Standard\
-**Version:** 0.0.9\
-**Date:** 2026-07-06\
+**Version:** 0.2.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`dev-security/policy-secure-development-and-engineering.md`](policy-secure-development-and-engineering.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`dev-security/standard-container-and-image-security.md`](standard-container-and-image-security.md), [`dev-security/standard-api-security.md`](standard-api-security.md), [`security/policy-information-security.md`](../security/policy-information-security.md), [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md), [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`security/standard-privileged-access-management.md`](../security/standard-privileged-access-management.md), [`security/framework-zero-trust-architecture.md`](../security/framework-zero-trust-architecture.md)\
@@ -54,8 +54,8 @@ The standard aligns to the CIS Google Cloud Platform Foundations Benchmark and t
 | Identity provider | Google Workspace or federated IdP is the source of identity; consumer Google accounts not used for organizational workloads |
 | Super administrator accounts | Super administrators minimized; break-glass accounts separated, multi-factor protected, and monitored |
 | IAM model | Least privilege; primitive roles (Owner, Editor, Viewer) avoided on production; predefined and custom roles preferred |
-| Service accounts | Per-workload service accounts; default service accounts not used; service-account keys avoided in favour of workload identity, identity federation, or impersonation |
-| Privilege elevation | Just-in-time access requested through Privileged Access Manager or equivalent; standing privileged assignments minimized |
+| Service accounts | Per-workload service accounts; default service accounts not used; service-account keys avoided in favour of workload identity, identity federation, or impersonation. Remaining keys replaced at least every 90 days |
+| Privilege elevation | Just-in-time access requested through Privileged Access Manager or equivalent; standing privileged assignments prohibited where just-in-time access is available, as section 4.2 of the [Privileged Access Management Standard](../security/standard-privileged-access-management.md) sets, except for the break-glass accounts, and minimized everywhere else |
 | OAuth consent | Internal-only consent screen for organizational applications; external consent reviewed |
 
 ---
@@ -64,12 +64,12 @@ The standard aligns to the CIS Google Cloud Platform Foundations Benchmark and t
 
 | Control area | Requirement |
 | --- | --- |
-| Cloud Audit Logs | Admin Activity, Data Access, System Event, and Policy Denied logs enabled organization-wide and forwarded to a central, write-once destination |
-| Data Access logs | Enabled selectively for sensitive resources, balancing cost and visibility |
+| Cloud Audit Logs | Admin Activity, System Event, and Policy Denied logs enabled organization-wide and forwarded to a central, write-once destination |
+| Data Access logs | Enabled for resources holding sensitive data; forwarded to the same central destination |
 | Sink configuration | Aggregated sinks at the organization level route logs to the central destination |
 | Log retention | Retention aligned to the logging standard; immutable copies as required |
 | Security Command Center | Premium or Enterprise tier enabled organization-wide; findings forwarded to the SOC ticketing scheme |
-| Network telemetry | VPC Flow Logs enabled where the cost-benefit profile justifies |
+| Network telemetry | VPC Flow Logs mandatory for production systems and sensitive zones; elsewhere enabled where the cost-benefit profile justifies |
 | Configuration recording | Organization Policy and Asset Inventory used to evaluate continuous compliance |
 
 ---
@@ -97,7 +97,7 @@ The standard aligns to the CIS Google Cloud Platform Foundations Benchmark and t
 | Firewall rules | Least privilege; no 0.0.0.0/0 inbound for administrative ports; hierarchical firewall policies enforce organization-wide rules |
 | Private Google Access | Private Google Access and Private Service Connect used where supported; data does not traverse the public internet between organizational components |
 | Cross-region connectivity | Cloud Interconnect, HA VPN, or peering configurations documented and reviewed |
-| DNS hygiene | Private DNS zones used internally; DNS logging where the cost-benefit profile justifies |
+| DNS hygiene | Private DNS zones used internally. DNS query logging mandatory for production systems and sensitive zones; elsewhere enabled where the cost-benefit profile justifies |
 | Edge protection | Cloud Armor and Cloud CDN configured for internet-facing services; rate limiting tuned per the API security standard |
 | Identity-Aware Proxy | IAP used in preference to public exposure for internal applications where appropriate |
 
@@ -154,7 +154,7 @@ The standard aligns to the CIS Google Cloud Platform Foundations Benchmark and t
 | Rotation | Automated rotation where supported; manual-rotation tracking for others |
 | Access | Per-secret IAM; least privilege; access audit-logged |
 | Detection | Code repositories, CI logs, container layers, and instance metadata scanned for inadvertent secret exposure |
-| Service-account keys | Avoided where workload identity federation is available; remaining keys age-limited and rotated |
+| Service-account keys | Avoided where workload identity federation is available. The 90-day limit in section 4 applies to remaining keys |
 
 ---
 

@@ -2,7 +2,7 @@
 
 **Document Title:** AI Coding Assistant Security Guideline\
 **Document Type:** Guideline\
-**Version:** 2.0.1\
+**Version:** 2.1.0\
 **Date:** 2026-12-30\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -168,7 +168,7 @@ All code (AI-generated or human-written) passes through SAST before merge. AI-ge
 
 ## Prohibited uses
 
-The following uses of AI coding assistants are prohibited without an exception approved through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (with CISO co-approval as security-related exceptions) and a formal risk acceptance per [`risk/procedure-risk-acceptance.md`](../risk/procedure-risk-acceptance.md):
+The following uses of AI coding assistants are prohibited without an exception approved through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (with CISO co-approval, or in an area of the CISO that of the CISO's superior, as security-related exceptions) and a formal risk acceptance per [`risk/procedure-risk-acceptance.md`](../risk/procedure-risk-acceptance.md):
 
 1. Generating code that handles personal data without a human security design review.
 2. Using AI to modify production infrastructure or configuration directly (no human review step). This prohibition is absolute and is not subject to the exception pathway above: an AI coding assistant must never modify production infrastructure or configuration without a human review step.
@@ -220,7 +220,7 @@ AI-generated code committed to a repository should be automatically scanned, in 
 - **Exfiltration-style egress in generated code**: outbound HTTP calls to unexpected hosts, embedded analytics or telemetry calls to unrecognized endpoints, base64-encoded payloads in string literals.
 - **Comment-embedded instructions**: AI-generated comments containing instruction-like content that could influence a future AI session reading the file.
 
-Output scanning is a CI/CD gate distinct from standard SAST. Findings block merge by default; tracked exception per the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) §4.2.2 risk-tier pathway (CISO co-approval as security-related).
+Output scanning is a CI/CD gate distinct from standard SAST. Findings block merge by default; tracked exception per the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) §4.2.2 risk-tier pathway (CISO co-approval, or in an area of the CISO that of the CISO's superior, as security-related).
 
 ---
 

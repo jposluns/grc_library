@@ -19,7 +19,7 @@ runs the ACTIVE checkout's .claude/skills/corpus-management/tools/preflight-chan
 its rules) and refuses unless it exits 0, relaying the preflight's report; a pass prints nothing. The
 preflight inherits the hook's environment, so it diffs the index git named in GIT_INDEX_FILE (the one
 `git commit -a` or `git commit <path>` is about to commit). Its diff of a mirror kept in ANOTHER
-repository (the operational store or the private sibling) runs without the variables that
+repository (the operational store or the companion folder) runs without the variables that
 `git rev-parse --local-env-vars` names as local to one repository (GIT_INDEX_FILE and GIT_DIR among
 them), so it reads that repository's own index (in the earlier repository, under `git commit -a`
 it read this repository's temporary index there, found no staged mirror addition, and let a

@@ -2,8 +2,8 @@
 
 **Document Title:** Document Review Schedule Register\
 **Document Type:** Register\
-**Version:** 1.0.6\
-**Date:** 2026-11-12\
+**Version:** 1.0.7\
+**Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/procedure-library-quality-and-review-cadence.md`](../../../../governance/procedure-library-quality-and-review-cadence.md), [`governance/template-document-review-record.md`](../../../../governance/template-document-review-record.md), [`governance/register-document-index-and-classification.md`](../../../../governance/register-document-index-and-classification.md), [`governance/framework-continuous-assurance-and-improvement.md`](../../../../governance/framework-continuous-assurance-and-improvement.md), [`governance/procedure-continuous-improvement-register.md`](../../../../governance/procedure-continuous-improvement-register.md)\
@@ -126,7 +126,7 @@ Schedule entries are kept consistent with document metadata; any divergence is a
 | --- | --- |
 | [`.claude/skills/corpus-management/tools/check-review-cadence.py`](../tools/check-review-cadence.py) | Parses metadata, computes status, and reports overdue and action-threshold entries |
 | [`.claude/skills/corpus-management/tools/build-taxonomy.py`](../tools/build-taxonomy.py) | Produces the taxonomy that feeds the schedule build |
-| Local server and nightly sweep | Run the cadence checker in the full gate suite: the local server for the `local-quality` commit status that merge requires, and the nightly sweep on `main`; the GitHub pull-request job does not run it |
+| Full suite and nightly sweep | Run the cadence checker in the full gate suite: for the `local-quality` commit status that merge requires, and in the nightly sweep on `main`; the GitHub pull-request job does not run it |
 | Pre-commit | Optional cadence check in pre-commit |
 
 Where this register and the checker disagree, the checker output is treated as primary; the discrepancy is itself a finding.

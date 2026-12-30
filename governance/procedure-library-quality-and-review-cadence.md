@@ -2,8 +2,8 @@
 
 **Document Title:** Library Quality and Review Cadence Procedure\
 **Document Type:** Procedure\
-**Version:** 1.0.31\
-**Date:** 2026-12-06\
+**Version:** 1.0.32\
+**Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/charter-governance-library.md`](charter-governance-library.md), [`governance/framework-continuous-assurance-and-improvement.md`](framework-continuous-assurance-and-improvement.md), [`governance/framework-document-architecture-and-interrelationship.md`](framework-document-architecture-and-interrelationship.md), [`governance/procedure-continuous-improvement-register.md`](procedure-continuous-improvement-register.md), [`governance/procedure-grc-programme-management-and-annual-review.md`](procedure-grc-programme-management-and-annual-review.md), [`governance/register-document-index-and-classification.md`](register-document-index-and-classification.md), [`governance/template-document-review-record.md`](template-document-review-record.md), [`governance/specification-master-project.md`](specification-master-project.md), [`governance/specification-ingestion.md`](specification-ingestion.md)\
@@ -111,7 +111,7 @@ For each document under review, the responsible owner role conducts the followin
 | Relationship model in sync | `.claude/skills/corpus-management/tools/build-relationship-model.py --check` | In sync |
 | Number-allocation block in sync | `.claude/skills/corpus-management/tools/build-todo-number-allocation.py --check` | In sync |
 
-The full audit programme (see [`.claude/skills/corpus-management/specs/specification-audit-programme.md`](../.claude/skills/corpus-management/specs/specification-audit-programme.md) §6 for the canonical gate inventory and current gate count) runs in pre-commit and in the full suite that the local server runs for the `local-quality` commit status that merge requires; the GitHub pull-request job runs only its CI subset (§4 of that specification) and the per-PR delta checks, and the nightly sweep runs the full programme on `main`. A failure in the GitHub pull-request job or in the `local-quality` run blocks merge unless an explicit exception is recorded; a nightly failure blocks no merge and flags drift on `main`.
+The full audit programme (see [`.claude/skills/corpus-management/specs/specification-audit-programme.md`](../.claude/skills/corpus-management/specs/specification-audit-programme.md) §6 for the canonical gate inventory and current gate count) runs in pre-commit and in the full suite behind the `local-quality` commit status that merge requires; the GitHub pull-request job runs only its CI subset (§4 of that specification) and the per-PR delta checks, and the nightly sweep runs the full programme on `main`. A failure in the GitHub pull-request job or in the `local-quality` run blocks merge unless an explicit exception is recorded; a nightly failure blocks no merge and flags drift on `main`.
 
 ### Step 7: Periodic library-level review
 
@@ -157,7 +157,7 @@ The Governance Library Maintainer is not the sole reviewer; the role coordinates
 | Activity | Cadence |
 | --- | --- |
 | Per-document review | Per the document's stated Review Frequency |
-| Audit suite execution | Continuous (pre-commit, the GitHub pull-request job for the CI subset, the local server for the full suite, and the nightly sweep) |
+| Audit suite execution | Continuous (pre-commit, the GitHub pull-request job for the CI subset, the `local-quality` run for the full suite, and the nightly sweep) |
 | Quarterly library health report | Quarterly |
 | Quarterly organization-neutrality spot-check | Quarterly |
 | Framework reference spot-check | Semi-annual |

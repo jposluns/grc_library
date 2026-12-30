@@ -2,8 +2,8 @@
 
 **Document Title:** Adopter Implementation Roadmap Template\
 **Document Type:** Template\
-**Version:** 1.0.9\
-**Date:** 2026-10-26\
+**Version:** 1.0.10\
+**Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/template-quickstart.md`](template-quickstart.md), [`governance/template-startup-roadmap.md`](template-startup-roadmap.md), [`governance/template-maturity-self-assessment.md`](template-maturity-self-assessment.md), [`.claude/skills/corpus-management/docs/adopter-guide.md`](../.claude/skills/corpus-management/docs/adopter-guide.md), [`governance/decision-tree.md`](decision-tree.md), [`README.md`](../README.md)\
@@ -90,7 +90,7 @@ Reach the core-baseline defensible posture. The organization can answer the most
 ### Acceptance signals (anti-signals to watch)
 
 - "We will customize it later" against any baseline artefact. Phase 1 cannot close on this.
-- "We will populate the risk register when we have time." The register is part of the baseline. Populate it.
+- "We will populate the risk register when we have time." The register is not one of the six baseline artefacts, but populating it is part of Phase 1 (activity 2 above). Populate it.
 - Adopted artefacts where the owner is "TBD" or "the leadership team". An artefact without a single named owner has no owner.
 
 ---
@@ -165,7 +165,7 @@ Reach a steady-state programme. By Phase 3 close, the programme runs on its own 
 
 ### Acceptance signals (anti-signals to watch)
 
-- The Year-1 retrospective relies on individual recall. The programme has not produced operational data; Phase 2's measurement layer never came online.
+- The Year-1 retrospective relies on individual recall. The programme has not produced operational data; Phase 3's measurement layer never came online.
 - The Year-2 plan duplicates the Year-1 plan with later dates. Year 1 did not surface enough learning to change the plan; either the assessment was too lenient or the work did not happen.
 - Maturity scores at Phase 3 close are unchanged from Phase 1. The programme has been static; either retire the programme or fundamentally re-scope it.
 

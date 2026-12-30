@@ -575,7 +575,7 @@ VALID_DOMAINS = _domains_of(ALL_TITLES)
 
 
 # Domain code -> official domain NAME (the CCM/AICM "Control Domain" column value).
-# Source-verified 2026-08-01 against grc_library_ref
+# Source-verified 2026-08-01 against the reference base
 # frameworks/CSA/CCM/CSA-CCM-v4.1.0-catalogue__CCM.csv and
 # frameworks/CSA/AICM/CSA-AICM-v1.1.0-catalogue__AICM.csv (the "<name> - <CODE>"
 # domain-header rows). CCM has 17 domains; AICM adds MDS (Model Security), so this

@@ -2,8 +2,8 @@
 
 **Document Title:** Production Security Requirements\
 **Document Type:** Standard\
-**Version:** 2.1.0\
-**Date:** 2026-12-29\
+**Version:** 2.2.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`dev-security/standard-devops-security-requirements.md`](../dev-security/standard-devops-security-requirements.md), [`dev-security/standard-security-quick-reference.md`](../dev-security/standard-security-quick-reference.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md)\
@@ -152,7 +152,7 @@ The following must be maintained as living artefacts:
 
 **Conditional Access:** All Conditional Access policies are defined and enforced centrally by the enterprise identity platform. Application and infrastructure teams must not design around Conditional Access.
 
-**RBAC:** Custom roles are preferred over built-in where built-in roles grant excess permissions. Owner/Contributor at subscription level must be minimized. All assignments must use Privileged Identity Management (PIM) eligible (just-in-time) assignments; standing assignment is permitted only where just-in-time activation is genuinely unavailable, through the formal exception process in [`policy-exception-and-risk-acceptance-management.md`](../governance/policy-exception-and-risk-acceptance-management.md) (the Section 4.2.2 risk-tier approver, with CISO co-approval for security-related exceptions), and is time-bound with a mandatory quarterly review.
+**RBAC:** Custom roles are preferred over built-in where built-in roles grant excess permissions. Owner/Contributor at subscription level must be minimized. All assignments must use Privileged Identity Management (PIM) eligible (just-in-time) assignments; apart from the monitored break-glass accounts, standing assignment is permitted only where just-in-time activation is genuinely unavailable, through the formal exception process in [`policy-exception-and-risk-acceptance-management.md`](../governance/policy-exception-and-risk-acceptance-management.md) (the Section 4.2.2 risk-tier approver, with CISO co-approval, or in an area of the CISO that of the CISO's superior, for security-related exceptions), and is time-bound with a mandatory quarterly review.
 
 **Secrets management:** Every application has its own secrets vault. No cross-application sharing for Confidential or Restricted secrets. Soft delete and purge protection must be enabled. Diagnostic logs must be forwarded to the SIEM. Firewall rules must restrict network access.
 
@@ -207,7 +207,7 @@ The EOL classification policy and remediation SLAs are defined in the Security B
 - The infrastructure lead maintains the runtime EOL tracking register for all on-premises and production systems, reviewed at each quarterly security review.
 - SIEM analytics rules must fire at 180 days, 90 days, and 30 days before any runtime reaches EOL.
 - For on-premises systems (database servers, OS, middleware): upgrade plans must be initiated at the 180-day pre-EOL milestone. Runtimes graded Class 1 (Critical) under the baseline EOL risk-severity classification (more than 12 months past EOL with a CVSS 7.0-or-above CVE since EOL) must be on emergency remediation with monthly status reported to the CIO.
-- No EOL OS, middleware, database, or runtime versions are permitted in production without a documented exception approved through the formal exception process in [`policy-exception-and-risk-acceptance-management.md`](../governance/policy-exception-and-risk-acceptance-management.md) (the Section 4.2.2 risk-tier approver, with CISO co-approval for security-related exceptions) and compensating controls.
+- No EOL OS, middleware, database, or runtime versions are permitted in production without a documented exception approved through the formal exception process in [`policy-exception-and-risk-acceptance-management.md`](../governance/policy-exception-and-risk-acceptance-management.md) (the Section 4.2.2 risk-tier approver, with CISO co-approval, or in an area of the CISO that of the CISO's superior, for security-related exceptions) and compensating controls.
 - An exception permitting an EOL operating system, middleware, database, or runtime in production is rated at least High risk (running unsupported software is a high-severity exposure), so the Section 4.2.2 risk-tier pathway routes its approval to the Executive Committee or Board Risk Committee. This matches the EOL risk-rating floor in the governing Security Baseline Standard (its section 11.2), and is a risk-rating floor for EOL-in-production, not a per-document approver override.
 
 ---

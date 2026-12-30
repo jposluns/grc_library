@@ -2,8 +2,8 @@
 
 **Document Title:** Remote Working Security Standard\
 **Document Type:** Standard\
-**Version:** 1.2.1\
-**Date:** 2026-10-16\
+**Version:** 1.3.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/policy-acceptable-use.md`](policy-acceptable-use.md), [`security/standard-authentication-and-password-management.md`](standard-authentication-and-password-management.md), [`operations/procedure-endpoint-management-and-device-compliance.md`](../operations/procedure-endpoint-management-and-device-compliance.md), [`security/standard-data-classification-and-handling.md`](standard-data-classification-and-handling.md), [`security/policy-byod.md`](policy-byod.md)\
@@ -40,7 +40,7 @@ This standard supports the Information Security Policy, the Acceptable Use Polic
 
 | Role | Responsibility |
 | --- | --- |
-| Chief Information Security Officer (CISO) | Owns this standard. Co-approves security-related exceptions per the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md), including exceptions permitting Confidential-data access from personal devices, and exceptions for access from non-standard networks. Reviews compliance reports quarterly. |
+| Chief Information Security Officer (CISO) | Owns this standard. Co-approves security-related exceptions (in an area of the CISO, the CISO's superior does) per the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md), including exceptions permitting Confidential-data access from personal devices, and exceptions for access from non-standard networks. Reviews compliance reports quarterly. |
 | IT Operations | Maintains and enforces conditional access policies, VPN and secure access tooling, and the endpoint management platform configuration. Monitors device compliance and reports deviations to the CISO. |
 | Line Managers | Ensure that direct reports are aware of and comply with this standard prior to commencing remote work. Endorse requests for exceptions in the first instance before submission through the exception pathway in Section 10. |
 | All Employees and Contractors | Comply with all requirements in this standard. Report suspected incidents, device loss, or suspected compromise immediately to the IT service desk. |
@@ -170,7 +170,7 @@ The VPN Required column states requirements by data classification; Section 5.1 
 
 8.1 The formal BYOD policy ([`policy-byod.md`](policy-byod.md)) supplements this standard. The following requirements apply to any use of personal devices to access organizational systems:
 
-8.2 Personal devices may be used to access Public, Controlled, and Internal data through the conditional-access path set out in Section 8.4. Access to Confidential data from a personal device is permitted through the managed-work-profile route (a standing approved path per the BYOD policy Section 7, requiring no per-device exception); outside that route it is not permitted by default, and where a specific business need requires it, an exception approved through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (with CISO co-approval as a security-related exception) and a documented compensating control are required. Access to Restricted data from a personal device is not permitted except through the managed-work-profile route defined in the [Endpoint Management and Device Compliance Procedure](../operations/procedure-endpoint-management-and-device-compliance.md) (a standing approved path per the BYOD policy Section 7); outside that route, Restricted data requires a company-managed device. This aligns with the data-classification restriction in the BYOD policy ([`policy-byod.md`](policy-byod.md), Section 7).
+8.2 Personal devices may be used to access Public, Controlled, and Internal data through the conditional-access path set out in Section 8.4. Access to Confidential data from a personal device is permitted through the managed-work-profile route (a standing approved path per the BYOD policy Section 7, requiring no per-device exception); outside that route it is not permitted by default, and where a specific business need requires it, an exception approved through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (with CISO co-approval, or in an area of the CISO that of the CISO's superior, as a security-related exception) and a documented compensating control are required. Access to Restricted data from a personal device is not permitted except through the managed-work-profile route defined in the [Endpoint Management and Device Compliance Procedure](../operations/procedure-endpoint-management-and-device-compliance.md) (a standing approved path per the BYOD policy Section 7); outside that route, Restricted data requires a company-managed device. This aligns with the data-classification restriction in the BYOD policy ([`policy-byod.md`](policy-byod.md), Section 7).
 
 8.3 Where an exception permitting personal device access to Confidential data is approved through the Section 10 exception process, the minimum compensating controls are:
 
@@ -214,7 +214,7 @@ The VPN Required column states requirements by data classification; Section 5.1 
 
 ## 10. Exceptions
 
-10.1 Exceptions to any requirement in this standard must be approved through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md), with CISO co-approval (exceptions to this standard are security-related) in addition to, not in place of, the risk-tier approver, before the exception is applied. The prohibition on accessing Restricted-classified data from a personal device outside the managed-work-profile route (Section 8.2) is absolute and is not subject to this exception process; outside that route, Restricted access requires a company-managed device. The managed-work-profile route is a standing approved path (Section 8.2, per the BYOD policy Section 7) and does not itself require a Section 10 exception.
+10.1 Exceptions to any requirement in this standard must be approved through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md), with CISO co-approval, or in an area of the CISO that of the CISO's superior (exceptions to this standard are security-related), in addition to, not in place of, the risk-tier approver, before the exception is applied. The prohibition on accessing Restricted-classified data from a personal device outside the managed-work-profile route (Section 8.2) is absolute and is not subject to this exception process; outside that route, Restricted access requires a company-managed device. The managed-work-profile route is a standing approved path (Section 8.2, per the BYOD policy Section 7) and does not itself require a Section 10 exception.
 
 10.2 Exception requests must include:
 

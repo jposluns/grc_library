@@ -13,13 +13,13 @@ EVER allocated per PUBLIC series (bare ``N.M`` / ``TF-n``; the ``P-N.M`` private
 separate), including RETIRED numbers that no live file still holds. It is monotonic (only ever
 increases) and is bumped in the PR that allocates a new number. Because the floor is a committed
 PUBLIC file, ``--check`` verifies the block in the full suite (the ``local-quality`` run and the
-nightly sweep) and on adopter clones with NO dependency on the private sibling (the flaw of the
+nightly sweep) and on adopter clones with NO dependency on the companion folder (the flaw of the
 earlier DONE-archive design, which made the check a maintainer-local no-op). ``gate 78`` reads
 the same floor for its recycle check.
 
 next(series) = max(floor[series], highest live public id in series) + 1. Live ids come from the
 ``.working/TODO.md`` INDEX ROWS and ``TODO-REFERENCE.md`` bare-id headings (PUBLIC files only; the
-floor covers retired numbers AND migrated bare ids that now live in the private backlog). Series
+floor covers retired numbers AND bare ids that another backlog list holds). Series
 5/6/7 are FROZEN (render a next line, draw nothing). Series 3 draws like the other ACTIVE series.
 
 FLOOR SOUNDNESS. ``--check`` also fails if the floor is BELOW any live id (a floor set too low
@@ -136,8 +136,8 @@ def live_maxima(root):
     """Highest live PUBLIC ordinal per series, and highest live TF, across the PUBLIC
     files only: .working/TODO.md index rows + TODO-REFERENCE.md ``### `` bare-id headings. The
     ``P-N.M`` private namespace is excluded. This reads NO private data (no private backlog, no
-    private sibling): the public FLOOR is the authority for the highest EVER allocated ordinal
-    (including retired numbers AND migrated bare ids that now live in the private backlog), so
+    companion folder): the public FLOOR is the authority for the highest EVER allocated ordinal
+    (including retired numbers AND bare ids that another backlog list holds), so
     next = max(floor, live) is floor-dominated and fully public-deterministic.
     Retired ids are NOT here; that is what the floor is for."""
     tops, tf = {}, 0

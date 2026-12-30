@@ -82,7 +82,7 @@ false-negative cost:
      a destination cue (``absorbed into P-N.M``) or followed by a creation
      participle (``P-N.M created``), both naming a LIVE id, and (c) relies
      on the EXEMPT rows for live-umbrella partial closes (the P-id rows,
-     which may include same-id FAMILY rows, are read from the private sibling's
+     which may include same-id FAMILY rows, are read from the companion folder's
      ``todo-number-exempt.json``, so this public file names no private
      id; with no sibling there is no private list to check either). Series P-1 has NO public
      floor backstop, so this pass is its ONLY recycle protection.
@@ -181,7 +181,7 @@ false-negative cost:
      ``### TODO §N.M (apply wave complete; item stays open for the matrix
      TSC-column residual): ...``). Those are listed in ``EXEMPT`` keyed by
      ``(id, distinctive_heading_substring)`` with the entry's date (a row
-     keyed by a private backlog id goes in the private sibling's
+     keyed by a private backlog id goes in the companion folder's
      ``todo-number-exempt.json`` instead, read into ``PRIVATE_EXEMPT``), so an
      exemption cannot silently widen to a different entry. In the earlier
      repository, a line-number key was tried first and REJECTED on
@@ -231,7 +231,7 @@ Exit codes:
       "required" only under an EXPLICIT ``--root``; on the DEFAULT lookup it
       resolves via ``lint_common.resolve_working`` (operational store preferred)
       and an ABSENT ledger downgrades the recycled-number check to a reported
-      skip, exit 0. A default-lookup private sibling that is present but
+      skip, exit 0. A default-lookup companion folder that is present but
       unusable (not a directory, a dangling link, or one that cannot be
       examined) is not absent: it fails with exit 2 naming it. So does a
       sibling whose contents cannot be listed, or whose private list cannot
@@ -275,7 +275,7 @@ REPO_ROOT: Path = Path(__file__).resolve().parents[4]
 
 TODO_REL = ".working/TODO.md"
 DONE_REL = ".working/DONE.md"
-# The private backlog list lives ONLY in the private sibling (no in-repo
+# The private backlog list lives ONLY in the companion folder (no in-repo
 # fallback, unlike .working/); absent for public CI / adopter clones.
 PTODO_REL = "P-TODO.md"
 # The partial-close exemption rows keyed by a private backlog id live beside the private list,
@@ -364,11 +364,11 @@ THREEB_LEAD_PARTIAL_RE = re.compile(
 # entries by 4 lines and both exemptions lapsed), which would make the gate
 # unusable per-commit. Each § substring below was checked to match exactly ONE of
 # DONE.md's entry headings, so an exemption cannot widen to another entry. The
-# P-id partial-close rows (read from the private sibling, see PEXEMPT_REL) may include FAMILY rows (a distinctive id-prefixed
+# P-id partial-close rows (read from the companion folder, see PEXEMPT_REL) may include FAMILY rows (a distinctive id-prefixed
 # substring matching a batch of the SAME id's headings, e.g. 'P-N.M Phase'):
 # these are id-scoped by _exempt so they still cannot widen to a DIFFERENT item,
 # only to more of the same live id's own partial closes.
-# The DONE.md entries these rows name live in the private operational store;
+# The DONE.md entries these rows name live in the operational store;
 # with --root, the entries are read from that root's .working/DONE.md instead.
 #
 # THIS DICT'S COMPLETENESS, NOT THE PARSE, IS THIS GATE'S FALSE-POSITIVE SURFACE:
@@ -423,7 +423,7 @@ EXEMPT: dict[tuple[str, str], str] = {
         "2026-07-24; heading: NYC-LL144"
     ),
     # Rows keyed by a private backlog id (P-N.M) are not kept in this public file: they live in
-    # the private sibling's todo-number-exempt.json and are read into PRIVATE_EXEMPT at run time
+    # the companion folder's todo-number-exempt.json and are read into PRIVATE_EXEMPT at run time
     # (see _load_private_exempt).
 }
 
@@ -682,7 +682,7 @@ def parse_counters(text: str) -> dict[str, tuple[str, int]]:
     return counters
 
 
-# The private-id rows read from the private sibling's PEXEMPT_REL by main(); empty when the
+# The private-id rows read from the companion folder's PEXEMPT_REL by main(); empty when the
 # sibling or the file is absent, so a private-id partial close then has no exemption.
 PRIVATE_EXEMPT: dict[tuple[str, str], str] = {}
 
@@ -952,7 +952,7 @@ def main(argv: list[str]) -> int:
             # is the recycle backstop the full suite enforces; only the exact-live-id-vs-retired
             # comparison of check A remains maintainer-local).
             print(
-                f"OK: DONE.md not present (maintainer-only working state; "
+                f"OK: DONE.md not present (it is not part of this library; "
                 f"skipping the recycled-number check in public CI / adopter "
                 f"clone). The .working/TODO.md counter check still ran against the live "
                 f"item ids."
@@ -960,7 +960,7 @@ def main(argv: list[str]) -> int:
 
     # The private list is unioned into the live set so backlog numbers stay permanent ACROSS
     # both lists (a migrated item keeps its N.M id in the private list; gate 78 must still
-    # see it). Adopter-graceful: absent private sibling / absent private list -> "" -> no-op.
+    # see it). Adopter-graceful: absent companion folder / absent private list -> "" -> no-op.
     ptodo_path: Path | None
     private: Path | None = None
     if args.root is not None:
@@ -974,7 +974,7 @@ def main(argv: list[str]) -> int:
         try:
             private = resolve_sibling("private", strict=True)
         except InaccessiblePath as exc:
-            print(f"ERROR: the private sibling is present but unusable ({exc}); refusing "
+            print(f"ERROR: the companion folder is present but unusable ({exc}); refusing "
                   f"the degraded path it would silently select.", file=sys.stderr)
             return 2
         cand = (private / PTODO_REL) if private is not None else None
@@ -990,16 +990,16 @@ def main(argv: list[str]) -> int:
                 pexempt = private / PEXEMPT_REL
                 pexempt_kind = strict_kind(pexempt)
             except OSError as exc:
-                print(f"ERROR: the private sibling is present but unusable: cannot examine "
+                print(f"ERROR: the companion folder is present but unusable: cannot examine "
                       f"{exc.filename or cand} ({exc.strerror}).", file=sys.stderr)
                 return 2
             if kind not in (None, "file"):
-                print(f"ERROR: the private sibling is present but unusable: {cand} is present "
+                print(f"ERROR: the companion folder is present but unusable: {cand} is present "
                       f"but is not a regular file.", file=sys.stderr)
                 return 2
             ptodo_path = cand if kind == "file" else None
             if pexempt_kind not in (None, "file"):
-                print(f"ERROR: the private sibling is present but unusable: {pexempt} is present "
+                print(f"ERROR: the companion folder is present but unusable: {pexempt} is present "
                       f"but is not a regular file.", file=sys.stderr)
                 return 2
             pexempt_path = pexempt if pexempt_kind == "file" else None
@@ -1010,8 +1010,8 @@ def main(argv: list[str]) -> int:
         if done_path is None:
             degraded.append("the recycled-number check (DONE.md: no private store supplies it)")
         if ptodo_path is None:
-            why = ("no private sibling supplies it" if private is None
-                   else f"the private sibling has no {PTODO_REL}")
+            why = ("no companion folder supplies it" if private is None
+                   else f"the companion folder has no {PTODO_REL}")
             degraded.append(f"the {PTODO_REL} live ids and cross-list duplicate check ({why})")
         if degraded:
             print_degraded(
@@ -1053,8 +1053,8 @@ def main(argv: list[str]) -> int:
     lists_read = f"{TODO_REL} + {PTODO_REL}" if ptodo_path is not None else TODO_REL
     if ptodo_path is None:
         where = ("not in the --root directory" if args.root is not None
-                 else "no private sibling; public-only clone / adopter checkout" if private is None
-                 else f"the private sibling {private} has no {PTODO_REL}")
+                 else "no companion folder; public-only clone / adopter checkout" if private is None
+                 else f"the companion folder {private} has no {PTODO_REL}")
         print(f"OK: {PTODO_REL} not present ({where}). Scanning {TODO_REL} only.")
 
     # Each list is read for all three item forms the audit tool counts (design note 5): index rows

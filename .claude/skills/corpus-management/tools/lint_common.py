@@ -26,9 +26,9 @@ Scope notes:
   ``.private``, whose stub-only invariant the sibling-repo stub-guard
   gate enforces). Linters that need further exempt directories beyond
   this shared default pass them via the ``exempt_dirs`` argument.
-- ``resolve_sibling`` / ``sibling_placeholder_present`` locate a real
-  sibling repository (``grc_library_ref``, or the ``scratch`` or
-  ``private`` sibling) by short name, returning ``None`` when it is
+- ``resolve_sibling`` / ``sibling_placeholder_present`` locate an
+  optional folder beside the clone (``ref``, ``scratch`` or
+  ``private``) by short name, returning ``None`` when it is
   absent. Sibling-reaching ADVISORY tools route their default lookup
   through these so a portable clone with no sibling degrades to an
   advisory no-op (exit 0) rather than an error.
@@ -74,12 +74,12 @@ REPO_ROOT: Path = Path(__file__).resolve().parents[4]
 # vendored AIQT pack under .claude/aiqt/); like that pack directory, its
 # contents are AI-context artefacts, not governed corpus documents,
 # so the corpus linters skip it.
-# ``.working`` held maintainer working state (per-run records from /validate and
-# other maintainer-invoked activities): frozen-state archives the corpus linters
-# skip. It has moved out of this public repository into the operational store,
-# with the private sibling's ``.working/`` retained as a transitional fallback;
-# the exempt-dir entry is retained so an in-repo ``.working`` (a maintainer
-# mid-migration state, or an adopter's own) is still skipped if present.
+# ``.working`` holds working files (per-run records from /validate and
+# similar activities), not governed documents, so the corpus linters
+# skip it. A tool that needs a record looks in the operational store first,
+# with the companion folder's ``.working/`` as a fallback;
+# the exempt-dir entry is here so an in-repo ``.working`` (this
+# repository's, or an adopter's own) is skipped if present.
 DEFAULT_EXEMPT_DIRS: frozenset[str] = frozenset(
     {
         ".git",
@@ -100,8 +100,8 @@ DEFAULT_EXEMPT_DIRS: frozenset[str] = frozenset(
         # implemented; a change that adds a nested references/ must weigh this.
         "references",
         # In-repo sibling-repo placeholder slots: OPTIONAL stand-ins for the
-        # grc_library_ref sibling and the scratch and private siblings. They are NOT
-        # shipped by default (the maintainer runs the real siblings; an adopter opts
+        # reference, scratch and private folders beside a clone. They are NOT
+        # shipped by default (an adopter opts
         # into an in-repo stub via /adopt), so these are normally absent. Kept exempt
         # so that IF an adopter materializes one (as a README-only stub, which the
         # stub-guard gate lint-sibling-placeholders.py keeps payload-free, or as a
@@ -587,15 +587,15 @@ def classify(rel: str) -> str:
     return "LIVE"
 
 
-# Sibling-repo short name -> the real sibling checkout's directory name.
-# The three siblings of the public ``grc_library`` repo, kept separate for
-# operational-state privatization and adopter-clone portability.
+# Short name -> the name of the folder a tool looks for beside the clone.
+# Each folder is optional: a clone that has none of them
+# runs every gate.
 _SIBLING_REPO_DIRS: dict[str, str] = {
     "ref": "grc_library_ref",
-    # RETIRED; it no longer has a data reader. Kept because the maintainer's
-    # cross-repository reference audit classifies scratch-sibling pointers through
+    # RETIRED; it no longer has a data reader. Kept because a
+    # reference audit classifies pointers to this folder through
     # resolve_sibling and sibling_placeholder_present, which raise on an unknown name;
-    # deleting it breaks that audit on every retired-sibling pointer. Never clone/sync it.
+    # deleting it breaks that audit on every such pointer.
     "scratch": "grc_library_scratch",
     "private": "grc_library_private",
 }
@@ -703,8 +703,8 @@ def sibling_placeholder_present(name: str) -> bool:
     """Return True if an in-repo ``.<name>`` placeholder directory is present.
 
     ``name`` is a short sibling name (``ref`` / ``scratch`` / ``private``). The
-    in-repo ``.<name>`` slot is NOT shipped by default (the maintainer runs the
-    real siblings; an adopter may create an in-repo stub via ``/adopt``), so this
+    in-repo ``.<name>`` slot is NOT shipped by default (an adopter may
+    create an in-repo stub via ``/adopt``), so this
     is normally False. When True (an adopter opted into the in-repo stub model), a
     ``None`` from :func:`resolve_sibling` is the EXPECTED portable-clone state (an
     advisory tool no-ops), not a broken checkout. Raises ``ValueError`` on an
@@ -719,12 +719,12 @@ def sibling_placeholder_present(name: str) -> bool:
 
 
 def resolve_sibling(name: str, *, strict: bool = False) -> Path | None:
-    """Locate a real sibling repository by short name, or return ``None``.
+    """Locate an optional folder beside the clone by short name, or return ``None``.
 
-    ``name`` is ``ref`` / ``scratch`` / ``private``. Returns the REAL sibling
-    checkout directory (``../grc_library_<full-name>`` relative to this repo's
-    root) when it exists, else ``None``. The in-repo ``.<name>`` placeholder is
-    deliberately NOT treated as a real sibling (it is a stub with no payload);
+    ``name`` is ``ref`` / ``scratch`` / ``private``. Returns the folder
+    that ``_SIBLING_REPO_DIRS`` names for it, beside this repo's
+    root, when it exists, else ``None``. The in-repo ``.<name>`` placeholder is
+    deliberately NOT treated as that folder (it is a stub with no payload);
     use :func:`sibling_placeholder_present` to tell an expected portable-clone
     ``None`` (placeholder present) from a genuinely broken one.
 
@@ -750,21 +750,21 @@ def resolve_sibling(name: str, *, strict: bool = False) -> Path | None:
     return candidate if candidate.is_dir() else None
 
 
-# The maintainer working-state subtree (`.working/`) moved out of the public repo
-# into the operational store (`$GRC_STORE`, or `<repo-parent>/private` when that folder
-# holds its marker; privacy: it carried account identifiers and operational records
-# adopters never need).
+# Working records (the `.working/` files that are not part of this library) are
+# read from the operational store (`$GRC_STORE`, or `<repo-parent>/private` when that folder
+# holds its marker), which is optional: a clone needs
+# none.
 # `resolve_working` is the single access point: it prefers that store, then the
-# transitional private sibling's `.working/` tree, then the in-repo `.working/` (so
-# migration states still work), and returns None when none is present (public CI /
+# transitional companion folder's `.working/` tree, then the in-repo `.working/` (so
+# each of these layouts works), and returns None when none is present (public CI /
 # adopter clone -> the reader no-ops, exactly like an advisory sibling tool).
 WORKING_SUBDIR = ".working"
 
 
 # The operational store. Files live at the store ROOT (NO `.working` subdir), unlike
-# the transitional private sibling's `.working/` location. It is PREFERRED over both
-# the private sibling's `.working/` and the in-repo `.working/`, so a seeded store wins
-# while an absent one falls through untouched (fallback-safe during the migration). Env
+# the transitional companion folder's `.working/` location. It is PREFERRED over both
+# the companion folder's `.working/` and the in-repo `.working/`, so a seeded store wins
+# while an absent one falls through untouched (fallback-safe). Env
 # `GRC_STORE` overrides the default `<repo-parent>/private`, which counts as the store only
 # when it holds its marker file (`STORE_MARKER`); `GRC_STORE=none` (`NO_STORE`) says there
 # is no operational store.
@@ -863,10 +863,10 @@ def _named_store_present(store: "Path") -> bool:
 
 
 def private_store_roots(root: "Path | None" = None) -> "list[Path]":
-    """The recognized PRIVATE maintainer-store roots a private-required file may live under.
+    """The recognized PRIVATE store roots a private-required file may live under.
 
     Both the operational store (``$GRC_STORE``, or a marked ``<repo-parent>/private``) and the
-    private sibling are private (maintainer-owned, not a public or adopter checkout), so a
+    companion folder are private (not a public or adopter checkout), so a
     private-required write guarded as "must be under a private store" accepts EITHER. Returns
     only the roots that actually exist, resolved. Order: store first, then the sibling. Used by
     the private-write accountability guards (e.g. a maintainer audit's state update) so they
@@ -887,12 +887,12 @@ def _store_dir(root: "Path", *, strict: bool = False) -> "Path | None":
     """The USABLE operational store for ``root``: :func:`_store_root` when it exists AND
     resolves OUTSIDE the public repo. A store that resolves INSIDE the repo (e.g. a relative
     ``GRC_STORE=private`` -> ``<repo>/private``) is REJECTED (returns None), preserving the
-    invariant the old hardcoded private-sibling guard held: private maintainer content
-    is never written into the public checkout. Callers then fall back to the private sibling /
+    invariant the old hardcoded companion-folder guard held: private content
+    is never written into the public checkout. Callers then fall back to the companion folder /
     in-repo ``.working/`` (reads) or refuse (private writes).
 
     ``GRC_STORE=none`` (:func:`no_store_selected`) returns None before any path is built. It turns
-    off the operational store only: the transitional private sibling is still looked up.
+    off the operational store only: the transitional companion folder is still looked up.
 
     With ``GRC_STORE`` unset or empty, ``<repo-parent>/private`` is the store only when it holds a
     valid marker file (:func:`_store_is_marked`), so an unrelated folder of that name is neither
@@ -951,7 +951,7 @@ def _store_dir(root: "Path", *, strict: bool = False) -> "Path | None":
 
 
 def resolve_working(relpath: str, *, repo_root: Path | None = None, strict: bool = False) -> Path | None:
-    """Locate a `.working/`-tree file, preferring the operational store (`$GRC_STORE`, or a marked `<repo-parent>/private`); the private sibling's `.working/` is a transitional fallback.
+    """Locate a `.working/`-tree file, preferring the operational store (`$GRC_STORE`, or a marked `<repo-parent>/private`); the companion folder's `.working/` is a transitional fallback.
 
     `relpath` is POSIX-relative to the `.working/` root (e.g.
     ``"validate-pr/history.md"``). Resolution order:
@@ -960,13 +960,13 @@ def resolve_working(relpath: str, *, repo_root: Path | None = None, strict: bool
          present AND the file exists there (NO ``.working`` subdir at the store). A by-name store
          that cannot be read, or whose marker cannot, raises :class:`InaccessiblePath` in both
          modes;
-      2. the private sibling's ``.working/<relpath>`` (the transitional location), if present there;
-      3. ``<repo>/.working/<relpath>`` (the pre-migration in-repo location), if present;
+      2. the companion folder's ``.working/<relpath>`` (the transitional location), if present there;
+      3. ``<repo>/.working/<relpath>`` (the in-repo location), if present;
       4. ``None`` when none is available (public CI / adopter clone). A reader that
          routes through this helper then no-ops, the graceful-degradation contract the
          `.working/`-reading gates adopt when their input leaves the public repo.
 
-    ``repo_root`` overrides the repository root used to locate both the private sibling
+    ``repo_root`` overrides the repository root used to locate both the companion folder
     (beside ``<repo_root>``) and the in-repo fallback. It defaults to :data:`REPO_ROOT`,
     so an existing caller (the 9 rewired gates) is unchanged. Consumers
     outside ``.claude/skills/corpus-management/tools/`` (a hook that knows its ``CLAUDE_PROJECT_DIR``, a tool with its own
@@ -1031,7 +1031,7 @@ def _strict_present_under(base: Path, rel: str) -> bool:
 
 
 def resolve_working_dir(*, repo_root: Path | None = None, strict: bool = False) -> Path | None:
-    """The `.working/` DIRECTORY (store preferred, then private sibling, then in-repo), or None.
+    """The `.working/` DIRECTORY (store preferred, then companion folder, then in-repo), or None.
 
     The directory analogue of :func:`resolve_working` for consumers that WALK the
     `.working/` tree (the residual scan, the cross-repo-reference audit) rather than
@@ -1048,17 +1048,17 @@ def resolve_working_for_write(relpath: str, *, repo_root: Path | None = None) ->
     Unlike :func:`resolve_working` (existence-based, ``None`` when neither location holds
     the file), a WRITER needs a destination regardless: the existing resolved file if one
     is present, else alongside the CURRENT `.working/` tree (:func:`resolve_working_dir`:
-    the operational store when it exists, else the private sibling's ``.working/``, else the in-repo tree), else
-    the private sibling's ``.working/<relpath>`` as the eventual home when no `.working/`
-    tree exists anywhere (or the in-repo path when no private sibling repo is present). The
+    the operational store when it exists, else the companion folder's ``.working/``, else the in-repo tree), else
+    the companion folder's ``.working/<relpath>`` as the destination when no `.working/`
+    tree exists anywhere (or the in-repo path when no companion folder is present). The
     caller creates the parent directory as needed. Never ``None``. A ``<repo-parent>/private``
     without its marker is not the store, so it is never written to; one that cannot be read, or
     whose marker cannot, raises :class:`InaccessiblePath`.
 
-    RESIDUE (migration): a NEW file lands in the current `.working/` tree that
-    resolve_working_dir selects (the operational store, else the private sibling, else
+    RESIDUE (two trees): a NEW file lands in the current `.working/` tree that
+    resolve_working_dir selects (the operational store, else the companion folder, else
     in-repo), whereas an EXISTING file stays wherever it already lives (existing wins). So
-    while a migration INTO the selected tree is incomplete, an existing file still in the
+    while the files are not all copied into the selected tree, an existing file still in the
     old tree and a new file in the selected tree split across the two; they unify only once
     every existing file has also been copied into the selected tree. The control is the
     deletion step's check that no file is left in the old tree. A partial copy splits.
@@ -1068,14 +1068,13 @@ def resolve_working_for_write(relpath: str, *, repo_root: Path | None = None) ->
     if existing is not None:
         return existing
     # Write alongside the CURRENT `.working/` tree so a NEW file lands where its
-    # siblings already live (its relative links to them then resolve). During the
-    # in-repo -> private migration that is the in-repo tree until the content move
-    # completes, and the private tree after: exactly what resolve_working_dir tracks.
+    # siblings already live (its relative links to them then resolve): the tree
+    # that resolve_working_dir selects.
     current = resolve_working_dir(repo_root=root)
     if current is not None:
         return current / relpath
-    # No `.working/` tree exists anywhere yet (fresh checkout): prefer the private
-    # sibling as the eventual home when that repo is present, else the in-repo path.
+    # No `.working/` tree exists anywhere yet (fresh checkout): prefer the companion
+    # folder as the destination when it is present, else the in-repo path.
     private = root.parent / _SIBLING_REPO_DIRS["private"]
     if private.is_dir():
         return private / WORKING_SUBDIR / relpath
@@ -1087,17 +1086,17 @@ def resolve_working_for_write_private(relpath: str, *, repo_root: Path | None = 
 
     The writer-contract counterpart to :func:`resolve_working_for_write` for records that
     must NEVER be left in a public / adopter checkout (a worker-prompt log, the
-    reference-audit state): the account-identifier and operational content the migration
-    exists to keep private. Resolution:
+    reference-audit state): content that must stay out of a public
+    tree. Resolution:
       1. the already-resolved existing file (:func:`resolve_working`), if present; else
       2. the store (``$GRC_STORE``, or a marked ``<repo-parent>/private``) when it exists, else
-         the private sibling's ``.working/<relpath>`` when present (both are private); else
+         the companion folder's ``.working/<relpath>`` when present (both are private); else
       3. ``None``, so the caller REFUSES the write rather than recreating a public
          ``<repo>/.working/`` tree.
 
-    With the public ``.working/`` deleted, a maintainer tool in a clone WITHOUT the private
-    sibling would otherwise fall back to the public path and silently recreate the frozen
-    public tree. Returning ``None`` makes the caller fail loud instead. Adopter/public
+    A tool in a clone with neither a store nor the companion
+    folder would otherwise fall back to the in-repo path and silently write such a record into
+    the public tree. Returning ``None`` makes the caller fail loud instead. Adopter/public
     tools that legitimately keep an in-repo ``.working/`` use
     :func:`resolve_working_for_write` (never-None) rather than this helper. The caller
     creates the parent directory as needed. A ``<repo-parent>/private`` that cannot be read, or
@@ -1107,9 +1106,9 @@ def resolve_working_for_write_private(relpath: str, *, repo_root: Path | None = 
     existing = resolve_working(relpath, repo_root=root)
     if existing is not None:
         return existing
-    # Prefer the operational store (a private maintainer location) for a NEW
+    # Prefer the operational store (a private location) for a NEW
     # private-required record, so it unifies with the rest of the operational state.
-    # Fall back to the private sibling, else None.
+    # Fall back to the companion folder, else None.
     store = _store_dir(root)
     if store is not None:
         return store / relpath
@@ -3774,7 +3773,7 @@ def resolve_base_ref(base: str, repo_root: Path, *, from_cwd: bool = False) -> t
 
 # --- TODO index-format parsing ----------------------------------------------
 # .working/TODO.md is an INDEX of ``| <id> | <title> | <tags> |`` rows under ``## Priority
-# N`` bands; the per-item detail lives in the PRIVATE sibling's TODO-REFERENCE.md as
+# N`` bands; the per-item detail lives in the companion folder's TODO-REFERENCE.md as
 # ``### <id> <title>`` blocks. A backlog file may still hold the legacy ``### <id>``
 # section shape, which has_todo_index_header tells apart from the index form. These
 # helpers parse the index form so every backlog reader shares one tested parser rather
@@ -3827,16 +3826,16 @@ def todo_index_ids(text: str) -> set[str]:
 def resolve_todo_reference(repo_root: "Path | None" = None) -> "Path | None":
     """The TODO detail file (``TODO-REFERENCE.md``), private-first, or ``None``.
 
-    The per-item DETAIL lives in the private sibling (``TODO-REFERENCE.md`` at
+    The per-item DETAIL lives in the companion folder (``TODO-REFERENCE.md`` at
     its root); the public ``.working/TODO.md`` is an index-only roadmap.
-    Resolution: the private sibling's copy if present, else the legacy public
+    Resolution: the companion folder's copy if present, else the legacy public
     ``<repo>/TODO-REFERENCE.md`` (an adopter or older clone), else ``None``. A
     detail-reading backlog gate routes through this and no-ops on the detail
     when it returns ``None`` (public CI / adopter clone), scanning only the
-    public index; a run whose private sibling holds a copy reads that copy.
+    public index; a run whose companion folder holds a copy reads that copy.
     """
     root = (repo_root or REPO_ROOT).resolve()
-    # scope the private-sibling lookup to THIS root (not the global sibling), so an
+    # scope the companion-folder lookup to THIS root (not the global sibling), so an
     # explicit adopter/test root resolves correctly.
     private = root.parent / _SIBLING_REPO_DIRS["private"]
     if private.is_dir():

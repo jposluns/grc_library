@@ -2,8 +2,8 @@
 
 **Document Title:** Switzerland Privacy Regulatory Requirements\
 **Document Type:** Annex\
-**Version:** 1.0.13\
-**Date:** 2026-10-24\
+**Version:** 1.0.14\
+**Date:** 2026-12-30\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/jurisdictions/annex-privacy-european-union.md`](../jurisdictions/annex-privacy-european-union.md), [`privacy/annex-privacy-jurisdiction-index.md`](../annex-privacy-jurisdiction-index.md), [`privacy/policy-privacy-and-data-governance.md`](../policy-privacy-and-data-governance.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](../procedure-privacy-impact-and-cross-border-transfer.md), [`compliance/register-global-regulatory-applicability.md`](../../compliance/register-global-regulatory-applicability.md)\
@@ -26,7 +26,7 @@ This annex defines privacy regulatory requirements applicable to the processing 
 
 - **New Federal Act on Data Protection (nFADP / revDSG)**: entered into force 2023-09-01, replacing the 1992 Federal Act on Data Protection (FADP). Switzerland is not an EU member state; the nFADP is closely aligned with GDPR but is a distinct instrument.
 - Key provisions: mandatory records of processing activities; DPIA mandatory for high-risk processing; mandatory data breach notification to the FDPIC as soon as possible, but only where the breach is likely to result in a high risk to the data subject's personality or fundamental rights (revFADP Art. 24; no fixed hour deadline, unlike the GDPR's rule of without undue delay and, where feasible, within 72 hours); right to data portability; expanded scope to data processors through accountability obligations; enhanced transparency requirements.
-- **Regulatory authority:** Federal Data Protection and Information Commissioner (FDPIC). The FDPIC issues recommendations and can refer matters to federal authorities for enforcement.
+- **Regulatory authority:** Federal Data Protection and Information Commissioner (FDPIC). Where data protection regulations have been violated, the FDPIC may order that the processing be modified, suspended, or terminated, wholly or in part, and that the personal data be deleted or destroyed, wholly or in part (nFADP Art. 51(1)). It may also delay or prohibit disclosure abroad that violates the rules on it (Art. 51(2)). If the required measures were taken during the investigation, it may simply issue an official warning (Art. 51(5)). It may file a complaint with the competent prosecution authority (Art. 65(2)), and it develops recommendations of good practice.
 
 ---
 
@@ -51,7 +51,7 @@ This annex defines privacy regulatory requirements applicable to the processing 
 
 - The nFADP's criminal sanctions are directed primarily at the responsible natural persons; corporate criminal liability is governed by Articles 6-7 of the Administrative Criminal Law Act, and where a fine of up to CHF 50,000 is under consideration and identifying the individual would be disproportionate, the authority may instead order the business to pay the fine (Art. 64).
 - Fines up to CHF 250,000 for intentional violations by natural persons.
-- The FDPIC may require organizations to amend or cease non-compliant processing.
+- The FDPIC may order organizations to modify, suspend, or terminate non-compliant processing (Art. 51(1); see "Regulatory authority" above).
 
 ---
 

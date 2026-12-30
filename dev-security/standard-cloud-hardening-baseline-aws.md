@@ -2,8 +2,8 @@
 
 **Document Title:** AWS Cloud Hardening Baseline Standard\
 **Document Type:** Standard\
-**Version:** 0.0.10\
-**Date:** 2026-09-24\
+**Version:** 0.1.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`dev-security/policy-secure-development-and-engineering.md`](policy-secure-development-and-engineering.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`dev-security/standard-container-and-image-security.md`](standard-container-and-image-security.md), [`dev-security/standard-api-security.md`](standard-api-security.md), [`security/policy-information-security.md`](../security/policy-information-security.md), [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md), [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`security/standard-privileged-access-management.md`](../security/standard-privileged-access-management.md), [`security/framework-zero-trust-architecture.md`](../security/framework-zero-trust-architecture.md)\
@@ -54,7 +54,7 @@ The standard aligns to the CIS AWS Foundations Benchmark and to the AWS Well-Arc
 | Identity provider | Federated identity is the default; standing IAM users discouraged; identity centralized in a directory or workforce identity service |
 | Permissions model | Least privilege; permission sets defined centrally; wildcard resource grants prohibited in production |
 | Cross-account access | Role assumption with least privilege; external IDs and session policies used; standing cross-account trust minimized |
-| Service-account credentials | Short-lived credentials via role assumption preferred over long-lived access keys; access keys rotated and alerted on age |
+| Service-account credentials | Short-lived credentials via role assumption preferred over long-lived access keys. Access keys replaced at least every 90 days and alerted on age |
 | Privileged role separation | Break-glass roles separated; use is logged and reviewed |
 
 ---
@@ -67,7 +67,7 @@ The standard aligns to the CIS AWS Foundations Benchmark and to the AWS Well-Arc
 | Multi-region coverage | Audit logging configured for all active regions; new-region activation triggers automatic enablement |
 | Log integrity | Log integrity validation enabled; tampering detection alerted |
 | Data-plane logging | Object-level and access logging enabled for storage resources holding sensitive data |
-| Network flow logging | VPC flow logs and equivalent enabled where the cost-benefit profile justifies |
+| Network flow logging | VPC flow logs or equivalent mandatory for production systems and sensitive zones; elsewhere enabled where the cost-benefit profile justifies |
 | Threat detection service | Provider threat detection enabled organization-wide; findings forwarded to the central detection pipeline |
 | Configuration tracking | Configuration recording enabled organization-wide; baseline rules evaluate continuous compliance |
 | Security posture aggregator | Findings from multiple sources aggregated centrally; routed to the SOC ticketing scheme |
@@ -96,7 +96,7 @@ The standard aligns to the CIS AWS Foundations Benchmark and to the AWS Well-Arc
 | Security groups | Least privilege; no 0.0.0.0/0 inbound for administrative ports |
 | Cross-VPC connectivity | Transit gateway or central inspection account topology; spoke-to-spoke routed through inspection where required |
 | Private connectivity to services | Private endpoints used for managed services where supported; data does not traverse the public internet between organizational components |
-| DNS hygiene | Private DNS used internally; DNS query logging enabled for sensitive zones |
+| DNS hygiene | Private DNS used internally. DNS query logging mandatory for production systems and sensitive zones |
 | Edge protection | Web application firewall and DDoS protection in front of internet-facing services; rate limiting tuned per the API security standard |
 
 ---
@@ -151,7 +151,7 @@ The standard aligns to the CIS AWS Foundations Benchmark and to the AWS Well-Arc
 | Rotation | Automated rotation for credentials with managed-service support; manual-rotation tracking for others |
 | Access | Per-secret IAM policy; least privilege; audit logged |
 | Detection | Code repositories, CI logs, container layers, and instance metadata scanned for inadvertent secret exposure |
-| Static keys | Long-lived IAM access keys avoided; where unavoidable, age limits enforced and alerted |
+| Static keys | Long-lived IAM access keys avoided. Where unavoidable, the 90-day limit in section 4 enforced and alerted |
 
 ---
 

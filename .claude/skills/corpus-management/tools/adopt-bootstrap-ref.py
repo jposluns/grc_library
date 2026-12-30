@@ -2,10 +2,10 @@
 """Adopter `.ref` bootstrap planner.
 
 WHAT IT DOES. Reads the committed public reference-acquisition manifest
-(`.claude/skills/corpus-management/registers/reference-acquisition-manifest.md`, itself generated from grc_library_ref's
+(`.claude/skills/corpus-management/registers/reference-acquisition-manifest.md`, itself generated from the reference base's
 trusted-bucket catalogue by `.claude/skills/corpus-management/tools/build-reference-manifest.py`) and emits a
 CATEGORIZED ACQUISITION PLAN a fork adopter uses to build their OWN external
-`grc_library_ref` reference base:
+reference base:
 
   - **auto-fetchable**  : acquisition FREE *and* an upstream URL is recorded, so the
                           `/adopt`-running assistant can WebFetch it directly.
@@ -19,7 +19,7 @@ WHY A PLANNER, NOT A FETCHER. This tool NEVER fetches, downloads, or writes anyt
 it only READS the committed public manifest (bibliographic metadata: title, issuer,
 version, upstream URL, acquisition class) and prints a plan. The actual fetching is the
 `/adopt` assistant's job (WebFetch of the auto-fetchable list INTO the adopter's EXTERNAL
-`grc_library_ref` sibling), governed by two guardrails the skill enforces: never fetch
+reference folder), governed by two guardrails the skill enforces: never fetch
 into an in-repo `.ref` STUB (a payload-bearing declared stub hard-fails the stub-guard gate;
 a functional in-repo `.ref` is the adopter's own real sibling, out of the gate's scope), and
 never redistribute licensed content (only FREE sources are auto-fetched; LICENSED items
@@ -117,7 +117,7 @@ def parse_manifest(text: str) -> list[dict]:
     is an entry, whatever its acquisition value: the generator upper-cases any catalogue value and
     counts every non-free entry as licensed, so the planner does the same for the catalogue's
     validated values (free, licensed); the generator matches `free` case-sensitively, so a
-    differently cased value (which grc_library_ref's catalogue does not use) could still be
+    differently cased value (which the reference base's catalogue does not use) could still be
     counted differently (in the earlier repository, a row with any other value was dropped
     without warning). Lines are split on newlines only, so a Unicode line or paragraph separator
     (U+2028/U+2029) inside a generated cell stays in its cell (in the earlier repository,
@@ -163,7 +163,7 @@ def categorize(entries: list[dict]) -> dict:
 
 _GUARDRAIL = (
     "GUARDRAILS (the /adopt skill enforces these): fetch the AUTO-FETCHABLE sources into "
-    "your EXTERNAL grc_library_ref sibling ONLY, NEVER into an in-repo .ref STUB (a "
+    "your EXTERNAL reference folder ONLY, NEVER into an in-repo .ref STUB (a "
     "payload-bearing declared stub hard-fails the stub-guard gate); NEVER redistribute LICENSED content, acquire "
     "each licensed item lawfully under its issuer's terms."
 )
@@ -172,7 +172,7 @@ _GUARDRAIL = (
 def _render_text(plan: dict) -> str:
     out: list[str] = []
     total = sum(len(v) for v in plan.values())
-    out.append("Adopter grc_library_ref bootstrap plan")
+    out.append("Adopter reference base bootstrap plan")
     out.append("=" * 39)
     out.append(f"{total} trusted-bucket source(s): "
                f"{len(plan['auto_fetchable'])} auto-fetchable (FREE + URL), "
@@ -196,7 +196,7 @@ def _render_text(plan: dict) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Adopter grc_library_ref bootstrap planner "
+    ap = argparse.ArgumentParser(description="Adopter reference base bootstrap planner "
                                              "(reads the committed manifest; never fetches).")
     ap.add_argument("--json", action="store_true",
                     help="emit the categorized plan as JSON (for the /adopt assistant to drive).")

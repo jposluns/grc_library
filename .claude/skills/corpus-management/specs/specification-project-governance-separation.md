@@ -2,8 +2,8 @@
 
 **Document Title:** Project Governance Separation Specification\
 **Document Type:** Specification\
-**Version:** 1.0.19\
-**Date:** 2026-11-12\
+**Version:** 1.0.20\
+**Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/register-document-index-and-classification.md`](../../../../governance/register-document-index-and-classification.md), [`governance/framework-document-architecture-and-interrelationship.md`](../../../../governance/framework-document-architecture-and-interrelationship.md), [`.claude/skills/corpus-management/specs/specification-audit-programme.md`](specification-audit-programme.md), [`governance/README.md`](../../../../governance/README.md)\
@@ -41,7 +41,7 @@ The split exists because `governance/` is meant to hold governance *documents an
 ### 2.2 Out of scope
 
 - The pinned AIQT rules and their `.claude/` deployment. AIQT (https://aiqt.ai), which replaced the rules pack formerly maintained in this repository, is AI-assistant discipline distributed as a reusable product; it is neither corpus governance (it is not GRC content) nor project governance (it is not operational record). It keeps its own location and conventions.
-- The maintainer working-state records. The rebuilt public repository keeps a root `.working/` directory holding the public backlog index and the weekly `CHANGELOG.md`; per-run records are kept in the maintainer's private store outside the repository. That working state is distinct from the project-governance registers directory (§6), which is maintained and audited (§6.3; the broken-link gate and the §6.3 content linters cover the registers directory), and neither subsumes the other.
+- The maintainer working-state records. The repository keeps a root `.working/` directory holding the public backlog index and the weekly `CHANGELOG.md`; per-run records are not part of this library. That working state is distinct from the project-governance registers directory (§6), which is maintained and audited (§6.3; the broken-link gate and the §6.3 content linters cover the registers directory), and neither subsumes the other.
 - The substance of any classified artefact. This specification moves artefacts and re-points citations; it does not rewrite their content.
 
 ---
@@ -89,7 +89,7 @@ The registers directory is specified as audited rather than exempt, so links *wi
 
 ## 5. Classification of the current `governance/` corpus
 
-The 40 Markdown artefacts that `governance/` held when this specification was first written, plus this specification itself, are classified as follows. §5.1 lists corpus governance, which stays in `governance/`; §5.2 and §5.4 list project governance, which lives in the registers directory (§6) or, for the §5.2 campaign bundle record and per-batch worklists, in the maintainer's private operational store; §5.3 gives the 2 classification questions and how each was settled. The §5.2 cluster and the §5.4 register have since migrated, and both classification questions are settled (§5.3); the tables give each artefact's classification, not a live listing of `governance/`.
+The 40 Markdown artefacts that `governance/` held when this specification was first written, plus this specification itself, are classified as follows. §5.1 lists corpus governance, which stays in `governance/`; §5.2 and §5.4 list project governance, which lives in the registers directory (§6), except the §5.2 campaign bundle record and per-batch worklists, which are not part of this library; §5.3 gives the 2 classification questions and how each was settled. The §5.2 cluster and the §5.4 register have since migrated, and both classification questions are settled (§5.3); the tables give each artefact's classification, not a live listing of `governance/`.
 
 ### 5.1 Corpus governance (stays in `governance/`)
 
@@ -135,7 +135,7 @@ The 40 Markdown artefacts that `governance/` held when this specification was fi
 | Artefact | Type | Why project |
 | --- | --- | --- |
 | `register-citation-verifications.md` | Register | This project's actual verification results |
-| The campaign bundle record and the four per-batch worklists | Register and worklists | This project's filled-in campaign instances; at the public rebuild they moved to the maintainer's private operational store and are not in the public tree |
+| The campaign bundle record and the four per-batch worklists | Register and worklists | This project's filled-in campaign instances; they are not part of this library |
 
 These are the purest operational instances. Before the move, their only corpus citers were the corpus index, the staying specification and the staying template, so they were the simplest cluster to separate and moved first.
 
@@ -172,7 +172,7 @@ Project-governance artefacts live in `.claude/skills/corpus-management/registers
 
 ### 6.3 Audited, not exempt
 
-The project-governance registers directory is specified as audited, not exempt: its artefacts are to stay subject to the corpus audit sweep (metadata-block completeness, per-document version and date currency, language, citation accuracy, and link coverage), with the concrete gate wiring recorded in the audit-programme specification's §6 inventory. The shared file selection in `lint_common.py` gives the relocated registers directory this coverage: `AUDITED_DOMAIN_DIRS` names it for the allow-list linters, and `PROJECT_DOCUMENT_DIRS` admits it ahead of the `.claude/` exemption for the linters that walk the repository (§7.4). This is the deliberate contrast with the maintainer's private per-run records (§2.2): project-governance records are maintained and must stay internally honest, so they are specified to stay audited. "Separated from the corpus" means relocated and dependency-isolated, not unaudited.
+The project-governance registers directory is specified as audited, not exempt: its artefacts are to stay subject to the corpus audit sweep (metadata-block completeness, per-document version and date currency, language, citation accuracy, and link coverage), with the concrete gate wiring recorded in the audit-programme specification's §6 inventory. The shared file selection in `lint_common.py` gives the relocated registers directory this coverage: `AUDITED_DOMAIN_DIRS` names it for the allow-list linters, and `PROJECT_DOCUMENT_DIRS` admits it ahead of the `.claude/` exemption for the linters that walk the repository (§7.4). This is the deliberate contrast with per-run records (§2.2): project-governance records are maintained and must stay internally honest, so they are specified to stay audited. "Separated from the corpus" means relocated and dependency-isolated, not unaudited.
 
 The one sweep behaviour that changes is adopter-facing inclusion: the generators (taxonomy, portal, maturity scorecard) and the corpus document index treat the project-governance registers as out of the published deliverable and do not include their artefacts (§7).
 
@@ -211,7 +211,7 @@ The audited-domain run now has a **single source of truth**: `AUDITED_DOMAIN_DIR
 
 In the earlier repository, the migration moved the project-governance artefacts in 2 phases. Each move shipped as a single pull request scoped to that move, after this specification had merged:
 
-- **The §5.2 citation-verification campaign cluster** (six artefacts) moved first: it left `governance/`, the registers directory (§6.1) was created with its README index (§6.2), the §7 gate and generator changes applied, and the two path-targeted linters were re-pointed. That move created the directory as the top-level `.project-governance/` (§6.1) with its README index and moved the six artefacts into it. `register-citation-verifications.md` is now in the registers directory; at the public rebuild the campaign bundle record and the four per-batch worklists moved to the maintainer's private operational store (§5.2).
+- **The §5.2 citation-verification campaign cluster** (six artefacts) moved first: it left `governance/`, the registers directory (§6.1) was created with its README index (§6.2), the §7 gate and generator changes applied, and the two path-targeted linters were re-pointed. That move created the directory as the top-level `.project-governance/` (§6.1) with its README index and moved the six artefacts into it. `register-citation-verifications.md` is now in the registers directory; the campaign bundle record and the four per-batch worklists are not part of this library (§5.2).
 - **The §5.4 document review schedule register** (one artefact) moved only once its §5.3 classification question was settled, into the directory that the first move created; its inbound corpus citations were severed or re-pointed to the reusable corpus patterns, and the adopter-facing artefacts were regenerated. After the first move, the register moved into the existing `.project-governance/` directory, and it is now in the registers directory.
 - **No classification question is pending** (§5.3): `register-coverage-gaps.md` stays corpus (§5.1) and `register-document-review-schedule.md` is project governance (§5.4).
 

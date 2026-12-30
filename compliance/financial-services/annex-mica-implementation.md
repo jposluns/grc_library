@@ -2,8 +2,8 @@
 
 **Document Title:** MiCA Implementation Annex\
 **Document Type:** Annex\
-**Version:** 0.3.9\
-**Date:** 2026-11-10\
+**Version:** 0.3.10\
+**Date:** 2026-12-30\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/README.md`](../README.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../policy-legal-and-regulatory-compliance.md), [`compliance/register-global-regulatory-applicability.md`](../register-global-regulatory-applicability.md), [`compliance/financial-services/annex-financial-services-sector-requirements.md`](annex-financial-services-sector-requirements.md), [`risk/standard-enterprise-risk-management.md`](../../risk/standard-enterprise-risk-management.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../../risk/standard-third-party-and-supply-chain-risk.md), [`resilience/framework-business-continuity-and-resilience.md`](../../resilience/framework-business-continuity-and-resilience.md), [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md), [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](../../supply-chain/standard-supplier-security-and-privacy-assurance.md), [`compliance/financial-services/annex-dora-implementation.md`](annex-dora-implementation.md)\
@@ -155,7 +155,7 @@ MiCA is supervised two-tier: national competent authorities designated under Art
 
 ## Held MiCA technical standards (RTS and ITS) map
 
-The reference base holds twenty MiCA Level 2 technical standards. An RTS is a regulatory (delegated) technical standard; an ITS is an implementing technical standard. Most are cited inline in the Title sections above; this table consolidates them as a single index of what is held, the MiCA article each derives from (verified against each instrument's own citation of Regulation (EU) 2023/1114), and the library disposition. It also records three instruments not otherwise mapped above: RTS 2025/413 and RTS 2025/414 (qualifying holdings) and RTS 2025/297 (supervisory colleges).
+The reference base holds twenty MiCA Level 2 technical standards. An RTS is a regulatory (delegated) technical standard; an ITS is an implementing technical standard. Most are cited inline in the Title sections above; this table consolidates them as a single index of what is held, the MiCA article each derives from (verified against each instrument's own citation of Regulation (EU) 2023/1114), and the library disposition. It also records five instruments not otherwise mapped above: RTS 2025/1125 and ITS 2025/1126 (application for authorization), RTS 2025/413 and RTS 2025/414 (qualifying holdings), and RTS 2025/297 (supervisory colleges).
 
 | Instrument | Type | MiCA basis (Title / Article) | Subject | Library disposition |
 | --- | --- | --- | --- | --- |
