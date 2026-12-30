@@ -2,8 +2,8 @@
 
 **Document Title:** Record of Processing Activities Template\
 **Document Type:** Template\
-**Version:** 1.1.0\
-**Date:** 2026-12-29\
+**Version:** 1.2.0\
+**Date:** 2026-12-30\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/charter-privacy-management-programme.md`](charter-privacy-management-programme.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](procedure-privacy-impact-and-cross-border-transfer.md), [`privacy/register-cross-border-data-flow.md`](register-cross-border-data-flow.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), [`supply-chain/register-subprocessor-template.md`](../supply-chain/register-subprocessor-template.md)\
@@ -30,7 +30,7 @@ A populated ROPA is sensitive operational data and must not be published in this
 
 ## Scope
 
-This template applies to every processing activity carried out by the organization or on its behalf where personal data is involved. Each processing activity is described as a discrete row keyed by activity identifier. Each row identifies its applicable jurisdiction or jurisdictions, processing role, and authoritative system of record.
+This template applies to every processing activity carried out by the organization or on its behalf where personal data is involved. Each processing activity is described as a discrete row keyed by activity identifier. Each row identifies its applicable jurisdiction or jurisdictions and its authoritative system of record; the table that it stands in, controller view or processor view, shows the processing role.
 
 ---
 
@@ -40,21 +40,22 @@ This template applies to every processing activity carried out by the organizati
 | --- | --- | --- |
 | Activity ID | Unique identifier within the ROPA | Use a stable identifier; do not reuse on activity termination |
 | Activity name | Short human-readable name | Avoid product or vendor names |
+| Jurisdictions and system of record | The jurisdictions whose law applies to the activity, and the authoritative system that holds the data | Not required by Article 30; the [data subject request workflow](template-dsar-workflow.md) uses it to find the data |
 | Business owner role | Role accountable for the activity | Role-based; not a named individual |
 | Privacy contact role | Role responsible for the privacy aspect | Typically the Data Protection Officer (organization-wide) or a domain privacy lead |
-| Controller, joint controller, representative, and DPO | Name and contact details of the controller and, where applicable, of the joint controller, the controller's representative, and the data protection officer (Article 30(1)(a)) | Private record only; the published template names nobody |
+| Controller, joint controller, representative, and DPO | Name and contact details of the controller and, where applicable, of the joint controller, the controller's representative, and the data protection officer (Article 30(1)(a)) | Private record only; the published template names nobody. With a joint controller, add the ID of the [joint controller arrangement](template-joint-controller-arrangement.md) (Article 26) |
 | Purposes of processing | All purposes for which the data is processed | One row may carry multiple purposes; granular description |
-| Lawful basis (per jurisdiction) | Lawful basis under each applicable regime | E.g. GDPR Art 6(1)(b) contract; PIPEDA Schedule 1 Principle 3 consent (CPPA s. 15 consent, from the lapsed Bill C-27, not in force) |
+| Lawful basis (per jurisdiction) | Lawful basis under each applicable regime | E.g. GDPR Art 6(1)(b) contract; PIPEDA Schedule 1 Principle 3 consent (CPPA s. 15 consent, from the lapsed Bill C-27, not in force). For legitimate interests, add the reference of the [legitimate interest assessment](template-legitimate-interest-assessment.md); for consent, a reference to the [consent register](framework-consent-management.md#consent-record) |
 | Categories of data subjects | Customer, employee, supplier, prospect, visitor, child, patient, etc. | Identify children separately where applicable |
 | Categories of personal data | Identifying, contact, demographic, financial, health, biometric, location, behaviour, derived | Identify special-category data separately |
 | Source of data | Subject directly, supplier, public source, derived, sensor | Where data is not collected from the subject, this triggers Article 14 information duty |
 | Recipients | Internal teams, processors, sub-processors, partners, joint controllers, regulators, including recipients in third countries or international organizations (Article 30(1)(d)) | Cross-reference to the subprocessor register |
-| Third-country transfers | Name of each third country or international organization, mechanism (adequacy, SCC, BCR, derogation), TIA reference; for a transfer under the second subparagraph of Article 49(1), the documentation of suitable safeguards (Article 30(1)(e)) | Cross-reference to the cross-border data flow register |
+| Third-country transfers | Name of each third country or international organization, also where a recipient there only has remote access, for example for support; mechanism (adequacy, SCC, BCR, derogation), TIA reference; for a transfer under the second subparagraph of Article 49(1), the documentation of suitable safeguards (Article 30(1)(e)) | Cross-reference to the cross-border data flow register |
 | Retention period | Per-purpose retention period | Cross-reference to the data retention schedule |
 | Deletion mechanism | Automated, manual, cascaded | Note whether deletion is enforceable end-to-end including backups, embeddings, caches |
 | Technical and organizational measures | Encryption at rest and in transit, access control, logging, pseudonymization, monitoring | High-level reference; not a control catalogue |
-| Risk tier | Tier classification under the organization's privacy risk methodology | Drives DPIA threshold |
-| DPIA reference | Identifier of the impact assessment if one is required | None if the activity is below threshold |
+| Risk tier | Tier classification under the organization's privacy risk methodology | Does not decide whether a DPIA is needed; the test in the next row does |
+| DPIA reference | Identifier of the impact assessment or, if none is required, of the record that says so, with its date | The test is in Sections 1 and 2 of the [DPIA template](template-dpia.md), which asks for a record of the result either way |
 | Last reviewed | Date of last ROPA review for this row | At least annually |
 
 ---
@@ -64,12 +65,13 @@ This template applies to every processing activity carried out by the organizati
 | Field | Description | Notes |
 | --- | --- | --- |
 | Activity ID | Unique identifier | Distinct from controller-view IDs |
+| Jurisdictions and system of record | The jurisdictions whose law applies to the activity, and the authoritative system that holds the data | Not required by Article 30 |
 | Processor, controllers, representatives, and DPO | Name and contact details of the processor or processors, of each controller (customer) on whose behalf the processor acts, and, where applicable, of the controller's or the processor's representative and the data protection officer (Article 30(2)(a)) | Private record only; public CC BY-SA 4.0 versions do not name controllers |
 | Categories of processing | The categories of processing carried out on behalf of each controller (Article 30(2)(b)) | For each controller |
 | Categories of personal data | As specified by the controller | The processor cannot expand scope without instruction |
 | Categories of data subjects | As specified by the controller | |
 | Sub-processors engaged | Sub-processor name (in private use), service, country, contract date | Cross-reference to the subprocessor register |
-| Transfers to third countries | Name of each third country or international organization, the mechanism per transfer, and the TIA reference; for a transfer under the second subparagraph of Article 49(1), the documentation of suitable safeguards (Article 30(2)(c)) | Cross-reference to cross-border data flow register |
+| Transfers to third countries | Name of each third country or international organization, also where a recipient there only has remote access; the mechanism per transfer, and the TIA reference; for a transfer under the second subparagraph of Article 49(1), the documentation of suitable safeguards (Article 30(2)(c)) | Cross-reference to cross-border data flow register |
 | Technical and organizational measures | TOMs the processor commits to in the data processing agreement | |
 | Contract reference | Data processing agreement identifier | Private record only |
 | Audit rights | As defined in the contract | |
@@ -90,8 +92,8 @@ This template applies to every processing activity carried out by the organizati
 
 ## Operating expectations
 
-1. ROPA entries are added when a new processing activity is launched and removed (or marked decommissioned) when the activity ends.
-2. Material changes to an activity (new purpose, new lawful basis, new third-country transfer, new sub-processor) require a ROPA update within the same review cycle.
+1. ROPA entries are added when a new processing activity is launched and marked decommissioned when the activity ends; item 4 says how long they are kept.
+2. Material changes to an activity (new purpose, lawful basis, category of data or data subjects, recipient, sub-processor, third country, or transfer mechanism) are entered when they happen, not at the next annual review. The GDPR sets no number of days. A sub-processor change is entered here and in the [subprocessor register](../supply-chain/register-subprocessor-template.md) at the same time; a transfer change, at the latest within the 10 business days that the [cross-border data flow register](register-cross-border-data-flow.md#register-governance) allows.
 3. The ROPA is reviewed at minimum annually and at every supervisory authority request.
 4. The populated ROPA is retained for the processing activity's active life plus five years after it ends (Active + 5 years), per the canonical [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md) (Processing records, Article 30 ROPA), or longer where regulatory or contractual rules apply.
 5. Supervisory authorities may request the populated ROPA; the Data Protection Officer owns submission within the authority's requested window.

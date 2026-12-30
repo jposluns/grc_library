@@ -2,7 +2,7 @@
 
 **Document Title:** Document Index and Classification Register\
 **Document Type:** Register\
-**Version:** 1.32.0\
+**Version:** 1.32.1\
 **Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -185,7 +185,7 @@ Documents are classified by their **primary** disposition. The small number that
 | Privacy | Annex | Brazil Privacy Requirements | [`privacy/jurisdictions/annex-privacy-brazil.md`](../privacy/jurisdictions/annex-privacy-brazil.md) | Data Protection Officer | Annual | LGPD | template |
 | Privacy | Annex | Latin America Privacy Requirements | [`privacy/jurisdictions/annex-privacy-latin-america.md`](../privacy/jurisdictions/annex-privacy-latin-america.md) | Data Protection Officer | Annual | Law 1581, Law 25326, Law 19628, Law 21719, Law 29733 | template |
 | Privacy | Annex | Mexico Privacy Requirements | [`privacy/jurisdictions/annex-privacy-mexico.md`](../privacy/jurisdictions/annex-privacy-mexico.md) | Data Protection Officer | Annual | LFPDPPP (2025, DOF 20-03-2025) | template |
-| Privacy | Annex | Chile Privacy Requirements | [`privacy/jurisdictions/annex-privacy-chile.md`](../privacy/jurisdictions/annex-privacy-chile.md) | Data Protection Officer | Annual | Ley 19.628 in its former text (consolidated 2023-05-09, ended 2026-11-30); the text as amended by Ley 21.719, applicable from 2026-12-01, is named but not covered | template |
+| Privacy | Annex | Chile Privacy Requirements | [`privacy/jurisdictions/annex-privacy-chile.md`](../privacy/jurisdictions/annex-privacy-chile.md) | Data Protection Officer | Annual | Ley 19.628 as amended by Ley 21.719 (applicable since 2026-12-01); former text in short, for events up to 2026-11-30 | template |
 | Privacy | Annex | Peru Privacy Requirements | [`privacy/jurisdictions/annex-privacy-peru.md`](../privacy/jurisdictions/annex-privacy-peru.md) | Data Protection Officer | Annual | Ley 29733 (2011, amended) + DS 016-2024-JUS | template |
 | Privacy | Annex | Colombia Privacy Requirements | [`privacy/jurisdictions/annex-privacy-colombia.md`](../privacy/jurisdictions/annex-privacy-colombia.md) | Data Protection Officer | Annual | Ley 1581 de 2012 + Decreto 1074 de 2015 (Cap 25/26) | template |
 | Privacy | Annex | Ecuador Privacy Requirements | [`privacy/jurisdictions/annex-privacy-ecuador.md`](../privacy/jurisdictions/annex-privacy-ecuador.md) | Data Protection Officer | Annual | LOPDP (RO 5S 459, 2021-05-26; Art 43 amended 2026) + Reglamento DE 904 (2023) | template |

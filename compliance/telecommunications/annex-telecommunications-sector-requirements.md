@@ -2,8 +2,8 @@
 
 **Document Title:** Telecommunications Sector Requirements Annex\
 **Document Type:** Annex\
-**Version:** 0.0.11\
-**Date:** 2026-12-29\
+**Version:** 0.1.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/README.md`](../README.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../policy-legal-and-regulatory-compliance.md), [`compliance/register-global-regulatory-applicability.md`](../register-global-regulatory-applicability.md), [`compliance/annex-nis-2-implementation.md`](../annex-nis-2-implementation.md), [`security/policy-information-security.md`](../../security/policy-information-security.md), [`security/standard-logging-and-monitoring.md`](../../security/standard-logging-and-monitoring.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](../../supply-chain/framework-supplier-and-cloud-governance.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../../risk/standard-third-party-and-supply-chain-risk.md), [`privacy/policy-privacy-and-data-governance.md`](../../privacy/policy-privacy-and-data-governance.md)\
@@ -45,9 +45,9 @@ Most jurisdictions impose telecoms-specific cybersecurity obligations that overl
 | Sector-specific cybersecurity duty | [`security/policy-information-security.md`](../../security/policy-information-security.md), supporting standards |
 | Network and information system security (controls catalogue) | [`operations/standard-network-security-and-segmentation.md`](../../operations/standard-network-security-and-segmentation.md), [`operations/standard-cloud-security-configuration-baseline.md`](../../operations/standard-cloud-security-configuration-baseline.md), [`security/standard-data-loss-prevention.md`](../../security/standard-data-loss-prevention.md) |
 | Security testing | [`security/standard-penetration-testing-and-red-team.md`](../../security/standard-penetration-testing-and-red-team.md) |
-| Vulnerability management with telecoms-specific severity criteria | [`security/procedure-vulnerability-management.md`](../../security/procedure-vulnerability-management.md) |
-| Incident notification to the sector regulator | Library incident procedure plus regulator-specific reporting template |
-| Board accountability for security duty | [`governance/charter-governance-library.md`](../../governance/charter-governance-library.md), [`governance/register-role-authority.md`](../../governance/register-role-authority.md) |
+| Vulnerability management with telecoms-specific severity criteria | [`security/procedure-vulnerability-management.md`](../../security/procedure-vulnerability-management.md) gives a general severity scale only; the telecoms criteria are a gap (gap 8). UK: see the patching times below |
+| Incident notification to the authorities and to subscribers | See the incident notices below. [`security/sop-incident-escalation-matrix.md`](../../security/sop-incident-escalation-matrix.md) (Special escalation triggers): CISO and Legal Counsel are told at once, whatever the severity, and Legal Counsel owns the notification unless the domain procedure assigns it elsewhere. [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../../privacy/procedure-data-protection-and-privacy-breach-response.md) (section 2.3) says who decides on and sends the notice of a personal data breach, and when it goes out without a decision; for the breaches in the notices below, the time limits there apply, not the time limit and the risk test of its section 6.2. The regulator's templates are a gap (gap 7) |
+| Board accountability for security duty | EU: the management body approves the cybersecurity measures, oversees them, and follows training (NIS 2 Article 20; see the [NIS 2 implementation annex](../annex-nis-2-implementation.md)). UK: a person or committee at board level, or equivalent, supervises the implementation of the security policy and ensures that those responsible for the security measures are managed effectively (regulation 10(2)(f) of the 2022 regulations). [`governance/register-role-authority.md`](../../governance/register-role-authority.md) gives general board roles only; the provider names the person or committee |
 | Annual sector security report | Outside library scope; regulator-template |
 | Penalties for non-compliance | Jurisdiction-specific |
 
@@ -55,7 +55,20 @@ EU specifics: under NIS 2, a provider of public electronic communications networ
 
 UK specifics: the Telecommunications (Security) Act 2021, the Electronic Communications (Security Measures) Regulations 2022, and the government's Telecommunications Security Code of Practice (December 2022); Ofcom is the regulator. The code sets three tiers by relevant turnover: Tier 1, £1 billion or more; Tier 2, £50 million or more but less than £1 billion; Tier 3, less than £50 million and not a micro-entity. A provider keeps its tier until its turnover has been outside the range for at least two years (code, paragraph 0.15). Tier 3 providers are not expected to follow the code, but the act and the regulations still bind them. The regulations do not apply to micro-entities; the security duties of the act do.
 
+UK patching times: a patch is deployed within a period appropriate to the severity of the risk (regulation 12(a)). The longest periods that the code gives for network equipment are in its Table 2 (paragraph 11.3), for example 14 days for a vulnerability that is exploited in the wild. They run from the supplier's release of the patch, not, as the library's own times do, from the confirmation and assignment of the finding. A decision that more than 14 days are appropriate is taken at an appropriate governance level and recorded in writing (regulation 12(c)).
+
 US specifics: CSRIC best practices; any FCC rules on cybersecurity reporting (check the current rules of the FCC); cyber incident reporting to CISA under CIRCIA, whose reporting duties take effect on the dates that the final rule of CISA sets (6 U.S.C. 681b(a)(7)). That rule was not yet published on 12 July 2026; check its current state.
+
+Incident notices:
+
+| Incident | To whom | By when |
+| --- | --- | --- |
+| EU: significant incident (NIS 2 Article 23(3)) | CSIRT or, where applicable, the competent authority; where appropriate, the recipients of the service | Early warning within 24 hours and notification within 72 hours of becoming aware; final report within one month of the notification; recipients without undue delay (NIS 2 Article 23; see the [NIS 2 implementation annex](../annex-nis-2-implementation.md)) |
+| EU: personal data breach at a provider of publicly available electronic communications services | Competent national authority; the subscriber or individual whose personal data or privacy it is likely to adversely affect | Authority: every breach, whatever the risk, within 24 hours of detection, where feasible, with missing information at the latest within three days of that first notice, and a reasoned justification for what is still missing then (Regulation (EU) No 611/2013, Article 2). Subscriber or individual: without undue delay after detection (Article 3), unless the authority is satisfied that the data were unintelligible to unauthorized persons (Article 4). A provider that delivers part of the service under contract, without a contract of its own with the subscribers, informs the contracting provider immediately (Article 5). The provider keeps an inventory of all breaches (ePrivacy Directive Article 4(4), as transposed) |
+| UK: personal data breach at a provider of a public electronic communications service | Information Commission; the subscriber or user whose personal data or privacy it is likely to adversely affect | Commission: every breach, whatever the risk, without undue delay and, where feasible, within 72 hours of becoming aware, with the reasons if later. Subscriber or user: without undue delay, unless the Commission is satisfied that the data were unintelligible to unauthorized persons. The provider keeps an inventory of all breaches (PECR, regulation 5A) |
+| EU: particular risk of a breach of network security. UK: significant risk to the security of the service that remains despite the measures taken | The subscribers | The texts set no time limit. The notice names the risk, the remedies or measures open to the subscriber, and their likely costs (ePrivacy Directive Article 4(2), as transposed; PECR, regulation 5(3)) |
+| UK: security compromise of the network or service | Ofcom, and users where the act requires it | The text of the act is not held in the reference base: check the current text and Ofcom's guidance <!-- ref-absence: Communications Act 2003 --> |
+| Elsewhere | The national regulator | Check the current rules |
 
 ---
 
@@ -81,9 +94,9 @@ Many jurisdictions impose specific telecoms-data-retention rules that overlay ge
 
 | Obligation | Library support |
 | --- | --- |
-| Retain defined categories of communications metadata for the statutory period | [`governance/standard-records-retention-and-destruction.md`](../../governance/standard-records-retention-and-destruction.md) provides the structure; the telecoms schedule is added as an overlay |
+| Retain defined categories of communications metadata for the statutory period | [`governance/standard-records-retention-and-destruction.md`](../../governance/standard-records-retention-and-destruction.md) provides the structure; the telecoms schedule is a gap (gap 3) |
 | Restrict access to retained data to authorized purposes | [`security/policy-identity-and-access-management.md`](../../security/policy-identity-and-access-management.md), [`security/standard-privileged-access-management.md`](../../security/standard-privileged-access-management.md) |
-| Destroy after the statutory period | [`governance/register-data-retention-schedule.md`](../../governance/register-data-retention-schedule.md) |
+| Destroy after the statutory period. EU: traffic data are erased or made anonymous when no longer needed for the transmission; for billing and interconnection payments they may be processed only until the end of the period in which the bill may lawfully be challenged or payment pursued (ePrivacy Directive Article 6(1) and (2), as transposed; UK: PECR, regulation 7), unless a law requires retention | Enter each telecoms period in [`governance/register-data-retention-schedule.md`](../../governance/register-data-retention-schedule.md) as a record-specific period: it then governs even where it is shorter than the default ([`governance/standard-records-retention-and-destruction.md`](../../governance/standard-records-retention-and-destruction.md), section 4), while a period that stands only in a sector annex can only lengthen (section 10). Destroy only after the hold check (section 8) |
 | Provide statistics to the regulator | Per the regulator template |
 
 EU: Court of Justice case law (Tele2 Sverige, La Quadrature du Net) restricts general retention; targeted retention may be lawful. National laws diverge.
@@ -100,12 +113,20 @@ In addition to general privacy regimes (GDPR, UK GDPR, PIPEDA, equivalents), tel
 
 | Obligation | Library support |
 | --- | --- |
-| ePrivacy obligations (cookies, traffic data, location data, marketing communications) | [`privacy/framework-consent-management.md`](../../privacy/framework-consent-management.md), [`privacy/register-cookie-and-tracker.md`](../../privacy/register-cookie-and-tracker.md) |
+| Cookies and similar technologies | [`privacy/framework-consent-management.md`](../../privacy/framework-consent-management.md), [`privacy/register-cookie-and-tracker.md`](../../privacy/register-cookie-and-tracker.md) |
+| Traffic data. EU: erasure (see overlay area 3); use for marketing electronic communications services or for value added services only with prior consent that can be withdrawn at any time; information on the types of data and the duration; access only for the persons and tasks that Article 6(5) lists (ePrivacy Directive Article 6(3) to (5), as transposed; UK: PECR, regulations 7 and 8). Itemized bills: the subscriber has the right to a bill without items (Article 7(1)) | [`privacy/framework-consent-management.md`](../../privacy/framework-consent-management.md) for asking, recording, and withdrawing consent; the rest is a gap (gap 9) |
 | Caller-line identification and presentation | Outside library scope |
 | Directory enquiry and subscriber-information rules | Per regulator |
-| Unsolicited marketing rules (PECR in UK; CAN-SPAM and TCPA in US; CASL in Canada) | [`privacy/template-privacy-notice.md`](../../privacy/template-privacy-notice.md) for transparency; product-specific configuration outside library |
-| Location-based service consent | [`privacy/framework-consent-management.md`](../../privacy/framework-consent-management.md) |
-| Subscriber identifier protection | [`security/standard-data-classification-and-handling.md`](../../security/standard-data-classification-and-handling.md) |
+| Unsolicited marketing rules (ePrivacy Directive Article 13 in the EU; PECR in UK; CAN-SPAM and TCPA in US; CASL in Canada) | [`privacy/framework-consent-management.md`](../../privacy/framework-consent-management.md) for consent, [`privacy/procedure-data-subject-rights-management.md`](../../privacy/procedure-data-subject-rights-management.md) for objections to direct marketing, [`privacy/template-privacy-notice.md`](../../privacy/template-privacy-notice.md) for transparency. None of them carries the rules of these laws: see the marketing rules below (gap 10) |
+| Location data other than traffic data. EU: only when anonymous, or with consent for a value added service, after information on the type of data, the purposes, the duration, and any third party; consent can be withdrawn at any time, and the user can refuse for a time, simply and free of charge, for each connection or transmission; only persons under the authority of the provider, or of the third party that provides the value added service, process the data, and only as far as that service needs (ePrivacy Directive Article 9, as transposed; UK: PECR, regulation 14). Emergency calls are an exception: for recognized emergency organizations, national procedures let the provider override a temporary refusal or missing consent, line by line, only to respond to such calls (Article 10(b); UK: regulation 16(2)(c)) | [`privacy/framework-consent-management.md`](../../privacy/framework-consent-management.md) for asking, recording, and withdrawing consent; the temporary refusal is a gap (gap 9) |
+| Subscriber identifier protection | [`security/standard-data-classification-and-handling.md`](../../security/standard-data-classification-and-handling.md): an identifier that is personal data is at least Confidential (section 4). The library has no handling rule specific to subscriber identifiers (gap 11) |
+
+Marketing rules, in the texts that the reference base holds:
+
+- **EU:** automated calls, fax, and electronic mail for direct marketing need prior consent; a seller may write to its own customers about similar products or services if they can object, free of charge, when the details are collected and in each message (ePrivacy Directive Article 13(1) and (2), as transposed). Other unsolicited marketing, such as live calls, is barred either without consent or towards those who do not wish it, as national law chooses (Article 13(3)). Marketing by electronic mail does not hide the sender and gives a valid address for objections (Article 13(4)).
+- **UK:** the same principle for electronic mail to individual subscribers (PECR, regulation 22, with its exceptions). Automated calls, and fax to individual subscribers, need prior consent (regulations 19 and 20). No unsolicited marketing fax to a corporate subscriber who has told the sender not to send it, or to a number on the register kept under regulation 25 (regulation 20(1)(b) and (c)). A marketing call does not withhold its number, or shows one on which the caller can be contacted (regulation 21(A1)). No unsolicited marketing call to a subscriber who has told the caller not to call, or to a number on the register kept under regulation 26 (regulation 21); stricter rules hold for claims management and pensions (regulations 21A and 21B).
+- **Canada:** a commercial electronic message needs express or implied consent, information that identifies the sender, and an unsubscribe mechanism (CASL, section 6), to which effect is given without delay and within 10 business days (section 11(3)).
+- **US:** CAN-SPAM and TCPA are not held in the reference base; check the current texts. <!-- ref-absence: CAN-SPAM | TCPA -->
 
 ---
 
@@ -118,7 +139,8 @@ Public communications providers must support emergency calling and operate to en
 | Emergency calls always free, prioritized, and accessible | Outside library scope; network design |
 | Caller location to emergency services per the national standard | Outside library scope |
 | Battery backup on customer premises equipment per regulator | Outside library scope |
-| Continuity targets and outage notification to regulator | [`resilience/framework-business-continuity-and-resilience.md`](../../resilience/framework-business-continuity-and-resilience.md), [`resilience/standard-business-continuity-and-disaster-recovery.md`](../../resilience/standard-business-continuity-and-disaster-recovery.md), [`resilience/plan-it-disaster-recovery.md`](../../resilience/plan-it-disaster-recovery.md) |
+| Continuity targets | [`resilience/framework-business-continuity-and-resilience.md`](../../resilience/framework-business-continuity-and-resilience.md), [`resilience/standard-business-continuity-and-disaster-recovery.md`](../../resilience/standard-business-continuity-and-disaster-recovery.md), [`resilience/plan-it-disaster-recovery.md`](../../resilience/plan-it-disaster-recovery.md) |
+| Outage notification to regulator | The regulator's thresholds and time limits are a gap (gap 4). Legal Counsel owns the notification, as for other incident notices ([`security/sop-incident-escalation-matrix.md`](../../security/sop-incident-escalation-matrix.md), Special escalation triggers); an outage that is a significant incident also falls under the incident notices of overlay area 1 |
 | Resilience reporting (e.g. ATIS Network Reliability Steering Committee) | Per regulator |
 
 ---
@@ -129,7 +151,7 @@ National security concerns have led to vendor- and country-specific restrictions
 
 | Obligation | Library support |
 | --- | --- |
-| Approved-vendor list per national security guidance | [`supply-chain/framework-supplier-and-cloud-governance.md`](../../supply-chain/framework-supplier-and-cloud-governance.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../../risk/standard-third-party-and-supply-chain-risk.md) |
+| Approved-vendor list per national security guidance | The list is a gap (gap 5). For supplier governance in general: [`supply-chain/framework-supplier-and-cloud-governance.md`](../../supply-chain/framework-supplier-and-cloud-governance.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../../risk/standard-third-party-and-supply-chain-risk.md) |
 | Specific vendor or country exclusions | National regime; e.g. UK Designated Vendor Direction; US Section 889 NDAA, Rip-and-Replace; EU 5G Toolbox |
 | Lifecycle attestation for critical components | [`dev-security/standard-software-composition-analysis.md`](../../dev-security/standard-software-composition-analysis.md) for SBOM elements |
 | Supply chain integrity reporting to the regulator | Per regulator |
@@ -152,11 +174,15 @@ Numbering plans and number portability are regulated.
 
 1. **Telecoms-specific cybersecurity duty register** mapping the local statute or licence condition to library artefacts.
 2. **Lawful interception procedure and roster**, with separation from commercial operations.
-3. **Telecoms data retention schedule** approved against the local statute.
+3. **Telecoms data retention schedule** approved against the local statute and entered in the retention register as record-specific periods.
 4. **Emergency calling resilience procedure** with outage notification windows.
 5. **Approved-vendor list and exclusion list** per national security guidance.
 6. **Numbering plan administration procedure.**
 7. **Sector-specific incident notification templates** per regulator.
+8. **Telecoms severity criteria and patching times** for the vulnerability management procedure.
+9. **Traffic and location data procedure**: erasure, access, information to users, and temporary refusal.
+10. **Marketing rules** of each jurisdiction in which the provider markets.
+11. **Handling rule for subscriber identifiers.**
 
 ---
 
@@ -166,9 +192,11 @@ Numbering plans and number portability are regulated.
 | --- | --- | --- |
 | EU EECC | Directive (EU) 2018/1972 | European Electronic Communications Code |
 | EU ePrivacy Directive | 2002/58/EC and national transpositions | Sector privacy |
+| EU telecoms breach notification | Regulation (EU) No 611/2013 | Notice of personal data breaches |
 | EU NIS 2 | (EU) 2022/2555 | Cybersecurity for public electronic communications |
 | UK Telecommunications (Security) Act 2021 | UK statute | Security duty |
 | UK PECR | SI 2003/2426 | ePrivacy transposition |
+| Canada CASL | S.C. 2010, c. 23 | Commercial electronic messages |
 | US Communications Act, FCC rules | 47 CFR | Sector framework |
 | US CALEA | 47 USC 1001-1010 | Lawful interception |
 | Canada Telecommunications Act | S.C. 1993, c. 38 | Sector framework |

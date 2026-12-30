@@ -2,8 +2,8 @@
 
 **Document Title:** Coverage Gap Analysis Register\
 **Document Type:** Register\
-**Version:** 1.1.65\
-**Date:** 2026-12-29\
+**Version:** 1.2.0\
+**Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/register-document-index-and-classification.md`](register-document-index-and-classification.md), [`governance/register-canonical-citations.md`](register-canonical-citations.md), [`governance/register-glossary.md`](register-glossary.md), [`README.md`](../README.md), [`.working/TODO.md`](../.working/TODO.md)\
@@ -83,7 +83,7 @@ The library's privacy domain has 30 jurisdiction-specific annexes in [`privacy/j
 | Jurisdiction | Coverage | Status | Planned target | Notes |
 | --- | --- | --- | --- | --- |
 | Argentina (PDPA 2025 update) | Partial | Planned | TODO backlog: privacy jurisdiction gaps | Existing Latin America annex; Argentina-specific update pending |
-| Chile | Partial | In library | n/a | The dedicated annex [`privacy/jurisdictions/annex-privacy-chile.md`](../privacy/jurisdictions/annex-privacy-chile.md) covers Ley 19.628 in its former text, which ended on 30 November 2026; the text as amended by Ley 21.719, applicable since 1 December 2026, is summarized in its currency note but not yet covered in full |
+| Chile | Substantive | In library | n/a | The dedicated annex [`privacy/jurisdictions/annex-privacy-chile.md`](../privacy/jurisdictions/annex-privacy-chile.md) covers Ley 19.628 as amended by Ley 21.719, applicable since 1 December 2026, and in short the former text for earlier events; not the rules for public bodies, the regulations, or the instructions of the Agencia |
 | Saudi Arabia (PDPL 2023 update) | Substantive | In library | n/a | Dedicated annex [`privacy/jurisdictions/annex-privacy-saudi-arabia.md`](../privacy/jurisdictions/annex-privacy-saudi-arabia.md) reflects the 2023 implementing regulations (in force September 2023): automated-processing, breach, transfer, and penalty provisions |
 | Mexico (LFPDPPP 2025) | Substantive | In library | n/a | Dedicated standalone annex [`privacy/jurisdictions/annex-privacy-mexico.md`](../privacy/jurisdictions/annex-privacy-mexico.md) (2025 LFPDPPP, Secretaría Anticorrupción y Buen Gobierno authority, ARCO rights, UMA fines); the Latin America annex Mexico section defers to it |
 | Israel | None | Deferred | TODO backlog: privacy jurisdiction gaps | Privacy Protection Law and 2024 amendments |
@@ -93,7 +93,7 @@ The library's privacy domain has 30 jurisdiction-specific annexes in [`privacy/j
 
 ### 2.2 Trade-security jurisdictions (trusted-trader programmes)
 
-The library currently covers 4 of approximately 94 trusted-trader programmes globally.
+The library currently covers four trusted-trader programmes: BASC, US CTPAT, UK AEO, and Canada PIP. For scale: the AEO Compendium of the World Customs Organization (WCO), 2020 edition, counts 97 operational AEO programmes and 20 under development; BASC is not in it. Check the current edition before you quote these figures.
 
 | Jurisdiction / programme | Coverage | Status | Planned target | Notes |
 | --- | --- | --- | --- | --- |
@@ -110,7 +110,7 @@ The library currently covers 4 of approximately 94 trusted-trader programmes glo
 | Korea AEO | Referenced | Planned | TODO backlog: logistics country / programme expansion | Named in the logistics README's candidates list and in the supply-chain matrix's CTPAT mutual-recognition cell; no operational detail |
 | New Zealand SES (Secure Exports Scheme) | Referenced | Planned | TODO backlog: logistics country / programme expansion | Named in the logistics README's candidates list and the glossary; no operational detail |
 | China AEO | None | Planned | TODO backlog: logistics country / programme expansion |  |
-| ~80 other WCO Member AEO programmes | None | Deferred | n/a | Cataloged in WCO AEO Compendium; added as adopters require |
+| Other WCO Member AEO programmes | None | Deferred | n/a | Cataloged in WCO AEO Compendium; added as adopters require |
 
 ### 2.3 Financial-services jurisdictions
 
@@ -146,7 +146,7 @@ The `ai/jurisdictions/` structure (parallel to `privacy/jurisdictions/`) was fou
 | --- | --- | --- | --- | --- |
 | EU (AI Act 2024/1689) | Substantive | In library | n/a | Dedicated jurisdiction annex [`ai/jurisdictions/annex-ai-european-union.md`](../ai/jurisdictions/annex-ai-european-union.md) (per-regime consolidated view: operator roles, risk tiers, obligation chains, timeline, penalties), founding the `ai/jurisdictions/` structure |
 | Australia | Substantive | In library | n/a | Dedicated jurisdiction annex [`ai/jurisdictions/annex-ai-australia.md`](../ai/jurisdictions/annex-ai-australia.md) (Privacy Act automated-decision transparency amendments, in force since 10 December 2026, plus the Voluntary AI Safety Standard) |
-| Canada | Substantive | In library | n/a | Dedicated jurisdiction annex [`ai/jurisdictions/annex-ai-canada.md`](../ai/jurisdictions/annex-ai-canada.md) (Treasury Board Directive on Automated Decision-Making, plus provincial and sectoral instruments). AIDA is treated as LAPSED, re-confirmed dead upstream 2026-07-24, so it is a struck candidate rather than an open gap (a struck candidate in the TODO backlog's AI-jurisdiction-overlays item) |
+| Canada | Substantive | In library | n/a | Dedicated jurisdiction annex [`ai/jurisdictions/annex-ai-canada.md`](../ai/jurisdictions/annex-ai-canada.md) (Treasury Board Directive on Automated Decision-Making, plus provincial and sectoral instruments). AIDA is not in force and is no open gap: it was part of Bill C-27, which lapsed on 6 January 2025 (Canada AIDA row of the [canonical citations register](register-canonical-citations.md)) |
 | Malaysia | Substantive | In library | n/a | Dedicated jurisdiction annex [`ai/jurisdictions/annex-ai-malaysia.md`](../ai/jurisdictions/annex-ai-malaysia.md) (National Guidelines on AI Governance and Ethics, MOSTI, 2024, revised November 2024: seven voluntary principles, guidance by stakeholder group; no legal duty) |
 | Singapore | Substantive | In library | n/a | Two dedicated jurisdiction annexes, [`ai/jurisdictions/annex-ai-singapore.md`](../ai/jurisdictions/annex-ai-singapore.md) (Model AI Governance Framework for Generative AI) and [`ai/jurisdictions/annex-ai-singapore-agentic-ai.md`](../ai/jurisdictions/annex-ai-singapore-agentic-ai.md) (Model AI Governance Framework for Agentic AI); both frameworks are advisory rather than legislation |
 | US California (CCPA ADMT) | Substantive | In library | n/a | Dedicated jurisdiction annex [`ai/jurisdictions/annex-ai-us-california.md`](../ai/jurisdictions/annex-ai-us-california.md) (11 CCR Article 11 sections 7200 to 7222: pre-use notice, opt-out, access, human-appeal alternative), the canonical home for the CCPA ADMT limb; the US privacy annex keeps the risk-assessment and cybersecurity-audit slices |
@@ -171,7 +171,7 @@ Regulations and frameworks named in the library but without dedicated operationa
 | ISO 22301:2019 (business continuity) | Substantive | In library | n/a | Throughout resilience domain |
 | ISO 31000:2018 (risk management) | Substantive | In library | n/a | Throughout risk domain |
 | ISO 14001 (environmental management) | Referenced | Out of scope | n/a | ESG content references it (e.g. the IT-financial-management standard's sustainability crosswalk); not in scope for dedicated treatment |
-| PCI DSS 4.0.1 | Referenced | Deferred | Backlog candidate: PCI DSS payments annex (not currently scheduled in TODO; the financial-services TODO item covers country regulators only) | Payments-specific; would fit under financial-services or as a sector annex |
+| PCI DSS 4.0.1 | Partial | Deferred | Backlog candidate: PCI DSS payments annex (not currently scheduled in TODO; the financial-services TODO item covers country regulators only) | Payments-specific. The PCI DSS section of the [financial-services annex](../compliance/financial-services/annex-financial-services-sector-requirements.md) explains the scope and maps the 12 requirements, by group, to library documents or control areas; the dedicated payments annex remains the gap |
 | Basel III | Referenced | Deferred | Backlog candidate: Basel III banking annex (not currently scheduled in TODO; the financial-services TODO item covers country regulators only) | Banking-specific; would fit under financial-services |
 | IEC 62443 (OT security) | Partial | Deferred | Backlog candidate: IEC 62443 depth annex (not currently scheduled in TODO; the OT suite itself is in the library, see section 5, Technical capability areas) | High-priority for industrial/energy/logistics sectors. The OT/ICS Security Standard in [`operations/ot/`](../operations/ot/) aligns to IEC 62443 as its primary framework, with zone and conduit risk assessment per part 3-2 and security-level targets and achievement per part 3-3 (current editions: IEC 62443-3-2:2020 and IEC 62443-3-3:2013); the dedicated depth annex remains the gap |
 | NERC CIP | Referenced | Planned | TODO backlog: energy and utilities country regulator overlays | High-priority for energy sector |
@@ -244,7 +244,7 @@ Within the library's doctype vocabulary, some types are under-represented relati
 
 | Capability | Coverage | Status | Notes |
 | --- | --- | --- | --- |
-| Adopter quickstart templates per profile | Partial | Planned | Backlog candidate: per-profile quickstarts (not currently scheduled in TODO). The general quickstart and the startup roadmap are in governance/ and serve the capability generically; the per-profile variants remain the gap |
+| Adopter quickstart templates per profile | Partial | Planned | Backlog candidate: per-profile quickstarts (not currently scheduled in TODO). The [general quickstart](template-quickstart.md) and the [startup roadmap](template-startup-roadmap.md) serve the capability generically. The roadmap replaces profiles with a core baseline plus modules (its Scope section), so it is open whether per-profile variants are still wanted; the Governance Library Maintainer decides |
 | Interactive maturity assessment | Partial | Planned | Backlog candidate: interactive maturity assessment (not currently scheduled in TODO). The maturity self-assessment template ([`governance/template-maturity-self-assessment.md`](template-maturity-self-assessment.md)) and the static scorecard serve the assessment capability; interactivity itself remains the gap |
 | Implementation roadmap templates | Partial | Planned | Backlog candidate: further roadmap templates (not currently scheduled in TODO). The implementation roadmap and the startup roadmap are in governance/; further profile- or sector-specific templates remain the gap |
 | Decision-tree adopter navigator | Substantive | In library | [`governance/decision-tree.md`](decision-tree.md) |
