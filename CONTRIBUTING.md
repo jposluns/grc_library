@@ -2,8 +2,8 @@
 
 **Document Title:** Contributing to the GRC Documentation Library\
 **Document Type:** Guideline\
-**Version:** 1.4.0\
-**Date:** 2026-12-29\
+**Version:** 1.4.1\
+**Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](README.md), [`governance/specification-master-project.md`](governance/specification-master-project.md), [`governance/specification-ingestion.md`](governance/specification-ingestion.md), [`SECURITY.md`](SECURITY.md), [`NOTICE.md`](NOTICE.md), [`AUTHORS.md`](AUTHORS.md), [`.working/CHANGELOG.md`](.working/CHANGELOG.md)\
@@ -76,7 +76,7 @@ The most common net-new artefact is an overlay for a sector or jurisdiction the 
 4. **Update the index and domain README.** Every new active document must appear in [`governance/register-document-index-and-classification.md`](governance/register-document-index-and-classification.md) and in its domain's [`README.md`](README.md) Active Documents table. If the change adds, moves, or retitles a document or edits its Related Documents, also run `python3 .web/build.py` and commit the refreshed [`.web/corpus-link-manifest.md`](.web/corpus-link-manifest.md), the generated list of every corpus target the public website links; do not edit it by hand.
 5. **Bump versions appropriately.** Patch (`x.y.z` increments the patch segment) for corrections; minor (`x.y.0`) for additive changes, including substantive content additions and policy revisions that add a requirement or permission; major (`x.0.0`) for breaking changes that remove, reverse, or invalidate content or a requirement others rely on (major = breaking, minor = additive, patch = correction), under the per-document rule in the Version numbering section of [`governance/specification-ingestion.md`](governance/specification-ingestion.md).
 6. **Open a pull request.** Reference the issue. Describe what changed and why. Note any version flags raised. List any new external framework references.
-7. **CI must pass.** GitHub Actions runs a subset of the audit programme and the per-PR delta gates on each pull request. The full audit programme runs on the project's local server, which posts the `local-quality` commit status. Merge requires both.
+7. **CI must pass.** GitHub Actions runs a subset of the audit programme and the per-PR delta gates on each pull request. The full audit programme runs on the project's local server, which posts the `local-quality` commit status. Merge into this project requires both. The server's configuration is not in this repository, so a fork does not have it: a fork runs the full audit programme as a required check of its own, with the three commands that the adopter guide gives ([`.claude/skills/corpus-management/docs/adopter-guide.md`](.claude/skills/corpus-management/docs/adopter-guide.md), under "Running the full audit programme as your fork's own check").
 
 ## Reporting content issues without contributing a fix
 

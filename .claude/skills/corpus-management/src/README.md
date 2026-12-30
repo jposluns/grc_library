@@ -298,6 +298,19 @@ earlier repository on 2026-09-26, the manifest version was re-baselined from 0.6
 covering 79 earlier pack changes that had shipped without a bump, plus that change.
 
 ## Release history
+- **0.25.0:** gates 21 and 22 (`tools/gate_lint_secrets_in_content.py`,
+  `tools/gate_lint_pii_in_content.py`) read every line, inside a fenced code block or not, and
+  `scan` raises `UnicodeError` for a file that is not UTF-8 text or holds a NUL byte, where it
+  returned no findings before; the wrapper names the file and refuses to pass, as it does for a
+  file that cannot be read. The secret `scan` takes a new optional argument, `binary_ok`, which reads
+  a file holding a NUL byte, or opening with one of the new `BINARY_HEADERS`, as bytes and as
+  UTF-16, and its findings show at most half of a match. It raises `OSError` for a file over the
+  new `MAX_BYTES`. The new `scan_bytes` checks content that is not in a file: the wrapper gives
+  it what a git index holds and the work tree does not. `SECRET_PATTERNS` find a key joined to
+  the text before it. The clauses `core/rules/secret-content.md` and
+  `core/rules/pii-content.md` state this, and state that the secret check covers every tracked
+  file and that the personal data check does not print a value. Changed from 0.24.1: a key or
+  personal data inside a code fence, and a file that cannot be decoded, passed and now fail.
 - **0.24.1:** seven engines report shapes they passed without reading. Gate 3,
   in `tools/gate_lint_links.py`, reads links with a title or a space in a `<target>`, and
   reference definitions whose target names a path, outside inline code spans and, for a

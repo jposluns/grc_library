@@ -2,8 +2,8 @@
 
 **Document Title:** Adopter Guide\
 **Document Type:** Guide\
-**Version:** 1.3.44\
-**Date:** 2026-12-29\
+**Version:** 1.4.0\
+**Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](../../../../README.md), [`governance/register-document-index-and-classification.md`](../../../../governance/register-document-index-and-classification.md), [`governance/decision-tree.md`](../../../../governance/decision-tree.md), [`governance/worked-example.md`](../../../../governance/worked-example.md), [`.claude/skills/corpus-management/docs/worked-example-adoption.md`](worked-example-adoption.md), [`.claude/skills/corpus-management/docs/adopter-guide-multi-entity.md`](adopter-guide-multi-entity.md), [`governance/specification-master-project.md`](../../../../governance/specification-master-project.md)\
@@ -38,6 +38,8 @@ The split is by term class: external acronyms / regulators / standards in the Gl
 Adopting organizations should fork or copy the library, adapt the artefacts to their environment, and maintain the adaptation as part of their own internal governance. The library does not become your governance programme by being copied; the artefacts are a starting structure that your organization must operate, evidence, and accept residual risk against.
 
 You are not required to adopt the entire library. Most organizations will adopt a subset that matches their domain, sector, jurisdiction, and operating model.
+
+**Never commit credentials.** Never commit a password, a key, a token, or any other credential: not in an overlay, not in any other file, and not in a private repository, whatever a check reports. A check can miss a credential. Keep credentials in a secret manager, and commit at most a reference to where each one is kept. If one is committed by mistake, revoke and replace it at once: deleting the file does not remove it from the repository's history. In this guide, an overlay is a set of your own files, kept apart from the library's files, that holds your organization's values, such as which person holds which role.
 
 ## Three adoption modes
 
@@ -213,7 +215,23 @@ A customized fork hits three recurring cases the pull does not resolve on its ow
 
 ### Running the audit toolchain on your fork
 
-Some audit gates are calibrated for this library's organization-neutral public corpus and will raise false positives once you insert real values. In particular, [`.claude/skills/corpus-management/tools/lint-pii-in-content.py`](../tools/lint-pii-in-content.py) and [`.claude/skills/corpus-management/tools/lint-secrets-in-content.py`](../tools/lint-secrets-in-content.py) will flag the real role-holders, names, internal system names, or credentials a fork legitimately carries. Keep organization-specific values in a private overlay directory the linters do not scan (add your top-level overlay directory's bare name to `extra_exempt_dirs` in the committed [`.claude/skills/corpus-management/adopter-config.json`](../adopter-config.json), which the value scanners (PII, secrets, placeholder) and essentially all corpus content gates honour, so you never edit tool source that conflicts on upstream pulls; each entry is matched top-level-anchored and directory-only (it exempts only a directory of that name directly under the repository root, never a nested directory and never a file), and a shipped corpus or tooling directory name is rejected, so the config can never blind a gate over shipped library content. A few gates with their own independent file discovery (such as the gate-count-consistency and required-sections checks) still scan your overlay and may echo lines from it in their output, so keep genuinely sensitive credentials out of the committed fork entirely rather than relying on this exemption alone), or keep those values out of the committed fork entirely. Relax or scope a gate only with a documented deviation, per the upstream-tracking guidance above.
+Never commit a credential, in an overlay or anywhere else, whatever a gate reports. If the secret gate reports a real credential, revoke and replace it; do not move it to a place the gate does not read. The rest of this section is about other values of your organization.
+
+Some audit gates are calibrated for this library's organization-neutral public corpus and report findings once you insert real values. For example, [`.claude/skills/corpus-management/tools/lint-pii-in-content.py`](../tools/lint-pii-in-content.py) reports e-mail addresses, phone numbers in the United States format, and public IPv4 addresses, and [`.claude/skills/corpus-management/tools/lint-secrets-in-content.py`](../tools/lint-secrets-in-content.py) reports text that has the form of a credential. No gate finds every such value: the PII gate does not look for people's names, for example. Keep the values of your organization in an overlay, apart from the library's files. Do not commit that overlay to a public fork: whatever you commit there is published, whether a gate reads it or not.
+
+If the overlay is a directory in your clone, you can tell the gates to skip it: add its bare name to `extra_exempt_dirs` in the committed [`.claude/skills/corpus-management/adopter-config.json`](../adopter-config.json), so that you never edit tool source that conflicts on upstream pulls. The PII and placeholder gates and most other content gates honour the entry; the secret gate does not, and reads every file that git tracks. It exempts only a directory of that name directly under the repository root, never a nested directory and never a file, and the name of a shipped corpus or tooling directory is rejected. A few gates that find files in their own way (such as the gate-count-consistency and required-sections checks) still read the overlay and can print lines from it. Relax or scope a gate only with a documented deviation, per the upstream-tracking guidance above.
+
+### Running the full audit programme as your fork's own check
+
+The pull-request workflow that this library ships, `.github/workflows/quality.yml`, runs only a subset of the audit gates. In the original project, a private server runs all of them and posts the result as a commit status named `local-quality`. The configuration of that server is not in this repository, so your fork does not have it. Until you add a check of your own, a pull request in your fork can merge without the full audit programme, which includes the regression tests of the gates themselves. The check consists of three commands, run from the repository root:
+
+```
+.claude/skills/corpus-management/tools/run_all_audits.sh
+python3 .claude/skills/corpus-management/tools/run-linter-regression.py --verify-shards 6
+python3 .web/build.py --check
+```
+
+They need Python 3.14 or newer, the packages in `requirements.txt`, and a clone with its full git history, because some gates read commit dates. On GitHub, put them in a workflow file of your own that runs on pull requests, and make its job a required status check for your main branch. Do not add them to `quality.yml`: a gate compares the steps of that file with a fixed list. You can copy the steps from `.github/workflows/nightly-sweep.yml`, which runs the same three commands on a schedule or by hand, but blocks no merge.
 
 ### Declaring your own Claude Code files to the plugin-split gate
 
@@ -234,6 +252,10 @@ If your fork cites a control the relevant framework's registry does not carry (a
 3. Re-run the gate that flagged the code to confirm it now accepts your citation, then record the addition and its provenance in your local change record. Keep the change in your fork; do not expect it upstream unless the corpus adopts that framework and edition.
 
 One registry is generated rather than hand-maintained: the OWASP ASVS and MITRE CWE identifiers behind the alignment-citation existence gate live in [`.claude/skills/corpus-management/tools/alignment_citation_ids.json`](../tools/alignment_citation_ids.json), produced by [`.claude/skills/corpus-management/tools/build-alignment-citation-registry.py`](../tools/build-alignment-citation-registry.py) from held source files, with the expected counts and digests pinned in [`.claude/skills/corpus-management/tools/alignment_citation_reference.py`](../tools/alignment_citation_reference.py). Editing the JSON by hand fails that module's load by design. Each held ASVS edition is its own entry (the current 5.0.0 and the retained 4.0.3), and the gate validates ASVS citations against their union, so a legacy identifier of a held edition is not reported as fabricated. To carry a different edition, point the generator's source paths at the edition you hold, regenerate, and update the pins from the values the generator prints; the generator refuses a source that is truncated or breaks the edition's section structure.
+
+## Before you publish a website from your fork
+
+The `.web/` directory builds the public website of the original project and carries that project's identity: its name, logos, site address, and repository address, links to its owner's profiles and to the owner's privacy and security pages, and, in the `security.txt` file it writes, the owner's contact address for security reports. Change all of this before you publish a website from your fork. Otherwise your site presents itself as the original, and a person who reports a vulnerability in your site writes to someone who cannot correct it. In `.web/build.py`, start with `SITE_BASE`, `GITHUB_BLOB_BASE`, `GITHUB_REPO_ROOT`, `_REPO_OWNER`, `_REPO_NAME`, and `SECURITY_TXT`. The page templates repeat the same values: `git grep -n -i -e grclibrary -e posluns -e orcid -- .web` lists the lines to check. Some tests and gates expect the original's values, so correct those in the same change. Keep the attribution that the licence requires (see `NOTICE.md`). If you do not publish a website, you can leave `.web/` as it is.
 
 ## When to file an issue upstream
 

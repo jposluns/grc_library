@@ -49,7 +49,7 @@
 schema = 1
 
 load = [
-  # P->R (316 load(s)): plugin code and text that read project paths; the resolver step converts each to the project configuration
+  # P->R (315 load(s)): plugin code and text that read project paths; the resolver step converts each to the project configuration
   { source = ".claude/commands/claim-fit.md", target = ".claude/skills/corpus-management/tools/run_all_audits.sh", route = "P->R" },
   { source = ".claude/commands/matrix-fit.md", target = ".claude/skills/corpus-management/tools/run_all_audits.sh", route = "P->R" },
   { source = ".claude/commands/reference-audit.md", target = ".claude/skills/corpus-management/tools/run_all_audits.sh", route = "P->R" },
@@ -211,7 +211,6 @@ load = [
   { source = ".claude/skills/corpus-management/src/tools/gate_lint_positional_backlog_tokens.py", target = ".claude/aiqt/tools/aiqt_corpus.py", route = "P->R" },
   { source = ".claude/skills/corpus-management/src/tools/gate_lint_required_sections.py", target = ".claude/aiqt/tools/aiqt_corpus.py", route = "P->R" },
   { source = ".claude/skills/corpus-management/src/tools/gate_lint_retention_consistency.py", target = ".claude/aiqt/tools/aiqt_corpus.py", route = "P->R" },
-  { source = ".claude/skills/corpus-management/src/tools/gate_lint_secrets_in_content.py", target = ".claude/aiqt/tools/aiqt_corpus.py", route = "P->R" },
   { source = ".claude/skills/corpus-management/src/tools/gate_lint_section_anchors.py", target = ".claude/aiqt/tools/aiqt_corpus.py", route = "P->R" },
   { source = ".claude/skills/corpus-management/src/tools/gate_lint_section_placement.py", target = ".claude/aiqt/tools/aiqt_corpus.py", route = "P->R" },
   { source = ".claude/skills/corpus-management/src/tools/gate_lint_shall_near_uncertainty.py", target = ".claude/aiqt/tools/aiqt_corpus.py", route = "P->R" },
@@ -1381,6 +1380,11 @@ note = "a comment example"
 source = ".claude/skills/corpus-management/specs/specification-audit-programme.md"
 target = ".claude/hooks/nmw-actionable"
 note = "prose"
+
+[[unshipped]]
+source = ".claude/skills/corpus-management/tests/test_linters.py"
+target = ".claude/commands/run.md"
+note = "test fixture text"
 
 [[unshipped]]
 source = ".claude/skills/corpus-management/tests/test_linters.py"
@@ -2717,9 +2721,9 @@ note = "declared from reading the source: a search script listed the lines namin
 [[dynamic]]
 source = ".claude/skills/corpus-management/tools/lint-pii-in-content.py"
 loads = [
-  { path = ".claude/skills/corpus-management/src/tools/gate_lint_pii_in_content.py", line = 147, text = "import gate_lint_pii_in_content" },
-  { path = ".claude/skills/corpus-management/tools/aiqt_bootstrap.py", line = 74, text = "import aiqt_bootstrap" },
-  { path = ".claude/skills/corpus-management/tools/lint_common.py", line = 75, text = "from lint_common import guard_explicit_paths_cwd, REPO_ROOT, iter_targets, refuse_vanished, scan_listed" },
+  { path = ".claude/skills/corpus-management/src/tools/gate_lint_pii_in_content.py", line = 152, text = "import gate_lint_pii_in_content" },
+  { path = ".claude/skills/corpus-management/tools/aiqt_bootstrap.py", line = 79, text = "import aiqt_bootstrap" },
+  { path = ".claude/skills/corpus-management/tools/lint_common.py", line = 80, text = "from lint_common import guard_explicit_paths_cwd, REPO_ROOT, iter_targets, refuse_unread, refuse_vanished, scan_listed" },
 ]
 note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs); removed: check-pr-attribution.py, lint-internal-references.py, lint-secrets-in-content.py (a name in its list of files the scan exempts, compared with each scanned file name; not a load)"
 
@@ -2773,9 +2777,9 @@ note = "declared from reading the source: a search script listed the lines namin
 [[dynamic]]
 source = ".claude/skills/corpus-management/tools/lint-secrets-in-content.py"
 loads = [
-  { path = ".claude/skills/corpus-management/src/tools/gate_lint_secrets_in_content.py", line = 84, text = "import gate_lint_secrets_in_content" },
-  { path = ".claude/skills/corpus-management/tools/aiqt_bootstrap.py", line = 49, text = "import aiqt_bootstrap" },
-  { path = ".claude/skills/corpus-management/tools/lint_common.py", line = 50, text = "from lint_common import guard_explicit_paths_cwd, REPO_ROOT, iter_targets, refuse_vanished, scan_listed" },
+  { path = ".claude/skills/corpus-management/src/tools/gate_lint_secrets_in_content.py", line = 107, text = "import gate_lint_secrets_in_content" },
+  { path = ".claude/skills/corpus-management/tools/aiqt_bootstrap.py", line = 70, text = "import aiqt_bootstrap" },
+  { path = ".claude/skills/corpus-management/tools/lint_common.py", line = 71, text = "from lint_common import guard_explicit_paths_cwd, REPO_ROOT, IndexFile, index_files, is_exempt_file, iter_targets, refuse_unread, refuse_vanished, scan_listed, staged_versions, walk_files_pruned" },
 ]
 note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs)"
 

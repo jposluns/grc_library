@@ -177,7 +177,8 @@ repos:
         entry: python3 .claude/skills/corpus-management/tools/lint-secrets-in-content.py
         language: system
         pass_filenames: false
-        files: \.(md|py|yaml|yml|json|toml|txt)$
+        # No file filter: a commit that holds only a .env or a script is checked too.
+        always_run: true
 
       - id: lint-pii-in-content
         name: PII pattern audit
