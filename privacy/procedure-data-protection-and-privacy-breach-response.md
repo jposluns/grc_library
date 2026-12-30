@@ -2,7 +2,7 @@
 
 **Document Title:** Data Protection and Privacy Breach Response Procedure\
 **Document Type:** Procedure\
-**Version:** 3.1.0\
+**Version:** 4.0.0\
 **Date:** 2026-12-30\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -63,7 +63,7 @@ The CISO and Data Protection Officer are jointly responsible for initiating brea
 
 ### 2.3 Who decides on a notice to an authority or to the people concerned
 
-1. If possibly only a processor, the organization tells the controller at once (section 6.3); if plainly so, others only if a law binds it. Otherwise, Legal Counsel decides on each notice after the DPO's written advice; the DPO sends it. If the DPO cannot be reached, the stand-in named in advance by executive management, or else executive management itself, acts as DPO.
+1. If possibly only a processor, the organization tells the controller at once (section 6.3); if plainly so, others only if a law binds it. Otherwise, Legal Counsel decides on each notice after the DPO's written advice; the DPO sends it. If the DPO cannot be reached, the stand-in named in advance by executive management, or, if the stand-in cannot be reached either, executive management itself, acts as DPO. If no stand-in was named, an outside privacy lawyer gives the advice, and executive management itself only decides (item 2) and sends the notice, also in the case of item 3.
 2. If the DPO disagrees, even after Legal Counsel's decision, or nothing is decided at half of the legal time, the DPO at once asks executive management. Until it decides, no other decision counts, and item 3 runs. Its decision ends the disagreement; only new facts or an authority reopen a case (item 1).
 3. Without a decision or approved text 12 hours before the legal time ends, the DPO sends the notice, even if the duty is unclear. Where a law sets none, as GDPR for telling people, this happens 24 hours after awareness. Later, it goes without undue delay unless a decision that no law requires it comes first.
 4. Nothing excuses undue delay. No other page's approval, such as the CEO's, holds back a legally required notice. A notice waits only while a law demands it. Where a law merely allows it, Legal Counsel, or executive management if asked, decides; undecided, it goes. Only what the breach record holds counts.

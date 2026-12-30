@@ -2,7 +2,7 @@
 
 **Document Title:** Document Index and Classification Register\
 **Document Type:** Register\
-**Version:** 1.31.2\
+**Version:** 1.32.0\
 **Date:** 2026-12-30\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -427,6 +427,7 @@ Documents are classified by their **primary** disposition. The small number that
 | Risk | Template | Quantum Risk Assessment Template | [`risk/template-quantum-risk-assessment.md`](../risk/template-quantum-risk-assessment.md) | Chief Risk Officer | Annual and upon material change to the cryptographic inventory or threat assessment | Quantum risk prioritization, data confidentiality lifetime, migration phase mapping | template |
 | Compliance | Annex | EU Cyber Resilience Act Annex | [`compliance/annex-eu-cyber-resilience-act.md`](../compliance/annex-eu-cyber-resilience-act.md) | Chief Compliance Officer | Annual and upon amendment | EU Cyber Resilience Act (EU) 2024/2847, Commission Guidance C/2026/6013, EHDS Regulation (EU) 2025/327, NIS 2 (EU) 2022/2555, EU AI Act, GDPR | template |
 | Compliance | Annex | EU Data Act Annex | [`compliance/annex-eu-data-act.md`](../compliance/annex-eu-data-act.md) | Chief Compliance Officer | Annual and upon amendment | EU Data Act (EU) 2023/2854, GDPR, Commission Recommendation 2003/361/EC, Commission Recommendation (EU) 2026/2394, Commission Guidance C/2025/5026 | template |
+| Compliance | Procedure | EU Data Act Requests Procedure | [`compliance/procedure-eu-data-act-requests.md`](../compliance/procedure-eu-data-act-requests.md) | Chief Compliance Officer | Annual and upon amendment | EU Data Act (EU) 2023/2854, GDPR | template |
 
 ---
 

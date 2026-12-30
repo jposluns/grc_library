@@ -2,7 +2,7 @@
 
 **Document Title:** EU Cyber Resilience Act Annex\
 **Document Type:** Annex\
-**Version:** 0.1.2\
+**Version:** 0.2.0\
 **Date:** 2026-12-30\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -79,6 +79,8 @@ The hours run from awareness: reasonable certainty after an immediate first chec
 2. where you have most employees in the EU;
 3. without an EU establishment: that of your representative, importer, or distributor, in that order (the one with most products);
 4. where most users are.
+
+**Who:** in this library, the Chief Information Security Officer or a deputy named in advance. The Security Operations Centre tells the Chief Information Security Officer at once of an actively exploited vulnerability in your product. Without Legal Counsel's approval 12 hours before a time limit ends, the Chief Information Security Officer sends the report without it (sections 6.1 and 6.2 of the [Security Incident Response Procedure](../security/procedure-security-incident-response.md)).
 
 **Sensitive reports:** if you ask, the CSIRT may exceptionally delay passing your report to other countries, for example when a fix is due within 72 hours (Article 16(2); Delegated Regulation (EU) 2026/881, Article 3(a)).
 
@@ -218,7 +220,7 @@ Our reading: a mere user has no duty. You may set stricter requirements (recital
 | [Software Composition Analysis](../dev-security/standard-software-composition-analysis.md) | SBOM content, format, and retention, with the longer time for manufacturers (Article 13(13)) |
 | [SBOM Register](../supply-chain/register-sbom.md) | Own and bought software, not SaaS |
 | [Secure Development](../dev-security/policy-secure-development-and-engineering.md) | Risk assessment, secure design |
-| [Vulnerability Management](../security/procedure-vulnerability-management.md) | Grading, fixing, reports from outside (sections 3.2 and 3.3). Warning: apart from such reports, own systems only |
+| [Vulnerability Management](../security/procedure-vulnerability-management.md) | Grading, fixing, reports from outside (sections 3.2 and 3.3), telling the Chief Information Security Officer of an exploited vulnerability in your product (section 2). Warning: apart from these, own systems only |
 | [Regulator Interaction](template-regulator-interaction.md) | Draft notice. Warning: shape only, lacks Article 14 content |
 | [Asset Inventory](../operations/register-asset-inventory.md) | Buyers: support status |
 
