@@ -2,8 +2,8 @@
 
 **Document Title:** AI Audit Procedure\
 **Document Type:** Procedure\
-**Version:** 1.3.0\
-**Date:** 2026-12-29\
+**Version:** 1.3.1\
+**Date:** 2026-12-30\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`ai/charter-ai-governance-council.md`](charter-ai-governance-council.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md), [`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md), [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md)\
@@ -90,11 +90,11 @@ In an internal audit, an auditor (including an external auditor or peer reviewer
 
 ## 4. Audit execution
 
-4.1 Auditors assess evidence against audit criteria and note:
+4.1 Auditors assess evidence against audit criteria. They classify each finding, other than a conformity, by the definitions in [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 7, as [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md) Section 4.4.1 requires; that class decides the category they note:
 - Conformities: requirements met with evidence.
-- Observations: areas for improvement without material risk.
-- Minor nonconformities: partial or incomplete compliance.
-- Major nonconformities: significant failure to meet requirements.
+- Observations (class Low or Observation): areas for improvement without material risk.
+- Minor nonconformities (class Moderate): partial or incomplete compliance.
+- Major nonconformities (class Critical or High): significant failure to meet requirements.
 
 4.2 Auditors validate that bias mitigation, explainability, and safety controls function as documented.
 

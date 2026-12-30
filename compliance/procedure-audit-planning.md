@@ -2,8 +2,8 @@
 
 **Document Title:** Audit Planning Procedure\
 **Document Type:** Procedure\
-**Version:** 1.1.0\
-**Date:** 2026-12-29\
+**Version:** 1.2.0\
+**Date:** 2026-12-30\
 **Owner:** Chief Audit Executive\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/standard-internal-audit.md`](standard-internal-audit.md), [`compliance/procedure-capa.md`](procedure-capa.md), [`compliance/policy-compliance-and-audit-management.md`](policy-compliance-and-audit-management.md)\
@@ -86,7 +86,7 @@ Before commencing each audit engagement, the CAE/GRC Programme Manager must conf
 - Has disclosed any personal relationships with auditee staff that could reasonably affect objectivity;
 - Has no financial or other interest in the outcome of the audit.
 
-Independence verification is documented in the audit planning record for each engagement. Where a conflict is identified, the auditor is reassigned or the audit is supplemented with an independent reviewer.
+Independence verification is documented in the audit planning record for each engagement. Where a conflict is identified, the auditor is reassigned or, unless the conflict is operational responsibility, the audit is supplemented with an independent reviewer.
 
 ---
 
@@ -98,7 +98,7 @@ The Annual Audit Plan is developed using a risk-based approach. The CAE/GRC Prog
 
 a. **Enterprise Risk Register linkage:** Domains and processes associated with high-rated or critical risks in the Enterprise Risk Register are prioritized for more frequent audit coverage. The risk rating used is the current residual risk score, not the inherent risk.
 
-b. **Historical finding severity:** Domains that produced Critical or High findings in the preceding audit cycle are scheduled for re-audit in the following year, regardless of their current risk rating.
+b. **Historical finding severity:** Domains that produced Critical or High findings in the preceding audit cycle are scheduled for re-audit within 12 months, regardless of their current risk rating.
 
 c. **Control maturity:** Domains where control maturity assessments indicate a lower maturity level receive higher audit priority.
 
@@ -116,9 +116,11 @@ The following external-assurance and regulatory requirements drive the minimum a
 | AEO-S (Authorized Economic Operator Security and Safety) | Organization-set (annual; the held HMRC criteria, handbook section 11, set no audit cycle) | AEO-S IT control scope |
 | ISO/IEC 27001:2022 ISMS | Annual | ISMS scope |
 | SOC 2 Type II | Organization-set (commonly annual) | SOC 2 Trust Services Criteria scope |
-| CCPA cybersecurity audit (US California; 11 CCR ss. 7120 to 7124) | Annual | Businesses whose processing presents significant risk to consumers' security (s. 7120(b)) |
+| CCPA cybersecurity audit (US California; 11 CCR ss. 7120 to 7124) | Annual for each year for which the business owes it; the first period can start on 1 January 2027 (see below) | Businesses whose processing presents significant risk to consumers' security (s. 7120(b)): thresholds, dates, auditor, and certification below |
 
-Additional regulatory requirements applicable to the organization's jurisdictions of operation are identified in the Regulatory Applicability Register and must be reviewed during Annual Audit Plan development.
+**CCPA cybersecurity audit.** A business owes this audit if, in the preceding calendar year, it derived 50 percent or more of its annual revenue from selling or sharing personal information, or if its annual gross revenue in that year was over the amount in Civil Code section 1798.140(d)(1)(A) (USD 25 million, as adjusted; the California Privacy Protection Agency publishes the current amount) and it processed in that year the personal information of 250,000 or more consumers or households or the sensitive personal information of 50,000 or more consumers (s. 7120(b)). Annual gross revenue sets the first period and the date by which the first report must be complete (s. 7121(a)): over USD 100 million for 2026, from 1 January 2027 to 1 January 2028, report by 1 April 2028; USD 50 to 100 million for 2027, from 1 January 2028 to 1 January 2029, report by 1 April 2029; under USD 50 million for 2028, from 1 January 2029 to 1 January 2030, report by 1 April 2030. After 1 April 2030, a business that met the thresholds in one year is audited for the next, with the report by 1 April of the year after (s. 7121(b)). The auditor is a qualified, objective, and independent professional, internal or external, who takes no part in what the audits may assess and makes no recommendations on the cybersecurity program beyond the audit findings; the highest-ranking internal auditor reports directly to a member of executive management without direct responsibility for that program, and a member without that responsibility conducts any evaluation of this auditor and sets the pay (s. 7122(a)). By 1 April after each year with a required audit, the member of executive management who is directly responsible for compliance with the audit rules, knows the audit well enough, and has the authority certifies to the Agency, through its website and under penalty of perjury, that the audit was completed and that the business made no attempt to influence the auditor's decisions or assessments (s. 7124). The [United States privacy annex](../privacy/jurisdictions/annex-privacy-united-states.md) says more.
+
+Additional regulatory requirements applicable to the organization's jurisdictions of operation are identified in the Regulatory Applicability Register and the Compliance Obligations Register and must be reviewed during Annual Audit Plan development.
 
 ### 3.3 ERC review and Board Audit Committee approval
 
@@ -347,7 +349,7 @@ The lead auditor issues draft audit findings to the auditee within **10 business
 
 - All findings identified during the audit, classified per the Internal Audit Standard §7;
 - Supporting evidence references for each finding;
-- Recommended corrective actions;
+- Recommended corrective actions; not in the CCPA cybersecurity audit (section 3.2), whose report has the contents of 11 CCR s. 7123(e), among them the business's own plan to address the gaps;
 - A clear statement that findings are in draft pending management response.
 
 ### 8.2 Management response window
@@ -395,12 +397,12 @@ Upon final report issuance, the CAE/GRC Programme Manager updates the audit regi
 
 When a Critical finding is identified during fieldwork:
 
-1. The lead auditor notifies the CAE/GRC Programme Manager immediately, on the same business day;
+1. The lead auditor notifies the CAE/GRC Programme Manager immediately, on the same business day; the CAPA record is opened at once (section 10.1 of the Internal Audit Standard), in the register that the GRC Programme Manager keeps;
 2. The CAE/GRC Programme Manager notifies the **CISO and CIO verbally or in writing on the same day**;
 3. A written summary (may be brief and preliminary) is provided to the CISO and CIO within **1 business day**;
-4. A formal escalation report is submitted to the **ERC within 2 business days**, whether or not the annual ERC reporting cycle is due.
+4. A formal escalation report is submitted to the **ERC and the Board Audit Committee within 2 business days** (for a material compliance breach, also to the Chief Compliance Officer), whether or not the quarterly ERC reporting cycle is due.
 
-The escalation report includes: finding description, domain, risk assessment, immediate actions taken or recommended, and proposed remediation approach.
+The escalation report includes: finding description, domain, risk assessment, immediate actions taken or recommended, and proposed remediation approach. In the CCPA cybersecurity audit, the auditor recommends and proposes nothing here either (section 3.2).
 
 ### 9.2 Obstructed access
 
@@ -413,7 +415,7 @@ If the audit team encounters material obstruction to access (e.g., refusal to pr
 
 ### 9.3 Overdue remediation
 
-Overdue remediation tracking is maintained in the audit register. Items that are overdue against their agreed target date are:
+Overdue remediation tracking is maintained in the audit register. A finding is not overdue while an acceptance of its risk runs; it stands in the reports on a line of its own, "open, risk accepted" ([`compliance/procedure-capa.md`](procedure-capa.md) section 7.4), and counts as overdue again when the acceptance ends. Items that are overdue against their agreed target date are:
 
 - Reported to the domain owner and their direct supervisor;
 - Escalated to the CISO (for security/privacy domains) or equivalent senior role for other domains: Critical and High findings as [`compliance/procedure-capa.md`](procedure-capa.md) section 9.1 sets, others if not resolved within 10 business days of the target date; in an area of the CISO, to the person that section 6.3 there names;

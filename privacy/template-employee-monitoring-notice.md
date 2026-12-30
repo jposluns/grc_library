@@ -2,8 +2,8 @@
 
 **Document Title:** Employee Monitoring Notice Template\
 **Document Type:** Template\
-**Version:** 0.1.1\
-**Date:** 2026-09-04\
+**Version:** 0.2.0\
+**Date:** 2026-12-30\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-workforce-network-monitoring.md`](../security/policy-workforce-network-monitoring.md), [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/template-privacy-notice.md`](template-privacy-notice.md), [`privacy/annex-legitimate-interest-employment-monitoring.md`](annex-legitimate-interest-employment-monitoring.md), [`privacy/standard-presence-inference-limitations.md`](standard-presence-inference-limitations.md), [`privacy/standard-network-telemetry-and-dpi-controls.md`](standard-network-telemetry-and-dpi-controls.md), [`privacy/procedure-data-subject-rights-management.md`](procedure-data-subject-rights-management.md)\
@@ -42,7 +42,7 @@ The notice is written to be read by the workforce, not by lawyers. It is accurat
 
 ## Required content blocks
 
-Each employee monitoring notice instantiated from this template must contain the following blocks. The order may be adjusted for readability, but no block may be omitted unless the omission is documented and justified with the Data Protection Officer.
+Each employee monitoring notice instantiated from this template must contain the following blocks. The order may be adjusted for readability, but no block may be omitted unless the omission is documented and justified with the Data Protection Officer. For staff in New York, Connecticut, or Delaware, the law asks for more: also use the [optional blocks](#optional-blocks-for-new-york-connecticut-and-delaware) below.
 
 ### 1. Who monitors, and who to contact
 
@@ -139,6 +139,85 @@ For a short notice delivered at the point of collection (for example a sign-in b
 5. **Your right to object, and where to go:** a clear pointer to the right to object and a link to the full monitoring notice and the rights information.
 
 The just-in-time notice supplements the full notice; it does not replace it, and the full notice remains accessible from the point where the short notice is shown.
+
+---
+
+## Optional blocks for New York, Connecticut, and Delaware
+
+Use these blocks only for staff in these three states. They add to blocks 1 to 8 and replace none of them. They rest on New York Civil Rights Law section 52-c, Connecticut General Statutes section 31-48d, and Delaware Code, title 19, section 705; the [United States privacy annex](jurisdictions/annex-privacy-united-states.md#employment-and-workforce-monitoring) says more on these laws. HR carries out the steps.
+
+**Before you start:**
+
+1. **List what is monitored.** Ask the monitoring owner (block 1) whether telephone calls, email, internet use, cameras, or anything else is monitored, what is recorded, and who can look at it.
+2. **Does anybody read messages or listen to calls?** Then stop: a notice alone does not permit this. It first needs legal advice and the approval in the [Workforce Network Monitoring Policy](../security/policy-workforce-network-monitoring.md) (Section 4, item 6). Once it is approved, correct block 2 and any short notice, so that they say what is really done.
+3. **Choose the block of the state where the person works,** and also that of the state of their workplace if they work from home or elsewhere. The laws do not settle every such case; this is the careful choice. With staff in several of these states, do the steps of each state. One notice can carry all the blocks.
+4. **Check the exception for system maintenance (New York and Delaware only).** You do not need the block if all three points are true of everything that touches telephone, email, or internet use: it only manages the type or volume of email, voice mail, or internet use; it is not aimed at the use of a particular person; and it serves solely to maintain or protect the computer system. A spam filter is a typical example. For a web filter that records who opened which site, or that serves another aim, such as limiting private use, use the block. If you are unsure, use it too.
+5. **Fill in the brackets** and add the text to the notice as a block of its own.
+
+### New York
+
+**When it applies:** a private employer with a place of business in New York State monitors the telephone, email, or internet use of employees, on any device or system. Public employers are not covered: the state itself and its political subdivisions, such as cities and counties.
+
+**Text for the notice:**
+
+> **Employees in New York.** Any and all of your telephone calls and transmissions, email and other electronic transmissions, and internet access and use, on any electronic device or system, may be monitored at any and all times and by any lawful means. This includes computers, telephones, wire, radio, and electromagnetic, photoelectronic, and photo-optical systems. New York law requires us to tell you this. Block 2 of this notice tells you what [organization legal name] does in practice.
+
+Do not shorten or soften this text. It is wider than block 2 because the law prescribes its content, so it does not conflict with the rule that the notice does not overstate the monitoring.
+
+- **Hand out:** the whole notice with this text, on paper or electronically, to each employee who is subject to the monitoring, also to staff hired earlier who have not yet signed.
+- **When:** at hiring, before the monitoring of that person starts. For staff hired earlier, before their monitoring starts or, if it already runs, without delay. The law asks for the notice "upon hiring", but to "all employees" who are monitored, and does not settle whether staff hired earlier need it too. This template takes the careful way: they receive the notice and sign it too.
+- **Who signs:** each of these employees, on paper or electronically, with the acknowledgment form below.
+- **Post:** the same notice, in a conspicuous place where these employees can readily see it.
+
+### Connecticut
+
+**When it applies:** an employer, private or public, collects information on its premises about the activities or communications of its employees by any means other than direct observation, for example with computers, telephones, or cameras. Blocks 1 to 8 do not describe cameras, so name them here. If you monitor only with cameras, the posting below is all that this law asks for.
+
+**Exceptions:**
+
+- **Areas open to the public:** collecting information for security purposes in common areas that are held out for use by the public is not covered. In our reading, a security camera on the sales floor of a shop is an example. A camera in the stock room or an office, or one that also serves to check on staff, needs the block. If you are unsure, use the block.
+- **Suspected misconduct:** in some cases the law allows monitoring without prior written notice. Do not decide this yourself: ask Legal Counsel first.
+
+**Text for the notice and for the posting:**
+
+> **Employees in Connecticut.** [Organization legal name] may use these types of electronic monitoring at [workplace]: [list every type, for example network and internet use, email, telephone, cameras in the stock room].
+
+- **Post, always:** this text, in a conspicuous place where the employees can readily see it. The posting also counts as the written notice that the law asks for. A notice handed to each employee does not replace the posting.
+- **When:** before the monitoring starts, and again with a new list before a new type is added.
+- **Hand out:** the law asks for nothing more once the text is posted. Under this template, all staff still receive the notice.
+- **Who signs:** nobody.
+- **Never:** no camera, sound recording, or other electronic surveillance of employees in rest rooms, locker rooms, lounges, or similar areas for their health, comfort, or belongings (section 31-48b(b)). A notice does not change this.
+
+### Delaware
+
+**When it applies:** an employer, private or public, with a place of business in Delaware monitors or intercepts the telephone, email, or internet use of an employee in Delaware.
+
+**Text for the notice:**
+
+> **Employees in Delaware.** [Organization legal name] monitors your [telephone calls, email, internet use: keep what applies] on its systems. This is what we do: [say what is recorded or read, and how, for example "the web filter records the sites that you open"].
+
+Choose one of two ways. If you are unsure, choose the first.
+
+- **One notice, signed:** hand out the notice with this text once, on paper or electronically, before the monitoring of that person starts. The employee signs the acknowledgment form below, on paper or electronically, also before it starts.
+- **A notice every day:** show this text electronically at least once on each day on which the employee uses the email or internet access that you provide, for example at sign-in. Nobody signs. Do not choose this way for a person whose telephone is monitored but who does not use your email or internet access every day, because the notice would not reach them.
+
+**Before you add a new type of monitoring:** change the text above first, because the law allows monitoring only after a notice of that monitoring (section 705(b)). If the employee signed one notice, hand out the new text and have it signed again before the new type starts for that person. If you show a notice every day, show the new text from the first day of the new type, before it starts.
+
+**Post:** the law asks for no posting.
+
+### Acknowledgment form for New York and Delaware
+
+> I have received and read the employee monitoring notice of [organization legal name], version [version], dated [date of the notice], with the text for employees in [New York, Delaware: keep what applies]. My signature confirms only this. It is not consent to monitoring.
+>
+> Name: [employee name]. Date: [date of signature]. Signature or electronic confirmation: [signature].
+
+If an employee does not sign, do not start to monitor that person. In New York, ask Legal Counsel. In Delaware, you can use the notice every day instead, within its limit above.
+
+### What to post where, and what to keep
+
+- **Place of a posting (New York and Connecticut):** for example the staff notice board or the staff entrance of each workplace. For staff who work from home, this template recommends a second posting where they see it at work, for example on the start page of the intranet.
+- **What to keep:** the three laws do not say which records to keep. As proof, keep each signed form in the personnel file. For each posting, keep the text, the place, the date, and a photo or screenshot. For the notice every day, keep the text, the start date, and proof that the system shows it each day. Tell the Data Protection Officer the version and the dates for the change log.
+- **How long:** as the [Data Retention Schedule](../governance/register-data-retention-schedule.md) says. Do not discard the proof while the monitoring goes on.
 
 ---
 

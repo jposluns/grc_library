@@ -2,8 +2,8 @@
 
 **Document Title:** EU Cyber Resilience Act Annex\
 **Document Type:** Annex\
-**Version:** 0.1.1\
-**Date:** 2026-12-29\
+**Version:** 0.1.2\
+**Date:** 2026-12-30\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/README.md`](README.md), [`compliance/annex-nis-2-implementation.md`](annex-nis-2-implementation.md), [`dev-security/standard-software-composition-analysis.md`](../dev-security/standard-software-composition-analysis.md)\
@@ -115,7 +115,7 @@ The hours run from awareness: reasonable certainty after an immediate first chec
 ### After sale
 
 - **Vulnerabilities:** during the support period, fix them without delay, test regularly, and publish details of fixed ones once the update is out. In justified cases, if publishing is riskier, you may wait until users could install it (Annex I, Part II).
-- **Reports from outside:** enforce a coordinated disclosure policy and offer a contact address (Annex I, Part II).
+- **Reports from outside:** enforce a coordinated disclosure policy and offer a contact address (Article 13(8); Annex I, Part II, points 5 and 6). Sections 3.2 and 3.3 of the [Vulnerability Management Procedure](../security/procedure-vulnerability-management.md) give a short process.
 - **End of support:** show users a notice, where technically feasible (Article 13(19)).
 - **Security updates** go out without delay, separately from functionality updates where technically feasible, with messages that tell users what they need to know and do. They are free, unless agreed otherwise with a business user for a tailor-made product (Annex I, Part II, points 2 and 8). Each stays available for 10 years or the rest of the support period, if longer (Article 13(9)). You may fix only the latest software version if users can move to it at no cost (Article 13(10)); other vulnerability duties go on for older ones (recital 40).
 - **Components:** report a vulnerability to the component's maker or maintainer, fix it, and share your fix (Article 13(6)). The guidance needs none if they already know (point 223); the act does.
@@ -218,7 +218,7 @@ Our reading: a mere user has no duty. You may set stricter requirements (recital
 | [Software Composition Analysis](../dev-security/standard-software-composition-analysis.md) | SBOM content, format, and retention, with the longer time for manufacturers (Article 13(13)) |
 | [SBOM Register](../supply-chain/register-sbom.md) | Own and bought software, not SaaS |
 | [Secure Development](../dev-security/policy-secure-development-and-engineering.md) | Risk assessment, secure design |
-| [Vulnerability Management](../security/procedure-vulnerability-management.md) | Grading, fixing, confirming receipt of outside reports. Warning: own systems only, no disclosure policy |
+| [Vulnerability Management](../security/procedure-vulnerability-management.md) | Grading, fixing, reports from outside (sections 3.2 and 3.3). Warning: apart from such reports, own systems only |
 | [Regulator Interaction](template-regulator-interaction.md) | Draft notice. Warning: shape only, lacks Article 14 content |
 | [Asset Inventory](../operations/register-asset-inventory.md) | Buyers: support status |
 
