@@ -414,7 +414,7 @@ def _step_script(word: str) -> str:
         unquoted = unquoted[2:]
     return unquoted if unquoted.startswith(".claude/") else word
 
-# Gate lines are matched against a closed allowlist. Versions in the earlier repository
+# Gate lines are matched against a closed allowlist. Versions in the past
 # read the shell grammar and refused the shapes known to hide an interpreter; each was
 # found to miss another (a second call, a quoted option, a glob-expanded interpreter).
 # Now a gate command must be exactly GATE_COMMAND, from its first character to its last
@@ -435,8 +435,8 @@ def _step_script(word: str) -> str:
 #     roster line to match RUNNER_LINE_RE from column 0. Stand-alone inline parser
 #     fixtures may also contain the function definition in RUNNER_NON_GATE_LINES.
 #   - both YAML surfaces: the file is read into a tree and must match its fixed skeleton,
-#     WORKFLOW_SKELETON or PRECOMMIT_SKELETON, the structure the current files use. In the
-#     earlier repository line shapes alone were allowlisted, so a `- name:` or `- id:` line
+#     WORKFLOW_SKELETON or PRECOMMIT_SKELETON, the structure the current files use. In the past
+#     line shapes alone were allowlisted, so a `- name:` or `- id:` line
 #     was read as a step or hook at any column under any key, and a comment line was skipped
 #     while a quoted value was still open. Now:
 #       * _yaml_lines: every line is blank, a comment, an unquoted `key:` or `key: value`
@@ -1241,7 +1241,7 @@ def display_path(path: Path) -> str:
 
 def _surface_kind(path: Path) -> str | None:
     """What is at ``path``, from lstat and, for a symbolic link, stat of its target, so
-    that nothing is opened to find out (in the earlier repository, a version of this
+    that nothing is opened to find out (in the past, a version of this
     gate read whatever was present at
     .claude/skills/corpus-management/tools/run-pr-time-checks.sh, and a FIFO there
     blocked the gate). None when lstat finds no entry (ENOENT); REGULAR_FILE for a

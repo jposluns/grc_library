@@ -20,8 +20,8 @@ through any path (squash commit, direct push, batch merge).
 
 Scope: ``*.md`` files under the repository root, minus the exempt set.
 The linter requires a versioned-metadata field (the shared
-``aiqt_corpus.head_version`` helper returns non-None; in the earlier
-repository, this file used a private window regex instead) to bring a
+``aiqt_corpus.head_version`` helper returns non-None; in the past,
+this file used a private window regex instead) to bring a
 file into scope; files without a Version field are silently skipped.
 
 BOM refusal: a markdown file that begins with a UTF-8 byte-order mark
@@ -37,8 +37,8 @@ governance/portal.md, governance/maturity-scorecard.md, the append-only ``.worki
 logs and, in D2, .claude/skills/corpus-management/registers/reference-acquisition-manifest.md):
 this audit BOM-checks those files deliberately, though D2 and D4 never
 read them. The recency-only DEFAULT_EXEMPT_DIRS trees, such as
-``.claude/`` (with ``.claude/references/``), ARE BOM-checked (in the
-earlier repository, a version of the walk applied DEFAULT_EXEMPT_DIRS
+``.claude/`` (with ``.claude/references/``), ARE BOM-checked (in the past,
+a version of the walk applied DEFAULT_EXEMPT_DIRS
 before the BOM check, leaving trees D2 and D4 read unprotected).
 
 One rule per mode, stated once. The walk classifies every ``*.md`` file
@@ -56,7 +56,7 @@ read failure (an unlistable directory, a child of a
 listable-but-unsearchable directory, an unreadable regular file, a link
 whose target sits in a locked tree) stops the run with exit 2. That
 fail-closed stat precedes the scope exclusions, so it fires even under
-an exempt tree (in the earlier repository, a version closed only the
+an exempt tree (in the past, a version closed only the
 unlistable-directory case, and ``is_file()`` swallowed the rest as
 skips). Explicit mode applies the same classification, with the same
 exit-2 stat and read failures, to each argument after
@@ -74,7 +74,7 @@ files under the recency-exempt trees (a local ``.claude/`` or
 checkout) that D2 and D4, which read only the files a PR's git diff
 changed, never see; a BOM-prefixed file there fails a local run. A
 fresh CI checkout normally holds tracked files only. (Untracked files
-outside those trees were also walked in the earlier repository; the
+outside those trees were also walked in the past; the
 recency check skips them as having no history.)
 
 The BOM hides a line-1 metadata field from the ``head_version``-based
@@ -168,7 +168,7 @@ BOM = "\ufeff"
 
 
 # The repository the git queries read. main() sets it to the resolved --root, so the queries
-# do not inherit the process cwd (in the earlier repository they did, and a run from outside
+# do not inherit the process cwd (in the past they did, and a run from outside
 # --root had `git log` fail with "not a git repository" and every file was skipped as if it
 # had no history).
 GIT_ROOT: Path | None = None
@@ -224,7 +224,7 @@ def resolve_or_loop(path: Path) -> Path | None:
     spelling unresolved (3.13+), where ``is_file()`` is False exactly as
     for a dangling link. Only the ``stat`` errno (ELOOP) tells a loop from
     a dangling link on every version, so both probes funnel into one
-    ``None`` here and the caller fails closed: in the earlier repository
+    ``None`` here and the caller fails closed: in the past
     the walk crashed on CI and silently skipped the loop on 3.13+.
     ``stat`` also sets ELOOP for a finite chain of more links than the
     kernel follows, which ``resolve`` walks link by link without
@@ -234,7 +234,7 @@ def resolve_or_loop(path: Path) -> Path | None:
     propagates from here, and a stat failure other than ELOOP surfaces at
     the caller's own fail-closed stat, so each reaches the exit-2 handlers
     (or, for a path that no longer exists, the caller's skip) instead of
-    being mislabelled a loop (in the earlier repository, a version caught
+    being mislabelled a loop (in the past, a version caught
     every ``OSError`` here as a loop)."""
     try:
         resolved = path.resolve()
@@ -262,7 +262,7 @@ def classify_markdown(path: Path, root: Path) -> str:
     exists, not a regular file, not valid UTF-8, outside the BOM scope, or
     recency-exempt). Every OTHER stat or filesystem read failure raises
     ``OSError`` out of this function and both modes convert it to exit 2:
-    in the earlier repository, a child of a listable-but-unsearchable
+    in the past, a child of a listable-but-unsearchable
     directory, an unreadable regular file and a link into a locked tree
     slipped through ``is_file()``, which swallows the EACCES, as skips.
     ``path`` is the spelling the caller reports; the walk and
@@ -278,7 +278,7 @@ def classify_markdown(path: Path, root: Path) -> str:
     shared with delta gates D2 and D4; it skips none of their per-file
     exemptions, so its scope is a superset of theirs. A symlink is in that
     scope when EITHER its own path or its resolved target is (the stricter
-    of the two readings the modes took in the earlier repository). The
+    of the two readings the modes took in the past). The
     recency-only skips, the ``.claude/skills/corpus-management/src`` root then DEFAULT_EXEMPT_DIRS then
     EXEMPT_FILES then the Version filter, come after it. A BOM hides a
     line-1 Version from ``head_version``, so a BOM-prefixed file would
@@ -291,13 +291,13 @@ def classify_markdown(path: Path, root: Path) -> str:
     resolved = resolve_or_loop(path)
     if resolved is None:
         return "loop"
-    # The fail-closed stat: in the earlier repository, ``is_file()`` swallowed
+    # The fail-closed stat: in the past, ``is_file()`` swallowed
     # every stat error, so a child of a listable-but-unsearchable
     # (read-without-execute) directory and a link into a locked tree
     # classified as skips and the run reported OK over them. Only "no longer
     # exists" stays a skip (a dangling link, a file deleted mid-run), and a
     # directory named ``*.md`` is not a markdown document (the shape an
-    # explicit mode in the earlier repository set aside with the same guard);
+    # explicit mode in the past set aside with the same guard);
     # every other stat error raises and the mode handlers exit 2.
     try:
         file_mode = path.stat().st_mode
@@ -313,9 +313,9 @@ def classify_markdown(path: Path, root: Path) -> str:
     if starts_with_bom(text):
         return "bom"
     # Recency-only from here. is_default_exempt_root resolves the path, as the
-    # walk's first check did in the earlier repository, so the recency target
-    # set is unchanged in walk mode. A symlink is recency-queried as named (in
-    # the earlier repository, an explicit mode resolved a link first and
+    # walk's first check did in the past, so the recency target
+    # set is unchanged in walk mode. A symlink is recency-queried as named (in the past,
+    # an explicit mode resolved a link first and
     # queried the TARGET's history under the target's name).
     if is_default_exempt_root(path, repo_root=root):
         return "skip"
@@ -352,7 +352,7 @@ def iter_targets(root: Path) -> tuple[list[Path], list[Path], list[Path]]:
     fail-closed pattern of the guardrails repo's
     ``.claude/skills/corpus-management/tools/_walk.py``), not
     ``Path.rglob``: rglob silently suppresses the traversal error on an
-    existing-but-unlistable directory, so, in the earlier repository, a
+    existing-but-unlistable directory, so, in the past, a
     BOM file inside one passed unseen. ``classify_markdown``'s own
     fail-closed stat and read errors raise out of the walk the same way;
     the caller converts any raised ``OSError`` to exit 2."""
@@ -379,8 +379,8 @@ def iter_targets(root: Path) -> tuple[list[Path], list[Path], list[Path]]:
 
 class GitQueryError(RuntimeError):
     """A per-file git query failed. A failure is not "no history": an untracked file yields
-    empty output with exit 0, so a non-zero exit means git could not answer, and, in the
-    earlier repository, treating it as absent history let the audit pass without
+    empty output with exit 0, so a non-zero exit means git could not answer, and, in the past,
+    treating it as absent history let the audit pass without
     checking."""
 
 
@@ -408,8 +408,8 @@ def report_unreadable_path(exc: OSError) -> None:
     """The one fail-closed message both modes print before exiting 2 when
     a stat or read fails with anything other than "no longer exists". The
     same handler fires for an unreadable regular file and for a link into
-    a locked tree, so the message says path, not directory (in the earlier
-    repository, a walk-only message said "directory"); the regression
+    a locked tree, so the message says path, not directory (in the past,
+    a walk-only message said "directory"); the regression
     tests pin the wording in both modes."""
     print(
         f"ERROR: cannot read a path under --root ({exc}); an unreadable "
@@ -453,7 +453,7 @@ def main(argv: list[str]) -> int:
     if args.paths:
         given = list(args.paths)
         # Explicit paths are refused when missing or outside --root (the check reads
-        # that tree's git history; in the earlier repository, a missing path counted as
+        # that tree's git history; in the past, a missing path counted as
         # a scanned document with no history, and an outside one passed over a git
         # fatal), else normalized.
         try:
@@ -503,7 +503,7 @@ def main(argv: list[str]) -> int:
                     targets.append(path)
         except OSError as exc:
             # The stat and read failures that stop the walk stop explicit mode
-            # too, through the same message. In the earlier repository, an
+            # too, through the same message. In the past, an
             # unreadable regular file escaped here as a traceback with exit 1,
             # the findings code.
             report_unreadable_path(exc)
@@ -525,7 +525,7 @@ def main(argv: list[str]) -> int:
     bom_rels = [_rel(path) for path in bom_prefixed]
     loop_rels = [_rel(path) for path in loop_paths]
 
-    # In the earlier repository, the two git-log queries per file dominated
+    # In the past, the two git-log queries per file dominated
     # this audit's runtime (two subprocesses x ~490 versioned files, serial).
     # Issue the SAME per-file queries on a thread pool: per-file history
     # simplification (`git log -1 -- <path>`) has no faithful single-call

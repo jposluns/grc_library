@@ -2,8 +2,8 @@
 
 **Document Title:** IT Security Operations Register\
 **Document Type:** Register\
-**Version:** 1.1.0\
-**Date:** 2026-12-30\
+**Version:** 1.2.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`operations/register-asset-inventory.md`](register-asset-inventory.md), [`security/framework-cryptographic-key-lifecycle.md`](../security/framework-cryptographic-key-lifecycle.md), [`security/procedure-access-control.md`](../security/procedure-access-control.md), [`operations/procedure-patch-management.md`](procedure-patch-management.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md)\
@@ -77,7 +77,7 @@ Records the organizational cloud environment structure including:
 - Cross-environment connectivity rules.
 - RBAC review schedule.
 
-Cross-environment connectivity from production to non-production is prohibited unless documented with risk acceptance.
+Cross-environment connectivity from production to non-production is prohibited. The only permitted path is the change-controlled deployment process in section 4.1 of the [Network Security and Segmentation Standard](standard-network-security-and-segmentation.md), and virtual network peering between the two is prohibited (section 6 there). Anything else needs an exception approved through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md), with CISO co-approval, or in an area of the CISO that of the CISO's superior; the register records that approval and does not replace it.
 
 ### Section 5: end-of-life (EOL) violations
 
@@ -89,7 +89,7 @@ Records all systems and runtimes that have passed their vendor-supported end-of-
 - Owner.
 - Remediation target date and status.
 
-Class 1 EOL violations require remediation within 30 days. Class 2 within 90 days. Where the deadline of a vulnerability in the system ends sooner than these periods, that deadline counts, as section 11.1 of the [Security Baseline and Standards Reference](../dev-security/standard-security-baseline-and-standards-reference.md) sets. All EOL items are escalated to the CIO monthly.
+No system in this section stays in production without an approved exception, whatever its class: it is rated at least High risk, and its approval goes to the Executive Committee or Board Risk Committee (section 11 of the [Production Security Requirements](standard-production-security-requirements.md)). The periods below are times for the cure and do not replace the exception. Class 1 EOL violations require remediation within 30 days. Class 2 within 90 days. Where the deadline of a vulnerability in the system ends sooner than these periods, that deadline counts, as section 11.1 of the [Security Baseline and Standards Reference](../dev-security/standard-security-baseline-and-standards-reference.md) sets. An EOL system in production is escalated to the CIO immediately (section 5 of the [Vulnerability Management Procedure](../security/procedure-vulnerability-management.md)); in addition, all EOL items are reported to the CIO monthly.
 
 ### Section 6: active security findings
 

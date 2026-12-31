@@ -7,7 +7,7 @@ Three tools read backlog items. The decision-log hook
 actionability audit (``.claude/skills/corpus-management/tools/audit-backlog-actionability.py``) produces that N and
 feeds the stop guard through ``.claude/hooks/nmw-actionable``; and gate 78
 (``.claude/skills/corpus-management/tools/lint-todo-number-permanence.py``) reads the live item ids to catch a
-recycled or duplicated number. In the earlier repository each kept its own row
+recycled or duplicated number. In the past each kept its own row
 grammar: the hook counted any ``| <id> |`` row, and counted public backlog rows
 without the index-header gate; the tool read only ``| <id> | <title> | <tags> |``
 rows under an index header; and gate 78 read ``lint_common.parse_todo_index``

@@ -118,9 +118,9 @@ def parse_manifest(text: str) -> list[dict]:
     counts every non-free entry as licensed, so the planner does the same for the catalogue's
     validated values (free, licensed); the generator matches `free` case-sensitively, so a
     differently cased value (which the reference base's catalogue does not use) could still be
-    counted differently (in the earlier repository, a row with any other value was dropped
+    counted differently (in the past, a row with any other value was dropped
     without warning). Lines are split on newlines only, so a Unicode line or paragraph separator
-    (U+2028/U+2029) inside a generated cell stays in its cell (in the earlier repository,
+    (U+2028/U+2029) inside a generated cell stays in its cell (in the past,
     str.splitlines split such a row and lost it)."""
     entries: list[dict] = []
     bucket = None
@@ -225,7 +225,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     entries = parse_manifest(text)
     if not entries and not _is_clean_empty_manifest(text):
-        # In the earlier repository, a file with no manifest entry yielded an empty plan, exit 0.
+        # In the past, a file with no manifest entry yielded an empty plan, exit 0.
         # Only the generator's exact empty render keeps the documented exit-0 empty plan.
         print(f"adopt-bootstrap-ref: {path} holds no manifest entry and is not "
               f"the generator's empty-manifest render; nothing to plan.", file=sys.stderr)

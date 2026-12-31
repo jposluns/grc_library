@@ -3,9 +3,9 @@
 
 Hook and guard verification sometimes has to confirm how a real shell treats a command string (does bash
 join this continuation, does `sh -c` run this). Doing that with a shell-FUNCTION stub is unsafe: a nested
-`sh -c` does not inherit bash functions. In the earlier repository, on 2026-09-27, such a check ran a
+`sh -c` does not inherit bash functions. On 2026-09-27, such a check ran a
 real `gh pr merge` against the live repository (no effect, the pull request was long merged), and a
-previous design there layered environment tricks and name-matching refusals; ordinary shell forms defeat
+previous design layered environment tricks and name-matching refusals; ordinary shell forms defeat
 each of those, so this version leans on an enforcement mechanism bash itself provides:
 
   1. Restricted bash (`bash --norc --noprofile -r`) runs the command, with PATH set to a read-only directory
@@ -961,7 +961,7 @@ def run(command: str, shells=("bash", "sh"), stubs=DEFAULT_STUBS, timeout: int =
     # The exception the caller is handling, if any, is not this run's: the drain below never notes it.
     caller_exception = sys.exception()
     # SIGTERM and SIGHUP are turned into an exception (as Python's default SIGINT handler does), so the finally
-    # blocks kill the session and remove the temp dir (in the earlier repository, under an earlier version of
+    # blocks kill the session and remove the temp dir (in the past, under an earlier version of
     # run(), only SIGINT did).
     # Handlers are installed only from the main thread.
     saved_handlers = {}
@@ -3684,7 +3684,7 @@ def _sigterm_cleanup_check(failures, timeout=TEST_WAIT, _exit_wait=None):
     # When the exit wait reaches its deadline, before the finally kills and
     # reaps the probe, _probe_capture's lines go to stderr, each prefixed
     # "sigterm-cleans-up: probe-exit-wait-timeout: " (the cause of the
-    # timeouts seen in the earlier repository is unknown, so the next one
+    # timeouts seen in the past is unknown, so the next one
     # carries its own evidence).
     # _exit_wait replaces that deadline for the forced-timeout test only.
     import selectors
@@ -3976,7 +3976,7 @@ with t["_self_test_limits"]() as failures:
     try:
         # A shell-builtin loop, deliberately: it needs no PATH lookup, so on
         # the unfixed code (spawn block removed) the shell keeps running and
-        # the leak is observed. In the earlier repository, "sleep 3600" did
+        # the leak is observed. In the past, "sleep 3600" did
         # not discriminate (no survivors with the spawn block in place or
         # removed); the likely cause, not verified, is that the raise removes
         # the PATH directory before the shell resolves sleep.
@@ -4287,7 +4287,7 @@ def _self_test_body(policy, failures) -> int:
     checks.append(("environment-built-from-scratch", tok == "stubbed-shell-invalid" and host == INVALID_HOST
                    and "stubbed-shell-" in home and path.endswith("/bin") and ":" not in path and benv == "unset"))
     # An inherited BASH_ENV would run at startup, before restriction applies; the probe file calls the gh stand-in,
-    # so if it ever ran the call would be recorded (in the earlier repository, a probe used touch, not on PATH).
+    # so if it ever ran the call would be recorded (in the past, a probe used touch, not on PATH).
     _test_stage("inherited-BASH_ENV-never-runs")
     env_dir = tempfile.mkdtemp(prefix="stubbed-shell-test-")
     env_file = os.path.join(env_dir, "env.sh")

@@ -2,8 +2,8 @@
 
 **Document Title:** AI Actor Role and Forum Standing Charter\
 **Document Type:** Charter\
-**Version:** 0.1.1\
-**Date:** 2026-12-30\
+**Version:** 0.2.0\
+**Date:** 2026-12-31\
 **Owner:** AI Governance Lead\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/register-role-authority.md`](../governance/register-role-authority.md), [`governance/principle-capability-is-not-authority.md`](../governance/principle-capability-is-not-authority.md), [`governance/standard-delegation-of-authority.md`](../governance/standard-delegation-of-authority.md), [`ai/charter-ai-governance-council.md`](charter-ai-governance-council.md), [`ai/charter-ai-ethics-review-panel.md`](charter-ai-ethics-review-panel.md), [`ai/standard-ai-human-oversight.md`](standard-ai-human-oversight.md), [`ai/standard-ai-and-agentic-development-security.md`](standard-ai-and-agentic-development-security.md), [`ai/standard-ai-access-and-agent-permissions.md`](standard-ai-access-and-agent-permissions.md), [`governance/charter-governance-library.md`](../governance/charter-governance-library.md), [`governance/principle-integrity-and-trustworthiness.md`](../governance/principle-integrity-and-trustworthiness.md)\
@@ -34,7 +34,7 @@ Every action-capable AI actor has a single named human accountable owner (the Sy
 
 ## Scope of authority: decision rights
 
-The AI actor's decision rights are granted, enumerated, and default-deny: it may make only the decisions an authorization grant names, and everything not granted is withheld. Each decision right carries the six properties of a valid grant from the [Capability Is Not Authority Principle](../governance/principle-capability-is-not-authority.md): explicit, attributable, scoped, time-bounded, revocable, and evidenced. A worked example of such a scoped grant is a standing authority to merge the AI actor's own routine, gate-passing work when continuous integration is green, with the human operator redirecting by exception; the grant is explicit and bounded, and it does not imply any authority the grant does not name. Such a grant is not the self-approval the prohibited-decisions section forbids: the acceptance test is the objective, human-defined gates together with the standing human authorization and the human's retained exception-override, not the AI actor's own judgement of its work, and work that requires an independent human review falls outside such a grant. Capability is never authority: that the AI actor can invoke a function, produce an output, or reach a system does not permit it to, only the recorded grant does.
+The AI actor's decision rights are granted, enumerated, and default-deny: it may make only the decisions an authorization grant names, and everything not granted is withheld. Each decision right carries the six properties of a valid grant from the [Capability Is Not Authority Principle](../governance/principle-capability-is-not-authority.md): explicit, attributable, scoped, time-bounded, revocable, and evidenced. A worked example of such a scoped grant is a standing authority to merge the AI actor's own routine, gate-passing work other than code when continuous integration is green, with the human operator redirecting by exception; the grant is explicit and bounded, and it does not imply any authority the grant does not name. The example leaves out code: AI-generated code does not auto-merge (section 5 of the [AI and Agentic Development Security Standard](standard-ai-and-agentic-development-security.md)). Such a grant is not the self-approval the prohibited-decisions section forbids: the acceptance test is the objective, human-defined gates together with the standing human authorization and the human's retained exception-override, not the AI actor's own judgement of its work, and work that requires an independent human review falls outside such a grant. Capability is never authority: that the AI actor can invoke a function, produce an output, or reach a system does not permit it to, only the recorded grant does.
 
 ## Prohibited decisions
 
@@ -56,7 +56,7 @@ When a decision is not the AI actor's to make, or when it is uncertain whether a
 
 ## Evidence obligations
 
-Every decision and action the AI actor takes is attributable to it and recorded, and every claim it makes is traceable to evidence rather than asserted. Where the AI actor overrides a check on a documented judgement, the override is logged with the reasoning and a path to revert it. Trust in the AI actor's work is warranted by that record and granted by the human authority; it is never a property the AI actor asserts of itself. This obligation instantiates, for the AI actor, the corpus principle that integrity and trustworthiness bind every contributor, human or AI.
+Every decision and action the AI actor takes is attributable to it and recorded, and every claim it makes is traceable to evidence rather than asserted. The AI actor overrides a check only where a grant names that check, and it never overrides a security gate (item 6 of the prohibited decisions). Such an override is logged with the reasoning and a path to revert it. Trust in the AI actor's work is warranted by that record and granted by the human authority; it is never a property the AI actor asserts of itself. This obligation instantiates, for the AI actor, the corpus principle that integrity and trustworthiness bind every contributor, human or AI.
 
 ## Forum standing
 
@@ -64,7 +64,7 @@ An AI actor participating in a governance forum (the AI Governance Council, the 
 
 ## Operating procedures
 
-The AI actor's grants and its forum standing are reviewed on a defined cadence and re-confirmed or revoked, in the same way as any other privileged authority. A grant is revoked when it is no longer needed, when the AI actor's version or scope changes, or when a review finds it unwarranted; revocation takes effect promptly and its downstream effects are confirmed. A successor version of the AI actor does not inherit these grants or this standing automatically; it re-establishes them on evidence.
+The AI actor's grants and its forum standing are reviewed on a defined cadence and re-confirmed or revoked, in the same way as any other privileged authority. Where a grant pre-approves an action as autonomous, the security team reviews it and it is reassessed quarterly (`AUTON-SEC-03` in section 30 of the [AI and Agentic Development Security Standard](standard-ai-and-agentic-development-security.md)). A grant is revoked when it is no longer needed, when the AI actor's version or scope changes, when a review finds it unwarranted, when the person who gave it or the accountable owner changes role or leaves, or when the AI actor is taken out of use (section 4.4 of the [Delegation-of-Authority Standard](../governance/standard-delegation-of-authority.md)); revocation takes effect promptly and its downstream effects are confirmed. A successor version of the AI actor does not inherit these grants or this standing automatically; it re-establishes them on evidence.
 
 ## Reporting
 

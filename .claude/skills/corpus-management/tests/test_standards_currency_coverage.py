@@ -541,7 +541,7 @@ class CitationCoverageTests(unittest.TestCase):
         self.assertEqual(self.invoke("NIST SP 800-57 Pt. 1 Rev. 4", register=self.PARTS)[0], 0)
 
     def test_nist_bare_number_stays_its_own_identity(self):
-        """Compatibility control: in the earlier repository, the bare-number, comma,
+        """Compatibility control: in the past, the bare-number, comma,
         "Parts", "Volumes" and single-part cases also passed on the first version of the
         part grammar; only the cases naming several parts after "Part", "Pt." or "Vol." were
         added later and failed there."""
@@ -846,7 +846,7 @@ class HistoricalContextTests(unittest.TestCase):
         code, found, _ = self.run_json(line + "\n", hx(hrow(sentence)))
         self.assertEqual(code, 1)
         # The row is invalid here (the sentence is not its own paragraph), so it sanctions
-        # nothing and both stale citations on the line block (in the earlier repository, the
+        # nothing and both stale citations on the line block (in the past, the
         # second one was downgraded to advisory).
         self.assertEqual(
             [f["span"][0] for f in found
@@ -1330,7 +1330,7 @@ class HistoricalContextRegressionTests(unittest.TestCase):
         s = "The earlier ISO/IEC 27001:2013 edition was withdrawn."
         tbl = "<table><tr><th>Current baseline</th></tr><tr><td>"
         # Comment markers a regex pairs but a renderer does not (in a code span, in a fence,
-        # escaped, or the complete `<!-->` comment) hid real HTML in the earlier repository.
+        # escaped, or the complete `<!-->` comment) hid real HTML in the past.
         for doc in (
             "Write `<!--` to open.\n\n" + tbl + "\n\n" + s + "\n\n</td></tr></table>\n\nWrite `-->` to close.\n",
             "```\n<!--\n```\n\n" + tbl + "\n\n" + s + "\n\n</td></tr></table>\n\n```\n-->\n```\n",

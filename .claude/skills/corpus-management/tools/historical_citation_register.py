@@ -4,8 +4,8 @@ The rows live in a TOML data file; the Markdown register page is a hand-written
 view whose table, between two sentinel comments, is GENERATED from the data
 (.claude/skills/corpus-management/tools/build-historical-citation-exceptions.py). Gate 6
 reads the data file only, so what the page renders can never change what is sanctioned,
-and it refuses a page whose generated table differs from the data (in the earlier
-repository, Markdown shapes were found that rendered differently from what a parser read).
+and it refuses a page whose generated table differs from the data (in the past,
+Markdown shapes were found that rendered differently from what a parser read).
 
 load() applies the structural checks (strict TOML, exact keys, exact types, printable single-line
 ASCII strings); the wrapper applies the policy checks on each row. Stdlib only.
@@ -95,7 +95,7 @@ def sync_problem(page: str | None, rows: list[dict]) -> str | None:
     if page is None:
         return f"{PAGE_REL} is missing; run python3 .claude/skills/corpus-management/tools/build-historical-citation-exceptions.py"
     # LF line endings only: the generated block uses LF, and a CR or another separator
-    # changes where a renderer sees lines (in the earlier repository, a CRLF
+    # changes where a renderer sees lines (in the past, a CRLF
     # front-matter opener passed an earlier check).
     if re.search(r"[\r\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029]", page):
         return f"{PAGE_REL}: the page must use LF line endings only"

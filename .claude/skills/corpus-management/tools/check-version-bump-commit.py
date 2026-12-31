@@ -4,7 +4,7 @@ without its own Version change.
 
 Why a git hook. The PreToolUse guard .claude/hooks/block-unbumped-version-commit.py resolves the
 repository from its OWN location, so a commit made in a linked worktree (`git -C <worktree> commit`)
-is never checked by it: on 2026-09-24, in the earlier repository, three worktree commits changed
+is never checked by it: on 2026-09-24, three worktree commits changed
 document bodies without their per-commit bump and only gate 40 caught them, at pre-push. git runs
 commit-msg inside every commit, in the committing worktree, with that worktree's index, however the
 command was spelled.
@@ -107,7 +107,7 @@ def message_opts_out(text, guard, comment_char="#"):
     begin with the comment character are dropped. For core.commentChar=auto git picks the
     character BEFORE editing and it cannot be recovered from the final message, so lines
     beginning with ANY of git's candidates are dropped: that can only IGNORE an opt-out
-    (refuse), never count a stripped comment as one (in the earlier repository, a version that
+    (refuse), never count a stripped comment as one (in the past, a version that
     hard-coded '#' let a ';' comment line falsely allow). Residue, stated: under
     --cleanup=whitespace or verbatim git KEEPS comment-looking lines and text below a scissors
     line, which this treats as removed, so an opt-out written there is ignored: that errs only

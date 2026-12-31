@@ -50,7 +50,7 @@ def get_metadata_date(text: str) -> tuple[datetime.date | None, str | None]:
       - ``(None, raw_value)``: a Date field is PRESENT but its value is
         not exactly an ISO date (trailing annotation, malformed value).
         The caller reports a finding; silently skipping here was the
-        fail-open that a migration in the earlier repository closed.
+        fail-open that a migration in the past closed.
     """
     block = parse_metadata_block(text)
     if "Date" not in block.fields:

@@ -2,11 +2,11 @@
 
 **Document Title:** AI System Audit and Certification Framework\
 **Document Type:** Framework\
-**Version:** 2.0.1\
-**Date:** 2026-12-30\
+**Version:** 2.1.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`ai/policy-ai-compliance.md`](policy-ai-compliance.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/checklist-ai-algorithmic-compliance.md`](checklist-ai-algorithmic-compliance.md), [`ai/procedure-ai-system-impact-assessment.md`](procedure-ai-system-impact-assessment.md), [`ai/template-ai-system-register.md`](template-ai-system-register.md), [`ai/template-model-card.md`](template-model-card.md), [`ai/template-system-card.md`](template-system-card.md), [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](../supply-chain/framework-supplier-and-cloud-governance.md), [`ai/standard-ai-human-oversight.md`](standard-ai-human-oversight.md)\
+**Related Documents:** [`ai/policy-ai-compliance.md`](policy-ai-compliance.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/checklist-ai-algorithmic-compliance.md`](checklist-ai-algorithmic-compliance.md), [`ai/procedure-ai-system-impact-assessment.md`](procedure-ai-system-impact-assessment.md), [`ai/template-ai-system-register.md`](template-ai-system-register.md), [`ai/template-model-card.md`](template-model-card.md), [`ai/template-system-card.md`](template-system-card.md), [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](../supply-chain/framework-supplier-and-cloud-governance.md), [`ai/standard-ai-human-oversight.md`](standard-ai-human-oversight.md), [`ai/jurisdictions/annex-ai-european-union.md`](jurisdictions/annex-ai-european-union.md), [`ai/procedure-ai-audit.md`](procedure-ai-audit.md)\
 **Classification:** Public\
 **Category:** AI Governance\
 **Review Frequency:** 6 to 12 months and upon material AI governance or regulatory change\
@@ -62,7 +62,7 @@ Within these limits, the CISO is also responsible for:
 
 ### 2.3 Independent auditor for high-risk systems
 
-High-risk AI systems (EU AI Act Annex III) require an independent auditor who is not involved in the development or operation of the system under review. For systems requiring EU AI Act conformity assessment by a third-party notified body, the engagement and output of that assessment satisfies the independent audit requirement for that assessment cycle.
+High-risk AI systems (EU AI Act Annex III) require an independent auditor who is not involved in the development or operation of the system under review. For a system that is High-risk under Section 4 of the [AI Compliance Policy](policy-ai-compliance.md), this auditor is a third party, and the audit takes place at least once a year (Section 8.2 of that policy); this is a rule of this library, not of the EU AI Act. For systems requiring EU AI Act conformity assessment by a third-party notified body, the engagement and output of that assessment satisfies the independent audit requirement for that assessment cycle.
 
 ---
 
@@ -76,6 +76,16 @@ All AI systems are assigned an audit tier at the time of classification (see [`a
 | **Audit Tier 2: General-Purpose** | GPAI models integrated into products or operations; large language models; foundation models | Every 18 months | Internal audit led by Internal Audit, with the technical part as Section 2.2 sets; supplemented by provider's published transparency documentation | Model card; system card; provider transparency documentation; use case assessment; incident register entries; copyright and licensing records |
 | **Audit Tier 3: Standard** | AI systems with limited decision-making impact; AI tools used for operational support without individual impact | Every 24 months (biennial) | Internal audit | AI System Register entry; model card (if applicable); access control review; incident log review |
 | **Audit Tier 4: Low-Risk** | Minimal-risk AI tools; AI-assisted productivity tools without personal data processing or individual impact | Every 24 months (biennial); triggered review if risk profile changes | Desk-based review | AI System Register entry; confirmation of current classification; access log review |
+
+The class under Section 4 of the [AI Compliance Policy](policy-ai-compliance.md), which the AI System Register records, leads to the tier as follows. Where the words of the table above put a system in a stricter tier, for example a safety-critical one in Audit Tier 1, the stricter tier applies.
+
+| Class in the AI Compliance Policy | Audit tier |
+|---|---|
+| Prohibited | None: the system is not used |
+| High-risk | Audit Tier 1 |
+| General-purpose AI model, standard or with systemic risk | Audit Tier 2 |
+| Limited-risk | Audit Tier 3 |
+| Minimal-risk | Audit Tier 4 |
 
 ---
 
@@ -93,8 +103,8 @@ The following evidence must be available for each audit tier. Evidence gaps iden
 | Bias and fairness test results | Results of bias testing performed before deployment and at the most recent periodic re-assessment; methodology documented | CISO / AI System Owner |
 | Explainability documentation | Description of explainability approach; output of explainability testing; documentation of any inherent explainability limitations | AI System Owner |
 | Human oversight records | Evidence that designated human overseers exist; training completion records (anonymized); evidence of override capability testing; evidence that overseers hold the necessary competence and authority and receive the necessary support (Article 26(2)) | AI System Owner / Business Unit Owner |
-| Deployer duty records | Where the organization is the deployer: evidence for each Article 26 duty that applies to it, under the conditions that [`ai/jurisdictions/annex-ai-european-union.md`](jurisdictions/annex-ai-european-union.md) lists (High-risk obligation chain). This includes use in accordance with the instructions for use (Article 26(1)); relevant and sufficiently representative input data, to the extent the organization controls it (Article 26(4)); logs under its control, kept as Article 26(6) requires (at least six months, unless other applicable law provides otherwise); as an employer, information to workers' representatives and affected workers before use at the workplace (Article 26(7)); and, for an Annex III system that makes or helps to make decisions about natural persons, information to those persons (Article 26(11)) | AI System Owner / Business Unit Owner |
-| Fundamental rights impact assessment (FRIA) | Completed FRIA where required per [`ai/policy-ai-compliance.md`](policy-ai-compliance.md) Section 5.2 (Article 27(1) deployer test); evidence of Data Protection Officer review | Data Protection Officer / AI System Owner |
+| Deployer duty records | Where the organization is the deployer: evidence for each Article 26 duty that applies to it, under the conditions that [`ai/jurisdictions/annex-ai-european-union.md`](jurisdictions/annex-ai-european-union.md) lists (High-risk obligation chain). This includes use in accordance with the instructions for use (Article 26(1)); relevant and sufficiently representative input data, to the extent the organization controls it (Article 26(4)); logs under its control, kept as Article 26(6) requires (at least six months, unless other applicable law provides otherwise); as an employer, information to workers' representatives and affected workers before use at the workplace (Article 26(7)); and, for an Annex III system that makes or helps to make decisions about natural persons, information to those persons (Article 26(11)); where a data protection impact assessment is required, use of the information from the provider for it (Article 26(9)); and cooperation with the competent authorities (Article 26(12)) | AI System Owner / Business Unit Owner |
+| Fundamental rights impact assessment (FRIA) | Completed FRIA where required per [`ai/policy-ai-compliance.md`](policy-ai-compliance.md) Section 5.2 (Article 27(1) deployer test); evidence of Data Protection Officer review; notice of the results to the market surveillance authority with the filled-out template, unless exempt (Article 27(3)) | Data Protection Officer / AI System Owner |
 | Incident register entries | Extract from the AI Incident Register for incidents involving this system in the preceding audit period | CISO |
 | Post-market monitoring data | Monitoring plan; performance metrics including accuracy trend, drift metrics, and bias drift; alerts generated and resolved | AI System Owner |
 | Conformity assessment records | EU AI Act Annex IV technical documentation; prior conformity assessment report if applicable | CISO / Legal |
@@ -117,7 +127,7 @@ Internal Audit sets the scope and picks the team. At least four weeks before the
 
 - The AI system(s) to be audited.
 - The audit tier and applicable evidence requirements.
-- The audit team composition (internal auditors; independent auditor for Audit Tier 1), and who does the technical part under Section 2.2.
+- The audit team composition (internal auditors; independent auditor for Audit Tier 1, who is a third party for a High-risk system, Section 2.3), and who does the technical part under Section 2.2.
 - The audit period covered.
 - The audit objectives and any specific focus areas identified from the previous audit, incident register, or post-market monitoring signals.
 
@@ -277,7 +287,7 @@ Where a notified body issued a Union technical documentation assessment certific
 
 | Finding Classification | Definition | Required Response |
 |---|---|---|
-| **Critical** | A finding that indicates a high likelihood of serious harm to individuals, a breach of a mandatory regulatory obligation, or a systemic failure of a key control | Deployment must be suspended or human oversight significantly increased pending remediation; more human oversight does not replace a suspension, corrective action, or notice that Article 20 or Article 26(5) requires (Section 8.2, "Risk before harm"), or the stop in section 6A.1, row 1, of [`ai/procedure-ai-model-lifecycle-management.md`](procedure-ai-model-lifecycle-management.md), and is not enough after a breach of a legal duty (see "Breach of a legal duty" below the table); CAPA raised within 2 business days; remediation plan with target date approved as for a High finding; AIGC notified |
+| **Critical** | A finding that indicates a high likelihood of serious harm to individuals, a breach of a mandatory regulatory obligation, or a systemic failure of a key control | Deployment must be suspended or human oversight significantly increased pending remediation; more human oversight does not replace a suspension, corrective action, or notice that Article 20 or Article 26(5) requires (Section 8.2, "Risk before harm"), or the stop in section 6A.1, row 1, of [`ai/procedure-ai-model-lifecycle-management.md`](procedure-ai-model-lifecycle-management.md), and is not enough after a breach of a legal duty (see "Breach of a legal duty" below the table); CAPA raised within 2 business days; remediation plan with target date approved as for a High finding; AIGC notified; a material compliance breach also goes to the Chief Compliance Officer and the Audit Committee within two business days ([`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md) Section 4.6.2) |
 | **High** | A significant control gap or evidence of non-compliance that materially increases risk but does not require immediate suspension | CAPA raised within 2 business days; remediation plan with target date approved by the CISO, or, for a finding in an area of the CISO, as set out below the table; a remediation plan for a finding of any other class is approved in the same way; the AIGC sees each plan and can vote against it (its [charter](charter-ai-governance-council.md) says how, and what follows); progress reported to AIGC at next scheduled meeting |
 | **Medium** | A control weakness or documentation deficiency that could lead to a higher finding if not addressed | CAPA raised within 10 business days; resolved within agreed timeline not exceeding 90 days |
 | **Low** | An observation or improvement opportunity with limited risk impact | Noted in the audit report; assigned to AI System Owner for resolution within the time stated below the table |
@@ -314,7 +324,7 @@ CAPAs are tracked in the organization's CAPA management system and reviewed at e
 | Framework / Standard | Relevant Requirements | Section Addressed |
 |---|---|---|
 | ISO/IEC 42001:2023 §9.2.1-9.2.2 | Internal audit programme; audit criteria, scope, frequency, and methods | 3, 5 |
-| ISO/IEC 42001:2023 §9.3.1-9.3.3 | Management review of the AIMS; inputs including audit results, incidents, performance data | 2.1, 8 |
+| ISO/IEC 42001:2023 §9.3.2 | Inputs to the management review of the AIMS, such as audit results, incidents, and performance data; this page holds no management review | 2.1, 8 |
 | ISO/IEC 42006:2025 §5.2, §7.1.2-7.1.3, §9.1.4, §9.3.2 | Requirements for bodies certifying an AIMS: impartiality and no consulting, auditor competence and qualification, audit time, two-stage certification audit | 6.1 |
 | EU AI Act Chapter IX | Post-market monitoring; serious incident reporting; market surveillance | 7, 8 |
 | NIST AI RMF 1.0: MEASURE 1.1, 2.9, 2.11 | Metrics and methods for assessing AI risk; bias and fairness evaluation; explainability | 4, 5.5 |

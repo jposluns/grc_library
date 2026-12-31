@@ -2,7 +2,7 @@
 """Delta gate D10: CLAUDE.md size ratchet.
 
 `.claude/CLAUDE.md` is loaded EVERY turn, so its length is a per-turn token +
-performance tax. In the earlier repository, an earlier change cut it from 1971
+performance tax. In the past, an earlier change cut it from 1971
 to 1506 lines by relocating the PR-lifecycle prose to
 `.claude/playbooks/pr-lifecycle.md`. This gate LOCKS IN that gain and prevents
 regrowth: it FAILS when CLAUDE.md exceeds a hand-maintained ceiling constant.
@@ -52,7 +52,7 @@ CLAUDE_MD = REPO_ROOT / ".claude" / "CLAUDE.md"
 
 # Downward ratchet BY DEFAULT. LOWER this as CLAUDE.md shrinks; raise it ONLY by explicit
 # maintainer authorization for an intentional canonical addition (see the Five Rules note
-# below). History in the earlier repository: at adoption CLAUDE.md was 1506 lines (CEILING
+# below). History: at adoption CLAUDE.md was 1506 lines (CEILING
 # then 1550). Later relocations and a TODO split brought CLAUDE.md to 918, but the ceiling
 # was left at its adoption value (~630 lines of slack, so the gains were NOT locked in); it
 # was then lowered to 945 (~3% headroom over 918) to ratchet the gain in, per the

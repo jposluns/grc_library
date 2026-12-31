@@ -5,13 +5,13 @@ Two surfaces list the publishers whose domains the library
 may link to: the external-link gate's ``ALLOW_LIST`` in
 ``.claude/skills/corpus-management/tools/lint-external-link-domains.py``
 (gate 24) and the publisher allow-list in section 7.1 of
-``governance/specification-citation-verification.md``. In the
-earlier repository they drifted apart and were reconciled by hand;
+``governance/specification-citation-verification.md``. In the past
+they drifted apart and were reconciled by hand;
 this gate keeps them together. Section 7.1's source of record is
 its fenced ``json citation-publishers`` block (parsed strictly by
 ``.claude/skills/corpus-management/tools/citation_publishers.py``);
 its table is generated from the block (gate 102), so this
-gate never parses a Markdown table (in the earlier repository,
+gate never parses a Markdown table (in the past,
 hand-parsing a GFM table proved to be an open-ended class).
 
 Clause. Forward: every ``ALLOW_LIST`` entry is either covered by a section
@@ -232,7 +232,7 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    # This tool takes no argument; in the earlier repository an unknown or surplus one
+    # This tool takes no argument; in the past an unknown or surplus one
     # was ignored with exit 0, so it is refused (exit 2) before the check runs.
     import os as _os
     sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))

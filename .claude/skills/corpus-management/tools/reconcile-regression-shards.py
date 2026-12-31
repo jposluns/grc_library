@@ -11,8 +11,8 @@ nightly sweep. The pre-push guard
 ``--shard-outputs`` (below), over the 6 local shards it ran itself. The
 job mode (no argument) reads ``NEEDS_RESULTS``, a GitHub Actions
 ``toJSON(needs)`` context for a lint job and every regression-shard job,
-in the form a GitHub Actions summary job supplied it in the earlier
-repository. It fails unless:
+in the form a GitHub Actions summary job supplied it in the past.
+It fails unless:
 
   1. every needed job's result is ``success`` (a failed, cancelled or
      skipped needed job fails the required check rather than going

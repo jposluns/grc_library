@@ -2,11 +2,11 @@
 
 **Document Title:** Third-Party AI Due Diligence Procedure\
 **Document Type:** Procedure\
-**Version:** 2.0.0\
-**Date:** 2026-12-30\
+**Version:** 2.1.0\
+**Date:** 2026-12-31\
 **Owner:** AI Governance Approver\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`supply-chain/framework-supplier-and-cloud-governance.md`](framework-supplier-and-cloud-governance.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md), [`supply-chain/procedure-supplier-due-diligence.md`](procedure-supplier-due-diligence.md), [`supply-chain/procedure-supplier-audit.md`](procedure-supplier-audit.md), [`ai/framework-ai-governance-and-risk.md`](../ai/framework-ai-governance-and-risk.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](../privacy/procedure-privacy-impact-and-cross-border-transfer.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md)\
+**Related Documents:** [`supply-chain/framework-supplier-and-cloud-governance.md`](framework-supplier-and-cloud-governance.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md), [`supply-chain/procedure-supplier-due-diligence.md`](procedure-supplier-due-diligence.md), [`supply-chain/procedure-supplier-audit.md`](procedure-supplier-audit.md), [`ai/framework-ai-governance-and-risk.md`](../ai/framework-ai-governance-and-risk.md), [`ai/policy-ai-compliance.md`](../ai/policy-ai-compliance.md), [`ai/procedure-foundation-model-lifecycle.md`](../ai/procedure-foundation-model-lifecycle.md), [`ai/jurisdictions/annex-ai-european-union.md`](../ai/jurisdictions/annex-ai-european-union.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](../privacy/procedure-privacy-impact-and-cross-border-transfer.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md)\
 **Classification:** Public\
 **Category:** Supply Chain Governance | Third-Party Risk\
 **Review Frequency:** 6 to 12 months and upon material supplier, regulatory, or framework change\
@@ -36,7 +36,7 @@ This procedure applies to:
 - Data labelling, training data, and synthetic data suppliers.
 - Embedded AI components within cloud or managed service offerings.
 
-This procedure applies globally across all business units and geographic regions. Where an AI system also involves personal data processing, this procedure must be applied in conjunction with the Privacy Impact and Cross-Border Transfer Procedure.
+This procedure applies globally across all business units and geographic regions. Where an AI system also involves personal data processing, this procedure must be applied in conjunction with the [Privacy Impact and Cross-Border Transfer Procedure](../privacy/procedure-privacy-impact-and-cross-border-transfer.md). That procedure must also be applied whenever one of its own trigger events is met (its Step 1), for example the introduction of AI or ML components.
 
 ---
 
@@ -44,7 +44,7 @@ This procedure applies globally across all business units and geographic regions
 
 | Role | Responsibility |
 | --- | --- |
-| AI Governance Council | Leads AI supplier classification, reviews pre-engagement assessments, approves each engagement where the supplier is High Risk under the Section 4.2 supplier tier or the AI system is a High-Risk AI System under the Section 4.1 EU AI Act classification, and oversees ongoing AI supplier monitoring. |
+| AI Governance Council | Leads AI supplier classification, reviews pre-engagement assessments, approves each engagement where the supplier is High Risk under the Section 4.2 supplier tier or the AI system is a High-Risk AI System under the Section 4.1 EU AI Act classification, approves the selection of every foundation model with a documented Go decision, whatever the tier (section "Operating expectations" of the [Foundation Model Lifecycle Procedure](../ai/procedure-foundation-model-lifecycle.md)), and oversees ongoing AI supplier monitoring. |
 | Chief Information Security Officer | Evaluates security controls, adversarial robustness, and incident response capabilities of AI suppliers. |
 | Data Protection Officer | Assesses training data consent, personal data processing practices, and cross-border data transfer obligations. |
 | Procurement Director | Administers the AI supplier engagement process, ensures that contractual AI requirements are included, and coordinates onboarding. |
@@ -56,6 +56,8 @@ This procedure applies globally across all business units and geographic regions
 ## 4. AI supplier classification
 
 Before commencing due diligence, each AI supplier and the AI system being evaluated must be classified to determine the applicable assessment depth and contractual obligations.
+
+**First check: prohibited practices.** Before anything else, check whether the use may involve a practice that Article 5 of the EU AI Act prohibits. The organization does not engage a supplier for such a system. A use that may fall under Article 5 goes to the AI Governance Council and Legal Counsel before any procurement step (section 4 of the [AI Compliance Policy](../ai/policy-ai-compliance.md), row "Prohibited").
 
 ### 4.1 EU AI act risk classification
 
@@ -76,6 +78,8 @@ The NIST AI RMF 1.0 does not prescribe a risk-tier taxonomy; it directs each org
 | High Risk | Significant likelihood of harm; consequential automated decisions affecting individuals. | Core and Extended items (Section 5); semi-annual monitoring. |
 | Moderate Risk | Moderate automated decision support; human oversight present. | Core items (Section 5); annual monitoring. |
 | Low Risk | Minimal automation; decisions are advisory or informational only. | Core items (Section 5); annual attestation. |
+
+The quarterly review in Section 7.1 covers how the model performs, for every AI supplier in every tier. The intervals in this table come in addition to it and do not replace it: at them, the evidence from Section 5 is confirmed as still current.
 
 ---
 
@@ -106,6 +110,8 @@ The strictest evidence requirement across the three scales governs: an item is m
 | 13 | **ISO/IEC 42001:2023 Alignment** | Evidence of AI management system practices aligned to ISO/IEC 42001:2023 Annex A.10 and B.10.3 (Third-party and customer relationships, Suppliers). | Extended. |
 | 14 | **CSA AICM Alignment** | Self-assessment or independent attestation against applicable CSA AI Controls Matrix v1.1 control families. | Extended. |
 | 15 | **Systemic Risk Assessment** | Evidence of the systemic risk assessment and mitigation that EU AI Act Article 55(1)(b) requires of the provider of the general-purpose AI model with systemic risk that is supplied or on which the system is based, or that provider's summary of it, supported by documentation. | A supplied general-purpose AI model with systemic risk (EU AI Act Article 51), or a General Purpose AI system based on one, only. |
+
+For a High-Risk AI System, the documents under item 9 include the instructions for use, which a deployer must follow (EU AI Act Article 26(1)). Where the organization is the importer (Article 3(6)), it carries out the verification that Article 23(1) requires before it places the system on the market, and it obtains the certificate, where there is one, the instructions for use, and the EU declaration of conformity (Article 23(5); see "As importer of a high-risk AI system" in the [European Union AI Annex](../ai/jurisdictions/annex-ai-european-union.md)).
 
 Suppliers that fail to provide satisfactory evidence for one or more items mandatory under this section, on any scale, must submit a documented remediation plan before engagement proceeds. Where the supplier is High Risk under the Section 4.2 supplier tier or the AI system is a High-Risk AI System under the Section 4.1 EU AI Act classification, and satisfactory evidence cannot be obtained for one or more items mandatory under this section, the engagement must be escalated to the AI Governance Council for an engagement approval decision.
 
@@ -141,11 +147,20 @@ All contracts with AI suppliers must include the following provisions in additio
 ### 6.5 Right to audit AI system logs
 
 - The organization retains the right to audit AI system logs, decision records, and model behaviour reports.
-- Supplier must retain AI system audit logs for a minimum of 7 years, the organization's canonical AI-audit-log retention floor (ISO/IEC 42001:2023 requires event-log record keeping and retention control without prescribing a period, and the EU AI Act's own log-keeping minimum is shorter; the 7-year figure is the organization's contractual requirement).
+- Supplier must retain AI system audit logs for 7 years, or 5 years after the decommission of the system, whichever is longer, the organization's canonical AI-audit-log retention floor (row "AI decision and detection logs" of the [Data Retention Schedule](../governance/register-data-retention-schedule.md); ISO/IEC 42001:2023 requires event-log record keeping and retention control without prescribing a period, and the EU AI Act's own log-keeping minimum is shorter; the 7-year figure is the organization's contractual requirement).
 
 ### 6.6 Model version change notification
 
 - Supplier must provide at least 30 days' advance notice of any major model version change that may materially affect system behaviour, accuracy, or compliance properties.
+- The same notice is due for any other material change in the behaviour of the model, whatever the supplier calls the version (section 5.1 of the [Third-Party and Supply Chain Risk Standard](../risk/standard-third-party-and-supply-chain-risk.md)).
+- The contract includes the supplier's policy on the deprecation of its models.
+
+### 6.7 Use of the organization's data and transfers abroad
+
+- The supplier does not train on the organization's data unless the organization has given an explicit, documented opt-in.
+- Where data go to another country, the contract names the transfer mechanism that was chosen under the [Privacy Impact and Cross-Border Transfer Procedure](../privacy/procedure-privacy-impact-and-cross-border-transfer.md).
+
+Section 5.1 of the [Third-Party and Supply Chain Risk Standard](../risk/standard-third-party-and-supply-chain-risk.md) requires both.
 
 ---
 
@@ -181,6 +196,16 @@ An out-of-cycle reassessment must be initiated upon any of the following events:
 - A material change in the supplier's ownership, model architecture, or data supply chain.
 - A regulatory enforcement action or compliance finding involving the supplier.
 - A material change in the organization's use of the AI system.
+- Any change that the supplier itself classifies as material, a contractual change that affects the service, and every other change that passes a threshold in "Material change thresholds" of the [AI Governance and Risk Framework](../ai/framework-ai-governance-and-risk.md).
+
+### 7.5 Duties of the organization as deployer
+
+For a High-Risk AI System, the notice from the supplier (Section 6.3) is only one direction. As deployer, the organization itself has these duties under Article 26(5) of the EU AI Act (sections 5 and 5.4 of the [AI Compliance Policy](../ai/policy-ai-compliance.md) hold the full rule, its dates, and its exceptions):
+
+- **Serious incident:** immediately inform first the provider, and then the importer or distributor and the relevant market surveillance authorities.
+- **Risk seen in use:** where use under the instructions may present a risk to health, safety, or fundamental rights, inform the provider or distributor and the market surveillance authority without undue delay, and suspend the use.
+
+The Supplier Relationship Owner keeps the contact of the provider for these notices up to date.
 
 ---
 
@@ -205,7 +230,7 @@ Upon contract termination, the AI supplier must follow the coordinated data-retu
 
 ### 8.3 Documentation retention
 
-The organization must retain the following AI system documentation for a minimum of 7 years:
+The organization must retain the following AI system documentation for a minimum of 7 years, or longer where the [Data Retention Schedule](../governance/register-data-retention-schedule.md) sets a longer period. For audit logs, that is 5 years after the decommission of the system, if that is later. For model cards, it is 5 years after the decommission of the model, or 10 years where a period of the EU AI Act applies. An importer keeps the certificate, where there is one, the instructions for use, and the EU declaration of conformity for 10 years after the system has been placed on the market or put into service (EU AI Act Article 23(5)).
 
 - All model cards and system cards received from the supplier.
 - Pre-engagement due diligence checklists and assessment reports.

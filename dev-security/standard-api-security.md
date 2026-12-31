@@ -2,8 +2,8 @@
 
 **Document Title:** API Security Standard\
 **Document Type:** Standard\
-**Version:** 0.2.0\
-**Date:** 2026-12-30\
+**Version:** 0.3.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`dev-security/policy-secure-development-and-engineering.md`](policy-secure-development-and-engineering.md), [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`dev-security/standard-software-composition-analysis.md`](standard-software-composition-analysis.md), [`dev-security/standard-quality-assurance-and-testing.md`](standard-quality-assurance-and-testing.md), [`security/policy-identity-and-access-management.md`](../security/policy-identity-and-access-management.md), [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md), [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`security/standard-data-loss-prevention.md`](../security/standard-data-loss-prevention.md), [`security/framework-zero-trust-architecture.md`](../security/framework-zero-trust-architecture.md), [`ai/standard-ai-access-and-agent-permissions.md`](../ai/standard-ai-access-and-agent-permissions.md), [`architecture/standard-api-design.md`](../architecture/standard-api-design.md), [`governance/policy-exception-and-risk-acceptance-management.md`](../governance/policy-exception-and-risk-acceptance-management.md), [`security/register-approved-key-agreement-protocols.md`](../security/register-approved-key-agreement-protocols.md)\
@@ -26,7 +26,7 @@ This standard defines the minimum security controls for every API the organizati
 
 This standard applies to every API designed, implemented, deployed, or consumed by the organization. It does not duplicate the underlying developer security or DevOps security standards; it overlays API-specific requirements on the engineering baseline.
 
-It does not cover legacy SOAP integrations operating under a separate maintenance regime; those follow a documented exception path until retirement.
+It does not cover legacy SOAP integrations operating under a separate maintenance regime; each of those runs until its retirement only under an exception approved through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md), with the term, the renewals, and the ceiling that section 4.3 of that policy sets.
 
 ### 2.1 Relationship to the API design standard and approval sequence
 
@@ -62,13 +62,13 @@ For routine changes within an existing API contract, the security controls in th
 
 | Control area | Requirement |
 | --- | --- |
-| No anonymous APIs | Every API requires authentication; anonymous-access exceptions are approved through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (CISO co-approval, or in an area of the CISO that of the CISO's superior, as security-related) and are public-only by data classification |
-| Federated identity | Human-driven APIs authenticate via the enterprise identity provider with OAuth 2.0 / OpenID Connect |
-| Service-to-service | mTLS for service-to-service where the network allows; workload identity where the platform supports it |
+| No anonymous APIs | Every API requires authentication; anonymous-access exceptions are approved through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (CISO co-approval, or in an area of the CISO that of the CISO's superior, as security-related), run for the term that section 4.3 of that policy sets, and are public-only by data classification |
+| Federated identity | Human-driven APIs authenticate via the enterprise identity provider with OAuth 2.0 / OpenID Connect; user-delegated flows use PKCE (section 13 of the [Developer Security Requirements](standard-developer-security-requirements.md)) |
+| Service-to-service | OAuth 2.0 client credentials (section 13 of the [Developer Security Requirements](standard-developer-security-requirements.md)) or workload identity where the platform supports it; mTLS is required for high-sensitivity service-to-service traffic ([Zero Trust Architecture Framework](../security/framework-zero-trust-architecture.md)) and used for other service-to-service traffic where the network allows |
 | Token formats | JWT or platform-native; encrypted JWTs (JWE) where the token transits networks the organization does not control |
-| Token validation | Signature, issuer, audience, expiry, and nonce validated; algorithm whitelist enforced; `none` algorithm rejected. **Algorithm-key-type binding** required per RFC 8725 (BCP 225, the JSON Web Token Best Current Practices): validators must verify that the JWT `alg` header value is consistent with the key type used (e.g., RS256 with an RSA public key, HS256 with the corresponding shared secret); a single key MUST NOT accept multiple algorithm families. This prevents the RSA-public-key-as-HMAC-secret confusion attack. |
+| Token validation | Signature, issuer, audience, expiry (`exp`), and, where present, not-before (`nbf`) validated; algorithm allow-list enforced; `none` algorithm rejected. The type and purpose of the token are checked: only an access token authorizes a call. Verification keys come only from sources configured in advance for the issuer; key locations in the token header (`jku`, `x5u`, `jwk`) are checked against an allow-list. A tolerance for clock differences is small, fixed, and documented. The nonce is checked in ID tokens, against the value sent in the authentication request. These checks follow OWASP ASVS v5 (V9.1, V9.2, and V10.5.1), which statement 4.3.1 of the [Secure Development and Engineering Policy](policy-secure-development-and-engineering.md) requires. **Algorithm-key-type binding** required per RFC 8725 (BCP 225, the JSON Web Token Best Current Practices): validators must verify that the JWT `alg` header value is consistent with the key type used (e.g., RS256 with an RSA public key); a single key MUST NOT accept multiple algorithm families. HS256 is used only where a third-party interface mandates it, and only within that interface (Message authentication row in section 6 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md)). This prevents the RSA-public-key-as-HMAC-secret confusion attack. |
 | Refresh tokens | Bound to client and device; rotated on use; revocable centrally |
-| API keys | Permitted only for low-trust scenarios; rate-limited; rotated; bound to source |
+| API keys | An additional layer only, never the sole authentication mechanism (section 3.5 of the [Developer Security Requirements](standard-developer-security-requirements.md)); permitted only for low-trust scenarios; kept in the secrets management service; rate-limited; rotated; bound to source |
 | MFA propagation | High-sensitivity API operations require step-up authentication signalled through the access token claims |
 
 ---
@@ -95,9 +95,10 @@ For routine changes within an existing API contract, the security controls in th
 | Type and range validation | All numeric, string, and enumerated values validated against expected types and ranges |
 | Mass-assignment prevention | The API binds only explicitly-allowed fields; bulk binding from request body to model object prohibited |
 | Injection prevention | Parameterized queries for SQL and NoSQL; sanitization for shell, LDAP, XPath, header, log, and template contexts |
+| Server-side request forgery (SSRF) prevention | Where a client or a webhook subscriber supplies a target address, outbound requests go only to allow-listed protocols, domains, paths, and ports, and metadata endpoints are blocked (Category B of the [Secure Code Review Procedure](procedure-secure-code-review.md); OWASP ASVS v5, V1.3.6) |
 | Output minimization | Responses include only fields necessary for the caller's role; sensitive fields suppressed for lower-trust callers |
 | Content type enforcement | Content-Type header validated; mismatches rejected |
-| Body size limits | Per-endpoint maximum body size; oversize requests rejected before parsing |
+| Body size limits | Per-endpoint maximum body size; oversize requests rejected before parsing; collections are returned in pages (section 12 of the [API Design Standard](../architecture/standard-api-design.md)) |
 | File uploads | File type, size, and scanning per the data classification; uploads stored in dedicated storage; never executed |
 
 ---
@@ -109,7 +110,7 @@ For routine changes within an existing API contract, the security controls in th
 | TLS | TLS 1.3 or stronger (aligned to [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md) §4 (Encryption standards) canonical mandate); HSTS for browser-driven APIs; approved key-agreement protocols per the [Approved Key-Agreement Protocols Register](../security/register-approved-key-agreement-protocols.md) |
 | Cipher suite | TLS 1.3 AEAD cipher suites: `TLS_AES_256_GCM_SHA384` (preferred by the organization) and `TLS_AES_128_GCM_SHA256`, both listed in NIST SP 800-52 Rev. 2 §3.3.1.2, together with `TLS_CHACHA20_POLY1305_SHA256` (a TLS 1.3 cipher suite defined in RFC 9846, which obsoletes RFC 8446; an organizational approval, because SP 800-52 Rev. 2 §3.3.1 does not allow suites that it does not list). A system bound by the Australian ISM (June 2025) uses only `TLS_AES_256_GCM_SHA384`: control ISM-1369 requires AES-GCM for TLS, and section 6 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) requires AES-256. Older cipher suites (RC4, 3DES, MD5-based, CBC-mode without AEAD, RSA key-exchange without forward secrecy, anonymous DH) rejected. |
 | Certificate management | Per the cryptographic key lifecycle framework |
-| mTLS | For service-to-service and high-sensitivity partner integrations |
+| mTLS | Required for high-sensitivity service-to-service traffic and high-sensitivity partner integrations; for other service-to-service traffic, as the Service-to-service row of section 4 sets |
 | WebSocket | Same authentication and authorization as the equivalent REST endpoint; ping-pong heartbeats with idle timeout |
 | Message integrity | Where the API supports signed message payloads, signatures are validated; replay attacks are mitigated via nonce or timestamp |
 
@@ -133,7 +134,7 @@ For routine changes within an existing API contract, the security controls in th
 
 | Control area | Requirement |
 | --- | --- |
-| Request and response logging | Logged at a level appropriate to the data classification; sensitive content masked |
+| Request and response logging | Logged at a level appropriate to the data classification; passwords, tokens, keys, payment data, and full personal records are never logged (section 11.3 of the [Developer Security Requirements](standard-developer-security-requirements.md)); other sensitive content masked |
 | Authentication and authorization events | Logged: success, failure, step-up, denial reasons |
 | Errors | Structured error logs; stack traces never returned to clients in production |
 | Correlation | Correlation IDs propagated across calls |
@@ -162,6 +163,8 @@ For routine changes within an existing API contract, the security controls in th
 | --- | --- |
 | Third-party API inventory | All consumed third-party APIs inventoried with owner, supplier, scope, data exchanged |
 | Credential storage | Third-party credentials in the secrets management service; per-environment isolation |
+| Supplier assurance | The supplier of the API is assessed under the [Supplier Due Diligence Procedure](../supply-chain/procedure-supplier-due-diligence.md) |
+| Data received | Data from a third-party API is external input: it is validated under section 6, and redirects are followed only where that is intended (OWASP ASVS v5, V15.3.2) and only to allow-listed targets |
 | Resilience | Timeouts, retries, and circuit breakers configured per the resilience programme |
 | Data minimization | Only the data necessary for the use case is sent to the third party |
 | Personal data handling | DPIA and ROPA updated where personal data is sent to a third-party API |
@@ -187,7 +190,7 @@ Where an API is exposed to AI agents (organization-internal or third-party):
 
 | Control area | Requirement |
 | --- | --- |
-| Schema introspection | Disabled in production for public-facing endpoints |
+| Schema introspection | Disabled on every production endpoint: on a public-facing one always, on an internal one unless the API is meant to be used by other parties (OWASP ASVS v5, V4.3.2) |
 | Query depth limit | Enforced |
 | Query complexity scoring | Enforced; expensive queries rejected |
 | Persisted queries | Preferred for public clients; ad-hoc queries restricted |
@@ -200,7 +203,7 @@ Where an API is exposed to AI agents (organization-internal or third-party):
 
 | Control area | Requirement |
 | --- | --- |
-| Webhook signing | Webhooks signed with a shared secret or asymmetric key; recipients validate signatures. **Canonical string** for signing defined per signature scheme (typical: HTTP method + canonical URL path + canonical query string + canonical headers + body hash); both sender and receiver derive the same canonical string from the request before signing / verifying. **Constant-time comparison** required for signature verification (e.g., `hmac.compare_digest` in Python; `crypto.timingSafeEqual` in Node) to prevent timing-attack key recovery. |
+| Webhook signing | Webhooks signed with a shared secret or asymmetric key; recipients validate signatures. With a shared secret, the algorithm is HMAC-SHA-512, HMAC-SHA-384, or KMAC256 with a key of at least 256 bits; another algorithm is used only where an external interface mandates it (Message authentication row in section 6 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md)). **Canonical string** for signing defined per signature scheme (typical: HTTP method + canonical URL path + canonical query string + canonical headers + body hash); both sender and receiver derive the same canonical string from the request before signing / verifying. **Constant-time comparison** required for signature verification (e.g., `hmac.compare_digest` in Python; `crypto.timingSafeEqual` in Node) to prevent timing-attack key recovery. |
 | Replay prevention | Timestamp plus nonce; recipients enforce freshness. **Replay window** explicit and bounded: receivers reject requests whose timestamp is more than 5 minutes (or a documented service-specific value) outside the receiver's current time, accounting for clock skew. Receivers maintain a short-lived seen-nonce cache for the duration of the replay window. |
 | Idempotency | Receivers handle duplicate delivery without side effects |
 | Authentication on subscribe | Subscriptions to event streams authenticated and authorized |
@@ -214,7 +217,7 @@ Where an API is exposed to AI agents (organization-internal or third-party):
 1. Every production API has an owning role accountable for posture against this standard.
 2. The API catalogue is treated as a production artefact; drift between the catalogue and deployed reality is a defect.
 3. Annual API security review covers the catalogue and a sampled subset of production APIs.
-4. Pen tests (per the penetration testing standard) include API-specific scenarios annually for Tier 1 APIs.
+4. Pen tests include API-specific scenarios for each material application at least annually and before the major release of a new application (section 4 of the [Penetration Testing and Red Team Standard](../security/standard-penetration-testing-and-red-team.md)), and after a major update (statement 4.6.2 of the [Secure Development and Engineering Policy](policy-secure-development-and-engineering.md)).
 
 ---
 

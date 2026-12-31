@@ -2,8 +2,8 @@
 
 **Document Title:** Access Control Procedure\
 **Document Type:** Procedure\
-**Version:** 1.5.0\
-**Date:** 2026-12-30\
+**Version:** 1.6.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`security/procedure-identity-management.md`](procedure-identity-management.md), [`security/procedure-onboarding-and-offboarding.md`](procedure-onboarding-and-offboarding.md), [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`risk/procedure-risk-assessment-methodology.md`](../risk/procedure-risk-assessment-methodology.md), [`governance/standard-emergency-authority.md`](../governance/standard-emergency-authority.md)\
@@ -64,15 +64,15 @@ Applies to all access to organizational systems including cloud platforms, on-pr
 
 1.3 Privileged access (administrative rights, root/sudo, domain admin) requires additional approval from the CISO or the Delegated Security Lead defined in the roles table above.
 
-1.4 Emergency access requests may be approved verbally only when (a) a declared incident response is **active and classified as P1 or P2 severity** under [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md), or (b) the delay imposed by ITSM-portal submission would itself cause **material business or safety harm**. The approver in either case is the CISO or the Delegated Security Lead.
+1.4 Emergency access requests may be approved verbally only when (a) a declared incident response is **active and classified as P1 or P2 severity** under [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md), or (b) the delay imposed by ITSM-portal submission would itself cause **material business or safety harm**. The approver in either case is the CISO or the Delegated Security Lead, and never the person who receives the access.
 
 > **Sample-data note**: "P1 or P2 severity" reflects this template's incident-severity tier model (four tiers P1 through P4, with P1 being most severe). Adopters with a different severity model (e.g., Critical / High / Medium / Low) must substitute the equivalent top-two severity bands. "Material business or safety harm" means the delay would, on its own, more likely than not cause an outcome that would itself trigger a P1 or P2 incident under the adopter's incident-severity policy (e.g., demonstrable risk of regulated-data exposure, safety incident, customer-facing outage exceeding the adopter's SLA-breach threshold).
 
-1.4.1 Verbal approval must be formalized by the approver as an ITSM ticket within 24 hours of grant, with the trigger condition, the named approver, the granted access, and the access expiry recorded.
+1.4.1 Verbal approval must be formalized by the approver as an ITSM ticket within 24 hours of grant, with the trigger condition, the named approver, the granted access, and the access expiry recorded. The access ends at the latest 24 hours after the grant, unless the independent person named in advance extends it before then, each time by 24 hours at most (sections 4.4 and 4.5 of the [Emergency Authority Standard](../governance/standard-emergency-authority.md)).
 
 1.4.2 If verbal-approval access has not been formalized within 24 hours, the Identity Team must revoke the access at the 24-hour mark and notify the CISO. **Escalation**: if the Identity Team has not acknowledged the revocation requirement within 30 minutes of the 24-hour mark (as evidenced by an ITSM ticket update or chat acknowledgement), the SOC escalates to the SOC L2 on-call (or equivalent second-tier security operations role). If the L2 has not acknowledged within a further 30 minutes, the SOC escalates to the CISO directly. Re-grant of access requires the standard request-and-approval flow under §1.1.
 
-1.4.3 Emergency access events (both formalized and revoked-for-non-formalization) are reviewed by the CISO quarterly as part of the access-control programme metrics.
+1.4.3 Each use of emergency access is reviewed within 5 business days after the access ends, independently of the person who used it (section 4.7 of that standard). In addition, emergency access events (both formalized and revoked-for-non-formalization) are reviewed by the CISO quarterly as part of the access-control programme metrics.
 
 ---
 
@@ -150,7 +150,7 @@ Access that does not meet all four criteria is treated as unjustified. The revie
 
 6.1 Privileged access is subject to the following additional controls:
 - All privileged sessions are recorded and logged.
-- Privileged accounts require MFA at every authentication.
+- Privileged accounts require MFA at every authentication, except at an old plant machine that cannot do MFA, under the conditions in section 4.2 of the [Privileged Access Management Standard](standard-privileged-access-management.md).
 - Just-in-time access activation required for all domain and cloud administrative roles, except for the break-glass accounts (see 6.3), and except where just-in-time activation is genuinely unavailable and standing access is authorized through the formal exception process (see 6.2).
 - Privileged activity is reviewed by the CISO quarterly.
 

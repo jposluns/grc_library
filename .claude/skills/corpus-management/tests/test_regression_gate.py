@@ -305,7 +305,7 @@ def load_tests(loader, tests, pattern):
 """
 
 # Doctests of a library module outside .claude/skills/corpus-management/tests/
-# (refused in the earlier repository under defining-code crediting,
+# (refused in the past under defining-code crediting,
 # whose globals name the library).
 DOCTEST_LIBRARY = """\
 def triple(value):
@@ -325,8 +325,8 @@ def load_tests(loader, tests, pattern):
     return tests
 """
 
-# A doctest file found relative to a package (refused in the earlier
-# repository).
+# A doctest file found relative to a package
+# (refused in the past).
 DOCFILE_TEXT = """\
 >>> 1 + 1
 2
@@ -343,7 +343,7 @@ def load_tests(loader, tests, pattern):
 """
 
 # A FunctionTestCase wrapping a functools.partial, which has no
-# __module__ of its own (refused in the earlier repository). The partial
+# __module__ of its own (refused in the past). The partial
 # is given a __name__ only because unittest's own
 # FunctionTestCase.__str__ reads it (without one, unittest itself errors
 # while recording the duration).
@@ -580,7 +580,7 @@ def load_tests(loader, tests, pattern):
 
 # A class whose setUpClass raises SkipTest, loaded twice in one module
 # around a running class: setUpClass runs, and skips, once per stretch,
-# so in the earlier repository counting the class's loaded tests per
+# so in the past counting the class's loaded tests per
 # skip record gave notStarted=4 for this three-case suite.
 SKIPPED_CLASS_LOADED_TWICE_MODULE = """\
 import unittest
@@ -666,8 +666,8 @@ def load_tests(loader, tests, pattern):
 
 # A test that starts many fresh case objects itself. unittest frees a
 # module's never-started cases once their sub-suite has run, so a later
-# fresh object can take a freed case's id; looked up by id in the
-# earlier repository, such a start credited the module whose only test a
+# fresh object can take a freed case's id; looked up by id in the past,
+# such a start credited the module whose only test a
 # setUpModule SkipTest had stopped. The probes are kept alive, so each
 # takes a new address and the freed one is reached.
 DYNAMIC_START_MODULE = """\
@@ -788,7 +788,7 @@ def load_tests(loader, tests, pattern):
 # A plain suite in which a class skipped in setUpClass is loaded twice
 # around another setUpClass-skipped class, with no start between: the
 # helper's setUpModule skips on its second call, so the class's second
-# occurrence is dropped without a record. In the earlier repository, its
+# occurrence is dropped without a record. In the past, its
 # one skip record covered both occurrences, so notStarted was 3 and the
 # run passed; one record covers one class occurrence.
 DROPPED_BETWEEN_CLASS_SKIPS_MODULE = """\
@@ -822,7 +822,7 @@ def load_tests(loader, tests, pattern):
 # loaded consecutively: the first runs, the second skips in setUpClass.
 # unittest sets a class up once per run of consecutive cases of the same
 # class OBJECT, so the second class is set up and its skip recorded
-# under the shared name; in the earlier repository, split by name, the
+# under the shared name; in the past, split by name, the
 # second occurrence continued the first's run, took no record and was
 # refused where plain unittest reports OK.
 FACTORY_SAME_QUALNAME_MODULE = """\
@@ -916,8 +916,8 @@ def load_tests(loader, tests, pattern):
 # raises SkipTest: unittest records the cleanup's skip under the same
 # "setUpClass (<module>.<Class>)" holder, so one run yields two records.
 # The helper's setUpModule skips on its second call, so the class's
-# second occurrence is dropped without a record of its own. In the
-# earlier repository, counted one record per run, the spare record
+# second occurrence is dropped without a record of its own. In the past,
+# counted one record per run, the spare record
 # covered the dropped occurrence, notStarted=3, and the run passed.
 HELPER_CLEANUP_SKIP = """\
 import unittest
@@ -1008,8 +1008,8 @@ class BothSkipTests(unittest.TestCase):
 # Own, C, Own, C: C's setUpClass and two class cleanups raise SkipTest,
 # so each of C's two runs gives three records under one holder, and both
 # runs have Own as unittest's _previousTestClass. Own's start between
-# them ends "back to back", so the second run's first record counts (in
-# the earlier repository, without the reset in startTest the second
+# them ends "back to back", so the second run's first record counts (in the past,
+# without the reset in startTest the second
 # run's records continued the first's, notStarted=1, and this legitimate
 # run was refused). unittest reports OK (skipped=6).
 CLEANUP_SKIPS_AROUND_STARTS_MODULE = """\
@@ -1049,8 +1049,8 @@ def load_tests(loader, tests, pattern):
 # lookup alike) and discards unittest's writes, so unittest itself sees
 # None throughout. SkippedClassTests' setUpClass raises SkipTest, so a
 # skip record arrives while the attribute is absent; RunningTests gives
-# the module a credited start, so read as None the run would be green (in
-# the earlier repository, the getattr default None grouped such records
+# the module a credited start, so read as None the run would be green (in the past,
+# the getattr default None grouped such records
 # silently).
 HIDDEN_PREVIOUS_CLASS_MODULE = """\
 import unittest
@@ -1592,8 +1592,8 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         completion sentinel and exits 0, beside a failing sibling that
         never runs. The nonce travels over the child's stdin and is
         consumed before any module process starts, so a scrape of argv
-        and stdin cannot see it (on argv it could, and in the earlier
-        repository this forgery then passed as green). The module's
+        and stdin cannot see it (on argv it could, and in the past
+        this forgery then passed as green). The module's
         process ends without the ready line the supervisor waits for, so
         the module is refused and no test runs; the parent's nonce
         comparison is pinned by the wrong_nonce subtest of
@@ -1638,7 +1638,7 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         """A module none of whose tests started (a SkipTest raised in
         setUpModule, or in setUpClass for its only class) is refused by
         name even though unittest reports the run green and the other
-        module ran (in the earlier repository, before this check the run
+        module ran (in the past, before this check the run
         exited 0 with testsRun=1 notStarted=3). A class skipped by a
         class decorator (unittest.skip, skipUnless(False)) counts the
         same as one skipped in setUpClass, although unittest calls
@@ -1671,7 +1671,7 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         """DOCUMENTED ACCEPTED RESIDUAL: a started test is credited to
         the module whose loaded suite contains it, so a module that only
         imports and loads another module's TestCase class earns credit
-        for it and is not refused (in the earlier repository, two
+        for it and is not refused (in the past, two
         versions refused this by crediting the defining code, and each
         variant broke legitimate modules). Here: a module whose own
         class is skipped in setUpClass beside a class imported from
@@ -1750,8 +1750,8 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         """A standard suite drops a test (its helper's setUpModule skips
         on the second call, which no counted holder records) whose class
         skipped in setUpClass earlier in the run: the earlier skip record
-        must not count it, so the reconciliation refuses (in the earlier
-        repository, without clearing the records at each matched start,
+        must not count it, so the reconciliation refuses (in the past,
+        without clearing the records at each matched start,
         the dropped test counted as notStarted and the run passed).
         The module's own counts: loaded 3; testsRun=1, notStarted=1."""
         code, _out, err = self._run_gate_with({
@@ -1774,7 +1774,7 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         setUpModule skips on its second call, which no counted holder
         records). Its one skip record covers one class occurrence, so
         the dropped one is not notStarted and the reconciliation refuses
-        (in the earlier repository the record covered both, so
+        (in the past the record covered both, so
         notStarted was 3 and the run passed). The module's own counts:
         loaded 4; testsRun=1, notStarted=2."""
         code, _out, err = self._run_gate_with({
@@ -1807,7 +1807,7 @@ class RegressionGateCompletenessTests(unittest.TestCase):
     def test_main_counts_class_skip_per_occurrence(self) -> None:
         """A setUpClass-skipped class loaded twice in one module, around
         a running class, is set up (and skips) twice; notStarted counts
-        each never-started occurrence once (in the earlier repository,
+        each never-started occurrence once (in the past,
         notStarted=4 for the three-case suite refused the run). Loaded
         3 + 1; testsRun=2, notStarted=2."""
         code, _out, err = self._run_gate_with({
@@ -1823,7 +1823,7 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         a factory), consecutive in one suite, the first running and the
         second skipping in setUpClass: unittest sets each up, as it
         splits runs by class object, so the second's skip record counts
-        it (in the earlier repository, split by strclass name it
+        it (in the past, split by strclass name it
         continued the first's run, testsRun=2 notStarted=0 of 3, and was
         refused). Loaded 2 + 1; testsRun=2, notStarted=1."""
         code, _out, err = self._run_gate_with({
@@ -1840,7 +1840,7 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         skipping in setUpClass, consecutive, are two runs taking two skip
         records, so a later occurrence of the first class, dropped by its
         helper's setUpModule skipping on the second call, has no record
-        left and the reconciliation refuses (in the earlier repository,
+        left and the reconciliation refuses (in the past,
         split by strclass name the two were one run, the leftover record
         counted the dropped occurrence, notStarted=4, and the run
         passed). The module's own counts: loaded 5; testsRun=1,
@@ -1863,8 +1863,8 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         gives two records under one setUpClass holder from one run; one
         run consumes at most one of them, so a later occurrence of the
         class, dropped by its helper's setUpModule skipping on the second
-        call, has no record left and the reconciliation refuses (in the
-        earlier repository the spare record covered the dropped
+        call, has no record left and the reconciliation refuses (in the past
+        the spare record covered the dropped
         occurrence, notStarted=3, and the run passed). The module's own
         counts: loaded 4; testsRun=1, notStarted=2."""
         code, _out, err = self._run_gate_with({
@@ -1898,8 +1898,8 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         """Own, C, Own, C, where C's setUpClass and two class cleanups
         raise SkipTest: both of C's runs follow Own, so their records
         share holder and _previousTestClass, and only Own's start between
-        them separates the runs; each run counts one record (in the
-        earlier repository the reset in startTest was untested). Loaded
+        them separates the runs; each run counts one record (in the past
+        the reset in startTest was untested). Loaded
         4 + 1; testsRun=3, notStarted=2."""
         code, _out, err = self._run_gate_with({
             "test_aa_aroundstarts.py": CLEANUP_SKIPS_AROUND_STARTS_MODULE,
@@ -1913,7 +1913,7 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         """A setUpClass skip record arriving while the result has no
         _previousTestClass attribute at all is refused, naming the
         attribute and the Python version, rather than grouped as if the
-        attribute were None (in the earlier repository, getattr's
+        attribute were None (in the past, getattr's
         default turned an input that cannot answer into an answer). Read
         as None, the run is green: loaded 2 + 1, testsRun=2,
         notStarted=1."""
@@ -2011,7 +2011,7 @@ class RegressionGateCompletenessTests(unittest.TestCase):
 
     def test_main_credits_tests_in_the_modules_loaded_suite(self) -> None:
         """A started test is credited to the module whose loaded suite
-        contains it, whatever type holds it (in the earlier repository,
+        contains it, whatever type holds it (in the past,
         defining-code crediting refused several of these with unittest's
         OK): a FunctionTestCase wrapping the module's own function, one
         wrapping a functools.partial, a DocTestSuite of the module
@@ -2097,7 +2097,7 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         """A setUpModule, or a module's only setUpClass, that raises an
         error (not SkipTest) fails the run on unittest's own terms: the
         exit stays unittest's 1 and no zero-started refusal names a
-        SkipTest cause the run did not have (in the earlier repository,
+        SkipTest cause the run did not have (in the past,
         before this the run printed that refusal and exited 2)."""
         runner = self._runner()
         cases = (
@@ -2328,8 +2328,8 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         # rule is worded as at most one counted record per run; this
         # phrase replaced the old "never yields two records" clause in
         # place, so restoring that clause drops it and fails here, and
-        # no negative check on the old words is kept, since in the
-        # earlier repository such a check also fired on a correction
+        # no negative check on the old words is kept, since in the past
+        # such a check also fired on a correction
         # quoting them; the phrase is anchored to the preceding clause
         # and its colon, so a negation inserted between them, as "It is
         # false that one run contributes ...", fails here
@@ -2356,16 +2356,16 @@ class RegressionGateCompletenessTests(unittest.TestCase):
         """The runner docstring and both READMEs state every crediting
         residual, the pairing-check wording and the per-run notStarted
         rule in the same words (markup and line breaks aside). The
-        one-run rule is pinned by its positive phrase alone (in the
-        earlier repository, a negative check on the old wording failed a
+        one-run rule is pinned by its positive phrase alone (in the past,
+        a negative check on the old wording failed a
         correction that quoted it), anchored to the clause before it.
         The pairing-check wording is also pinned by its positive phrase
         alone, with no negative check on "different suite on a second
         load", for the same reason. Every check here is an assertIn, so
         these wording checks establish only that the listed text is
         present; they cannot detect added text that contradicts it,
-        before, after or elsewhere on a surface (in the earlier
-        repository, a negation placed before the anchored clause and a
+        before, after or elsewhere on a surface (in the past,
+        a negation placed before the anchored clause and a
         "correction" sentence appended after it both passed)."""
         surfaces = {"runner docstring": self._runner()["__doc__"] or ""}
         for rel in (".claude/skills/corpus-management/tools/README.md", ".claude/skills/corpus-management/tests/README.md"):
@@ -2391,8 +2391,8 @@ class RegressionGateCompletenessTests(unittest.TestCase):
 
     def test_tools_readme_documents_runner_refusals(self) -> None:
         """.claude/skills/corpus-management/tools/README.md's gate-36 description stays in line with
-        .claude/skills/corpus-management/tests/README.md: every refusal listed on both surfaces (in the
-        earlier repository, .claude/skills/corpus-management/tools/README.md was the stale surface)."""
+        .claude/skills/corpus-management/tests/README.md: every refusal listed on both surfaces (in the past,
+        .claude/skills/corpus-management/tools/README.md was the stale surface)."""
         text = (SUITE_ROOT / "tools" / "README.md").read_text(encoding="utf-8")
         for refusal in self._README_REFUSAL_NEEDLES:
             self.assertIn(refusal, text,

@@ -42,7 +42,7 @@ def swept_members(fam: str, start: int, end: int) -> list[str]:
 # FAIL CLOSED on block structure: fenced code blocks are NOT skipped, so no Markdown block
 # structure (a fence, a list container, indentation) can hide an active citation; a range
 # written as an example inside a fence is flagged, and the author writes it as a blockquote line
-# or an inline code span instead. In the earlier repository, modelling CommonMark block
+# or an inline code span instead. In the past, modelling CommonMark block
 # structure by hand proved an open-ended class, and the fail-closed rule cost zero findings on
 # its corpus. Inline code spans ARE skipped, by the spec's own line-local rule.
 

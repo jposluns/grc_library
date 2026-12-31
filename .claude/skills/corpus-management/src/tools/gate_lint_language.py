@@ -227,7 +227,7 @@ GENERATED_DOCS = frozenset({"governance/portal.md", "governance/maturity-scoreca
 # emitted-prose string literals are scanned for the three prose house-style
 # rules (dash, -ise, ensure that) so a house-style violation in
 # generator-authored prose is caught at gate time rather than only at the
-# next corpus-wide sweep (in the earlier repository, a Commonwealth
+# next corpus-wide sweep (in the past, a Commonwealth
 # `customised` was hard-coded in build-portal.py, blind to the .md scan).
 GENERATOR_SOURCES = (
     ".claude/skills/corpus-management/tools/build-narrative-registry.py",
@@ -247,7 +247,7 @@ WORKED_EXAMPLE = "governance/worked-example.md"
 # Each stem carries all four regular inflections of the Commonwealth `-ise`
 # verb: base (`-ise`), third-person singular (`-ises`), past / participle
 # (`-ised`), and present participle (`-ising`). The `-ises` form was added
-# 2026-06-30 (in the earlier repository, `recognises` and the other
+# 2026-06-30 (in the past, `recognises` and the other
 # third-person forms passed gate 2 because only three of the four inflections
 # were listed); keep all four present for any stem added later. Prefixed
 # derivatives (unauthorised, unrecognised, reorganise, deprioritise, ...) are
@@ -259,8 +259,8 @@ WORKED_EXAMPLE = "governance/worked-example.md"
 # stem. A word is only matched when a listed stem ends it, so a word that
 # merely begins with a prefix (premise, devise, comprise, disguise) is never
 # reported. Each stem also carries its derivational forms: the -isable
-# adjective and the -iser / -isers agent nouns (on 2026-07-02, in the earlier
-# repository, the derivational family was found escaping both a corpus-wide
+# adjective and the -iser / -isers agent nouns (on 2026-07-02,
+# the derivational family was found escaping both a corpus-wide
 # sweep and the gate). The verb form "analyses" (vs the every-dialect noun
 # plural of "analysis") is grammar-ambiguous and deliberately NOT matched; it
 # is caught editorially.
@@ -421,7 +421,7 @@ def compile_language(vocab: LanguageVocabulary) -> LanguageChecks:
 # further hyphenated group before the unhyphenated run, prefixes and stem forms
 # in listed order), so it reports the same words as the pattern in time linear
 # in the length of the text. The memo and the search stack hold small integers:
-# in the earlier repository, an earlier version of this scan with a tuple-keyed
+# in the past, an earlier version of this scan with a tuple-keyed
 # memo and list frames cost about 250 MB for a one-line word of a million
 # characters, and the arrays below cost about 10 MB.
 _ISE_HYPHEN_GROUPS = 3

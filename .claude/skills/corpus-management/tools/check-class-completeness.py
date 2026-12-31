@@ -3,7 +3,7 @@
 distinctive string BEFORE committing, so a fix applied to ONE instance is applied (or
 routed) at the WIDTH OF THE CLASS, not just the one file the change started in.
 
-In the earlier repository, ``/validate-pr`` reviews repeatedly caught the SAME defect
+In the past, ``/validate-pr`` reviews repeatedly caught the SAME defect
 surviving in OTHER files after one instance was fixed (a single-file install defect and a
 register-column overclaim): the fix-at-class-width discipline was applied REACTIVELY. This
 aid applies it PROACTIVELY. When a change fixes a distinctive factual phrase or claim in

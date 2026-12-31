@@ -17,7 +17,7 @@ ingestion specification requires every substantive content change to
 update both ``Version`` and ``Date``; existing audits enforce version
 monotonicity (gate 13) and library-level version-date consistency
 (gate 29), but neither compares the per-document ``Date`` to the
-file's git commit date. A PR in the earlier repository (library version ``2026.06.21``,
+file's git commit date. A PR in the past (library version ``2026.06.21``,
 shipped 2026-06-19) demonstrated the gap: five governance documents
 were substantively edited but their per-document ``Date`` and
 ``Version`` fields stayed at their pre-edit values. The gap was

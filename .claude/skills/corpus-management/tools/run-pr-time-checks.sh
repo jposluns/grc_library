@@ -89,7 +89,7 @@ run_check() {
 }
 
 # A collapsed range evaluates nothing, and is exactly how a run from the wrong
-# repository looks (in the earlier repository, a main clone whose HEAD was the
+# repository looks (in the past, a main clone whose HEAD was the
 # branch point while the change lived in a worktree printed a false clean). The
 # gates that take no range (D10, gates 45/40/31) read working-tree or HEAD
 # state, so they still run and report their verdicts; the range-taking gates are

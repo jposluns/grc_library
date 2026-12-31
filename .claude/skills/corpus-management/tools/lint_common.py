@@ -1,6 +1,6 @@
 """Shared helpers for the audit-programme linters in ``.claude/skills/corpus-management/tools/``.
 
-This module exposes functions that, in the earlier repository, 11+
+This module exposes functions that, in the past, 11+
 linters copied verbatim: the repository root constant, the
 default-exempt-directory set, the markdown-target eligibility check,
 the directory-walking target iterator, the UTF-8-safe text reader,
@@ -18,8 +18,8 @@ Scope notes:
 - ``REPO_ROOT`` is computed from this file's location: this file is
   ``.claude/skills/corpus-management/tools/lint_common.py``, so the repository root is
   ``parents[4]``. Linters that import this constant inherit the same value.
-- ``DEFAULT_EXEMPT_DIRS`` mirrors the set that, in the earlier
-  repository, 13+ linters defined inline (``.git``, ``node_modules``,
+- ``DEFAULT_EXEMPT_DIRS`` mirrors the set that, in the past,
+  13+ linters defined inline (``.git``, ``node_modules``,
   ``__pycache__``, ``.claude``, ``.working``), the top-level
   ``references`` operational-prose dir, plus the three in-repo
   sibling-repo placeholder directories (``.ref``, ``.scratch``,
@@ -272,7 +272,7 @@ def in_exempt_dir(
 # suite's transient per-run fixtures (gitignored as ``/tests/tmp/``; created and
 # removed while a sweep may be running), never corpus. The skip is OPT-IN
 # (``skip_test_scratch`` on :func:`iter_targets`), set only by gates 48, 61, 73
-# and 79, which in the earlier repository crashed on a fixture the suite
+# and 79, which in the past crashed on a fixture the suite
 # deleted mid-walk. Two gates with their own directory walk call the same
 # pruned walk directly instead: the stub-document gate
 # (``lint-stub-documents.py``), and the orphan-document gate
@@ -910,7 +910,7 @@ def _store_dir(root: "Path", *, strict: bool = False) -> "Path | None":
     the first two as absent but returns an unsearchable directory as the store: a file lookup in it
     then finds nothing and falls through (Python 3.11 raises PermissionError instead); a directory
     lookup returns it. Both modes also catch the RuntimeError that Python 3.11's ``resolve()``
-    raises on a relative ``GRC_STORE`` symlink loop (in the earlier repository, it escaped as a
+    raises on a relative ``GRC_STORE`` symlink loop (in the past, it escaped as a
     traceback, since ``_store_root`` ran outside the ``try``)."""
     if no_store_selected():
         return None
@@ -1557,7 +1557,7 @@ def check_explicit_paths(
     A content linter given explicit paths is a control only if it scans what the caller
     named. :func:`iter_scan_roots_markdown` resolves each entry against ``repo_root``
     (never the current directory) and silently drops an entry that does not exist, so,
-    in the earlier repository, three inputs passed without scanning the intended file:
+    in the past, three inputs passed without scanning the intended file:
 
     * a path that does not exist (a typo, or a file in another worktree), which scanned
       nothing and exited 0;
@@ -1612,7 +1612,7 @@ def check_explicit_paths(
 def positional_args(argv: Iterable[str], known_flags: Iterable[str] = ("--self-test",)) -> list[str]:
     """Positional (path) arguments from a hand-parsed argv, refusing what would be dropped.
 
-    In the earlier repository, several linters filtered argv with ``not a.startswith("-")``,
+    In the past, several linters filtered argv with ``not a.startswith("-")``,
     which silently discarded an unknown option AND a dash-prefixed filename even after ``--``,
     so ``-- -missing.md`` scanned the defaults and exited 0. Every token after a ``--``
     separator is positional; before it, a dash token must be one of ``known_flags`` or the
@@ -1643,7 +1643,7 @@ def positional_args(argv: Iterable[str], known_flags: Iterable[str] = ("--self-t
 def strict_flags(argv: Iterable[str], allowed: Iterable[str]) -> set[str]:
     """The flags of a tool that takes flags only, refusing anything else.
 
-    In the earlier repository, several build and check tools tested ``"--check" in argv`` and
+    In the past, several build and check tools tested ``"--check" in argv`` and
     ran their DEFAULT branch for any other input, so a mistyped ``--chck`` silently regenerated
     a committed artefact instead of checking it, and exited 0. Every token must be one of
     ``allowed``, given at most once; an unknown flag, a positional argument, a ``--`` separator,
@@ -1670,7 +1670,7 @@ def flag_before_separator(argv: Iterable[str], flag: str) -> bool:
     """True when ``flag`` appears before any ``--`` separator (a token after ``--`` is a path).
 
     Call it only AFTER :func:`positional_args` has validated the same argv, so a flag test can
-    never pre-empt the explicit-path refusal (in the earlier repository, ``-- --self-test
+    never pre-empt the explicit-path refusal (in the past, ``-- --self-test
     missing.md`` ran the self-test and skipped the refusal)."""
     argv = list(argv)
     return flag in (argv[:argv.index("--")] if "--" in argv else argv)
@@ -1679,7 +1679,7 @@ def flag_before_separator(argv: Iterable[str], flag: str) -> bool:
 def self_test_requested(argv: Iterable[str], paths: Iterable[str]) -> bool:
     """True when ``--self-test`` was given before any ``--``; refuses (exit 2) when paths were also
     given, since a self-test would ignore them and they would escape the explicit-path guard
-    (in the earlier repository, ``--self-test -- missing.md`` exited 0)."""
+    (in the past, ``--self-test -- missing.md`` exited 0)."""
     if not flag_before_separator(argv, "--self-test"):
         return False
     paths = list(paths)
@@ -1692,7 +1692,7 @@ def self_test_requested(argv: Iterable[str], paths: Iterable[str]) -> bool:
 
 def require_dir(path, flag: str) -> Path:
     """An explicit directory argument, resolved, or a refusal (stderr, SystemExit(2)) when
-    it is not an existing directory (in the earlier repository, several --root overrides
+    it is not an existing directory (in the past, several --root overrides
     scanned nothing and exited 0).
 
     The path is checked AS GIVEN before it is resolved: the kernel follows each component in
@@ -1781,7 +1781,7 @@ def guard_explicit_paths_cwd(
 
     :func:`iter_targets` resolves a relative entry against the CURRENT DIRECTORY (the
     conventional CLI meaning, kept here) and silently drops an entry that is neither a
-    file nor a directory, so in the earlier repository a missing explicit path
+    file nor a directory, so in the past a missing explicit path
     scanned nothing and exited 0. This guard resolves each user-given entry against
     ``base`` (default: the current directory; a linter whose documented contract is
     ``--root``-relative passes its live root) and refuses, with messages on stderr and
@@ -1838,7 +1838,7 @@ def iter_scan_roots_markdown(
     root meta files) and subtract per-linter exempt files/prefixes at the
     call site, rather than walking the repository root and subtracting
     ``DEFAULT_EXEMPT_DIRS`` the way :func:`iter_markdown_targets` callers
-    do. In the earlier repository, a dozen linters carried this loop verbatim.
+    do. In the past, a dozen linters carried this loop verbatim.
 
     Each entry is taken relative to ``repo_root``: a ``.md`` FILE entry is
     included as-is; a DIRECTORY entry contributes every ``.md`` beneath it
@@ -2031,8 +2031,8 @@ def dynamic_floor(present: Iterable[int], floor: int) -> int:
 
     The shared kernel of the dynamic windowing floor (the bookkeeping-parity
     Check-6 ``effective_floor``, which Check 1 formerly also used; the
-    changelog-mirror-header-parity gate used it too until the new repository
-    removed that gate's floor): registers whose aged rows are swept to the
+    changelog-mirror-header-parity gate used it too until that gate's floor
+    was removed): registers whose aged rows are swept to the
     private archive scope their comparisons to ``max(<fixed inception
     constant>, min(<surviving entries>))``, so a swept-out entry is
     correctly out of scope rather than flagged. Each gate keeps its own
@@ -2054,7 +2054,7 @@ def dynamic_floor(present: Iterable[int], floor: int) -> int:
 #
 # ONE shared, case-insensitive PR-identity grammar reads every identity (root and mirror header
 # cells and register rows alike) and, from the same matched text, every range, so identity and
-# range extraction cannot disagree (in the earlier repository, a lowercase `pr` range was a
+# range extraction cannot disagree (in the past, a lowercase `pr` range was a
 # certain identity with no range spans). `\w` is Unicode-aware, so a digit run running into a
 # Unicode letter (`123\u00e9`) is no PR number; a hyphen continues an identity only into `#` or
 # a digit: `123-REVERTED` is no identity, while `#10-#x` keeps `#10` with an uncertain tail. A
@@ -2335,7 +2335,7 @@ def is_fence_line(line: str) -> bool:
     This is the SHARED fence predicate the corpus linters use for their
     in-code-block skip loops, so a fence toggle is recognized consistently
     across gates. It replaces the per-linter private ``startswith("```")``
-    checks, six of which were tilde-blind in the earlier repository before this
+    checks, six of which were tilde-blind in the past before this
     consolidation. A toggle is a toggle: this predicate does not pair fences by
     character or match fence widths, consistent with :func:`iter_non_code_lines`.
     """
@@ -2432,7 +2432,7 @@ CROSS_ADJACENCY_WINDOW = 40
 # ---------------------------------------------------------------------------
 # PR-delta git-range helpers.
 #
-# In the earlier repository, the PR-time delta checks D1-D4 and D7 each
+# In the past, the PR-time delta checks D1-D4 and D7 each
 # carried a verbatim copy of the same ~40 lines: a ``git`` subprocess
 # wrapper, the positional-base fallback to ``origin/$GITHUB_BASE_REF``,
 # and merge-base resolution with a shared error message. D1-D4 and D7 now
@@ -2622,7 +2622,7 @@ def pr_range_resolution(head: str) -> tuple[str, str]:
 def empty_pr_range_message(merge_base: str, head: str) -> str:
     """The CANNOT-EVALUATE message for a resolvable base..head whose changed
     set is empty. A named range that selects nothing is indistinguishable from a
-    gate run against the wrong repository (in the earlier repository, a main clone
+    gate run against the wrong repository (in the past, a main clone
     whose HEAD was the branch point while the change lived in a worktree printed a
     false clean), so the delta gates refuse it instead of reporting a clean pass.
 
@@ -2753,8 +2753,8 @@ _LINK_WALK_MAX_ENTRIES = 20000
 # .claude/skills/corpus-management/tools/git-hooks/pre-push keeps the same number (reftable_looks).
 _REFTABLE_LOOKS = 10
 
-# The most bytes of one tables.list either check reads (in the earlier
-# repository, a symbolic link to /dev/zero made the read unbounded): git 2.53
+# The most bytes of one tables.list either check reads (in the past,
+# a symbolic link to /dev/zero made the read unbounded): git 2.53
 # writes one line of a few dozen bytes per table, so 1 MiB is some twenty
 # thousand tables. .claude/skills/corpus-management/tools/git-hooks/pre-push keeps the same number.
 _TABLES_LIST_MAX_BYTES = 1 << 20
@@ -2765,7 +2765,7 @@ _TABLES_LIST_MAX_BYTES = 1 << 20
 # any depth under the common refs (refs/remotes/origin/HEAD from git clone,
 # or any git symbolic-ref), naming a ref. git reads a link whose text starts
 # refs/ and is a valid ref name as that name and never follows it, so git
-# check-ref-format decides (a character class the earlier repository used
+# check-ref-format decides (a character class an earlier version used
 # refused refs/heads/rel@2026, refs/heads/café, refs/notes/n@1 and a
 # worktree HEAD naming refs/heads/w@t), with no ".." in the text. A git that
 # fails to run refuses. .claude/skills/corpus-management/tools/git-hooks/pre-push's
@@ -2848,7 +2848,7 @@ def _link_refusal(top: bytes, where: str, repo_root: Path, *, symrefs: str | Non
     _LINK_WALK_MAX_ENTRIES entries. Not refused: ``top`` absent, and an
     entry that a listing found but that is gone when examined, or a
     directory gone when listed, as during git worktree remove, which deletes
-    worktrees/<id> and then an empty worktrees (in the earlier repository,
+    worktrees/<id> and then an empty worktrees (in the past,
     pre-push refused a third of runs during one). A hard link or bind mount
     below ``top`` is not a symbolic link and is not refused, nor is a
     directory replaced by a symbolic link between its lstat and its listing."""
@@ -2926,7 +2926,7 @@ def _second_look(worktree: bytes, where: str, look) -> str | None:
     worktree add writes it. It is examined again with lstat: gone, it is
     skipped (git reads nothing there); still present, ``look`` runs once
     more and its message, if any, refuses. An lstat failing other than by
-    absence refuses as unsettled, as in pre-push (in the earlier repository
+    absence refuses as unsettled, as in pre-push (in the past
     it was a plain refusal here).
     .claude/skills/corpus-management/tools/git-hooks/pre-push applies the same rule (second_look)."""
     try:
@@ -2947,7 +2947,7 @@ def _read_tables_list(path: bytes) -> bytes | None:
     """The bytes of the tables.list ``path``, or None where it holds more
     than _TABLES_LIST_MAX_BYTES. It is opened without following a symbolic
     link and without blocking, and the open descriptor must be a regular
-    file: in the earlier repository a FIFO swapped in hung the read, and a
+    file: in the past a FIFO swapped in hung the read, and a
     symbolic link to /dev/zero made it unbounded. Raises _NotRegularFile
     where it is a symbolic link or anything else but a regular file, and
     OSError (FileNotFoundError where absent) where it cannot be opened or
@@ -3046,11 +3046,11 @@ def _reftable_refusal(reftable: bytes, where: str, repo_root: Path) -> str | Non
     # check_reftable has the same rule.
     for _look in range(_REFTABLE_LOOKS):
         try:
-            # Opened, not lstat then os.path.isfile, which in the earlier repository
+            # Opened, not lstat then os.path.isfile, which in the past
             # took a reftable it could list but not search for one with no
             # tables.list and passed it; pre-push refuses it as unsettled. The
             # listing found it a regular file, so anything else here is a swap
-            # since, unsettled, as in pre-push (the earlier repository passed it).
+            # since, unsettled, as in pre-push (an earlier version passed it).
             data = _read_tables_list(tables_list)
         except FileNotFoundError:
             return None
@@ -3070,7 +3070,7 @@ def _reftable_refusal(reftable: bytes, where: str, repo_root: Path) -> str | Non
                 return (f"{os.fsdecode(tables_list)!r} in {where} names {os.fsdecode(name)!r}, "
                         f"not a bare file name" + tail)
             table = os.path.join(reftable, name)
-            # One lstat decides: in the earlier repository, os.path.islink and
+            # One lstat decides: in the past, os.path.islink and
             # then os.path.isfile, which follows a link, passed a link to
             # another repository's table made between the two.
             absent = False
@@ -3091,7 +3091,7 @@ def _reftable_refusal(reftable: bytes, where: str, repo_root: Path) -> str | Non
             # unsettled: git worktree remove deletes it before its
             # tables.list and directory. One that cannot be examined, or in
             # a reftable that cannot be, refuses at the first look, as in
-            # pre-push; in the earlier repository os.path.lexists took it,
+            # pre-push; in the past os.path.lexists took it,
             # and a reftable that could not be examined, for absence.
             message = (f"{os.fsdecode(tables_list)!r} in {where} names "
                        f"{os.fsdecode(name)!r}, not a regular file in that directory" + tail)
@@ -3124,7 +3124,7 @@ def require_own_git_dir(repo_root: Path, *, from_cwd: bool = False) -> str | Non
     """A refusal message when git, under the inherited environment, reads a
     repository other than ``repo_root``'s own, else None.
 
-    In the earlier repository, a gate that checks the work tree top level
+    In the past, a gate that checks the work tree top level
     against ``repo_root`` still printed a clean verdict over another
     repository's history wherever that top level came out as ``repo_root``
     while GIT_DIR named the other repository: GIT_DIR alone (git then takes
@@ -3143,7 +3143,7 @@ def require_own_git_dir(repo_root: Path, *, from_cwd: bool = False) -> str | Non
     but an absolute path, checked before realpath, which resolves a relative
     one against the current directory: git rev-parse echoes an option it does
     not know and exits 0, so a git without --absolute-git-dir would print the
-    flag itself for both reads, and in the earlier repository a shim git
+    flag itself for both reads, and in the past a shim git
     doing that made the two compare equal. Last, ``repo_root`` must be a work
     tree registered with the git directory git reads, the check
     .claude/skills/corpus-management/tools/git-hooks/pre-push makes, ported
@@ -3159,7 +3159,7 @@ def require_own_git_dir(repo_root: Path, *, from_cwd: bool = False) -> str | Non
     core.worktree that resolves to ``repo_root`` and it must be its own
     common directory, so a separate git directory that sets no core.worktree,
     as git init or git clone --separate-git-dir leaves one, refuses with that
-    fix. In the earlier repository, a main-tree alias whose .git file names
+    fix. In the past, a main-tree alias whose .git file names
     another checkout's git directory gave both reads that directory while git
     took the alias as the top level, so it passed the comparison above and
     the gates' top-level check; so did an alias whose .git directory, or the
@@ -3183,7 +3183,7 @@ def require_own_git_dir(repo_root: Path, *, from_cwd: bool = False) -> str | Non
     ../../../<other>/.git/reftable/<table> or sub/<table> with sub/<table> a
     symbolic link, and a linked worktree whose own reftable entries were
     linked to another repository's had that repository's HEAD, and each
-    passed here and in pre-push in the earlier repository. That linked
+    passed here and in pre-push in the past. That linked
     worktree's reftable as a symbolic link refused as an unregistered layout;
     the walk below now refuses it, and the common reftable as one, first,
     naming the path. Every other linked worktree's reftable
@@ -3191,8 +3191,8 @@ def require_own_git_dir(repo_root: Path, *, from_cwd: bool = False) -> str | Non
     and refuses as a symbolic link too, since git log --all, as
     lint-todo-staleness.py runs it, reads each worktree's HEAD, and git
     rev-parse worktrees/<id>/HEAD from the main checkout gave another
-    repository's HEAD through such links while this and pre-push passed in
-    the earlier repository; a worktrees directory that exists but cannot be
+    repository's HEAD through such links while this and pre-push passed in the past;
+    a worktrees directory that exists but cannot be
     listed refuses. A reftable path that exists but is not a directory, or
     that cannot be examined, refuses: only its absence passes. The common
     directory's worktrees directory (worktrees itself, each worktrees/<id>
@@ -3207,7 +3207,7 @@ def require_own_git_dir(repo_root: Path, *, from_cwd: bool = False) -> str | Non
     through worktrees/<id> as a symbolic link to its worktree git directory
     (reftable and files repositories), and through a files repository's
     worktrees/<id>/HEAD as a symbolic link to its detached HEAD, and this and
-    pre-push passed each in the earlier repository. The one symbolic link git
+    pre-push passed each in the past. The one symbolic link git
     2.53 was found to write there passes: a files repository with the
     deprecated core.preferSymlinkRefs makes a linked worktree's HEAD, and a
     per-worktree symbolic ref under worktrees/<id>/refs, a link whose text is
@@ -3218,7 +3218,7 @@ def require_own_git_dir(repo_root: Path, *, from_cwd: bool = False) -> str | Non
     prune, remove, pack-refs, gc, maintenance and reftable auto-compaction
     made no symbolic link in either tree. An entry or directory gone when
     examined (git worktree remove deleting worktrees/<id> meanwhile) is
-    absence, as a missing worktrees directory is; in the earlier repository
+    absence, as a missing worktrees directory is; in the past
     pre-push refused a third of runs during one. The common directory's refs
     directory is walked the same way, to any depth, in a files or a reftable
     repository, with the same bounds and absence rules, and a packed-refs
@@ -3227,7 +3227,7 @@ def require_own_git_dir(repo_root: Path, *, from_cwd: bool = False) -> str | Non
     above). A worktrees/<id>/HEAD link with the permitted text
     refs/heads/foreign, while refs/heads/foreign was a symbolic link to
     another repository's ref file, gave git that repository's ref as the
-    worktree's HEAD, and this and pre-push passed in the earlier repository.
+    worktree's HEAD, and this and pre-push passed in the past.
     git 2.53 with core.preferSymlinkRefs writes a symbolic ref anywhere under
     refs (refs/remotes/origin/HEAD from git clone, any git symbolic-ref, at
     any depth) as a link whose text is the ref it names, and pack-refs and gc
@@ -3244,7 +3244,7 @@ def require_own_git_dir(repo_root: Path, *, from_cwd: bool = False) -> str | Non
     each of those names but HEAD as a symbolic link to that repository's ref
     file or to a file holding its object name, and another repository's
     reflog (HEAD@{1}, main@{1}) through logs as a link to its logs, and this
-    and pre-push passed each in the earlier repository. A regular file, git's
+    and pre-push passed each in the past. A regular file, git's
     own symbolic ref form ("ref: refs/heads/<branch>"), passes, and so does
     HEAD as a link whose text is a ref name (_SYMREF_LINK_TEXT), which git
     2.53 writes with core.preferSymlinkRefs and reads as that name; a linked
@@ -3262,8 +3262,8 @@ def require_own_git_dir(repo_root: Path, *, from_cwd: bool = False) -> str | Non
     the PR gates take origin/<target> as their base; the gates also resolve
     their base unambiguously (resolve_base_ref). A link git writes passes
     wherever its text is a ref name under refs/ by git check-ref-format
-    (_symref_link_text), not only one in the character class the earlier
-    repository used, so HEAD naming refs/heads/rel@2026 or refs/heads/café,
+    (_symref_link_text), not only one in the character class an earlier version
+    used, so HEAD naming refs/heads/rel@2026 or refs/heads/café,
     NOTES_MERGE_REF naming refs/notes/n@1 and a worktree HEAD naming
     refs/heads/w@t pass. What the walk of worktrees/<id> or the check of its
     reftable finds absent, unexaminable or unreadable part-way through
@@ -3271,7 +3271,7 @@ def require_own_git_dir(repo_root: Path, *, from_cwd: bool = False) -> str | Non
     tables.list names that is absent) is looked at a second time
     (_second_look): worktrees/<id> gone, it is skipped; still present, it is
     walked or checked once more and refuses only if that look refuses. git
-    worktree add and remove made those states (in the earlier repository,
+    worktree add and remove made those states (in the past,
     pre-push refused 103 of 939 runs, this check 2, during them). A symbolic
     link, a non-regular entry in a reftable, a tables.list line that is not a
     bare name and the walk's bounds refuse at the first look. Paths a .git
@@ -3280,7 +3280,7 @@ def require_own_git_dir(repo_root: Path, *, from_cwd: bool = False) -> str | Non
     so a trailing slash on a file, a path through a missing component and a
     file followed by /. or /.. refuse, here and in pre-push, whichever
     realpath(1) build it runs (uutils realpath 0.10.0 resolves the last two,
-    and in the earlier repository pre-push passed them).
+    and in the past pre-push passed them).
 
     git's repository-local variables (``git rev-parse --local-env-vars``)
     that move what git reads refuse too. GIT_COMMON_DIR, GIT_OBJECT_DIRECTORY,
@@ -3290,7 +3290,7 @@ def require_own_git_dir(repo_root: Path, *, from_cwd: bool = False) -> str | Non
     commit hook in any layout tried (a checkout, a subdirectory, a linked
     worktree, a separate git directory, a submodule, git -C, --git-dir,
     --work-tree, -c and --no-replace-objects), so none is a value git
-    chose, and in the earlier repository, with GIT_OBJECT_DIRECTORY naming
+    chose, and in the past, with GIT_OBJECT_DIRECTORY naming
     another repository's objects, this passed, as pre-push did, while
     git wrote objects there. The three git does export refuse only where
     they point away from ``repo_root``: GIT_DIR (exported to the hooks of a
@@ -3634,7 +3634,7 @@ def resolve_base_ref(base: str, repo_root: Path, *, from_cwd: bool = False) -> t
     (refs/remotes/origin/<target>), which git reads as that ref and no
     other, and resolve it here as well.
 
-    In the earlier repository, a character class refused ref names git
+    In the past, a character class refused ref names git
     creates and resolves (feature@v1, topic#123, a!b, a'b, pct%20, café)
     and an uppercase full object name, so a PR into such a branch was
     refused, from GITHUB_BASE_REF too. Any name but a full object name
@@ -3649,17 +3649,17 @@ def resolve_base_ref(base: str, repo_root: Path, *, from_cwd: bool = False) -> t
     other width as a ref name first: in a sha1 repository a symbolic link
     at <git-dir>/<64 digits> to another repository's ref file gave git
     rev-parse that repository's commit, as did <git-dir>/<40 digits> in a
-    sha256 repository, and in the earlier repository this check passed
+    sha256 repository, and in the past this check passed
     both unchanged. Such a name, or any where the object format cannot be
     read, was then a ref name here; it now refuses, as above.
 
-    In the earlier repository, any OSError at check-ref-format or
+    In the past, any OSError at check-ref-format or
     rev-parse --symbolic-full-name passed the base unchanged, so a
     transient spawn failure on a validation call let an unvalidated base
     reach the gate's merge-base call while git otherwise ran; only a git
     that cannot be found or executed passes it now, as above.
 
-    In the earlier repository, any nonzero exit of rev-parse
+    In the past, any nonzero exit of rev-parse
     --symbolic-full-name passed the base unchanged, a git killed by a
     signal (a negative return code) or exiting 128 on an internal error as
     well as a name git does not know, so the unqualified base reached the
@@ -3670,7 +3670,7 @@ def resolve_base_ref(base: str, repo_root: Path, *, from_cwd: bool = False) -> t
 
     git 2.53's rev-parse --verify --quiet gives the same answer, exit 1 with
     no output, for an abbreviated object name whose prefix a commit and
-    another object share (a four-digit prefix), so in the earlier repository
+    another object share (a four-digit prefix), so in the past
     this check passed <prefix>~1 unchanged and the gate's merge-base
     call resolved it. Hexadecimal digits that are not a full object name
     now refuse before any ref lookup, and an unknown name must also fail

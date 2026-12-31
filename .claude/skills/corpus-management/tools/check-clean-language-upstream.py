@@ -75,7 +75,7 @@ def classify(local_shas: dict[str, str | None], upstream_shas: dict[str, str | N
     """PURE: return the sorted list of files that DRIFT (local != upstream, or either side
     missing). A file missing on EITHER side is drift, whether it is present-with-value-None or
     ABSENT as a key: the union of both key sets is iterated so an upstream-only or local-only file
-    is never silently treated as in-sync (in the earlier repository, a version iterated only local
+    is never silently treated as in-sync (in the past, a version iterated only local
     keys and so missed a file present upstream but absent locally)."""
     drift = []
     for f in set(local_shas) | set(upstream_shas):

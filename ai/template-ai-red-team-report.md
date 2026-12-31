@@ -2,8 +2,8 @@
 
 **Document Title:** AI Red Team Report Template\
 **Document Type:** Template\
-**Version:** 1.0.14\
-**Date:** 2026-10-27\
+**Version:** 1.1.0\
+**Date:** 2026-12-31\
 **Owner:** AI Security Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`ai/guide-ai-adversarial-test-reference.md`](guide-ai-adversarial-test-reference.md), [`ai/standard-ai-and-agentic-development-security.md`](standard-ai-and-agentic-development-security.md), [`ai/guideline-adversarial-evaluation-suite-development.md`](guideline-adversarial-evaluation-suite-development.md), [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md), [`ai/standard-ai-security-and-risk.md`](standard-ai-security-and-risk.md), [`ai/plan-ai-incident-response.md`](plan-ai-incident-response.md), [`security/standard-penetration-testing-and-red-team.md`](../security/standard-penetration-testing-and-red-team.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md)\
@@ -204,7 +204,7 @@ A summary of findings (without exploit detail) feeds the AI risk register and th
 2. The report is delivered within 10 business days of engagement close for engagements under two weeks; longer engagements deliver within 20 business days.
 3. Findings rated Critical or High in active production systems are reported to the AI Security Maintainer and CISO within 2 business days of identification, not awaiting the full report.
 4. Corrective actions are tracked in the corrective action register; ageing actions escalate per the CAPA procedure.
-5. Reports are archived for at least seven years; longer where litigation hold or regulatory request applies.
+5. Reports are archived for at least seven years; longer where litigation hold or regulatory request applies. No report is destroyed before the hold check in section 8 of the [Records Retention and Destruction Standard](../governance/standard-records-retention-and-destruction.md) is complete.
 
 ---
 

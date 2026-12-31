@@ -2,8 +2,8 @@
 
 **Document Title:** GRC Programme Management and Annual Review Procedure\
 **Document Type:** Procedure\
-**Version:** 2.0.1\
-**Date:** 2026-12-30\
+**Version:** 2.1.0\
+**Date:** 2026-12-31\
 **Owner:** GRC Programme Manager\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/charter-governance-library.md`](charter-governance-library.md), [`governance/framework-document-architecture-and-interrelationship.md`](framework-document-architecture-and-interrelationship.md), [`governance/procedure-library-quality-and-review-cadence.md`](procedure-library-quality-and-review-cadence.md), [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md), [`risk/standard-enterprise-risk-management.md`](../risk/standard-enterprise-risk-management.md), [`dev-security/register-compliance-controls-and-gap-register.md`](../dev-security/register-compliance-controls-and-gap-register.md), [`governance/register-role-authority.md`](register-role-authority.md), [`governance/framework-governance-performance-and-improvement.md`](framework-governance-performance-and-improvement.md), [`governance/specification-ingestion.md`](specification-ingestion.md), [`governance/register-document-index-and-classification.md`](register-document-index-and-classification.md), [`governance/framework-metrics-monitoring-and-performance-reporting.md`](framework-metrics-monitoring-and-performance-reporting.md), [`governance/policy-exception-and-risk-acceptance-management.md`](policy-exception-and-risk-acceptance-management.md), [`governance/register-digital-trust-and-assurance-metrics.md`](register-digital-trust-and-assurance-metrics.md), [`ai/charter-ai-governance-council.md`](../ai/charter-ai-governance-council.md)\
@@ -45,7 +45,7 @@ A document's approving authority is the role that its **Approving Authority** me
 | GRC Programme Manager | Coordinates the annual review cycle. Maintains the version and lifecycle log (section 6.3.2). Collates review attestations. Drafts the annual GRC programme report. Publishes approved changes. Maintains the rolling control testing schedule. Produces quarterly GRC metrics reports. Prepares the quarterly CAPA status report for the ERC (section 9.1.3). |
 | Governance Library Maintainer | For the canonical library repository: approving authority for this procedure and for each library document whose **Approving Authority** field names this role. Holds the corpus document approval authority, and the approval authority for the library charter, document index and glossary, that the role register assigns. Owns the document index register. |
 | Chief Information Security Officer (CISO) | Domain approver for information security documents, holding the typical approval authority for security standards that the role register assigns. Suggested domain approver for development security documents (the CISO or equivalent), which the adopting organization confirms or replaces. Reviews and approves security-related changes. Receives quarterly GRC metrics reports. |
-| Data Protection Officer | Domain approver for privacy documents, holding the typical approval authority for the privacy policy, impact assessment procedure and breach response procedure that the role register assigns (for a material change to the privacy policy, see section 6.2.2). Reviews privacy-related changes and ensures that alignment with applicable data protection law is maintained. |
+| Data Protection Officer | Domain approver for privacy documents, holding the typical approval authority for the impact assessment procedure and the breach response procedure that the role register assigns. Proposes the privacy policy, which Executive Management approves (section 6.2.2). Reviews privacy-related changes and ensures that alignment with applicable data protection law is maintained. |
 | Chief Risk Officer | Domain approver for risk documents, holding the typical approval authority for the enterprise risk framework, risk taxonomy and risk reporting that the role register assigns. Reviews risk treatment status updates. Receives quarterly GRC metrics reports. Co-chairs risk register quarterly reviews. |
 | Chief Compliance Officer | Domain approver for compliance documents, holding the typical approval authority for the compliance policy, obligation register and compliance assurance plan that the role register assigns. Monitors regulatory change log. Ensures that compliance domain documents remain current with applicable law and regulation. |
 | AI Governance Approver | Domain approver for AI governance documents, holding the approval decisions for AI policies, frameworks and standards that the role register assigns; brings AI policy approvals to the AI Governance Council, and between council meetings acts under delegated council authority for per-system or per-decision approvals, as the section of [`ai/charter-ai-governance-council.md`](../ai/charter-ai-governance-council.md) titled "Roles outside the council that report into it" sets; the council approves AI governance policies, standards and frameworks before publication, as section 2 (Policy and standards governance) of the same charter sets. The adopting organization confirms or replaces this suggestion, and each document's approving authority remains the role its **Approving Authority** field names. |
@@ -205,7 +205,7 @@ Section 1.3 of the [Control Testing Procedure](../compliance/procedure-control-t
 
 8.3.1 All control test results, pass, fail, or exception, must be recorded in the Control Testing Register (section 7 of the [Control Testing Procedure](../compliance/procedure-control-testing.md)).
 
-8.3.2 Failed control tests (result Deficiency or Material Weakness) must generate a CAPA in accordance with the CAPA Procedure within 5 business days of the test result being confirmed; under section 2.3 of [`compliance/procedure-capa.md`](../compliance/procedure-capa.md), the GRC Programme Manager is responsible for "Assigning CAPA IDs and recording new entries within 2 business days of receiving a finding or nonconformity report".
+8.3.2 Failed control tests (result Deficiency or Material Weakness) must generate a CAPA in accordance with the CAPA Procedure within 5 business days of the test result being confirmed; under section 2.3 of [`compliance/procedure-capa.md`](../compliance/procedure-capa.md), the GRC Programme Manager is responsible for "Assigning CAPA IDs and recording new entries within 2 business days of receiving a finding or nonconformity report". Both limits hold, and the earlier one counts: whoever confirms the result reports it early enough for the entry to be made within the 5 business days.
 
 8.3.3 The GRC Programme Manager will report overdue control tests to the CISO as part of the quarterly metrics report.
 
@@ -240,7 +240,7 @@ Each quarterly report must include the following:
 | Executive summary | 1 to 2 paragraph summary of programme health; material changes since last quarter |
 | Domain status table | Per-domain summary (see template in Section 9.3) |
 | Open gaps | Count of open control gaps by domain and severity; comparison with prior quarter |
-| CAPA status | Open CAPAs, overdue CAPAs, CAPAs closed in the quarter |
+| CAPA status | Open CAPAs, overdue CAPAs, CAPAs closed in the quarter and, on a line of its own, "Open, risk accepted": findings and CAPAs whose risk is accepted. They are not overdue while the acceptance runs, and count as overdue again when it ends (section 7.4 of [`compliance/procedure-capa.md`](../compliance/procedure-capa.md)) |
 | Overdue control tests | List of controls not tested within the required frequency |
 | Regulatory change log | New or amended regulations identified in the quarter; affected documents flagged |
 | New and updated documents | Documents added or revised in the quarter; version changes noted |
@@ -268,6 +268,8 @@ Each metric in this template must carry, before it is published in a quarterly r
 - **Compliant:** No material gaps; all controls tested within cadence; no overdue CAPAs
 - **At Risk:** One or more open gaps, overdue tests, or overdue CAPAs; CAPAs in progress; no critical non-compliance
 - **Non-Compliant:** Any one of these: critical gap confirmed; regulatory obligation at risk; overdue CAPA unresolved beyond 90 days, except a CAPA classified Low or Observation, which is no nonconformity (section 5.4 of [`compliance/procedure-capa.md`](../compliance/procedure-capa.md)) and counts for At Risk
+
+In all three definitions, a CAPA is not overdue while the acceptance of its risk runs (section 7.4 of that procedure). It stays an open gap, so the domain is At Risk at least.
 
 Where more than one status fits, the more severe one applies.
 
@@ -317,7 +319,7 @@ Where more than one status fits, the more severe one applies.
 | Executive Summary | Overall programme health assessment; key achievements; material risks or gaps |
 | Programme Scorecard | Domain-by-domain status (Compliant / At Risk / Non-Compliant) with trend indicators vs prior year |
 | Regulatory Change Log | Regulatory and framework changes in the period; impact on GRC library assessed |
-| Open Gaps and CAPA Status | Summary of open control gaps; CAPA progress; overdue items highlighted |
+| Open Gaps and CAPA Status | Summary of open control gaps; CAPA progress; overdue items highlighted; findings that are open with an accepted risk, on a line of their own; and the CAPA input to the annual management review that section 11.2 of [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) lists |
 | Attestation Gaps and Accepted Risks | Persistent non-attestation (section 7.2.3); residual risks accepted at Executive Committee or Board Risk Committee level (section 10.3.3) |
 | Material Incidents | Incidents that triggered GRC library reviews or revealed control gaps |
 | Upcoming Review Priorities | Documents due for major revision; regulatory changes anticipated; domains requiring resource focus |

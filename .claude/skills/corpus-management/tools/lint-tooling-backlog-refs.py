@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tooling backlog-reference audit (grc gate 107): the provenance-sweep recurrence backstop.
 
-WHAT IT CATCHES. A 2026-08 provenance sweep in the earlier repository
+WHAT IT CATCHES. A 2026-08 provenance sweep in the past
 re-pointed retired positional backlog pointers in tool and hook provenance
 prose (``TODO N.M``, ``TODO section N.M``, ``section N.M``, ``section-N.M``)
 to the durable ``N.M (closing PR #X)`` form. Nothing mechanical stopped the
@@ -12,14 +12,14 @@ gate is the backstop: it scans ``.py``, ``.sh``, ``.md``, ``.json``,
 Python or Bourne-family shell interpreter (note 10; the ``.claude/skills/corpus-management/tools/git-hooks/``
 trio, the nmw-actionable hook) and the registered rule-overlay
 ``PROVENANCE.txt`` records, under ``.claude/skills/corpus-management/tools/``, ``.claude/`` and
-``.github/`` (note 11; in the earlier repository, a live pointer in a playbook
+``.github/`` (note 11; in the past, a live pointer in a playbook
 survived a ``.claude/hooks/``-only scan), for a qualified positional backlog
 pointer and fails when the pointer names an item that is no longer live,
 because a positional number is only a sound citation while its item is
 open; a closed item's number must be anchored to its closing PR.
 
 DETECTION, stated because each choice has a false-positive or false-negative
-cost (all measured in the earlier repository at adoption, where the raw census
+cost (all measured at adoption, where the raw census
 had ~95 hits and three survivors: two enumerated in ``EXEMPT``, the third
 reworded at source):
 
@@ -35,10 +35,10 @@ reworded at source):
      double-quoted spans are blanked (length-preservingly) BEFORE matching,
      in ONE pass, so every boundary guard below reads the ORIGINAL source
      context and a span blanked earlier can never manufacture an opener or
-     closer for a later one (in the earlier repository, a former second
+     closer for a later one (in the past, a former second
      pass did exactly that). A backtick span pairs sequentially across line
-     wraps (300-character cap) but NEVER across a blank line (in the earlier
-     repository, unbounded pairing once let one stray backtick blank prose
+     wraps (300-character cap) but NEVER across a blank line (in the past,
+     unbounded pairing once let one stray backtick blank prose
      paragraphs away), so a stray unpaired backtick can blank at most the
      rest of its own paragraph. A double-quoted span is blanked when it
      opens and closes on one physical line, its opening quote carries at
@@ -48,14 +48,14 @@ reworded at source):
      OUTSIDE of either end, so a digit-adjacent inch mark cannot OPEN a
      span, but it can close a stray earlier opener; a quote hugging another
      quote cannot pair. A SINGLE quote is interpreted NOWHERE: apostrophes
-     are prose characters (in the earlier repository, two former
+     are prose characters (in the past, two former
      single-quote span heuristics each left a shape in which an apostrophe
      hid a genuine pointer; the claim is now exact by construction), so a
      single-quoted example is simply flagged and is cleared with backticks
      or the rule-6 marker. A double-quote triple delimiter (a run of three
      double quotes, with an optional string prefix so a raw docstring cannot
      mispair) is consumed as a bare token, so a docstring's PROSE IS SCANNED
-     like comment prose (in the earlier repository, a former cross-line
+     like comment prose (in the past, a former cross-line
      double-quote pairing read a docstring's first two quotes as an empty
      span and blanked most docstrings whole) and the delimiter can never
      mispair with a later double quote. The raw census is dominated by
@@ -72,7 +72,7 @@ reworded at source):
      leaves the model inside a fence at end of file, where an unterminated
      fence and a miscounted fence-shaped prose line are indistinguishable,
      so the file is REFUSED (note 9, exit 2), never silently blanked to its
-     end (in the earlier repository, a former version let a line-leading
+     end (in the past, a former version let a line-leading
      inline triple-backtick span, and a three-backtick line inside a
      four-backtick fence, both miscount the toggle and hide following
      prose); then ONLY the inline backtick spans are blanked: a
@@ -156,8 +156,8 @@ reworded at source):
   7. EXEMPT. A small dict keyed by (repo-relative file, id, distinctive
      substring of the pointer's source line), gate-78 style, so an exemption
      cannot silently widen to a different line. Seeded with the two exempted
-     census survivors (the third was reworded at source); in the earlier
-     repository at adoption, both exempted ids also collided with a live
+     census survivors (the third was reworded at source); in the past
+     at adoption, both exempted ids also collided with a live
      backlog number (one private, one public), so the rows keep those
      document references green after the unrelated backlog items close; see
      the rationales on the rows.
@@ -168,7 +168,7 @@ reworded at source):
      through the shared ``.claude/skills/corpus-management/tools/todo_index_rows.py`` grammar (index rows and
      item headings), the same reader gates 78 and 90 use, so redirect stubs
      held as headings in the reference file stay live. A pointer at a live
-     item passes (in the earlier repository, the sweep deliberately left
+     item passes (in the past, the sweep deliberately left
      then-live refs in place). When the companion folder is unreachable
      (public CI, adopter clones), an id absent from ``TODO_REL`` cannot be
      proven deleted, so the pointer is reported as a SKIPPED unresolved
@@ -212,7 +212,7 @@ reworded at source):
       matching python with a word-character/dot suffix, or sh/ash/dash/bash/
       ksh/mksh/zsh, selects a suffix-less script. The .py/.sh/.md/.json/.yml/
       .yaml suffixes are always selected. Other resolved interpreters and
-      other suffixes remain outside prose scope. In the earlier repository,
+      other suffixes remain outside prose scope. In the past,
       the suffix-less selection at adoption was the .claude/skills/corpus-management/tools/git-hooks
       trio and .claude/hooks/nmw-actionable.
 
@@ -378,11 +378,11 @@ GENERATED_DATA_PATHS = frozenset(
 # No rule overlay ships, so the set is empty.
 MARKDOWN_RECORD_PATHS: frozenset[str] = frozenset()
 # A suffix-less file is scanned too when its shebang names an interpreter whose
-# comment and quote shapes the literal strip already handles (in the earlier
-# repository, the git hooks and nmw-actionable carried provenance prose no
+# comment and quote shapes the literal strip already handles (in the past,
+# the git hooks and nmw-actionable carried provenance prose no
 # suffix rule reached). The probe matches the interpreter's BASENAME, resolved
 # through the exact ``env`` grammar of design note 10: python under any version
-# suffix, and the Bourne-family shells (in the earlier repository, a previous
+# suffix, and the Bourne-family shells (in the past, a previous
 # pattern missed ``ash`` and read only 120 bytes).
 SHEBANG_PY_NAME = re.compile(r"python[\w.]*")
 SHEBANG_SH_NAME = re.compile(r"sh|ash|dash|bash|ksh|mksh|zsh")
@@ -498,7 +498,7 @@ BACKTICK_SPAN = re.compile("(`+)" + _BT_BODY + "{0,300}?\\1")
 # (repo-relative file, id, distinctive substring of the pointer's source line)
 # -> rationale. Substring-keyed, not line-keyed, for the gate-78 reason: a line
 # key lapses on any unrelated edit that shifts the file. The two rows are the
-# legitimate survivors of the census at adoption in the earlier repository; the
+# legitimate survivors of the census at adoption; the
 # third survivor, a stale positional pointer in lint-paired-skill-step-parity.py,
 # was reworded at source instead of exempted.
 EXEMPT: dict[tuple[str, str, str], str] = {

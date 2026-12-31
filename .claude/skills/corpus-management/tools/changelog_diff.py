@@ -11,7 +11,7 @@ The public ``.working/CHANGELOG.md`` carries weekly summaries only (maintainer-d
 periods older than 3 months, a monthly paragraph headed ``**YYYY-MM (PRs #FIRST-#LAST)**``. The
 per-change entries and any daily summaries belong to the per-change record. The line
 shapes below (:func:`public_line_kind`) are the one definition D1 and D7 share.
-In the earlier repository, each gate split ``git diff`` text with splitlines() and
+In the past, each gate split ``git diff`` text with splitlines() and
 skipped every line starting "+++", so an added line whose text starts with "++"
 escaped the check, and a CR, U+2028 or U+0085 inside an added line split it into
 fragments that lost their "+" marker.
@@ -38,7 +38,7 @@ class ChangelogDiffUnreadable(ValueError):
 class GitQueryFailed(Exception):
     """A ``git rev-parse``, ``ls-tree`` or ``ls-files`` that a check runs before the diff failed;
     the message names the command and git's stderr, and the caller prints it as one ERROR line and
-    exits 2 (in the earlier repository, a rev-parse failure was reported as "git diff failed")."""
+    exits 2 (in the past, a rev-parse failure was reported as "git diff failed")."""
 
 
 class GitSelectsAnotherTree(Exception):
@@ -65,19 +65,19 @@ def added_line_diff(revs: Iterable[str], paths: Iterable[str], *, cwd: "Path | s
     header or ``+`` line, so a reader found 0 added lines and passed. They also pin the context:
     ``--inter-hunk-context=0`` (``diff.interHunkContext``), ``-c diff.suppressBlankEmpty=false``,
     and no ``GIT_DIFF_OPTS`` in git's environment (its ``--unified=<n>`` overrides
-    ``--unified=0``), since in the earlier repository a blank context line printed as an empty
+    ``--unified=0``), since in the past a blank context line printed as an empty
     line ended a hunk early and lost the added lines in the rest of that hunk. And they pin the
     file pairing: ``--no-renames`` (``diff.renames``, which is true by default), because a file
     that git pairs as a rename or copy of another path in the same diff prints only "similarity
-    index", "rename from" or "copy from" lines and the hunk of what changed beyond that, so in
-    the earlier repository a new .working/CHANGELOG.md renamed or copied from the detailed
+    index", "rename from" or "copy from" lines and the hunk of what changed beyond that, so in the past
+    a new .working/CHANGELOG.md renamed or copied from the detailed
     mirror showed no added line; and ``--no-relative`` (``diff.relative``), which run from a
     subdirectory leaves out every file outside it. They pin the pathspec reading: no
-    ``GIT_LITERAL_PATHSPECS`` in git's environment, under which, in the earlier repository, git
+    ``GIT_LITERAL_PATHSPECS`` in git's environment, under which, in the past, git
     read ``:(top).working/CHANGELOG.md`` as a file of that literal name and the diff came back
     empty, and no ``GIT_GLOB_PATHSPECS``, ``GIT_NOGLOB_PATHSPECS`` or ``GIT_ICASE_PATHSPECS``
     either (the last also matched "changelog.md"), so a path names that file alone. And they pin
-    the submodule form: ``--submodule=short`` (in the earlier repository, ``diff.submodule=log``
+    the submodule form: ``--submodule=short`` (in the past, ``diff.submodule=log``
     printed a "Submodule" line with no file header in place of the gitlink's diff) and
     ``--ignore-submodules=none`` (``diff.ignoreSubmodules``), so the parser sees the mode of a
     gitlink. Not pinned: the source prefix (only the ``---`` line carries it, and the parser
@@ -126,7 +126,7 @@ def foreign_repo_env() -> dict[str, str]:
     GIT_ALTERNATE_OBJECT_DIRECTORIES, GIT_COMMON_DIR, GIT_CONFIG_PARAMETERS and the rest; git
     drops the same list before it enters a submodule), and every other variable is kept. A
     pre-commit hook inherits them for the PUBLIC repository (``git commit -a`` names its
-    temporary index in GIT_INDEX_FILE), and in the earlier repository the preflight's mirror
+    temporary index in GIT_INDEX_FILE), and in the past the preflight's mirror
     ``git diff --cached`` in the operational store read that index through them: it found no
     staged mirror addition, so a commit the standalone aid refuses passed. A failure to list
     them raises :class:`GitQueryFailed`."""
@@ -147,8 +147,8 @@ def check_git_selects_root(root: "Path | None" = None, *,
                            cwd: "Path | str | None" = None) -> None:
     """Raise :class:`GitSelectsAnotherTree` unless git, run in ``cwd`` with this process's
     environment (as the diff runs), selects ``root`` as its work tree (None: the work tree git
-    finds by itself) and the repository it finds there by itself (shared with D3 and D7). In the
-    earlier repository, ``GIT_WORK_TREE`` or ``core.worktree`` naming a subdirectory made the
+    finds by itself) and the repository it finds there by itself (shared with D3 and D7). In the past,
+    ``GIT_WORK_TREE`` or ``core.worktree`` naming a subdirectory made the
     preflight's working-tree diff read that directory, so it found no .working/CHANGELOG.md change and
     passed; ``GIT_DIR`` naming a sibling repository made the preflight and D3 and D7 read that
     repository ("OK: .working/CHANGELOG.md not modified"). What git finds by itself is what ``git
@@ -170,7 +170,7 @@ def refuse_links(paths: Iterable[str], rev: "str | None" = None, *,
     120000 or 160000 in the tree of commit ``rev`` (``git ls-tree``, ``paths`` from the root),
     or, when ``rev`` is None, in the index (``git ls-files --stage``, ``paths`` relative to
     ``cwd``). :func:`parse_added_lines` sees a link's mode only when the diff shows that path, so
-    in the earlier repository a .working/CHANGELOG.md that was already a symbolic link at the base
+    in the past a .working/CHANGELOG.md that was already a symbolic link at the base
     and stayed one, with a bad entry added only to the file it leads to, passed. A git failure
     raises :class:`GitQueryFailed`."""
     wanted = list(paths)
@@ -295,8 +295,8 @@ def parse_added_lines(diff: bytes) -> list[tuple[str, str]]:
     counts, the output ends inside a hunk, a hunk adds lines before any ``+++ b/`` header, a "+"
     line appears outside a hunk, or an added line or a header path is not valid UTF-8. It also
     raises when a file's new side has mode 120000 or 160000: git diffs a symbolic link's target
-    path and a gitlink's commit id, not the lines of the file they lead to, so in the earlier
-    repository a .working/CHANGELOG.md symlinked to a file holding a bad entry showed one clean
+    path and a gitlink's commit id, not the lines of the file they lead to, so in the past
+    a .working/CHANGELOG.md symlinked to a file holding a bad entry showed one clean
     added line."""
     return [(name, text) for name, _, text in parse_numbered_added_lines(diff)]
 

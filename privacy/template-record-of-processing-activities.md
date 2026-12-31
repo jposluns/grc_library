@@ -2,8 +2,8 @@
 
 **Document Title:** Record of Processing Activities Template\
 **Document Type:** Template\
-**Version:** 1.2.0\
-**Date:** 2026-12-30\
+**Version:** 1.3.0\
+**Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/charter-privacy-management-programme.md`](charter-privacy-management-programme.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](procedure-privacy-impact-and-cross-border-transfer.md), [`privacy/register-cross-border-data-flow.md`](register-cross-border-data-flow.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), [`supply-chain/register-subprocessor-template.md`](../supply-chain/register-subprocessor-template.md)\
@@ -44,6 +44,7 @@ This template applies to every processing activity carried out by the organizati
 | Business owner role | Role accountable for the activity | Role-based; not a named individual |
 | Privacy contact role | Role responsible for the privacy aspect | Typically the Data Protection Officer (organization-wide) or a domain privacy lead |
 | Controller, joint controller, representative, and DPO | Name and contact details of the controller and, where applicable, of the joint controller, the controller's representative, and the data protection officer (Article 30(1)(a)) | Private record only; the published template names nobody. With a joint controller, add the ID of the [joint controller arrangement](template-joint-controller-arrangement.md) (Article 26) |
+| EU representative or exemption | Where Article 3(2) applies: the date of the written designation under Article 27(1), or the reference of the analysis that shows an exemption under Article 27(2) | Not required by Article 30; the [charter](charter-privacy-management-programme.md) asks for it in its section "EU representative". Write "not applicable" for an organization established in the Union |
 | Purposes of processing | All purposes for which the data is processed | One row may carry multiple purposes; granular description |
 | Lawful basis (per jurisdiction) | Lawful basis under each applicable regime | E.g. GDPR Art 6(1)(b) contract; PIPEDA Schedule 1 Principle 3 consent (CPPA s. 15 consent, from the lapsed Bill C-27, not in force). For legitimate interests, add the reference of the [legitimate interest assessment](template-legitimate-interest-assessment.md); for consent, a reference to the [consent register](framework-consent-management.md#consent-record) |
 | Categories of data subjects | Customer, employee, supplier, prospect, visitor, child, patient, etc. | Identify children separately where applicable |

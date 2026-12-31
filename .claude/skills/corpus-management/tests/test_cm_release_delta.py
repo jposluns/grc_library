@@ -3624,7 +3624,7 @@ class ReleaseDeltaTests(unittest.TestCase):
         self.assertEqual(error.exception.code, 2)
 
     def test_fixture_git_ignores_ambient_git_index_file(self):
-        # In the earlier repository, an inherited GIT_INDEX_FILE made the
+        # In the past, an inherited GIT_INDEX_FILE made the
         # fixture's `git add` write an index outside its temporary
         # directory. The fixture environment drops every GIT_* variable.
         with tempfile.TemporaryDirectory(prefix="release-delta-") as directory:

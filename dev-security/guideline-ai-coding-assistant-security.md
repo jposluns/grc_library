@@ -2,8 +2,8 @@
 
 **Document Title:** AI Coding Assistant Security Guideline\
 **Document Type:** Guideline\
-**Version:** 2.1.0\
-**Date:** 2026-12-30\
+**Version:** 2.2.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-security-baseline-and-standards-reference.md`](standard-security-baseline-and-standards-reference.md), [`ai/standard-ai-and-agentic-development-security.md`](../ai/standard-ai-and-agentic-development-security.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md), [`governance/policy-exception-and-risk-acceptance-management.md`](../governance/policy-exception-and-risk-acceptance-management.md)\
@@ -44,6 +44,8 @@ When evaluating a new AI coding assistant for approval, the assessment should co
 - Authentication and access scope: what organizational systems the tool can access.
 - Security rule configuration: whether the tool accepts binding security constraints (CLAUDE.md, rules files, or equivalent).
 - Incident response: the provider's breach notification obligations.
+- Training use: the provider does not train on the organization's prompts, code, or outputs unless the organization has given an explicit, documented opt-in ([`supply-chain/procedure-third-party-ai-due-diligence.md`](../supply-chain/procedure-third-party-ai-due-diligence.md)); item 4 of the [Prohibited uses](#prohibited-uses) limits such an opt-in further.
+- Exit: the right to export the organization's data for at least 30 calendar days after the contract ends and, for a Tier 1 or Tier 2 supplier, help with the move for at least 30 calendar days (section 6.4 of the same procedure).
 - Supplier and privacy checks: sub-processors, data return and deletion ([`supply-chain/procedure-third-party-ai-due-diligence.md`](../supply-chain/procedure-third-party-ai-due-diligence.md)); a privacy impact assessment where the tool processes personal data, such as developers' ([`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](../privacy/procedure-privacy-impact-and-cross-border-transfer.md)).
 
 ---
@@ -83,7 +85,13 @@ The pinned rule content is held locally as library-canonical material. **Externa
 - `PreToolUse` hooks: block specific actions on the consumer's terms (for example, prevent commit, push, or production-environment writes pending explicit confirmation). A hook that fails, times out, or cannot start lets the call through, unless it sets `onFailure` to `block` (Claude Code 2.1.295 or later).
 - `InstructionsLoaded` hook: useful for verifying which CLAUDE.md and rule files actually loaded in a given session, supporting audit evidence that the security rules pack was in force.
 
-Starter `.claude/settings.json` snippet, using the documented Anthropic schema:
+A deny-list alone does not meet the [AI and Agentic Development Security Standard](../ai/standard-ai-and-agentic-development-security.md). An assistant that calls tools or runs code also needs:
+
+- an explicit allow-list of the tools and commands it may use, kept in version-controlled configuration; everything else is denied (its principle P-04 and AGENT-SEC-02);
+- internet egress that is blocked, except to endpoints that are allow-listed one by one (its section 5); and
+- for code execution, an isolated sandbox without persistent file access, with no network access except to allow-listed endpoints, and with limits on processor, memory, and run time (AGENT-SEC-14 and SANDBOX-SEC-01).
+
+The starter `.claude/settings.json` snippet below, which uses the documented Anthropic schema, gives only the deny rules that come on top of these three controls. It is not sufficient by itself:
 
 ```json
 {
@@ -160,6 +168,9 @@ Before committing AI-generated code:
 - [ ] **Error handling**: internal error details not exposed to callers.
 - [ ] **Licence**: AI-generated code may reproduce training data; verify no unlicensed verbatim reproductions of copyrighted material.
 - [ ] **No hallucinated configuration**: any AI-suggested configuration key names, file formats, or settings schemas (for example `.claude/settings.json` keys, `.gitlab-ci.yml` fields, IaC resource attributes) are cross-checked against the tool's authoritative documentation before adoption.
+- [ ] **Tests**: tests that the tool wrote are read as critically as the code; they check the requirement, not only what the code happens to do, and none was weakened or removed to make the code pass.
+- [ ] **Versions**: no runtime, framework, or library version that the tool proposed is past its end of life (section 11 of the [Security Baseline](standard-security-baseline-and-standards-reference.md)).
+
 ### SAST gate
 
 All code (AI-generated or human-written) passes through SAST before merge. AI-generated code does not reduce the obligation to fix SAST findings. Do not override SAST findings with "AI generated this" as justification.
@@ -302,7 +313,7 @@ The following publicly available resources provide additional guidance for AI co
 | Control Area | ISO/IEC 27001:2022 | NIST SSDF | CSA AICM | ISO/IEC 42001:2023 | Regulatory |
 | --- | --- | --- | --- | --- | --- |
 | AI tool authorization | A.5.36 | PO.1.1, PO.3.1, PO.3.2 | GRC-09 | Clause 6 (planning) | EU AI Act Art. 9 (high-risk systems only) |
-| Data handling for AI inputs | A.5.12, A.8.10 | PS.1 | DSP-07 | Clause 8 (operation) | GDPR Art. 28 and 35, PIPEDA |
+| Data handling for AI inputs | A.5.12, A.8.10 | PS.1 (source code only) | DSP-10, DSP-17 | Clause 8 (operation) | GDPR Art. 28 and 35, PIPEDA |
 | Code review of AI output | A.8.27, A.8.29 | PW.7 | AIS-10, AIS-12 | Clause 9 (performance evaluation) | N/A |
 | Prompt injection awareness | A.6.3 | N/A | AIS-15 | Annex A.6 (AI system life cycle) | N/A |
 | Agentic use controls | A.5.18, A.8.2 | PO.3.2, PS.1.1 | AIS-11 | Clause 8 (operation) | EU AI Act Art. 14 (high-risk systems only) |

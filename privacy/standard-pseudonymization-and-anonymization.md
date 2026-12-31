@@ -2,8 +2,8 @@
 
 **Document Title:** Pseudonymization and Anonymization Standard\
 **Document Type:** Standard\
-**Version:** 1.0.7\
-**Date:** 2026-07-10\
+**Version:** 1.1.0\
+**Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`security/standard-data-classification-and-handling.md`](../security/standard-data-classification-and-handling.md), [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](procedure-privacy-impact-and-cross-border-transfer.md), [`ai/procedure-ai-system-impact-assessment.md`](../ai/procedure-ai-system-impact-assessment.md), [`governance/standard-records-retention-and-destruction.md`](../governance/standard-records-retention-and-destruction.md)\
@@ -79,7 +79,7 @@ Hashing without a secret key (plain SHA-256 of an identifier) is not pseudonymiz
 ### 5.1 Selection of technique
 
 1. Each transformation use case has an owner role and a documented purpose.
-2. Selection of pseudonymization or anonymization is recorded with the rationale; downgrading from anonymization to pseudonymization requires explicit Data Protection Officer approval.
+2. Selection of pseudonymization or anonymization is recorded with the rationale; downgrading from anonymization to pseudonymization requires the approval that section 5.3, item 5, sets.
 3. The technique combination is chosen by the Data Protection Officer with cryptographic input from the CISO where keys are involved.
 
 ### 5.2 Separation of mapping data
@@ -90,10 +90,11 @@ Hashing without a secret key (plain SHA-256 of an identifier) is not pseudonymiz
 
 ### 5.3 Re-identification risk assessment
 
-1. For any release outside the original processing boundary, the Data Protection Officer commissions a re-identification risk assessment.
+1. For any release outside the original processing boundary, and for synthetic or anonymized data used for AI training (section 5.5, item 4), the Data Protection Officer commissions a re-identification risk assessment.
 2. The assessment considers linkage attacks against publicly available data sets, inference attacks against known sensitive attributes, and singling-out attacks based on uniqueness of quasi-identifier combinations.
 3. The assessment classifies the residual risk as Negligible, Low, Moderate, High, or Unacceptable.
 4. Releases at Moderate or higher residual risk require additional controls (contractual restriction, recipient assurance, time-limited access, secure enclave) or rejection.
+5. Whoever is responsible for the data use approves each release of anonymized data. The Data Protection Officer's advice is always recorded. Where the residual risk to individuals remains high or critical, or the Data Protection Officer advises against the release, the Executive Committee decides instead, with a written reason (Step 5.1 of the [Privacy Impact and Cross-Border Transfer Procedure](procedure-privacy-impact-and-cross-border-transfer.md)). No approval lifts a limit that section 6 sets.
 
 ### 5.4 Documentation
 
@@ -106,6 +107,7 @@ Hashing without a secret key (plain SHA-256 of an identifier) is not pseudonymiz
 1. AI training data sourced from personal data is pseudonymized or anonymized before training unless the lawful basis explicitly permits training on identifiable data and the data minimization principle has been applied.
 2. Where models are released, the Data Protection Officer assesses model-inversion and membership-inference risk; release is conditional on the assessment outcome.
 3. Synthetic data and differential-privacy training are preferred for high-risk personal data categories.
+4. Synthetic and anonymized data used for AI training undergoes a re-identification risk assessment under section 5.3, also where it stays inside the original processing boundary (section 4.7 of the [Privacy and Data Governance Policy](policy-privacy-and-data-governance.md)).
 
 ### 5.6 Test and staging environments
 
@@ -118,7 +120,7 @@ Hashing without a secret key (plain SHA-256 of an identifier) is not pseudonymiz
 
 | Residual risk | Definition | Permitted use |
 | --- | --- | --- |
-| Negligible | Re-identification not reasonably likely by any party using reasonably available means; quantitative re-identification risk below 0.1% | Open release acceptable subject to Data Protection Officer sign-off |
+| Negligible | Re-identification not reasonably likely by any party using reasonably available means; quantitative re-identification risk below 0.1% | Open release acceptable after the approval that section 5.3, item 5, sets |
 | Low | Re-identification not reasonably likely under intended use and recipient profile; quantitative risk between 0.1% and 1% | Controlled release to vetted recipients with contractual restrictions |
 | Moderate | Re-identification possible under plausible attacker capability; quantitative risk between 1% and 5% | Restricted to internal use or contracts with strong recipient assurance; usually requires additional controls |
 | High | Re-identification likely under plausible attacker capability; quantitative risk above 5% | Treat as personal data; pseudonymization only; no external release |

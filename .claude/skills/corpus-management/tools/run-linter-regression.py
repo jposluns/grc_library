@@ -14,8 +14,8 @@ Discovers every top-level ``.claude/skills/corpus-management/tests/test_*.py`` f
 module name), prints the module list it runs, and runs all of the
 modules under one child, the supervisor, one process per module, so a
 new test file is in the gate by existing, not by a hand-maintained list or a
-per-class re-export in ``.claude/skills/corpus-management/tests/test_linters.py`` (in the earlier
-repository, the hand-maintained list ran two modules and covered the
+per-class re-export in ``.claude/skills/corpus-management/tests/test_linters.py`` (in the past,
+the hand-maintained list ran two modules and covered the
 other test files only through such re-exports, which a new file or
 class silently misses). Only top-level ``.claude/skills/corpus-management/tests/test_*.py`` files are
 in scope: a ``test_*.py`` file inside a ``.claude/skills/corpus-management/tests/`` SUBDIRECTORY is a
@@ -38,7 +38,7 @@ Refusals never soften to green:
 * The child driver (the supervisor) repeats the enumeration itself
   against its OWN ``sys.argv`` and refuses (exit 2) when the two
   differ, so a filter applied to the child's argv, or inside the
-  driver, cannot drop a module (in the earlier repository, the parent
+  driver, cannot drop a module (in the past, the parent
   validated only its own module list, not what the child ran).
 * A discovered file whose import raises ANYTHING, ``BaseException``
   included (an import-time ``SystemExit(0)`` must not become a green
@@ -203,7 +203,7 @@ Refusals never soften to green:
   identity, to the next pending occurrence of that object. Each module
   runs in its own process, so two modules never share a case object.
   The gate checks that each module's suite starts
-  something, not who wrote the test's code (in the earlier repository,
+  something, not who wrote the test's code (in the past,
   two successive designs credited the module defining the code, and
   every variant refused legitimate modules or credited crafted ones).
   Before crediting, the driver checks the pairing: ``unittest.main``
@@ -253,7 +253,7 @@ Refusals never soften to green:
   ``setUpClass``) is never turned into that zero-started refusal: its
   process exits 1 with unittest's own failure report, and, when no other
   module was refused, this script
-  forwards the 1 (in the earlier repository, such a run printed a
+  forwards the 1 (in the past, such a run printed a
   refusal naming a ``SkipTest`` cause it did not have and exited 2).
 * A green child exit additionally needs a ``Ran N tests`` line with N
   at least 1 somewhere in its stderr.

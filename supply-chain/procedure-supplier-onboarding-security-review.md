@@ -2,8 +2,8 @@
 
 **Document Title:** Supplier Onboarding Security Review Procedure\
 **Document Type:** Procedure\
-**Version:** 1.0.10\
-**Date:** 2026-09-25\
+**Version:** 1.1.0\
+**Date:** 2026-12-31\
 **Owner:** Supplier Risk Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`supply-chain/README.md`](README.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](framework-supplier-and-cloud-governance.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md), [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](standard-supplier-security-and-privacy-assurance.md), [`supply-chain/procedure-supplier-due-diligence.md`](procedure-supplier-due-diligence.md), [`supply-chain/template-supplier-security-questionnaire.md`](template-supplier-security-questionnaire.md), [`supply-chain/register-supplier-risk-template.md`](register-supplier-risk-template.md), [`supply-chain/register-subprocessor-template.md`](register-subprocessor-template.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](../privacy/procedure-privacy-impact-and-cross-border-transfer.md), [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md)\
@@ -42,7 +42,7 @@ This procedure is triggered when:
 | **Requesting Business Unit** | Initiates the onboarding request; provides business justification and proposed scope |
 | **Supplier Risk Manager** | Coordinates and leads the security review; owns the process |
 | **Legal / Procurement** | Reviews and executes contractual requirements; ensures that a DPA is executed where applicable |
-| **Data Protection Officer (DPO)** | Advises on privacy requirements; approves DPA; directs DPIA where needed |
+| **Data Protection Officer (DPO)** | Advises on privacy requirements and on the DPA (step 4.2); checks the DPIA, which the CIO's team prepares where it is needed |
 | **Information Security** | Technical security review for Tier 1 and Tier 2 suppliers |
 | **IT Operations** | Reviews access and integration requirements; provisions access post-approval |
 | **Chief Risk Officer** | Final approval for Tier 1 and high-risk Tier 2 suppliers |
@@ -68,8 +68,8 @@ This procedure is triggered when:
 |---|---|---|
 | 2.1 Send the supplier security questionnaire ([`supply-chain/template-supplier-security-questionnaire.md`](template-supplier-security-questionnaire.md)) appropriate to their tier | Supplier Risk Manager | Within 3 business days of classification |
 | 2.2 Request supporting evidence as required by tier (ISO/IEC 27001:2022 certificate; SOC 2 report; pen test attestation; etc.): see [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](standard-supplier-security-and-privacy-assurance.md) | Supplier Risk Manager | With questionnaire |
-| 2.3 Conduct a DPIA screening: determine whether a full DPIA is required using [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](../privacy/procedure-privacy-impact-and-cross-border-transfer.md) | DPO | Within 3 business days of Step 1 |
-| 2.4 If cross-border data transfer: confirm adequate transfer mechanism (SCCs, IDTA, adequacy) and conduct transfer impact assessment if required | DPO / Legal | Before contract execution |
+| 2.3 Conduct a DPIA screening: determine whether a full DPIA is required using [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](../privacy/procedure-privacy-impact-and-cross-border-transfer.md) | CIO's team; the DPO checks it | Within 3 business days of Step 1 |
+| 2.4 If cross-border data transfer: confirm adequate transfer mechanism (SCCs, IDTA, adequacy) and conduct transfer impact assessment if required | DPO / Legal; the CIO's team prepares the assessment | Before contract execution |
 | 2.5 Review completed questionnaire and evidence against assurance requirements | Supplier Risk Manager / Information Security | Within 5 business days of receipt |
 | 2.6 For Tier 1: conduct reference checks; review any publicly available incident history; assess financial solvency | Supplier Risk Manager | During Step 2 |
 | 2.7 For logistics suppliers: verify current CTPAT / AEO-S / BASC / NEEC / OEA certification or PIP membership status as applicable | Trade Compliance Manager | During Step 2 |
@@ -84,7 +84,7 @@ This procedure is triggered when:
 | 3.2 Assign inherent and residual risk scores using [`risk/procedure-risk-assessment-methodology.md`](../risk/procedure-risk-assessment-methodology.md) | Supplier Risk Manager | During Step 3 |
 | 3.3 Determine risk rating and whether residual risk is within appetite ([`risk/template-risk-appetite-statement.md`](../risk/template-risk-appetite-statement.md)) | Supplier Risk Manager / CRO | During Step 3 |
 | 3.4 For High or Critical residual risk: document treatment options and required contractual protections | Supplier Risk Manager / CRO | During Step 3 |
-| 3.5 If DPIA required: complete full DPIA and obtain DPO sign-off | DPO | Before contract execution |
+| 3.5 If DPIA required: complete full DPIA, record the DPO's advice, and obtain the approval of whoever is responsible for the data use; if the residual risk remains high or critical, or the DPO advises against the data use, the Executive Committee decides instead (see the escalation matrix) | CIO's team | Before contract execution |
 | 3.6 For suppliers where residual risk exceeds appetite: escalate to CRO for approval decision (proceed / do not proceed / proceed with conditions) | Supplier Risk Manager | Before contract execution |
 
 ### Step 4: Contract and agreement execution
@@ -92,7 +92,7 @@ This procedure is triggered when:
 | Action | Responsible | Timeframe |
 |---|---|---|
 | 4.1 Confirm minimum contract clauses required per [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](standard-supplier-security-and-privacy-assurance.md) are included | Legal / Supplier Risk Manager | Before contract execution |
-| 4.2 Execute Data Processing Agreement where personal data will be processed | DPO / Legal | Before any personal data is shared |
+| 4.2 Execute Data Processing Agreement where personal data will be processed. Before that, record the DPO's advice and obtain the approval of whoever is responsible for the data use; if the residual risk remains high or critical, or the DPO advises against the agreement, the Executive Committee decides instead (see the escalation matrix) | Legal; the DPO advises | Before any personal data is shared |
 | 4.3 For logistics suppliers: confirm trade compliance programme obligations are included in contract (where applicable) | Trade Compliance / Legal | Before contract execution |
 | 4.4 Obtain signed confidentiality and data handling acknowledgement from supplier where applicable | Legal | Before any data is shared |
 | 4.5 File executed contract and DPA in the contract management system | Legal / Procurement | Upon execution |
@@ -136,7 +136,7 @@ This procedure is triggered when:
 | Scenario | Escalation Path | Timeframe |
 |---|---|---|
 | Tier 1 supplier with Critical residual risk | Supplier Risk Manager → CRO → executive leadership | Within 24 hours |
-| DPIA identifies High risk to individuals | DPO → CISO → Chief Risk Officer (CRO) | Within 24 hours |
+| DPIA leaves a High or Critical residual risk to individuals, or the DPO advises against the data use or the Data Processing Agreement | DPO, with a written advisory opinion → Executive Committee, which decides with a written reason; accepting the High or Critical risk also needs Legal Counsel sign-off (Step 5.1 of the [Privacy Impact and Cross-Border Transfer Procedure](../privacy/procedure-privacy-impact-and-cross-border-transfer.md)) | Within 24 hours |
 | Supplier fails to provide assurance evidence | Supplier Risk Manager → Requesting Business Unit; delay access | After deadline passes |
 | Breach of trade compliance programme membership | Trade Compliance Manager → CRO; consider alternatives | Immediately on discovery |
 

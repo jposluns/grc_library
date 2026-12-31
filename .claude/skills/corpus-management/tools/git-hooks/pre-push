@@ -88,7 +88,7 @@ refuse_unsettled() {
 # present, look once more and refuse only if that look does. A symlink, a
 # non-regular reftable entry, a bad tables.list line and the walk's bounds
 # refuse at the first look. An unsettled second look, or $1 unexaminable the
-# second time, exits $unsettled (in the earlier repository, a version of
+# second time, exits $unsettled (in the past, a version of
 # this hook exited 1), so under settle the whole check is looked at again.
 # Keeps walk_entries, the look's last line (not what it wrote to stderr).
 # Keep in step with lint_common._second_look.
@@ -223,9 +223,9 @@ check_reftable() {
   # finds it absent, as gone's probe does. Command substitution drops a NUL,
   # so python3 writes the lines before the first one holding a NUL and exits
   # 13, which refuses once those lines are checked, as lint_common checks
-  # lines in order (in the earlier repository, a NUL once passed here). It
+  # lines in order (in the past, a NUL once passed here). It
   # opens tables.list without following a link or blocking and reads at most
-  # 1048576 bytes (in the earlier repository, a FIFO once hung the read, and
+  # 1048576 bytes (in the past, a FIFO once hung the read, and
   # a symlink to /dev/zero made it unbounded): a symlink or anything but a
   # regular file exits 14, more bytes 15. Keep in step with
   # lint_common._read_tables_list.
@@ -258,10 +258,10 @@ if nul is None:
 else:
     sys.stdout.buffer.write(b"\n".join(lines[:nul]) + b"x")
     sys.exit(13)'
-  # One lstat per table decides: in the earlier repository, test -f, which
+  # One lstat per table decides: in the past, test -f, which
   # follows a link, and then test -L passed a link to another repository's
   # table that was removed between the two. One python3 per look, not per
-  # table (in the earlier repository, at about 12 ms a start, a look
+  # table (in the past, at about 12 ms a start, a look
   # outlasted git's compaction, so worktree add -b churn refused a clean
   # repository): it takes the lines read, on stdin, checks each non-empty
   # one in order and writes the first that fails: 16 not a bare file name,
@@ -303,7 +303,7 @@ sys.exit(11)'
   while :; do
     # The listing found tables.list a regular file or found none: absent
     # now passes; anything else is a swap since, unsettled, as in
-    # lint_common (in the earlier repository, versions of this hook and of
+    # lint_common (in the past, versions of this hook and of
     # lint_common both passed it).
     tables_status=0
     tables="$(python3 -I -c "$tables_reader" "$1/tables.list")" || tables_status=$?
@@ -406,7 +406,7 @@ walk_links() {
     # Gone since it was found (git worktree remove deletes an empty
     # worktrees), it is absent; back as a directory since (git worktree add
     # makes it again), it is walked; absent again since, it is unsettled,
-    # as in check_reftable (in the earlier repository, a version of this
+    # as in check_reftable (in the past, a version of this
     # hook refused it as no directory, so settle could not look again);
     # otherwise it is no directory.
     walk_state=0

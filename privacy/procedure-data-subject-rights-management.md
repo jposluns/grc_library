@@ -2,8 +2,8 @@
 
 **Document Title:** Data Subject Rights Management Procedure\
 **Document Type:** Procedure\
-**Version:** 3.0.0\
-**Date:** 2026-12-30\
+**Version:** 3.1.0\
+**Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/charter-privacy-management-programme.md`](charter-privacy-management-programme.md), [`governance/standard-records-retention-and-destruction.md`](../governance/standard-records-retention-and-destruction.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), [`governance/register-role-authority.md`](../governance/register-role-authority.md), [`compliance/healthcare/procedure-hipaa-operational-compliance.md`](../compliance/healthcare/procedure-hipaa-operational-compliance.md), [`privacy/jurisdictions/annex-privacy-canada.md`](jurisdictions/annex-privacy-canada.md), [`privacy/jurisdictions/annex-privacy-indonesia.md`](jurisdictions/annex-privacy-indonesia.md), [`privacy/jurisdictions/annex-privacy-brazil.md`](jurisdictions/annex-privacy-brazil.md), [`privacy/jurisdictions/annex-privacy-mexico.md`](jurisdictions/annex-privacy-mexico.md), [`privacy/jurisdictions/annex-privacy-united-kingdom.md`](jurisdictions/annex-privacy-united-kingdom.md)\
@@ -44,11 +44,13 @@ The procedure is aligned to ISO/IEC 27701:2025 (PII principals' rights; section 
 
 | Role | Responsibilities |
 | --- | --- |
-| **Chief Information Officer (CIO)** | Accountable executive for the data subject rights programme. Escalation point for complex or contentious requests. |
-| **Data Protection Officer** | Operational ownership of the DSR process. Manages the DSR register, coordinates fulfilment, reviews responses for accuracy and completeness, and escalates complex or contentious requests to the CIO. Signs off on all denials, each carrying the mandatory independent Legal Counsel concurrence per Section 7.3. Represents the organization in regulatory matters relating to data subject rights. |
+| **Executive Committee** | Accountable for the data subject rights programme. |
+| **Chief Information Officer (CIO)** | Carries out the data subject rights programme; the CIO's team keeps the DSR register (section 9.1). Escalation point for complex or contentious requests. |
+| **Data Protection Officer** | Advises on the DSR process and checks it, the DSR register included. Coordinates fulfilment, reviews responses for accuracy and completeness, and escalates complex or contentious requests to the CIO. Signs off on all denials, each carrying the mandatory independent Legal Counsel concurrence per Section 7.3. Represents the organization in regulatory matters relating to data subject rights. |
 | **Legal Counsel** | Advises on exemptions, applicable law, and denial justifications. Reviews and approves responses involving potentially litigation-sensitive information or novel legal questions. While Legal Counsel is away, the substitute decides as section 7.3 sets. |
 | **CISO** | Ensures that technical measures are available to locate, extract, restrict, and delete personal data across systems. Provides guidance on AI system data retrieval and AI-derived data scope. |
 | **IT Operations / System Owners** | Execute data location, extraction, restriction, and deletion actions as directed by the Data Protection Officer within defined timeframes. |
+| **AI Data Steward** | Where personal data within a deletion was used as AI training data, carries out the deletion propagation in Step 6 of the [Training Data Governance Procedure](../ai/procedure-training-data-governance.md) with the Data Protection Officer, and tells them the outcome in time for the answer. |
 | **All Employees** | Forward any received data subject request to the Data Protection Officer immediately upon receipt. No employee may respond to, dismiss, or take action on a DSR without Data Protection Officer involvement. |
 
 ## 3. Rights catalogue
@@ -59,6 +61,7 @@ The following table defines the rights managed under this procedure, the applica
 
 - **GDPR, one month:** without undue delay and at the latest one month from receipt of the request, extendable by two further months where necessary, taking into account the complexity and number of the requests, with notice of the extension and its reasons within the first month (Art. 12(3)).
 - **UK GDPR, one month:** without undue delay and before the end of one month beginning with the relevant time, which is the latest of receipt of the request, receipt of any identity information requested under Art. 12(6), and payment of any Art. 12(5) fee. It is extendable by two further months where necessary by reason of the complexity or number of requests, with notice and reasons within the first month. For access requests, time spent awaiting further information that the controller reasonably requires to identify the information or processing activities does not count, also not towards the period for the extension notice (Arts. 12(3) and 12A).
+- **Withdrawal of consent, 24 hours:** under every law, a withdrawal takes effect within 24 hours of receipt across all systems that rely on the consent, and recipients of the data are told within the same window ("Withdrawal" in the [Consent Management Framework](framework-consent-management.md), items 2 and 5). This is the library's own time. Section 3.1 has further rules of some laws.
 - **What an extension covers:** only the time to inform the person. It does not postpone a rectification, an erasure, or a restriction that is due, and does not permit processing that Art. 21(1) forbids.
 - **PIPEDA, 30 days:** from receipt (s. 8(3)). It is extendable only under s. 8(4): by up to 30 days where meeting the limit would unreasonably interfere with the activities of the organization or necessary consultations make it impracticable, or as needed for alternative-format conversion, with notice of the new limit, reasons and complaint right no later than 30 days after the request. No answer in time counts as a refusal (s. 8(5)).
 
@@ -223,7 +226,7 @@ Following intake and initial logging, the Data Protection Officer completes a tr
 2. **Determine applicable law:** Identify the jurisdiction(s) governing the request based on the data subject's location, the applicable privacy law, and the data categories involved. For the start dates of India's law, see the [India annex](jurisdictions/annex-privacy-india.md). An earlier request is still logged and answered. Until the country or the date of receipt is known, the deadline is set from the earliest plausible date and the shortest plausible period, and the person is asked at once.
 3. **Determine the right(s) invoked:** Confirm which rights under §3 apply and whether all conditions for the right are prima facie met.
 4. **Check exemptions:** Review whether any exemptions in §3 apply and document the assessment.
-5. **Scope the request:** For access requests, identify all systems, data stores, third-party processors, and AI systems that may hold relevant personal data.
+5. **Scope the request:** For access requests, identify all systems, data stores, third-party processors, and AI systems that may hold relevant personal data. This is the first scope. It is confirmed within 3 business days of the identity check (Stage 3 of the [Data Subject Access Request Workflow Template](template-dsar-workflow.md)). Neither time extends a period of the law.
 6. **Assign to Data Protection Officer:** Assign formal ownership and confirm the response deadline in the DSR register.
 7. **Notify the data subject:** Within 1 business day of receipt, without waiting for the rest of the triage, send an acknowledgement confirming receipt, the estimated response timeframe, and any verification requirements still outstanding.
 
@@ -240,6 +243,7 @@ The Data Protection Officer coordinates with IT Operations and relevant System O
 - Cloud platform storage and SaaS applications.
 - Third-party processors and sub-processors subject to data processing agreements.
 - AI systems that process, store, or generate outputs from the data subject's personal data, including AI-derived data and profiling outputs.
+- AI training data: dataset versions, embeddings, fine-tunes, and models derived from them. For a deletion, the AI Data Steward follows Step 6 of the [Training Data Governance Procedure](../ai/procedure-training-data-governance.md).
 
 **United Kingdom: no concealment.** Once a person has made an access or portability request, it is an offence to alter, deface, block, erase, destroy or conceal information with the intention of preventing its disclosure (Data Protection Act 2018, s. 173(3) and (4)).
 
@@ -277,7 +281,7 @@ Responses are prepared in clear, plain language. The response format depends on 
 | --- | --- |
 | Access (SAR) | Summary of data held; attachment of data copies in PDF or other accessible format, and in a commonly used electronic form where the request was made by electronic means, unless the data subject asks otherwise (GDPR and UK GDPR Art. 15(3)); all the information in the scope column of the access row in section 3 |
 | Correction | Confirmation of correction made; or explanation of why correction was not made with legal basis; on request, the recipients (section 6.5) |
-| Deletion | Confirmation of deletion and scope; or explanation of retention obligation or other exemption with legal basis; on request, the recipients; for a California request, also the content in section 6.5 |
+| Deletion | Confirmation of deletion and scope; or explanation of retention obligation or other exemption with legal basis; on request, the recipients; for a California request, also the content in section 6.5; where the data was used as AI training data, the outcome of Step 6 of the Training Data Governance Procedure (section 6.1) |
 | Portability | Machine-readable export (CSV, JSON, or equivalent) of requested data |
 | Restriction | Confirmation that restriction has been applied and description of its scope; notification before the restriction is lifted (GDPR Art. 18(3)); on request, the recipients (section 6.5) |
 | Objection | Confirmation that processing has ceased (for direct marketing) or assessment outcome with legal basis |
@@ -428,7 +432,7 @@ This applies to every message and answer under this procedure and under section 
 - **Canada (PIPEDA), objection by a government institution (s. 9(2.3)).** The organization refuses to the extent of s. 9(2.4)(a) and notifies the Privacy Commissioner in writing and without delay (s. 9(2.4)(b)). It does not disclose to the individual the objection, the notices to the institution or the Commissioner, or any information it has about the disclosure to, or request by, the institution (s. 9(2.4)(c)).
 - **Quebec.** The person in charge gives the reasons, the provision of law, the remedies and their time limit, and on request helps the person understand the refusal (s. 34).
 - **California.** See section 6.5 for a denied deletion, and the United States annex and 11 CCR ss. 7023(f) to (h), 7024(e) and 7222(f) for the rest. Where a correction of health information is denied, the consumer is told that they can add a written statement of up to 250 words for each item to their record (s. 7023(f)(3)).
-- **Colorado and Virginia, appeals.** Answered in writing with reasons: Colorado within 45 days of receipt, extendable by 60 where reasonably necessary, with notice and reasons within the first 45; Virginia within 60 days. The answer in Colorado, and in Virginia if the appeal is denied, says how to contact the Attorney General (see the United States annex).
+- **Colorado and Virginia, appeals.** The CIO answers. Where the CIO took part before, another member of management answers: one person, whom the Executive Committee has named in advance for all such appeals. Answered in writing with reasons: Colorado within 45 days of receipt, extendable by 60 where reasonably necessary, with notice and reasons within the first 45; Virginia within 60 days. The answer in Colorado, and in Virginia if the appeal is denied, says how to contact the Attorney General (see the United States annex).
 
 ### 7.4 Complaints to the controller (United Kingdom)
 
@@ -477,7 +481,7 @@ In every review, the person can give their point of view and contest the decisio
 
 ### 9.1 DSR register
 
-The Data Protection Officer maintains the DSR register as a living record of all requests received. The register must be accessible to the CIO and available for production to supervisory authorities on request. The DSR register contains, for each request, all fields defined in §4.3 plus fulfilment notes, denial grounds where applicable, and closure date.
+The CIO's team maintains the DSR register as a living record of all requests received, and the Data Protection Officer checks it. The register must be accessible to the CIO and available for production to supervisory authorities on request. The DSR register contains, for each request, all fields defined in §4.3 plus fulfilment notes, denial grounds where applicable, and closure date.
 
 ### 9.2 Retention
 
@@ -486,7 +490,7 @@ DSR records, including intake records, the note on the identity check, internal 
 | Request | Retention | Source |
 | --- | --- | --- |
 | Access | 3 years following the closure date | Section 4 of the [Data Retention Schedule](../governance/register-data-retention-schedule.md) |
-| Any other right, such as correction, deletion, or objection | 3 years following the closure date, or longer where applicable law requires it | Set by this procedure, as for access requests, in place of the default for Confidential records in section 4 of the [Records Retention and Destruction Standard](../governance/standard-records-retention-and-destruction.md); the schedule has no row for these records |
+| Any other right, such as correction, deletion, or objection | 3 years following the closure date, or longer where applicable law requires it | The same row of that schedule |
 | Access, amendment, or accounting of disclosures under HIPAA | At least 6 years from the date of creation or the date when last in effect, whichever is later; a longer period above stays | Section 6 of the [HIPAA Operational Compliance Procedure](../compliance/healthcare/procedure-hipaa-operational-compliance.md); 45 CFR 164.530(j)(2) |
 
 Copies of identity documents, and other evidence collected to verify identity, are not kept for these periods: they are deleted when the case is closed, unless a hold described below covers them. A note stays in the case file that identity was checked, by which method, and with what outcome (section 9.3).

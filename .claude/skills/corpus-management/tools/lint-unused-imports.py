@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """FP-safe static unused-import gate for this library's tooling.
 
-WHY THIS EXISTS. In the earlier repository, unused imports were removed by hand and then
+WHY THIS EXISTS. In the past, unused imports were removed by hand and then
 by an AST pass, which initially over-removed three DELIBERATE back-compat re-exports in
 `residual-scan.py` (`FROZEN_RECORD_RE`, `LEDGER_PATHS`, `LEDGER_RE`); they were then
 restored. This tool detects the recurrence CLASS, but is built so it can NEVER repeat that
 over-removal: it is deliberately ASYMMETRIC (false negatives acceptable, false positives
-are not). In the earlier repository it shipped report-only and soaked to an empty report
+are not). In the past it shipped report-only and soaked to an empty report
 (the last five findings were removed); it now runs as ENFORCING gate 94 (exit 1 on
 findings by default; --report is the advisory opt-out), wired into the four gate surfaces.
 
@@ -440,7 +440,7 @@ def main(argv=None):
     enforce = not args.report
     paths = args.paths
     if paths:
-        # Explicit files are refused when missing (in the earlier repository, a missing
+        # Explicit files are refused when missing (in the past, a missing
         # file raised a raw FileNotFoundError traceback), else normalized; external files
         # stay allowed (a supported case, test_external_skipped_path_does_not_crash).
         from lint_common import guard_explicit_paths_cwd

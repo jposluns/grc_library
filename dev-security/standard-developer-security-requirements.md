@@ -2,8 +2,8 @@
 
 **Document Title:** Developer Security Requirements\
 **Document Type:** Standard\
-**Version:** 3.0.0\
-**Date:** 2026-12-29\
+**Version:** 3.1.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`dev-security/standard-security-baseline-and-standards-reference.md`](standard-security-baseline-and-standards-reference.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`dev-security/standard-security-quick-reference.md`](standard-security-quick-reference.md), [`security/standard-privileged-access-management.md`](../security/standard-privileged-access-management.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md)\
@@ -38,7 +38,7 @@ Mandatory for: any new application or service; any new API endpoint handling Con
 
 Before production promotion, the following must be demonstrated:
 
-1. All threat model findings addressed or formally accepted with documented rationale.
+1. All threat model findings handled as their tier in section 4.5 of the [Threat Modelling Standard](../security/standard-threat-modelling.md) asks: every Mandatory control implemented and evidenced, no Prohibited behaviour present, and every Approval-Gated deviation approved. Neither a missing Mandatory control nor a Prohibited behaviour can be accepted as a risk for a project; any other finding can be formally accepted with documented rationale.
 2. SAST results reviewed: no unmitigated Critical or High findings.
 3. SCA results reviewed: no unmitigated Critical CVEs, and no unresolved High CVEs without formal risk acceptance, in dependencies.
 4. Security test evidence present in pipeline.
@@ -48,6 +48,7 @@ Before production promotion, the following must be demonstrated:
 8. For AI/ML features: AI risk classification completed, AI controls matrix requirements verified.
 9. Privacy Impact Assessment completed where personal data is involved.
 10. Architecture sign-off from CIO or designated security architect for net-new systems.
+11. A Software Bill of Materials (SBOM) generated and archived for the production build.
 
 *CCM: AIS-06 / COBIT 2019: BAI07*
 
@@ -88,7 +89,7 @@ Any application onboarding to a production environment must meet the following a
 
 ### 3.6 Session management
 
-Tokens: minimum 128 bits entropy; invalidated on logout; absolute timeouts (8 hours standard; an elevated-privilege session token must expire no later than the end of its corresponding privileged-role activation, whose duration is governed by the [Privileged Access Management Standard](../security/standard-privileged-access-management.md) §4.2); never in URLs or logs; refresh tokens rotatable and revocable.
+Tokens: minimum 128 bits entropy; invalidated on logout; absolute timeouts (8 hours standard; an elevated-privilege session token must expire no later than the end of its corresponding privileged-role activation, whose duration is governed by the [Privileged Access Management Standard](../security/standard-privileged-access-management.md) §4.2); never in URLs or logs; never in client storage that a script in the browser can read, such as `localStorage` or `sessionStorage` (Prohibited tier in section 4.5 of the [Threat Modelling Standard](../security/standard-threat-modelling.md)); refresh tokens rotatable and revocable.
 
 *CCM: IAM-13, IAM-14*
 
@@ -146,14 +147,18 @@ Secret rotation must work without a code deployment. Hard-coded secrets that req
 | Use Case | Approved | Prohibited |
 | --- | --- | --- |
 | Symmetric encryption | Only the algorithms, keys, and cryptographic modules that rule 4.7.2 of the [Information Security Policy](../security/policy-information-security.md) allows for the use may be used; that rule also governs exceptions. **Stored data:** AES-256-GCM or, within the limits of the At Rest row in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md), AES-256 in XTS mode for whole disks and volumes and AES-256 in KW or KWP mode for wrapping keys. For single files, XTS is allowed only in the encryption built into a managed phone or tablet, as "Phones and tablets" in that section sets. XTS alone is not enough for AI and model data, or for payment card numbers on non-removable media. **Memory encryption built into hardware:** as the In Use row of that section sets. **Everything else, data in transit included:** AES-256-GCM, or ChaCha20-Poly1305 or AES-128-GCM where section 6 of that policy permits it; a protocol that this library approves or requires uses only the authenticated suites that it defines, with approved algorithms. **GCM:** the same initialization vector must never be used twice with one key, and the limits of NIST SP 800-38D (2007) apply for the length of one encryption (section 5.2.1.1) and the number of encryptions with one key (section 8.3). A system bound by the Australian ISM (June 2025) uses only AES-256, in every case (rule 4.7.2) | Any other mode without authentication; a home-made combination of a cipher and a message authentication code; DES, 3DES, RC4, Blowfish |
-| Asymmetric encryption | RSA-4096, EC P-384 | RSA < 4096 |
+| Asymmetric encryption | New keys and certificates: RSA-4096, EC P-384 or stronger. RSA-2048 and EC P-256 keys and certificates already in use stay acceptable until they are retired, as the Asymmetric encryption row in section 6 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets | New keys and certificates below RSA-4096 or EC P-384; in existing systems, anything below RSA-2048 or EC P-256 |
 | Key exchange | ECDHE, DHE (DH group ≥ 3072 bits, private exponent ≥ 256 bits) (approved protocols: [Approved Key-Agreement Protocols Register](../security/register-approved-key-agreement-protocols.md)) | Static RSA, DH < 3072 |
 | Hashing (integrity) | SHA-512, BLAKE2b-512 (an externally mandated digest format keeps its own algorithm for interoperability only, per the Encryption and Key Management Policy) | MD5, SHA-1 |
+| Message authentication | HMAC-SHA-512, HMAC-SHA-384, or KMAC256, with keys of at least 256 bits; another algorithm, such as HS256 for a JWT, only where an external interface mandates it, and only within that interface; existing HMAC-SHA-256 keys move to an approved algorithm at their next rotation (Message authentication row in section 6 of that policy) | A plain hash used in place of a message authentication code |
+| Post-quantum algorithms | ML-KEM, ML-DSA, and SLH-DSA, as the Post-quantum cryptography row in section 6 of that policy and the roadmap that it names set | A key combiner of one's own design |
 | Password hashing | Argon2id (preferred), scrypt or PBKDF2-HMAC (SHA-512 or SHA-256), each only under the conditions and minimum parameters in the Password-based encryption row of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md), section 6 | bcrypt in new systems, and in existing systems after the deadline in that row; PBKDF2 with SHA-1; MD5, SHA-1, SHA-256 or any other general-purpose hash used alone, salted or not; plain text |
 | Data in transit | TLS 1.3 (or stronger), SSH 2.0 (or stronger), or IPsec, as the In Transit row in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets | SSL, TLS 1.0, TLS 1.1, TLS 1.2 |
 | Certificate signing | SHA-256 RSA or ECDSA | SHA-1 |
 
 The DHE entry in the Key exchange row targets at least 128-bit security strength (NIST SP 800-57 Part 1 Rev. 5, Table 2: L = 3072, N = 256).
+
+The [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) holds the rules; where this table says less or something else, the policy decides. Two of its rules in section 5.1 bind every developer. Keys are generated only in a cryptographic module that the section accepts. A new implementation must not hard-code an algorithm or parameter set: the algorithm can be replaced by configuration, without a change of the code.
 
 Keys must not be hardcoded. Store them as section 5.3 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets. Key rotation must be supported without downtime.
 
@@ -174,12 +179,14 @@ Wildcard CORS origins (`origins: "*"`) are prohibited in all production APIs and
 | Test Type | When | Pipeline Gate |
 | --- | --- | --- |
 | SAST | Every commit to protected branch | Fail on Critical or High |
-| SCA (dependency scan) | Every build | Fail on Critical CVE; an unresolved High CVE fails the build and blocks a production release unless formally accepted (remediation on the [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md) section 2 SLAs) |
-| Container image scan | Every image build | Fail on Critical CVE in image or layer |
-| DAST | Before production promotion; quarterly in production | OWASP Top 10 minimum |
-| Penetration test | Before first production deployment; annually thereafter | Third-party qualified tester |
+| SCA (dependency scan) | Every commit and every build, and weekly on a schedule | Fail on Critical CVE; an unresolved High CVE fails the build and blocks a production release unless formally accepted (remediation on the [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md) section 2 SLAs) |
+| Container image scan | Every image build, and weekly for deployed images | Fail on Critical CVE in image or layer; an unresolved High CVE blocks a production release unless formally accepted (section 4.1 of the [Software Composition Analysis Standard](standard-software-composition-analysis.md)) |
+| DAST | Before production promotion, for every release, urgent fixes included (section 4.6.1 of the [Secure Development and Engineering Policy](policy-secure-development-and-engineering.md)); weekly in production | OWASP Top 10 minimum; fail if the test was not run and no exception is approved |
+| Penetration test | Before first production deployment; annually thereafter, and for major releases (section 6.1 of the [Quality Assurance and Testing Standard](standard-quality-assurance-and-testing.md)) | Third-party qualified tester |
 
-An SBOM must be generated for every production release and retained. See penetration testing and red team programme standard for full programme requirements.
+The rhythm of the scans is that of section 1.2 of the [Vulnerability Management Procedure](../security/procedure-vulnerability-management.md).
+
+An SBOM must be generated and archived for every production build (section 4.1 of the [Software Composition Analysis Standard](standard-software-composition-analysis.md); its section 4.4.3 sets how long it is kept). See penetration testing and red team programme standard for full programme requirements.
 
 *CCM: AIS-05, TVM-07*
 
@@ -190,9 +197,9 @@ An SBOM must be generated for every production release and retained. See penetra
 - Source from approved, trusted registries only.
 - Before adding any dependency: confirm active maintenance (last release within 24 months); compatible licence; no Critical/High CVEs; no supply chain compromise flags.
 - SCA scanning covers transitive dependencies.
-- GPL/AGPL licenses require Legal approval before use in commercial software. Apache 2.0, MIT, BSD generally approved.
+- GPL/AGPL licenses require Legal approval before any use; without it, the pipeline fails (section 2.2 of the [DevOps Security Requirements](standard-devops-security-requirements.md)). Apache 2.0, MIT, BSD generally approved. For every other licence, a missing one included, section 4.3 of the [Software Composition Analysis Standard](standard-software-composition-analysis.md) decides.
 - AI-suggested dependency names must be verified to exist in approved registries before installation (hallucinated package names are an active supply-chain attack vector).
-- Python: a dependency management tool is required (pinned requirements.txt or equivalent). SCA scanning covers Python packages.
+- In every language, direct dependencies are pinned to an exact version, lock files are committed to version control, and the pipeline verifies package hashes at install time (section 4.5.1 of the [Software Composition Analysis Standard](standard-software-composition-analysis.md)). Python: a dependency management tool is required (pinned requirements.txt with hashes, or equivalent). SCA scanning covers Python packages.
 
 *CCM: TVM-06, AIS-04 / contributes toward SLSA v1.2 Build L2+*
 
@@ -202,7 +209,7 @@ An SBOM must be generated for every production release and retained. See penetra
 
 ### 11.1 Code review
 
-All code reviewed by at least one peer before merging to a protected branch. Security-sensitive code requires a security-focused review. Reviewer must not be the author. Code review must check for: hard-coded secrets; missing input validation; missing authorization checks; insecure direct object references; error handling that leaks sensitive information; logging that captures personal or sensitive data.
+All code reviewed by at least one qualified peer before merging to a protected branch. Step 2 of the [Secure Code Review Procedure](procedure-secure-code-review.md) says what makes a change security-sensitive and sets the reviewers for each class of change: a security-sensitive change also needs a designated security reviewer, and a cryptographic or authentication change needs two reviewers. That step also says what an urgent fix needs before it goes live. Reviewer must not be the author. Code review must check for: hard-coded secrets; missing input validation; missing authorization checks; insecure direct object references; error handling that leaks sensitive information; logging that captures personal or sensitive data.
 
 ### 11.2 Error handling
 
@@ -214,13 +221,13 @@ Must not capture passwords, payment data, full personal records, session tokens,
 
 ### 11.4 AI-generated code
 
-Subject to identical review, testing, and quality requirements as human-written code. Check specifically for: hard-coded credentials; outdated cryptographic patterns; missing input validation; incorrect authorization patterns; hallucinated security controls that appear correct but are not.
+Subject to at least the same review, testing, and quality requirements as human-written code. In addition, the author declares the AI help, the code passes static and dynamic security scans before it is integrated, and a person reviews it and signs it off before it is merged into a production repository (statements 4.4.2 and 4.4.3 of the [Secure Development and Engineering Policy](policy-secure-development-and-engineering.md); the section on AI-assisted code in the [Secure Code Review Procedure](procedure-secure-code-review.md)). Check specifically for: hard-coded credentials; outdated cryptographic patterns; missing input validation; incorrect authorization patterns; hallucinated security controls that appear correct but are not.
 
 ---
 
 ## 12. AI and machine learning development requirements
 
-For detailed AI security requirements, see the AI and Agentic Development Security Standard. That standard supersedes this section for AI/ML-specific controls.
+For detailed AI security requirements, see the [AI and Agentic Development Security Standard](../ai/standard-ai-and-agentic-development-security.md) and the [AI Security and Risk Standard](../ai/standard-ai-security-and-risk.md). Those two apply cumulatively, and this section applies together with them; it takes nothing away from either. Where they are more specific, their control governs how the requirement is met.
 
 ### 12.1 AI risk classification
 
@@ -239,7 +246,7 @@ Developers must not use AI tools to: generate synthetic data mimicking real pers
 
 ### 12.4 AI threat testing
 
-Before any AI feature enters production, adversarial testing for AI-specific threats must be conducted:
+Before any AI feature enters production, and again after every material change (section 4.6 of the [AI Security and Risk Standard](../ai/standard-ai-security-and-risk.md)), adversarial testing for AI-specific threats must be conducted. Section 21.2 of the [AI and Agentic Development Security Standard](../ai/standard-ai-and-agentic-development-security.md) sets the regular rhythm in production. The tests cover:
 - Prompt injection attacks (direct and indirect)
 - Data exfiltration through model outputs
 - Tool-call manipulation in agentic systems
@@ -252,8 +259,8 @@ Reference adversarial test frameworks include OWASP LLM Top 10 and MITRE ATLAS.
 
 ## 13. API security requirements
 
-- Authentication required on all endpoints handling non-public data.
-- OAuth 2.0 with PKCE for user-delegated flows. OAuth 2.0 client credentials for service-to-service. API keys must not be the sole authentication mechanism for sensitive operations.
+- Authentication required on all endpoints. An anonymous endpoint needs an approved exception and carries only Public data (section 4 of the [API Security Standard](standard-api-security.md)).
+- OAuth 2.0 with PKCE for user-delegated flows. OAuth 2.0 client credentials for service-to-service. API keys must not be the sole authentication mechanism (section 3.5).
 - Rate limiting on all external-facing endpoints.
 - Input validation per §6 for all parameters, headers, query strings, and bodies.
 - Responses must not include more data than the caller is authorized to receive.
@@ -266,7 +273,7 @@ Reference adversarial test frameworks include OWASP LLM Top 10 and MITRE ATLAS.
 
 ## 14. Data handling in code
 
-- Data minimization is a legal requirement under PIPEDA and Quebec Law 25.
+- Data minimization is required everywhere; in many places the law asks for it too, for example PIPEDA and Quebec Law 25 where they apply.
 - Production data must not be copied to Test or Dev. Documented data masking or synthetic data generation is required.
 - Log files must not contain unmasked personal data.
 - Data retention periods must be implemented in application logic. Delete or anonymize at end of retention period. Refer to the data retention schedule register.
@@ -337,7 +344,7 @@ All of the following must be validated before any application onboards to a prod
 - Data flow documentation produced.
 - Privacy Impact Assessment completed where personal data is processed.
 - Database deployed in an isolated network segment with no direct internet access.
-- SBOM generated for the release.
+- SBOM generated and archived for the production build.
 - Integration endpoints documented and firewall/ACL rules approved.
 - Application service owner entry populated in the application registry.
 

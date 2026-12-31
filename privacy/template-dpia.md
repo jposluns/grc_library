@@ -2,8 +2,8 @@
 
 **Document Title:** DPIA (Data Protection Impact Assessment) Template\
 **Document Type:** Template\
-**Version:** 1.0.14\
-**Date:** 2026-09-25\
+**Version:** 1.1.0\
+**Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](procedure-privacy-impact-and-cross-border-transfer.md), [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/template-record-of-processing-activities.md`](template-record-of-processing-activities.md), [`privacy/register-automated-decision-making.md`](register-automated-decision-making.md), [`privacy/framework-childrens-data.md`](framework-childrens-data.md), [`ai/procedure-ai-system-impact-assessment.md`](../ai/procedure-ai-system-impact-assessment.md)\
@@ -179,7 +179,7 @@ Measures must include, at minimum: technical measures (encryption at rest and in
 | Assessor | Role that completed the DPIA |
 | Date completed | |
 | DPO review | Date of DPO review and the DPO's opinion |
-| Approver | Role with authority to approve the processing on the basis of the DPIA |
+| Approver | Whoever is responsible for the data use. Where the residual risk remains high, or the DPO advises against the data use, the Executive Committee, with a written reason (Step 5.1 of the [Privacy Impact and Cross-Border Transfer Procedure](procedure-privacy-impact-and-cross-border-transfer.md)) |
 | Date approved | |
 | Date of next scheduled review | At minimum annual; sooner upon material change |
 | Cross-reference to ROPA entry | Activity identifier from the Record of Processing Activities |

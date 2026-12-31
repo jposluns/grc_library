@@ -2,8 +2,8 @@
 
 **Document Title:** Privacy and Data Governance Policy\
 **Document Type:** Policy\
-**Version:** 1.5.0\
-**Date:** 2026-12-30\
+**Version:** 1.6.0\
+**Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](../security/policy-information-security.md), [`security/standard-data-classification-and-handling.md`](../security/standard-data-classification-and-handling.md), [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md), [`compliance/register-global-regulatory-applicability.md`](../compliance/register-global-regulatory-applicability.md)\
@@ -41,9 +41,9 @@ This policy defines principles, governance structure, and control framework for 
 
 ### 3.1 Accountable roles
 
-1. The **Chief Information Officer (CIO)** serves as the accountable executive for global data governance.
+1. The **Executive Committee** is accountable for compliance with privacy and data protection laws. The **Chief Information Officer (CIO)** carries it out, and serves as the accountable executive for global data governance.
 2. The **Chief Information Security Officer (CISO)** ensures that security controls protect data confidentiality, integrity, and availability.
-3. The **Data Protection Officer (DPO)** represents the organization before regulatory authorities and oversees the organization's compliance with applicable privacy laws, independent of the IT operations chain per the "DPO independence and conflict of interest" subsection in [`privacy/charter-privacy-management-programme.md`](charter-privacy-management-programme.md).
+3. The **Data Protection Officer (DPO)** represents the organization before regulatory authorities, and advises on and checks the organization's compliance with applicable privacy laws, independent of the IT operations chain per the "DPO independence and conflict of interest" subsection in [`privacy/charter-privacy-management-programme.md`](charter-privacy-management-programme.md).
 4. **Regional Data Stewards and Privacy Leads** ensure that compliance with local data protection laws (EU GDPR, PIPEDA, PIPL, LGPD, etc.) is maintained.
 
 ### 3.2 Governance committees
@@ -55,7 +55,9 @@ This policy defines principles, governance structure, and control framework for 
 
 | Role | Responsibilities |
 |---|---|
-| Data Protection Officer (DPO) | Accountable for compliance with privacy and data protection laws, overseeing PIMS implementation, regulatory reporting, and response to data subject requests. |
+| Executive Committee | Accountable for compliance with privacy and data protection laws. |
+| CIO | Carries out what compliance with privacy and data protection laws asks for, PIMS implementation included. The CIO's team keeps the registers of data subject requests and of breaches, and prepares the privacy assessments. |
+| Data Protection Officer (DPO) | Advises on and checks compliance with privacy and data protection laws, including PIMS implementation, regulatory reporting, and response to data subject requests. |
 | CISO | Implements and monitors technical security measures to ensure that data protection and integrity are maintained. |
 | Data Owners | Accountable for accuracy, quality, and lawful use of data within their domain. |
 | Data Stewards | Maintain data dictionaries, classification schemes, and quality validation rules. |
@@ -73,7 +75,7 @@ This policy defines principles, governance structure, and control framework for 
 
 - Personal data must be collected and processed only for legitimate business purposes in compliance with applicable laws.
 - Individuals must be informed about data collection, use, retention, and transfer through transparent notices.
-- Consent, where required, must be specific, informed, and revocable.
+- Consent, where required, must be freely given, specific, informed, and unambiguous, through a clear affirmative action. A request for consent must stand apart from other matters, in clear and plain language, and a service must not depend on consent to processing that the service does not need. Individuals must be able to withdraw consent at any time, as easily as they gave it, and must be told so before they give it. The organization must be able to prove the consent (GDPR Arts. 4(11) and 7; see the [Consent Management Framework](framework-consent-management.md)).
 
 ### 4.2 Data classification and handling
 
@@ -95,14 +97,14 @@ This policy defines principles, governance structure, and control framework for 
 ### 4.5 Privacy by design and default
 
 - Systems and processes must embed privacy principles from inception, including data minimization and pseudonymization.
-- Privacy Impact Assessments (PIAs) must be conducted for new systems, major changes, and AI model training activities.
+- Privacy Impact Assessments (PIAs) must be conducted for new systems, major changes, and AI model training activities. The section "Privacy by design" of the [Privacy Management Programme Charter](charter-privacy-management-programme.md) has the full list of triggers.
 - PIAs must assess lawful basis, consent management, cross-border data transfer, and model explainability impacts.
 
 ### 4.6 Cross-border data transfers
 
 - All data transfers between jurisdictions must comply with applicable legal mechanisms, such as EU SCCs, APEC CBPR certifications, or recognized adequacy decisions.
 - The organization must maintain a register of all cross-border data flows, reviewed quarterly.
-- Transfers to jurisdictions lacking adequate protection must include additional safeguards and executive approval.
+- Transfers to jurisdictions lacking adequate protection must include additional safeguards and the written approval of the CIO. Where the risk stays high or critical, or the DPO advises against the transfer, the Executive Committee decides instead (Step 5.1 of the [Privacy Impact and Cross-Border Transfer Procedure](procedure-privacy-impact-and-cross-border-transfer.md)).
 
 ### 4.7 AI training data governance
 
@@ -114,9 +116,9 @@ This policy defines principles, governance structure, and control framework for 
 
 ### 4.8 Data subject rights
 
-- Individuals must have the right to access, correct, delete, or port their personal data as required under GDPR, PIPL, and applicable Canadian law (PIPEDA Schedule 1 for access and correction; the lapsed CPPA (Bill C-27) would have added disposal and portability rights, and its privacy successor Bill C-36 (PPCDA), introduced 2026-06-15, is proposed and not in force).
+- Individuals must have the right to access, correct, delete, or port their personal data, to restrict or object to its processing, to withdraw consent, and to have automated decisions reviewed, as section 3 of the [Data Subject Rights Management Procedure](procedure-data-subject-rights-management.md) sets out for each law, and as required under GDPR, PIPL, and applicable Canadian law (PIPEDA Schedule 1 for access and correction; the lapsed CPPA (Bill C-27) would have added disposal and portability rights, and its privacy successor Bill C-36 (PPCDA), introduced 2026-06-15, is proposed and not in force).
 - Requests must be processed within the applicable statutory timeframes (one month under the GDPR, extendable by two further months for complex or numerous requests; one month beginning with the relevant time under the UK GDPR, Art. 12A, extendable by two further months where necessary by reason of the complexity or number of requests, by notice with reasons given within the first month, as set out in the [`privacy/procedure-data-subject-rights-management.md`](procedure-data-subject-rights-management.md) Section 3 rights table; 45 days under the CCPA / CPRA; 30 days under PIPEDA; confirmation and access under Brazil's LGPD, Art. 19 (immediately in simplified format, or within 15 days by complete declaration); 20 business days for an ARCO determination under Mexico's LFPDPPP, Arts. 2(VIII) and 31; 3 x 24 hours from receipt under Indonesia's UU PDP for correction, access, stopping processing after consent is withdrawn, and delay or restriction, Arts. 30(1), 32(2), 40(2), 41(1)); where more than one regime applies, the strictest (shortest) applicable window governs.
-- Denials must be justified in writing and reviewed by the DPO.
+- Denials must be justified in writing and reviewed by the DPO. The notice of a denial must also tell the individual how to complain to the supervisory authority and how to seek a judicial or other remedy that the law gives, as section 7.3 of the same procedure sets.
 
 ### 4.9 Third-party and supplier governance
 
@@ -128,6 +130,8 @@ This policy defines principles, governance structure, and control framework for 
 
 - Data breaches must be reported immediately to the CISO and the DPO.
 - Regulatory notifications must be issued without undue delay and, where feasible, within 72 hours of becoming aware (GDPR Art. 33(1)), or as required by local laws.
+- Where a breach is likely to result in a high risk to individuals, they must be told without undue delay (GDPR Art. 34(1)), or as required by local laws. Section 6 of the [Data Protection and Privacy Breach Response Procedure](procedure-data-protection-and-privacy-breach-response.md) sets out the assessment.
+- Every personal data breach must be documented, also where no notice is due: the facts, the effects, and the remedial action taken (GDPR Art. 33(5); section 9.1 of the same procedure).
 - Post-incident reviews must determine root cause, impact, and mitigation actions.
 
 ### 4.11 Monitoring and continual improvement

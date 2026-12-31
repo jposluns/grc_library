@@ -2,8 +2,8 @@
 
 **Document Title:** Identity and Access Management Policy\
 **Document Type:** Policy\
-**Version:** 1.4.0\
-**Date:** 2026-12-30\
+**Version:** 1.5.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/standard-privileged-access-management.md`](standard-privileged-access-management.md), [`security/standard-authentication-and-password-management.md`](standard-authentication-and-password-management.md), [`security/standard-logging-and-monitoring.md`](standard-logging-and-monitoring.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md)\
@@ -54,10 +54,11 @@ To ensure that all users, human, service, and machine, are uniquely identified, 
 4.1.2 Access provisioning must follow the principle of least privilege and need to know.
 4.1.3 IAM directories must maintain authoritative records of all identities, access entitlements, and authentication factors.
 4.1.4 Organization-controlled identities must be deactivated within 24 hours of termination or contract completion, and sooner where the tiered offboarding timelines in [`security/procedure-onboarding-and-offboarding.md`](procedure-onboarding-and-offboarding.md) require it (on involuntary termination, the critical identity-plane accounts within 1 hour). Access on independently-authenticated external portals not federated to the identity provider follows the distinct removal path in item 9.5 of that procedure.
+4.1.5 When a person changes role, access is changed to what the new role needs: privileged access of the former role is revoked within 2 hours of the effective date, and other access that is no longer needed is removed within 5 business days of the notification by HR, as section 6.3 of that procedure sets.
 
 ### 4.2 Authentication
 
-4.2.1 Multi-Factor Authentication (MFA) is required for all user (interactive) accounts and all remote access. Non-interactive service accounts (managed identity or equivalent, not interactive MFA) are exempt where documented and approved; any other exception is documented case-by-case with compensating controls. MFA for privileged accounts must be phishing-resistant.
+4.2.1 Multi-Factor Authentication (MFA) is required for all user (interactive) accounts and all remote access. Non-interactive service accounts (managed identity or equivalent, not interactive MFA) are exempt where documented and approved; any other exception is documented case-by-case with compensating controls. MFA for privileged accounts must be phishing-resistant. This rule comes before a standard or procedure that asks for MFA in fewer cases; to apply less, an exception under item 4.8.3 is needed, and for the activation of a privileged role there is only the one for an old plant machine that cannot do MFA (section 4.2 of the [Privileged Access Management Standard](standard-privileged-access-management.md)).
 4.2.2 Passwords and tokens must comply with the organization's authentication and password management standard, which follows NIST SP 800-63B (length- and blocklist-based strength, no mandatory periodic expiry, and change on evidence of compromise) except for a deliberate organizational character-composition requirement (see Section 4 of that standard). The no-periodic-expiry rule governs human (interactive) passwords; service account passwords, which are long-lived shared secrets, must be rotated as that standard's Section 7 requires.
 4.2.3 Where possible, passwordless authentication (FIDO2 or certificate-based) must be implemented to reduce credential theft risks.
 4.2.4 Shared credentials are prohibited; each account must be traceable to a single entity.

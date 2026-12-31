@@ -2,11 +2,11 @@
 
 **Document Title:** OT/ICS Security Standard\
 **Document Type:** Standard\
-**Version:** 1.2.0\
-**Date:** 2026-12-30\
+**Version:** 1.3.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`operations/ot/README.md`](README.md), [`operations/ot/annex-ot-security-overview.md`](annex-ot-security-overview.md), [`operations/standard-network-security-and-segmentation.md`](../standard-network-security-and-segmentation.md), [`operations/procedure-change-management-and-configuration-control.md`](../procedure-change-management-and-configuration-control.md), [`security/policy-information-security.md`](../../security/policy-information-security.md), [`security/policy-identity-and-access-management.md`](../../security/policy-identity-and-access-management.md), [`security/standard-privileged-access-management.md`](../../security/standard-privileged-access-management.md), [`security/standard-logging-and-monitoring.md`](../../security/standard-logging-and-monitoring.md), [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md), [`risk/standard-enterprise-risk-management.md`](../../risk/standard-enterprise-risk-management.md), [`supply-chain/procedure-supplier-due-diligence.md`](../../supply-chain/procedure-supplier-due-diligence.md), [`resilience/standard-business-continuity-and-disaster-recovery.md`](../../resilience/standard-business-continuity-and-disaster-recovery.md), [`compliance/energy-and-utilities/annex-energy-and-utilities-sector-requirements.md`](../../compliance/energy-and-utilities/annex-energy-and-utilities-sector-requirements.md), [`compliance/logistics/annex-logistics-sector-requirements.md`](../../compliance/logistics/annex-logistics-sector-requirements.md), [`governance/register-canonical-citations.md`](../../governance/register-canonical-citations.md), [`governance/register-glossary.md`](../../governance/register-glossary.md)\
+**Related Documents:** [`operations/ot/README.md`](README.md), [`operations/ot/annex-ot-security-overview.md`](annex-ot-security-overview.md), [`operations/standard-network-security-and-segmentation.md`](../standard-network-security-and-segmentation.md), [`operations/procedure-change-management-and-configuration-control.md`](../procedure-change-management-and-configuration-control.md), [`operations/ot/procedure-ot-change-management.md`](procedure-ot-change-management.md), [`operations/ot/procedure-ot-incident-response.md`](procedure-ot-incident-response.md), [`resilience/procedure-backup-and-recovery.md`](../../resilience/procedure-backup-and-recovery.md), [`security/policy-information-security.md`](../../security/policy-information-security.md), [`security/policy-identity-and-access-management.md`](../../security/policy-identity-and-access-management.md), [`security/standard-privileged-access-management.md`](../../security/standard-privileged-access-management.md), [`security/standard-logging-and-monitoring.md`](../../security/standard-logging-and-monitoring.md), [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md), [`risk/standard-enterprise-risk-management.md`](../../risk/standard-enterprise-risk-management.md), [`supply-chain/procedure-supplier-due-diligence.md`](../../supply-chain/procedure-supplier-due-diligence.md), [`resilience/standard-business-continuity-and-disaster-recovery.md`](../../resilience/standard-business-continuity-and-disaster-recovery.md), [`compliance/energy-and-utilities/annex-energy-and-utilities-sector-requirements.md`](../../compliance/energy-and-utilities/annex-energy-and-utilities-sector-requirements.md), [`compliance/logistics/annex-logistics-sector-requirements.md`](../../compliance/logistics/annex-logistics-sector-requirements.md), [`governance/register-canonical-citations.md`](../../governance/register-canonical-citations.md), [`governance/register-glossary.md`](../../governance/register-glossary.md)\
 **Classification:** Public\
 **Category:** Operations: Operational Technology\
 **Review Frequency:** Annual and upon material change to IEC 62443, NIST SP 800-82, or sector-specific OT regulations\
@@ -192,7 +192,7 @@ Terms used in this standard are defined in the library glossary ([`governance/re
 
 - Documented in the asset inventory.
 - Provisioned with the minimum privilege required.
-- Rotated on a defined schedule (annual at minimum; more frequent where vendor support permits).
+- Rotated on a defined schedule (annual at minimum; more frequent where vendor support permits), also when any person who knows the password changes or leaves, and immediately upon suspected compromise (section 4.2 of the [Privileged Access Management Standard](../../security/standard-privileged-access-management.md)). Where safety or care depends on the account, or may depend on it, Case B in section 2.2 of [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md) comes first.
 - Excluded from interactive login where technically possible.
 
 ### 7.2 Authentication
@@ -204,7 +204,7 @@ Terms used in this standard are defined in the library glossary ([`governance/re
 - All access to safety-related configuration interfaces.
 - All access to the OT DMZ (Purdue Level 3.5) from the IT side.
 
-7.2.2 Where MFA is technically infeasible (legacy HMI without MFA support; vendor-supplied appliance without MFA capability), the affected access must be confined to a physical-access-controlled location and logged via compensating controls (video, badge readers, witness presence), and the deviation must be filed as an exception under Section 2.3.
+7.2.2 Where MFA is technically infeasible (legacy HMI without MFA support; vendor-supplied appliance without MFA capability), the affected access must be confined to a physical-access-controlled location and logged via compensating controls (video, badge readers, witness presence), and the deviation must be filed as an exception under Section 2.3, with an end date. Administrators work at such a machine on site only, never from a distance (section 4.2 of the [Privileged Access Management Standard](../../security/standard-privileged-access-management.md)).
 
 7.2.3 Default vendor credentials must be changed before any OT component is connected to a zone. The change must be verified during commissioning.
 
@@ -226,7 +226,8 @@ Terms used in this standard are defined in the library glossary ([`governance/re
 
 7.4.1 Vendor and integrator remote access into OT zones is prohibited by default. Where required for support or maintenance:
 
-- Access must be approved by the OT Security Lead and the affected Plant Manager.
+- The CISO must have approved the vendor in writing, once a year. The only exception is one repair under 7.4.4.
+- Each connection must be approved by the OT Security Lead and the affected Plant Manager.
 - Access must be time-bounded (the session has a start time, expected duration, and automatic disconnect).
 - Access must be authenticated with MFA at the OT DMZ ingress point.
 - Access must be logged and the session recorded.
@@ -236,6 +237,8 @@ Terms used in this standard are defined in the library glossary ([`governance/re
 7.4.2 Persistent vendor connections (always-on cellular modems, dedicated VPN tunnels) require explicit CISO approval, must terminate in the OT DMZ, and must include the controls above.
 
 7.4.3 Vendor access reviews are conducted at least quarterly to confirm continued business justification.
+
+7.4.4 **One repair without this year's approval.** If a machine stands still and the vendor who can repair it has no approval of the CISO for this year, the OT Security Lead and the affected Plant Manager can together let the vendor in for this one repair. The access is watched and logged. The CISO decides on the next working day. All other safeguards of this standard stay.
 
 ---
 
@@ -286,11 +289,11 @@ Terms used in this standard are defined in the library glossary ([`governance/re
 
 ### 9.2 Patching
 
-9.2.1 OT components must have a documented patching cadence appropriate to the asset type, vendor support, and risk profile. Monthly patching as practiced in IT environments is not assumed; OT patching is typically aligned with planned production-maintenance windows.
+9.2.1 OT components must have a documented patching cadence appropriate to the asset type, vendor support, and risk profile. Monthly patching as practiced in IT environments is not assumed; OT patching is typically aligned with planned production-maintenance windows. Where the window comes later than the times in item 4.6.2 of the [Information Security Policy](../../security/policy-information-security.md), the later date is an exception under section 2.3, with the compensating controls of 9.2.3 until the patch is in.
 
-9.2.2 Patches must be tested in a representative non-production OT environment before production deployment, except where vendor explicitly permits direct production patching.
+9.2.2 Patches must be tested in a representative non-production OT environment before production deployment, except where all four conditions are met: the vendor explicitly permits direct production patching, the change is reversible, it is low risk, and the OT-CAB has explicitly authorized it (section 4.3 of the [OT Change Management Procedure](procedure-ot-change-management.md)).
 
-9.2.3 Where patching is not feasible (vendor end-of-support, safety-regulation prohibition, legacy OS), compensating controls must be documented: tighter segmentation, host-based monitoring, application allow-listing, or removal-from-network where practical.
+9.2.3 Where patching is not feasible (vendor end-of-support, safety-regulation prohibition, legacy OS), compensating controls must be documented: tighter segmentation, host-based monitoring, application allow-listing, or removal-from-network where practical. The missing patch is an exception under section 2.3, because it departs from item 4.6.2 of the [Information Security Policy](../../security/policy-information-security.md).
 
 9.2.4 Vulnerability scanning of OT components must not use active scanning approaches that risk disrupting industrial processes. Passive scanning or vendor-confirmed safe active techniques are mandatory in production OT zones.
 
@@ -298,7 +301,7 @@ Terms used in this standard are defined in the library glossary ([`governance/re
 
 9.3.1 Anti-malware is required on OT hosts where vendor support permits without disrupting safety or control functions.
 
-9.3.2 Where anti-malware is technically infeasible on a host (constrained CPU/memory, vendor restriction), the host must be protected by network-layer detection at the zone boundary and removable-media controls per 9.1.3.
+9.3.2 Where anti-malware is technically infeasible on a host (constrained CPU/memory, vendor restriction), the host must be protected by network-layer detection at the zone boundary and removable-media controls per 9.1.3, and the missing protection is an exception under section 2.3, because it departs from item 4.5.1 of the [Information Security Policy](../../security/policy-information-security.md).
 
 ---
 
@@ -316,17 +319,17 @@ Terms used in this standard are defined in the library glossary ([`governance/re
 
 10.1.2 OT telemetry must integrate with the central SIEM ([`security/standard-logging-and-monitoring.md`](../../security/standard-logging-and-monitoring.md)) either directly or via an OT-specific collection layer that aggregates into the SIEM.
 
-10.1.3 The SOC must have analysts trained in OT-aware monitoring. OT alerts that the SOC cannot resolve within 15 minutes are escalated to the OT Security Lead and, for production-impacting indicators, the Plant Manager.
+10.1.3 The SOC must have analysts trained in OT-aware monitoring. The SOC notifies the OT Security Lead of every candidate OT incident within 15 minutes of detection, whether or not it can resolve the alert itself. An alert that the SOC cannot resolve within those 15 minutes and that shows production-impacting indicators also goes from the SOC straight to the Plant Manager. In every other case, the OT Security Lead notifies the Plant Manager of the affected facility within 30 minutes of the SOC's notice (section 6.2 of the [OT Incident Response Procedure](procedure-ot-incident-response.md)).
 
 ### 10.2 Time synchronization
 
-10.2.1 All OT components capable of receiving time synchronization must be synchronized to a common reliable time source (typically NTP from a hardened internal time server, with the internal server upstream from a verified external source). Clock skew greater than 5 minutes triggers an alert.
+10.2.1 All OT components capable of receiving time synchronization must be synchronized to a common reliable time source (typically NTP from a hardened internal time server, with the internal server upstream from a verified external source). A drift of more than 1 minute in either direction triggers an automatic alert and a corrective synchronization (item 4.2.2 of the [Logging and Monitoring Standard](../../security/standard-logging-and-monitoring.md)); rule 10.2.2 comes first for safety-critical components.
 
 10.2.2 Safety-critical components must use a clock source whose disruption cannot cause unsafe behaviour. Where a safety component cannot accept network time, it uses a locally trusted source.
 
 ### 10.3 Log retention
 
-10.3.1 OT security logs must be retained for at least 3 years, with longer retention where sector regulation requires it (NERC CIP, sector-specific). Retention is recorded in the records retention standard ([`governance/standard-records-retention-and-destruction.md`](../../governance/standard-records-retention-and-destruction.md)).
+10.3.1 OT security logs must be retained for at least 3 years, with longer retention where sector regulation requires it. Retention is recorded in the records retention standard ([`governance/standard-records-retention-and-destruction.md`](../../governance/standard-records-retention-and-destruction.md)).
 
 10.3.2 Logs from safety systems are retained per the applicable safety regulation, which typically exceeds general security log retention.
 
@@ -375,7 +378,7 @@ Terms used in this standard are defined in the library glossary ([`governance/re
 
 ### 12.2 Safety-related change control
 
-12.2.1 Changes to SIS configuration, logic, or hardware require safety-engineering review in addition to the change-management procedure ([`operations/procedure-change-management-and-configuration-control.md`](../procedure-change-management-and-configuration-control.md)).
+12.2.1 Changes to SIS configuration, logic, or hardware follow the management of change of IEC 61511:2016, with the review by the Process Safety Engineer, in addition to the [OT Change Management Procedure](procedure-ot-change-management.md) (its sections 2.3 and 5.5). They are never a Standard change, and the safety process takes precedence on any conflict.
 
 12.2.2 Safety-regulation requirements (IEC 61511 management of change clauses) take precedence over the library's general change-management requirements where the safety regulation is more restrictive.
 
@@ -391,7 +394,7 @@ Terms used in this standard are defined in the library glossary ([`governance/re
 
 ### 13.1 Backup of OT configuration
 
-13.1.1 PLC logic, HMI configuration, historian databases, SIS configuration, and other OT system configuration must be backed up on a schedule appropriate to the rate of change, at least quarterly.
+13.1.1 PLC logic, HMI configuration, historian databases, SIS configuration, and other OT system configuration must be backed up on a schedule appropriate to the rate of change. The schedule must meet the recovery point objective of the system, and it is never less often than the floor for its tier in the [Backup and Recovery Procedure](../../resilience/procedure-backup-and-recovery.md): at least daily for the two lowest tiers, and more often above them. Where a system cannot be backed up that often, that is an exception under section 2.3, and a backup is then still made at least quarterly.
 
 13.1.2 Backups must be stored offline or in an isolated zone such that a compromise of the production OT zone does not corrupt the backups.
 

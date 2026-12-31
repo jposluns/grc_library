@@ -3,7 +3,7 @@
 (audit-matrix-semantic-fit.py and audit-stranded-matrix-code.py).
 
 Both aids parse CSA CCM / AICM control codes out of the compliance matrix and
-related tables; in the earlier repository, they had drifted into two different
+related tables; in the past, they had drifted into two different
 CSA regexes. This module is the single canonical source, so the two aids share
 one CSA shape.
 
@@ -11,7 +11,7 @@ Behaviour note: the canonical CSA core below is audit-stranded-matrix-code's
 shape (first char a letter; a (?<![\\w&]) lookbehind), not
 audit-matrix-semantic-fit's prior [A-Z&]{2,4}-[0-9]{2}: it rejects an
 ampersand-leading pseudo-code such as "&DSP-05" that the \\b-anchored form
-could emit. In the earlier repository, the two forms produced IDENTICAL results
+could emit. In the past, the two forms produced IDENTICAL results
 on the live corpus: 0 divergences over 3186 semantic-fit cells and 4528 matrix
 cells, with both aids' self-tests green. The two forms differ only on inputs
 that do not occur in the corpus (a 5-char prefix, or an ampersand adjacent to a
@@ -69,7 +69,7 @@ CSA_RANGE_RE = re.compile(
 # above, a NIST CSF 2.0 category (GV.OC, ...), a COBIT 2019 objective/practice
 # (APO12, DSS05.03), or an ISO/IEC 27001:2022 Annex A control (A.5.1, A.7.10,
 # A.8.34). The CSA branch is CSA_CODE_CORE, so both aids share one canonical CSA
-# shape. In the earlier repository, CODE_RE was verified identical (set AND order)
+# shape. In the past, CODE_RE was verified identical (set AND order)
 # to the prior CODE_RE on the live corpus.
 #
 # The CSA code, the CSA range end, COBIT and ISO use _ASCII_END (NIST CSF categories carry no
@@ -81,7 +81,7 @@ CSA_RANGE_RE = re.compile(
 # mark, a format character, an ellipsis, CJK or fullwidth punctuation, a symbol) the code is not
 # read, because such a character may continue the token in a form this parser does not read.
 # Missing a code there is the accepted cost of never reading a non-ASCII token as an ASCII code.
-# ASCII behaviour did not change, and in the earlier repository no live corpus document had a
+# ASCII behaviour did not change, and in the past no live corpus document had a
 # CSA, COBIT or ISO code followed by a non-ASCII character (measured 2026-09-27), so live output
 # did not change either.
 

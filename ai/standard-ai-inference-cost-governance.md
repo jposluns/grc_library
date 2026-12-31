@@ -2,8 +2,8 @@
 
 **Document Title:** AI Inference Cost Governance Standard\
 **Document Type:** Standard\
-**Version:** 0.0.11\
-**Date:** 2026-10-27\
+**Version:** 0.1.0\
+**Date:** 2026-12-31\
 **Owner:** AI Governance Approver\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/standard-ai-security-and-risk.md`](standard-ai-security-and-risk.md), [`ai/standard-ai-and-agentic-development-security.md`](standard-ai-and-agentic-development-security.md), [`ai/standard-ai-access-and-agent-permissions.md`](standard-ai-access-and-agent-permissions.md), [`ai/register-model-registry.md`](register-model-registry.md), [`ai/procedure-foundation-model-lifecycle.md`](procedure-foundation-model-lifecycle.md), [`operations/standard-service-level-management.md`](../operations/standard-service-level-management.md), [`governance/framework-sustainability-and-responsible-technology.md`](../governance/framework-sustainability-and-responsible-technology.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`ai/standard-ai-total-cost-of-ownership-governance.md`](standard-ai-total-cost-of-ownership-governance.md)\
@@ -153,7 +153,7 @@ Agentic and autonomous workflows have outsized cost-runaway potential.
 | --- | --- |
 | Chain-length limit | Maximum sequential tool invocations per agent session; exceeded chains halt |
 | Cost-per-session ceiling | Halts session when reached |
-| Recursive workflow detection | Workflows that invoke themselves directly or indirectly are flagged and require explicit approval |
+| Recursive workflow detection | Workflows that invoke themselves directly or indirectly are flagged and require explicit approval; agents that call each other in a circle are prohibited (`ORCH-SEC-04` in section 31 of the [agentic development security standard](standard-ai-and-agentic-development-security.md)), and no approval under this row lifts that |
 | Scheduled-task ceilings | Scheduled or background agents have daily and weekly aggregate cost ceilings |
 | Idle-session timeout | Sessions with no user interaction for a defined period are closed even if technical liveness remains |
 

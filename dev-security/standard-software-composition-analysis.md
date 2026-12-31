@@ -2,8 +2,8 @@
 
 **Document Title:** Software Composition Analysis Standard\
 **Document Type:** Standard\
-**Version:** 1.3.0\
-**Date:** 2026-12-30\
+**Version:** 1.4.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`dev-security/README.md`](README.md), [`dev-security/policy-secure-development-and-engineering.md`](policy-secure-development-and-engineering.md), [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`dev-security/standard-software-evaluation-acceptance-and-lifecycle.md`](standard-software-evaluation-acceptance-and-lifecycle.md), [`dev-security/standard-quality-assurance-and-testing.md`](standard-quality-assurance-and-testing.md), [`dev-security/register-compliance-controls-and-gap-register.md`](register-compliance-controls-and-gap-register.md), [`security/policy-acceptance-into-service.md`](../security/policy-acceptance-into-service.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md), [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md), [`compliance/annex-eu-cyber-resilience-act.md`](../compliance/annex-eu-cyber-resilience-act.md)\
@@ -32,6 +32,7 @@ This standard applies to:
 - All AI and machine learning systems that use open-source model frameworks, datasets, or inference libraries
 - All containerized workloads and container images
 - All infrastructure-as-code (IaC) that references external modules or provider plugins
+- Firmware and embedded software, in products that the organization makes and in operational technology (OT) and other devices that it runs, where source code or an SBOM is accessible. Section 4.4 applies to their SBOM, and their components are matched against new vulnerabilities from that SBOM. This standard asks for no scan of a running OT asset; such a scan follows only item 5 of the Scope of the [Vulnerability Management Procedure](../security/procedure-vulnerability-management.md)
 
 This standard applies to all languages and package ecosystems in use across the organization including but not limited to Python (pip/PyPI), JavaScript/TypeScript (npm, yarn), Java (Maven, Gradle), C# (.NET/NuGet), Go (Go modules), Ruby (Gems), and Rust (Cargo).
 
@@ -62,10 +63,12 @@ SCA tools must be integrated at multiple points in the software development life
 | Integration Point | Requirement | Timing |
 |---|---|---|
 | **Developer workstation** | SCA plugin or pre-commit hook alerts developer to new vulnerable dependencies before code is committed | At dependency addition |
-| **CI/CD pipeline: build stage** | SCA scan runs automatically on every build; build fails if any Critical-severity vulnerability is introduced | Every build |
-| **CI/CD pipeline: release gate** | Full SCA report generated and reviewed before any production deployment; unresolved High+ vulnerabilities block release unless formally accepted | Pre-deployment gate |
+| **Admission of a new dependency** | Before it is added, a dependency meets the criteria in section 10 of the [Developer Security Requirements](standard-developer-security-requirements.md): it comes from an approved, trusted registry, is actively maintained, has a compatible licence, and has no known Critical or High vulnerability and no sign of a supply chain compromise. A name that an AI tool proposes is first checked to exist in an approved registry | At dependency addition |
+| **CI/CD pipeline: build stage** | SCA scan runs automatically on every build; build fails on any unresolved Critical or High vulnerability, whether it is new or was there before; a High one passes only with a formal acceptance (section 9 of the [Developer Security Requirements](standard-developer-security-requirements.md); section 2.2 of the [DevOps Security Requirements](standard-devops-security-requirements.md)) | Every build |
+| **CI/CD pipeline: release gate** | Full SCA report generated and reviewed before any production deployment; an unmitigated Critical vulnerability blocks release and cannot be accepted instead; an unresolved High vulnerability blocks release unless formally accepted (section 2.3 of the [Developer Security Requirements](standard-developer-security-requirements.md)) | Pre-deployment gate |
 | **Container image scanning** | All container images scanned for OS-level and application-level vulnerabilities before promotion to any non-development registry | At image build and registry push |
 | **Scheduled background scan** | All active repositories and deployed artefacts scanned weekly for newly disclosed vulnerabilities in existing dependencies | Weekly |
+| **SBOM matching** | The SBOM of every deployed artefact matched against published vulnerabilities (Linkage to vulnerability management in the [SBOM Register](../supply-chain/register-sbom.md)) | At least daily |
 | **SBOM generation** | SBOM generated as an artefact of every production build in CycloneDX or SPDX format | Every production build |
 
 ### 4.2 Vulnerability remediation SLAs
@@ -74,17 +77,21 @@ Remediation timelines for SCA-detected third-party component vulnerabilities are
 
 | CVSS Score | Severity | Escalation on Breach |
 |---|---|---|
+| Any | Emergency: listed in the CISA KEV catalogue, or credible equivalent intelligence establishes active exploitation. This tier comes before the others, whatever the score | CISO; executive leadership |
 | 9.0 to 10.0 | Critical | CISO; executive leadership |
 | 7.0 to 8.9 | High | CISO |
 | 4.0 to 6.9 | Medium | Security Champion |
 | 0.1 to 3.9 | Low | Development team |
-| 0.0 | None / Informational | At next scheduled maintenance |
+
+A finding with the score 0.0 (None / Informational) has no time in that procedure and no escalation; it is dealt with at the next scheduled maintenance.
 
 Where a fix is not available (no patched version exists), the following actions must be taken within the SLA for the severity:
 1. Document the vulnerability and remediation blocker in the risk register
 2. Implement a compensating control (e.g., input validation, network isolation, WAF rule)
-3. Obtain a formal risk acceptance per [`risk/procedure-risk-acceptance.md`](../risk/procedure-risk-acceptance.md) (approved by the acceptance authority for the residual risk level) if the vulnerability will remain open beyond the SLA
-4. Monitor for patch availability daily for Critical, weekly for High
+3. If the vulnerability will remain open beyond the SLA, obtain an exception on the one path that section 4.6 sets, before the SLA ends
+4. Monitor for patch availability daily for Emergency and Critical, weekly for High
+
+**Products under the EU Cyber Resilience Act.** Where the organization is a manufacturer under Regulation (EU) 2024/2847, two more duties apply to its products from 11 December 2027. It reports a vulnerability that it finds in a component to the maker or maintainer of the component, fixes it, and shares the fix (Article 13(6)). A product is not placed on the market with a known exploitable vulnerability (Annex I, Part I), so a formal acceptance under section 4.1 does not open the release of such a product. See the [EU Cyber Resilience Act Annex](../compliance/annex-eu-cyber-resilience-act.md).
 
 ### 4.3 Licence compliance
 
@@ -94,7 +101,7 @@ All open-source licences in use must be reviewed and approved before use in the 
 |---|---|---|---|
 | **Permissive** | MIT; Apache 2.0; BSD 2-clause; BSD 3-clause; ISC | Yes: no special conditions | Attribution required; retain licence notices |
 | **Weak Copyleft** | LGPL 2.1; LGPL 3.0; MPL 2.0; EUPL 1.2 | Yes: with conditions | Must not statically link LGPL components into proprietary code without compliance review; MPL modifications must be shared |
-| **Strong Copyleft** | GPL 2.0; GPL 3.0; AGPL 3.0 | Conditional, requires legal review | GPL components in products distributed externally require legal review; AGPL requires source disclosure for network services, escalate to Legal before use |
+| **Strong Copyleft** | GPL 2.0; GPL 3.0; AGPL 3.0 | Conditional, requires the approval of Legal | Legal approves every use before it starts, internal use included; without the approval, the pipeline fails (section 2.2 of the [DevOps Security Requirements](standard-devops-security-requirements.md)). AGPL requires source disclosure for network services |
 | **Proprietary / Commercial** | Custom commercial licences | Subject to procurement and legal review | Licence terms must be reviewed; ensure that scope covers intended use |
 | **Unknown / Unlicensed** | No licence file present | Prohibited without legal clearance | Treat as "All rights reserved"; obtain written clarification from author |
 | **Incompatible / Prohibited** | SSPL; BUSL; Commons Clause | Prohibited in production: requires exception | These licences impose restrictions incompatible with commercial use; escalate to Legal |
@@ -103,7 +110,7 @@ All open-source licences in use must be reviewed and approved before use in the 
 - All production dependencies must have an identified and approved licence
 - Transitive dependencies must be included in licence review
 - SCA tooling must produce a licence inventory as part of the SBOM
-- Legal must be consulted before introducing any Strong Copyleft or Unknown licence dependency
+- Legal must approve any Strong Copyleft dependency, and clear any Unknown licence dependency, before it is introduced
 
 ### 4.4 Software bill of materials (SBOM)
 

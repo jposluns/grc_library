@@ -2,11 +2,11 @@
 
 **Document Title:** AI Governance Council Charter\
 **Document Type:** Charter\
-**Version:** 1.3.0\
-**Date:** 2026-12-29\
+**Version:** 1.4.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
-**Related Documents:** [`ai/charter-ai-ethics-review-panel.md`](charter-ai-ethics-review-panel.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/framework-ai-maturity-model.md`](framework-ai-maturity-model.md), [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md), [`ai/procedure-ai-audit.md`](procedure-ai-audit.md), [`ai/procedure-ai-model-lifecycle-management.md`](procedure-ai-model-lifecycle-management.md), [`governance/register-role-authority.md`](../governance/register-role-authority.md), [`ai/charter-ai-actor-role-and-forum-standing.md`](charter-ai-actor-role-and-forum-standing.md)\
+**Related Documents:** [`ai/charter-ai-ethics-review-panel.md`](charter-ai-ethics-review-panel.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/framework-ai-maturity-model.md`](framework-ai-maturity-model.md), [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md), [`ai/procedure-ai-audit.md`](procedure-ai-audit.md), [`ai/procedure-ai-model-lifecycle-management.md`](procedure-ai-model-lifecycle-management.md), [`governance/register-role-authority.md`](../governance/register-role-authority.md), [`ai/charter-ai-actor-role-and-forum-standing.md`](charter-ai-actor-role-and-forum-standing.md), [`ai/register-ai-risk.md`](register-ai-risk.md), [`ai/jurisdictions/annex-ai-european-union.md`](jurisdictions/annex-ai-european-union.md), [`risk/annex-ai-risk-methodology.md`](../risk/annex-ai-risk-methodology.md), [`risk/procedure-risk-assessment-methodology.md`](../risk/procedure-risk-assessment-methodology.md), [`ai/standard-ai-and-agentic-development-security.md`](standard-ai-and-agentic-development-security.md)\
 **Classification:** Public\
 **Category:** AI Governance\
 **Review Frequency:** Annual and upon material organizational or regulatory change\
@@ -47,11 +47,11 @@ The AI Governance Council is mandated to:
 
 The AIGC has authority to:
 
-- Approve or reject high-risk AI system deployments.
+- Approve or reject high-risk AI system deployments and material changes to AI systems.
 - Require remediation or decommissioning of AI systems that fail governance standards.
 - Commission AI audits; refer AI systems to the AI Ethics Review Panel for independent ethical review.
-- Reconsider and respond to ethical challenges raised by the AI Ethics Review Panel.
-- Escalate critical AI risks to the ERC and Board.
+- Reconsider ethical challenges raised by the AI Ethics Review Panel, and answer them in writing with reasons. A challenged decision that authorizes an irreversible or high-impact action does not proceed until the council has answered, unless an overriding safety or legal obligation requires otherwise (items 2 and 3 of "Independent challenge mechanism" in the [panel's charter](charter-ai-ethics-review-panel.md)).
+- Escalate critical AI risks to the ERC and Board. A risk rated Critical goes to the ERC within five business days of identification; the Risk Owner handles it, as "Governance and accountability" in the [AI Risk Register](register-ai-risk.md) sets.
 - Issue binding guidance on AI risk and compliance, informed by the AI Ethics Review Panel's ethical opinions.
 
 ---
@@ -72,9 +72,11 @@ The AIGC has authority to:
 | **Member** | Business Domain Representative (rotating; appointed by the Enterprise Risk Committee) |
 | **Standing observer** | Independent External Adviser (appointed for a defined term) |
 
-The council is an active body. Where any member seat is unfilled at a given time, the responsibilities of that seat are exercised by the role's direct delegate or by an acting appointee designated by the Chair. The Chair confirms each meeting's roster at the start of the meeting.
+The council is an active body. Where any member seat is unfilled at a given time, the responsibilities of that seat are exercised by the role's direct delegate or by an acting appointee designated by the Chair, but not for the vote on a remediation plan: there, an empty seat stays empty. The Chair confirms each meeting's roster at the start of the meeting.
 
 Quorum requires attendance of the Chair (or Deputy Chair) plus at least four members. Decisions are recorded with the date, attendees, and the decision rationale. A vote on a remediation plan needs no quorum: see 3. Audit and assurance under Responsibilities.
+
+**Urgent decisions.** Where a page asks the council to decide the same day, the Chair and two members decide, by phone or in writing. If the Chair cannot be reached or is responsible for the system, the Deputy Chair leads in place of the Chair. The full council looks at the decision at its next meeting.
 
 ### Roles outside the council that report into it
 
@@ -95,6 +97,7 @@ Charter administrative ownership rests with the Chief Information Officer (the c
 ### 1. AI risk oversight
 
 - Review AI Impact Assessments for all high-risk AI systems.
+- Review and approve the AI risk assessments of Tier 2 (High Risk) systems ("Integration with AI governance" in the [AI-Specific Risk Methodology Annex](../risk/annex-ai-risk-methodology.md)). This approval does not accept a risk: who accepts one stands in section 6.3 of the [Risk Assessment Methodology Procedure](../risk/procedure-risk-assessment-methodology.md), for a High or Critical risk the Executive Committee or the Board Risk Committee.
 - Assess AI systems against the organizational AI risk taxonomy: Minimal, Limited, High, Unacceptable.
 - Consider the AI Ethics Review Panel's independent ethical opinion (fairness, bias mitigation, transparency, explainability, human oversight, and impact on affected individuals and groups) alongside the risk and compliance review.
 - Monitor outcomes of deployed AI systems against defined performance thresholds.
@@ -113,11 +116,12 @@ Charter administrative ownership rests with the Chief Information Officer (the c
 
 **Vote on a remediation plan.** Whoever approved a plan for an AI system promptly presents it to the council.
 
-- **Vote.** The council can vote against it within five business days, also in writing, by a majority of votes cast, without quorum; otherwise it stands. The CISO chairs but, like the CISO's superior, does not vote. A member responsible for the system can speak on its plan, but not vote. If nobody can vote, it stands.
+- **Vote.** The council can vote against it within five business days, also in writing, by a majority of votes cast, without quorum; otherwise it stands. Empty seats stay empty. The CISO chairs but, like the CISO's superior, does not vote. A member responsible for the system can speak on its plan, but does not vote; on a tie, this member decides. Where the CISO is responsible for the system, or two members are, the CISO's superior decides on a tie instead. If nobody can vote, it stands.
+- **Who is responsible.** The [AI System Register](template-ai-system-register.md) names the person responsible for the system. In doubt, a council member other than the CISO decides who it is. The deputy of that person does not vote either.
 - **Points.** The vote names points and the result wanted, not a different plan. A plan changed accordingly is not voted on again.
 - **Answer.** The CISO answers within five business days; silence accepts a point. Points about people, fairness, law, or the system's purpose bind, but the CISO chooses how, and can refuse others, cost included, with reasons.
 - **Dispute.** If the CISO calls such a point impossible, the superior decides within five business days. A point found impossible counts as refused; an undecided point does not bind.
-- **Meanwhile.** Work goes on. A step that cannot be undone, unless urgent, waits until points naming it are settled. No point delays urgent measures, keeps the fault open, or moves the target date. Legal duties always hold.
+- **Meanwhile.** Work goes on. A step that cannot be undone, unless urgent, waits until the council has voted or the five business days have passed. If a point names the step, it waits until that point is settled, as Answer, Dispute, and CISO's area say, but not for the review by the ERC. No point delays urgent measures, keeps the fault open, or moves the target date. Legal duties always hold.
 - **CISO's area.** Here, the approver, not the CISO, answers within five business days and can refuse any point with reasons; after these days, silence means refusal.
 - **Review.** The ERC reviews every plan's refused and undecided points at its next meeting.
 
@@ -129,8 +133,9 @@ Charter administrative ownership rests with the Chief Information Officer (the c
 
 ### 5. Model lifecycle governance
 
-- Approve the deployment of new AI models into production.
-- Review material changes to deployed AI models (retraining, scope expansion). "Material" is defined by the Material change thresholds table in [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md).
+- Approve the deployment of new AI models into production. For a model of Minimal or Limited risk, the AI Governance Approver does so for the council. The council and the CISO still sign the Acceptance Into Service submission before any model goes into service (section 4.6.2 of the [Acceptance Into Service Policy](../security/policy-acceptance-into-service.md)).
+- Before it approves a high-risk system that the organization deploys under the EU AI Act, see evidence that the duties of the deployer are met, among them competent human oversight (Article 26(2)), information to workers (Article 26(7)) and to the persons concerned (Article 26(11)), and the fundamental rights impact assessment where Article 27 requires it ("High-risk obligation chain" in the [EU annex](jurisdictions/annex-ai-european-union.md)).
+- Review and approve material changes to deployed AI models and systems (retraining, scope expansion) before they are made. The CIO proposes each change and carries it out after the council has approved it. Only the immediate action in an emergency goes first, on the path that `MODEL-GOV-02` in the [AI and Agentic Development Security Standard](standard-ai-and-agentic-development-security.md) sets. "Material" is defined by the Material change thresholds table in [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md).
 - Confirm decommissioning of AI systems that are end-of-life or non-compliant.
 
 ---
@@ -142,6 +147,7 @@ Charter administrative ownership rests with the Chief Information Officer (the c
 | Regular AIGC meeting | Quarterly |
 | AI risk review | Quarterly |
 | High-risk deployment reviews | As required (within 10 business days of request) |
+| Written answer to a challenge of the AI Ethics Review Panel | Within the period that item 2 of "Independent challenge mechanism" in the panel's charter sets |
 | Annual AI governance report | Annual: submitted to ERC and Board |
 | Policy and standards review | Annual |
 

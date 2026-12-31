@@ -2,8 +2,8 @@
 
 **Document Title:** DevOps Security Requirements\
 **Document Type:** Standard\
-**Version:** 1.0.31\
-**Date:** 2026-10-27\
+**Version:** 1.1.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`dev-security/standard-security-baseline-and-standards-reference.md`](standard-security-baseline-and-standards-reference.md), [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-security-quick-reference.md`](standard-security-quick-reference.md), [`operations/README.md`](../operations/README.md)\
@@ -37,7 +37,8 @@ The following gates are mandatory in every pipeline deploying to Test or Product
 | Secret scanning | Any secret pattern detected: fail immediately |
 | SAST | Critical or High: fail. Medium: warn and log. |
 | SCA: dependency scan | Critical CVE: fail. High CVE: fail; a tracked remediation issue carries a 14-day fix target, but production release still requires formal risk acceptance per the [Software Composition Analysis Standard](standard-software-composition-analysis.md). |
-| Container image scanning | Critical CVE in base image or layer: fail. |
+| DAST, before promotion to Production | Mandatory for every release, urgent fixes included (section 4.6.1 of the [Secure Development and Engineering Policy](policy-secure-development-and-engineering.md)). Test not run, without the exception that the policy allows there: fail. The test covers at least the OWASP Top 10 (section 9 of the [Developer Security Requirements](standard-developer-security-requirements.md)). |
+| Container image scanning | Critical CVE in base image or layer: fail. High CVE: no production release without formal risk acceptance, as for the dependency scan. |
 | IaC scanning | Critical misconfiguration: fail. |
 | Licence compliance | GPL/AGPL without Legal approval: fail. |
 | SBOM generation | Must generate and archive on every production build. |
@@ -49,11 +50,11 @@ Gate results are logged and retained as acceptance-into-service gate audit evide
 
 ### 2.3 Pipeline identity
 
-The CI/CD pipeline must use a dedicated service identity, not a human account. For cloud deployments: service connection backed by managed identity or service principal with minimum permissions. For on-premises deployments: PAM-vaulted service account with credential injection. The pipeline identity must not be able to approve its own production deployments.
+The CI/CD pipeline must use a dedicated service identity, not a human account. For cloud deployments: service connection backed by managed identity or service principal with minimum permissions. For on-premises deployments: a managed identity, workload identity, or certificate-based authentication wherever that is technically feasible; only where no alternative exists, and as a documented exception with a compensating control and a remediation target date (section 7 of the [Authentication and Password Management Standard](../security/standard-authentication-and-password-management.md)), a PAM-vaulted service account with credential injection. The pipeline identity must not be able to approve its own production deployments.
 
 ### 2.4 Branch protection
 
-Protected branches feeding Test or Production pipelines must enforce: at minimum one required reviewer (two for security-sensitive repos); no direct push; SAST, SCA, and secret scanning must pass before merge; branch deletion restricted.
+Protected branches feeding Test or Production pipelines must enforce: at minimum one required reviewer (two for security-sensitive repos; Step 2 of the [Secure Code Review Procedure](procedure-secure-code-review.md) sets the reviewers for each class of change); no direct push; SAST, SCA, and secret scanning must pass before merge; branch deletion restricted.
 
 ### 2.5 Production deployment approval
 
@@ -61,7 +62,7 @@ Production deployments require manual approval from a designated approver who is
 
 ### 2.6 Artifact integrity
 
-All build artefacts deployed to Production must be signed (signing key in the organization's secrets management service) and the signature verified before deployment. An artefact with an invalid or absent signature must not be deployed.
+All build artefacts deployed to Production must be signed (signing key in a hardware security module or a cloud key management service, as section 5.3 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets) and the signature verified before deployment. An artefact with an invalid or absent signature must not be deployed.
 
 *CCM: CCC-04 / contributes toward SLSA v1.2 Build L3*
 

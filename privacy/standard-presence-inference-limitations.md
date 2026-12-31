@@ -2,8 +2,8 @@
 
 **Document Title:** Presence Inference Limitations Standard\
 **Document Type:** Standard\
-**Version:** 0.2.0\
-**Date:** 2026-12-29\
+**Version:** 0.3.0\
+**Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-workforce-network-monitoring.md`](../security/policy-workforce-network-monitoring.md), [`governance/framework-human-capital-and-ethical-conduct.md`](../governance/framework-human-capital-and-ethical-conduct.md), [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`security/framework-insider-risk-programme.md`](../security/framework-insider-risk-programme.md), [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md)\
@@ -98,8 +98,9 @@ A presence-derived metric that cannot carry these caveats at its point of use mu
 
 1. Presence signals are error-prone. Both error modes must be acknowledged wherever presence inferences are drawn: false-present (a signal without corresponding work) and false-absent (work without the expected signal).
 2. A presence inference must not be treated as ground truth. It is a hypothesis about a person's state, not a confirmed fact.
-3. No adverse consequence for an individual may rest on an unverified presence inference. Where a presence signal appears to warrant attention, it is validated against context by a human before any consequence, consistent with the parent policy's no-automated-discipline rule (Section 7, item 1) and the insider-risk framework's validation-before-escalation safeguard.
+3. No adverse consequence for an individual may rest on an unverified presence inference. Where a presence signal appears to warrant attention, it is validated against context by a human before any consequence, consistent with the parent policy's no-automated-discipline rule (Section 7, item 1) and the insider-risk framework's validation-before-escalation safeguard. Validation never makes a presence signal usable as a measure of productivity or performance: Section 4, items 1 and 2, holds without exception. A validated signal can serve only a conduct or security concern, through the defined channels.
 4. Absence of a signal must not be read as absence of work, and volume of a signal must not be read as volume of work.
+5. Presence data and presence inferences that are wrong must be corrected or erased without delay. Under the [Data Subject Rights Management Procedure](procedure-data-subject-rights-management.md), a person can see the presence data held about them and what was inferred from it, contest it and have it corrected or erased, have it restricted while its accuracy is verified, and object to the processing (GDPR Arts. 5(1)(d), 15 to 18, and 21, and the law of other countries as section 3 of that procedure sets out). Where a validated signal is relied on against a person, the due process of item 3 applies, with the rights of representation and appeal that the [Insider Risk Programme Framework](../security/framework-insider-risk-programme.md) upholds.
 
 ### 5.3 Prohibited inferences and uses
 

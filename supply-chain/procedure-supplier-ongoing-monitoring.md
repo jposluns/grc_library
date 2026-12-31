@@ -2,11 +2,11 @@
 
 **Document Title:** Supplier Ongoing Monitoring Procedure\
 **Document Type:** Procedure\
-**Version:** 1.1.0\
-**Date:** 2026-12-30\
+**Version:** 1.2.0\
+**Date:** 2026-12-31\
 **Owner:** Supplier Risk Maintainer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`supply-chain/README.md`](README.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](framework-supplier-and-cloud-governance.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md), [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](standard-supplier-security-and-privacy-assurance.md), [`supply-chain/procedure-supplier-audit.md`](procedure-supplier-audit.md), [`supply-chain/register-supplier-risk-template.md`](register-supplier-risk-template.md), [`risk/register-key-risk-indicators.md`](../risk/register-key-risk-indicators.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md), [`supply-chain/procedure-supplier-exit-and-data-return.md`](procedure-supplier-exit-and-data-return.md)\
+**Related Documents:** [`supply-chain/README.md`](README.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](framework-supplier-and-cloud-governance.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md), [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](standard-supplier-security-and-privacy-assurance.md), [`supply-chain/procedure-supplier-audit.md`](procedure-supplier-audit.md), [`supply-chain/register-supplier-risk-template.md`](register-supplier-risk-template.md), [`risk/register-key-risk-indicators.md`](../risk/register-key-risk-indicators.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md), [`supply-chain/procedure-supplier-exit-and-data-return.md`](procedure-supplier-exit-and-data-return.md), [`supply-chain/standard-supplier-resilience-monitoring.md`](standard-supplier-resilience-monitoring.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md)\
 **Classification:** Public\
 **Category:** Supply Chain Governance: Ongoing Monitoring\
 **Review Frequency:** Annual and upon significant monitoring finding or regulatory update\
@@ -32,6 +32,8 @@ This procedure defines the activities, frequencies, and escalation steps for ong
 ---
 
 ## Scheduled monitoring activities
+
+The frequencies in the tables below are minimums. Where the risk score of a Tier 1 supplier asks for a shorter interval in the [Supplier Risk Register](register-supplier-risk-template.md) (section "Risk score reference": monthly, with immediate escalation, for a score of 17 to 25), the shorter interval applies. A low score does not make an interval longer.
 
 ### Tier 1: critical suppliers
 
@@ -60,6 +62,7 @@ This procedure defines the activities, frequencies, and escalation steps for ong
 | Incident intelligence review | Quarterly | Security ratings; breach disclosure monitoring | Information Security |
 | Access review | Semi-annually | Access log and account review | IT Operations |
 | Contract compliance review | Semi-annually | Key clause verification | Contract Owner |
+| Fourth-party (sub-contractor) monitoring | Annually | Sub-contractor disclosure; spot checks (section 6.1 of the [Third-Party and Supply Chain Risk Standard](../risk/standard-third-party-and-supply-chain-risk.md)) | Supplier Risk Manager |
 | Full periodic reassessment | Annually | All domains | Supplier Risk Manager |
 
 ### Tier 3: moderate suppliers (where data access exists; the full periodic reassessment covers all of them)
@@ -91,7 +94,8 @@ In addition to scheduled activities, the following continuous signals should be 
 | **Financial distress signals** | Credit rating downgrade; county court judgements; news of financial difficulty | Initiate contingency planning review; escalate to CRO |
 | **Regulatory sanctions** | Supplier named in regulatory enforcement action | Assess impact on organization; escalate to CCO and CRO |
 | **Adverse media** | Significant negative news coverage involving security, privacy, or ethical conduct | Review and assess relevance; escalate if material |
-| **Trade compliance alerts** | Supplier loses CTPAT / AEO-S / BASC certification or PIP membership; enters customs sanctions list | Immediate escalation to Trade Compliance Manager and CRO; assess operational impact |
+| **Trade compliance alerts** | Supplier loses CTPAT / AEO-S / BASC certification or PIP membership | Immediate escalation to Trade Compliance Manager and CRO; assess operational impact |
+| **Sanctions lists and export controls** | The supplier, or a company in its chain of owners, appears on a sanctions list, a customs one included, or comes under export controls. For every Tier 1 supplier, and for a Tier 2 supplier that supports an essential function, the lists are checked continuously, not only where tooling supports it (section 3.5 of the [Supplier Resilience Monitoring Standard](standard-supplier-resilience-monitoring.md)) | Immediate review by Legal Counsel, and escalation to Trade Compliance Manager and CRO. On a confirmed match, a regulatory exit follows, with immediate revocation of access, as the [Supplier Exit and Data Return Procedure](procedure-supplier-exit-and-data-return.md) sets |
 
 ---
 
@@ -101,7 +105,7 @@ The following events must trigger an immediate unscheduled review regardless of 
 
 | Trigger | Required Action | Timeframe |
 |---|---|---|
-| Supplier discloses a security or data breach | Assess impact; notify DPO; escalate per [`security/sop-incident-escalation-matrix.md`](../security/sop-incident-escalation-matrix.md); update risk register | Within 4 hours of notification |
+| Supplier discloses a security or data breach | Pass the notice on to the SOC and, where personal data may be concerned, to the DPO, outside business hours by phone, with the time when the organization first received it (section 4.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md)). Then assess impact; escalate per [`security/sop-incident-escalation-matrix.md`](../security/sop-incident-escalation-matrix.md); update risk register | SOC and DPO: at once. The rest: within 4 hours of notification |
 | Supplier loses trade compliance programme certification | Assess operational and regulatory impact; engage alternatives if Tier 1 logistics supplier | Within 24 hours |
 | Supplier is acquired, merged, or changes ownership | Re-initiate onboarding security review for affected scope | Within 30 days of announcement |
 | Key security contact or DPO change at supplier | Obtain updated contact details; re-confirm compliance commitments | Within 10 business days |

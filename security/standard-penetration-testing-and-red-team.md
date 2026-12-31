@@ -2,11 +2,11 @@
 
 **Document Title:** Penetration Testing and Red Team Standard\
 **Document Type:** Standard\
-**Version:** 2.0.0\
-**Date:** 2026-12-29\
+**Version:** 2.1.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/procedure-vulnerability-management.md`](procedure-vulnerability-management.md), [`security/standard-logging-and-monitoring.md`](standard-logging-and-monitoring.md), [`operations/standard-production-security-requirements.md`](../operations/standard-production-security-requirements.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md)\
+**Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/procedure-vulnerability-management.md`](procedure-vulnerability-management.md), [`security/standard-logging-and-monitoring.md`](standard-logging-and-monitoring.md), [`operations/standard-production-security-requirements.md`](../operations/standard-production-security-requirements.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md), [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md), [`ai/template-ai-red-team-report.md`](../ai/template-ai-red-team-report.md)\
 **Classification:** Public\
 **Category:** Information Security\
 **Review Frequency:** Annual and upon material threat, framework, or regulatory change\
@@ -39,7 +39,8 @@ This standard supports the Information Security Policy and addresses NIST SP 800
 | Role | Responsibility |
 | --- | --- |
 | **Chief Information Security Officer (CISO)** | Owns this standard; approves scope and Rules of Engagement for each engagement; reviews all findings. |
-| **IT Operations** | Coordinates access and deconfliction; ensures that findings are remediated within required timelines. |
+| **IT Operations** | Coordinates access and deconfliction; coordinates the remediation of findings. |
+| **System Owners** | Accountable for remediating the findings in their systems within required timelines ([Vulnerability Management Procedure](procedure-vulnerability-management.md)). |
 | **Testing Vendor / Red Team** | Conducts testing per agreed scope and Rules of Engagement; delivers findings report within agreed timelines. |
 | **Internal Audit** | Reviews programme compliance and remediation tracking annually. |
 
@@ -78,7 +79,7 @@ Every engagement requires a signed Rules of Engagement (RoE) document before tes
 4. Notification contacts to be reached immediately if a critical finding requiring immediate action is discovered during testing.
 5. Test window: authorized dates, times, and any change freeze periods to avoid.
 
-Testing against production systems without a signed RoE is prohibited. Discovery of a critical finding during testing, including but not limited to active compromise indicators, credentials exposed in cleartext, or a viable data exfiltration path to sensitive data, must be communicated to the CISO immediately, regardless of whether the agreed test window is ongoing.
+Testing against production systems without a signed RoE is prohibited. Discovery of a critical finding during testing, including but not limited to active compromise indicators, credentials exposed in cleartext, or a viable data exfiltration path to sensitive data, must be communicated to the CISO immediately, regardless of whether the agreed test window is ongoing. Signs of a real attack, such as active compromise indicators, are also reported to the SOC immediately, where the SOC lead on duty decides on a cut under section 2.2 of the [Security Incident Response Procedure](procedure-security-incident-response.md). For a threat-led test, the rule on secrecy in section 8.1 comes first.
 
 ---
 
@@ -92,7 +93,7 @@ All penetration test results must be reported in writing. Each report must inclu
 4. Evidence: screenshots, proof-of-concept steps, and reproduction instructions.
 5. Recommended remediation for each finding, including any quick-win mitigations for Critical and High findings.
 
-Reports are classified Confidential and distributed only to the CIO, CISO, and relevant System Owners. Reports must not be forwarded or shared without CISO approval.
+Reports are classified Confidential and distributed only to the CIO, CISO, and relevant System Owners. Reports must not be forwarded or shared without CISO approval. A red team report on an AI system follows the [AI Red Team Report Template](../ai/template-ai-red-team-report.md) instead: it is classified Restricted by default, and section 8 there says who receives it.
 
 Testing vendors must not destroy any copy of findings evidence, during or after their contract, until the organization has released that copy for destruction in writing. The organization gives the release only once it holds its own verified copy of all evidence that it still has to keep under the [Data Retention Schedule](../governance/register-data-retention-schedule.md) and, as the last check, the hold check in section 8 of the [Records Retention and Destruction Standard](../governance/standard-records-retention-and-destruction.md) is complete. A copy that a hold or investigation covers is not released. Where the evidence is relevant to a personal data breach, section 5.1 of the [Data Protection and Privacy Breach Response Procedure](../privacy/procedure-data-protection-and-privacy-breach-response.md) also applies.
 
@@ -145,7 +146,7 @@ The same Regulation sets further rules for the testers and for each phase of the
 
 1. Findings from all engagements are tracked in the organization's vulnerability and risk management tooling.
 2. Year-over-year trend analysis (finding counts by severity, repeat findings, time-to-remediation) is presented to the CISO and CIO annually.
-3. Repeat findings, vulnerabilities identified in a prior engagement that remain unremediated or have recurred, are escalated to the CIO and treated as High-priority regardless of their CVSS score.
+3. Repeat findings, vulnerabilities identified in a prior engagement that remain unremediated or have recurred, are escalated to the CIO and treated as at least High, regardless of their CVSS score. A shorter deadline that already applies, for example for a Critical finding, stays.
 4. The CISO reviews the programme scope annually to ensure that emerging attack surfaces (new services, acquired systems, cloud workload growth) are incorporated.
 
 ---

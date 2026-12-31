@@ -2,8 +2,8 @@
 
 **Document Title:** AI System Register Template\
 **Document Type:** Template\
-**Version:** 1.1.5\
-**Date:** 2026-10-24\
+**Version:** 1.2.0\
+**Date:** 2026-12-31\
 **Owner:** AI System Inventory Keeper\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/standard-ai-security-and-risk.md`](standard-ai-security-and-risk.md), [`ai/standard-ai-human-oversight.md`](standard-ai-human-oversight.md), [`ai/procedure-ai-system-impact-assessment.md`](procedure-ai-system-impact-assessment.md), [`ai/register-ai-risk.md`](register-ai-risk.md), [`ai/register-model-registry.md`](register-model-registry.md)\
@@ -33,7 +33,7 @@ Do not populate this public template with real systems, company names, personal 
 | Business Purpose | Approved purpose and business process. | Yes |
 | Lifecycle Status | Proposed, pilot, production, suspended, retired. | Yes |
 | AI Capability Type | Classification, prediction, generation, retrieval, automation, agentic workflow, decision support, monitoring, or other. | Yes |
-| System Owner | Role accountable for the system. | Yes |
+| System Owner | Role accountable for the system. The organization's own register names the person too: it shows the [AI Governance Council](charter-ai-governance-council.md) who is responsible for the system when it votes on a remediation plan. | Yes |
 | Data Owner | Role accountable for data used by the system. | Yes |
 | Control Owner | Role accountable for control implementation and evidence. | Yes |
 | Supplier Owner | Role accountable for external provider oversight, where applicable. | Conditional |

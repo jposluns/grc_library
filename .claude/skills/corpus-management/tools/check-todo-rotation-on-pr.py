@@ -7,7 +7,7 @@ bookkeeping-parity gate family. Its static companion is the corpus gate
 an item self-marked done IN PLACE. This check covers the case gate 57 cannot
 see: a PR that CLOSES a TODO item (its commit message or CHANGELOG says so) but never edits
 `.working/TODO.md` at all, so there is nothing self-marked for the static gate
-to catch. That failure mode occurred in the earlier repository: the PR that
+to catch. That failure mode occurred in the past: the PR that
 built gate 56 asserted a "closing TODO §" closure but omitted the rotation, and
 the omission surfaced only in the post-merge sweep.
 
@@ -53,7 +53,7 @@ the standalone uppercase-CLOSED flag); (3) the explicit backlog-item form ``clos
 the <...> (backlog item | TODO item | directive | bullet(s))`` (e.g. "closes
 the maintainer-directed ... validation directive", the prose-named shape;
 "bullet(s)" and the decimal-dot tolerance added 2026-07-03 after a mirror
-line's "Closes the ... bullets" in the earlier repository evaded the noun set
+line's "Closes the ... bullets" in the past evaded the noun set
 AND the intervening "section-N.M" token's dots blocked the clause run); (4) the
 section-name closure form ``section-N.M <...> clos(ed|ure)`` (e.g. "the
 section-N.M remainder closed"); (5) the item-number closure form ``item(s) N
@@ -62,36 +62,36 @@ rotation-assertion form ``rotated to [the] DONE [ledger]`` (a line claiming the
 rotation happened must be accompanied by the rotation surfaces in the diff; the
 short "rotated to DONE" variant added 2026-07-03, with a not-negation guard so
 "NOT rotated to DONE" narration stays exempt, the two negation lines the
-earlier repository's census surfaced; widened again 2026-07-06 with a
+earlier census surfaced; widened again 2026-07-06 with a
 markdown-linked DONE target ``rotated to [`.working/DONE.md`](...)``, a shape
 the literal missed); (7) the space-separated TODO-section closure form ``TODO
 section N.M <...> clos(ed|ure)`` (case-insensitive, forward-only window; e.g.
-"TODO section N.M is CLOSED", a lead line in the earlier repository that evaded
+"TODO section N.M is CLOSED", a lead line in the past that evaded
 forms 1, 4, and 6; the ``TODO `` anchor keeps it out of the bare-"section" FP
-space the earlier repository's census rejected); or (8) the bare TODO-section
+space the earlier census rejected); or (8) the bare TODO-section
 closure form ``TODO N.M <...> clos(ed|ure)`` (a decimal section token with NO
 "section" word and NO `§`, case-insensitive, forward-only; e.g. "TODO N.M ...
-closed", a lead line in the earlier repository that evaded forms 1 and 7; added
-2026-07-06, when that repository's full-history census found 16 hits, all
+closed", a lead line in the past that evaded forms 1 and 7; added
+2026-07-06, when the full-history census found 16 hits, all
 genuine, 0 negation FPs); or (9) the verb-first bare TODO-section closure form
 ``clos(e|es|ed|ing) [the] TODO N.M`` (the clos-FIRST word order, the mirror of
 forms 7 and 8 and the decimal analogue of form 1; e.g. "Closes TODO N.M"; added
 2026-08-01 after the eight prior forms were found to pass this phrasing
-vacuously; the earlier repository's full-history census found 29 matches, 28
+vacuously; the earlier full-history census found 29 matches, 28
 same-PR closures plus one re-added prior closure line (a prior PR's closure
 entry re-touched in a later PR's commit and masked by that PR's own rotation,
 the re-add class every form shares), 0 genuine past-narration FPs; the rare
 quoting-a-prior-PR case uses the TodoRotation: opt-out, as form 1 does). Forms
-4 to 6 were added 2026-07-02 after a pre-push verifier in the earlier
-repository showed that a PR's section-and-item closure phrasings passed the
+4 to 6 were added 2026-07-02 after a pre-push verifier in the past
+showed that a PR's section-and-item closure phrasings passed the
 gate vacuously. It does NOT match incidental mentions ("closing the #N
 finding", "TODO §N.M updated", "per FR-N"), and it deliberately does NOT match
-bare lowercase ``Closes FR-N``: that form matched ~95 of the earlier
-repository's historical CHANGELOG lines including past-closure narration ("PR
+bare lowercase ``Closes FR-N``: that form matched ~95 of the earlier historical
+CHANGELOG lines including past-closure narration ("PR
 #N closed FR-N", "PRs #N-#M closing FR-N/..."), which would false-fail a
 standing PR-time gate; the close-out-checklist convention and the static
 marked-done gate cover that residual. The 2026-06-30 broadening was driven by a
-miss in the earlier repository (a prose-named "OT post-ingestion validation"
+miss in the past (a prose-named "OT post-ingestion validation"
 item closed without rotation, invisible to the old ``TODO §``-only trigger).
 
 Opt-out / exemption: any commit in the PR range carrying a
@@ -192,47 +192,47 @@ TODO_PATH = ".working/TODO.md"
 
 
 # Closure-assertion phrasings, broadened 2026-06-30 beyond the original `TODO §`
-# form to also catch the prose-named and FR-N closures a miss in the earlier
-# repository exposed, again 2026-07-02 (forms 4 to 6, after section-and-item
-# phrasings passed vacuously), again 2026-07-03 (form 7, after another miss in
-# the earlier repository), and again 2026-07-06 (form 8 and the form-6
+# form to also catch the prose-named and FR-N closures a miss in the past
+# exposed, again 2026-07-02 (forms 4 to 6, after section-and-item
+# phrasings passed vacuously), again 2026-07-03 (form 7, after another miss in the past),
+# and again 2026-07-06 (form 8 and the form-6
 # markdown-link widening), while staying false-positive-free. The nine forms
-# below were chosen empirically: tested against the earlier repository's entire
+# below were chosen empirically: tested against the entire earlier
 # CHANGELOG history (root + detailed mirror, ~14k lines), each matched only
 # genuine current-PR closures with ZERO past-closure-narration false positives. A
 # bare lowercase `Closes FR-N` is deliberately NOT matched: it matched ~95 lines
 # including past-closure narration ("PR #N closed FR-N", "PRs #N-#M closing
 # FR-N/..."), exactly the standing-gate false-fire the original narrow design
 # avoided; the close-out-checklist convention covers that residual. A generalized
-# "clos... the section" form was census-tested in the earlier repository for the
-# 2026-07-02 widening and REJECTED on two historical false positives there; the
+# "clos... the section" form was census-tested for the
+# 2026-07-02 widening and REJECTED on two historical false positives; the
 # shipped section form requires the hyphenated `section-N.M` token instead.
 CLOSURE_PATTERNS = (
     # (1) the canonical section form: a closure verb, optional "the", then "TODO §".
     re.compile(r"\bclos(?:e|es|ed|ing)\b\s+(?:the\s+)?TODO\s+§", re.IGNORECASE),
     # (2) the distinctive major-closure marker "FR-N CLOSED", widened from the
     # FR-only form to any two-to-four-letter uppercase coded id (FR/GR/SR and
-    # future families): GR-coded items in the earlier repository showed a coded
+    # future families): GR-coded items in the past showed a coded
     # closure the FR-only pattern was blind to. Uppercase CLOSED stays the
     # deliberate this-PR-closure flag; case-sensitive so lowercase "closed FR-N"
     # / "GR-N closed" narration does not match. Empirically FP-free: in the
-    # earlier repository's whole CHANGELOG history the widened form matched
+    # whole earlier CHANGELOG history the widened form matched
     # exactly the same four genuine FR-N CLOSED instances the old one did.
     re.compile(r"\b[A-Z]{2,4}-\d+\s+CLOSED\b"),
     # (3) the prose-named / explicit backlog-item form: a closure verb, "the", then
     # (within one clause) "backlog item" / "TODO item" / "directive". This catches
     # "closes the maintainer-directed ... validation directive" (the prose-named
-    # miss in the earlier repository) and "closes the ... backlog item". The
+    # miss in the past) and "closes the ... backlog item". The
     # tempered run forbids a SECOND "the": a second "the" signals a new noun phrase
     # or a prepositional object ("closing the gap per the maintainer directive"),
     # where the trailing item/directive word is NOT the closure's direct object, so
     # it is excluded as a false positive. The run admits a dot ONLY between digits
     # (a decimal / section token such as "section-1.2" or "§5.3") while a
-    # sentence-ending period still terminates the clause: the earlier repository's
+    # sentence-ending period still terminates the clause: the earlier
     # 2026-07-03 census showed the plain [^.\n] run could never match a closure
     # whose intervening text carries a section number (two genuine historical
     # closures were invisible). "bullet(s)" joins the noun set (the mirror-line
-    # evasion); the widened form's census of that repository found three new hits,
+    # evasion); the widened form's census found three new hits,
     # all true positives, zero false positives.
     re.compile(
         r"\bclos(?:e|es|ed|ing)\b\s+the\s+(?:(?!\bthe\b)(?:[^.\n]|(?<=\d)\.(?=\d))){0,70}?\b(?:backlog item|TODO item|directive|bullets?)\b",
@@ -240,8 +240,8 @@ CLOSURE_PATTERNS = (
     ),
     # (4) the section-name closure form: a hyphenated `section-N.M` token then
     # (within one clause) a closed/closure word. The hyphenated token is the FP
-    # guard: the generalized "clos... the section" form was census-tested in the
-    # earlier repository and rejected on two historical false positives there.
+    # guard: the generalized "clos... the section" form was census-tested
+    # and rejected on two historical false positives.
     # Case-sensitive, matching the censused form.
     re.compile(r"\bsection-\d+\.\d+(?:[^.\n]){0,80}?\bclos(?:ed|ure)\b"),
     # (5) the item-number closure form: "item(s) N [and M ...] closed", the
@@ -255,24 +255,24 @@ CLOSURE_PATTERNS = (
     # are in the diff); a line NARRATING a past PR's rotation is covered
     # by the TodoRotation: opt-out trailer, the same escape hatch as
     # form 1. Widened 2026-07-03 with the short "rotated to DONE" variant
-    # (22 census hits in the earlier repository: 20 genuine same-PR
+    # (22 census hits in the past: 20 genuine same-PR
     # rotation assertions, 2 negations); the fixed-width not-lookbehind
     # excludes the negation narration ("is NOT rotated to DONE") the census
     # surfaced. Widened again 2026-07-06 with a markdown-linked DONE target
     # (``[`.working/DONE.md`](...)``), the "rotated to [linked path]" shape
-    # that defeated the literal; the earlier repository's full-history
+    # that defeated the literal; the earlier full-history
     # census found 64 genuine linked rotation assertions and 0 bug-matches,
     # and the not-negation guard still fronts the whole clause.
     re.compile(r"(?<![Nn][Oo][Tt] )\brotated to (?:the DONE ledger|DONE\b|\[`?[^\]]*DONE)"),
     # (7) the space-separated TODO-section closure form: the literal token "TODO
     # section N.M" then (within one clause, forward-only) a closed/closure word.
-    # Added 2026-07-03 after a root lead line in the earlier repository (`"TODO
+    # Added 2026-07-03 after a root lead line in the past (`"TODO
     # section N.M is CLOSED and rotated to [a linked path]"`) matched none of the
     # six forms: form 1 wants a `§`, form 4 wants the hyphenated `section-N.M`,
     # and the rotation clause's markdown link defeated form 6's literal "rotated
     # to DONE". The `TODO ` anchor is the FP guard that the generalized
-    # bare-"section" form, which the earlier repository's census rejected,
-    # lacked: that repository's full-history census found exactly 4 hits (the
+    # bare-"section" form, which the earlier census rejected,
+    # lacked: the full-history census found exactly 4 hits (the
     # root lead lines of two PRs plus two mirror lines of the second; the first
     # PR's mirror carried no such token), all genuine same-PR closures, 0 false
     # positives; the forward-only window correctly excludes past-closure
@@ -286,11 +286,11 @@ CLOSURE_PATTERNS = (
     # (8) the bare TODO-section closure form: the literal token "TODO N.M" (a
     # decimal section number, NO "section" word and NO `§`) then (within one
     # clause, forward-only) a closed/closure word. Added 2026-07-06 after a
-    # lead line's "TODO N.M ... closed" phrasing in the earlier repository
+    # lead line's "TODO N.M ... closed" phrasing in the past
     # matched none of forms 1-7 (form 1 wants `§`, form 7 wants the "section"
     # word). The `TODO ` anchor plus the decimal token is the FP guard, and
     # the forward-only window (closure word AFTER the token) excludes
-    # past-closure narration; the earlier repository's full-history census
+    # past-closure narration; the earlier full-history census
     # found 16 hits, all genuine same-PR closures, 0 negation false positives.
     # The clause run admits a dot only between digits (as in forms 3 and 7);
     # case-insensitive for "is CLOSED".
@@ -304,12 +304,12 @@ CLOSURE_PATTERNS = (
     # the mirror of forms 7/8 (which are token-first) and the exact decimal analogue
     # of form 1 ("clos... TODO §"). Added 2026-08-01 after the eight prior forms were
     # found to pass "Closes TODO N.M" phrasing VACUOUSLY (form 1 wants `§`; forms 7/8
-    # want the TODO token to PRECEDE the closure verb). The earlier repository's
+    # want the TODO token to PRECEDE the closure verb). The earlier
     # full-history census: 29 matches, 28 same-PR closures ("Closes/closed/closing
     # [the] TODO N.M") plus one re-added prior closure line (a prior PR's closure
     # entry re-touched in a later PR's commit, masked by that PR's own rotation, the
     # re-add class EVERY closure form shares and the TodoRotation: opt-out covers), 0
-    # genuine past-narration or incidental false positives (the earlier repository's
+    # genuine past-narration or incidental false positives (the earlier
     # CHANGELOG never wrote "PR #N closed TODO N.M" narration in this contiguous form;
     # its past-closure narration used the FR-id shape instead). Like form 1, the rare
     # quoting-a-prior-PR case is handled by the TodoRotation: opt-out trailer.

@@ -1,7 +1,7 @@
 # Repository tooling
 
-**Version:** 0.1.3\
-**Date:** 2026-12-30
+**Version:** 0.1.4\
+**Date:** 2026-12-31
 
 The Corpus-Management compiler (`build-corpus-management.py`) generates two full always-loaded
 prose rules, a compact rule index in the corpus-management skill directory (read when the skill
@@ -194,11 +194,13 @@ root when relative (`./none` for a folder of that name), and needs no marker. A 
 push refuses an unmarked `private` and `GRC_STORE=none`.
 `GRC_EXTRA_SUITE_ROOT` passes through so that a push through the hook runs the
 guard's step 1c (the extra suite) as a direct guard run does; unset, there is
-no step 1c. `GRC_PASSED_RUN` names a run of the test machine whose pass the guard may
-accept in place of most audit gates, on the conditions in its header ("Accepted pass of the
-test machine"); the full path and a pages-only push then run the tests that need
+no step 1c. `GRC_PASSED_RUN` names an earlier full run whose pass the guard may
+accept in place of most audit gates, on the conditions in its header ("Accepted pass of an
+earlier full run"); the full path and a pages-only push then run the tests that need
 the reference base as step 1d, the pages-only push in place of its listed classes,
-and the guard refuses the push without that library. `GRC_PASSED_RUN_PROGRAM`, which names
+and the guard refuses the push without that library. The program the guard asks is the one
+`git config --local grc.passedRunProgram <full path>` names in the clone; there is no default,
+and without it no pass is accepted and every gate runs. `GRC_PASSED_RUN_PROGRAM`, which names
 another program to ask and is for the guard's tests, does not pass through. Askpass settings
 and global Git credential helpers, URL rewrites and SSH command settings are
 not preserved. Helpers outside the fixed PATH are unavailable; a failed fetch

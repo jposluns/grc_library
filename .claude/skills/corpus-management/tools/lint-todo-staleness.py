@@ -2,7 +2,7 @@
 """TODO staleness audit (gate 45).
 
 Catches the recurring TODO drift patterns that surfaced across four
-consecutive validation sweeps in the earlier repository. The "Library
+consecutive validation sweeps in the past. The "Library
 version at HEAD" snapshot is "as-of-last-refresh", and its wording says
 that drift is expected (the version-snapshot field is intentionally
 allowed to drift). This gate catches the two harder-to-tolerate drift
@@ -59,7 +59,7 @@ SWEEP_CURSOR_FILE = "session-handoff.md"
 # Queued-PR patterns. Match `Next` / `queued` / `pending` immediately
 # adjacent to `PR #<n>`, where "immediately adjacent" means only
 # whitespace, commas, colons, dashes, or em-dashes between the marker
-# word and the PR ref. In the earlier repository, an 80-character window
+# word and the PR ref. In the past, an 80-character window
 # produced false positives on lines where the queued PR was a placeholder
 # (`PR #N`) and the sentence later referenced a real merged PR number in
 # a parenthetical historical aside (`...(during PR #N)`). The tighter
@@ -282,7 +282,7 @@ def main() -> int:
 
 if __name__ == "__main__":
     # This tool takes no argument; an unknown or surplus one was ignored with exit 0
-    # in the earlier repository, so it is refused (exit 2) before the check runs.
+    # in the past, so it is refused (exit 2) before the check runs.
     import os as _os
     sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
     from lint_common import strict_flags as _strict_flags

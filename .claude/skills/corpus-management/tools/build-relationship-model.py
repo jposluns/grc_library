@@ -157,7 +157,7 @@ def document_type_of(path: Path) -> str | None:
     inside a fence: once lineno exceeds METADATA_HEAD_LINES with no
     block started, the scan stops, so no metadata block can start
     after line METADATA_HEAD_LINES, even when a fenced block spans
-    the window boundary (in the earlier repository, a 39-line fence
+    the window boundary (in the past, a 39-line fence
     kept the old scan alive and a block after the fence was read, and
     an earlier ``lineno >= METADATA_HEAD_LINES`` stop ended the scan
     ON line METADATA_HEAD_LINES, so a block starting exactly there was
@@ -185,7 +185,7 @@ def document_type_of(path: Path) -> str | None:
         if not in_block and lineno > METADATA_HEAD_LINES:
             # The start window is lines 1 to METADATA_HEAD_LINES
             # inclusive, exactly lint_common.parse_metadata_block's
-            # window (in the earlier repository, a ``>=`` stop skipped a
+            # window (in the past, a ``>=`` stop skipped a
             # block starting on line METADATA_HEAD_LINES that lint_common
             # reads). No block starts deeper, fenced or not: checked BEFORE
             # the fence-state shortcuts, so an open fence spanning the

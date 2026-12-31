@@ -221,8 +221,8 @@ def setUpModule() -> None:
     (or of the retired fixed "synthetic-claude-rules-sync" name) could
     only ever delete files a concurrently running instance owns. One
     suite run already overlaps itself: DirectRunTests launches this
-    very module as a child process, whose module setup in the earlier
-    repository swept its parent's fixtures. Crash residue under
+    very module as a child process, whose module setup in the past
+    swept its parent's fixtures. Crash residue under
     tests/tmp is removed only by an explicit cleanup while no run is
     active; see .claude/skills/corpus-management/tests/README.md.
     ModuleFixtureOwnershipTests pins this ownership contract.
@@ -957,7 +957,7 @@ class LanguageLinterTests(LinterTestCase):
 
     def test_isation_noun_flagged(self) -> None:
         # The spelling-coverage extension: Commonwealth -isation noun
-        # and adjective forms are flagged (in the earlier repository,
+        # and adjective forms are flagged (in the past,
         # the harmonization sweep flipped the corpus to -ization).
         fixture = self.make_fixture(
             "standard-isation.md",
@@ -994,7 +994,7 @@ class LanguageLinterTests(LinterTestCase):
 
     def test_derivational_ise_forms_flagged(self) -> None:
         # The -isable adjective and -iser agent-noun derivations of
-        # covered stems are flagged (in the earlier repository,
+        # covered stems are flagged (in the past,
         # localisable, customisable, sanitiser and analyser escaped
         # the inflection-only pattern).
         fixture = self.make_fixture(
@@ -1320,7 +1320,7 @@ class LanguageLinterTests(LinterTestCase):
         # Gate 2 also scans the build-*.py generators' emitted-prose
         # string literals: the generated governance/ output is excluded
         # from the .md scan and the .py source is never scanned as
-        # markdown, so in the earlier repository a Commonwealth -ise
+        # markdown, so in the past a Commonwealth -ise
         # spelling in a generator's emitted prose (not a docstring) was
         # doubly blind. It must now be flagged.
         fixture = self.make_fixture(
@@ -2149,7 +2149,7 @@ class ChangelogLanguageTests(unittest.TestCase):
 
     def test_preflight_matcher_invalid_return_shape_refuses_staged_misspelling(self):
         # A matcher returning '' or {} (or any other non-list shape) iterates
-        # into ZERO pairs, which the runner in the earlier repository sealed as
+        # into ZERO pairs, which the runner in the past sealed as
         # a clean verdict over a staged misspelling; the runner must enforce
         # the declared list-of-string-pairs contract and die without a result.
         for value in ("''", "{}", "iter([])"):
@@ -2178,7 +2178,7 @@ class ChangelogLanguageTests(unittest.TestCase):
     def test_preflight_runner_unreaped_until_group_kill(self):
         # The group kill must run while the runner is still UNREAPED (running,
         # or a waitable zombie pinning the group id), on the success path and
-        # on the failure path alike. In the earlier repository, communicate()
+        # on the failure path alike. In the past, communicate()
         # reaped the runner before the kill, so the recorded pgid pointed at an
         # already-freed pid slot when os.killpg ran.
         from unittest.mock import patch
@@ -2219,7 +2219,7 @@ class ChangelogLanguageTests(unittest.TestCase):
                 self.assertEqual(pinned, ["unreaped"])
 
     def test_preflight_pgid_mismatch_fails_closed_without_hang(self):
-        # In the earlier repository, a failed group-id check raised, skipped
+        # In the past, a failed group-id check raised, skipped
         # every kill, and then blocked forever in child.wait() on a runner
         # still reading its never-closed stdin. The branch must kill the
         # runner ITSELF, reap it, and refuse promptly, without signalling a
@@ -2241,7 +2241,7 @@ class ChangelogLanguageTests(unittest.TestCase):
         # runner the moment it exits; the WNOWAIT wait then raised
         # ChildProcessError inside the engine fault boundary, so a CLEAN
         # staged addition was refused as the fixed engine error (exit 2,
-        # where the base revision in the earlier repository exited 0). The
+        # where the base revision in the past exited 0). The
         # preflight must hold the default disposition for the runner's
         # lifetime and put the caller's back after the reap: the staged
         # verdicts are unchanged (clean 0, misspelled 1) and the caller's
@@ -2311,7 +2311,7 @@ class ChangelogLanguageTests(unittest.TestCase):
                     self.assertNotIn("Traceback", report)
 
     def test_preflight_interrupt_during_sigchld_swap_restores_disposition(self):
-        # In the earlier repository, an interrupt delivered right after the
+        # In the past, an interrupt delivered right after the
         # swap to SIG_DFL, before the code reached its cleanup-protecting try,
         # propagated with the caller's SIGCHLD disposition still replaced, so a
         # caller's SIG_IGN was permanently lost without any engine having run.
@@ -2435,7 +2435,7 @@ class ChangelogLanguageTests(unittest.TestCase):
 
     def test_preflight_help_and_argparse_untouched_by_pending_faults(self):
         """Non-engine control: --help prints usage and exits 0 even when the CALLER
-        has a collectable object whose __del__ raises (in the earlier repository,
+        has a collectable object whose __del__ raises (in the past,
         one revision collected it under its recording hook, suppressed the help
         text and printed the engine error), and the preflight never touches
         sys.unraisablehook."""
@@ -2479,7 +2479,7 @@ class ChangelogLanguageTests(unittest.TestCase):
     def test_preflight_argparse_error_with_closed_stdout(self):
         # Control: an unknown flag with the caller's stdout closed (runpy, as an
         # embedding caller) stays an ordinary argparse error: usage on stderr,
-        # exit 2, no traceback (in the earlier repository, one revision replayed
+        # exit 2, no traceback (in the past, one revision replayed
         # empty stdout first and crashed).
         preflight = SKILL_ROOT / "tools" / "preflight-changelog.py"
         driver = (
@@ -2489,7 +2489,7 @@ class ChangelogLanguageTests(unittest.TestCase):
             f"runpy.run_path({str(preflight)!r}, run_name='__main__')\n")
         # PYTHON_COLORS=0: Python 3.14 argparse colour detection probes the
         # closed stdout's fileno() while BUILDING the parser, as it also did
-        # on the preflight before the replay fix in the earlier repository;
+        # on the preflight before the replay fix in the past;
         # the subject here is the replay regression, not colour detection.
         result = subprocess.run([sys.executable, "-c", driver],
                                 capture_output=True, text=True,
@@ -2894,7 +2894,7 @@ class CitationsLinterTests(LinterTestCase):
     def test_spelled_out_cloud_controls_matrix_v5_flagged(self) -> None:
         # The spelled-out "Cloud Controls Matrix v5" form evades the
         # abbreviated "CCM v5" entry (no "CCM" substring); it needs its
-        # own denylist entry. In the earlier repository, a corpus sweep
+        # own denylist entry. In the past, a corpus sweep
         # surfaced five instances of this form that the abbreviated
         # entry had never caught.
         fixture = self.make_fixture(
@@ -2944,7 +2944,7 @@ class StandardsCurrencyTests(LinterTestCase):
         # The PCI DSS v4.0.1 currency migration widened the separator group (":",
         # "(", whitespace) to also accept a "v"-prefixed superseded label, so "PCI
         # DSS v4.0" (4.0 is superseded by 4.0.1 in the canonical register), which
-        # never fired in the earlier repository, now does.
+        # never fired in the past, now does.
         fixture = self.make_fixture(
             "standard-pci-v-prefixed-superseded.md",
             VALID_METADATA
@@ -2955,7 +2955,7 @@ class StandardsCurrencyTests(LinterTestCase):
 
     def test_superseded_marker_after_id_ending_in_parenthesis_flagged(self) -> None:
         # A register ID ending in ")" (ICAO Annex 17 (Chicago Convention),
-        # superseded "Edition 11") produced, in the earlier repository, a
+        # superseded "Edition 11") produced, in the past, a
         # pattern that could never match, because \b after ")" demands a
         # following word character.
         fixture = self.make_fixture(
@@ -2967,7 +2967,7 @@ class StandardsCurrencyTests(LinterTestCase):
         self.assertLinterFails(result, "ICAO Annex 17")
 
     def test_superseded_marker_ending_in_parenthesis_flagged(self) -> None:
-        # In the earlier repository, the marker side had the same boundary defect;
+        # In the past, the marker side had the same boundary defect;
         # the OWASP LLM Top 10 marker "2025 (v2.0)" ends in ")" and never matched.
         fixture = self.make_fixture(
             "standard-owasp-llm-marker-parenthesis.md",
@@ -3996,7 +3996,7 @@ class StandardsCurrencyTests(LinterTestCase):
                                    "merge base with refs/remotes/origin/main")
 
     def test_inherited_replace_ref_base_cannot_substitute_the_base(self) -> None:
-        # In the earlier repository, an inherited GIT_REPLACE_REF_BASE named refs that
+        # In the past, an inherited GIT_REPLACE_REF_BASE named refs that
         # hold a replacement outside refs/replace/, which the GIT_* denylist did not drop.
         root, base, tip = self._ratchet_history(self.RAISED_DOC, {"ISO/IEC 27001": 2},
                                                 {"ISO/IEC 27001": 1})
@@ -4007,8 +4007,8 @@ class StandardsCurrencyTests(LinterTestCase):
             "merge base with refs/remotes/origin/main")
 
     def test_grafts_cannot_substitute_a_parent(self) -> None:
-        # refs/remotes/origin/main is a sibling of the change on the base. In the earlier
-        # repository, a graft giving it the change as its parent made the change itself
+        # refs/remotes/origin/main is a sibling of the change on the base. In the past,
+        # a graft giving it the change as its parent made the change itself
         # the merge base, so the raised baseline was compared with itself and passed: from
         # an inherited GIT_GRAFT_FILE (a GIT_ variable the GIT_* denylist did not drop)
         # and from the repository's own info/grafts, which git 2.53 still honours under
@@ -4421,7 +4421,7 @@ class StandardsCurrencyTests(LinterTestCase):
 
     # The exit-code list, continued: guards for the listed conditions (and the listed
     # alternatives within one) that still had no test asserting their status. Behaviour is
-    # unchanged; each passed on the code it was written against in the earlier repository.
+    # unchanged; each passed on the code it was written against in the past.
     def test_exit_list_argparse_value_errors_exit_2(self) -> None:
         # Guard, exit 2 (argparse): --paths with no value, and a --coverage-mode or --format
         # value outside its choices.
@@ -4686,7 +4686,7 @@ class StandardsCurrencyTests(LinterTestCase):
 
     # The exit-code list, organized by main()'s handlers: guards for the causes the
     # reorganized list names for the first time. Behaviour is unchanged; each passed on
-    # the code it was written against in the earlier repository.
+    # the code it was written against in the past.
     def test_exit_list_base_ls_tree_record_malformed_or_non_ascii_id_exits_2(self) -> None:
         # Guard, exit 2 through the RatchetBaseError handler: _blob_at on an ls-tree record
         # that does not split into three fields ("is not a file"), or whose object id is not
@@ -5458,8 +5458,8 @@ class RefAbsenceClaimsTests(LinterTestCase):
             # Unclosed constructs leave text between the claim words.
             ('unclosed-link-title', 'X is [not](d "foo held in the reference base.'),
             ('unclosed-tag-attribute', 'X is not <span title="foo held in the reference base.'),
-            # The screen fails closed on markup it cannot read exactly. In
-            # the earlier repository, each row was HIDDEN (exit 0) before
+            # The screen fails closed on markup it cannot read exactly. In the past,
+            # each row was HIDDEN (exit 0) before
             # the screen failed closed on it.
             ('angle-destination-swallows-prose', "See [a](x<y) and X is not [held](z) in the reference base, so a>b)."),
             ('quoted-title-swallows-prose', "See [a](x 'y) and X is not [held](z) in the reference base. It's ok)."),
@@ -5813,8 +5813,8 @@ class PlaceholderLeakageTests(LinterTestCase):
             f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}",
         )
 
-    # -- the generated web manifest's narrow carve-out: in the earlier
-    # repository, the whole-file EXEMPT_FILES entry "corpus-link-manifest.md"
+    # -- the generated web manifest's narrow carve-out: in the past,
+    # the whole-file EXEMPT_FILES entry "corpus-link-manifest.md"
     # exempted every file of that name whole, so template link text leaking into
     # the manifest passed the gate. Only .web/corpus-link-manifest.md takes the
     # carve-out, and only for the literal .working/TODO.md path token in a row's
@@ -6309,8 +6309,8 @@ class IntraDocRefTests(LinterTestCase):
         # A section reference whose markdown link follows it ("see
         # section 9.9 in [foo](foo.md)") is a CROSS-doc reference
         # (gate 62's territory), so the intra-doc gate must not resolve
-        # it against this document's own headings. In the earlier
-        # repository, before the trailing-window extension, only a
+        # it against this document's own headings. In the past,
+        # before the trailing-window extension, only a
         # PRECEDING link suppressed the intra-doc check.
         body = (
             VALID_METADATA.replace("## Purpose", "## 1. Purpose")
@@ -7023,7 +7023,7 @@ class VersionBumpRecencyTests(LinterTestCase):
         )
 
     def test_bom_prefixed_version_on_line_1_refused_not_skipped(self) -> None:
-        # In the earlier repository, a UTF-8 BOM before a line-1 **Version:** made head_version
+        # In the past, a UTF-8 BOM before a line-1 **Version:** made head_version
         # return None, so the document left scope silently and a body change without a bump
         # passed (exit 0).
         bom = "\ufeff"
@@ -7066,7 +7066,7 @@ class VersionBumpRecencyTests(LinterTestCase):
         self.assertIn("OK: 1 versioned document(s) scanned", mid.stdout)
 
     def test_bom_refusal_covers_recency_exempt_directories(self) -> None:
-        # In the earlier repository, the walk applied the recency-only DEFAULT_EXEMPT_DIRS
+        # In the past, the walk applied the recency-only DEFAULT_EXEMPT_DIRS
         # skip before the BOM check, so a BOM file under .claude/ or references/, trees
         # the push-time checks D2 and D4 DO read, was never refused. The BOM scope covers
         # the D2/D4 markdown scope and is a superset of it. It applies only the
@@ -7125,7 +7125,7 @@ class VersionBumpRecencyTests(LinterTestCase):
             )
 
     def test_bom_symlink_gets_the_same_verdict_in_both_modes(self) -> None:
-        # In the earlier repository, explicit mode resolved a symlink before classifying
+        # In the past, explicit mode resolved a symlink before classifying
         # it while the walk classified the link's own path, so a BOM link.md pointing into
         # node_modules/ failed the walk (exit 1) and passed an explicit run (exit 0). Both
         # modes now take the stricter reading: a link is refused when EITHER its own path
@@ -7156,14 +7156,14 @@ class VersionBumpRecencyTests(LinterTestCase):
                 "3 markdown file(s) begin with a UTF-8 byte-order mark", result.stderr, mode,
             )
         # The link alone, given relative to the cwd as quick-guard.sh passes a changed file:
-        # refused under its own name, where in the earlier repository it passed.
+        # refused under its own name, where in the past it passed.
         alone = self._run_recency_bom(root, "link.md")
         self.assertEqual(alone.returncode, 1, alone.stdout + alone.stderr)
         self.assertIn("FAIL link.md: ", alone.stdout)
 
     def test_bom_scope_exclusions_are_root_anchored_in_both_modes(self) -> None:
         # The shared D2/D4 directory exclusions are anchored at the repository root, as the
-        # gates' path.startswith(prefix) is. A pin, not a fix: in the earlier repository the
+        # gates' path.startswith(prefix) is. A pin, not a fix: in the past the
         # code before this test already anchored them the same way, so the test passed on
         # that code, passes on the current code and exists to catch a future de-anchoring.
         # D2 and D4 read a nested governance/node_modules/ file, so a BOM file there is
@@ -7199,7 +7199,7 @@ class VersionBumpRecencyTests(LinterTestCase):
         # a dangling link (is_file is False), so a tree holding one still walks clean;
         # explicit mode never reaches classification, because guard_explicit_paths_cwd
         # refuses the missing resolved target with exit 2. The guard's refusal predates
-        # this test in the earlier repository and fails closed, so it stays; the test
+        # this test in the past and fails closed, so it stays; the test
         # passed on that earlier code, passes on the current code and pins both sides.
         root = self._recency_bom_repo([{
             "clean.md": "# Clean\n\n**Version:** 1.0.0\\\n**Date:** 2026-06-20\\\n\nBody.\n",
@@ -7219,7 +7219,7 @@ class VersionBumpRecencyTests(LinterTestCase):
         # walk refuses it (FAIL l_out.md, exit 1); explicit mode exits 2 first,
         # guard_explicit_paths_cwd refusing the resolved outside target. Both verdicts
         # are refusals; explicit mode's is the stricter, fail-closed one, and it
-        # predates this test in the earlier repository and stays.
+        # predates this test in the past and stays.
         import shutil
         import tempfile
 
@@ -7244,7 +7244,7 @@ class VersionBumpRecencyTests(LinterTestCase):
 
     def test_explicit_symlink_is_recency_queried_under_its_own_name(self) -> None:
         # Classifying an explicit symlink as named also changes which recency history it
-        # queries. In the earlier repository, explicit mode resolved the link first, so a
+        # queries. In the past, explicit mode resolved the link first, so a
         # link argument to a stale versioned document reported FAIL under the TARGET's name
         # (exit 1 here). Now the link is recency-queried under its own name, exactly as the
         # walk queries it: the untracked link governance/l_v2.md has no history of its own
@@ -7278,7 +7278,7 @@ class VersionBumpRecencyTests(LinterTestCase):
 
     def test_symlink_loop_is_a_finding_never_a_crash_or_skip(self) -> None:
         # node_modules/loop.md -> loop.md is out of the BOM scope by its own path, so
-        # in the earlier repository classify_markdown resolved it; non-strict resolve()
+        # in the past classify_markdown resolved it; non-strict resolve()
         # raises on a loop through Python 3.12 (CI runs 3.11), crashing the walk, and
         # on 3.13+ returns the loop unresolved, where is_file() is False and the walk
         # skipped it silently. The gate now detects a loop by its stat errno (ELOOP,
@@ -7309,7 +7309,7 @@ class VersionBumpRecencyTests(LinterTestCase):
     @unittest.skipIf(os.geteuid() == 0, "root ignores directory permission bits")
     def test_unreadable_directory_fails_the_walk_closed(self) -> None:
         # Path.rglob suppresses the traversal error on an existing-but-unlistable
-        # directory, so in the earlier repository a BOM file inside one passed unseen
+        # directory, so in the past a BOM file inside one passed unseen
         # (fail open; main behaved the same). The walk now uses os.walk with a raising
         # onerror, the guardrails .claude/skills/corpus-management/tools/_walk.py
         # pattern, and exits 2 naming the directory instead of reporting OK over a
@@ -7332,8 +7332,8 @@ class VersionBumpRecencyTests(LinterTestCase):
     def test_unsearchable_directory_child_fails_closed_in_both_modes(self) -> None:
         # A directory with read but not execute permission (mode 0444) is
         # listable, so os.walk's raising onerror never fires; stat on each
-        # child then fails with EACCES, which is_file() swallowed in the earlier
-        # repository, so a BOM file inside classified as a skip and the walk
+        # child then fails with EACCES, which is_file() swallowed in the past,
+        # so a BOM file inside classified as a skip and the walk
         # reported OK over it (fail open). classify_markdown's fail-closed stat
         # now raises on any stat error other than ENOENT and the walk exits 2
         # naming the child. Explicit mode fails closed too: the guard cannot
@@ -7362,7 +7362,7 @@ class VersionBumpRecencyTests(LinterTestCase):
     @unittest.skipIf(os.geteuid() == 0, "root ignores file permission bits")
     def test_unreadable_regular_file_fails_closed_in_both_modes(self) -> None:
         # A regular file at mode 000 passes the stat (stat needs only search
-        # permission on the parents) and fails at read. In the earlier repository
+        # permission on the parents) and fails at read. In the past
         # the walk already exited 2, but through a message that called the file a
         # directory; explicit mode let the PermissionError escape as a traceback
         # with exit 1, the findings code. Both modes now exit 2 through the one
@@ -8252,7 +8252,7 @@ class PreflightVersionDateTests(LinterTestCase):
     def _assert_filename_parity(self, name: str) -> None:
         # The aid must predict D4 EXACTLY for any filename. Both enumerate with -z (never quoted),
         # so a stale-dated bump of `name` must FLAG in both (aid rc 1, D4 rc 1), regardless of
-        # core.quotePath. In the earlier repository, the pre-fix isascii()/quoted-path handling
+        # core.quotePath. In the past, the pre-fix isascii()/quoted-path handling
         # diverged.
         tmp, sp, shutil = self._repo()
         try:
@@ -8271,18 +8271,18 @@ class PreflightVersionDateTests(LinterTestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
     def test_non_ascii_filename_flagged_matches_d4(self) -> None:
-        # An accented .md name; under core.quotePath=false the earlier repository's isascii()
+        # An accented .md name; under core.quotePath=false the earlier isascii()
         # skip was a FALSE NEGATIVE (aid cleared while D4 flagged). Now both flag.
         self._assert_filename_parity("politique-securité.md")
 
     def test_quote_char_filename_flagged_matches_d4(self) -> None:
-        # An ASCII name containing a double-quote. Git quotes it by default, so in the earlier
-        # repository D4's endswith(".md") wrongly exempted it (FALSE POSITIVE for the aid); -z
+        # An ASCII name containing a double-quote. Git quotes it by default, so in the past
+        # D4's endswith(".md") wrongly exempted it (FALSE POSITIVE for the aid); -z
         # fixes both.
         self._assert_filename_parity('a"b.md')
 
     def test_git_trace2_event_writes_nothing(self) -> None:
-        # In the earlier repository, an inherited GIT_TRACE2_EVENT=<path> made the aid's git
+        # In the past, an inherited GIT_TRACE2_EVENT=<path> made the aid's git
         # subprocesses WRITE a trace file, breaking the read-only contract. The module-init scrub
         # of GIT_TRACE* must stop that write.
         import subprocess as sp2, tempfile, os as _os
@@ -8402,8 +8402,8 @@ class PreflightVersionDateTests(LinterTestCase):
             shutil.rmtree(cfgdir, ignore_errors=True)
 
     def test_non_utf8_filename_scope_error_matches_d4(self) -> None:
-        # A non-UTF-8 filename -> both the aid and D4 must scope-error (2), never traceback (in the
-        # earlier repository D4 crashed with exit 1 while the aid cleanly exited 2).
+        # A non-UTF-8 filename -> both the aid and D4 must scope-error (2), never traceback (in the past
+        # D4 crashed with exit 1 while the aid cleanly exited 2).
         import os as _os
         tmp, sp, shutil = self._repo()
         try:
@@ -8423,7 +8423,7 @@ class PreflightVersionDateTests(LinterTestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
     def test_pathspec_magic_root_filename_flagged_matches_d4(self) -> None:
-        # In the earlier repository, a root filename beginning with pathspec magic (":(literal)...")
+        # In the past, a root filename beginning with pathspec magic (":(literal)...")
         # was read by D4's history lookup as a pathspec -> no commit found -> cleared 0, diverging
         # from the aid (1). The :(top,literal) pathspec fix makes D4 flag it too.
         tmp, sp, shutil = self._repo()
@@ -8442,7 +8442,7 @@ class PreflightVersionDateTests(LinterTestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
     def test_ascii_output_encoding_no_crash(self) -> None:
-        # In the earlier repository, printing a finding for a non-ASCII path under
+        # In the past, printing a finding for a non-ASCII path under
         # PYTHONIOENCODING=ascii raised UnicodeEncodeError (traceback exit 1). backslashreplace on
         # stdout/stderr must prevent that: the aid still flags (rc 1) and prints no traceback.
         import subprocess as sp2, os as _os
@@ -8465,7 +8465,7 @@ class PreflightVersionDateTests(LinterTestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
     def test_diff_relative_from_subdir_parity(self) -> None:
-        # In the earlier repository, with diff.relative=true and invocation from an unrelated
+        # In the past, with diff.relative=true and invocation from an unrelated
         # subdir, D4's diff returned subdir-relative/empty -> "no files changed" (0) while the aid
         # (--no-relative) flagged 1. D4's --no-relative makes both root-relative and in parity.
         tmp, sp, shutil = self._repo()
@@ -8488,7 +8488,7 @@ class PreflightVersionDateTests(LinterTestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
     def test_d4_literal_pathspecs_env_neutralized(self) -> None:
-        # In the earlier repository, GIT_LITERAL_PATHSPECS=1 made D4's :(top,literal) history pathspec
+        # In the past, GIT_LITERAL_PATHSPECS=1 made D4's :(top,literal) history pathspec
         # match literal text -> no commit -> cleared 0. D4 now unsets the pathspec-mode env vars, so it
         # flags.
         import os as _os
@@ -8509,7 +8509,7 @@ class PreflightVersionDateTests(LinterTestCase):
 
     def test_rename_non_utf8_to_utf8_scope_error_matches_d4(self) -> None:
         # Renaming a non-UTF-8 name to UTF-8; with --no-renames on both, the enum exposes the
-        # undecodable source and BOTH scope-error (2). In the earlier repository, without --no-renames
+        # undecodable source and BOTH scope-error (2). In the past, without --no-renames
         # D4 saw only the valid destination and cleared 0.
         import os as _os
         tmp, sp, shutil = self._repo()
@@ -8530,7 +8530,7 @@ class PreflightVersionDateTests(LinterTestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
     def test_no_common_ancestor_scope_error_matches_d4(self) -> None:
-        # An unrelated base (no common ancestor) -> in the earlier repository the aid compared against
+        # An unrelated base (no common ancestor) -> in the past the aid compared against
         # the ref directly (1) while D4 rejects the range (2). The aid now scope-errors too.
         tmp, sp, shutil = self._repo()
         try:
@@ -8553,7 +8553,7 @@ class PreflightVersionDateTests(LinterTestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
     def test_git_absent_from_path_scope_error(self) -> None:
-        # In the earlier repository, git not on PATH raised an uncaught FileNotFoundError (traceback
+        # In the past, git not on PATH raised an uncaught FileNotFoundError (traceback
         # exit 1); the git() wrapper now translates the launch OSError into a clean scope error (exit
         # 2).
         import subprocess as sp2, os as _os
@@ -8575,7 +8575,7 @@ class PreflightVersionDateTests(LinterTestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
     def test_index_stage_prefix_filenames_flagged(self) -> None:
-        # In the earlier repository, a root filename beginning with an index-stage prefix (0:/1:/2:/3:)
+        # In the past, a root filename beginning with an index-stage prefix (0:/1:/2:/3:)
         # was misparsed by the ":<path>" index read as ":<stage>:<path>" and silently skipped. The
         # explicit ":0:<path>" form fixes it, so the aid reads the blob and flags in parity with D4.
         for prefix in ("0", "1", "2", "3"):
@@ -8612,7 +8612,7 @@ class PreflightVersionDateTests(LinterTestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
     def test_bad_pack_root_scope_error(self) -> None:
-        # In the earlier repository, an unresolvable AIQT_PACK_ROOT made the module-level
+        # In the past, an unresolvable AIQT_PACK_ROOT made the module-level
         # bootstrap import traceback (exit 1); it must now be a clean scope error (exit 2).
         import subprocess as sp2, os as _os
         tmp, sp, shutil = self._repo()
@@ -8633,7 +8633,7 @@ class PreflightVersionDateTests(LinterTestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
     def test_d4_log_output_encoding_neutralized(self) -> None:
-        # In the earlier repository, i18n.logOutputEncoding=UTF-16LE made D4's %cI output non-UTF-8
+        # In the past, i18n.logOutputEncoding=UTF-16LE made D4's %cI output non-UTF-8
         # (embedded NULs) -> date parse failed -> D4 skipped. --encoding=UTF-8 forces UTF-8 output.
         tmp, sp, shutil = self._repo()
         try:
@@ -8650,7 +8650,7 @@ class PreflightVersionDateTests(LinterTestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
     def test_missing_d4_module_scope_error(self) -> None:
-        # The D4 importlib load runs outside the bootstrap guard; in the earlier repository a missing
+        # The D4 importlib load runs outside the bootstrap guard; in the past a missing
         # D4 (or lint_common) tracebacked (exit 1). The guarded load now scope-errors (exit 2).
         import subprocess as sp2, tempfile, shutil as sh, os as _os
         tmp, sp, shutilx = self._repo()
@@ -8704,7 +8704,7 @@ class PreflightVersionDateTests(LinterTestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
     def test_syntax_error_in_dependency_scope_error(self) -> None:
-        # In the earlier repository, a SyntaxError (unresolved merge) in a loaded dependency escaped
+        # In the past, a SyntaxError (unresolved merge) in a loaded dependency escaped
         # the import guards -> traceback. The guards now include SyntaxError -> clean exit 2.
         import subprocess as sp2, tempfile, shutil as sh, os as _os
         tmp, sp, shutilx = self._repo()
@@ -8731,7 +8731,7 @@ class PreflightVersionDateTests(LinterTestCase):
             sh.rmtree(toolcopy, ignore_errors=True)
     def test_corrupt_dependency_bytecode_scope_error(self) -> None:
         # A corrupt .pyc raises EOFError (truncated payload) or ValueError (bad marshal) at
-        # import; in the earlier repository these escaped the guards -> traceback. Both guards
+        # import; in the past these escaped the guards -> traceback. Both guards
         # now catch these -> exit 2.
         # Proxy: inject a raise at import into a dependency (the guard catches the exception type
         # regardless of whether it came from a .pyc or the .py).
@@ -8762,7 +8762,7 @@ class PreflightVersionDateTests(LinterTestCase):
 
     def test_git_config_redirect_still_detects_partial_clone(self) -> None:
         # GIT_CONFIG=/dev/null redirects the `git config` promisor query, hiding the partial clone ->
-        # in the earlier repository the aid treated an unavailable base blob as absent (aid=0) while D4
+        # in the past the aid treated an unavailable base blob as absent (aid=0) while D4
         # flagged. Scrubbing GIT_CONFIG makes the config query see the repo's promisor -> scope-error
         # (2).
         import subprocess as sp, tempfile, glob, os as _os, shutil as _sh
@@ -9213,7 +9213,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         return mod.scan_text(doc, set(range(1, doc.count("\n") + 1)), resolver)
 
     def _assert_list_header(self, first):
-        # identity_key drops the spaces around "/"; in the earlier repository a spaced
+        # identity_key drops the spaces around "/"; in the past a spaced
         # LIST_HEADERS entry therefore never matched and its table was read as matrix-form,
         # with its rows never scanned.
         got = self._scan_header(f"| {first} | Relevant Clause | Mapping |", "| NIST SP 800-57 | Keys | Keys |")
@@ -9408,7 +9408,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         self.assertEqual(self._warned(out), [], out)
 
     def test_alias_keys_are_in_case_insensitive_order(self) -> None:
-        # In the earlier repository three older pairs were out of order; the file's own rule keeps
+        # In the past three older pairs were out of order; the file's own rule keeps
         # the block sorted.
         import json
 
@@ -9475,7 +9475,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         return [(ln, cite) for ln, _, cite in found]
 
     def test_free_text_full_form_exact_match(self) -> None:
-        # A free-text segment's full form reaches the exact lookups too. In the earlier repository
+        # A free-text segment's full form reaches the exact lookups too. In the past
         # it also passed on the checker's first version; it pins the free-text path of the
         # full-form change.
         got = self._scan_rows(
@@ -9503,7 +9503,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
     WP249 = "Article 29 Working Party Opinion 2/2017 on data processing at work (WP 249)"
 
     def test_article_29_working_party_citation_is_looked_up(self) -> None:
-        # In the earlier repository the leading "Article" was read as a provision, so the citation
+        # In the past the leading "Article" was read as a provision, so the citation
         # split to nothing and was never checked.
         header = "| Framework | Reference | Regulatory |"
         head = self._doc(
@@ -9517,7 +9517,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
             self.assertIn(f"alignment-table row {self.WP249!r}", warned[0])
             self.assertIn("citation-list cell 'Article 29 Working Party Opinion 2/2017'", warned[1])
         with self.subTest(register="registered"):
-            # In the earlier repository it also passed before the fix (both citations were
+            # In the past it also passed before the fix (both citations were
             # dropped unchecked); now it pins that the row's WP number and the free-text Opinion
             # designator match the WP249 row.
             rows = self.ROWS + (
@@ -9536,7 +9536,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
             # After another citation the words are that citation's provision: GDPR resolves.
             ("| GDPR Article 29 Working Party guidance | - | - |", []),
             ("| Other | - | DORA Art. 9; GDPR Article 29 Working Party guidance |", []),
-            # The possessive still starts with the body name. In the earlier repository it also
+            # The possessive still starts with the body name. In the past it also
             # passed on the checker's first version.
             ("| Article 29 Working Party's Opinion 2/2017 | - | - |",
              [(7, "Article 29 Working Party's Opinion 2/2017")]),
@@ -9559,7 +9559,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
             f"| {title} (v2.0) | Devices | - |",
             # A WP number the ICO row does not carry is kept.
             f"| {title} (WP 249) | Devices | - |",
-            # Punctuation after the parenthetical (a class the earlier repository left unpinned).
+            # Punctuation after the parenthetical (a class an earlier version left unpinned).
             f"| {title} (June 2024): | Devices | - |",
             # Free text: a control code after the full title is removed from the full form too.
             "| Other | - | GDPR Art. 88; ICO guidance: Monitoring workers (June 2024) LOG-05 |",
@@ -9573,7 +9573,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         self.assertEqual(got, [(7, self.ICO_SERIES), (11, self.ICO_SERIES), (14, "ICO guidance")])
 
     def test_full_form_keeps_a_jurisdiction_status_or_multi_word_capitals_parenthetical(self) -> None:
-        # In the earlier repository the acronym item accepted any capitals run, so these were
+        # In the past the acronym item accepted any capitals run, so these were
         # dropped and the full-title alias registered them; now they stay and the series name
         # warns. The last three rows pin the items a mutant could remove unnoticed. "SMEs" and
         # "AICM" are not this title's registered acronyms, so they are kept too. Opinion 2/2017 and
@@ -9594,7 +9594,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
 
     def test_article_29_full_form_matches_a_registered_designator(self) -> None:
         # The stripped form ends at the inner "Article 35", so only the full form's WP number
-        # can reach the WP248 row; the earlier repository's main branch dropped the citation
+        # can reach the WP248 row; the earlier main branch dropped the citation
         # unchecked.
         got = self._scan_rows(
             "| Article 29 Working Party Guidelines on DPIA under Article 35 (WP 248) | DPIA | - |",
@@ -9608,7 +9608,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         )
 
     def test_article_29_full_form_needs_every_wp_number_registered(self) -> None:
-        # In the earlier repository one registered designator anywhere in the full form registered
+        # In the past one registered designator anywhere in the full form registered
         # it; now only WP numbers count, at least one is needed, and every one must be registered.
         # The register here has neither WP999 nor the consent guidelines, but, like the real
         # register, an EDPB Guidelines 07/2020 row.
@@ -9618,7 +9618,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
             "| Article 29 Working Party Guidelines on consent under Article 7 "
             "(replaced by EDPB Guidelines 07/2020) | - | - |",
             "| Article 29 Working Party Guidelines on DPIA under Article 35 (WP 248) | DPIA | - |",
-            # In the earlier repository the stripped-form designator fallback ignored the issuing
+            # In the past the stripped-form designator fallback ignored the issuing
             # body.
             "| EU Unknown Act (WP 248) | DPIA | - |",
             register_rows=self.ROWS + (self.WP248_ROW, edpb),
@@ -9630,7 +9630,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         ])
 
     def test_article_29_colon_before_the_title_is_not_a_provision(self) -> None:
-        # In the earlier repository ": " after the body name introduced the document and
+        # In the past ": " after the body name introduced the document and
         # stripped it, leaving the not-citable body name, so an unregistered WP249 citation
         # gave no finding.
         cite = "Article 29 Working Party: Opinion 2/2017 on data processing at work (WP 249)"
@@ -9648,7 +9648,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
     TBS_ADM_ROW = ("Canada TBS Directive on Automated Decision-Making", "2019", "-")
 
     def test_chapter_is_a_provision_tail(self) -> None:
-        # In the earlier repository "Chapter" was not a provision word, so "EU AI Act Chapter IX"
+        # In the past "Chapter" was not a provision word, so "EU AI Act Chapter IX"
         # warned.
         rows = (
             "| EU AI Act Chapter IX | Post-market monitoring | - |",
@@ -9664,7 +9664,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         self.assertEqual(self._scan_rows(rows[0]), [(7, "EU AI Act")])
 
     def test_provision_inside_a_parenthetical_is_kept(self) -> None:
-        # In the earlier repository the provision tail was cut inside an open parenthesis, so the
+        # In the past the provision tail was cut inside an open parenthesis, so the
         # citation was reported truncated at "(11 CCR Div 6".
         name = "California CCPA ADMT and risk-assessment regulations (11 CCR Div 6 Ch 1 Arts 10-11)"
         mod = self._module()
@@ -9681,7 +9681,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         )
 
     def test_leading_jurisdiction_label_names_the_instrument_after_it(self) -> None:
-        # In the earlier repository "Canada: " was read as a provision tail, leaving the
+        # In the past "Canada: " was read as a provision tail, leaving the
         # not-citable "Canada" and hiding the instrument.
         mod = self._module()
         cite = "Canada: TBS Directive on Automated Decision-Making"
@@ -9700,7 +9700,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
             [(7, "ISED Voluntary Code (2023)"), (8, "TBS Directive on Unknown Systems"), (9, "Unknown Act"),
              (10, "ACME")],
         )
-        # Without its row the instrument is now reported; in the earlier repository it gave no
+        # Without its row the instrument is now reported; in the past it gave no
         # finding.
         self.assertEqual(self._scan_rows(rows[0]), [(7, "ISED Voluntary Code (2023)"),
                                                     (7, "TBS Directive on Automated Decision-Making")])
@@ -9714,7 +9714,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
     )
 
     def test_basc_security_standard_without_international(self) -> None:
-        # In the earlier repository the umbrella pattern required "International", and a first
+        # In the past the umbrella pattern required "International", and a first
         # fix sent 6.0.3-only forms to the 6.0.2 row and expected that; each numbered standard
         # now resolves to its own row, and the combined form needs both rows.
         rows = (
@@ -9765,7 +9765,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
                 self.assertEqual(resolver.exact_row(cite), row)
 
     def test_chapter_needs_a_whole_numeral(self) -> None:
-        # In the earlier repository "[IVX\d]" read any word that starts with I, V or X as a
+        # In the past "[IVX\d]" read any word that starts with I, V or X as a
         # chapter number and missed numerals such as L.
         mod = self._module()
         for cite in ("Chapter Implementation Guide", "Widget Act Chapter Values", "Chapter XYZ Rules"):
@@ -9783,7 +9783,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         )
 
     def test_aeo_eu_ucc_article_38_alias(self) -> None:
-        # In the earlier repository the logistics annex form was a false finding, although the EU
+        # In the past the logistics annex form was a false finding, although the EU
         # UCC row exists and Article 38 UCC sets AEO status.
         ucc = ("EU UCC", "Regulation 952/2013", "-")
         rows = ("| AEO (EU UCC Art 38) | Customs | - |", "| AEO (Unknown Code Art 38) | - | - |")
@@ -9791,7 +9791,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         self.assertEqual(self._scan_rows(rows[0]), [(7, "AEO (EU UCC Art 38)")])
 
     def test_label_cut_at_a_colon_reports_the_full_form(self) -> None:
-        # In the earlier repository a bare agency label before a colon was reported alone
+        # In the past a bare agency label before a colon was reported alone
         # ("FINTRAC", "FMCSA"); a label that is not a citation on its own now gives the full
         # form, and the text after the colon decides whether it is registered.
         rows = (
@@ -9809,7 +9809,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         ])
 
     def test_registered_label_before_a_colon_keeps_its_tail(self) -> None:
-        # In the earlier repository after_label ran before the register lookup, so a
+        # In the past after_label ran before the register lookup, so a
         # registered name that the shape heuristic calls not citable was resolved by its
         # title and reported as the full form.
         registered = self.ROWS + (
@@ -9834,7 +9834,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
                 self.assertIsNone(resolver.after_label(label, f"{label}: Some Title 2020"))
 
     def test_agency_label_is_reported_without_reporting_descriptive_text(self) -> None:
-        # In the earlier repository a previous fix added the agencies to not_citable.exact,
+        # In the past a previous fix added the agencies to not_citable.exact,
         # which silenced "CBP: Unknown Programme" and the bare agency rows. Agency labels are
         # now their own list: reported bare, and before a colon by the full form unless the
         # text after it is registered; a not-citable label with no citation after the colon
@@ -9872,7 +9872,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
                     mod.load_aliases(json.dumps({"schema_version": 1, "agency_labels": bad}))
 
     def test_agency_label_is_reported_bare_in_any_case_or_shape(self) -> None:
-        # In the earlier repository the bare-name branch applied the not_citable shape
+        # In the past the bare-name branch applied the not_citable shape
         # heuristic before agency_label, so a lowercase agency ("cbp") or a configured
         # mixed-case one ("Customs Bureau") was silent while its colon form was reported.
         # Exclusion handling still comes first.
@@ -9899,7 +9899,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
 
     def test_agency_label_may_not_also_be_not_citable(self) -> None:
         # A label in both agency_labels and not_citable.exact would have silenced the bare
-        # agency in the earlier repository's previous version, whose _unregistered read
+        # agency in a previous version, whose _unregistered read
         # not_citable alone; _unregistered now reads agency_label first, but the two lists
         # would contradict each other, so load_aliases refuses the overlap.
         import json
@@ -9928,7 +9928,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         self.assertEqual(self._scan_rows(*rows), [(7, "Note: Unknown Act 2020")])
 
     def test_paren_tail_is_cut_outside_parentheses_only(self) -> None:
-        # In the earlier repository paren_tail_ok cut the text after a parenthetical at a
+        # In the past paren_tail_ok cut the text after a parenthetical at a
         # provision inside a further parenthetical, so the name never reached exact_row.
         mod, resolver = self._resolver(extra_aliases={"GDPR Guide (Art 5 edition)": "EU GDPR"})
         row = mod.identity_key("EU GDPR")
@@ -9938,12 +9938,12 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
 
     def test_abbreviated_article_29_residual_is_still_dropped(self) -> None:
         # Pins a documented residual: "Art." is still read as a provision, so this unregistered
-        # citation is stripped to nothing and not checked. In the earlier repository it passed
+        # citation is stripped to nothing and not checked. In the past it passed
         # both before and after the fix.
         self.assertEqual(self._scan_rows("| Art. 29 Working Party Opinion 2/2017 | - | - |"), [])
 
     def test_true_provision_tails_are_still_stripped(self) -> None:
-        # Guard cases: these pin behaviour the earlier repository already had, so there they
+        # Guard cases: these pin behaviour an earlier version already had, so there they
         # passed both before and after the fix.
         rows = self.ROWS + (("US HIPAA", "1996", "-"),)
         header = "| Framework | Reference | Regulatory |"
@@ -9982,8 +9982,8 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         )
 
     def test_terminal_acronym_is_dropped_only_through_an_allowlist_source(self) -> None:
-        # A terminal acronym is dropped only through an allowlist source (the earlier
-        # repository used a status-word denylist). Each source drops a parenthetical that
+        # A terminal acronym is dropped only through an allowlist source (an earlier version
+        # used a status-word denylist). Each source drops a parenthetical that
         # names the title's own row; the rule is reported. There is no glossary source, so
         # "EPDP" is not one.
         mod, resolver = self._resolver(
@@ -10019,7 +10019,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         self.assertEqual(got, [(9, self.ICO_SERIES), (10, self.ICO_SERIES)])
 
     def test_umbrella_pattern_does_not_register_an_acronym(self) -> None:
-        # In the earlier repository a capitals word an umbrella pattern matched was dropped
+        # In the past a capitals word an umbrella pattern matched was dropped
         # after any title under that umbrella. Only a Standard ID or curated alias key counts
         # now.
         title = "Fixture Rules 9: Monitoring"
@@ -10042,7 +10042,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         self.assertEqual(resolver.acronym_source("FRX", row), "registered")
 
     def test_designator_item_is_dropped_only_for_its_own_row(self) -> None:
-        # In the earlier repository a WP number or designator item was dropped after any registered
+        # In the past a WP number or designator item was dropped after any registered
         # name. Now the name's row must carry that (body, designator) pair. Rows 16-18 cross to
         # another row of the same body, row 19 is the row's own designator (control), and row 20 is
         # a WP number named in an EDPB row's Standard ID.
@@ -10079,7 +10079,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         ])
 
     def test_month_names_need_a_word_boundary_in_parenthetical_items(self) -> None:
-        # In the earlier repository "(?:Jan|...|Dec)[a-z]*" read "Decision", "Marketing" and
+        # In the past "(?:Jan|...|Dec)[a-z]*" read "Decision", "Marketing" and
         # "Novel" as months, so these parentheticals were dropped as dates. A word after each
         # remaining abbreviation is pinned too.
         dated = ("Decision 2024", "Marketing 2024", "Novel 2024", "Junk 2024", "Mayor 2024",
@@ -10091,7 +10091,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         self.assertEqual(got, [(7 + n, self.ICO_SERIES) for n in range(len(dated))])
 
     def test_month_names_need_a_word_boundary_in_the_wp_tail(self) -> None:
-        # In the earlier repository the same month group let WP_TAIL accept
+        # In the past the same month group let WP_TAIL accept
         # "(WP 248) Decision 2017", so text after the last WP number registered the citation.
         stem = "Article 29 Working Party Guidelines on DPIA under Article 35"
         got = self._scan_rows(
@@ -10122,7 +10122,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         ])
 
     def test_version_tail_is_removed_before_the_parenthetical_is_judged(self) -> None:
-        # In the earlier repository strip_version removed the year or version and then the
+        # In the past strip_version removed the year or version and then the
         # status parenthetical, so these registered through the full-title alias.
         warned = self._scan_rows(
             *(f"| {self.ICO_TITLE} {tail} | Devices | - |"
@@ -10143,7 +10143,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
     )
 
     def test_designators_are_matched_within_their_issuing_body(self) -> None:
-        # In the earlier repository a non-WP designator registered for an EDPB row registered
+        # In the past a non-WP designator registered for an EDPB row registered
         # the same designator from the Article 29 Working Party, and vice versa.
         got = self._scan_rows(
             "| Article 29 Working Party Guidelines 07/2020 on controllers | - | - |",
@@ -10201,7 +10201,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         ])
 
     def test_parenthetical_acronym_needs_its_own_row_without_a_provision_tail(self) -> None:
-        # In the earlier repository, with no provision tail, the full-form check was skipped,
+        # In the past, with no provision tail, the full-form check was skipped,
         # and the stripped form tried each parenthetical's inner text, so "(HIPAA)" and
         # "(GDPR)" registered any name through the HIPAA and GDPR rows. The row-aware rule
         # applies now.
@@ -10225,7 +10225,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         ])
 
     def test_article_29_wp_number_rule_applies_without_a_provision_tail(self) -> None:
-        # In the earlier repository, with no provision tail, an Article 29 Working Party
+        # In the past, with no provision tail, an Article 29 Working Party
         # citation registered on any one registered WP number, while the same tails after
         # "under Article 35" took the stricter full-form rule. Both now take it.
         stem = "Article 29 Working Party Guidelines on DPIA"
@@ -10247,7 +10247,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         ])
 
     def test_lowercase_wp_number_takes_the_article_29_rule(self) -> None:
-        # In the earlier repository WP_NUMBER was case-sensitive while DESIGNATOR and WP_TAIL
+        # In the past WP_NUMBER was case-sensitive while DESIGNATOR and WP_TAIL
         # read re.I, so a lowercase WP number fell back to the any-one-designator rule.
         stem = "Article 29 Working Party Guidelines on DPIA"
         got = self._scan_rows(
@@ -10280,7 +10280,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
     )
 
     def test_parenthetical_acronym_registers_after_its_rows_words(self) -> None:
-        # In the earlier repository a first fix let the acronym count only after a Standard ID
+        # In the past a first fix let the acronym count only after a Standard ID
         # or alias of its row, which registers the citation by itself, so these corpus forms
         # (healthcare annex EU MDR and EU IVDR rows, SSPM CSA STAR row) and the spelled-out CCM
         # name became findings. The name before the parenthetical now needs only to be made of
@@ -10316,7 +10316,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         self.assertTrue(resolver.paren_names_row("Cloud Security Alliance Cloud Controls Matrix", "CCM"))
 
     def test_parenthetical_acronym_needs_an_accepted_tail(self) -> None:
-        # In the earlier repository the acronym counted whatever followed it, so
+        # In the past the acronym counted whatever followed it, so
         # "(MDR) Unregistered Act" and "(MDR) 2017/999" registered. Now only nothing, an
         # edition or date, a provision tail, or an instrument number of the acronym's row.
         got = self._scan_rows(
@@ -10348,7 +10348,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         self.assertFalse(resolver.paren_names_row("", "HIPAA", " Unregistered Act"))
 
     def test_parenthetical_acronym_registers_common_phrasings(self) -> None:
-        # In the earlier repository these genuine phrasings (the EU privacy annex, the
+        # In the past these genuine phrasings (the EU privacy annex, the
         # acquisition manifest) stopped registering after a previous fix. Function words, years
         # and the row's own instrument number are ignored, a plural reads as its singular,
         # "European" reads as the "EU" of an EU row, and a name of row words whose initials give
@@ -10395,7 +10395,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         ])
 
     def test_row_words_read_the_topic_title_only(self) -> None:
-        # In the earlier repository the whole UK GDPR Topic cell, a description of the retained
+        # In the past the whole UK GDPR Topic cell, a description of the retained
         # law, was read, so names built from it registered.
         got = self._scan_rows(
             "| Retained (GDPR) | - | - |",
@@ -10416,7 +10416,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         self.assertNotIn("use", words)
 
     def test_acronym_initials_alone_do_not_name_the_row(self) -> None:
-        # In the earlier repository a run spelling CSA counted as the whole name. A row word
+        # In the past a run spelling CSA counted as the whole name. A row word
         # outside the run, and initials giving the parenthetical's acronym, are now required.
         got = self._scan_rows(
             "| Consumer Safety Act (STAR) | - | - |",
@@ -10443,7 +10443,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         self.assertTrue(resolver.paren_names_row("NIST Cybersecurity Framework", "CSF"))
 
     def test_function_words_give_no_acronym_letters(self) -> None:
-        # In the earlier repository the initials were taken from every word, so an exempt
+        # In the past the initials were taken from every word, so an exempt
         # "and" or "to" supplied a letter of the acronym.
         got = self._scan_rows(
             "| Trust and Risk (STAR) | - | - |",
@@ -10468,7 +10468,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         ])
 
     def test_parenthetical_acronym_whole_tail_is_judged(self) -> None:
-        # The stripped form ends at the parenthetical, and in the earlier repository the tail
+        # The stripped form ends at the parenthetical, and in the past the tail
         # rule accepted whatever followed a provision word, so text after "Annex I" or ": " was
         # never judged. The tail is now read from the full form.
         got = self._scan_rows(
@@ -10497,7 +10497,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         self.assertTrue(resolver.paren_names_row(name, "MDR", " Annex I, Recital 26"))
 
     def test_long_standard_id_needs_its_words_beside_the_parenthetical(self) -> None:
-        # In the earlier repository a name of any non-family words of a long Article 29 Working
+        # In the past a name of any non-family words of a long Article 29 Working
         # Party Standard ID registered through it. A name of Standard ID words now has to carry
         # every Standard ID word the parenthetical does not.
         wp216 = ("WP216 (Article 29 Working Party Opinion 05/2014 on Anonymisation Techniques)",
@@ -10540,7 +10540,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         ])
 
     def test_parenthetical_acronym_registers_numbered_and_titled_forms(self) -> None:
-        # Common forms that registered on the earlier repository's main branch warned after a
+        # Common forms that registered on the earlier main branch warned after a
         # previous fix: a name with the row's own instrument number, a tail that makes a
         # registered name with the parenthetical, and a possessive.
         hipaa = "Health Insurance Portability and Accountability Act"
@@ -10565,7 +10565,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         ])
 
     def test_acronym_runs_and_initials_use_content_words_once(self) -> None:
-        # In the earlier repository a run was built over every word, so "Consumer Safety and"
+        # In the past a run was built over every word, so "Consumer Safety and"
         # spelled CSA, and a repeated word gave its initial twice.
         got = self._scan_rows(
             "| Consumer Safety and Cloud Matrix (CCM) | - | - |",
@@ -10581,7 +10581,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         ])
 
     def test_parenthetical_acronym_tail_drops_the_rows_own_designation(self) -> None:
-        # In the earlier repository the library's own "Name (ACR): Regulation (EU) N/N" form
+        # In the past the library's own "Name (ACR): Regulation (EU) N/N" form
         # warned, since only the number was removed from the tail. The docstring's
         # title-after-a-provision example truly warns.
         got = self._scan_rows(
@@ -10637,7 +10637,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         self.assertEqual(got, [(9, "Practice (ABC)")])
 
     def test_function_word_breaks_an_acronym_run(self) -> None:
-        # In the earlier repository a run skipped a function word, so
+        # In the past a run skipped a function word, so
         # "Cloud Security and Alliance" and "Cloud Security for Alliance" spelled CSA while
         # "Consumer Safety and" did not. A function word now breaks a run.
         got = self._scan_rows(
@@ -10661,7 +10661,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         self.assertTrue(resolver.words_name_row("Cloud Security Alliance Cloud Controls Matrix", row, "CCM"))
 
     def test_bare_subpoints_after_a_connector(self) -> None:
-        # In the earlier repository "Art. 10(1)(a)" registered and "Art. 10(1)(a) and (b)"
+        # In the past "Art. 10(1)(a)" registered and "Art. 10(1)(a) and (b)"
         # warned. A bare lowercase or numeric sub-point now follows a provision reference and a
         # connector; a capitalised word in parentheses, a title or another instrument number
         # after it, or a sub-point with no provision reference still warns.
@@ -10688,7 +10688,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         ])
 
     def test_parenthetical_acronym_tail_eu_before_the_designation(self) -> None:
-        # In the earlier repository "(MDR): EU Regulation 2017/745" warned, since "EU" before
+        # In the past "(MDR): EU Regulation 2017/745" warned, since "EU" before
         # the row's own designation was left in the tail. An "EU" before a designation of the
         # row's own number is now removed with it; another number, a bare "EU" with no kind
         # word and a Code of Federal Regulations reference still warn.
@@ -10713,7 +10713,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         ])
 
     def test_subpoint_chain_takes_only_subpoints(self) -> None:
-        # In the earlier repository any parenthesised word of up to four characters chained
+        # In the past any parenthesised word of up to four characters chained
         # after a number or a bare sub-point, so "(b)(Fake)", "(b)(Act)" and "Art. 10(Fake)"
         # passed. Only a sub-point (``SUBPOINT``) now chains.
         mdr = "Medical Device Regulation (MDR)"
@@ -10732,7 +10732,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         self.assertEqual(got, [(7, mdr), (8, mdr), (9, mdr), (10, mdr)])
 
     def test_subpoint_takes_uppercase_and_roman_forms(self) -> None:
-        # In the earlier repository the previous sub-point pattern took neither an uppercase
+        # In the past the previous sub-point pattern took neither an uppercase
         # letter, an uppercase Roman numeral, a Roman numeral with c, d or m, nor a digit with an
         # uppercase letter, so these corpus provision forms warned after a parenthetical acronym
         # (HIPAA template; Illinois, California and Virginia sections; LGPD articles). A title
@@ -10785,7 +10785,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         ])
 
     def test_glossary_register_does_not_register_an_acronym(self) -> None:
-        # In the earlier repository the glossary source let "(SEC)" drop after any name
+        # In the past the glossary source let "(SEC)" drop after any name
         # containing "U.S.", "(HIPAA)" after a longer, different title containing the expansion,
         # and a glossary row the PR itself adds ("(DRAFTS)") suppress its warning.
         glossary = (REPO_ROOT / "governance/register-glossary.md").read_text(encoding="utf-8")
@@ -10939,7 +10939,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         self.assertNotIn("D15 WARN", result.stdout)
 
     def test_pr_2697_replay_against_historical_register(self) -> None:
-        # In the earlier repository a pull request added these two sentences (abridged from
+        # In the past a pull request added these two sentences (abridged from
         # its compliance/annex-nis-2-implementation.md line 29) with no register row for
         # either instrument. This fixed register fixture lacks both numbers regardless of
         # later rows.
@@ -10960,7 +10960,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
 
     # The sibling probe: when a PR changes the alias file or the register, D15 lists every
     # unregistered alignment-table citation already in the corpus that shares a distinctive
-    # token with a changed alias key or register Standard ID. In the earlier repository a pull
+    # token with a changed alias key or register Standard ID. In the past a pull
     # request's first version aliased "US TSA Pipeline Security Directives" while the sibling
     # row "US TSA Rail Cybersecurity Directives" kept warning.
     ALIASES = ".claude/skills/corpus-management/tools/alignment-register-aliases.json"
@@ -11026,8 +11026,8 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         self.assertEqual(self._warned(out), [], out)
 
     def test_sibling_probe_lists_the_whole_corpus_from_a_subdirectory(self) -> None:
-        # Without --full-tree, ls-tree lists only the invocation directory: in the earlier
-        # repository, run from governance/ or .claude/skills/corpus-management/tools/, the probe
+        # Without --full-tree, ls-tree lists only the invocation directory: in the past,
+        # run from governance/ or .claude/skills/corpus-management/tools/, the probe
         # listed no corpus document outside it.
         import subprocess as sp
 
@@ -11065,7 +11065,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
     def test_sibling_probe_ignores_a_date_only_register_edit(self) -> None:
         # Only the set of Standard IDs is compared: a refresh of the Last verified dates
         # changes no Standard ID, so nothing is listed (comparing whole rows would list the
-        # rail sibling here; on the earlier repository's corpus it would have listed 86
+        # rail sibling here; on the earlier corpus it would have listed 86
         # citations).
         register = self._register(self.TSA_ROWS)
         out = self._probe(
@@ -11244,7 +11244,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
 
     def test_sibling_probe_lists_the_spelled_out_form_as_a_word_match(self) -> None:
         # The spelled-out TSA form shares only "pipeline" with the changed alias key, so the
-        # earlier repository's acronym-only match lost it.
+        # earlier acronym-only match lost it.
         doc = self._doc(
             "| Transportation Security Administration Pipeline Security Directives "
             "(SD Pipeline-2021-02G) | x | y |",
@@ -11470,7 +11470,7 @@ class AlignmentRegisterOnPrTests(DeltaGateRepoTestCase):
         ):
             with self.subTest(text=text):
                 self.assertEqual(mod.distinctive_tokens(text), expected)
-        # The generic words that paired different publishers in the earlier repository.
+        # The generic words that paired different publishers in the past.
         for word in ("party", "assessment", "access", "design", "provisions", "certification"):
             with self.subTest(word=word):
                 self.assertIn(word, mod.SIBLING_STOP_WORDS)
@@ -11859,17 +11859,17 @@ class ChangelogDashOnPrTests(DeltaGateRepoTestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
     def test_added_line_starting_plus_plus_flagged(self) -> None:
-        # In the earlier repository D3 skipped every diff line starting "+++", so an added
+        # In the past D3 skipped every diff line starting "+++", so an added
         # line whose text starts with "++" (diff line "+++...") escaped the dash check, a
-        # forged "++ b/" header included; this test failed there before the fix (exit 0).
+        # forged "++ b/" header included; this test failed before the fix (exit 0).
         for added in ("++ New entry \u2014 dash.", "++ b/New entry \u2014 dash."):
             with self.subTest(added=added):
                 self._assert_fails(added)
 
     def test_added_line_with_a_unicode_line_break_flagged(self) -> None:
-        # In the earlier repository D3 split the diff text with splitlines(), so a CR, U+2028
+        # In the past D3 split the diff text with splitlines(), so a CR, U+2028
         # or U+0085 inside an added line split it and the fragment after it, which carries the
-        # dash, lost its "+" marker; this test failed there before the fix (exit 0) for each
+        # dash, lost its "+" marker; this test failed before the fix (exit 0) for each
         # separator.
         for separator in ("\r", "\u2028", "\u0085"):
             with self.subTest(separator=ascii(separator)):
@@ -11880,16 +11880,16 @@ class ChangelogDashOnPrTests(DeltaGateRepoTestCase):
         # context lines in the diff; with diff.suppressBlankEmpty=true a blank one is an empty
         # line. The shared runner drops GIT_DIFF_OPTS and pins the blank-line form, and the
         # parser reads each hunk by its counts, so the later dash line is still read. A pin: it
-        # also passed in the earlier repository before the fix; AddedLineDiffTests kills the
+        # also passed in the past before the fix; AddedLineDiffTests kills the
         # GIT_DIFF_OPTS mutation.
         self._assert_fails("New entry \u2014 dash.", env={"GIT_DIFF_OPTS": "--unified=3"},
                            config=(("diff.suppressBlankEmpty", "true"),))
 
     def test_a_run_from_a_subdirectory_reads_the_root_changelog(self) -> None:
-        # In the earlier repository the .working/CHANGELOG.md pathspec was read against the working
+        # In the past the .working/CHANGELOG.md pathspec was read against the working
         # directory, so a run from a subdirectory printed "OK: .working/CHANGELOG.md not modified"
         # (exit 0); and diff.relative=true leaves out every file outside that directory. Both
-        # failed there before the fix (exit 0). Mutations killed: dropping ":(top)", and dropping
+        # failed before the fix (exit 0). Mutations killed: dropping ":(top)", and dropping
         # --no-relative.
         for config in ((), (("diff.relative", "true"),)):
             with self.subTest(config=config):
@@ -11898,7 +11898,7 @@ class ChangelogDashOnPrTests(DeltaGateRepoTestCase):
     def test_rename_and_copy_settings_cannot_hide_an_added_line(self) -> None:
         # A new .working/CHANGELOG.md copied from, or renamed from, another file is read in full
         # under diff.renames=copies, diff.renames=true and status.renames=copies. A pin: it also
-        # passed in the earlier repository before the fix, because D3 diffs .working/CHANGELOG.md
+        # passed in the past before the fix, because D3 diffs .working/CHANGELOG.md
         # alone, so git has no other path in the diff to pair it with; AddedLineDiffTests and
         # PreflightChangelogGitDiffTests hold the regression tests for --no-renames.
         body = "".join(f"Shared line {i}.\n" for i in range(20)) + "New entry \u2014 dash.\n"
@@ -11920,10 +11920,10 @@ class ChangelogDashOnPrTests(DeltaGateRepoTestCase):
                     self.assertIn("contain an em dash or en dash", result.stderr)
 
     def test_literal_pathspecs_in_the_environment_flagged(self) -> None:
-        # In the earlier repository, with GIT_LITERAL_PATHSPECS=1, git read
+        # In the past, with GIT_LITERAL_PATHSPECS=1, git read
         # ":(top).working/CHANGELOG.md" as a file of that literal name, so D3 printed
         # "OK: .working/CHANGELOG.md not modified" (exit 0) from the root and from a subdirectory;
-        # both failed there before the fix. Mutation killed: passing GIT_LITERAL_PATHSPECS through
+        # both failed before the fix. Mutation killed: passing GIT_LITERAL_PATHSPECS through
         # to git.
         for subdir in (False, True):
             with self.subTest(subdir=subdir):
@@ -11931,9 +11931,9 @@ class ChangelogDashOnPrTests(DeltaGateRepoTestCase):
                                    env={"GIT_LITERAL_PATHSPECS": "1"}, subdir=subdir)
 
     def test_a_linked_changelog_exits_2(self) -> None:
-        # Git diffs a symbolic link's target path and a gitlink's commit id, so in the earlier
-        # repository a .working/CHANGELOG.md linked to a file holding a dash line passed ("OK",
-        # exit 0), and every row failed there before the fix. diff.submodule=log printed a
+        # Git diffs a symbolic link's target path and a gitlink's commit id, so in the past
+        # a .working/CHANGELOG.md linked to a file holding a dash line passed ("OK",
+        # exit 0), and every row failed before the fix. diff.submodule=log printed a
         # "Submodule" line and no file header, and diff.ignoreSubmodules=all left a changed gitlink
         # out; --submodule=short and --ignore-submodules=none pin them.
         rows = (("symlink", False, ()), ("symlink", True, ()), ("gitlink", False, ()),
@@ -11950,9 +11950,9 @@ class ChangelogDashOnPrTests(DeltaGateRepoTestCase):
 
     def test_a_changelog_linked_at_the_base_and_unchanged_exits_2(self) -> None:
         # A .working/CHANGELOG.md that was already a link at the base and stayed one is not in the
-        # diff, so in the earlier repository a dash line added to notes.md alone printed
-        # "OK: .working/CHANGELOG.md not modified" (exit 0), and the symlink pass was reproduced
-        # there. The head's tree mode is now read directly. Mutation killed (both rows):
+        # diff, so in the past a dash line added to notes.md alone printed
+        # "OK: .working/CHANGELOG.md not modified" (exit 0), and the symlink pass was
+        # reproduced. The head's tree mode is now read directly. Mutation killed (both rows):
         # refuse_links returning without a check.
         for kind, mode in (("symlink", "120000"), ("gitlink", "160000")):
             with self.subTest(kind=kind):
@@ -11963,9 +11963,9 @@ class ChangelogDashOnPrTests(DeltaGateRepoTestCase):
                 self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
 
     def test_git_selecting_another_repository_exits_2(self) -> None:
-        # In the earlier repository, with GIT_DIR naming a sibling clone at the base, D3 diffed the
-        # sibling and printed "OK: .working/CHANGELOG.md not modified" (exit 0), a pass reproduced
-        # there; it now shares the preflight's selection check. Mutation killed (sibling row):
+        # In the past, with GIT_DIR naming a sibling clone at the base, D3 diffed the
+        # sibling and printed "OK: .working/CHANGELOG.md not modified" (exit 0), a pass
+        # reproduced; it now shares the preflight's selection check. Mutation killed (sibling row):
         # check_git_selects_root returning without a check. The controls (GIT_DIR naming the
         # fixture's own repository, and CI's plain checkout) still find the dash.
         for which in ("sibling", "own", None):
@@ -12248,10 +12248,10 @@ class AddedLineDiffTests(DeltaGateRepoTestCase):
 
     def test_a_rename_or_copy_in_the_same_diff_cannot_hide_added_lines(self) -> None:
         # With two paths in one diff, as the preflight passes .working/CHANGELOG.md and the
-        # detailed mirror, git in the earlier repository paired a new .working/CHANGELOG.md with
+        # detailed mirror, git in the past paired a new .working/CHANGELOG.md with
         # the other path as a copy (diff.renames=copies) or a rename (diff.renames=true, git's
         # default) and printed copy or rename metadata without its added lines; each row failed
-        # there before the fix. Mutation killed: dropping --no-renames.
+        # before the fix. Mutation killed: dropping --no-renames.
         import changelog_diff
         body = "".join(f"Shared line {i}.\n" for i in range(20))
         rows = (("diff.renames", "copies",
@@ -12761,7 +12761,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
     """The range-taking delta gates refuse a collapsed or net-empty named
     range instead of printing a clean pass.
 
-    In the earlier repository the D15 gate, run from the main clone
+    In the past the D15 gate, run from the main clone
     while the change lived in a worktree, resolved HEAD to the branch
     point, so base and head collapsed to one commit and it printed
     "D15 OK: 0 corpus document(s) changed", a false clean. Strict gates now
@@ -13047,7 +13047,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         # Distinct base and head commits that change no file -- an empty head
         # commit, or a change and its revert -- select nothing, as base==head
         # does, so D12 refuses with exit 2 as the unscoped gates refuse an
-        # empty changed set. In the earlier repository each run printed the
+        # empty changed set. In the past each run printed the
         # monotonic OK, or "new at this base" with no floor at the base (exit
         # 0). A real change that leaves the floor untouched still gets the
         # monotonic OK: the refusal predicate is the empty RANGE, not an
@@ -13590,7 +13590,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         # verdict at the resolved head (the floor lowered: FAIL, exit 1) into
         # the reflexive monotonic OK or a refusal. The shim fires on the first
         # ls-tree, cat-file or show call, and the ref's state after the run
-        # proves the change happened: the earlier repository's tool, whose
+        # proves the change happened: the earlier tool, whose
         # presence check was git cat-file -e, failed here.
         for label, update, after in (
             ("moved onto the base", ("refs/heads/feat", "{base}"), "{base}"),
@@ -13662,7 +13662,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         # object store while the base ref resolves. Presence is decided by git
         # ls-tree (the entry is listed), and the failed read refuses as D12
         # CANNOT-EVALUATE (exit 2), never the first-introduction OK (git
-        # cat-file -e is nonzero here, which the earlier repository read as
+        # cat-file -e is nonzero here, which an earlier version read as
         # "new at this base").
         tmp, git, floor = self._repo_with_floor_at_base('{"2": 32}\n')
         base_sha = git("rev-parse", "origin/main")
@@ -13681,8 +13681,8 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         # The head-side mirror. The explicit head's tree lists the floor
         # (raised) but its blob is missing from the object store: the failed
         # read refuses as D12 CANNOT-EVALUATE (exit 2), never the
-        # floor-removed FAIL (git cat-file -e is nonzero here, which the
-        # earlier repository read as "missing at HEAD").
+        # floor-removed FAIL (git cat-file -e is nonzero here, which an earlier version
+        # read as "missing at HEAD").
         tmp, git, floor = self._repo_with_floor_at_base('{"2": 32}\n')
         git("checkout", "-q", "-b", "feat")
         floor.write_text('{"2": 33}\n', encoding="utf-8")
@@ -13726,8 +13726,8 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         # first-introduction OK, so an introduced floor that is not valid
         # JSON, or is JSON of the wrong shape, refuses with D12
         # CANNOT-EVALUATE (exit 2) naming the head source, from an explicit
-        # head and from the argless working tree alike. In the earlier
-        # repository each run printed "new at this base" (exit 0) without
+        # head and from the argless working tree alike. In the past
+        # each run printed "new at this base" (exit 0) without
         # reading the head floor.
         for label, content, named in (
             ("not valid JSON", "not a floor\n", "JSONDecodeError"),
@@ -13764,7 +13764,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         # none) but the blob is missing from the object store. The failed read
         # refuses as D12 CANNOT-EVALUATE (exit 2) naming the call, as it does
         # with a floor at the base (test_d12_head_floor_blob_missing_refuses
-        # above); in the earlier repository the run printed "new at this base"
+        # above); in the past the run printed "new at this base"
         # (exit 0) without reading the head floor.
         tmp, git = self._repo()
         git("checkout", "-q", "-b", "feat")
@@ -13788,7 +13788,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         self.assertNotIn("OK", r.stdout)
 
     def test_d12_pathspec_mode_env_keeps_real_verdict(self) -> None:
-        # git ls-tree rejects pathspec magic, so in the earlier repository,
+        # git ls-tree rejects pathspec magic, so in the past,
         # with GIT_GLOB_PATHSPECS=1 or GIT_ICASE_PATHSPECS=1 inherited, it
         # exited 128 and the presence check refused a monotonic range (exit
         # 2). Its call now runs without those two, so an explicit range
@@ -13881,7 +13881,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
                 self.assertIn(f"base={base_sha} head={head_pin}", line)
 
     def test_d12_argless_dangling_floor_link_refuses(self) -> None:
-        # open() follows links, so in the earlier repository an argless head
+        # open() follows links, so in the past an argless head
         # floor that is a dangling symlink raised the same FileNotFoundError
         # as a missing floor: with no floor at the base the run printed the
         # first-introduction OK (exit 0), and with one the floor-removed FAIL
@@ -13942,7 +13942,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         # (P14c, the wrong-clone shape) selects nothing, so each refuses (exit
         # 2), as D1 refuses the same ranges. A README-only branch after main
         # raised the floor (P14d) did not lower it, so it gets the monotonic
-        # OK against the fork point's floor. In the earlier repository every
+        # OK against the fork point's floor. In the past every
         # run compared with origin/main itself: P14a and P14c printed the
         # monotonic OK (exit 0), and P14b and P14d the false FAIL
         # "floor decreased 33 -> 32" (exit 1), in both forms.
@@ -13993,7 +13993,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         # With no merge base there is no floor to compare against, so D12
         # refuses (exit 2) instead of falling back to the base itself: an
         # argless run on an unborn branch, and an argless or named run whose
-        # head shares no history with the base. In the earlier repository each
+        # head shares no history with the base. In the past each
         # run was evaluated against the base and printed the
         # first-introduction "new at this base" OK (exit 0).
         def unborn(git, tmp):
@@ -14027,8 +14027,8 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
     def test_d12_no_floor_on_either_side_says_so(self) -> None:
         # With no floor at the merge base and none at the head nothing was
         # introduced, so the OK says "no floor on either side" instead of the
-        # first-introduction "new at this base" it printed in the earlier
-        # repository (exit 0 both ways), in the named and the argless form.
+        # first-introduction "new at this base" it printed in the past
+        # (exit 0 both ways), in the named and the argless form.
         for form in ("named", "argless"):
             with self.subTest(form=form):
                 tmp, git = self._repo()
@@ -14103,7 +14103,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
 
     def test_d12_criss_cross_compares_every_merge_base(self) -> None:
         # In a criss-cross history git merge-base without --all prints one
-        # merge base, and the earlier repository compared the floor against
+        # merge base, and an earlier version compared the floor against
         # that one only. When git's pick was B1 (floor 32), a feat that lowers
         # the floor below A1's 33 printed the monotonic OK (exit 0) in both
         # forms; when feat's tree was B1's, the named form refused as a
@@ -14140,8 +14140,8 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
     def test_d12_floor_beyond_decoder_limits_refuses(self) -> None:
         # Text json.loads cannot hold raises RecursionError (nesting deeper
         # than the decoder's stack) or a plain ValueError (an integer longer
-        # than the interpreter's 4300-digit limit), not JSONDecodeError, so in
-        # the earlier repository it escaped _parse and every form exited 1
+        # than the interpreter's 4300-digit limit), not JSONDecodeError, so in the past
+        # it escaped _parse and every form exited 1
         # with a traceback, for a head floor with or without a floor at the
         # merge base and for a merge-base floor alike. _parse now raises
         # _FloorParseError naming the source, so the gate refuses with D12
@@ -14207,16 +14207,16 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         # A message that reads the merge-base floor names it by the merge base
         # SHA, and each verdict line says what it compared. Two stale-branch
         # probes, in the named and the argless form:
-        # - the fork point's floor is not JSON and main has since fixed it. The
-        #   earlier repository labelled the floor
+        # - the fork point's floor is not JSON and main has since fixed it. An earlier version
+        #   labelled the floor
         #   origin/main:.claude/skills/corpus-management/tools/todo-number-floor.json,
         #   git revision syntax for the fixed blob, not the one read, and said
         #   to fix the floor at the base. The refusal now names
         #   <fork>:.claude/skills/corpus-management/tools/todo-number-floor.json
         #   and says to bring the branch up to date with origin/main if it has
         #   fixed its floor.
-        # - main and feat each introduce a floor after the fork. The earlier
-        #   repository printed "new at this base" although the base has a
+        # - main and feat each introduce a floor after the fork. An earlier version
+        #   printed "new at this base" although the base has a
         #   floor; the OK now says the floor is new since the merge base and
         #   names it.
         def malformed_at_fork():
@@ -14378,7 +14378,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
 
     def test_d13_diff_failure_not_clean(self) -> None:
         # A failed enumeration diff must never print the clean
-        # "D13 OK: no corpus document changed" (in the earlier repository
+        # "D13 OK: no corpus document changed" (in the past
         # changed_corpus_files returned []).
         import contextlib
         import importlib.util
@@ -14412,7 +14412,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
     def test_d13_document_read_failure_not_clean(self) -> None:
         # A failed read of one changed corpus document (its diff or its HEAD
         # text) must never print the clean "D13 OK: N corpus doc(s) changed"
-        # (in the earlier repository the loop skipped the document). Mutation
+        # (in the past the loop skipped the document). Mutation
         # killed: restoring the `continue` in that except clause.
         import contextlib
         import importlib.util
@@ -14475,7 +14475,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
     def test_d13_git_refusal_at_merge_base_refuses_exit2(self) -> None:
         # git merge-base failing for any reason other than
         # "no merge base" (exit 1, no output) is git refusing to answer,
-        # not a skip. In the earlier repository both cases printed
+        # not a skip. In the past both cases printed
         # "D13 SKIP: no resolvable merge base ...; fail-open." with exit 0.
         # Mutation killed: reading any CalledProcessError from merge-base
         # as the SKIP again. git's dubious-ownership exit 128 at rev-parse
@@ -14562,7 +14562,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
                 self.assertNotIn("D13 OK", r.stdout)
 
     def test_d13_git_absent_refuses_exit2(self) -> None:
-        # In the earlier repository git missing from PATH (FileNotFoundError,
+        # In the past git missing from PATH (FileNotFoundError,
         # an OSError) at the merge-base call exited 1, D13's own
         # stranded-codes FAIL code, with a traceback; it refuses with exit 2
         # naming the error instead. Mutation killed: dropping the OSError
@@ -14585,7 +14585,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
     )
 
     def test_d5_d9_git_absent_refuses_exit2(self) -> None:
-        # In the earlier repository git missing from PATH (FileNotFoundError,
+        # In the past git missing from PATH (FileNotFoundError,
         # an OSError) at the merge-base call exited 1, D5's and D9's own FAIL
         # code, with a traceback; each refuses with exit 2 naming the error
         # instead, as D13 does (test_d13_git_absent_refuses_exit2). Each runs
@@ -14641,7 +14641,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         return rc, out.getvalue(), err.getvalue()
 
     def test_d5_d9_git_not_executable_at_merge_base_refuses_exit2(self) -> None:
-        # In the earlier repository git that is present but cannot be executed
+        # In the past git that is present but cannot be executed
         # (PermissionError, an OSError) at the merge-base call raised out of
         # D5's main() and D9's run(); each returns 2 naming the error instead.
         # Mutation killed: dropping the OSError clause at either gate's
@@ -14657,7 +14657,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
                 self.assertNotIn(ok, out)
 
     def test_d5_d9_undecodable_git_output_at_merge_base_refuses_exit2(self) -> None:
-        # In the earlier repository git output that is not valid UTF-8
+        # In the past git output that is not valid UTF-8
         # (UnicodeDecodeError) at the merge-base call raised out of D5's
         # main() and D9's run(), a traceback with exit 1; each returns 2
         # naming the decoding error instead, in D13's wording
@@ -14765,7 +14765,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         self.assertNotIn("D13 OK", r.stdout)
 
     def test_d13_base_validation_oserror_refuses_exit2(self) -> None:
-        # In the earlier repository an OSError other than git being absent
+        # In the past an OSError other than git being absent
         # (EAGAIN, ENOMEM, EMFILE) on either git call resolve_base_ref
         # validates the base with passed the base unchanged, so an unvalidated
         # base reached the merge-base call while git otherwise ran; D13 now
@@ -14867,7 +14867,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         self.assertNotIn("D13 OK", r.stdout)
 
     def test_d13_symbolic_full_name_nonzero_refuses_exit2(self) -> None:
-        # In the earlier repository any nonzero exit of git rev-parse
+        # In the past any nonzero exit of git rev-parse
         # --symbolic-full-name passed the base unchanged, so with a return
         # code of -9 (SIGKILL) injected there D13 reached merge-base with the
         # unqualified short base and exited 0. Now the base passes only where
@@ -15016,7 +15016,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
     def test_d13_ambiguous_abbreviated_base_refuses_exit2(self) -> None:
         # git rev-parse --verify --quiet exits 1 with no output for
         # an abbreviated object name a commit and another object
-        # share, its unknown-name answer, so the earlier repository
+        # share, its unknown-name answer, so an earlier version
         # passed <prefix>~1 unchanged and D13 reached merge-base and
         # exited 0. Hexadecimal digits that are not a full object
         # name now refuse before any ref lookup. Mutation killed:
@@ -15160,7 +15160,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
                 self.assertNotIn("D13 OK", out)
 
     def test_d13_opt_out_read_failure_refuses_exit2(self) -> None:
-        # In the earlier repository a failed git log read of the commit
+        # In the past a failed git log read of the commit
         # messages, over a range with a stranded code, printed the FAIL that
         # tells the author to add a `StrandedCode:` trailer they may already
         # have (exit 1); it refuses with exit 2 naming git's error instead.
@@ -15180,7 +15180,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         self.assertIn("stranded `SA-11`", err)
 
     def test_d13_undecodable_git_output_refuses_exit2(self) -> None:
-        # In the earlier repository git output that is not valid UTF-8 raised
+        # In the past git output that is not valid UTF-8 raised
         # UnicodeDecodeError, a traceback with exit 1 (D13's own
         # stranded-codes FAIL code), at the merge-base call (git's message
         # echoing a base holding the byte 0xe9) and at the per-document diff
@@ -15238,7 +15238,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         # The top level a gate reads for its refusal's repo= field is
         # diagnostic only. In a repository whose top-level path holds a byte
         # that is not valid UTF-8 (0xff), that read raised UnicodeDecodeError
-        # in the earlier repository and D1-D5, D7, D9, D11, D13 and
+        # in the past and D1-D5, D7, D9, D11, D13 and
         # tension-scan exited 1 with a traceback (D15 failed open); it now
         # degrades to a placeholder as D12's _toplevel does, so a real range
         # gets each gate's real verdict and a collapsed range its refusal. D5,
@@ -15372,8 +15372,8 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         # inside the fixture, their own REPO_ROOT. D13 does not degrade: its
         # top-level read refuses with exit 2 naming the OSError on a real
         # range, a collapsed range, and a core.worktree naming another
-        # directory, which only the skipped comparison refuses, so in the
-        # earlier repository the degraded read passed it with "D13 OK" and
+        # directory, which only the skipped comparison refuses, so in the past
+        # the degraded read passed it with "D13 OK" and
         # exit 0. Mutation killed: restoring D13's placeholder.
         import errno
         import subprocess as sp
@@ -15438,12 +15438,12 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         # The head SHA pr_range_resolution reads decides the collapse, so that
         # read degrades on a CalledProcessError only. Had an OSError there
         # degraded to the echoed ref name, the name would never equal the
-        # merge base and a collapsed range would read as a real one: in the
-        # earlier repository D3 and D7 printed a clean "not modified" pass
+        # merge base and a collapsed range would read as a real one: in the past
+        # D3 and D7 printed a clean "not modified" pass
         # (exit 0). The OSError, injected on that single git call, raises
         # PrRangeError, so the gate refuses with exit 2 instead of escaping as
         # a traceback (exit 1, which this test's own non-zero check accepted
-        # in the earlier repository). Mutations killed: adding OSError back to
+        # in the past). Mutations killed: adding OSError back to
         # the degrading clause, or dropping the PrRangeError clause.
         tmp, _git = self._repo()
         for script in ("check-changelog-dash-on-pr.py", "check-changelog-length-on-pr.py"):
@@ -15463,7 +15463,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         # with empty_pr_range_message, which reads the head SHA a second time,
         # outside the gates' resolve_pr_range handler. The OSError, injected
         # on that second read only (the first, in resolve_pr_range, succeeds),
-        # raised PrRangeError there in the earlier repository and each gate
+        # raised PrRangeError there in the past and each gate
         # exited 1 with a traceback; the SHA is diagnostic once the range is
         # found empty, so it now degrades to a placeholder and the gate
         # refuses with exit 2. Mutation killed: dropping the PrRangeError
@@ -15541,7 +15541,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         # D2, D4, D11 and D12, walked here, and D15, walked by
         # test_d15_git_call_fault_never_reports_a_clean_or_altered_result; D3
         # and D7 share only the resolver, and their own git calls are neither
-        # hardened nor walked here. In the earlier repository, failing the
+        # hardened nor walked here. In the past, failing the
         # k-th git call of D1, D2, D4 and D11 for every k gave tracebacks
         # (exit 1) on OSError and UnicodeDecodeError at the merge-base call in
         # lint_common.resolve_pr_range, each gate's git diff and D4's git
@@ -15704,7 +15704,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         return tmp, git, a1, b1
 
     def test_shared_resolver_refuses_a_criss_cross_range(self) -> None:
-        # In the earlier repository resolve_pr_range ran git merge-base
+        # In the past resolve_pr_range ran git merge-base
         # without --all, so in a criss-cross history D1, D2, D3, D4, D7, D11
         # and D15 diffed the head against git's single pick of the two merge
         # bases and gave that one's verdict (every gate below printed its
@@ -15820,7 +15820,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
                     self.assertNotIn("OK", r.stdout, out)
 
     def test_failed_blob_or_log_read_refuses_never_reads_absent(self) -> None:
-        # In the earlier repository D2's git_show, D4's blob_at
+        # In the past D2's git_show, D4's blob_at
         # and D4's bump-date git log read every nonzero git exit as
         # "absent at that revision" or "no range commit touched the file" and
         # skipped it, so a read that failed passed the file unchecked: each
@@ -15876,7 +15876,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
                 self.assertNotIn("OK", r.stdout, out)
 
     def test_md_gitlink_reads_as_absent_never_as_a_failed_read(self) -> None:
-        # In the earlier repository git_show_strict ran git show on every
+        # In the past git_show_strict ran git show on every
         # entry git ls-tree listed, and git show cannot read a gitlink whose
         # commit the repository does not hold (exit 128), so D2 refused (exit
         # 2) a PR that adds, updates, deletes or converts to a gitlink the .md
@@ -15992,7 +15992,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
                     self.assertNotIn("D15 WARN", r.stdout, out)
 
     def test_partial_clone_config_read_failure_declines(self) -> None:
-        # The preflight aid's shared helper path: in the earlier repository
+        # The preflight aid's shared helper path: in the past
         # promisor_remote_reason, which D4 runs and preflight-version-date.py
         # shares (passing its own git wrapper), read every nonzero git config
         # exit as "not set", so a config read that failed passed as "not a
@@ -16048,8 +16048,8 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
 
     def test_d15_git_call_fault_never_reports_a_clean_or_altered_result(self) -> None:
         # D15's own git call sites: main() turns any exception into the
-        # fail-open NOTE (exit 0), so no fault tracebacks, but in the earlier
-        # repository four reads took a nonzero exit as an answer. The per-file
+        # fail-open NOTE (exit 0), so no fault tracebacks, but in the past
+        # four reads took a nonzero exit as an answer. The per-file
         # diff and head read took it as "deleted in the PR" (that printed a
         # clean "D15 OK" over a head whose added citation WARNs), the register
         # read as "absent", and the sibling probe's reads as an absent alias
@@ -16169,8 +16169,8 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
     def test_no_work_tree_refuses_exit2(self) -> None:
         # git refusing the top-level read because there is no work tree
         # (GIT_DIR naming a bare repository) is a refusal, exit 2, not a
-        # placeholder. D9's orphan scan reads the working tree, so in the
-        # earlier repository, with that read degraded to a placeholder, it
+        # placeholder. D9's orphan scan reads the working tree, so in the past,
+        # with that read degraded to a placeholder, it
         # scanned this checkout instead of the head and printed "D9 OK" for a
         # head that deletes TODO row 9.99 and commits a file citing it, and
         # D5, D9, D13 and tension-scan all exited 0 here; the control, a
@@ -16192,7 +16192,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         # exited 0 outside a work tree, so the refusal above held only on git
         # 2.25 or later. The PATH shim delegates to the real git and, when the
         # real --show-toplevel read fails, prints nothing and exits 0 as that
-        # older git did, marking that it fired. In the earlier repository,
+        # older git did, marking that it fired. In the past,
         # without the empty-result check, D5, D9, D13 and tension-scan each
         # printed their clean verdict (exit 0) here, D9's "D9 OK" over the
         # head the control FAILs; each now refuses with exit 2. Mutation
@@ -16246,7 +16246,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         # GIT_DIR naming a bare clone of the head plus GIT_WORK_TREE naming
         # another directory gives git a work tree, so the top-level read
         # succeeds, but it names that directory, not the script's repository.
-        # In the earlier repository D9 then scanned this checkout and printed
+        # In the past D9 then scanned this checkout and printed
         # "D9 OK" over a head whose own control run FAILs (git 2.53); D5, D13
         # and tension-scan printed their clean passes. Each gate now refuses
         # with exit 2 unless the top level resolves to its own REPO_ROOT.
@@ -16281,7 +16281,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         # check passes, GIT_WORK_TREE at a subdirectory of REPO_ROOT, at its
         # parent, at REPO_ROOT + "-x", or at a directory whose name is not
         # valid UTF-8 is a top level other than REPO_ROOT, and each gate's own
-        # copy refuses it with exit 2. In the earlier repository the last
+        # copy refuses it with exit 2. In the past the last
         # skipped the comparison (a placeholder replaced a top level the
         # strict decode refused), so all four exited 0. Mutations killed, in
         # any one gate: also accepting a top level inside REPO_ROOT, an
@@ -16326,7 +16326,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         # REPO_ROOT, as the top level), a bare GIT_DIR plus
         # GIT_WORK_TREE=REPO_ROOT, and a foreign GIT_DIR whose own
         # core.worktree is REPO_ROOT. REPO_ROOT here is a checkout of main,
-        # without the citing file, so in the earlier repository D9 read its
+        # without the citing file, so in the past D9 read its
         # range from the foreign repository, scanned REPO_ROOT and printed
         # "D9 OK" over a head whose own control run FAILs; D5, D13 and
         # tension-scan printed their clean passes. Run from REPO_ROOT, each
@@ -16369,7 +16369,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
     def test_linked_worktree_hook_git_dir(self) -> None:
         # git exports GIT_DIR, naming the worktree's own git directory, to the
         # hooks of a linked worktree. D9 and D13 anchor git to their own
-        # REPO_ROOT with -C, so in the earlier repository the main checkout's
+        # REPO_ROOT with -C, so in the past the main checkout's
         # copies still read a top level of REPO_ROOT there while git read the
         # worktree's refs, and the main checkout's D9 printed "D9 OK" over a
         # head whose own control run FAILs. A real pre-commit hook in the
@@ -16435,7 +16435,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
                     self.assertNotIn("not this script's repository", stderr)
 
     def test_relative_or_empty_toplevel_refuses_exit2(self) -> None:
-        # In the earlier repository a top level that is relative was accepted
+        # In the past a top level that is relative was accepted
         # as long as git exited 0. A shim git prints one for rev-parse
         # --show-toplevel (and delegates every other call), with each gate run
         # as its own copy from its own top level, so only the reported top
@@ -16490,7 +16490,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         # git without --absolute-git-dir would print the flag itself for both
         # of require_own_git_dir's reads. A shim git prints the flag for that
         # one query (and delegates every other call, so the top level is the
-        # real one). In the earlier repository realpath resolved both values
+        # real one). In the past realpath resolved both values
         # against the current directory, they compared equal, and all four
         # gates kept their verdicts with the git directory unconfirmed; each
         # now refuses with exit 2 because neither read is an absolute path.
@@ -16588,8 +16588,8 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         # accepting any .git file, and ignoring the linked worktree's gitdir
         # file (the worktree then refuses). The test also covers aliases that
         # take the checkout's objects and refs while git reports the alias's
-        # own git directory, each of which the gates and pre-push passed in
-        # the earlier repository: a .git directory whose commondir file names
+        # own git directory, each of which the gates and pre-push passed in the past:
+        # a .git directory whose commondir file names
         # the checkout's git directory, a .git directory whose objects and
         # refs are symbolic links into it, and a .git file naming a git
         # directory with such a commondir file, either a separate one whose
@@ -16599,7 +16599,7 @@ class CollapsedRangeRefusalTests(unittest.TestCase):
         # common-directory comparison from each layout's branch, and dropping
         # the objects or refs symbolic-link check. An alias linking objects
         # alone and one linking refs alone are covered too, so dropping either
-        # half of that check is killed; the earlier repository already refused
+        # half of that check is killed; an earlier version already refused
         # both.
         import subprocess as sp
 
@@ -16766,7 +16766,7 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
 
     """The RM-10 enforcers' own self-tests, wired into the suite.
 
-    In the earlier repository, the PreToolUse pipe-blocking hook's
+    In the past, the PreToolUse pipe-blocking hook's
     ``--self-test`` and the ``tail-safe.sh`` wrapper's ``--self-test``
     were wired into no runner, CI, or regression surface, so a broken
     enforcer failed nothing. Running them here makes the regression
@@ -16788,7 +16788,7 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
         exempt-marker states, and the environmental exits. The live run against the real
         matrix-fit/claim-fit pairs at exit 0 is the standing negative test (a future PR that
         drops a required verdict field from a carrier turns this red), per the audit suite's
-        census convention. In the earlier repository one change needed four verification
+        census convention. In the past one change needed four verification
         rounds to clear exactly this class.
         """
         tool = SKILL_ROOT / "tools" / "lint-skill-verdict-carrier-completeness.py"
@@ -16920,7 +16920,7 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
 
     def test_changelog_preflight_commit_override_is_exactly_1(self) -> None:
         """GRC_ALLOW_FAILING_CHANGELOG_COMMIT is honoured only when exactly "1", as GRC_ALLOW_BULK_ADD
-        and GRC_ALLOW_PR_ATTRIBUTION are (in the earlier repository, "0" once skipped the check).
+        and GRC_ALLOW_PR_ATTRIBUTION are (in the past, "0" once skipped the check).
         Mutations killed: `bool(os.environ.get(_OVERRIDE))`, which takes "0", "false" or " 1" as the
         override; and a merge exemption put back into decide() (it no longer takes a sequencer
         argument)."""
@@ -16948,7 +16948,7 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
     def test_run_shell_stubbed_self_test_behind_a_slow_reaper(self) -> None:
         """The run-shell-stubbed self-test passes on a loaded host whose reaper is slow. The run's killed
         children are adopted by a parent that never reaps them (PR_SET_CHILD_SUBREAPER), so each stays a zombie
-        in /proc for the whole self-test; in the earlier repository, the background-child-killed and
+        in /proc for the whole self-test; in the past, the background-child-killed and
         job-control-child-killed checks read the session straight after run() returned and counted such a zombie
         as a live survivor. Where the subreaper cannot be set (a non-Linux host, or a container that blocks
         prctl) the reproduction cannot be built, so the test is skipped with the reason, never failed."""
@@ -16978,8 +16978,8 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
 
     def test_run_shell_stubbed_sigterm_exit_timeout_captures_probe_state(self) -> None:
         """When the sigterm-cleans-up stage's wait for the probe's exit reaches its deadline, the failure
-        output carries the probe's /proc state before the probe is killed. A probe-exit-wait-timeout seen in
-        the earlier repository has no known cause and did not reproduce, so the next occurrence must carry its
+        output carries the probe's /proc state before the probe is killed. A probe-exit-wait-timeout seen in the past
+        has no known cause and did not reproduce, so the next occurrence must carry its
         own evidence. A near-zero private deadline forces the timeout path; the stage still fails with the same
         name."""
         driver = (
@@ -17099,7 +17099,7 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
 
     def test_probe_capture_signals_only_known_faulthandler_targets(self) -> None:
         """A child of the probe that holds the stack pipe and has its own SIGUSR1 handler (SigCgt includes SIGUSR1,
-        but it is no faulthandler; in the earlier repository such a child was seen to exit with 42) is not
+        but it is no faulthandler; in the past such a child was seen to exit with 42) is not
         signalled, unregistered or registered with a start time that is not its own; the probe still is. Nor is it
         when registered with its real start time but a descriptor that is not the stack pipe."""
         import signal
@@ -17367,7 +17367,7 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
         for view in ("listed", "outside"):
             listed = out["listed"] if view == "listed" else out["seen"]["outside"]
             if out["high"] is not None:
-                # Open above the lowered soft limit, so in the earlier repository closerange up to
+                # Open above the lowered soft limit, so in the past closerange up to
                 # SC_OPEN_MAX missed it.
                 self.assertNotIn(str(out["high"]), listed, f"{view}{detail}")
             # 0, 1 and 2 are /dev/null, so a stray write cannot reach a reused descriptor number.
@@ -17391,7 +17391,7 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
 
     def test_probe_capture_child_closes_a_descriptor_above_a_lowered_soft_limit(self) -> None:
         """A descriptor opened before the soft RLIMIT_NOFILE was lowered below it is closed too, as the child
-        closes what /proc/self/fd lists (in the earlier repository, with the soft limit at 64, an inherited
+        closes what /proc/self/fd lists (in the past, with the soft limit at 64, an inherited
         descriptor 100 stayed open)."""
         self._assert_capture_child_descriptors(*self._probe_capture_child_descriptors(lowered=True))
 
@@ -22801,7 +22801,7 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
         """Gate 84's own self-test. The narrative metadata gate's eleven-check ``audit_page`` logic
         runs against ZERO real pages today (the live ``executive/`` tree holds only the exempted
         entry-point README), so its per-failure-class detection is exercised here (a valid page
-        plus a case per known failure class) (in the earlier repository, the gate shipped wired but
+        plus a case per known failure class) (in the past, the gate shipped wired but
         without a fixture)."""
         result = self._run_selftest(
             [sys.executable, str(SKILL_ROOT / "tools" / "lint-narrative-metadata.py"), "--self-test"]
@@ -23035,7 +23035,7 @@ class VerificationGuardrailSelfTests(unittest.TestCase):
             self.assertEqual((repo / "r.md").read_bytes(), lone)
 
     def test_unbumped_version_guard_sees_a_bom_prefixed_document(self) -> None:
-        """In the earlier repository, a UTF-8 BOM before the first line hid a column-zero
+        """In the past, a UTF-8 BOM before the first line hid a column-zero
         **Version:** from the ^-anchored patterns, so a BOM-prefixed document was never selected
         and a body edit without a bump passed both guards. Selection, classification and the
         auto-bump now set it aside."""
@@ -23773,7 +23773,7 @@ class NativePrePushGuardTests(unittest.TestCase):
         # A tree whose .git directory has a commondir file naming this
         # checkout's git directory pushes this checkout's refs, and git
         # runs the hook in that common directory. The tracked hook refuses
-        # it; in the earlier repository, an earlier version of it accepted
+        # it; in the past, an earlier version of it accepted
         # the alias and went on to run the alias's own tree. Only the
         # tracked dispatcher is run here: the installed dispatcher (v7,
         # .claude/skills/corpus-management/tools/install-git-hooks.sh)
@@ -23825,7 +23825,7 @@ class NativePrePushGuardTests(unittest.TestCase):
     def test_reftable_linked_tables_refused(self):
         # A reftable clone whose reftable is a directory but whose tables.list
         # and tables are symbolic links into another reftable repository reads
-        # that repository's refs; in the earlier repository, the tracked hook
+        # that repository's refs; in the past, the tracked hook
         # passed it. An ordinary reftable clone still passes.
         main = self.root
         table, alias = Path(self.tmp.name) / "table", Path(self.tmp.name) / "table-alias"
@@ -23858,7 +23858,7 @@ class NativePrePushGuardTests(unittest.TestCase):
             self.root = main
 
     def test_real_redirect_variables_main_and_linked(self):
-        # In the earlier repository, with GIT_OBJECT_DIRECTORY naming a
+        # In the past, with GIT_OBJECT_DIRECTORY naming a
         # clone's objects, git pushed through the installed and tracked hooks
         # while reading that clone's object store; so did
         # GIT_ALTERNATE_OBJECT_DIRECTORIES, GIT_GRAFT_FILE and
@@ -24220,7 +24220,7 @@ class NativePrePushGuardTests(unittest.TestCase):
 class PrePushGuardTests(unittest.TestCase):
     """.claude/skills/corpus-management/tools/pre-push-guard.sh exit-code chain.
 
-    Pins a regression class seen in the earlier repository: the guard
+    Pins a regression class seen in the past: the guard
     must propagate a failing runner's exit code (captured from the BARE
     command, not an `if ! cmd` test) and must not run the second runner
     after the first fails. The fixture copies the real guard into a temp
@@ -24454,8 +24454,8 @@ class PrePushGuardTests(unittest.TestCase):
         import subprocess as sp
         import tempfile
         # The crash is injected at resolve_sibling (called inside main), so the test does not
-        # depend on any catalogue shape the generator might learn to tolerate (in the earlier
-        # repository, a change made a titleless entry render cleanly, which this test used to
+        # depend on any catalogue shape the generator might learn to tolerate (in the past,
+        # a change made a titleless entry render cleanly, which this test used to
         # rely on to raise).
         with tempfile.TemporaryDirectory() as td:
             code = (
@@ -24504,8 +24504,8 @@ class PrePushGuardTests(unittest.TestCase):
     def test_unattestable_tree_fails_closed(self) -> None:
         """Attestation soundness: when `git status` errors (the fixture dir is not
         a git repo), the guard must FAIL CLOSED (exit 5), not read an empty status
-        as a clean tree. Pins the fail-open case found in the earlier
-        repository."""
+        as a clean tree. Pins the fail-open case
+        found in the past."""
         tmp, shutil = self._build_guard_dir(first_rc=0, second_rc=0)
         try:
             result = self._run_guard(tmp, allow_dirty=False)
@@ -27979,7 +27979,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # signal command (no line of it is one). It claims labels only
         # for the guards the report identified, since a run with no run
         # record it read (a fast-path run writes none) is not labelled
-        # (in the earlier repository it said each such process was
+        # (in the past it said each such process was
         # "labelled above").
         start = self.start_time(pid)
         block = "\n".join(self.leftover_block(err, root)) + "\n"
@@ -28063,14 +28063,14 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         "ctypes.CDLL(None).pthread_exit(None)\n")
 
     def test_thread_of_an_exited_leader_is_read(self):
-        # FLIP TABLE (confirmed by a probe in the earlier repository): when
+        # FLIP TABLE (confirmed by a probe in the past): when
         # the thread-group leader of a process has exited (pthread_exit)
         # while another thread runs, the leader's /proc entries (working
         # directory, root, descriptors, mappings, command line) are gone,
         # but the process is not: the report reads every thread, so a
         # thread whose working directory is inside a leftover makes it
         # INSPECT, listed with its command line, even as on a host where
-        # every process is read (in the earlier repository the process was
+        # every process is read (in the past the process was
         # skipped as gone).
         # The fixture is a live_process, started outside the leftover.
         self.change(".web/templates-draft/landing.html")
@@ -28114,7 +28114,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # two threads) while its surviving thread runs in a leftover, and
         # reading the working directory of that thread fails with EIO
         # (UNREAD_THREAD): the process stays one that cannot be read
-        # (INSPECT, counted as yours), where in the earlier repository the
+        # (INSPECT, counted as yours), where in the past the
         # zombie leader made the harness drop it as exited and the leftover
         # was REMOVABLE.
         # Control: without the error the thread is read and listed.
@@ -28172,7 +28172,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # exited: a thread that has unshared its file-system state and moved
         # into a leftover, while its leader runs elsewhere, makes it
         # INSPECT, listed, even as on a host where every process is read
-        # (in the earlier repository the leader was read alone and the
+        # (in the past the leader was read alone and the
         # leftover was REMOVABLE). A thread whose state cannot be read makes
         # its process unreadable, so the leftover is INSPECT for that, not
         # REMOVABLE.
@@ -28282,14 +28282,14 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # working directory, scripted) as one that has exited only when its
         # /proc/<pid>/stat, read again, shows it gone, a zombie or exiting
         # (PF_EXITING), each scripted: the leftover is then REMOVABLE, where
-        # in the earlier repository the process was counted unread and the
+        # in the past the process was counted unread and the
         # leftover was INSPECT (as a process of this user caught as it exits
         # made it, at random). The stat of every thread is scripted too,
         # since the harness takes a process as exited only when each of its
         # threads has ended. Controls: the same error on a live process
         # keeps it one that cannot be read (INSPECT, counted as yours), and
         # so does the same error on a process whose leader alone is scripted
-        # a zombie while its other thread is live (in the earlier repository
+        # a zombie while its other thread is live (in the past
         # the harness took that process as exited); so the harness ignores
         # no error of a process any thread of which is live (scripted here;
         # the EXITED_LEADER fixture checks it on a real exited leader).
@@ -28385,8 +28385,8 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # found missing as read when its stat then shows it exiting
         # (PF_EXITING), though not yet a zombie: here the second thread of a
         # live process, whose working directory is scripted missing and its
-        # stat exiting. The leftover is REMOVABLE, where in the earlier
-        # repository the process could not be read (INSPECT); the ALL_READ
+        # stat exiting. The leftover is REMOVABLE, where in the past
+        # the process could not be read (INSPECT); the ALL_READ
         # harness cannot do this, since the leader it reads again is live.
         # Controls: the same missing entry on a thread that is not exiting
         # keeps the process one that cannot be read; and an exiting thread
@@ -28449,7 +28449,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # its leader's mappings scripted empty, or its leader's stat
         # scripted exiting and its mappings scripted to one mapping
         # elsewhere, the mapping is still found through the other thread:
-        # INSPECT, listed as a mapped file (in the earlier repository the
+        # INSPECT, listed as a mapped file (in the past the
         # mappings of the leader alone were read and the leftover was
         # REMOVABLE).
         # Control: read as it is, the leader's own mappings show it.
@@ -28576,7 +28576,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # where every other process is read (report_all_read, which leaves
         # kernel threads unreadable), it is REMOVABLE. A process of this
         # user made non-dumpable (as ssh-agent and gpg-agent make
-        # themselves, confirmed by a probe in the earlier repository) blocks
+        # themselves, confirmed by a probe in the past) blocks
         # it too. The report alone reads a deterministic inventory: no
         # fixture process, plus kthreadd (pid 2) where /proc shows it as a
         # kernel thread, which never exits. The report sets a kernel thread
@@ -28665,7 +28665,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assertNotRegex(text, self.KILL_WORD, text)
 
     def test_push_from_inside_a_kept_checkout_lists_itself_and_no_command(self):
-        # FLIP TABLE (confirmed by a probe in the earlier repository): a
+        # FLIP TABLE (confirmed by a probe in the past): a
         # push run from inside a kept checkout says so, labels its own
         # guard and the shell that started it among the processes using it,
         # and prints no command to stop them or remove it.
@@ -28886,15 +28886,15 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # scripted proc_stat: a consistent chain to the guard is
         # "started by a pre-push guard" and one that ends at pid 1 is no
         # guard (controls); and each of these is uncertain (UNSURE_PARENTS,
-        # which keeps the NOT PROVED procedure), where in the earlier
-        # repository each was "started by a pre-push guard": process 300
+        # which keeps the NOT PROVED procedure), where in the past
+        # each was "started by a pre-push guard": process 300
         # read again with another start time (its pid reused by a child of
         # the guard); a parent younger than its child; its direct parent
         # replaced between reads (300 is read again with parent pid 1, as a
         # child is once its parent exits); and an intermediate parent
         # replaced between reads (250 read again with parent pid 1).
         # The label says what is true in each of these cases, every
-        # parent read or not (in the earlier repository it said
+        # parent read or not (in the past it said
         # "its parents cannot all be read" when each had been read).
         guard = [["200", "50"]]
         unsure = self.UNSURE_ANCESTRY
@@ -28968,8 +28968,8 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # name, so a FIFO swapped in between them is opened (without
         # blocking); the type of the open descriptor is then checked,
         # so it is never read: read_file raises NotRegular, and
-        # resolve_ref says packed-refs cannot be read (in the earlier
-        # repository packed refs were read from the FIFO as empty:
+        # resolve_ref says packed-refs cannot be read (in the past
+        # packed refs were read from the FIFO as empty:
         # "no ref file or packed ref names it"). The header and
         # .claude/skills/corpus-management/tools/README.md state this
         # window rather than "never opened".
@@ -28997,13 +28997,13 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         self.assertIn("a descriptor that is not a regular file is closed unread", readme)
 
     def test_command_line_naming_the_guard_makes_no_guard(self):
-        # FLIP TABLE (reproduced in the earlier repository): a process whose
+        # FLIP TABLE (reproduced in the past): a process whose
         # own command line, or whose parent command line, merely names
         # .claude/skills/corpus-management/tools/pre-push-guard.sh is not a
         # pre-push guard. Here a shell (bash -c, a live_process) whose argv
         # names it moves into a leftover and starts a child there whose argv
         # names it too: neither is labelled, and both get the NOT PROVED
-        # stop procedure (in the earlier repository the shell was labelled a
+        # stop procedure (in the past the shell was labelled a
         # pre-push guard and the child as one too, and no procedure was
         # given), as on a host where every process is read and as the guard
         # prints it.
@@ -29046,8 +29046,8 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # FLIP TABLE: an entry of <git common dir>/worktrees that is a
         # symbolic link (git follows it, the report does not) is reported as
         # UNREADABLE, so no leftover has a removal command while it remains,
-        # as on a host where every process is read (in the earlier
-        # repository opening it with O_DIRECTORY and O_NOFOLLOW failed with
+        # as on a host where every process is read (in the past
+        # opening it with O_DIRECTORY and O_NOFOLLOW failed with
         # ENOTDIR, which was taken as an entry git skips, so it was dropped
         # silently and the leftover REMOVABLE). An entry that is a regular
         # file, which git skips, is skipped.
@@ -29080,11 +29080,11 @@ class PrePushGuardFastPathTests(unittest.TestCase):
                          [[str(link), "it is a symbolic link, which the report does not follow"]])
 
     def test_reftable_placeholder_head_is_named_as_not_read(self):
-        # FLIP TABLE (confirmed in the earlier repository by a probe on
+        # FLIP TABLE (confirmed in the past by a probe on
         # git 2.53.0): in a clone that keeps its refs in reftable, the HEAD
         # of every git record is the placeholder ref: refs/heads/.invalid.
-        # The report says "reftable HEAD not read" (in the earlier
-        # repository it said that no ref file or packed ref names
+        # The report says "reftable HEAD not read" (in the past
+        # it said that no ref file or packed ref names
         # refs/heads/.invalid), and the leftover stays INSPECT. Checked
         # on a git record of this files-backend fixture given that HEAD,
         # and, where git can make one, on a real reftable clone through the
@@ -29148,7 +29148,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # before the file is opened, so a FIFO is never opened: here the
         # locked file of a git record is a FIFO a writer (a live_process)
         # is blocked opening, and after the report it is still blocked
-        # (in the earlier repository the report opened the FIFO, which
+        # (in the past the report opened the FIFO, which
         # let the open of the writer complete). The checkout is reported
         # locked, with a lock file that cannot be read.
         import time
@@ -29221,7 +29221,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # FLIP TABLE: a checkout whose .git holds a relative gitdir
         # (worktree.useRelativePaths) is read against the checkout, so it
         # is this clone's and the leftover is REMOVABLE (confirmed by a
-        # probe in the earlier repository).
+        # probe in the past).
         self.change(".web/templates-draft/landing.html")
         root, checkouts = self.make_leftover(1, relative=True)
         self.assertFalse((checkouts[0] / ".git").read_text(encoding="utf-8")[8:].startswith("/"))
@@ -29316,7 +29316,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
 
     def test_leftover_paths_are_escaped_for_the_console(self):
         # FLIP TABLE (leftover report): a path holding a space, a newline,
-        # an escape sequence, a ! (in the earlier repository a probe found
+        # an escape sequence, a ! (in the past a probe found
         # it harmless to bash 5.3.9; it is escaped anyway) and a component
         # with a leading dash is printed as one bash $'...' word of
         # printable ASCII with no !, after --, never raw; bash reads it back
@@ -29485,7 +29485,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # runs no git, so no git shim can hold it). It runs on the clock
         # CLOCKED_REPORT sets, so the bound is reached at the git records on
         # every host and in any suite order. On the real clock, with its real
-        # alarm, a full-suite run in the earlier repository once ended it at
+        # alarm, a full-suite run in the past once ended it at
         # -14 (SIGALRM): the alarm expired after the scan bound and before
         # the report exited. The report still arms its 5-second alarm and, as
         # assert_requested_bounds checks, waits for the scan no longer than
@@ -29790,7 +29790,7 @@ class PrePushGuardFastPathTests(unittest.TestCase):
         # guard's report, whose scan of every process of the host can reach
         # its bound on a busy host, accepts a correctly reported incomplete
         # scan with no removal command in place of the outcome it expects
-        # (in the earlier repository such a report failed the test); the
+        # (in the past such a report failed the test); the
         # report alone, against a deterministic inventory, still gives that
         # outcome. The incomplete report is the guard's own, its scan held
         # at the processes (one process, this test, whose working directory
@@ -32302,8 +32302,8 @@ class PairedSkillStepParityTests(LinterTestCase):
 
     # --- check 2: subsection representation ---------------------------
     #
-    # The motivating false negative: in the earlier repository, on
-    # 2026-07-25, the deep-assessment command omitted the whole of the
+    # The motivating false negative: on 2026-07-25,
+    # the deep-assessment command omitted the whole of the
     # skill's ninth Process subsection, "Parallel execution (worker
     # fan-out)", and the step-identifier check passed the pair because
     # both surfaces carried eight numbered steps. A count comparison is
@@ -32368,7 +32368,7 @@ class PairedSkillStepParityTests(LinterTestCase):
     )
 
     def test_collection_enumeration_runs_clean_on_corpus_at_head(self) -> None:
-        # In the earlier repository this test shared its name with the parity
+        # In the past this test shared its name with the parity
         # smoke test earlier in this class, and Python kept only the later
         # definition, so the parity gate's own HEAD-smoke test never ran.
         # Smoke test against the current corpus: the linter should
@@ -32424,7 +32424,7 @@ class GateCountConsistencyTests(LinterTestCase):
         # P8: the "N automated audits" idiom (the audit programme
         # referred to by its audits rather than its gates). "0 automated
         # audits" can never match the canonical count, so the linter
-        # must flag it. In the earlier repository this idiom escaped
+        # must flag it. In the past this idiom escaped
         # patterns P1-P7.
         fixture = self.make_fixture(
             "standard-bad-automated-audits-count.md",
@@ -32461,7 +32461,7 @@ class GateCountConsistencyTests(LinterTestCase):
         self.assertLinterFails(result)
 
     def test_stale_count_in_shell_comment_flagged(self) -> None:
-        # In the earlier repository gate 39 treated a ``#``-comment line in a
+        # In the past gate 39 treated a ``#``-comment line in a
         # .py/.sh file as a markdown heading and skipped it, so a stale count
         # idiom in a shell comment escaped. The fix scopes the heading /
         # version-history skip to .md files, so a ``.sh`` comment is now
@@ -32624,7 +32624,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
 
     @staticmethod
     def _new_headers(*prs: int) -> str:
-        """Compact new-repository headers for PRS, newest first, one day apart; the last
+        """Compact new-series headers for PRS, newest first, one day apart; the last
         (oldest) is dated on EPOCH_START itself (2026-11-09)."""
         return "".join(
             f"**2026-11-{9 + len(prs) - 1 - i:02d} | 2026.12.{pr} | PR #{pr}** - tooling: entry {pr}.\n\n"
@@ -33195,7 +33195,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         # The old-record shape without git: run through --root with no repository (gate 59
         # reads no git and defers nothing; test_epoch_old_mirror_entries_fail_before_deferral,
         # in this class, checks the same shape at the top of the mirror). An
-        # old-repository header (legacy shape, dated before EPOCH_START) left in BOTH surfaces
+        # old-series header (legacy shape, dated before EPOCH_START) left in BOTH surfaces
         # fails and is named as a record to archive, even though the two surfaces agree and
         # every version descends.
         old = "## 2026-10-30, Library Version 2026.10.1759, PR #3127\n\ntext.\n"
@@ -33204,14 +33204,14 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn(
             "FAIL: per-PR header(s) in root .working/CHANGELOG.md dated before EPOCH_START "
-            "2026-11-09 are old-repository records to archive", result.stdout)
+            "2026-11-09 are old-series records to archive", result.stdout)
         self.assertIn("FAIL: per-PR header(s) in the detailed mirror (", result.stdout)
         self.assertIn("line 6 PR #3127 (2026-10-30)", self._fail_lines(result.stdout, "root"))
         self.assertIn("line 5 PR #3127 (2026-10-30)", self._fail_lines(result.stdout, "mirror"))
 
     def test_epoch_day_before_the_boundary_fails(self) -> None:
         # The boundary case. A header dated 2026-11-08, the day before EPOCH_START, fails in
-        # both surfaces as an old-repository record; #1 dated 2026-11-09 passes.
+        # both surfaces as an old-series record; #1 dated 2026-11-09 passes.
         old = "**2026-11-08 | 2026.12.0 | PR #3127** - old record\n"
         same = self._new_headers(1) + old
         result = self._parity_run(same, same, weekly=False)
@@ -33221,7 +33221,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertNotIn("PR #1 (", result.stdout)
 
     def test_epoch_rule_reads_every_dated_header_shape(self) -> None:
-        # In the earlier repository, old records in four shapes the shared header grammar
+        # In the past, old records in four shapes the shared header grammar
         # accepts but the comparison patterns cannot read (a lowercase pr label, a trailing
         # space, an em dash separator, a PRs range) were neither checked nor compared, so the
         # gate passed. The epoch rule now reads every dated header-like line.
@@ -33242,13 +33242,13 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
 
     @staticmethod
     def _mirror_old_line(stdout: str) -> str:
-        """The mirror's old-repository FAIL line in ``stdout``; empty when there is none."""
+        """The mirror's old-series FAIL line in ``stdout``; empty when there is none."""
         return next((line for line in stdout.splitlines()
                      if line.startswith("FAIL: per-PR header(s) in the detailed mirror (")
-                     and "are old-repository records to archive" in line), "")
+                     and "are old-series records to archive" in line), "")
 
     def test_epoch_rule_fails_unparseable_dates(self) -> None:
-        # In the earlier repository a date in full-width digits and an impossible date
+        # In the past a date in full-width digits and an impossible date
         # passed as new PRs. Patterns are ASCII-only and each date is read with
         # datetime.date.fromisoformat, so both fail as unparseable in both surfaces.
         wide = "\uff12\uff10\uff12\uff16-\uff11\uff10-\uff13\uff10"
@@ -33316,7 +33316,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         return got, out.getvalue()
 
     def test_multi_pr_comparison_header_fails(self) -> None:
-        # In the earlier repository a legacy header naming 2 PRs was read as its last PR only, so
+        # In the past a legacy header naming 2 PRs was read as its last PR only, so
         # a mirror holding only #2 passed with #1 never compared. One header per PR is required.
         result = self._parity_run(
             "## 2026-11-09, Library Version 2026.12.2, PR #1 and PR #2\n",
@@ -33335,7 +33335,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertNotIn("cannot parse", result.stdout)
 
     def test_undecodable_root_or_mirror_fails(self) -> None:
-        # In the earlier repository a root or mirror that is not valid UTF-8 (a Latin-1 byte)
+        # In the past a root or mirror that is not valid UTF-8 (a Latin-1 byte)
         # read as empty text, so its headers were never checked. It fails and is named.
         old = "**2026-10-30 | 2026.10.1 | PR #3127** - caf\xe9\n".encode("latin-1")
         good = self._new_headers(1).encode("utf-8")
@@ -33354,7 +33354,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
             self.assertIn("is not valid UTF-8", result.stdout)
 
     def test_no_mirror_undecodable_root_fails(self) -> None:
-        # In the earlier repository, with no mirror, a root holding an old #3127 and one
+        # In the past, with no mirror, a root holding an old #3127 and one
         # Latin-1 byte passed and claimed the epoch rule passed.
         rc, out = self._no_mirror_run(
             "**2026-10-30 | 2026.10.1 | PR #3127** - caf\xe9\n".encode("latin-1"),
@@ -33364,7 +33364,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertNotIn("passed", out)
 
     def test_post_epoch_unreadable_per_pr_shapes_fail(self) -> None:
-        # In the earlier repository, post-epoch dated per-PR lines in 4 shapes the comparison
+        # In the past, post-epoch dated per-PR lines in 4 shapes the comparison
         # cannot read (a lowercase pr label, a trailing space, an em dash separator, a PRs
         # range) passed the epoch rule and were never compared. Each fails, naming the
         # expected shapes.
@@ -33382,7 +33382,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
             self.assertIn(f"line {lineno} ('**2026-11-1", self._fail_lines(result.stdout, "mirror"))
 
     def test_post_epoch_pr_zero_fails(self) -> None:
-        # In the earlier repository a post-epoch PR #0 header was dropped below CUTOFF_PR with no
+        # In the past a post-epoch PR #0 header was dropped below CUTOFF_PR with no
         # notice and the gate passed. The comparison shapes take PR #([1-9][0-9]*), so PR #0 is no
         # longer a comparison shape and fails as a shape gate 59 cannot compare.
         result = self._parity_run("**2026-11-10 | 2026.12.2 | PR #0**\n" + self._new_headers(1),
@@ -33392,7 +33392,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertIn("line 2 ('**2026-11-10 | 2026.12.2 | PR #0**')", result.stdout)
 
     def test_one_digit_and_slash_dates_fail(self) -> None:
-        # In the earlier repository a post-epoch entry whose date has a 1-digit day or slash
+        # In the past a post-epoch entry whose date has a 1-digit day or slash
         # separators was never read as dated, so the gate passed comparing only #1. Each is now
         # an entry candidate whose date does not parse, and fails.
         same = self._new_headers(1)
@@ -33406,7 +33406,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self.assertIn(f"line 2 ({token!r})", result.stdout)
 
     def test_compact_line_without_a_pr_label_fails(self) -> None:
-        # In the earlier repository a dated compact line whose PR cell lost its "PR #" label
+        # In the past a dated compact line whose PR cell lost its "PR #" label
         # named no PR, so it was neither compared nor failed. A dated bold line is an entry
         # candidate whatever its PR cell says, and fails.
         same = self._new_headers(1)
@@ -33419,9 +33419,9 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self.assertIn(f"line 2 ({line!r})", result.stdout)
 
     def test_old_records_in_any_position_or_list_item_fail(self) -> None:
-        # In the earlier repository an old record whose date has a 1-digit month, is not the first
+        # In the past an old record whose date has a 1-digit month, is not the first
         # cell, or sits on a list-item bold line passed unread. A date before EPOCH_START anywhere
-        # in a candidate's heading text or first bold span now fails it as an old-repository
+        # in a candidate's heading text or first bold span now fails it as an old-series
         # record. The old weekly roll-up is a named exempt shape.
         # Each probe sits in the mirror only and the mirror's FAIL line is asserted.
         same = self._new_headers(1)
@@ -33465,8 +33465,8 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("no mirror PR header (>= #1) is duplicated.", result.stdout)
 
-    # A new #2 entry behind an opening other than a column-0 comparison shape. In the earlier
-    # repository each was neither compared nor failed, so the gate passed comparing only #1.
+    # A new #2 entry behind an opening other than a column-0 comparison shape. In the past
+    # each was neither compared nor failed, so the gate passed comparing only #1.
     # The mirror-side leading-space probe and the pre-epoch probes are separate tests.
     NEW_TRIPLE_PROBES = (
         ("S1 leading space", " **2026-11-10 | 2026.12.2 | PR #2**"),
@@ -33502,7 +33502,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self.assertNotIn("headers match", result.stdout)
 
     def test_mirror_only_entry_behind_a_leading_space_fails(self) -> None:
-        # In the earlier repository a mirror-only #2 with a leading space passed.
+        # In the past a mirror-only #2 with a leading space passed.
         same = self._new_headers(1)
         probe = " **2026-11-10 | 2026.12.2 | PR #2**"
         result = self._parity_run(same, same + probe + "\n")
@@ -33526,8 +33526,8 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self.assertIn("are in a shape gate 59 cannot compare", result.stdout)
 
     def test_old_record_behind_any_opening_fails_as_old(self) -> None:
-        # In the earlier repository a pre-epoch record behind any opening (a tab after ## among
-        # them) passed in both files. It now fails as an old-repository record.
+        # In the past a pre-epoch record behind any opening (a tab after ## among
+        # them) passed in both files. It now fails as an old-series record.
         same = self._new_headers(1)
         for probe in ("* **2026-06-21 | 2026.06.9 | PR #3127**",
                       "### 2026-06-21, Library Version 2026.06.9, PR #3127",
@@ -33538,14 +33538,14 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
             with self.subTest(probe=probe):
                 result = self._parity_run(same + probe + "\n", same + probe + "\n")
                 self.assertEqual(result.returncode, 1, result.stdout)
-                self.assertIn("are old-repository records to archive", result.stdout)
+                self.assertIn("are old-series records to archive", result.stdout)
                 self.assertIn("line 4 PR #3127 (2026-06-21)",
                               self._fail_lines(result.stdout, "root"))
                 self.assertIn("line 3 PR #3127 (2026-06-21)",
                               self._fail_lines(result.stdout, "mirror"))
 
     def test_bold_and_heading_body_lines_are_not_candidates(self) -> None:
-        # In the earlier repository ordinary body lines that mention a PR or a date failed as
+        # In the past ordinary body lines that mention a PR or a date failed as
         # entry candidates. A bold line is a candidate only when its first bold span starts with
         # a date-like token or holds a cell separator, and a "## " heading only when it carries a
         # date-like token or a numbered PR identity.
@@ -33562,10 +33562,10 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertIn("no mirror PR header (>= #1) is duplicated.", result.stdout)
 
     def test_unreadable_and_multi_pr_messages_state_what_was_found(self) -> None:
-        # In the earlier repository the unreadable-shape message said "on or after
+        # In the past the unreadable-shape message said "on or after
         # EPOCH_START" for lines with no date (the cell form) or a non-ISO date, and the
         # multi-PR message named a PR-cell case it never reported.
-        # A pre-epoch month-name date now reads as an old-repository record, so the non-ISO
+        # A pre-epoch month-name date now reads as an old-series record, so the non-ISO
         # probe carries a post-epoch month-name date.
         same = self._new_headers(1)
         for probe in ("**21 Nov 2026 | 2026.11.67 | PR #2**", "**PR #5 | 2026.12.5**"):
@@ -33583,9 +33583,9 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertNotIn("cannot read as 1 PR", result.stdout)
 
     def test_version_floor_fails_an_epoch_day_old_record(self) -> None:
-        # In the earlier repository an old-repository record dated on EPOCH_START itself
+        # In the past an old-series record dated on EPOCH_START itself
         # (2026-11-09) at 2026.11.65 passed as a new PR. A compared header below
-        # VERSION_FLOOR (2026.11.66, the first new-repository version) fails as an old
+        # VERSION_FLOOR (2026.11.66, the first new-series version) fails as an old
         # record whatever its date; #1 at 2026.11.66 is the passing control.
         same = "**2026-11-09 | 2026.11.66 | PR #1** - tooling: entry 1.\n\n"
         for old in ("**2026-11-09 | 2026.11.65 | PR #3127** - old record\n",
@@ -33594,7 +33594,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 result = self._parity_run(same + old, same + old, weekly=False)
                 self.assertEqual(result.returncode, 1, result.stdout)
                 self.assertIn("carry a Library Version below VERSION_FLOOR 2026.11.66", result.stdout)
-                self.assertIn("old-repository records to archive", result.stdout)
+                self.assertIn("old-series records to archive", result.stdout)
                 self.assertIn("line 4 PR #3127 (2026.11.65)",
                               self._fail_lines(result.stdout, "root"))
                 self.assertIn("line 3 PR #3127 (2026.11.65)",
@@ -33674,7 +33674,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertEqual(rc, 0, out)
 
     def test_root_grammar_fails_every_probe_in_root_form(self) -> None:
-        # In the earlier repository each new #2 line passed unread because pattern detection
+        # In the past each new #2 line passed unread because pattern detection
         # missed its shape. The closed root grammar fails every line that is not a canonical
         # per-PR line, naming the canonical shape.
         mirror = self._new_headers(1)
@@ -33687,8 +33687,8 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self.assertNotIn("headers match", result.stdout)
 
     def test_root_grammar_fails_every_old_probe_in_root_form(self) -> None:
-        # In the earlier repository the old records passed. In root form each fails, as an
-        # old-repository record or as outside the root grammar. A month-name date (21 Jun
+        # In the past the old records passed. In root form each fails, as an
+        # old-series record or as outside the root grammar. A month-name date (21 Jun
         # 2026) is read as a date, so that probe fails as old too.
         mirror = self._new_headers(1)
         for probe in self.ROOT_OLD_PROBES:
@@ -33757,7 +33757,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertNotIn("MISSING", result.stdout)
 
     def test_real_looking_mirror_body_lines_pass(self) -> None:
-        # In the earlier repository real-looking mirror body lines failed. An X.Y.Z token is not
+        # In the past real-looking mirror body lines failed. An X.Y.Z token is not
         # date-like, table rows and inline code spans are skipped, and a bold span holding "|"
         # needs a date, version or PR to be a candidate. A triple after words is no longer body
         # text (see test_mirror_entry_tokens_in_any_order_fail).
@@ -33779,7 +33779,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self.assertIn("no mirror PR header (>= #1) is duplicated.", result.stdout)
 
     def test_mirror_new_entry_citing_an_old_date_is_not_an_old_record(self) -> None:
-        # A line is an old-repository record only when its first date cell is before
+        # A line is an old-series record only when its first date cell is before
         # EPOCH_START. This new #2 behind a leading space fails as unreadable.
         same = self._new_headers(1)
         probe = " **2026-11-10 | 2026.11.67 | PR #2** - reverts the 2026-11-02 change"
@@ -33787,7 +33787,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("are in a shape gate 59 cannot compare", result.stdout)
         self.assertIn(f"line 3 ({probe!r})", result.stdout)
-        self.assertNotIn("old-repository", result.stdout)
+        self.assertNotIn("old-series", result.stdout)
 
     def test_mirror_pr_first_bold_lines_fail(self) -> None:
         # A bold line whose first bold span names a numbered PR and whose rest holds a
@@ -33802,13 +33802,13 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self.assertEqual(result.returncode, 1, result.stdout)
                 if old:
                     self.assertIn("line 3 PR #3127 (2026-06-21)", result.stdout)
-                    self.assertIn("are old-repository records to archive", result.stdout)
+                    self.assertIn("are old-series records to archive", result.stdout)
                 else:
                     self.assertIn(f"line 3 ({probe!r})", result.stdout)
                     self.assertIn("are in a shape gate 59 cannot compare", result.stdout)
 
     def test_mirror_bold_week_lines_are_validated(self) -> None:
-        # In the earlier repository a bold "Week of" line was never a candidate, so an invalid
+        # In the past a bold "Week of" line was never a candidate, so an invalid
         # date or a malformed roll-up passed without reaching the exemption check.
         same = self._new_headers(1)
         result = self._parity_run(same, same + "**Week of 2026-99-99 (PRs #1-#2)**\n")
@@ -33838,8 +33838,8 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
     )
 
     def test_root_intro_lines_holding_a_version_or_pr_fail(self) -> None:
-        # In the earlier repository an intro line holding a numbered PR identity or an X.Y.Z
-        # version passed unread. It now fails, as an old-repository record when its first
+        # In the past an intro line holding a numbered PR identity or an X.Y.Z
+        # version passed unread. It now fails, as an old-series record when its first
         # date is pre-epoch and otherwise with a message naming the canonical root shape.
         same = self._new_headers(1)
         for name, intro, old in self.INTRO_PROBES:
@@ -33849,7 +33849,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self.assertNotIn("headers match", result.stdout)
                 if old:
                     self.assertIn("line 3 PR #3127 (", result.stdout)
-                    self.assertIn("are old-repository records to archive", result.stdout)
+                    self.assertIn("are old-series records to archive", result.stdout)
                 else:
                     self.assertIn(f"line 3 ({intro!r})", result.stdout)
                     self.assertIn("**YYYY-MM-DD | X.Y.Z | PR #N** at column 0", result.stdout)
@@ -33934,7 +33934,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
     )
 
     def test_mirror_entry_tokens_in_any_order_fail(self) -> None:
-        # In the earlier repository each mirror-only line passed with only #1 compared. A line
+        # In the past each mirror-only line passed with only #1 compared. A line
         # holding a date-like token, an X.Y.Z version and a PR identity in any order, and a
         # milestone behind an opening, is now a candidate that fails.
         same = self._new_headers(1)
@@ -33951,7 +33951,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self.assertIn(f"({date})", self._mirror_old_line(result.stdout))
 
     def test_mirror_pr_first_rule_needs_a_leading_date(self) -> None:
-        # In the earlier repository the PR-first bold rule needed the date as the first token of
+        # In the past the PR-first bold rule needed the date as the first token of
         # the tail after an optional "|" or ":", so the first 2 body lines passed and the other 5
         # body lines still failed under the earlier opening rules.
         # A line without the full date, version and PR triple and without a canonical opening is
@@ -33976,7 +33976,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self.assertIn(f"line 3 ({line!r})", self._fail_lines(result.stdout, "mirror"))
 
     def test_root_byte_order_mark_is_stripped(self) -> None:
-        # In the earlier repository 1 leading U+FEFF failed the real root's title line, and a
+        # In the past 1 leading U+FEFF failed the real root's title line, and a
         # BOM-prefixed root with no title passed before the title rule. The BOM is now removed
         # before the root grammar, and a per-PR line right after it is still compared. The BOM
         # is removed before the title rule, so a BOM-prefixed root with the title passes and
@@ -33996,7 +33996,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                       self._fail_lines(result.stdout, "root"))
 
     def test_comparison_shapes_reject_leading_zeros(self) -> None:
-        # In the earlier repository "PR #02" and "2026.11.067" matched the shapes and agreed
+        # In the past "PR #02" and "2026.11.067" matched the shapes and agreed
         # with "PR #2" and "2026.11.67". A 2-digit CalVer month (2027.01.5) still matches, and
         # its version text must agree exactly in both files.
         same = self._new_headers(1)
@@ -34026,7 +34026,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                     "- *PR #3127* | _2026.06.9_ | 2026-06-21")
 
     def test_emphasized_versions_and_prs_are_read(self) -> None:
-        # In the earlier repository a version or a PR in Markdown emphasis was read by no
+        # In the past a version or a PR in Markdown emphasis was read by no
         # detector, so these lines passed unread in the mirror, below the root's first week
         # heading and in the intro. The mirror now removes emphasis markers before detection,
         # so in the mirror a new record fails as a shape gate 59 cannot compare and an old one
@@ -34067,7 +34067,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                          "https://example.invalid/acme/grc_library/pull/{n}")
 
     def test_every_labelled_pr_form_below_the_week_fails(self) -> None:
-        # In the earlier repository a bullet below the root's first week heading holding a
+        # In the past a bullet below the root's first week heading holding a
         # version and a PR in a form the earlier detector missed (PR: 2, PR number 2, GH-2 and
         # others) passed unread. A bullet now fails when it holds a version together with a
         # date, or a version together with a labelled PR identity, so each form fails: with a
@@ -34092,7 +34092,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self.assertIn("no mirror PR header (>= #1) is duplicated.", result.stdout)
 
     def test_summary_tail_naming_another_pr_fails(self) -> None:
-        # In the earlier repository a canonical line's free summary tail carried a second PR's
+        # In the past a canonical line's free summary tail carried a second PR's
         # record unread, in the root and in the mirror. A tail holding an X.Y.Z version and a
         # labelled PR identity naming another number now fails in both surfaces (a new record
         # and an old one); a tail naming only the header's own PR still passes.
@@ -34120,7 +34120,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
     def test_root_title_rule_and_mirror_byte_order_mark(self) -> None:
         # The root must start with the # Changelog title, so a missing title, a title after
         # another line, a root holding only a week heading and an empty root each fail at the line
-        # where the title belongs. In the earlier repository a byte order mark before the mirror's
+        # where the title belongs. In the past a byte order mark before the mirror's
         # first line failed that line as unreadable; it is now removed, so the mirror passes.
         same = self._new_headers(1)
         first = "'**2026-11-09 | 2026.12.1 | PR #1** - tooling: entry 1.'"
@@ -34146,7 +34146,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self.assertIn("no mirror PR header (>= #1) is duplicated.", result.stdout)
 
     def test_wording_names_the_detection_dependent_rules(self) -> None:
-        # In the earlier repository the gate docstring and the specification said the root
+        # In the past the gate docstring and the specification said the root
         # grammar was "closed end to end" and that a line is old when its "first year-first date"
         # is before EPOCH_START. Both now name the 3 rules that depend on token detection and say
         # "first date", which the code reads (a month-name or dot-joined date counts too).
@@ -34163,7 +34163,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertIn("as ``old`` when its first date (``_first_date``", gate)
 
     def test_bare_repo_form_names_only_this_repository(self) -> None:
-        # In the earlier repository the bare repo#N form of the labelled PR detector read any word
+        # In the past the bare repo#N form of the labelled PR detector read any word
         # glued to #N, so issue#42 counted as a PR: a weekly bullet with a version, a mirror body
         # line with a date and a version, and a summary tail with a version all failed. The bare
         # form now names only the repository's own name (grc_library#N); owner/repo#N is kept.
@@ -34194,7 +34194,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self.assertEqual(result.returncode, 1, result.stdout)
                 self.assertIn(f"line 3 ({probe!r})", self._fail_lines(result.stdout, "mirror"))
 
-    # Mirror lines that, in the earlier repository, still passed unread after the earlier
+    # Mirror lines that, in the past, still passed unread after the earlier
     # detector changes, new and old. The first 5 carry a PR form those changes added; the others
     # carry a date form DATE_ANY_RE now reads.
     WIDER_DATE_NEW = (
@@ -34254,7 +34254,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertIn("no mirror PR header (>= #1) is duplicated.", result.stdout)
 
     def test_specification_names_the_forms_the_code_reads(self) -> None:
-        # In the earlier repository the specification still named the bare PR form repo#N
+        # In the past the specification still named the bare PR form repo#N
         # after the code stopped reading it. The gate 59 sentences now name grc_library#N, and
         # the specification and the gate docstring name the wider date forms and the canonical
         # opening.
@@ -34279,8 +34279,8 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self.assertIn("U+2015", text)
 
     # Every per-PR record carries a CalVer library version, so the root's intro, its bullets
-    # below the first week heading and a canonical line's summary tail hold none. In the earlier
-    # repository they were read after a root flatten that kept code-span text and removed
+    # below the first week heading and a canonical line's summary tail hold none. In the past
+    # they were read after a root flatten that kept code-span text and removed
     # backslash escapes and emphasis. Each probe has a new and an old form.
     CALVER_CODE_SPAN_BULLETS = (
         "- `2026-11-10 | 2026.11.67 | PR #2`", "- `2026-06-21 | 2026.06.9 | PR #3127`",
@@ -34324,7 +34324,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertIn(named, self._fail_lines(result.stdout, "root"))
 
     def test_root_code_span_records_are_refused(self) -> None:
-        # In the earlier repository the root read a code span's text by removing its backticks;
+        # In the past the root read a code span's text by removing its backticks;
         # the strict character rule now refuses the backtick, so each probe fails by that rule,
         # named at its first backtick.
         for probe in self.CALVER_CODE_SPAN_BULLETS:
@@ -34335,7 +34335,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self._root_strict_fails(probe, "intro", "`")
 
     def test_root_bullets_hold_no_calver_version(self) -> None:
-        # In the earlier repository a dated bullet with a bare #N or no PR, and a bullet naming
+        # In the past a dated bullet with a bare #N or no PR, and a bullet naming
         # its PR as "pull request number N", "pull request no. N" or "PR \#N", passed below the
         # week heading. Every bullet holding a CalVer library version now fails, new and old.
         for probe in self.CALVER_BULLETS:
@@ -34343,7 +34343,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self._root_calver_fails(probe, "bullet")
 
     def test_root_backslash_escapes_are_refused(self) -> None:
-        # In the earlier repository the root read a version written with Markdown backslash
+        # In the past the root read a version written with Markdown backslash
         # escapes (2026\.11\.67) by removing the escapes. The strict character rule now refuses
         # the backslash itself, so each probe fails by that rule, named at its first backslash.
         for probe in self.CALVER_ESCAPED:
@@ -34381,7 +34381,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertNotIn("hold a CalVer library version in their summary tail", root)
 
     def test_realistic_bullets_pass(self) -> None:
-        # In the earlier repository any X.Y.Z token counted as a library version, so realistic
+        # In the past any X.Y.Z token counted as a library version, so realistic
         # bullets naming a schema or standard version with a date or a PR failed. Only a CalVer
         # library version fails now, so each passes.
         same = self._new_headers(1)
@@ -34392,7 +34392,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self.assertIn("no mirror PR header (>= #1) is duplicated.", result.stdout)
 
     def test_closing_underscore_dates_are_read_in_the_mirror(self) -> None:
-        # In the earlier repository no test needed the closing-underscore alternative of
+        # In the past no test needed the closing-underscore alternative of
         # EMPHASIS_RE. In each probe the date reads only after its closing "_" is removed, so a new
         # record fails as a shape gate 59 cannot compare and an old one as a record to archive.
         same = self._new_headers(1)
@@ -34409,7 +34409,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self.assertIn(f"line 3 PR #3127 ({date})", self._mirror_old_line(result.stdout))
 
     def test_dated_mirror_notes_pass(self) -> None:
-        # In the earlier repository a dated body note whose date is followed by "," or "|" was a
+        # In the past a dated body note whose date is followed by "," or "|" was a
         # candidate by its canonical opening and failed. After a date and "," the opening now needs
         # a Version label, a version or a numbered PR identity, and after a date and "|" a version
         # or MILESTONE:, so these notes pass and the entry shapes below still fail.
@@ -34430,7 +34430,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self.assertIn(f"line 3 ({line!r})", self._fail_lines(result.stdout, "mirror"))
 
     def test_first_date_reads_the_wider_forms(self) -> None:
-        # In the earlier repository, when a mirror line had no year-first ASCII date, the
+        # In the past, when a mirror line had no year-first ASCII date, the
         # old-record reading skipped the wider date forms DATE_ANY_RE reads and named the
         # version 2026.06.9 as the date. It now reads them, so each old line names its own date.
         same = self._new_headers(1)
@@ -34447,7 +34447,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self.assertIn(f"line 3 PR #3127 ({date})", self._mirror_old_line(result.stdout))
 
     def test_texts_name_every_intro_pr_identity_and_how_lines_are_reported(self) -> None:
-        # In the earlier repository the specification and the docstring named fewer intro PR
+        # In the past the specification and the docstring named fewer intro PR
         # identities than the code rejects, and said a PR #0 header fails as below CUTOFF_PR
         # and that every non-ISO date fails as unparseable. Both texts now name the full list
         # and say how the code reports those lines; the unreachable below branch is removed.
@@ -34511,12 +34511,12 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertIn(f"line {lineno} column {column}: {self._strict_what(token)}", failed)
         return failed
 
-    # In the earlier repository the root read a CalVer version split by a Unicode format
+    # In the past the root read a CalVer version split by a Unicode format
     # character, written with a look-alike dot or written with an HTML character reference by
     # decoding references, removing format characters and NFKC-normalizing. The strict character
     # rule now refuses each of them, raw or as a reference. Each form is planted new and old.
     CALVER_HIDDEN_MARKS = ("\u200b", "\u00ad", "\u2060", "\uff0e", "\u2024", "&#46;", "&#50;")
-    # Emphasis that splits the version. In the earlier repository the root read's emphasis
+    # Emphasis that splits the version. In the past the root read's emphasis
     # removal read such a version; the strict character rule now refuses every "*" but a
     # canonical header's bold delimiters.
     CALVER_EMPHASIS_BULLETS = ("- Released 2026.*11*.67 in PR #2.", "- Released **2026**.11.67 in PR #2.",
@@ -34562,7 +34562,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self._root_strict_fails(tail, "tail", "*")
 
     def test_mirror_tail_code_span_records_are_refused(self) -> None:
-        # In the earlier repository the mirror read the text of a code span in a summary tail.
+        # In the past the mirror read the text of a code span in a summary tail.
         # Every mirror canonical line now meets the strict character rule, so each tail fails by
         # that rule at its first backtick; a tail with no other PR passes.
         same = self._new_headers(1)
@@ -34578,7 +34578,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertIn("no mirror PR header (>= #1) is duplicated.", result.stdout)
 
     def test_dated_mirror_notes_naming_a_pr_pass(self) -> None:
-        # In the earlier repository a dated note whose opening or cell names a PR that does not
+        # In the past a dated note whose opening or cell names a PR that does not
         # end its span or cell was a candidate and failed. The PR identity of the opening's
         # comma joint or of a cell now reads as an entry only when it ends its span or cell (an
         # optional ":" or "." aside) or is followed by "," or "|"; every entry shape still
@@ -34633,7 +34633,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self.assertIn(f"{mark}**2026-11-10, PR #1 follow-up:** none.{mark}", flat)
                 self.assertIn(f"{mark}**2026-11-10 | PR #1 review:** done.{mark}", flat)
 
-    # In the earlier repository the root read a Markdown link as its link text and each URL as a
+    # In the past the root read a Markdown link as its link text and each URL as a
     # separate text, so a CalVer version split by a link, or written only in its URL, was read
     # there. The root now refuses square brackets, so each form fails by the strict character
     # rule at its first "[". The mirror's summary-tail rule kept those link reads until every
@@ -34663,7 +34663,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self._root_strict_fails(tail, "tail", "[")
 
     def test_mirror_tail_links_are_refused(self) -> None:
-        # In the earlier repository the mirror read a link in a summary tail as its text and its
+        # In the past the mirror read a link in a summary tail as its text and its
         # URL. Every mirror canonical line now meets the strict character rule, so each tail
         # fails at its "[".
         same = self._new_headers(1)
@@ -34690,7 +34690,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                     continue
                 self.assertEqual(result.returncode, 0, result.stdout)
 
-    # In the earlier repository the gate removed default-ignorable code points outside category
+    # In the past the gate removed default-ignorable code points outside category
     # Cf before reading the root. The strict character rule now refuses each, raw or as a
     # numeric character reference. Each listed range is planted with 1 code point at each end.
     IGNORABLE_CODES = (0x034F, 0x115F, 0x1160, 0x17B4, 0x17B5, 0x180B, 0x180F, 0x3164, 0xFE00,
@@ -34729,7 +34729,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         result = self._parity_run(head + "\n" + same, head + " - fixes #3 (2026.11.68)\n" + same)
         self.assertEqual(result.returncode, 0, result.stdout)
 
-    # In the earlier repository the gate read link forms that LINK_RE misread (a URL holding
+    # In the past the gate read link forms that LINK_RE misread (a URL holding
     # balanced parentheses, a title holding ")", an angle-bracket URL holding ")", and
     # reference, collapsed and shortcut links) with root_links and a fail-closed second read.
     # The root now refuses square brackets, so each form fails by the strict character rule at
@@ -34739,7 +34739,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                   '[2026](https://example.org "a)b")', "[2026](https://example.org 'a)b')",
                   "[2026](https://example.org (t))", "[2026](<https://example.org/a)b>)",
                   "[2026][r]", "[2026][]", "[2026]")
-    # A form root_links did not model in the earlier repository: a title holding an escaped quote,
+    # A form root_links did not model in the past: a title holding an escaped quote,
     # which CommonMark reads as the title a"b)c, so the link renders as 2026. The strict character
     # rule refuses it.
     LINK_UNMODELLED_FORMS = ('[2026](https://example.org "a\\"b)c")',)
@@ -34790,7 +34790,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         with self.subTest(where="mirror tail"):
             self._mirror_strict_fails(f" - see {link} for PR #2 at 1.0.2", "[")
 
-    # In the earlier repository the gate removed control characters (category Cc) other than a
+    # In the past the gate removed control characters (category Cc) other than a
     # tab, raw or written as a numeric character reference. The strict character rule now
     # refuses each, and the tab too, since it is outside printable ASCII.
     CONTROL_MARKS = (("U+0001", "\x01"), ("U+007F", "\x7f"), ("U+0081", "\x81"),
@@ -34810,7 +34810,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         with self.subTest(mark="tab"):
             self._root_strict_fails("- Released 2026\t.11.67 in PR #2.", "bullet", "\t")
 
-    # In the earlier repository the intro read a PR, date or X.Y.Z held only in a link URL. The
+    # In the past the intro read a PR, date or X.Y.Z held only in a link URL. The
     # root now refuses the link; a bare URL is read whole, so its token still fails the intro. A
     # mirror canonical line refuses the link too.
     URL_ONLY_INTROS = ("Read [the PR](https://example.org/o/r/pull/2) first.",
@@ -34830,7 +34830,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         with self.subTest(where="mirror tail", tail=tail):
             self._mirror_strict_fails(tail, "[")
 
-    # Further forms that hid a version in the earlier repository, each a CalVer version split
+    # Further forms that hid a version in the past, each a CalVer version split
     # across 2 links (or a link the scanner misread) or behind a C1 numeric character reference
     # that html.unescape remapped. Each now fails by the strict character rule, named at its
     # first refused character or reference.
@@ -34941,7 +34941,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertIn(f"line 1 column {column}: {self._strict_what(token)}", failed)
         return failed
 
-    # In the earlier repository the root read removed every backtick and every "*" that touched
+    # In the past the root read removed every backtick and every "*" that touched
     # a character other than a space, so a digit joined to a CalVer version through one of them
     # hid an old record (3*2026.06.9 read as 32026.06.9, which CALVER_RE skips). The strict
     # character rule now refuses every backtick and every "*" but the 2 bold delimiters of a
@@ -34988,7 +34988,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                       text)
         self._root_strict_fails("- Tools moved to `tools/lint-links.py` today.", "bullet", "`")
 
-    # In the earlier repository the mirror read a canonical line's summary tail through the link
+    # In the past the mirror read a canonical line's summary tail through the link
     # scanner, a second read and normalization, so 2 links with escaped titles hid another PR's
     # record there. Header parity compares only the PR number and the version of a canonical line,
     # not the whole line, so every mirror canonical line now meets the root's strict character
@@ -35022,7 +35022,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
 
     def test_mirror_canonical_line_ends_only_at_lf(self) -> None:
         # splitlines() ends a mirror line at a vertical tab, a form feed, U+001C to U+001E, U+0085,
-        # U+2028 or U+2029, none of which ends a line in Markdown, so in the earlier repository the
+        # U+2028 or U+2029, none of which ends a line in Markdown, so in the past the
         # rest of a canonical line was read as a separate line. Such a canonical line now fails at
         # that character's column.
         for mark in ("\x0b", "\x0c", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029"):
@@ -35047,7 +35047,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self.assertNotIn(code, gate)
 
     def test_root_splits_lines_on_lf_only(self) -> None:
-        # In the earlier repository root_findings split lines with str.splitlines(), which also
+        # In the past root_findings split lines with str.splitlines(), which also
         # ends a line at a vertical tab, a form feed, U+001C to U+001E, U+0085, U+2028 and
         # U+2029, so those characters vanished before the strict rule and later line numbers
         # drifted. The root is split on LF only, so each is refused in its own line and column.
@@ -35100,7 +35100,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 self.assertNotIn("second time with link destinations", flat)
         self.assertIn("written as plain text", " ".join(coverage.split()))
 
-    # In the earlier repository GitHub inline math hid a root CalVer version ($2026$.11.67, with
+    # In the past GitHub inline math hid a root CalVer version ($2026$.11.67, with
     # {} groups that render invisibly), because the strict rule listed refused characters and new
     # renderer syntax kept getting past that list. The rule is now an allowlist: ASCII letters,
     # digits, the space, . , : ; - ' " ( ) / # | & % + ? ! = @ and "*" only as a canonical
@@ -35127,8 +35127,8 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
             self.assertIn(f"line 12 column {column}: {self._strict_what(token)}", failed)
 
     def test_allowlist_refuses_every_other_character(self) -> None:
-        # A lone dollar, braces, a caret and every character the refused list of the earlier
-        # repository named fail through the gate; in process, every printable ASCII character
+        # A lone dollar, braces, a caret and every character the refused list of an earlier version
+        # named fail through the gate; in process, every printable ASCII character
         # outside the allowlist is refused and every allowlisted one passes.
         for token in ("$", "{", "}", "^", "[", "]", "<", ">", "\\", "~", "_", "`", "*", "\t",
                       "\x1f", "\x7f", "\x80", "\u00a0", "\u200b", "\u2028", "\uff0e",
@@ -35169,7 +35169,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertNotIn("other than [ ] < >", failed)
 
     def test_root_strips_at_most_one_byte_order_mark(self) -> None:
-        # In the earlier repository main and root_findings each removed 1 leading byte order
+        # In the past main and root_findings each removed 1 leading byte order
         # mark, so a root that starts with 2 passed. main removes at most 1, once, and the
         # strict character rule refuses any other.
         same = self._new_headers(1)
@@ -35189,7 +35189,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                          [(1, 1, "character U+FEFF outside printable ASCII")])
 
     def test_root_pr_headers_split_on_lf_only(self) -> None:
-        # In the earlier repository pr_headers split the root with str.splitlines(), so a form
+        # In the past pr_headers split the root with str.splitlines(), so a form
         # feed in an earlier line moved its line numbers off the strict character rule's.
         mod = self._mirror_parity_gate("_mp_pr_headers")
         text = ("# Changelog\n\nIntro\x0cmore.\n\n"
@@ -35236,7 +35236,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         # POSITIVE fixture, regression guard. The mirror's newer per-PR headers write a bare
         # ``Version`` (``## <date>, Version X.Y.Z, PR #N``) rather than the older ``Library
         # Version`` form; a bare-``Version`` header was once skipped by the ordering assertion (a
-        # live case in the earlier repository). VERSION_RE is gone: HEADER_RE reads the bare
+        # live case in the past). VERSION_RE is gone: HEADER_RE reads the bare
         # label through its optional ``Library `` group. Built so only the mirror ordering check
         # can fire: identical PR sets, matching per-PR versions, the root strictly descending,
         # and the mirror out of order only among its bare-``Version`` headers. The test asserts
@@ -35257,7 +35257,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
             "FAIL: detailed-mirror Library Version ordering violated (>= #1):\n"
             "  line 1 (PR #520, 2026.12.8) sits above line 4 (PR #521, 2026.12.9) but carries "
             "the SMALLER version", result.stdout)
-        for shape_failure in ("cannot compare", "cannot parse", "old-repository", "MISSING",
+        for shape_failure in ("cannot compare", "cannot parse", "old-series", "MISSING",
                               "root .working/CHANGELOG.md Library Version ordering violated"):
             self.assertNotIn(shape_failure, result.stdout)
         control = self._parity_run(root, ordered)
@@ -35265,7 +35265,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertIn("no mirror PR header (>= #1) is duplicated.", control.stdout)
 
     def test_compared_header_without_a_parseable_version_fails(self) -> None:
-        # In the earlier repository a post-epoch legacy header with no version or an unparseable
+        # In the past a post-epoch legacy header with no version or an unparseable
         # one was compared with its version skipped, so version agreement and ordering passed
         # unchecked. Every entry candidate must now fully match a comparison shape with an X.Y.Z
         # version, so each fails, naming the expected shapes.
@@ -35298,7 +35298,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
 
     def test_equal_versions_flagged(self) -> None:
         # Two post-cutoff entries sharing one Library Version (a historical
-        # shape in the earlier repository) must fail with the equal-version
+        # shape in the past) must fail with the equal-version
         # wording.
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -35331,9 +35331,9 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertIn("SMALLER version", result.stdout)
 
     def test_old_repository_out_of_order_window_fails_as_old_records(self) -> None:
-        # In the earlier repository a non-monotonic window dated 2026-06-21 was exempt only
+        # In the past a non-monotonic window dated 2026-06-21 was exempt only
         # because it sat below the cutoff of 463. It is dated before EPOCH_START, so a replica
-        # now fails as old-repository records to archive, not as an ordering violation.
+        # now fails as old-series records to archive, not as an ordering violation.
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             same = (
@@ -35346,7 +35346,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                 ".claude/skills/corpus-management/tools/lint-changelog-mirror-header-parity.py", "--root", str(root)
             )
         self.assertEqual(result.returncode, 1, result.stdout)
-        self.assertIn("are old-repository records to archive", result.stdout)
+        self.assertIn("are old-series records to archive", result.stdout)
         self.assertNotIn("ordering violated", result.stdout)
 
     # Gate 59's real command line under --root, moved from the removed store-scope test class.
@@ -35358,7 +35358,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
 
     @staticmethod
     def _epoch_header(pr: int) -> str:
-        """A compact new-repository header dated on or after EPOCH_START (#1 on 2026-11-09)."""
+        """A compact new-series header dated on or after EPOCH_START (#1 on 2026-11-09)."""
         return f"**2026-11-{8 + pr:02d} | 2026.12.{pr} | PR #{pr}**\n"
 
     def _mirror_cli(self, root_text: str, mirror_text: str):
@@ -35374,14 +35374,14 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
                               "--root", tmp)
 
     def test_epoch_old_mirror_entries_fail_before_deferral(self) -> None:
-        # Old-repository entries (#3127, #3126, dated before EPOCH_START) left at the top of the
+        # Old-series entries (#3127, #3126, dated before EPOCH_START) left at the top of the
         # store mirror fail, named as records to archive, and none is deferred.
         base = self._epoch_header(2) + self._epoch_header(1)
         old = ("**2026-10-30 | 2026.10.1760 | PR #3127**\n"
                "**2026-10-29 | 2026.10.1759 | PR #3126**\n")
         r = self._mirror_cli(base, old + base)
         self.assertEqual(r.returncode, 1, r.stdout)
-        self.assertIn("are old-repository records to archive", r.stdout)
+        self.assertIn("are old-series records to archive", r.stdout)
         self.assertIn("line 1 PR #3127 (2026-10-30), line 2 PR #3126 (2026-10-29)", r.stdout)
         self.assertNotIn(": deferred ", r.stdout)
 
@@ -35408,7 +35408,7 @@ class ChangelogMirrorHeaderParityTests(LinterTestCase):
         self.assertNotIn("deferred", r.stdout)
 
     def test_mirror_gate_version_floor_fails_before_deferral(self) -> None:
-        # An old record dated on EPOCH_START at 2026.11.65 fails as an old-repository record.
+        # An old record dated on EPOCH_START at 2026.11.65 fails as an old-series record.
         r = self._mirror_cli(
             self._CLI_OWN_522_ROOT + self._CLI_BASE_ROOT,
             self._CLI_OWN_522_ROOT + "**2026-11-09 | 2026.11.65 | PR #9999** - old epoch-day record\n\n"
@@ -35445,7 +35445,7 @@ class AcronymConsistencyTests(LinterTestCase):
 
     def test_digit_initial_glossary_row_parsed_wrong_expansion_flagged(self) -> None:
         # 3PL is the register's first digit-initial (numeronym) glossary
-        # row. In the earlier repository, before the [A-Z0-9]-initial
+        # row. In the past, before the [A-Z0-9]-initial
         # widening, both the glossary-row regex and the inline-definition
         # regex required an [A-Z] first character, so 3PL was silently
         # unparsed and any inline (3PL) definition went unchecked. A
@@ -35540,7 +35540,7 @@ class SecretsLinterTests(LinterTestCase):
         self.assertLinterFails(result)
 
     def test_secrets_md_basename_is_not_exempt(self) -> None:
-        # In the earlier repository the secrets.md basename exemption named
+        # In the past the secrets.md basename exemption named
         # a file that no longer ships, so it was removed. A file of that
         # name is scanned like any other, and a synthetic token in it is a
         # finding.
@@ -35574,8 +35574,8 @@ class SecretsLinterTests(LinterTestCase):
     def test_pem_pkcs8_private_key_flagged(self) -> None:
         # PKCS#8 unencrypted: "-----BEGIN PRIVATE KEY-----" carries NO
         # algorithm token. This is the most common modern serialization
-        # (OpenSSL default) and the algorithm-token regex of the
-        # earlier repository MISSED it; the anchored pattern catches
+        # (OpenSSL default) and the algorithm-token regex of an earlier version
+        # MISSED it; the anchored pattern catches
         # it.
         fixture = self.make_fixture(
             "standard-pem-pkcs8.md",
@@ -35587,8 +35587,8 @@ class SecretsLinterTests(LinterTestCase):
 
     def test_pem_encrypted_private_key_flagged(self) -> None:
         # PKCS#8 encrypted: "-----BEGIN ENCRYPTED PRIVATE KEY-----".
-        # "ENCRYPTED" is not an algorithm token; the regex of the earlier
-        # repository missed it. The anchored pattern's open-ended
+        # "ENCRYPTED" is not an algorithm token; the regex of an earlier version
+        # missed it. The anchored pattern's open-ended
         # uppercase prefix matches.
         fixture = self.make_fixture(
             "standard-pem-encrypted.md",
@@ -35600,8 +35600,8 @@ class SecretsLinterTests(LinterTestCase):
 
     def test_pem_pgp_private_key_block_flagged(self) -> None:
         # The REAL PGP private-key header is "PGP PRIVATE KEY BLOCK"
-        # (note the " BLOCK" suffix). The PGP branch of the regex in
-        # the earlier repository matched a non-existent "PGP PRIVATE
+        # (note the " BLOCK" suffix). The PGP branch of the regex in the past
+        # matched a non-existent "PGP PRIVATE
         # KEY" form and missed the real one. The anchored pattern's
         # optional " BLOCK" matches.
         fixture = self.make_fixture(
@@ -35744,7 +35744,7 @@ class PIIContentTests(LinterTestCase):
         # Exact UTS-46 (gate 22): a reserved/example email butted directly against a
         # UTS-46-DISALLOWED non-word character (a curly quote, an em-dash, a CJK bracket,
         # an emoji) is a complete reserved address, not a truncated prefix of a longer
-        # IDN domain, so it stays EXEMPT. In the earlier repository, before idna, it was
+        # IDN domain, so it stays EXEMPT. In the past, before idna, it was
         # over-flagged.
         fixture = self.make_fixture(
             "standard-reserved-email-disallowed.md",
@@ -36033,7 +36033,7 @@ class ExternalLinkDomainsBaselineCardLicenceTests(LinterTestCase):
 class BaselineSiteCardDataTests(unittest.TestCase):
     """``.web/site-card/site-card.toml`` (baseline 1.10.0 spec 7.35): its header
     names the true source of each copy value and says how the builder's own tags
-    relate to grc's build. In the earlier repository the header said the subline
+    relate to grc's build. In the past the header said the subline
     was the home page's og:description; it is the subline of the live card
     image."""
 
@@ -36327,7 +36327,7 @@ class AuditGateParityTests(LinterTestCase):
                 self.assertIn("python3 [-I] .claude/skills/corpus-management/tools/X.py ...", result.stderr)
 
     def test_every_interpreter_invocation_on_a_line_is_checked(self) -> None:
-        # In the earlier repository, SCRIPT_RE.search read `python3 -B .claude/skills/corpus-management/tools/x.py && python3 .claude/skills/corpus-management/tools/x.py` at its
+        # In the past, SCRIPT_RE.search read `python3 -B .claude/skills/corpus-management/tools/x.py && python3 .claude/skills/corpus-management/tools/x.py` at its
         # second call. A gate line is now one GATE_COMMAND and nothing else, so a second
         # call is refused on every surface, whatever its options.
         for surface in (AUDIT_ROSTER_REL, ".github/workflows/quality.yml",
@@ -36533,7 +36533,7 @@ class AuditGateParityTests(LinterTestCase):
             finally:
                 shutil.rmtree(root, ignore_errors=True)
 
-    # One test per known bypass of the gate-line allowlist. In the earlier repository,
+    # One test per known bypass of the gate-line allowlist. In the past,
     # before the allowlist, each passed, or was refused only by a different rule.
 
     def test_second_call_after_the_gate_is_refused(self) -> None:
@@ -36614,7 +36614,7 @@ class AuditGateParityTests(LinterTestCase):
         self._assert_refused_on_every_reader("python3 .claude/skills/corpus-management/tools/x.py # note")
 
     def test_quoted_argument_text_is_refused(self) -> None:
-        # In the earlier repository, before the allowlist, the parser accepted quoted text on
+        # In the past, before the allowlist, the parser accepted quoted text on
         # purpose; under the allowlist an argument is a plain word, so quoting (and the
         # operator characters it can carry) never reaches a gate line.
         self._assert_refused_on_every_reader(
@@ -36636,7 +36636,7 @@ class AuditGateParityTests(LinterTestCase):
             shutil.rmtree(root, ignore_errors=True)
 
     def test_indented_or_prefixed_run_gate_is_refused(self) -> None:
-        # In the earlier repository gate 35 anchored run_gate at column 0 and skipped an
+        # In the past gate 35 anchored run_gate at column 0 and skipped an
         # indented line, which bash still runs. Gate 35 now refuses it.
         agp = self._gate_parity_module("_agp_indented")
         root = Path(tempfile.mkdtemp(prefix="synthetic-parity-indented-", dir=FIXTURE_DIR))
@@ -36655,7 +36655,7 @@ class AuditGateParityTests(LinterTestCase):
             shutil.rmtree(root, ignore_errors=True)
 
     def test_yaml_continuation_is_refused(self) -> None:
-        # In the earlier repository, before the allowlist, the parser read one physical line;
+        # In the past, before the allowlist, the parser read one physical line;
         # a plain scalar continued on a deeper line was run whole by YAML but read only up to
         # its first line. A continuation line is now refused as a line shape, or, shaped as a
         # key, as a deeper line no key opens.
@@ -36751,7 +36751,7 @@ class AuditGateParityTests(LinterTestCase):
             shutil.rmtree(root, ignore_errors=True)
 
     def test_carriage_return_is_refused(self) -> None:
-        # In the earlier repository both readers split the runner at CR as well as LF, so
+        # In the past both readers split the runner at CR as well as LF, so
         # `x.py\r&& python3 -B ...` read as a clean gate line and a line without run_gate,
         # while bash runs it as one line, the second call included. A CR in a YAML comment
         # hid the key YAML reads after it.
@@ -36779,7 +36779,7 @@ class AuditGateParityTests(LinterTestCase):
         self.assertEqual([ord(c) for c in agp.YAML_OTHER_BREAKS], [0x0D, 0x85, 0x2028, 0x2029])
 
     def test_undecodable_surface_exits_2(self) -> None:
-        # In the earlier repository a runner or YAML surface with an invalid byte, or in
+        # In the past a runner or YAML surface with an invalid byte, or in
         # UTF-16, exited 1 with a UnicodeDecodeError traceback; the docstring promises exit
         # 2 for a file that cannot be parsed.
         self._assert_undecodable_exits_2((".claude/skills/corpus-management/tools/run_all_audits.sh",
@@ -36787,7 +36787,7 @@ class AuditGateParityTests(LinterTestCase):
                                           ".pre-commit-config.yaml"))
 
     def test_undecodable_spec_and_prtime_exit_2(self) -> None:
-        # In the earlier repository the specification (parse_spec_inventory's open()) and
+        # In the past the specification (parse_spec_inventory's open()) and
         # .claude/skills/corpus-management/tools/run-pr-time-checks.sh (the delta guards' read_text) still exited 1 with a
         # UnicodeDecodeError traceback.
         self._assert_undecodable_exits_2((".claude/skills/corpus-management/specs/specification-audit-programme.md",
@@ -36868,7 +36868,7 @@ class AuditGateParityTests(LinterTestCase):
         return found
 
     def test_every_read_goes_through_read_utf8(self) -> None:
-        # In the earlier repository the check matched only calls literally named open,
+        # In the past the check matched only calls literally named open,
         # read_text, read_bytes or decode, so an aliased open, getattr, str(bytes, 'utf-8')
         # or io.FileIO passed it. _read_bypasses states what it still cannot see.
         tool = Path(__file__).resolve().parent.parent / "tools" / "lint-audit-gate-parity.py"
@@ -36947,7 +36947,7 @@ class AuditGateParityTests(LinterTestCase):
             shutil.rmtree(root, ignore_errors=True)
 
     def test_present_prtime_without_d_numbers_exits_2(self) -> None:
-        # In the earlier repository an empty run-pr-time-checks.sh, or one with no
+        # In the past an empty run-pr-time-checks.sh, or one with no
         # run_check "D<n> ..." line, skipped the D-number parity check and the gate passed
         # with nothing checked; a directory at the path was skipped as absent.
         unchanged = self._run_with_prtime(lambda path: None)
@@ -36993,7 +36993,7 @@ class AuditGateParityTests(LinterTestCase):
         self.assertNotIn("Traceback", result.stderr)
 
     def test_non_regular_prtime_exits_2_without_blocking(self) -> None:
-        # In the earlier repository anything present at run-pr-time-checks.sh was read,
+        # In the past anything present at run-pr-time-checks.sh was read,
         # so a FIFO there blocked the gate; a directory exited 2 as "cannot be read". Its
         # kind is now taken from lstat, and nothing but a regular file is opened.
         prtime = ".claude/skills/corpus-management/tools/run-pr-time-checks.sh"
@@ -37041,7 +37041,7 @@ class AuditGateParityTests(LinterTestCase):
             shutil.rmtree(short, ignore_errors=True)
 
     def test_non_regular_required_surface_exits_2(self) -> None:
-        # In the earlier repository a directory, link loop or link to a directory at a
+        # In the past a directory, link loop or link to a directory at a
         # required surface was reported as "required file not found"; it is present, so
         # it is now "is not a regular file" with its kind.
         def directory(path: Path) -> None:
@@ -37072,7 +37072,7 @@ class AuditGateParityTests(LinterTestCase):
                 self._assert_not_regular_exits_2(".claude/skills/corpus-management/tools/run_all_audits.sh", prepare, kind)
 
     def test_unreadable_surface_exits_2(self) -> None:
-        # In the earlier repository a mode-000 surface exited 1 with a PermissionError
+        # In the past a mode-000 surface exited 1 with a PermissionError
         # traceback; _read_utf8 now refuses any OSError but FileNotFoundError with exit 2.
         if hasattr(os, "geteuid") and os.geteuid() == 0:
             self.skipTest("run as root, which reads a mode-000 file, so no surface can be "
@@ -37134,7 +37134,7 @@ class AuditGateParityTests(LinterTestCase):
                         shutil.rmtree(root, ignore_errors=True)
 
     # The YAML surfaces accept only the block-mapping line shapes the current steps and
-    # hooks use. In the earlier repository each test below passed: the fixture's extra
+    # hooks use. In the past each test below passed: the fixture's extra
     # step or hook was skipped, or the hook was accepted.
     _ONE_STEP_WORKFLOW = _WORKFLOW_HEAD + "      - name: A\n        run: python3 .claude/skills/corpus-management/tools/a.py\n"
     _ONE_HOOK_PRECOMMIT = (_PRECOMMIT_HEAD + "      - id: a\n        name: A\n"
@@ -37255,7 +37255,7 @@ class AuditGateParityTests(LinterTestCase):
             shutil.rmtree(root, ignore_errors=True)
 
     # Each YAML surface is accepted only in its fixed skeleton. One test per gap in the
-    # line-shape reader that gate 35 used in the earlier repository, before the fixed
+    # line-shape reader that gate 35 used in the past, before the fixed
     # skeleton; each edits a copy of the real surfaces, and each case below exited 0 with
     # that reader (or, where marked, 1).
     def _run_yaml_edits(self, *edits: tuple[str, str, str]) -> subprocess.CompletedProcess:
@@ -37303,7 +37303,7 @@ class AuditGateParityTests(LinterTestCase):
                           "gate_lint_language\\.py$)\n")
 
     def test_quote_closed_on_a_comment_line_is_refused(self) -> None:
-        # In the earlier repository, with the line-shape reader, a quoted value left open
+        # In the past, with the line-shape reader, a quoted value left open
         # was closed on a later comment line, which gate 35 skipped, so YAML read the gate
         # steps or hooks between as part of the value. No value may begin with a quote now,
         # apart from the one pinned python-version: "3.14.11"
@@ -37321,14 +37321,14 @@ class AuditGateParityTests(LinterTestCase):
             (self._WF, "          fetch-depth: 0\n", '          fetch-depth: "0"\n'),)))
         self._assert_yaml_edits_refused(cases)
 
-    # In the earlier repository the first fixed-skeleton version of the reader refused
+    # In the past the first fixed-skeleton version of the reader refused
     # every quoted value, so the workflow's python-version was unquoted, and YAML reads an
     # unquoted `3.10` as the float 3.1. The line is quoted again and allowed as one exact
     # pinned value, keyed by key name.
     _WF_PYTHON = '          python-version: "3.14.11"\n'
 
     def test_python_version_is_one_pinned_quoted_value(self) -> None:
-        # Failed in the earlier repository under the first fixed-skeleton version of the
+        # Failed in the past under the first fixed-skeleton version of the
         # reader, where the quoted line was refused as a value that begins with a quote.
         agp = self._gate_parity_module("_agp_pinned")
         root = Path(tempfile.mkdtemp(prefix="synthetic-parity-pinned-", dir=FIXTURE_DIR))
@@ -37377,7 +37377,7 @@ class AuditGateParityTests(LinterTestCase):
                 self._PC, self._PC_LANGUAGE_FILES, '        files: "3.14.11"\n'),))))
 
     def test_step_or_hook_outside_its_list_is_refused(self) -> None:
-        # In the earlier repository a `- name:` or `- id:` line was read as a step or hook
+        # In the past a `- name:` or `- id:` line was read as a step or hook
         # at any column under any key, though YAML reads it as another key's value. A step
         # is now only an item of jobs.lint.steps and a hook only an item of repos[].hooks,
         # each at that list's column.
@@ -37416,7 +37416,7 @@ class AuditGateParityTests(LinterTestCase):
         ))
 
     def test_stated_residuals_match_the_structural_reader(self) -> None:
-        # In the earlier repository the residuals said the uncovered regions were "unread
+        # In the past the residuals said the uncovered regions were "unread
         # by this check" and that "no key YAML reads is passed over", while the gate
         # counted gates inside other keys' values and skipped comment lines YAML read as
         # value text. The residuals now name what the skeleton leaves unpinned, in gate 35
@@ -37440,8 +37440,8 @@ class AuditGateParityTests(LinterTestCase):
                 self.assertTrue(hasattr(agp, name))
 
     def test_step_under_an_excluded_steps_with_is_refused(self) -> None:
-        # A gate step placed as the with: value of the excluded Checkout step. In the
-        # earlier repository the last two cases exited 1 (the step went unread and the
+        # A gate step placed as the with: value of the excluded Checkout step. In the past
+        # the last two cases exited 1 (the step went unread and the
         # counts differed).
         moved = self._WF_METADATA
         self._assert_yaml_edits_refused((
@@ -37462,8 +37462,8 @@ class AuditGateParityTests(LinterTestCase):
         ))
 
     def test_gate_hook_run_deciding_values_are_pinned(self) -> None:
-        # The keys files, types and types_or decide whether pre-commit runs a hook, and in
-        # the earlier repository any value was accepted. A gate hook now has exactly one of
+        # The keys files, types and types_or decide whether pre-commit runs a hook, and in the past
+        # any value was accepted. A gate hook now has exactly one of
         # always_run, files, types and types_or, with a value in PRECOMMIT_GATE_SELECTORS;
         # keys such as exclude and stages, and the top-level settings, are outside the
         # skeleton.
@@ -37492,7 +37492,7 @@ class AuditGateParityTests(LinterTestCase):
         ))
 
     def test_yaml_specials_in_flow_lists_are_refused(self) -> None:
-        # In the earlier repository `types_or: [yes, null]` passed the plain-word list
+        # In the past `types_or: [yes, null]` passed the plain-word list
         # check, though YAML reads a boolean and a null. Only the exact lists the hooks use
         # remain.
         gate_count = "        types_or: [markdown, python, shell]\n"
@@ -37505,7 +37505,7 @@ class AuditGateParityTests(LinterTestCase):
                 ("[true]", self._PC_LINKS, self._PC_LINKS.replace("[markdown]", "[true]")))))
 
     def test_job_values_and_duplicate_keys_are_refused(self) -> None:
-        # Two residuals the earlier repository stated: a job-level if: and a second steps:
+        # Two residuals an earlier version stated: a job-level if: and a second steps:
         # (a reader keeps the last). A duplicate key is now refused at every level, and
         # the job holds only name, runs-on and steps.
         hooks_split = "        types: [markdown]\n\n      # Gate 2 checks"
@@ -37520,8 +37520,8 @@ class AuditGateParityTests(LinterTestCase):
                 (self._PC, hooks_split, hooks_split.replace("\n\n", "\n    hooks:\n")),)),
             ("second on", "repeats the key 'on'", (
                 (self._WF, "permissions:\n", "on:\n  pull_request:\npermissions:\n"),)),
-            # A PyYAML mutation cross-check showed that the skeleton in the earlier
-            # repository allowed a key to be missing, and without pull_request: no gate
+            # A PyYAML mutation cross-check showed that the skeleton in the past
+            # allowed a key to be missing, and without pull_request: no gate
             # runs on a PR. The only key on: may hold is pull_request.
             ("no pull_request trigger", "on is empty, not a mapping", (
                 (self._WF, "  pull_request:\n", ""),)),
@@ -38890,8 +38890,8 @@ class ReviewCadenceTests(LinterTestCase):
         # verifications register's 12-month re-verification) are scheduled rather
         # than unenforced. Gate 10 skips every README by design (see
         # iter_active_docs), so the directory's README is not cadence-scheduled
-        # here; its date currency is covered by gate 31. In the earlier
-        # repository a migration of this gate omitted the directory (the gate
+        # here; its date currency is covered by gate 31. In the past
+        # a migration of this gate omitted the directory (the gate
         # walks a fixed domain list); the test asserts the constant directly
         # because the walk takes no fixture path.
         import importlib.util
@@ -38913,7 +38913,7 @@ class ReviewCadenceTests(LinterTestCase):
         )
 
     def test_scope_never_reaches_the_pinned_rule_collections(self) -> None:
-        # In the earlier repository EXEMPT_DIRECTORY_PREFIXES lost its last entry,
+        # In the past EXEMPT_DIRECTORY_PREFIXES lost its last entry,
         # "guardrails/", because neither the per-domain walk nor the explicit-path
         # filter (DOMAINS or ROOT_DOCS only) can reach the rule pack. The pack no
         # longer ships as a top-level guardrails/ directory; it ships as the pinned
@@ -38956,7 +38956,7 @@ class ReviewCadenceTests(LinterTestCase):
         self.assertEqual(unreachable, [], "prefixes the per-domain walk can never match")
 
     def test_scope_covers_the_moved_specifications_not_the_adopter_guides(self) -> None:
-        # In the earlier repository, before the move, this gate scheduled the
+        # In the past, before the move, this gate scheduled the
         # specifications S1 and S2 in governance/, and they now sit in the skill's
         # specs/ directory. The adopter guides, outside this gate in docs/ before
         # the move, stay outside in the skill's docs/ directory. The expected
@@ -39090,8 +39090,8 @@ class LibraryVersionMonotonicityTests(LinterTestCase):
         # real version outside the fence. The parser must skip the
         # in-fence value and use the real one. Without this skip, template
         # metadata blocks in CONTRIBUTING.md or worked-example.md could be
-        # misread as the file's actual version (a failure mode the earlier
-        # repository hit on 2026-06-02).
+        # misread as the file's actual version (a failure mode an earlier version
+        # hit on 2026-06-02).
         prior_fixture = self.make_fixture(
             "fake-prior-readme-fenced.md",
             (
@@ -39771,7 +39771,7 @@ class MetadataLineBreaksTests(LinterTestCase):
     def test_indented_backtick_pair_does_not_hide_metadata_lines(self) -> None:
         # A backtick line indented four or more spaces is not a fence (it is
         # CommonMark indented code or a paragraph continuation), so a pair of them
-        # must not hide the metadata lines between them. In the earlier repository
+        # must not hide the metadata lines between them. In the past
         # the pair toggled the shared iterator and the missing break after Version
         # went unreported. The vendored AIQT core carries this fence behaviour.
         fixture = self.make_fixture(
@@ -39786,7 +39786,7 @@ class MetadataLineBreaksTests(LinterTestCase):
     def test_indented_continuation_lines_stay_in_the_run(self) -> None:
         # A run is the rendered paragraph. A four-space-indented backtick pair is a
         # paragraph continuation, not a fence or indented code, so the block below renders
-        # as ONE paragraph; in the earlier repository each non-metadata line split the run
+        # as ONE paragraph; in the past each non-metadata line split the run
         # and the missing breaks after A and B went unreported.
         fixture = self.make_fixture(
             "fake-indented-continuation.md",
@@ -39805,7 +39805,7 @@ class MetadataLineBreaksTests(LinterTestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     # One test per case where the linter's first run model disagreed with the renderer
-    # (CommonMark 0.31 with GFM tables). In the earlier repository each failed against the
+    # (CommonMark 0.31 with GFM tables). In the past each failed against the
     # linter built on that model.
 
     def _assert_clean(self, name: str, text: str) -> None:
@@ -39825,7 +39825,7 @@ class MetadataLineBreaksTests(LinterTestCase):
         )
 
     def test_metadata_line_in_a_table_body_is_not_a_run(self) -> None:
-        # Under GFM, B is a table row, so A stands alone (in the earlier repository the first
+        # Under GFM, B is a table row, so A stands alone (in the past the first
         # engine reported A).
         self._assert_clean("fake-table-row.md", "**A:** x\n| h |\n| - |\n**B:** y\n")
 
@@ -39899,7 +39899,7 @@ class MetadataLineBreaksTests(LinterTestCase):
 
     # GFM 0.29's whitespace character includes U+000B and U+000C, its blank line holds only
     # spaces and tabs, and its tag names are ASCII. Each case runs at top level, in a block
-    # quote and in a list item, and each failed in the earlier repository on an earlier
+    # quote and in a list item, and each failed in the past on an earlier
     # engine that lacked these three rules.
 
     def _assert_in_contexts(self, name: str, lines: list[str], missing: int) -> None:
@@ -39960,7 +39960,7 @@ class MetadataLineBreaksTests(LinterTestCase):
     # After the disclosed residual (an indented block start after two nested quotes), checking
     # resumes at every blank line outside every container, including one that ends or sits in an
     # HTML block, fence or indented code. Each case runs with the residual at top level and in a
-    # block quote, beside the plain blank line control, and each failed in the earlier repository
+    # block quote, beside the plain blank line control, and each failed in the past
     # on an earlier engine that did not resume checking at those blank lines. A table cell is
     # trimmed of GFM whitespace only, so a trailing NBSP is a cell.
 
@@ -40117,7 +40117,7 @@ class StructureLinterTests(LinterTestCase):
             shutil.rmtree(synthetic_root, ignore_errors=True)
 
     def test_walk_never_reaches_the_pinned_rule_collections(self) -> None:
-        # In the earlier repository EXEMPT_DIRECTORY_PREFIXES lost its last entry,
+        # In the past EXEMPT_DIRECTORY_PREFIXES lost its last entry,
         # "guardrails/", because the engine walks only the DOMAINS directories and the
         # wrapper takes no explicit paths. The rule pack no longer ships as a
         # top-level guardrails/ directory; it ships as the pinned rule collections
@@ -40285,7 +40285,7 @@ class LintCommonHelperTests(unittest.TestCase):
 
     def test_split_row_backslash_before_delimiter(self):
         """A cell ending in a backslash immediately before its column delimiter must
-        NOT merge with the next cell. In the earlier repository a change to split_row
+        NOT merge with the next cell. In the past a change to split_row
         broke this and silently hid an invalid framework code from gate 54; the revert
         restored line.split('|'). Pinned so the regression cannot return."""
         lc = self._lint_common()
@@ -40483,7 +40483,7 @@ class LintCommonHelperTests(unittest.TestCase):
         refuses (mutation killed: reading it with git --git-dir <dir>
         config). A backlink spelled through the .git file and /., or through
         a file and /.., and a core.worktree spelled through a file and /..
-        refuse in pre-push as in the helper; in the earlier repository
+        refuse in pre-push as in the helper; in the past
         pre-push passed all three under uutils realpath 0.10.0 (mutation
         killed: pre-push's existing_realpath without its test -e)."""
         import subprocess as sp
@@ -40604,8 +40604,8 @@ class LintCommonHelperTests(unittest.TestCase):
         .claude/skills/corpus-management/tools/git-hooks/pre-push.
         GIT_COMMON_DIR, GIT_OBJECT_DIRECTORY, GIT_ALTERNATE_OBJECT_DIRECTORIES,
         GIT_GRAFT_FILE and GIT_SHALLOW_FILE, which git 2.53 exported to no
-        pre-push or commit hook, refuse by name whatever their value. In the
-        earlier repository each but GIT_COMMON_DIR passed both with a value
+        pre-push or commit hook, refuse by name whatever their value. In the past
+        each but GIT_COMMON_DIR passed both with a value
         naming another repository, and the helper passed a work tree other than
         repo_root. GIT_WORK_TREE and GIT_INDEX_FILE, which git does export to
         hooks, refuse only where they point away from the checkout: a work tree
@@ -40721,7 +40721,7 @@ class LintCommonHelperTests(unittest.TestCase):
         hooks and packed-refs linked to another checkout's; the contrib
         script is not installed here). A reftable repository passes, and an
         alias whose reftable is a symbolic link into another reftable
-        repository refuses. In the earlier repository both refused the two
+        repository refuses. In the past both refused the two
         layouts without naming them and passed that alias, as its refs
         directory is a stub."""
         import subprocess as sp
@@ -40799,7 +40799,7 @@ class LintCommonHelperTests(unittest.TestCase):
     def test_require_own_git_dir_symlinked_reftable_tables(self) -> None:
         """A reftable clone whose reftable is a directory but whose
         tables.list and tables are symbolic links into another reftable
-        repository reads that repository's HEAD; in the earlier repository
+        repository reads that repository's HEAD; in the past
         require_own_git_dir returned None and
         .claude/skills/corpus-management/tools/git-hooks/pre-push passed it.
         So did a regular tables.list naming
@@ -40972,7 +40972,7 @@ class LintCommonHelperTests(unittest.TestCase):
                     self.assertIn(str(path), r.stderr)
             with self.subTest(refused="a linked worktree's reftable a symbolic link"):
                 # The walk of the worktrees directory refuses it first,
-                # naming it; the earlier repository refused it as an
+                # naming it; an earlier version refused it as an
                 # unregistered layout.
                 root = td / "aliased-worktree"
                 path = aliased_main / ".git" / "worktrees" / "aliased-worktree" / "reftable"
@@ -41029,8 +41029,8 @@ class LintCommonHelperTests(unittest.TestCase):
         repository's worktrees directory, worktrees/<id> as one to another
         repository's worktree git directory (reftable and files), and a files
         repository's worktrees/<id>/HEAD as one to a foreign detached HEAD
-        each gave git that repository's worktree HEAD while, in the earlier
-        repository, require_own_git_dir and
+        each gave git that repository's worktree HEAD while, in the past,
+        require_own_git_dir and
         .claude/skills/corpus-management/tools/git-hooks/pre-push passed, and
         the helper passed a broken worktrees symbolic link as absence. Both
         now walk the worktrees directory and the common reftable and refuse a
@@ -41137,7 +41137,7 @@ class LintCommonHelperTests(unittest.TestCase):
         for name in ("one", "two"):
             worktree(ours, f"preferred-{name}", "-b", f"p-{name}")
         git("-C", str(td / "preferred-one"), "symbolic-ref", "refs/worktree/x", "refs/heads/p-one")
-        # In the earlier repository, pre-push matched */HEAD first and refused these two.
+        # In the past, pre-push matched */HEAD first and refused these two.
         git("-C", str(td / "preferred-one"), "symbolic-ref", "refs/worktree/HEAD", "refs/heads/p-one")
         git("-C", str(td / "preferred-two"), "symbolic-ref", "refs/bisect/HEAD", "refs/heads/p-two")
         for link in ("preferred-one/HEAD", "preferred-two/HEAD", "preferred-one/refs/worktree/x",
@@ -41249,7 +41249,7 @@ class LintCommonHelperTests(unittest.TestCase):
                 git("-C", str(main), "worktree", "prune")
 
             # The race rule, at fixed points in place of a concurrent git
-            # worktree add and remove (which, in the earlier repository, made
+            # worktree add and remove (which, in the past, made
             # this test fail 3 or 4 times in 20 runs). A worktrees/<id> whose
             # listing fails other than by absence, or whose reftable's
             # tables.list names an absent table, is looked at again: gone, it
@@ -41485,7 +41485,7 @@ class LintCommonHelperTests(unittest.TestCase):
                       stdin=sp.DEVNULL, env=env, timeout=120)
 
     def test_hook_gone_reads_lstat_not_stat_messages(self) -> None:
-        """In the earlier repository gone took absence from stat(1)'s English
+        """In the past gone took absence from stat(1)'s English
         message (BSD stat has no -c); python3's os.lstat now decides by exit
         status: absent, present, cannot be examined, and python3 itself
         failing (cannot be examined), whatever stat says."""
@@ -41513,7 +41513,7 @@ class LintCommonHelperTests(unittest.TestCase):
         self.assertEqual(r.stderr, "")
 
     def test_hook_second_look_keeps_only_the_count(self) -> None:
-        """In the earlier repository second_look kept a passing look's
+        """In the past second_look kept a passing look's
         stderr in walk_entries with the count; it keeps the count only."""
         body = ('noisy() { echo "a warning" >&2; walk_entries=5; }\n'
                 'walk_entries=2\nsecond_look "$1" noisy\necho "count=$walk_entries"\n')
@@ -41542,7 +41542,7 @@ class LintCommonHelperTests(unittest.TestCase):
         return td, env, main / ".git"
 
     def test_hook_worktree_id_back_or_unexaminable(self) -> None:
-        """In the earlier repository check_worktree_reftables refused a
+        """In the past check_worktree_reftables refused a
         worktrees/<id> absent when found and present at gone's lstat (git
         worktree remove, then add, of one id), and an id it could not examine
         at once, outside the second look. At fixed points (realpath on the id
@@ -41593,7 +41593,7 @@ class LintCommonHelperTests(unittest.TestCase):
                 self.assertTrue(victim.is_dir())
 
     def test_hook_worktrees_dir_back_or_unexaminable(self) -> None:
-        """In the earlier repository walk_links refused the worktrees
+        """In the past walk_links refused the worktrees
         directory where gone's lstat found it, test(1) then found it no
         directory, and lstat found it again (git worktree remove deleting an
         empty worktrees, then add making it), and refused at once one it
@@ -41693,7 +41693,7 @@ class LintCommonHelperTests(unittest.TestCase):
                     self.assertEqual(looks, 1)
 
     def test_hook_main_flow_settles_worktree_reftables(self) -> None:
-        """In the earlier repository second_look's second look exited 1
+        """In the past second_look's second look exited 1
         where it was unsettled, so the hook's own settle around
         check_worktree_reftables could not look again. A linked worktree's
         tables.list unreadable at the first two reads (second_look's two
@@ -41733,7 +41733,7 @@ class LintCommonHelperTests(unittest.TestCase):
                     self.assertEqual(marks, ["look", "look", "read"])
 
     def test_hook_second_look_unexaminable_is_unsettled(self) -> None:
-        """In the earlier repository a worktrees/<id> that gone cannot
+        """In the past a worktrees/<id> that gone cannot
         examine at second_look's second lstat exited 1; it exits $unsettled,
         3 under settle."""
         body = ('python3() { return 12; }\nlook() { exit 3; }\n'
@@ -41745,7 +41745,7 @@ class LintCommonHelperTests(unittest.TestCase):
                          "pre-push: refusing /nonexistent/wt: it cannot be examined a second time.\n")
 
     def test_reftable_unexaminable_helper_and_hook_agree(self) -> None:
-        """Each case runs as this account; in the earlier repository, run
+        """Each case runs as this account; in the past, run
         the same way, _reftable_refusal passed a reftable it could list but
         not search (os.path.isfile found no tables.list), which
         check_reftable refuses as unsettled; took a table whose lstat
@@ -41758,7 +41758,7 @@ class LintCommonHelperTests(unittest.TestCase):
 
         check_reftable refuses a table its probe found absent in a reftable
         gone then finds unexaminable at the first look, as the helper does;
-        in the earlier repository, before this test checked it, removing
+        in the past, before this test checked it, removing
         that refusal passed every test."""
         from unittest import mock
 
@@ -41801,7 +41801,7 @@ class LintCommonHelperTests(unittest.TestCase):
             (reftable / "t1.ref").unlink()
             real_lstat = os.lstat
 
-            # The table's one lstat (the earlier repository used os.path.isfile).
+            # The table's one lstat (an earlier version used os.path.isfile).
             def lstat_then_close(path, *args, **kwargs):
                 try:
                     return real_lstat(path, *args, **kwargs)
@@ -41815,13 +41815,13 @@ class LintCommonHelperTests(unittest.TestCase):
             self.assertIn("names 't1.ref', not a regular file in that directory", refusal or "")
             self.assertNotIsInstance(refusal, lc._Unsettled)
             # pre-push with its reftable's parent unsearchable from the
-            # start: in the earlier repository an edit stopped asserting this
+            # start: in the past an edit stopped asserting this
             # refusal, and returning 0 there passed every test.
             r = self._hook_run_functions(check, reftable, names=names)
             self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
             self.assertEqual(r.stderr, f"pre-push: refusing {reftable}: it cannot be examined, so "
                                        f"the refs git reads there cannot be confirmed.\n")
-            # pre-push in the same state (in the earlier repository this
+            # pre-push in the same state (in the past this
             # case made its reftable's parent unsearchable from the start):
             # the parent is closed once tables.list is read, before the
             # missing table.
@@ -41879,7 +41879,7 @@ class LintCommonHelperTests(unittest.TestCase):
                                  f"pre-push: refusing {probed}: it was absent and present by turns.\n")
 
     def test_reftable_mid_check_helper_and_hook_agree(self) -> None:
-        """In the earlier repository check_reftable and _reftable_refusal
+        """In the past check_reftable and _reftable_refusal
         disagreed on a tables.list gone between its probe and its read
         (pre-push refused, the helper passed), on an entry the listing
         found that is gone when examined (each refused one case the other
@@ -41978,7 +41978,7 @@ class LintCommonHelperTests(unittest.TestCase):
                     moved.rename(reftable)
 
     def test_reftable_tables_list_swapped_helper_and_hook_agree(self) -> None:
-        """In the earlier repository a tables.list the listing found a
+        """In the past a tables.list the listing found a
         regular file and that is a directory or a symbolic link when read
         (swapped since) passed in _reftable_refusal and in check_reftable,
         and the helper's fixed point was the lstat of tables.list. At fixed
@@ -42052,7 +42052,7 @@ class LintCommonHelperTests(unittest.TestCase):
             self.assertIn(f"entries in it are not regular files ({tables_list})", r.stderr)
 
     def test_reftable_nul_line_helper_and_hook_agree(self) -> None:
-        """In the earlier repository a NUL in a tables.list line passed
+        """In the past a NUL in a tables.list line passed
         check_reftable (command substitution drops it, so t1<NUL>.ref read as
         t1.ref) and refused in _reftable_refusal. It now refuses at the first
         look in both, after the lines before it, which are checked first in
@@ -42088,7 +42088,7 @@ class LintCommonHelperTests(unittest.TestCase):
                                                f"that table from wherever it leads.\n")
 
     def test_second_look_unexaminable_helper_and_hook_agree(self) -> None:
-        """In the earlier repository a worktrees/<id> that cannot be
+        """In the past a worktrees/<id> that cannot be
         examined at the second look was a plain refusal in _second_look and
         unsettled in second_look; it is unsettled in both, and the look is
         not run again in either."""
@@ -42120,7 +42120,7 @@ class LintCommonHelperTests(unittest.TestCase):
                          "pre-push: refusing /nonexistent/wt: it cannot be examined a second time.\n")
 
     def test_common_reftable_looked_at_again(self) -> None:
-        """In the earlier repository, under git worktree add -b churn the
+        """In the past, under git worktree add -b churn the
         common reftable's tables.list named a table git had just compacted
         away, and both checks refused a clean repository at their one look.
         pre-push's check of it runs under settle, and require_own_git_dir
@@ -42218,7 +42218,7 @@ class LintCommonHelperTests(unittest.TestCase):
             self.assertEqual(mark.read_text(encoding="utf-8").count("look"), 3)
 
     def test_reftable_changed_tables_list_helper_and_hook_agree(self) -> None:
-        """In the earlier repository, under git worktree add -b churn
+        """In the past, under git worktree add -b churn
         compaction wrote a new tables.list and deleted the table the old one
         named between a check's read and its look at that table, and the
         hook's 3 settle looks still refused clean repositories. A table found
@@ -42379,7 +42379,7 @@ class LintCommonHelperTests(unittest.TestCase):
             self.assertEqual(mark.read_text(encoding="utf-8").count("look"), 1)
 
     def test_reftable_table_one_lstat_helper_and_hook_agree(self) -> None:
-        """In the earlier repository each check looked at a table
+        """In the past each check looked at a table
         tables.list names twice, os.path.islink then os.path.isfile (which
         follows a link) in _reftable_refusal and test -f then test -L in
         check_reftable, so a symbolic link to another repository's table
@@ -42424,7 +42424,7 @@ class LintCommonHelperTests(unittest.TestCase):
             self.assertIsInstance(refusal, lc._Unsettled)
             self.assertIn("names 'evil.ref', not a regular file in that directory", refusal)
         # In the hook the link is made once tables.list is read, and removed
-        # after the first look at it: test -f in the earlier repository
+        # after the first look at it: test -f in the past
         # (each test(1) in check_reftable runs as t_), its python3 probe now
         # (one per look, given the reftable).
         hook_text = re_mod.sub(r"(?<![^\s!|&;(])\[ ", "t_ ", self._hook_functions("check_reftable"))
@@ -42458,7 +42458,7 @@ class LintCommonHelperTests(unittest.TestCase):
                                        f"'evil.ref', not a regular file in that directory.\n")
 
     def test_reftable_tables_list_fifo_zero_and_bound_helper_and_hook_agree(self) -> None:
-        """In the earlier repository tables.list was opened with no lstat of
+        """In the past tables.list was opened with no lstat of
         its own after the probes before it, so a FIFO swapped in between
         hung both checks, and a symbolic link to /dev/zero made the read
         unbounded. Each is now opened without following a link or blocking
@@ -42582,7 +42582,7 @@ class LintCommonHelperTests(unittest.TestCase):
                                                f"be confirmed.\n")
 
     def test_hook_worktrees_absent_and_present_by_turns(self) -> None:
-        """In the earlier repository walk_links refused a worktrees
+        """In the past walk_links refused a worktrees
         directory that test(1) found absent, gone's lstat present and
         test(1) absent again (git worktree add and remove by turns) as
         existing but not a directory, at the first look, so settle could not
@@ -42632,7 +42632,7 @@ class LintCommonHelperTests(unittest.TestCase):
         self.assertFalse(worktrees.exists())
 
     def test_worktrees_symref_links_helper_and_hook_agree(self) -> None:
-        """In the earlier repository require_own_git_dir passed
+        """In the past require_own_git_dir passed
         worktrees/<id>/refs/worktree/HEAD and refs/bisect/HEAD as symbolic
         links git writes, while .claude/skills/corpus-management/tools/git-hooks/pre-push matched */HEAD first
         and refused them. One link at a time, each path and text below gets
@@ -42736,7 +42736,7 @@ class LintCommonHelperTests(unittest.TestCase):
         """With git 2.53, a worktrees/<id>/HEAD link with the permitted text
         refs/heads/foreign, while the common refs/heads/foreign was a symbolic
         link to another repository's ref file, gave git that repository's ref
-        as the worktree's HEAD, and in the earlier repository
+        as the worktree's HEAD, and in the past
         require_own_git_dir and
         .claude/skills/corpus-management/tools/git-hooks/pre-push passed. Both
         now walk the common refs directory to any depth, and refuse a symbolic
@@ -42939,7 +42939,7 @@ class LintCommonHelperTests(unittest.TestCase):
         """With ``name`` in the common git directory (a fixed-name ref, or
         logs) a real symbolic link to a second repository's ref file (its
         logs), git 2.53 rev-parse gives that repository's commit (main@{1}
-        from its reflog), and in the earlier repository require_own_git_dir
+        from its reflog), and in the past require_own_git_dir
         and .claude/skills/corpus-management/tools/git-hooks/pre-push
         passed; both now refuse, naming the link."""
         from unittest import mock
@@ -43057,8 +43057,8 @@ class LintCommonHelperTests(unittest.TestCase):
         """git 2.53 with core.preferSymlinkRefs leaves NOTES_MERGE_REF as a
         link whose text is refs/notes/<n> while a git notes merge is
         unfinished, in the common git directory and, for a merge in a linked
-        worktree, at worktrees/<id>/NOTES_MERGE_REF; in the earlier
-        repository both checks refused each. Both now pass them, from the
+        worktree, at worktrees/<id>/NOTES_MERGE_REF; in the past
+        both checks refused each. Both now pass them, from the
         main checkout and the linked worktree."""
         import subprocess as sp
         from unittest import mock
@@ -43098,7 +43098,7 @@ class LintCommonHelperTests(unittest.TestCase):
         """git 2.53 with core.preferSymlinkRefs writes HEAD as a link to
         refs/heads/rel@2026 or refs/heads/café, a worktree HEAD to
         refs/heads/w@t, NOTES_MERGE_REF to refs/notes/n@1 and a symbolic
-        ref under refs to any ref name, and in the earlier repository both
+        ref under refs to any ref name, and in the past both
         checks refused each (their link-text character class); both now
         pass every one, from the main checkout and the worktree."""
         import subprocess as sp
@@ -43135,7 +43135,7 @@ class LintCommonHelperTests(unittest.TestCase):
         git("-C", str(ours), "notes", "--ref", "n@1", "merge", "--abort")
 
     def test_hook_lstat_error_is_not_absence(self) -> None:
-        """In the earlier repository pre-push took an lstat error other
+        """In the past pre-push took an lstat error other
         than ENOENT on a fixed-name ref in a searchable directory for
         absence ([ ! -e ] && [ ! -L ]), where require_own_git_dir refuses
         it; it now refuses it, as its lstat probe (python3's os.lstat by
@@ -43204,8 +43204,8 @@ class LintCommonHelperTests(unittest.TestCase):
         """Run .claude/skills/corpus-management/tools/git-hooks/pre-push's own symref_link_text and
         check_top_level, taken from the hook's text, on ``directory`` with
         sh, ``readlink`` (shell text) replacing readlink(1) when given, and
-        ``python3`` the python3 that gone's lstat probe runs (stat(1) in the
-        earlier repository); the rest of the hook needs git to read the
+        ``python3`` the python3 that gone's lstat probe runs (stat(1) in the past);
+        the rest of the hook needs git to read the
         directory, which a directory that cannot be searched prevents."""
         import re as re_mod
         import subprocess as sp
@@ -43220,7 +43220,7 @@ class LintCommonHelperTests(unittest.TestCase):
                       stdin=sp.DEVNULL)
 
     def test_hook_top_level_examination_errors(self) -> None:
-        """In the earlier repository pre-push took an lstat error on a
+        """In the past pre-push took an lstat error on a
         fixed-name ref in the common git directory for absence ([ -L ] ||
         continue) and a failed readlink of a HEAD link for a foreign link,
         where lint_common refuses the first and takes a link gone when read
@@ -43286,7 +43286,7 @@ class LintCommonHelperTests(unittest.TestCase):
         """With git 2.53, a directory origin in the common git directory
         holding a file main, or a symbolic link origin to a second repository's
         refs/heads, gave git rev-parse origin/main that repository's commit
-        with only an ambiguity warning, and in the earlier repository both
+        with only an ambiguity warning, and in the past both
         checks passed. Both now refuse an entry named origin there, naming it.
         A file or link named main there (a single-level name) is a named
         residual of both checks; resolve_base_ref refuses it as a gate base."""
@@ -43381,8 +43381,8 @@ class LintCommonHelperTests(unittest.TestCase):
                     finally:
                         self._remove_entry(entry)
 
-    # Branch names git 2.53 creates and resolves that the earlier
-    # repository's character class refused.
+    # Branch names git 2.53 creates and resolves that the
+    # earlier character class refused.
     _GIT_VALID_BASES = ("feature@v1", "release@2026", "topic#123", "feat#12", "a!b", "a'b",
                         "pct%20", "café")
 
@@ -43440,7 +43440,7 @@ class LintCommonHelperTests(unittest.TestCase):
         object format's width. With git 2.53, in a sha1 repository a symbolic
         link at <git-dir>/<64 digits> to another repository's ref file, and
         in a sha256 one at <git-dir>/<40 digits>, gave git rev-parse that
-        repository's commit, and the earlier repository passed both
+        repository's commit, and an earlier version passed both
         unchanged; both now refuse as hexadecimal digits that are not a full
         object name, before any ref lookup, found in the git directory or
         not, and a full name at the right width, in either case, still passes
@@ -43485,7 +43485,7 @@ class LintCommonHelperTests(unittest.TestCase):
         """Every subprocess.run call in resolve_base_ref and
         _symref_link_text (six git calls) passes stdin=subprocess.DEVNULL,
         so none of them reads stdin inherited from its caller (the pre-push
-        hook path receives ref lines on stdin); in the earlier repository
+        hook path receives ref lines on stdin); in the past
         rev-parse --symbolic-full-name in resolve_base_ref did not."""
         import ast
 
@@ -43511,8 +43511,8 @@ class LintCommonHelperTests(unittest.TestCase):
         check_call, call, Popen, getoutput, getstatusoutput) passes
         stdin=subprocess.DEVNULL unless STDIN_KEEPING_CALLS exempts it, so none
         reads stdin inherited from its caller (the pre-push hook path receives
-        ref lines on stdin, and the PR-time gates import this module); in the
-        earlier repository git() and require_own_git_dir's check_output calls
+        ref lines on stdin, and the PR-time gates import this module); in the past
+        git() and require_own_git_dir's check_output calls
         did not."""
         import ast
 
@@ -43741,7 +43741,7 @@ class LintCommonHelperTests(unittest.TestCase):
 
     def test_tilde_fence_toggles(self) -> None:
         # A ~~~ fence must exclude its contents exactly as a
-        # backtick fence does (in the earlier repository it
+        # backtick fence does (in the past it
         # silently suppressed nothing and a stray tilde fence was
         # scanned as prose).
         lc = self._lint_common()
@@ -43761,8 +43761,8 @@ class LintCommonHelperTests(unittest.TestCase):
         # match inline code, a two-tilde strikethrough, or prose.
         # Four or more leading spaces, or a tab (which advances to column
         # four), is CommonMark indented code, not a fence, and a non-breaking
-        # space is not indentation at all; all of these were fences in the
-        # earlier repository. The 2-char negatives are tested symmetrically on
+        # space is not indentation at all; all of these were fences in the past.
+        # The 2-char negatives are tested symmetrically on
         # both fence characters.
         lc = self._lint_common()
         for fence in ("```", "```python", "~~~", "~~~text", " ```", "  ~~~", "   ```", "   ~~~"):
@@ -43874,7 +43874,7 @@ class LintCommonHelperTests(unittest.TestCase):
         self.assertEqual(lc.changelog_header_prs(text), [])
 
     def test_legacy_tail_naming_a_pr_reads_as_no_identity(self) -> None:
-        # The legacy cell runs to the end of the line; in the earlier repository its tail was
+        # The legacy cell runs to the end of the line; in the past its tail was
         # probed for `#N` alone, so an unsupported continuation naming a PR by label or bare number
         # (`/ PR 2665`) left the parsed prefix read as the identity. The tail is now probed with the
         # shared case-insensitive grammar too, so any PR identity in it (labelled or bare, in any
@@ -44104,7 +44104,7 @@ class DocumentDateStalenessTests(LinterTestCase):
     def test_malformed_date_is_finding_not_skip(self) -> None:
         # A PRESENT but malformed Date (trailing annotation) must be a
         # FINDING, not a silent skipped_no_date (the fail-loud
-        # migration; in the earlier repository the strict
+        # migration; in the past the strict
         # line-end-anchored regex silently exempted such a file from
         # the staleness check).
         import shutil
@@ -44155,7 +44155,7 @@ class DocumentDateStalenessTests(LinterTestCase):
         # Coverage regression: a dated collection in scope must be reached without an
         # explicit path, and its stale Date must not be suppressed by a prefix
         # exemption. The rule pack this test pinned as a top-level guardrails/
-        # directory in the earlier repository now ships as the pinned rule
+        # directory in the past now ships as the pinned rule
         # collections under .claude, where the shared .claude exemption applies
         # (specification-audit-programme.md, gate 31: "The shared `.claude/` and
         # `.working/` exemptions remain in force"); their bytes are pinned to the
@@ -44208,7 +44208,7 @@ class DocumentDateStalenessTests(LinterTestCase):
         # per specification-project-governance-separation.md section 6.3, which
         # explicitly names "per-document version and date currency". This gate is
         # the date-currency check, so .project-governance must be in its default
-        # scan set; in the earlier repository a migration originally missed it
+        # scan set; in the past a migration originally missed it
         # (it walks an explicit allow-list, not exempt-minus-walk), so the 7
         # moved files were silently skipped until this was fixed. Asserting the
         # constant directly, in the ReviewCadenceTests.FREQUENCY_MAP style,
@@ -44528,7 +44528,7 @@ class ClaudeRulesSyncTests(LinterTestCase):
 class OverlapHazardTests(LinterTestCase):
     """The two checks a concurrent full run disturbed, each in one process.
 
-    In the earlier repository gate 36 failed once when two full runs overlapped.
+    In the past gate 36 failed once when two full runs overlapped.
     The run-shell-stubbed temp-dirs-removed check lists only the self-test's
     private parent dir; its count of the shared temp dir had already been removed.
     The other cause was a chmod-0 fixture under tests/tmp, which the
@@ -44591,7 +44591,7 @@ class OverlapHazardTests(LinterTestCase):
 class VanishingScratchTests(LinterTestCase):
     """A tests/tmp file removed mid-scan crashed gates 48, 61, 73 and 79.
 
-    In the earlier repository each listed a regression-suite fixture through
+    In the past each listed a regression-suite fixture through
     iter_markdown_targets and the suite deleted it before the gate read it: an
     uncaught FileNotFoundError. Those four gates opt in (skip_test_scratch=True)
     to a walk that prunes the root tests/tmp tree, never entering it (an explicit
@@ -45607,7 +45607,7 @@ class CcmAicmCitationTests(LinterTestCase):
         # domain, sitting in a framework-alignment column headed "CSA CCM", is
         # invisible to the recognized-prefix code-validity check (Check 1) but
         # must be flagged as an unknown CCM/AICM family. END is not a CCM domain
-        # (endpoints are UEM); in the earlier repository the real-world instances
+        # (endpoints are UEM); in the past the real-world instances
         # were an END-01..05 family and a GVN-05 code cited under CSA CCM / AICM
         # columns.
         fixture = self.make_fixture(
@@ -45782,7 +45782,7 @@ class CcmAicmCitationTests(LinterTestCase):
         )
 
     def test_glossary_other_domain_name_flagged(self) -> None:
-        # A defect in the earlier repository: the DCS row carried DSP's name.
+        # A defect in the past: the DCS row carried DSP's name.
         fixture = self.make_fixture(
             "register-glossary.md",
             "| **DCS** | Two distinct meanings disambiguated by context: (1) (CSA CCM domain) "
@@ -45867,7 +45867,7 @@ class CcmAicmCitationTests(LinterTestCase):
             "I&S: domain expansion 'Infrastructure and Virtualization Security'")
 
     def test_glossary_equivalence_and_cross_mention_flagged(self) -> None:
-        # The DSP defect in the earlier repository: a correct expansion, but the row
+        # The DSP defect in the past: a correct expansion, but the row
         # equates DSP with DCS. A non-canonical "CODE (Name)" cross-mention also
         # fails.
         equated = self.make_fixture(
@@ -46163,7 +46163,7 @@ class MatrixControlCodeTests(LinterTestCase):
         )
 
     def test_explicit_file_without_matrix_table_refused(self) -> None:
-        # In the earlier repository a readable file with no matrix table passed after checking nothing.
+        # In the past a readable file with no matrix table passed after checking nothing.
         fixture = self.make_fixture("no-matrix-table.md", "# X\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n")
         result = run_linter(".claude/skills/corpus-management/tools/lint-matrix-control-codes.py", fixture)
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
@@ -46810,7 +46810,7 @@ class DocumentControlCodeTests(LinterTestCase):
     def test_runs_clean_on_corpus_at_head(self) -> None:
         # Smoke test for gate 54: the live corpus carries no CSF-1.1-era
         # NIST codes in per-document framework tables (the carriers found
-        # in the earlier repository were migrated).
+        # in the past were migrated).
         result = run_linter(self.SCRIPT)
         self.assertEqual(
             result.returncode, 0,
@@ -46923,8 +46923,8 @@ class DocumentControlCodeTests(LinterTestCase):
     def test_claude_collections_default_scope_flags_unknown_category(self) -> None:
         # Coverage regression: a collection in scope is a default root, not merely
         # scannable when an explicit path bypasses default target selection. The
-        # rule pack this test pinned as a top-level guardrails/ directory in the
-        # earlier repository now ships as the pinned rule collections under
+        # rule pack this test pinned as a top-level guardrails/ directory in the past
+        # now ships as the pinned rule collections under
         # .claude. Their bytes are pinned to the upstream release, and they stay
         # under the shared .claude exemption. The in-scope collections under the
         # same .claude prefix are the project document directories. One repository
@@ -46962,8 +46962,8 @@ class DocumentControlCodeTests(LinterTestCase):
             self.assertNotIn(bad, targets, "the pinned rule collections stay under the shared .claude exemption")
 
     def test_withdrawn_subcategory_flagged(self) -> None:
-        # DE.CM-07 is withdrawn in CSF 2.0 (OSCAL incorporated_into links); in
-        # the earlier repository it passed because the suffix was stripped to
+        # DE.CM-07 is withdrawn in CSF 2.0 (OSCAL incorporated_into links); in the past
+        # it passed because the suffix was stripped to
         # the valid DE.CM.
         fixture = self.make_fixture(
             "fake-doc-withdrawn-sub.md",
@@ -47033,7 +47033,7 @@ class DocumentControlCodeTests(LinterTestCase):
         # Omitting the keyword predicates keeps scan_file's earlier,
         # Category-level findings: a suffixed code under a valid Category passes
         # whatever its suffix or hyphen. check_code now accepts a suffixed token:
-        # in the earlier repository, before Subcategory checks were added,
+        # in the past, before Subcategory checks were added,
         # check_code("DE.CM-07") returned nist-unknown-category; now it returns
         # None without the predicates.
         mod = load_linter_module(self.SCRIPT, "_document_control_engine_default")
@@ -47353,7 +47353,7 @@ class DocumentControlCodeTests(LinterTestCase):
         self.assertEqual(findings[0].rule, "nist-withdrawn-subcategory")
         self.assertIn("'DE.CM-07'", findings[0].message)
 
-    # Dashes that cut a code back to the bare Category in the earlier repository;
+    # Dashes that cut a code back to the bare Category in the past;
     # each is now accepted.
     REVIEW_DASHES = "".join(map(chr, (0xFE58, 0x2E3A, 0x2E3B, 0x058A, 0x2043)))
 
@@ -48029,7 +48029,7 @@ class VerifyReferenceModulesOscalTests(unittest.TestCase):
 
 
 # WorkingProseHygieneTests retired; its subject, lint-working-prose-hygiene.py (gate 51), does
-# not ship. In the earlier repository its one test pinned the audit programme specification's
+# not ship. In the past its one test pinned the audit programme specification's
 # wording about that gate's docstring; its line-break and shape tables had no remaining test.
 
 
@@ -48587,7 +48587,7 @@ class DocumentIsoAnnexATests(LinterTestCase):
     def test_claude_collections_default_scope_flags_invalid_control(self) -> None:
         # Coverage regression: a bad code in a collection in scope must be reached
         # in default mode. The rule pack this test pinned as a top-level
-        # guardrails/ directory in the earlier repository now ships as the pinned
+        # guardrails/ directory in the past now ships as the pinned
         # rule collections under .claude. Their bytes are pinned to the upstream
         # release, and they stay under the shared .claude exemption. The in-scope
         # collections under the same .claude prefix are the project document
@@ -48640,7 +48640,7 @@ class CobitIso31000CitationsTests(LinterTestCase):
 
     def test_runs_clean_on_corpus_at_head(self) -> None:
         # Smoke test: the live corpus carries no fabricated COBIT codes or
-        # invalid ISO 31000 clause citations. In the earlier repository the
+        # invalid ISO 31000 clause citations. In the past the
         # two live fabrications found while building gate 61 (MEA01.06,
         # DSS01.06) were fixed.
         result = run_linter(self.SCRIPT)
@@ -48940,8 +48940,8 @@ class ExplicitPathGuardTests(LinterTestCase):
     """lint_common.guard_explicit_paths across every explicit-path wrapper.
 
     ``iter_scan_roots_markdown`` resolves an explicit entry against the linter's own repo
-    root, never the current directory, and silently drops a missing one. In the earlier
-    repository an explicit path therefore passed without scanning the intended file when
+    root, never the current directory, and silently drops a missing one. In the past
+    an explicit path therefore passed without scanning the intended file when
     it was missing, or relative while not run from the tree root (from outside the tree
     OR from one of its subdirectories), and most wrappers raised a ValueError traceback
     on an out-of-tree or non-normalized absolute path. Each is now refused with exit 2 or
@@ -48993,7 +48993,7 @@ class ExplicitPathGuardTests(LinterTestCase):
             self.assertIn("not this linter's tree root", result.stderr, script)
 
     def test_non_normalized_absolute_in_tree_path_scans(self) -> None:
-        # In the earlier repository a spelling that resolves inside the tree but is not
+        # In the past a spelling that resolves inside the tree but is not
         # lexically under it passed the containment check and then raised in the
         # scanner's relative_to. After normalization it must behave exactly like the
         # plain repo-relative path.
@@ -49009,7 +49009,7 @@ class ExplicitPathGuardTests(LinterTestCase):
             )
 
     def test_bare_legacy_paths_flag_refused(self) -> None:
-        # In the earlier repository a bare --paths selected an empty list and
+        # In the past a bare --paths selected an empty list and
         # passed without scanning.
         for script in (".claude/skills/corpus-management/tools/lint-citations.py", ".claude/skills/corpus-management/tools/lint-filename-title-alignment.py"):
             result = run_linter(script, "--paths")
@@ -49044,7 +49044,7 @@ class ExplicitPathGuardCwdTests(LinterTestCase):
 
     iter_targets resolves a relative explicit path against the CURRENT DIRECTORY (kept:
     it is the conventional CLI meaning) and silently drops an entry that does not exist,
-    so in the earlier repository a missing explicit path scanned nothing and exited 0,
+    so in the past a missing explicit path scanned nothing and exited 0,
     and several wrappers raised a ValueError traceback on an out-of-tree path. Each
     wrapper now refuses a missing path (exit 2) and, unless its check is content-only,
     an out-of-tree path.
@@ -49116,7 +49116,7 @@ class ExplicitPathGuardCwdTests(LinterTestCase):
             self.assertLinterFails(result, expected[script])
 
     def test_version_recency_failed_git_query_is_not_absent_history(self) -> None:
-        # In the earlier repository a failed per-file `git log` read as "no history" and
+        # In the past a failed per-file `git log` read as "no history" and
         # the audit exited 0.
         m = load_linter_module(".claude/skills/corpus-management/tools/lint-version-bump-recency.py", "vbr_gitfail")
         real_git = m.git
@@ -49133,7 +49133,7 @@ class ExplicitPathGuardCwdTests(LinterTestCase):
         self.assertEqual(rc, 2)
 
     def test_version_recency_git_is_anchored_to_root(self) -> None:
-        # In the earlier repository, run from outside --root, git inherited the cwd,
+        # In the past, run from outside --root, git inherited the cwd,
         # failed with "not a git repository", and every file was skipped as if it
         # had no history (exit 0).
         outside = self._outside_dir()
@@ -49235,8 +49235,8 @@ class ExplicitPathGuardCwdTests(LinterTestCase):
 class ExplicitPathGuardOwnWalkerTests(LinterTestCase):
     """Explicit-path refusal for linters with their OWN walkers.
 
-    These linters call neither iter_scan_roots_markdown nor iter_targets, so in the earlier
-    repository the guards on those two families did not reach them: a missing explicit path
+    These linters call neither iter_scan_roots_markdown nor iter_targets, so in the past
+    the guards on those two families did not reach them: a missing explicit path
     scanned nothing and exited 0 (lint-skill-internal-refs printed "OK: 0 pack skill(s)
     scanned"), crashed with a FileNotFoundError traceback on rc 1 (the findings code), or an
     out-of-tree path raised a ValueError when reported. Each now refuses a missing path with
@@ -49293,7 +49293,7 @@ class ExplicitPathGuardOwnWalkerTests(LinterTestCase):
         self.assertIn("not a directory", result.stderr)
 
     def test_dash_prefixed_and_unknown_arguments_refused(self) -> None:
-        # In the earlier repository a dash-prefixed filename after '--' was discarded and
+        # In the past a dash-prefixed filename after '--' was discarded and
         # the defaults were scanned (exit 0); an unknown option was silently ignored.
         for script in (".claude/skills/corpus-management/tools/lint-directional-dependency.py", ".claude/skills/corpus-management/tools/lint-narrative-authority-boundary.py",
                        ".claude/skills/corpus-management/tools/lint-narrative-metadata.py", ".claude/skills/corpus-management/tools/lint-narrative-vocabulary.py"):
@@ -49468,8 +49468,8 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
     # Exact path, policy, mode, sha256. Update only after path-argument review.
     INVENTORY = """
         detect-collection-candidates.py NO_FS F d18a8090aa251bae2b14d4aeaf740fd96314cb2628f26c4f8f33f2f714acbb60
-        README.md DATA M dc445c497558436ba8e534284cefe2f739fca23057a144c8f8c096ffc3af198f
-        adopt-bootstrap-ref.py OWN F 44d811d15ac6358a37f8c9b50649623e65bfd8720a89dcfb22780c8310f0f17e
+        README.md DATA M 3d7b4aee0b3bbbd8e8ef0c0ad36df6e041a8d75222303c3b3c9c74e6edfc8a72
+        adopt-bootstrap-ref.py OWN F 1d0beee714ef18e5645847489497343f35dd93343afb8f46e36dd67e11eb5300
         adopt-preflight-guard.py FIXED F 73ab980af0fa53c8a485af18b7bdaee1b7bfef218c37982593e30c66d7f85f66
         aiqt_bootstrap.py PASSIVE F 1f617d3d14213da6e225dabc21c49c253a3738531304e5c7924e87878c1d2206
         aiqt_rules.py NO_FS F dda2a6a5a217513fc2848e59029e111402fe85e8e765d6b9de7186bd8d9472d9
@@ -49483,40 +49483,40 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         build-historical-citation-exceptions.py OWN F af5228d9ba0f537f6aa8f338b3c8975dbab27ddcc2b505f9de484106dfc31abd
         build-narrative-registry.py NO_FS F 8c68374bcddb319e009ef9845357c98560faa038cf27b9dfa0ef904b58a8e5ae
         build-portal.py NO_FS F 0a00dbef2a996d85c65d0491ba938fe8912d0e93c0c99f8589b5dc84ca30ee87
-        build-provision-index.py ROOT F beedab0b6d018c4c7d583e63b40c35704a65322b1b1203048d1062f8748e899a
+        build-provision-index.py ROOT F ef47bd20e8290cc634c3543baaf8eb5d063c49b034dcb05c52051b46d9250dba
         build-public-changelog.py OWN F 821bf591a35d5821022056eaf9e34fe8094915c7d308e0aad75c6a0373fad68e
         build-reference-manifest.py NO_FS F 7287dff2d157a0c024554a61df85a96719da8109e0144a7c64e2ea6b2079fa59
-        build-relationship-model.py NO_FS F 6ee11b5a32fad3b6c3c7968b39f0c3f5df1aaec52cb05cd88371b0562975868c
-        build-taxonomy.py NO_FS F 79af52afff1f6e27a6e35856c8526004e84cddfc0bb87131be4e9f4267bf3712
+        build-relationship-model.py NO_FS F 781d3a55adc07061982181e7d61051f7b47d4f330e70ac1505eedc8051ea8b86
+        build-taxonomy.py NO_FS F a48c723ac087b60d5d05f54c095348a68f7d85b3f26d913f4120db78860de3ab
         build-todo-number-allocation.py NO_FS F e98cde3d4df066acf934b7e57bcb4e4463d5138b858b1265772a6d80551a3649
         ccm_aicm_reference.py PASSIVE F b04c7900274737516041fe496613d4fbe675bce3ca54f1567fcaa5d1b5f17647
-        changelog_diff.py PASSIVE F 9874ed26e78897b5934ac7e6ad8c5bbfb277508161826cee3ac998ea38dbd2de
-        check-alignment-register-on-pr.py NO_FS F f0eedf41e2ef710f8d5f8df379f654a40b96026696af156550396ef799f38915
+        changelog_diff.py PASSIVE F 16d66c4f29bf3f1ff11128f9b00ef3a26642e72b16ea07213ced9aeeddbb3deb
+        check-alignment-register-on-pr.py NO_FS F e6a37d07fd3d8818c0fcfa0d49843da140a54cd6575f571c213eac706f32992a
         check-changelog-dash-on-pr.py NO_FS F 2bfc7a1c0c67d88f172023cf33c2be40fa87f6310f0eec3aa3264415a19a729a
-        check-changelog-length-on-pr.py NO_FS F 9a0e5b2b01a256238866ad289c9cfe17c078acf75c2401b59b17861e56dddbe8
+        check-changelog-length-on-pr.py NO_FS F 4d0d703cedf038530ebe9fff173c0c70a0cd4d2ff2ab28b7b0ac21dbc83fbd78
         check-changelog-on-pr.py NO_FS F 34291e0bef062bb675899826bc819bd4ab62a1556bcb4f30e0a6bb30167aa8d3
-        check-changelog-preflight-commit.py NO_FS F 06f87fb021dacfcc805a612e5b3c6b2ed6e699e92f1864ad640a93db075f2511
-        check-class-completeness.py NO_FS F dd060e4b9474d3ad7d65d720224294fae4efff2310d49b75384c821c021ccd00
-        check-claude-md-size.py NO_FS F 3bfd6751e841ef19f398ed3bf3ce6223c3ac91383494728a4e3330c7dd872fd4
+        check-changelog-preflight-commit.py NO_FS F ccf6039ec945912b94b9832494a103d8f30025c7cb92d223487ae44db32622c4
+        check-class-completeness.py NO_FS F a8f1605b76a80544f5cd108ea273ce9acbc70863f93f99000a205b14bbe0a7bd
+        check-claude-md-size.py NO_FS F 925bb96adc2b5a29e92d62ee5435ec47f7b4fb99ff9941c2966db2def0bb2c59
         check-clause-preservation.py OWN F 96d156bb17eb92ea45d096dae64345313ba8962de62b38a413a988aa7f8c8737
-        check-clean-language-upstream.py NO_FS F 7cfe2bdf15ade7552d779f43d6774eb5c137261dd35c95a95813247d3d65c3d1
-        check-commit-on-main.py NO_FS F 9bb408de0980e1efd4bd77383110d246d57a5a8a9246857ab4da2c531484b703
-        check-date-cobump-on-pr.py NO_FS F 302cb52aff2cc9b7a4c2a9c5f8c3646d6270bd4932dea572dcbe08e762292cb9
+        check-clean-language-upstream.py NO_FS F 3c2ab9e3998ce4f49e339289dd2df582dcb8e31154800b9d3bb13e1d5fb36485
+        check-commit-on-main.py NO_FS F 48297fa458ca273e5f58c4d9e47fbc9a5fee8d11170c2fcedf4a620ee13f22e1
+        check-date-cobump-on-pr.py NO_FS F 804e044dd9d4abd324bc10cc4fb3d685a84cc264c7fd2bd4b0e71840b15d8c0e
         check-dirty-tree-push.py TRANSPORT F 55222e921472f5297afb9c5f98e0f5efb8f5c8d0adcca8dbe84f30012ac0f8fb
-        check-generated-commit.py NO_FS F 05dd2433e9b35e03ec41f55d0e05a7df69261fc5fd9a7adbecf47bb4378d6dd2
+        check-generated-commit.py NO_FS F 2b7e1a91dcabb3dcf0bff79bcb863b3d5be10eaec809e5a1c03c32f3d5de838b
         check-narrative-corpus-mixed-diff-on-pr.py NO_FS F 3260adf3c9d26de4dd19d6414c39d893bbe78ba336c96e31eefccbb4cae9e7da
         check-portability.sh FIXED F dbcf60542552aa3b415358d29c916794460475e8cba55a4cf592ed2aa9731e52
         check-pr-attribution.py OWN F a926f479d86540bdb68ef86bb9d906e39373e9c85e168265e5e5052587809949
-        check-retired-section-orphan-on-pr.py NO_FS F 22c819b96a8d2e48c4ee8c36b4a36379bfafccedc7671d642202359f764b5a71
-        check-review-cadence.py ROOT F bcd4b92ee9be87833a2905a2f9aea484fec84520c85ff1aa07e85aff956b0cc1
+        check-retired-section-orphan-on-pr.py NO_FS F 9c1e9fe1a57b5b14bac6d520b76e3e8feaf1eda48b4e25d9666c1c72d5fb1491
+        check-review-cadence.py ROOT F 88a53f8eb911eedb597c421514bde1ab8904e3c277b70f3a881630e3690b2698
         check-staged-paths.py OWN F 5aaa44aaccfcf2348e87a18c6782e4e5fe73c6c779038fe45fffe7c1bded4bf6
-        check-stranded-control-code-on-pr.py NO_FS F 8268252a967433efd385b3b3a99da1bcb63e56925177b106989f9451bb496208
+        check-stranded-control-code-on-pr.py NO_FS F b44ae83db9cc86c8bc2c956741b215f5f8eb06169e44892bfd2a00790bc1ddaf
         check-todo-floor-monotonic-on-pr.py NO_FS F 3d8a8e64f47f3055e85fff8a27fd741b8e84ff6a6c29046576c3331cf2889bd3
-        check-todo-rotation-on-pr.py NO_FS F e68eba9a567eaf709c272135ae24cf5b6536f9efb4ded308bb767478206e39e9
+        check-todo-rotation-on-pr.py NO_FS F 774f7b2f96e55c9ccc604282fd7b7152e415d38fb1d51ae4443190ca85ac2754
         check-version-date-commit.py NO_FS F 55791101ae3a433ba3bb6e23a859983112c78d3a0e5e851fae8a6cd51db9e596
-        check-version-bump-commit.py MESSAGE F 4acaf245762e1acb3b90954d04b515bce1a904e7ee7f457292990956b3177863
+        check-version-bump-commit.py MESSAGE F 3d730c7b70eba21d8db729027cfdcc5594a307747400412e7fba46f859152032
         check-version-bump-on-pr.py NO_FS F 27eed68eae3b03bb6cbeb450464eeaa671fb93168d212e892b202932375fc4ac
-        citation_publishers.py PASSIVE F 8f367f75830d8b235e1019615b4e876c0ee562c6c5819e4bf4118325f1bb5dff
+        citation_publishers.py PASSIVE F 865c2ab43568ae70b3d19b165e802853bc6ce30468a9b54cf43c834a659045ea
         cobit_iso31000_reference.py PASSIVE F 396aa674262ec1a794c27adb7ce50f8b2adbfe863eec66e7845a45a07fbd2c61
         fleet_owner_report.py PASSIVE F 6cb66051f8337eb0c0798f7f47a308da17d2aff2c212bb7fb04162dd03a5701b
         fleet_records.py OWN F 2f12253aa3df0e68b8a106b9d39477bae94e8679f1e15a0f97a65a79a47de431
@@ -49524,23 +49524,23 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         gate-scope-manifest.json DATA F 5015eec71beb96fd6d594c147a7a31fed51cde42384938907259c95d773638d4
         git-hooks/commit-msg MESSAGE F 64510e0d473663d37e6416287e8edce7b4043619e64fea8c5cb2a82200a5ab97
         git-hooks/pre-commit FIXED F 2e0764cdda683815ee41c7cc762d6834137ff6fc21c7e03e6a18cef65960a1ce
-        git-hooks/pre-push TRANSPORT F a7e4da49d2f18e10ab2f88f31bf5264485486bd206f77aed0ed68c63bbb59a33
-        historical_citation_register.py PASSIVE F ffa6d49a55cae8e0945fb64c79fc8318f10630064311772ee367d2a0e6c2cb66
+        git-hooks/pre-push TRANSPORT F a3659a777b5ff1ef374458860c628579b1df59fe0f353fbae3f060055784359b
+        historical_citation_register.py PASSIVE F 59bbbb7596193ad2218986c5893afbb0e2ce339ae8d458bc3ea1bdd3326c31ac
         install-git-hooks.sh FIXED F 0a6850dd06fd92b8230fab31e0e70a5289f5dd1dcca6d593d2c8845ffbf44ede
         iso27001_reference.py PASSIVE F e30a3492e8cdac5e4f97bd93f5e0bc37758bfffd375e87218a8ace5577c8acd5
         iso_27001_reference.py PASSIVE F e8789346ac57b557de2f5c93c7fc2b31651b49be25bc8180e8bdc84310b21418
         lint-acronym-consistency.py CWD F b5ef8c043946b895b5b8be67a58e7067ce0a4ce36737174266511ca504353055
         lint-aiqt-vendor-digest.py NO_FS F 49f26e0c53d3c6c5b88c455204bec8a092ddca252890e189f4dc988baf0e7c8d
         lint-alignment-citation-existence.py CWD F e7792b9664730a6b542285fa654de20ec9d39af7aa6cb553813ff2efa865152c
-        lint-allowlist-spec-parity.py NO_FS F e8f452096456f55cd880fdb79b01ac18cadbcbfc966b67e1ab9b9ef43e8ea1db
-        lint-audit-gate-parity.py OWN F 7cd6f898900693d79fae390bf9bde3c646edd4a0c9a21978cbb894de1fbce2b7
-        lint-audit-spec-detailed-prose.py OWN F b50bfba4fa73e0e52ff7f95d4059a793a0e760844e769dd437314b86aeaae54a
+        lint-allowlist-spec-parity.py NO_FS F 89607d372705e81059877c4c7a53385625c0b8a6af570f806715f469ae8a7de3
+        lint-audit-gate-parity.py OWN F 4a282d9a60f0bc9105e0c059f1d685d91413fe94513cc8be518c60ca7a902f6c
+        lint-audit-spec-detailed-prose.py OWN F e5024175beb822c76db4557e4f1e802b67c187d30637017c8a24e6d58e23496c
         lint-bare-normative-shall.py ROOT F 0de8d8f46a8d953aa02ca38c8b86d8f08a5c642e1b900483f3008c2c3983e203
         lint-baseline-pin.py OWN F 33cbe14512f04fb1da1c9c0a44e53ecaef7e618968e8314a48b812b30595035a
         lint-ccm-aicm-citations.py CWD F b2c3b6225f1d68dcc904b167ef69963c35ac03b169d87478ac39e1f94edb6242
         lint-ccm-provider-member-in-range.py CWD F 3b6aed2769f3d8eb23d754862c355f16e760518d051462b6a217b62a9a31ac7b
         lint-changelog-link-coverage.py CWD F 5e0c2e8520be9e8418bf0835decd744ff234ed93b9c3a707255121120cdf9437
-        lint-changelog-mirror-header-parity.py OWN F cea5a5a6b364c44b54c23c1fdf419e89f4169294f6a1d80ad9b4484f04bd829e
+        lint-changelog-mirror-header-parity.py OWN F e64b34d9a71c772c36266d228f1c3245ba1e3d78d0a9cc9ede77fb95b73c2820
         lint-citation-currency-cadence.py NO_FS F 01bc84108f08b8d88711e0e8a9bb7bd5aec5b27b24e67594697dbd4d2ddbc7eb
         lint-citation-verification-freshness.py OWN F 79cb0052bf58680bc98f3d8ca9efd21ea06d2eedecee4ca500df567ffd0a6d0d
         lint-citations.py ROOT F 223b54a1983967480c8ae2b80e3d59c98c2921d9bf7c411913470505a7f9b060
@@ -49549,14 +49549,14 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-cobit-title-text.py CWD F effc72d7b5320bdfb6371840aa67de751c55f1f9d34f358909ac82092bedfba9
         lint-collection-enumeration-consistency.py NO_FS F be222202b9df1a9c628e982cbcbd1f104bca12c2948f6661119359494ee0d37f
         lint-cross-destination-loads.py OWN F 90ad3fd0f1ef07bbe36ebb0631d554b6a330826262d6433fb90eeae855289ff6
-        lint-cross-doc-numbers.py CWD F 1e52e0be3d4b626dbadcbb0dff30aaec11e63b6404ca5577ecf5f562ece2b94d
+        lint-cross-doc-numbers.py CWD F b2c23c070b42c2af92ac57ffe175cc70c11bdd822e4896f9def702ae0a70d599
         lint-cross-file-section-names.py CWD F 6e20b7114ab82452d0d9711e80c85235882baae36e108bae7a8ab25eb5830283
-        lint-cross-file-section-refs.py CWD F eeaf1d07db7c72f64660a0964614ccb4de1cbd648cfebf94ba96e940b0575c48
+        lint-cross-file-section-refs.py CWD F 56e54c287db859f3288a4bdd2c93eb0b8baba188ca7716b09ba38427582dc811
         lint-date-format.py CWD F 4c0f03dadc20ee6e4b4cd006e448ee0e57c84b6a3a1269404e8554a4db5ee015
         lint-directional-dependency.py ROOT F e34d800e4ba3efd13da0bf8cdd64aa991be7ebbaa8cb844ea845f516018cad6c
         lint-doctype-parity.py NO_FS F 5cd574d604f2625d225e5046c4b1d087bf01735e6ea6442bf603d9b308ed19ed
         lint-document-control-codes.py OWN F eb400222d37c66dfc435cb9d56e62f725c706083d446d7db07ad88038d5f9103
-        lint-document-date-staleness.py CWD F e355085d43f49fafd9fdd77ae2081b51041ee57c4330d46e4e43541133477f3d
+        lint-document-date-staleness.py CWD F 9dd38c4d0f9f23ee3d2a97a06c77d74696357b069916b7e5c280f445b224308d
         lint-document-iso-annex-a.py OWN F 2013f08f6a062b91ac609daf092fee9c3021538155ed3442e82dcfa4298cfdd9
         lint-external-link-domains.py CWD F f3dbf28b59b655f16bae7169805402f70d10dbf8cd850e1d68e96ebd347a480a
         lint-filename-title-alignment.py ROOT F 425af063d16a333f1ae02a1b2f7afbd6cf867e4aaae3bd8ee659603f1851b58d
@@ -49606,53 +49606,53 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-sibling-placeholders.py NO_FS F 0da80d74192dc880e6eab41a82e9f60345db66bbb1d25c07abf0d28d9244d90f
         lint-skill-verdict-carrier-completeness.py OWN F 972851a3cc7dfcd4751e57520bd29691b4125abda340fba62cb1761759abcd60
         lint-ssdf-control-ids.py CWD F 15fe8459dc1a29286d72dd6fafd50687b7cfacc0bf52895f97d57aa8fdd3d051
-        lint-standards-currency.py OWN F efd89c4c4397bd6c05e993d541b5f6a97861abe5705e44fabb9517d2944d1d10
+        lint-standards-currency.py OWN F 8d5847b56ee8bdad286e35fcc0f572db05ac8be203489e208ab52c0465392df6
         lint-startup-character-ceiling.py NO_FS F d6417cd2e9987e8038f664931a8d3f8a1e54e9d28d655ea93187e1dcc2a17daf
         lint-stdlib-only-imports.py NO_FS F d08a512bb89bef359817bfb7fac4051e7e69ad971ccd6663372d6a444efa218d
         lint-structure.py OWN F de53071ea54f72ec560227d6779f4fccb282bdf97b840f11343352566a0f5bc9
         lint-stub-documents.py CWD F f6a84d2355991104d7f59180c710bde8a63b97da42cef89b8a3fcceb29294982
         lint-table-cell-count.py OWN F 9d69877115bda788933b991e9b23e31b1029009da5b7978c7cf68ae8b6c7fce2
-        lint-todo-index-reference-parity.py OWN F 218d2a976dca0777f97b507fa19115e3ef458a5504bac9c787ae3a0ab15953aa
+        lint-todo-index-reference-parity.py OWN F 1cbb37eec4dc1af12ffaf1cb832b57a21b26788f8ae41ee30c216db9566aed30
         lint-todo-list-tag.py OWN F 9205246a665870f04e0822d9fc13f26386e6f0c19ccbb41b186031053ef5b204
         lint-todo-marked-done.py ROOT F 40fafd34c2c53bb3424454d0f91f9e9d43b9dd109d08ea4182413dc8cf0105e9
-        lint-todo-number-permanence.py OWN F 9832467e6e4644720c5b964cb53217bfb21cc81368df0dfd92c0156752cdf2f9
-        lint-todo-staleness.py NO_FS F 9579c5d742aff824c6cd0f0c54c112eb092fe8e165a6791075d09068289b566b
-        lint-tooling-backlog-refs.py OWN F 941037896f328c5daa6b43cfd2a84a37020abf16474d53f79ba20b4007c7edd6
+        lint-todo-number-permanence.py OWN F f3c8f771efc8cdb8a2cd5cb7dca18bbe8763593648e11d958c187150b908cd3c
+        lint-todo-staleness.py NO_FS F 828d3a7253e21889540181c68d6fd023eb1fed83bba071df67cba0603c0fdfaf
+        lint-tooling-backlog-refs.py OWN F 5c82f0bd9298e86148e5ddfd573923d5379a85ec00c49d7cf6ce1ecbc0d548d2
         lint-tooling-provenance-freshness.py OWN F 3cbe09457409ca4412da100b37b473b2c08b39fe50463cde8a86582330cd117c
         lint-unbalanced-fences.py ROOT F be18adf8de595de46e7d2149a9e6c0053288f41fdecc3b8748c3a609f94ff294
-        lint-ungated-dashes.py NO_FS F 81bd8a51ed9d04864b908024f4cd4bf9d45b123075b626e2b3540accfcaedbec
-        lint-unused-imports.py CWD F ca0774461f0ea6a973bc510a7b68f51790eb3c21e2e580470af4fc64c9060b2e
-        lint-version-bump-recency.py CWD F 9e0e04c3d1ae20ee8233508624cb1758b0812cfa4e721fd6806bc35adbc7f90c
-        lint-version-date-consistency.py OWN F 1ec8a4a0672d9945863963761f009066842a2795459e5921a3c4bc42d8577b0a
+        lint-ungated-dashes.py NO_FS F c35adc5b16b75ef47e3163eb3d3d723e9db1729ff2cd411bc0f679b510d7c6f3
+        lint-unused-imports.py CWD F 874bd40f89a886bc37aa0dfb02ad8b09250cb33cd55cd6c9223ca5d298523fdd
+        lint-version-bump-recency.py CWD F 6be2e0b49fc48720699239e5791ea48bc4622927ed7f64f2e9d910676859402e
+        lint-version-date-consistency.py OWN F ec1a2d04fec53772844abd94dd8b56b1977b17abcc4ddecb61a2876c7510da4b
         lint-web-corpus-links.py OWN F e69c56be54024ab612c87f8a39f39807334f029426e5e266f860f41ff251479f
-        lint_common.py PASSIVE F 01a789e7f8bc0f02390cec4846384011edd7daf9e3533f8163a9b6ed1035dd28
-        matrix_code_parse.py PASSIVE F 62df77ba801019b06afea2a1474836a90dc2e8385f7d99becef9d393c511f622
+        lint_common.py PASSIVE F c19cf449bb9bc7f1481fad863e7e2785b5e3a8b88e64540fff28935f65f1d3ff
+        matrix_code_parse.py PASSIVE F 191fd290f2b3c45e1dacaf979aafb0856c384cdd6f5e2357f502a63b80ca70e5
         measure-regression-timings.py WRITE F 1fca503f14f0629108324b120394fbb6cd21fc8f00e1db21bf3fde01241297be
         nist_csf_reference.py PASSIVE F 4ba36a9172b5e3c4cd873dc1ae2db7425db94310b801c8f343de55b59ee078c7
-        pre-push-guard.sh FIXED F a81e35f3065cb9635d8104b5858bef20dc1ab2ec21c23a4d8a9bc30ccc8dcb65
+        pre-push-guard.sh FIXED F 55651c864f74f8c793c2ee2766266d2120551b690cc1a7961bbf25a146adbb71
         pre-push-hook.py TRANSPORT F eb8396b1b42fb5d4f2f4e2d2b36ec54879dabad6a7816619ee7a93317fb3fba0
-        preflight-changelog.py NO_FS F dccfb50766b255abd33fa74ab17b5e4155d7270ca72926fde0ba6e139cb49916
+        preflight-changelog.py NO_FS F 7e3bc54b9e0cd6431e816a5f82abdfdec5250a3608515979f1a6bf9586b8a566
         preflight-version-date.py NO_FS F 31cfe7d03173f406ba0d5b2ff2dfd0fcdf59686c94150aba3a597b3a714e0879
         preflight_language_runner.py CHILD F 7040c5428e5838a4ceaae070e632c4a94fc8035b63a04203ade4adc2fcb33403
-        provision_citations.py PASSIVE F a65bc1c1df6d285f6a081f121762853a6eb5ef9e894ef864b5a5a7a758d8e6e7
+        provision_citations.py PASSIVE F d5fc9e289f7d9774e81b1b62e810c755ddd6bd44a3f87a3b3c2d46a1a256b0d6
         quick-guard.sh FIXED F fa39b318206b44b249142e3ea7c59501c2a988ad91158855253da43d6c4b098a
-        reconcile-regression-shards.py OWN F bc15e4dcda69a253af7211a0f43e30500a6db778a736c2a6db961c098f223059
-        residual-scan.py NO_FS F 646a56a283be25a51752826faa7b9da08914c59fc5e5f9ab5e154e274b4fbcc3
-        run-linter-regression.py WRITE F dc0fb6c8163a72815ecbca3c822ec1d9207f3e5662974172a711a181418f3566
-        run-pr-time-checks.sh FIXED F 1c07008870b9cf5b7fe0febe7bbd05c38678701d9ff9bf010350cc0fd440e372
-        run-shell-stubbed.py NO_FS F 69daf6c9516b9e0b352f9e1de245d2b9e7f1b9fc356eaf85c91c90288dc6bc58
+        reconcile-regression-shards.py OWN F d42fd2316210428960c65e8fa04e8666c07be27d8dec034c99c847482a4e4e51
+        residual-scan.py NO_FS F 44586acc90ee6ed991050d6d53debda7f3917a70f3e1e6157128e396a74a9d45
+        run-linter-regression.py WRITE F 00fea4a5e13574af53db786d980a1be2617d7729e9965df3f8726609eaa6aa15
+        run-pr-time-checks.sh FIXED F 33c05ed16977a8a8f1e6bdceb6800e17bccee6689cdc8d675ed626d7d17fe049
+        run-shell-stubbed.py NO_FS F a94d1a451f54b6788c7581c1567bb2ae20fedaf6e63bbbc1e35392570d493b48
         run_all_audits.sh FIXED F 34822a62c9bf3d65adacb2a3a7c679b5459a86fee49e7a4ad573e9dd98ae5c07
         run_all_audits_parallel.py NO_FS F c680a10e21eb55908d84179e82efd1fa96e1bedbe01bd5c8208408c1c2ed5f81
         safe_fs.py PASSIVE F 13c29f1625ffc04ba289a42a2ba241e2d68a77c9420b114f2a96e58c4b5ad35a
-        scan-publication-instruction-content.py OWN F 54bb582d79f046fc635a0b9bd66f117056a7c4fab96ec48e62c4071dd2a1220c
+        scan-publication-instruction-content.py OWN F f152776887b7a267a4d75fdae8fdb843ab7ab8a4157aa5dcabceea080d39c514
         skill-verdict-fields.json DATA F 3a9c5b89ed3acc1a7bdbda02b5630379c1ef016fc58b34e4338a485ad3fd4cb8
-        standards-currency-unpinned-baseline.json DATA F 70d5e11c04963cea8692aaae4681d6609b21adbb5aa02b79b6b7cc78d55e77f4
+        standards-currency-unpinned-baseline.json DATA F 4a970f8ca3047987d039f96b24a05b885db5517928123f34a9bc7f4121b04096
         suggest-listing-surfaces.py SKIP F 96527c70ac8dedfbda5a8970c938cb72881f13be9748f0aa3385915d436e3608
         sweep-preflight-exemptions.json DATA F 2c11643eb1082a34c9d2cafed9cf04c6481c3e8322a44f426aa0f55729ad75df
-        sweep-preflight-scanner.py NO_FS F 0354f7c93485b246f46fdb4e10facb822349f38f813332215d16c92f635c9d5e
-        tail-safe.sh COMMAND F 1a847b4353a77cf809372510d4c51256299d456870e4a41d8f70c7332ca05a75
+        sweep-preflight-scanner.py NO_FS F 22a025bad915a751523243a6a0dad85e47e97e242368f8ed9b7d8a3a36b6f580
+        tail-safe.sh COMMAND F b68f430585a98d3df3febedb6fd044f95d4eb6cd919cbbf2019c645905889700
         todo-number-floor.json DATA F 04d57f011e4db00befe75a085b2b9d46b8dda72fa93c1969b6b193c5d167b7cf
-        todo_index_rows.py PASSIVE F 924d3914992a9452035f1cf4f347e1843ca2f26f172d556586623420fae5affa
+        todo_index_rows.py PASSIVE F 07cb3be1460f59d840df5903065c19888e356db7a3ef2484567142d38bcfb0e4
         tsc_reference.py PASSIVE F 055179920d91c1e9a4e977ce5d6d3c4d3a72c612243c5774ae7db26a7ab424fb
         verify-reference-modules.py OWN F 02adbfa6535a15452171a9929678dea441eac6085c491b09a4c643c945cd0e84
     """
@@ -50758,7 +50758,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
 class AdvisoryAidInputRefusalTests(LinterTestCase):
     """The remaining advisory aids refuse an explicit input that selects nothing.
 
-    In the earlier repository audit-claim-precision degraded an explicit --ref-base with no
+    In the past audit-claim-precision degraded an explicit --ref-base with no
     catalogue to held-state unknown; audit-selftest-discriminability probed a missing tool path as
     nothing; an explicit missing --todo/--ptodo/--private-root in audit-backlog-actionability
     became a no-op, a public-only run or was ignored; adopt-bootstrap-ref planned from a file with
@@ -50838,7 +50838,7 @@ class AdvisoryAidInputRefusalTests(LinterTestCase):
 class StrictArgvLiveDefectTests(LinterTestCase):
     """Live defects where a bad argument ran the wrong branch or scanned nothing.
 
-    In the earlier repository a mistyped --check fell through to a generator's in-place WRITE path
+    In the past a mistyped --check fell through to a generator's in-place WRITE path
     (exit 0, artefact regenerated, no check run); lint-scan-scope-parity consumed its one argument
     blind, so a missing, empty or unknown value globbed nothing and passed; and an empty explicit
     path in the shared guards resolved to the tree root and scanned everything as an explicit
@@ -50896,7 +50896,7 @@ class StrictArgvLiveDefectTests(LinterTestCase):
 class DocsArgNormalizationTests(LinterTestCase):
     """The QA-feeding audits' --docs and the publication scanner's --files.
 
-    In the earlier repository claim-precision, matrix-semantic-fit and reference-breadth compared
+    In the past claim-precision, matrix-semantic-fit and reference-breadth compared
     --docs against repo-relative strings without normalizing, so an equivalent spelling (./x.md,
     an absolute path) selected nothing and exited 0; a missing path did the same; and the
     publication scanner printed UNREADABLE for a missing extract yet exited 0 having screened
@@ -50944,7 +50944,7 @@ class QuickGuardSeparatorTests(LinterTestCase):
 
     The tool list is parsed from .claude/skills/corpus-management/tools/quick-guard.sh itself,
     so a tool added later is covered, both for refusing '--' and for silently dropping the paths
-    after it. In the earlier repository eight fast tools treated '--' as a path and refused it
+    after it. In the past eight fast tools treated '--' as a path and refused it
     as missing, which blocked the separator; a changed file whose name begins with '-' would
     otherwise be read as an option."""
 
@@ -50995,7 +50995,7 @@ class QuickGuardSeparatorTests(LinterTestCase):
 class RootOverrideResidueTests(LinterTestCase):
     """Wired gates whose --root override passed an empty value.
 
-    In the earlier repository an empty --root= resolved to the current directory (argparse
+    In the past an empty --root= resolved to the current directory (argparse
     type=Path turns '' into '.'), so the gate scanned whatever tree the caller stood in and
     passed. Every gate below now refuses a missing, empty or non-directory root with exit 2; their
     no-argument wired runs are unchanged. standards-currency also refuses an empty --paths entry,
@@ -51044,7 +51044,7 @@ class RootOverrideResidueTests(LinterTestCase):
 class ExplicitRootGuardTests(LinterTestCase):
     """Explicit --root / --private-root overrides and exempt-prefix paths refuse.
 
-    In the earlier repository each of these scanned nothing and exited 0, raised a traceback
+    In the past each of these scanned nothing and exited 0, raised a traceback
     on rc 1 (the findings code), or silently dropped a missing explicit path that sat under an
     exempt prefix."""
 
@@ -51079,7 +51079,7 @@ class ExplicitRootGuardTests(LinterTestCase):
              "takes no --root"),
             ((".claude/skills/corpus-management/tools/lint-narrative-boundary.py", "--root", "--self-test"), "takes no --root"),
             ((".claude/skills/corpus-management/tools/lint-narrative-boundary.py", "--self-test", "--self-test"), "takes no --root"),
-            # Unknown and repeated arguments are refused (in the earlier repository they
+            # Unknown and repeated arguments are refused (in the past they
             # were skipped, so the default tree was scanned and the run exited 0)
             ((".claude/skills/corpus-management/tools/lint-narrative-boundary.py", "--roott=/tmp"), "unrecognized argument"),
             ((".claude/skills/corpus-management/tools/lint-narrative-boundary.py", "--root", str(empty), "--root", str(empty)),
@@ -51376,13 +51376,13 @@ class TodoRotationOnPrTests(unittest.TestCase):
             "FR-167 CLOSED: matrix gap-fill for the 6 OT documents.",
             "GR-13 CLOSED: the D5 coded-id widening this very fixture pins.",
             "SR-5 CLOSED: ETSI designation corrected across scratch surfaces.",
-            # Prose-named / explicit backlog-item form (a shape the earlier
-            # repository's trigger missed).
+            # Prose-named / explicit backlog-item form (a shape
+            # the earlier trigger missed).
             "closes the maintainer-directed OT post-ingestion audit/validation directive; no FR row.",
             "Closes the P3 governance/ house-style enforcement-gap backlog item.",
             "Closes the deferred backlog item R2 by principle.",
-            # Section-name closure form (a vacuous pass in the earlier
-            # repository used exactly these phrasings).
+            # Section-name closure form (a vacuous pass in the past
+            # used exactly these phrasings).
             "Corpus fix (privacy): **section-1.8 closed**, the DSAR conflicts.",
             "the section-3.14 remainder closed with the batch-B merge.",
             "section-2.13 closure: the DSR clock item resolved at source.",
@@ -51394,35 +51394,35 @@ class TodoRotationOnPrTests(unittest.TestCase):
             # Rotation-assertion form: a line CLAIMING the rotation happened
             # must be accompanied by the rotation surfaces in the diff (a
             # true claim passes trivially; past-rotation narration uses the
-            # TodoRotation: trailer). In the earlier repository this line
+            # TodoRotation: trailer). In the past this line
             # lived in the negative fixture until the form was widened; the
             # widening deliberately re-classifies it.
             "GR-2 closed (rotated to the DONE ledger), the first machinery item.",
             "the two flat-valued AI rows rotated to the DONE ledger.",
             # Widened form 3: the "bullet(s)" noun plus the
-            # decimal-dot-tolerant clause run (a mirror evasion in the
-            # earlier repository, where "section-3.14"'s dots blocked the old
+            # decimal-dot-tolerant clause run (a mirror evasion in the past,
+            # where "section-3.14"'s dots blocked the old
             # [^.\n] run outright).
             "Closes the section-3.14 fit-pass and retirement-recording bullets.",
             "Closes the \u00a75.3 deferred-classifications backlog item.",
             # Widened form 6: the short rotation assertion.
             "the third-batch bullet rotated to DONE with the intro re-counted.",
             # Form 7: the space-separated TODO-section closure, a lead shape
-            # that in the earlier repository evaded forms 1 (no §), 4 (no
+            # that in the past evaded forms 1 (no §), 4 (no
             # hyphen), and 6 (the rotation target was a markdown link, not
             # the literal DONE token). Case-insensitive on the closure word.
             "With all 38 worklist documents done, TODO section 1.1 is CLOSED and rotated to [`DONE.md`](x).",
             "The low-severity cleanup batch, TODO section 3.14, is fully closed.",
             "todo section 2.13 closure recorded with the register bump.",
             # Widened form 6: a markdown-linked DONE target, the "rotated
-            # to [linked path]" shape the literal missed in the earlier
-            # repository. This line carries NO "TODO section" token, so
+            # to [linked path]" shape the literal missed in the past.
+            # This line carries NO "TODO section" token, so
             # form 7 does not reach it; only the form-6 link alternative
             # does.
             "the GR-8 follow-on bullet rotated to [`.working/DONE.md`](../DONE.md) keyed by PR #675.",
             # Form 8: the bare "TODO N.M ... clos(ed|ure)" phrasing (a decimal
-            # section token, NO "section" word and NO §), a lead shape that in
-            # the earlier repository evaded form 1 (no §) and form 7 (no
+            # section token, NO "section" word and NO §), a lead shape that in the past
+            # evaded form 1 (no §) and form 7 (no
             # "section" word). Genuine regressions: only form 8 reaches these.
             "the build-only half of TODO 3.21 closed at source this PR.",
             "TODO 3.15 #637 F3 closed with the eighth-form ship.",
@@ -51430,8 +51430,8 @@ class TodoRotationOnPrTests(unittest.TestCase):
             # Form 9: the verb-first "clos... [the] TODO N.M" word order, caught
             # by NONE of forms 1-8 (form 1 wants a §, forms 7/8 want the TODO
             # token to precede the closure verb). These are the exact "Closes
-            # TODO N.M" phrasings that passed D5 vacuously in the earlier
-            # repository.
+            # TODO N.M" phrasings that passed D5
+            # vacuously in the past.
             "Closes TODO 3.177: completeness was verified before the delete.",
             "Roadmap C phase 3b (CLOSES TODO 3.139.3): the cadence relocation.",
             "closing TODO 3.15 with the ninth-form ship this PR.",
@@ -51487,7 +51487,7 @@ class TodoRotationOnPrTests(unittest.TestCase):
             # (the second-"the" guard excludes these).
             "closing the gap per the maintainer directive about scope.",
             "closes the loop for the maintainer directive on timing.",
-            # In the earlier repository a census of the generalized "clos... the
+            # In the past a census of the generalized "clos... the
             # section" form found two false positives; the shipped form requires
             # the hyphenated section-N.M token, so bare "section" narration
             # stays excluded.
@@ -51499,7 +51499,7 @@ class TodoRotationOnPrTests(unittest.TestCase):
             "items 4-7 remain deferred, not closed, pending the source.",
             # Form 7's forward-only window: past-closure narration where the
             # closure word PRECEDES the "TODO section N.M" token stays
-            # excluded (the shape of a lead in the earlier repository).
+            # excluded (the shape of a lead in the past).
             "the audit spec's last live pointer to the closed TODO section 3.14 reworded.",
             "TODO section 1.5 stays deferred pending the egress instance.",
             # Form 9's incidental-mention guard: a closure verb NOT contiguous with
@@ -51604,7 +51604,7 @@ class DoctypeParityTests(LinterTestCase):
     def test_region_scoping_closes_out_of_region_false_pass(self) -> None:
         # The region-scoping hardening's core regression: a canonical type
         # appearing as a cell in an UNRELATED table outside the doctype region must
-        # NOT count as present. In the earlier repository the whole-file scan
+        # NOT count as present. In the past the whole-file scan
         # false-passed this; the region-scoped check does not.
         mod = self._load()
         text = (
@@ -51763,7 +51763,7 @@ class PositionalBacklogTokenLinterTests(LinterTestCase):
     def test_claude_collections_default_scope_flags_positional_token(self) -> None:
         # Coverage regression: a collection in scope must be reached without an
         # explicit path. The rule pack this test pinned as a top-level guardrails/
-        # directory in the earlier repository now ships as the pinned rule
+        # directory in the past now ships as the pinned rule
         # collections under .claude. Their bytes are pinned to the upstream
         # release, so the project cannot reword a token in them, and no default
         # path names them. The in-scope collections under the same .claude prefix
@@ -51795,7 +51795,7 @@ class PositionalBacklogTokenLinterTests(LinterTestCase):
 
 class BuildTaxonomySectionOutlineTests(unittest.TestCase):
     """.claude/skills/corpus-management/tools/build-taxonomy.py extract_sections: the section outline skips fenced
-    blocks with the SHARED fence predicate. In the earlier repository the
+    blocks with the SHARED fence predicate. In the past the
     private copy it replaced was backtick-only and indent-permissive, so a
     tilde fence did not toggle (its headings leaked into the outline) and an
     indented backtick marker silently hid every later ``## `` heading."""
@@ -51831,7 +51831,7 @@ class BuildTaxonomyWalkScopeTests(unittest.TestCase):
     the named root specifications."""
 
     def test_walk_never_reaches_the_pinned_rule_collections(self):
-        # In the earlier repository EXEMPT_DIRECTORY_PREFIXES lost its last entry,
+        # In the past EXEMPT_DIRECTORY_PREFIXES lost its last entry,
         # "guardrails/", because the walk never reaches it. The rule pack no longer
         # ships as a top-level guardrails/ directory; it ships as the pinned rule
         # collections under .claude (vendored under .claude/aiqt/rules/, rendered under
@@ -52174,7 +52174,7 @@ class WebGeneratorStandardEditionTests(unittest.TestCase):
     """Hand-written standard editions on the site must match the citations register.
 
     The landing and v2 coverage bibliography lists and the For-AI OWASP and EU AI Act
-    entries are written by hand; a change in the earlier repository brought them in line
+    entries are written by hand; a change in the past brought them in line
     with the register. These tests pin both directions: the current lists pass, and an
     edition changed back to the one that change replaced fails, alone and through
     ``--check``. They also pin the year-named statute rule to its rows and notes, an
@@ -52201,8 +52201,8 @@ class WebGeneratorStandardEditionTests(unittest.TestCase):
     FOR_AI_V3 = "templates-v3/for-ai.html"
 
     # The edition-bearing templates the draft-site promotion removed
-    # (.web/templates/ and the v2/v3 staging copies), frozen from the
-    # earlier repository as test fixtures so the biblio and For-AI parser
+    # (.web/templates/ and the v2/v3 staging copies), frozen from an earlier version
+    # as test fixtures so the biblio and For-AI parser
     # machinery keeps its full regression surface; the live config
     # (EDITION_LIST_SOURCES) now carries the promoted
     # templates-draft/for-ai.html alone, pinned in
@@ -52371,7 +52371,7 @@ class WebGeneratorStandardEditionTests(unittest.TestCase):
         for listed, current, row in (
             # The short Rules clause is not register text.
             ("2023", "2023 (Act enacted 2023-08-11); Rules 2025 commence 2025-11-13", india),
-            # Shapes an older pattern accepted in the earlier repository that the register
+            # Shapes an older pattern accepted in the past that the register
             # does not use.
             ("1988", "1988, as amended", au),
             ("1988", "1988 as amended by the Privacy Amendment Act 2012", au),
@@ -52498,7 +52498,7 @@ class WebGeneratorStandardEditionTests(unittest.TestCase):
         return self.mod.stale_standard_editions(self._landing_with(old, new))
 
     def test_biblio_column_with_other_attributes_is_read(self):
-        # In the earlier repository, an id, an extra class or a nested heading wrapper on
+        # In the past, an id, an extra class or a nested heading wrapper on
         # a column dropped or cut short its list; each column is now read to its own
         # close.
         col = '<div class="biblio-col">\n          <h3 id="std-ai">'
@@ -52552,7 +52552,7 @@ class WebGeneratorStandardEditionTests(unittest.TestCase):
         self.assertIn("'OWASP SAMM 2.0x' is not among the entries", hits[0])
 
     def test_for_ai_source_needs_exactly_one_eu_ai_act_entry(self):
-        # In the earlier repository, an EU AI Act entry whose name span changed matched
+        # In the past, an EU AI Act entry whose name span changed matched
         # neither branch and was skipped.
         for rel, old in (
             (self.FOR_AI_V3, '<span class="row-name">European Union</span>, AI Act'),
@@ -52664,8 +52664,8 @@ class WebGeneratorStandardEditionTests(unittest.TestCase):
         # Each register row's leading edition token, listed against its own Current version,
         # matches on every row the site compares (the rows whose site entries carry an
         # edition), so the allowlists and the ending and Superseded checks reject no current
-        # row the site cites. Rows the site does not compare may be rejected; in the earlier
-        # repository, on 2026-10-18, they included the three whose Current version said the
+        # row the site cites. Rows the site does not compare may be rejected; on 2026-10-18,
+        # they included the three whose Current version said the
         # instrument itself lapsed or was repealed (Colorado AI Act, Canada CPPA / successor
         # C-36, Canada AIDA), and rows whose leading token was not their whole edition. That
         # set is not pinned here.
@@ -53245,7 +53245,7 @@ class WebGeneratorStandardEditionTests(unittest.TestCase):
             self.assertIn("if the register text changed legitimately, update that allowlist", hit)
 
     def test_sunset_marks_a_general_row_ended(self):
-        # In the earlier repository, "2025 (sunset)" on a general row passed.
+        # In the past, "2025 (sunset)" on a general row passed.
         match = self.mod.edition_matches
         self.assertTrue(match("2025", "2025", "OWASP Top 10"))
         for current in ("2025 (sunset)", "2025 (Sunset)", "2025, sunset 2026", "2025 (sunsets 2027)",
@@ -54141,7 +54141,7 @@ class WebGeneratorStandardEditionTests(unittest.TestCase):
     })
 
     def test_for_ai_allowlists_are_the_5c1e2b6a_forms(self):
-        # After a change in the earlier repository, the For-AI allowlists are the forms
+        # After a change in the past, the For-AI allowlists are the forms
         # at the commit the test name records; the biblio allowlists are unchanged.
         # FOR_AI_DESCRIPTIONS also holds rows for the names checked in
         # test_for_ai_names_worded_unlike_their_rows_are_checked (names joined with
@@ -54336,7 +54336,7 @@ class WebGeneratorStandardEditionTests(unittest.TestCase):
 
     ISO_27001_AND = "ISO/IEC 27001:2022 and 27002:2022"
     ISO_27701_AND = "ISO/IEC 27701:2025 and the GDPR (Regulation (EU) 2016/679)"
-    # Every For-AI name the check did not resolve in the earlier repository that
+    # Every For-AI name the check did not resolve in the past that
     # names a row now, with the Standard IDs of the rows it names, identical on the
     # three pages.
     FOR_AI_NEWLY_CHECKED = {
@@ -54748,8 +54748,8 @@ class WebGeneratorStandardEditionTests(unittest.TestCase):
                                   f"enumerated for its name in FOR_AI_LABEL_INSTRUMENTS or FOR_AI_NAME_TEXTS", hit)
             # Each item's own text passes, a CSA name's "." and a name in another case or
             # spacing included; a name enumerated nowhere may carry only the empty text,
-            # but a listed name renamed that way leaves the page without its item (in the
-            # earlier repository this case once passed).
+            # but a listed name renamed that way leaves the page without its item (in the past
+            # this case once passed).
             self.assertEqual(self.mod.stale_standard_editions(self._for_ai_rest_as({}, rel, csf, csf_rest)[0]), [], rel)
             texts = self._for_ai_with(rel, ">ISO 31000:2018</span>", ">iso  31000:2018</span>")
             self.assertEqual(self.mod.stale_standard_editions(texts), [], rel)
@@ -55365,7 +55365,7 @@ class RelationshipModelGeneratorTests(unittest.TestCase):
         # and also emits a node-level [unmapped-node-class], so a bare
         # substring assertion would pass on the registry error alone and leave
         # the legacy validate_record endpoint-class check unguarded (a
-        # mutation run in the earlier repository showed this).
+        # mutation run in the past showed this).
         errs = self._errors(self._record(
             source={"id": "EXAMPLE-X-1", "class": "quantum widget"}))
         self.assertTrue(
@@ -55651,8 +55651,8 @@ class RelationshipModelGeneratorTests(unittest.TestCase):
         # so a "**Document Type:**" line inside a fenced example in the
         # body never triggers the exclusion. The fixture's metadata
         # block states no Document Type and the body's fenced example
-        # states an excluded one far below the block; in the earlier
-        # repository, a whole-document scan read the body line and
+        # states an excluded one far below the block; in the past,
+        # a whole-document scan read the body line and
         # failed the node.
         mod = self._load("_relmodel_body_doctype")
         old_root = mod.REPO_ROOT
@@ -55682,7 +55682,7 @@ class RelationshipModelGeneratorTests(unittest.TestCase):
         self.assertEqual(errors, [])
 
     def test_fenced_body_example_in_head_window_does_not_count(self) -> None:
-        # In the earlier repository, a reader scanned a fixed 30-line
+        # In the past, a reader scanned a fixed 30-line
         # head window (lint_common.parse_metadata_block) with no fence
         # or block-end awareness, so a fenced body example INSIDE the
         # first 30 lines still triggered the exclusion when the metadata
@@ -55717,7 +55717,7 @@ class RelationshipModelGeneratorTests(unittest.TestCase):
         self.assertEqual(errors, [])
 
     def test_metadata_block_after_fence_spanning_head_window_not_read(self) -> None:
-        # In the earlier repository, the reader checked fence state
+        # In the past, the reader checked fence state
         # BEFORE the head-window limit, so a fenced block spanning line
         # METADATA_HEAD_LINES kept the scan alive and a metadata block
         # sitting right after a 39-line fence, far beyond the head
@@ -55761,7 +55761,7 @@ class RelationshipModelGeneratorTests(unittest.TestCase):
         self.assertEqual(errors, [])
 
     def test_metadata_block_starting_on_head_window_last_line_is_read(self) -> None:
-        # The earlier repository's ``lineno >= METADATA_HEAD_LINES``
+        # The earlier ``lineno >= METADATA_HEAD_LINES``
         # stop ended the scan ON line METADATA_HEAD_LINES, so a metadata
         # block starting exactly there was never read and an excluded
         # Document Type on that line slipped past this check, while
@@ -55888,7 +55888,7 @@ class RelationshipModelGeneratorTests(unittest.TestCase):
 
     def test_annotated_excluded_type_first_word_governs(self) -> None:
         # "Annex (draft)" normalizes to "annex (draft)", which a
-        # whole-value comparison in the earlier repository waved
+        # whole-value comparison in the past waved
         # through. A value whose FIRST normalized word is an excluded
         # type is now treated as excluded, while a distinct longer
         # type ("Annexure") shares no first word and still passes.
@@ -55923,8 +55923,8 @@ class RelationshipModelGeneratorTests(unittest.TestCase):
 
     def test_absolute_corpus_path_rejected_before_read(self) -> None:
         # corpus_path is joined to REPO_ROOT with pathlib, and joining
-        # an absolute path replaces the root entirely, so in the
-        # earlier repository an absolute corpus_path read a file
+        # an absolute path replaces the root entirely, so in the past
+        # an absolute corpus_path read a file
         # outside the repository. It is now a node-shape error naming
         # the node, raised before any read: the outside document here
         # states an excluded type, so the absence of an
@@ -55957,7 +55957,7 @@ class RelationshipModelGeneratorTests(unittest.TestCase):
 
     def test_escaping_corpus_path_rejected_before_read(self) -> None:
         # Second case: a relative corpus_path with a ".." component
-        # resolves outside REPO_ROOT, and in the earlier repository it
+        # resolves outside REPO_ROOT, and in the past it
         # was read there; it is now a node-shape error naming the node,
         # raised before any read (the same no-read proof shape as the
         # absolute case).
@@ -55990,7 +55990,7 @@ class RelationshipModelGeneratorTests(unittest.TestCase):
 
     def test_missing_corpus_document_is_hard_error(self) -> None:
         # No linter in the tree validates that a node's corpus path
-        # exists, so in the earlier repository a missing or mistyped path
+        # exists, so in the past a missing or mistyped path
         # skipped the exclusion silently; it is now a hard build error
         # naming the node and the path.
         mod = self._load("_relmodel_missing_corpus_doc")
@@ -56577,7 +56577,7 @@ class ResolveSiblingStrictTests(unittest.TestCase):
 class StrictKindAbsenceTests(unittest.TestCase):
     """lint_common.strict_kind reports ABSENT only when the LAST component is missing and every
     component before it is a usable directory. A dangling, non-directory or missing intermediate
-    component raises InaccessiblePath naming that component, where in the earlier repository
+    component raises InaccessiblePath naming that component, where in the past
     ENOENT from lstat read as absent; the strict resolvers built on it (resolve_working,
     _store_dir) refuse those shapes and still return None for a genuinely absent path. The py311
     variants make pathlib's exists, is_file and is_dir raise PermissionError, as Python 3.11's
@@ -56685,7 +56685,7 @@ class StrictKindAbsenceTests(unittest.TestCase):
         self.assertIsNone(self.lc.strict_kind_under(self.base, "no-such-dir/deeper/x"))
 
     # A trailing separator does not change the verdict. os.lstat("link/") follows the link,
-    # so in the earlier repository a dangling last component read as absent with one; the
+    # so in the past a dangling last component read as absent with one; the
     # docstring says a dangling last component is present and raises, so both spellings
     # raise.
     def test_trailing_separator_gives_the_same_verdict(self) -> None:
@@ -56720,7 +56720,7 @@ class StrictKindAbsenceTests(unittest.TestCase):
         self.assertIn("directory not searchable", str(ctx.exception))
 
     # A store directory this account cannot search refuses in _store_dir itself, so the by-name
-    # store's error names the marker rule and both GRC_STORE remedies; in the earlier repository it
+    # store's error names the marker rule and both GRC_STORE remedies; in the past it
     # was returned and refused later, by resolve_working, without that text.
     @unittest.skipIf(os.geteuid() == 0, "root searches a mode-000 directory")
     def test_unsearchable_store_directory_refuses_in_store_dir(self) -> None:
@@ -56761,7 +56761,7 @@ class BrokenSiblingCallerTests(unittest.TestCase):
     raising PermissionError beneath the sibling; gate 78 meets a dangling and an unsearchable
     DONE.md ledger inside a usable sibling; and each caller that reads a P-TODO.md, DONE.md,
     catalogue or held source meets one that is not valid UTF-8. Each refuses with exit 2 naming the
-    path and no traceback. In the earlier repository every py311 case failed before two changes;
+    path and no traceback. In the past every py311 case failed before two changes;
     the gate 81 and builder py311 cases passed after the first and pin it, while gate 78's py311
     case and the ledger and UTF-8 cases failed after it and pin the second."""
 
@@ -56960,8 +56960,8 @@ class BrokenSiblingCallerTests(unittest.TestCase):
         self._check("gate90", "dangling")
 
     # The next three guard PRE-EXISTING behaviour: gate 90's own probe already refused these
-    # shapes in the earlier repository before the unusable-sibling change, and they passed
-    # there, so they are regression guards, not tests of that change.
+    # shapes in the past before the unusable-sibling change, and they
+    # passed, so they are regression guards, not tests of that change.
     @unittest.skipIf(os.geteuid() == 0, ROOT_SKIP)
     def test_gate90_preexisting_unreadable_directory(self) -> None:
         self._check("gate90", "mode000")
@@ -57244,7 +57244,7 @@ class BrokenSiblingCallerTests(unittest.TestCase):
 
     @unittest.skipIf(os.geteuid() == 0, ROOT_SKIP)
     def test_gate78_unsearchable_default_store_names_convention(self) -> None:
-        # In the earlier repository, a mode-000 <repo-parent>/private passed _strict_is_dir and
+        # In the past, a mode-000 <repo-parent>/private passed _strict_is_dir and
         # was refused later, from inside it, without the by-name convention text the _store_dir
         # docstring promises.
         store = self.base / "private"
@@ -57272,7 +57272,7 @@ class AlignmentCitationRegistryCsvErrorTests(unittest.TestCase):
     physical line the csv module was parsing and its error. A field over the csv module's limit is
     the only csv.Error found there: the default (non-strict) dialect raised no other on fuzzed
     input. Each case asserts the whole message, so a wrong line number fails: reader.line_num,
-    which the message printed in the earlier repository, is the end of the last completed record,
+    which the message printed in the past, is the end of the last completed record,
     one too low for a one-line record and further off when a quoted field spans lines. The real
     resolver runs against a temp tree (lint_common.REPO_ROOT points at a fixture repository beside
     it)."""
@@ -57324,7 +57324,7 @@ class AlignmentCitationRegistryCsvErrorTests(unittest.TestCase):
         self._refused_at(f"chapter_id,section_id,{self.big}\nV1,V1.1,V1.1.1\n", 1)
 
     def test_field_over_limit_on_first_data_line(self) -> None:
-        # In the earlier repository the message named line 1 here.
+        # In the past the message named line 1 here.
         self._refused_at(f"{self.HEADER}\nV1,V1.1,{self.big}\n", 2)
 
     def test_field_over_limit_on_later_line(self) -> None:
@@ -57339,7 +57339,7 @@ class AlignmentCitationRegistryCsvErrorTests(unittest.TestCase):
 
     def test_quoted_field_crossing_limit_on_a_later_physical_line(self) -> None:
         # The record starts on line 3; its quoted field passes the limit on line 5, where the csv
-        # module raises (in the earlier repository the message named line 2, the end of the last
+        # module raises (in the past the message named line 2, the end of the last
         # completed record).
         third = self.limit // 3
         self._refused_at(f'{self.HEADER}\nV1,V1.1,V1.1.1\nV1,V1.1,"{"y" * third}\n{"y" * third}\n'
@@ -57948,7 +57948,7 @@ class StoreDegradedNoticeTests(unittest.TestCase):
         return dirs
 
     def test_gate90_private_root_without_pair_fails(self) -> None:
-        # In the earlier repository, --private-root alone naming a directory with no P-TODO pair
+        # In the past, --private-root alone naming a directory with no P-TODO pair
         # printed nothing about private parity, and later printed a not-checked line and passed.
         # The flag declares the private input, so a directory without the pair fails with exit 2
         # naming it; no not-checked line, no DEGRADED line, no sibling lookup.
@@ -58286,7 +58286,7 @@ class ReferenceManifestGeneratorTests(unittest.TestCase):
         env = fixture_git_environment()
         # A checkout with no repository must not find one above its temporary directory.
         env["GIT_CEILING_DIRECTORIES"] = str(repo.parent)
-        # In the earlier repository the detector's child process dropped every GIT_ variable,
+        # In the past the detector's child process dropped every GIT_ variable,
         # so the fixture's GIT_CONFIG_GLOBAL and GIT_CONFIG_NOSYSTEM did not reach its git; the
         # second origin read (_read_origin_plain) now fills that role. An empty home keeps the
         # runner's own global git configuration out of that read. A git shim first on PATH,
@@ -58300,7 +58300,7 @@ class ReferenceManifestGeneratorTests(unittest.TestCase):
         env["HOME"] = env["XDG_CONFIG_HOME"] = str(home)
         env["PATH"] = str(self._git_shim()) + os.pathsep + env.get("PATH", "")
         env.update(extra_env)
-        # stdin is an empty pipe, not the null device; in the earlier repository a detector
+        # stdin is an empty pipe, not the null device; in the past a detector
         # child that inherited it instead of getting the null device showed here. Both origin
         # reads now take the null device (test_origin_reads_launch_contract).
         return subprocess.run(
@@ -58380,7 +58380,7 @@ class ReferenceManifestGeneratorTests(unittest.TestCase):
     def test_check_unplaced_origin_without_sibling_cannot_evaluate(self) -> None:
         # Only a positively placed non-maintainer origin is an adopter: a local path, a form the
         # decision cannot place and the maintainer repository on another host (an SSH alias or a
-        # mirror) are undecidable, though in the earlier repository detect-env read each as not the
+        # mirror) are undecidable, though in the past detect-env read each as not the
         # maintainer repository. A regex miss and the host rule name different causes, and neither
         # carries the origin value.
         for urls, reason, other in ((self.UNPLACED_URLS, self.NOT_A_PLACED_FORM,
@@ -58395,7 +58395,7 @@ class ReferenceManifestGeneratorTests(unittest.TestCase):
                     self.assertNotIn(url, r.stderr)
 
     def test_check_origin_line_breaks_without_sibling_cannot_evaluate(self) -> None:
-        # git stores and prints each of these (git 2.53). In the earlier repository detect-env
+        # git stores and prints each of these (git 2.53). In the past detect-env
         # translated CR to LF and stripped only the ends of its read, so in its value the leading
         # and trailing separators (LF or CR) disappeared, and those cases reached the decision as a
         # clean fork url, while an internal LF or CR remained as a line break, a CR arriving as LF
@@ -58570,7 +58570,7 @@ class ReferenceManifestGeneratorTests(unittest.TestCase):
             self.assertIn(f"cannot decide ({self.SECOND_READ_FAILED} (git remote get-url origin "
                           "printed a value that is not valid UTF-8))", err)
         with self.subTest("maintainer constant is a str subclass that exits"):
-            # In the earlier repository, this value's SystemExit reached the placing fallback.
+            # In the past, this value's SystemExit reached the placing fallback.
             # No detector supplies the constant; it is the tool's own
             # MAINTAINER_ORIGIN_OWNER_REPO, so the case drives it into the placing part. A
             # SystemExit raised while placing is "undecidable" with its type name, and --check
@@ -58590,7 +58590,7 @@ class ReferenceManifestGeneratorTests(unittest.TestCase):
             self.assertIn("cannot decide (the origin could not be placed (SystemExit))", err)
             self.assertNotIn("Traceback", err)
         with self.subTest("garbled origin read"):
-            # In the earlier repository detect-env joined git's stdout and stderr, so a trace
+            # In the past detect-env joined git's stdout and stderr, so a trace
             # line beside a maintainer url read as a non-maintainer origin; a garbled origin
             # read must not pass as an adopter clone.
             repo = self._checkout(self.MAINTAINER_URLS[0])
@@ -58599,8 +58599,8 @@ class ReferenceManifestGeneratorTests(unittest.TestCase):
                 "the origin read failed validation (git remote get-url origin wrote to stderr)")
 
     def test_operator_context_fallback_names_the_failing_part(self) -> None:
-        # An unexpected exception in the repository check or the origin read (in the
-        # earlier repository, before the detector was loaded) reaches the first generic
+        # An unexpected exception in the repository check or the origin read (in the past,
+        # before the detector was loaded) reaches the first generic
         # fallback, which names the part that failed and the exception's type only.
         for label, redirect, read, want in (
                 ("origin read times out", lambda: None,
@@ -58654,7 +58654,7 @@ class ReferenceManifestGeneratorTests(unittest.TestCase):
         return rc, err.getvalue()
 
     def test_check_exception_type_name_cannot_end_check(self) -> None:
-        # In the earlier repository this case first covered three handlers, the detector's
+        # In the past this case first covered three handlers, the detector's
         # two included; the detector later ran in its own process, and no detector ships
         # now, so the handlers here see only this tool's own exceptions, whose type names
         # still go through _type_name.
@@ -58768,7 +58768,7 @@ class ReferenceManifestGeneratorTests(unittest.TestCase):
 
     def _reap_recorded(self, pid_file: Path):
         # Registered with addCleanup when it is called, so it runs however the case's assertions
-        # end; in the earlier repository it was registered before the detector started and read
+        # end; in the past it was registered before the detector started and read
         # the pids the detector recorded. It kills each pid recorded in pid_file only while procfs
         # shows it is still the test's own (_owned: pid_file in its command line, a process group
         # whose id is the first recorded pid), one pid at a time, never a group. Where the
@@ -58847,7 +58847,7 @@ class ReferenceManifestGeneratorTests(unittest.TestCase):
 
     def test_check_with_sigchld_ignored_takes_the_adopter_noop(self) -> None:
         # A builder that inherits an ignored SIGCHLD still takes the healthy adopter no-op.
-        # In the earlier repository, without the hold the kernel reaped the detector child
+        # In the past, without the hold the kernel reaped the detector child
         # itself, os.waitid raised ChildProcessError, and --check exited 4 instead.
         import signal
         if not hasattr(signal, "SIGCHLD"):
@@ -58863,8 +58863,8 @@ class ReferenceManifestGeneratorTests(unittest.TestCase):
 
     def test_check_with_sigchld_ignored_reports_the_git_exit(self) -> None:
         # The hold covers the builder's own git reads too. With an ignored SIGCHLD and no hold
-        # around them, Python's subprocess reports git's exit as 0, so in the earlier
-        # repository a failing origin read showed only as "wrote to stderr"; under the hold
+        # around them, Python's subprocess reports git's exit as 0, so in the past
+        # a failing origin read showed only as "wrote to stderr"; under the hold
         # the cause names the exit git really gives (read here with SIGCHLD at its default).
         import signal
         if not hasattr(signal, "SIGCHLD"):
@@ -59481,8 +59481,8 @@ class AdoptBootstrapRefTests(unittest.TestCase):
     )
 
     def test_any_acquisition_value_and_unicode_line_separator(self) -> None:
-        # The generator upper-cases any acquisition value and counts non-free as licensed; in
-        # the earlier repository such rows were dropped, and a U+2028 inside a generated cell
+        # The generator upper-cases any acquisition value and counts non-free as licensed; in the past
+        # such rows were dropped, and a U+2028 inside a generated cell
         # split the row via str.splitlines and lost it.
         mod = self._load("_adopt_residue")
         text = ("## Standards (3: 1 free, 2 licensed)\n"
@@ -60378,8 +60378,8 @@ class CitationCurrencyCadenceTests(unittest.TestCase):
     # from that source, so --check passes. Gate 93 puts record IDs into its WARN
     # lines unescaped, so each INJECT line is an output line. "@TOKEN@" in INJECT
     # stands for the token the gate was passed, which real data cannot know. It
-    # needs one record that draws a warning (382 did on 2026-09-30 in the earlier
-    # repository). No file is written.
+    # needs one record that draws a warning (382 did on 2026-09-30).
+    # No file is written.
     _GATE93_BOOT = (
         "import importlib.util, json, os, pathlib, runpy, sys\n"
         "spec = importlib.util.spec_from_file_location(\n"
@@ -60435,8 +60435,8 @@ class CitationCurrencyCadenceTests(unittest.TestCase):
         # -c and od) while every other python3 call still runs gate 93 through the
         # boot, and a DUE-SOON probe line in the same record ID, which the runner
         # shows for every gate, proves in each arm that gate 93 ran on the injected
-        # data and its output reached run_gate. Kills a key on the bare marker (in
-        # the earlier repository a runner keyed that way echoed all 382 WARN lines),
+        # data and its output reached run_gate. Kills a key on the bare marker (in the past
+        # a runner keyed that way echoed all 382 WARN lines),
         # a key on the marker with any token after it, and a dropped empty-token
         # guard (with no token the key becomes the marker and a space, which the
         # data holds, so the no-token arm shows gate 93's WARN lines).
@@ -60986,7 +60986,7 @@ BAI07, CSA CCM v4.1 AIS domain, and OWASP ASVS v5.
 
 
     # The earlier engine: .corpus-management/tools/gate_lint_cobit_title_text.py as it
-    # stood in the old repository. The new repository has no history, so its bytes are
+    # stood earlier. The history here does not hold it, so its bytes are
     # vendored below a 3-line header, and COBIT_BASE_SHA256 pins them.
     COBIT_BASE_FIXTURE = SKILL_ROOT / "tests" / "fixtures" / "gate_lint_cobit_title_text.base.py.txt"
     COBIT_BASE_HEADER_LINES = 3
@@ -61001,7 +61001,7 @@ BAI07, CSA CCM v4.1 AIS domain, and OWASP ASVS v5.
         lines = self.COBIT_BASE_FIXTURE.read_bytes().splitlines(keepends=True)
         base_bytes = b"".join(lines[self.COBIT_BASE_HEADER_LINES:])
         self.assertEqual(hashlib.sha256(base_bytes).hexdigest(), self.COBIT_BASE_SHA256,
-                         "the vendored base engine must be the earlier repository's bytes")
+                         "the vendored base engine must be the earlier bytes")
         base_source = base_bytes.decode("utf-8")
         saved_path = sys.path[:]
         try:
@@ -61424,7 +61424,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
         return root, git
 
     def test_diff_configuration_cannot_hide_an_added_line(self):
-        # In the earlier repository each row alone left no `+++ b/` header or `+` line, so the aid
+        # In the past each row alone left no `+++ b/` header or `+` line, so the aid
         # reported 0 added lines and passed. Mutations killed: dropping --no-ext-diff
         # (diff.external, GIT_EXTERNAL_DIFF, a diff=<driver> command), --no-textconv (a textconv
         # filter), --text (a -diff attribute), --no-color (color.diff, color.ui), or --dst-prefix=b/
@@ -61466,7 +61466,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
 
     def test_a_failed_git_diff_exits_2(self):
         # Mutations killed: catching the git failure in _added_lines_from_repo and returning [] (the
-        # fail-open in the earlier repository, after which main() printed
+        # fail-open in the past, after which main() printed
         # "OK: 0 added CHANGELOG line(s)" and exited 0), and main() no longer mapping
         # CalledProcessError to exit 2. Outside a repository git falls back to
         # `git diff --no-index`, which fails on these arguments (exit 1 or 129).
@@ -61495,7 +61495,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
 
     def test_a_mirror_in_another_repository_is_diffed_with_its_own_index(self):
         # A pre-commit hook inherits the public repository's GIT_INDEX_FILE (and, where git exported
-        # it, GIT_DIR); in the earlier repository the mirror's `git diff --cached` in the
+        # it, GIT_DIR); in the past the mirror's `git diff --cached` in the
         # operational store read that index, found no staged mirror addition, and passed. Mutations
         # killed: the store diff inheriting the environment (no env=), and a store environment
         # keeping GIT_INDEX_FILE or GIT_DIR.
@@ -61590,7 +61590,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
         # paired a new .working/CHANGELOG.md with the mirror and printed only copy or rename
         # metadata: a copy under diff.renames=copies, and a staged `git mv` of the mirror under
         # git's default diff.renames=true. The 120-word entry then passed ("OK", exit 0) in both
-        # modes. In the earlier repository each row failed on the code before the fix. Mutation
+        # modes. In the past each row failed on the code before the fix. Mutation
         # killed: dropping --no-renames.
         mirror = ".working/changelog-details/CHANGELOG-detailed.md"
         body = ("# Detailed\n\n**2026-07-17 | 2026.07.476 | PR #988** - "
@@ -61668,7 +61668,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
     def test_a_run_from_a_subdirectory_reads_the_root_changelog(self):
         # The aid runs git in its repository root, not in the caller's directory, so a run from a
         # subdirectory, with diff.relative=true too, still reads the root .working/CHANGELOG.md. A
-        # pin: in the earlier repository it also passed on the code before the fix; the D3 and D7
+        # pin: in the past it also passed on the code before the fix; the D3 and D7
         # subdirectory tests hold the regression for the shared runner.
         for config in ((), (("diff.relative", "true"),)):
             with self.subTest(config=config), tempfile.TemporaryDirectory() as td:
@@ -61679,7 +61679,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
                 self.assertIn("FAIL .working/CHANGELOG.md: em/en dash in prose", report)
 
     def test_git_selecting_another_work_tree_or_repository_exits_2(self):
-        # In the earlier repository, git ran in the aid's root but read the work tree or repository
+        # In the past, git ran in the aid's root but read the work tree or repository
         # that GIT_WORK_TREE, core.worktree or GIT_DIR named. A subdirectory work tree made the
         # working-tree mode report 0 added lines (exit 0), and a sibling repository made both modes
         # pass. The aid now exits 2 with one ERROR line when git selects another work tree or
@@ -61730,7 +61730,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
 
     def test_a_linked_changelog_or_mirror_exits_2(self):
         # Git diffs a symbolic link's target path and a gitlink's commit id, not the lines of the
-        # file they lead to, so in the earlier repository a .working/CHANGELOG.md or in-repo mirror
+        # file they lead to, so in the past a .working/CHANGELOG.md or in-repo mirror
         # linked to notes.md, which holds a dash line, was read as one line of link text. Now exit
         # 2 with one ERROR line naming the file and its mode.
         mirror = ".working/changelog-details/CHANGELOG-detailed.md"
@@ -61789,8 +61789,8 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
         # The in-repo mirror joined the diff only when is_file() found it in the work tree, so a
         # newly staged mirror gitlink or dangling symlink, and a staged mirror addition whose
         # working-tree file was then deleted, passed with "OK: 0 added". The mirror is now always
-        # in the diff and its index mode is read directly. Each staged pass was reproduced in the
-        # earlier repository. The deleted-file row in working-tree mode is a control: the work
+        # in the diff and its index mode is read directly. Each staged pass was reproduced in the past.
+        # The deleted-file row in working-tree mode is a control: the work
         # tree holds no mirror, so nothing is added. Mutations killed: restoring the is_file()
         # condition (the staged deleted-file row), and refuse_links returning without a check (the
         # working-tree gitlink row; the diff refuses the other link rows too).
@@ -61833,8 +61833,8 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
         # With .working, or .working/changelog-details, a symbolic link to notes-dir, is_file()
         # followed the link but git prints nothing for a path beyond a link, so a staged dash line
         # in the mirror passed with "OK: 0 added". A parent that is a link in the index or the work
-        # tree (the untracked row) is now refused. The tracked pass was reproduced in the earlier
-        # repository. Mutation killed (untracked rows): dropping the work-tree link check; the index
+        # tree (the untracked row) is now refused. The tracked pass was reproduced in the past.
+        # Mutation killed (untracked rows): dropping the work-tree link check; the index
         # check alone refuses the tracked rows.
         rows = ((".working", True), (".working/changelog-details", True), (".working", False))
         for link, tracked in rows:
@@ -61865,7 +61865,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
         # A .working/CHANGELOG.md or in-repo mirror that HEAD already holds as a symbolic link to
         # notes.md is not in the diff when only notes.md changes, so a staged dash line there passed
         # with "OK: 0 added". The index mode is now read directly. The .working/CHANGELOG.md pass
-        # was reproduced in the earlier repository. The index check and the work-tree check each
+        # was reproduced in the past. The index check and the work-tree check each
         # refuse every row alone.
         for rel in (".working/CHANGELOG.md", self.MIRROR):
             for staged in (True, False):
@@ -61890,7 +61890,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
         # working-tree diff read that directory, so a mirror addition passed with "OK: 0 added"
         # (staged mode found it). Both modes now exit 2 when the work tree git selects for the
         # mirror's repository does not hold the mirror. Mutation killed (both rows, with the exit 0
-        # and exit 1 seen in the earlier repository): dropping the work-tree check. The control, a
+        # and exit 1 seen in the past): dropping the work-tree check. The control, a
         # store below a subdirectory of its repository, still finds the line in both modes.
         for layout in ("core.worktree elsewhere", "below a subdirectory"):
             for staged in (True, False):
@@ -61959,7 +61959,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
         return store, mirror, store_git
 
     def test_a_store_mirror_deleted_after_staging_is_read(self):
-        # In the earlier repository, the store's mirror was diffed only when is_file() found it in
+        # In the past, the store's mirror was diffed only when is_file() found it in
         # the work tree, so a staged store-mirror addition whose working-tree file was then
         # deleted passed with "OK: 0 added" (staged). The store is now diffed whenever its
         # directory exists. The working-tree row is a control: the store's work tree holds no
@@ -61986,7 +61986,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
                     self.assertIn("OK: 0 added CHANGELOG line(s) (working-tree)", report)
 
     def test_a_store_mirror_its_repository_does_not_track_exits_2(self):
-        # In the earlier repository, the store repository's own core.worktree naming the store's
+        # In the past, the store repository's own core.worktree naming the store's
         # parent passed the work-tree check (that tree holds the store), but git then read every
         # path under the prefix ops/, which matched no entry, so a staged mirror dash passed with
         # "OK: 0 added" in both modes. An untracked mirror passed the same way. Both now exit 2
@@ -62022,7 +62022,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
                                       "in prose", report)
 
     def test_a_changelog_path_that_cannot_be_examined_exits_2(self):
-        # In the earlier repository, the work-tree link check used Path.is_symlink(), which returns
+        # In the past, the work-tree link check used Path.is_symlink(), which returns
         # False when the path cannot be examined, so a symbolic link inside a directory this
         # process cannot search went unreported. It now uses os.lstat, and that failure is exit 2.
         # Mutation killed: restoring is_symlink().
@@ -62069,10 +62069,10 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
         return sibling, mirror
 
     def test_a_sibling_mirror_is_read_when_the_store_mirror_file_is_gone(self):
-        # In the earlier repository, the aid diffed the store's mirror alone whenever the store
+        # In the past, the aid diffed the store's mirror alone whenever the store
         # existed, so with the store's mirror deleted from its work tree (or removed by
         # `git rm`), a staged dash in the companion folder's mirror was never read and passed with
-        # "OK: 0 added" in both modes, where the same case on that repository's main branch
+        # "OK: 0 added" in both modes, where the same case on the main branch of that time
         # exited 1. Each external mirror is now chosen by its own repository's index. The
         # working-tree rows are the control: the sibling's work tree holds the line, so both
         # modes find it. Mutation killed: diffing the store alone when it exists.
@@ -62099,7 +62099,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
                     self.assertIn(f"FAIL {self.MIRROR}: em/en dash in prose", report)
 
     def test_a_sibling_mirror_deleted_after_staging_is_read(self):
-        # In the earlier repository, with no store, the companion folder's mirror was found by its
+        # In the past, with no store, the companion folder's mirror was found by its
         # working-tree file, so a staged sibling-mirror dash whose file was then deleted passed with
         # "OK: 0 added" (staged). The sibling is now chosen by `git ls-files` in its repository. The
         # working-tree row is the control: the sibling's work tree holds no mirror, so nothing is
@@ -62124,7 +62124,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
                     self.assertIn("OK: 0 added CHANGELOG line(s) (working-tree)", report)
 
     def test_a_store_this_account_cannot_search_exits_2(self):
-        # In the earlier repository, store discovery read a store under a parent this account cannot
+        # In the past, store discovery read a store under a parent this account cannot
         # search as absent, so a staged store-mirror dash passed with "OK: 0 added" in both modes.
         # Discovery is now strict: a store that exists but cannot be examined, searched or read
         # exits 2 naming the store. The mode 0 store row was already exit 2 (git could not enter it)
@@ -62171,7 +62171,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
                                       "in prose", report)
 
     def test_a_store_behind_a_missing_component_is_not_called_may_exist(self):
-        # In the earlier repository, _inaccessible_reason said "may exist but this account cannot
+        # In the past, _inaccessible_reason said "may exist but this account cannot
         # examine it" for every errno but ENOTDIR, so a GRC_STORE behind a missing (or dangling)
         # intermediate component, which strict_kind refuses with ENOENT naming it, got a
         # misleading message.
@@ -62216,8 +62216,8 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
                            check=True, capture_output=True, env=env)
 
     def test_a_dangling_link_added_to_the_sibling_mirror_is_found_beside_a_store(self):
-        # Lines added to a .working mirror get no per-line link check, and in the earlier
-        # repository the full-mirror scan read only resolve_working's first hit, the store's
+        # Lines added to a .working mirror get no per-line link check, and in the past
+        # the full-mirror scan read only resolve_working's first hit, the store's
         # mirror whenever it existed. So with a clean store mirror, a dangling link added to the
         # companion folder's mirror passed with "OK: 1 added" in both modes. Each external mirror
         # whose added lines were diffed is now scanned from its own file; the working-tree row is
@@ -62247,7 +62247,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
                                       f"{td}/grc_library_private/{self.MIRROR}, line 2)", report)
 
     def test_a_wrongly_prefixed_repository_with_its_mirror_deleted_exits_2(self):
-        # In the earlier repository, the aid asked `git ls-files -- <rel>` from inside the external
+        # In the past, the aid asked `git ls-files -- <rel>` from inside the external
         # repository whether to diff it, so when its own core.worktree named its parent, git read
         # <rel> under the prefix ops/ (or grc_library_private/), found nothing, and with the mirror
         # file deleted the repository was skipped: a staged dash passed with "OK: 0 added" in both
@@ -62280,7 +62280,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
                         + r" \(.*\), so its diff would show no line\n$")
 
     def test_a_sibling_this_account_cannot_examine_exits_2(self):
-        # In the earlier repository, the sibling was found with Path.is_dir(), which on Python 3.14
+        # In the past, the sibling was found with Path.is_dir(), which on Python 3.14
         # reads a sibling linked into a directory this account cannot search as absent, so a staged
         # sibling-mirror dash passed with "OK: 0 added" in both modes. The sibling is now probed
         # strictly, as the store is: one that cannot be examined, searched or read exits 2 naming
@@ -62360,7 +62360,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
                             self.assertIn("OK: 0 added CHANGELOG line(s)", report)
 
     def test_a_sibling_that_is_not_a_repository_is_named(self):
-        # In the earlier repository, a grc_library_private directory that is not a repository
+        # In the past, a grc_library_private directory that is not a repository
         # already exited 2, but git's error named only ".git". The message now names the directory.
         for staged in (True, False):
             with self.subTest(staged=staged), tempfile.TemporaryDirectory() as td:
@@ -62376,7 +62376,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
                 "CHANGELOG-detailed.md")
 
     def test_an_archived_sibling_mirror_copy_is_ignored(self):
-        # In the earlier repository, the aid asked the sibling's index for the mirror at any depth,
+        # In the past, the aid asked the sibling's index for the mirror at any depth,
         # so a sibling tracking only an archived copy at ARCHIVED made the tracked check refuse
         # every run, exit 2, in both modes. Only the expected path is asked now: the archived rows
         # pass (the store's dash alone decides beside a store), and a mirror at the expected path
@@ -62435,10 +62435,10 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
                             r"\(.*\), so its diff would show no line\n$")
 
     def test_a_sibling_mirror_is_scanned_in_full_only_when_its_diff_adds_a_line(self):
-        # In the earlier repository, beside a store with a clean mirror, the aid scanned the
+        # In the past, beside a store with a clean mirror, the aid scanned the
         # sibling's mirror in full whenever it was diffed, so a dangling link already committed
-        # there failed every run, exit 1 in both modes, with nothing added (that repository's
-        # main branch scanned only the store's mirror there). It is now scanned only when its diff
+        # there failed every run, exit 1 in both modes, with nothing added (the main branch
+        # of that time scanned only the store's mirror). It is now scanned only when its diff
         # added a line: the rows adding a clean line still find the committed link. Mutation killed
         # (no-addition rows): appending every diffed mirror to the scan list.
         link = "See [gone](../../moved-away.md) here."
@@ -62472,7 +62472,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
                         self.assertIn("OK: 0 added CHANGELOG line(s)", report)
 
     def test_a_mirror_the_full_scan_cannot_read_exits_2(self):
-        # In the earlier repository, a sibling mirror this account cannot read, or one that is not
+        # In the past, a sibling mirror this account cannot read, or one that is not
         # valid UTF-8, crashed the full-mirror scan with a traceback (exit 1). Both scans now
         # print one ERROR line naming the file and exit 2: beside a store the sibling is the extra
         # scan, without one it is resolve_working's first hit. The mode 0 rows are staged only,
@@ -62516,7 +62516,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
 
     def test_a_rev_parse_failure_is_named(self):
         # A GIT_DIR naming a bare repository made the selection check's `git rev-parse` fail, and
-        # the aid labelled it "git diff failed" (a label seen in the earlier repository). The exit
+        # the aid labelled it "git diff failed" (a label seen in the past). The exit
         # code was already 2.
         for staged in (True, False):
             with self.subTest(staged=staged), tempfile.TemporaryDirectory() as td:
@@ -62531,7 +62531,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
                 self.assertNotIn("git diff failed", result.stderr)
 
     def test_an_added_line_starting_with_plus_plus_is_checked(self):
-        # In the earlier repository, the parser skipped every line starting "+++" or "---"
+        # In the past, the parser skipped every line starting "+++" or "---"
         # wherever it appeared, so an added line whose text starts with "++" (diff line "+++...")
         # escaped every check, a forged "++ b/<path>" header included. File headers are now
         # recognised only outside a hunk. Mutation killed: skipping "+++" lines inside a hunk
@@ -62544,7 +62544,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
                 self.assertIn("FAIL .working/CHANGELOG.md: em/en dash in prose", report)
 
     def test_an_added_line_with_a_unicode_line_break_is_checked_whole(self):
-        # In the earlier repository, the diff was read as text and split with splitlines(), so a CR,
+        # In the past, the diff was read as text and split with splitlines(), so a CR,
         # U+2028 or U+0085 inside an added line split it, the second fragment lost its "+" marker,
         # and that fragment escaped every check. The diff is now read as bytes and split on LF only.
         for separator in ("\r", "\u2028", "\u0085"):
@@ -62556,7 +62556,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
                 self.assertIn("FAIL .working/CHANGELOG.md: em/en dash in prose", report)
 
     def test_a_d7_checker_load_failure_is_one_named_error(self):
-        # In the earlier repository, the D7 length checker was loaded at module level, outside
+        # In the past, the D7 length checker was loaded at module level, outside
         # main()'s fail-closed boundary, so a checker that failed to load printed a raw traceback.
         # It now loads inside that boundary: exit 2 with one fixed ERROR line, no traceback and no
         # verdict.
@@ -62572,7 +62572,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
             "check-changelog-length-on-pr.py."])
 
     def test_an_autolink_backtick_does_not_hide_a_dash(self):
-        # In the earlier repository, this row failed against an earlier version of the aid, whose
+        # In the past, this row failed against an earlier version of the aid, whose
         # `(`+)(.+?)\1` stripper paired the backtick with the later span (exit 0). A later version
         # loaded gate 51 and ran its model over the whole new text, so an autolink's backtick no
         # longer opened a span that hid the dash. The aid's own line model now refuses the dash.
@@ -62585,8 +62585,8 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
 
     def test_a_dash_inside_a_code_span_is_refused(self):
         # Gate 51 is retired: the dash check is the aid's own line model and exempts nothing, so
-        # a dash inside a code span, whatever its backtick runs, is a finding. In the earlier
-        # repository, under gate 51's code-aware model this row exited 0 with no dash finding.
+        # a dash inside a code span, whatever its backtick runs, is a finding. In the past,
+        # under gate 51's code-aware model this row exited 0 with no dash finding.
         with tempfile.TemporaryDirectory() as td:
             result = self._run_cli(os.path.realpath(td), "The ``a `b — c` d text.")
         report = result.stdout + result.stderr
@@ -62617,7 +62617,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
             self.assertIn("FAIL .working/CHANGELOG.md: em/en dash in prose", report)
 
     def test_a_span_crossing_added_lines_hides_no_dash(self):
-        # In the earlier repository, the aid paired a span across added lines as gate 51 paired
+        # In the past, the aid paired a span across added lines as gate 51 paired
         # it. Now no span hides a dash: each added line holding one is refused and the dash-free
         # added line is not reported, in both modes (the second row exited 0 before).
         for added, dashed in (("a `x\nb` — `c`", "b` — `c`"),
@@ -62653,7 +62653,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
 
     def test_an_added_fence_hides_no_dash_and_is_not_refused_alone(self):
         # A dash inside an added fenced block is refused (nothing is exempt), and an added fence
-        # left open is no longer a finding of its own. In the earlier repository that finding
+        # left open is no longer a finding of its own. In the past that finding
         # existed only so a fence could not hide a dash from gate 51's code-exempt model; under gate
         # 51 the first row exited 0 and the second reported the fence.
         for added in ("```\ncode — x\n```", "```\ncode — x"):
@@ -62665,7 +62665,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
                 self.assertNotIn("code fence opened", report)
 
     def test_a_bare_cr_splits_the_line_for_the_dash_check(self):
-        # In the earlier repository, the aid dropped only a trailing CR, so "# h `<CR>— x`" was one
+        # In the past, the aid dropped only a trailing CR, so "# h `<CR>— x`" was one
         # heading line whose span hid the dash, and this row failed against the code before the fix,
         # which exited 0 in both modes. The aid now splits each LF line as CommonMark does
         # (commonmark_lines), and the dash is refused.
@@ -62742,7 +62742,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
     def test_the_dash_check_reads_a_unicode_break_in_a_destination_as_one_line(self):
         # Rows against the aid's own model: a U+2028 in a link destination ends no line
         # (commonmark_lines), and the dash after it, or inside a span crossing it, is a finding.
-        # Row 1 also runs through the CLI in both modes. In the earlier repository row 1 failed
+        # Row 1 also runs through the CLI in both modes. In the past row 1 failed
         # against the code before the fix, which gave no finding and exited 0.
         mod = self._load("_pcl_break_aid")
         for line in ("x [a](u`\u2028v) — `", "x `u\u2028v — w` y"):
@@ -62779,7 +62779,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
                          r"of \.working/CHANGELOG\.md does not match the diff's added line")
 
     def test_a_blank_context_line_cannot_end_a_hunk_early(self):
-        # In the earlier repository, the parser ended a hunk on any line not starting " ", "-" or
+        # In the past, the parser ended a hunk on any line not starting " ", "-" or
         # "\"; with diff.suppressBlankEmpty=true git prints a blank context line as an empty line,
         # so the hunk ended early and every later added line was dropped (exit 0, "OK"). Two routes
         # put a blank context line inside a -U0 hunk: diff.interHunkContext=1, and
@@ -62865,7 +62865,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
              (".working/CHANGELOG.md", 11, "z")])
 
     def test_an_added_line_that_is_not_utf8_is_one_named_error(self):
-        # In the earlier repository, the diff bytes were decoded with a bare decode("utf-8"), so
+        # In the past, the diff bytes were decoded with a bare decode("utf-8"), so
         # an added line that is not valid UTF-8 printed a raw UnicodeDecodeError traceback with
         # exit 1. It is now one ERROR line and exit 2, with no verdict.
         with tempfile.TemporaryDirectory() as td:
@@ -62877,7 +62877,7 @@ class PreflightChangelogGitDiffTests(unittest.TestCase):
             "(diff line 6) is not valid UTF-8"])
 
     def test_a_d7_checker_without_a_required_name_is_one_named_error(self):
-        # In the earlier repository, a checker that loaded without one of the names the aid reads
+        # In the past, a checker that loaded without one of the names the aid reads
         # failed later with a raw AttributeError traceback. _load_d7() now checks the five
         # paragraph names, so a missing one is the fixed D7 error, exit 2. The control row (every
         # name present) passes, so each refusal is the missing name's.
@@ -63461,8 +63461,8 @@ class AuditGateParityExclusionGuardTests(unittest.TestCase):
 class TodoIndexRowGrammarParityTests(unittest.TestCase):
     """One fixture per divergence between the backlog item readers. lint-todo-number-permanence.py
     (gate 78) reads index rows and ``### <id>`` headings through one grammar and header gate in
-    the shared module todo_index_rows.py in .claude/skills/corpus-management/tools/. In the
-    earlier repository the decision-log hook (block-unjustified-decision.py) and the audit tool
+    the shared module todo_index_rows.py in .claude/skills/corpus-management/tools/. In the past
+    the decision-log hook (block-unjustified-decision.py) and the audit tool
     (audit-backlog-actionability.py, which fed the stop guard through nmw-actionable) read them
     through the same module; each divergence fixture failed on the code before that module, and
     each fixture added later for a defect in the module's first version failed on that version.
@@ -63588,7 +63588,7 @@ class TodoIndexRowGrammarParityTests(unittest.TestCase):
         self.assertIn("§3.1: .working/TODO.md:3 AND P-TODO.md:2", r.stdout)
 
     def test_gate78_reads_the_coded_headings_the_tool_counts(self):
-        # Divergence 3 (gate 78 heading grammar): in the earlier repository, LIVE_HEADING_RE did not read a
+        # Divergence 3 (gate 78 heading grammar): in the past, LIVE_HEADING_RE did not read a
         # coded-id heading (### RB-6) that the audit tool counted as an item. Gate 78's heading ids now equal the
         # tool's heading items here. audit-backlog-actionability.py (and gate 78's _audit_tool) do not ship, so
         # gate 78's heading ids are pinned to the items that tool counted here.
@@ -63619,7 +63619,7 @@ class TodoIndexRowGrammarParityTests(unittest.TestCase):
         self.assertNotIn("Traceback", r.stderr)
 
     def test_gate78_unreadable_rows_fail_closed_end_to_end(self):
-        # In the earlier repository, gate 78 dropped an unreadable row that the tool and the hook counted, so a
+        # In the past, gate 78 dropped an unreadable row that the tool and the hook counted, so a
         # recycled number in one passed, and so did a counter at or below it. Its id is live now, and the gate names
         # the row.
         todo = (self.HDR + "| 3.1 | fine | `[public]` |\n| 3.50 | two cells |\n| 3.51 | no close | `[public]`\n"
@@ -63638,7 +63638,7 @@ class TodoIndexRowGrammarParityTests(unittest.TestCase):
         self.assertIn("\u00a73.90", r.stdout)
 
     def test_gate78_unreadable_row_cross_list_duplicate_end_to_end(self):
-        # In the earlier repository, under the index header an unreadable ``| 1.1 | title |`` row counted in the hook
+        # In the past, under the index header an unreadable ``| 1.1 | title |`` row counted in the hook
         # and the tool but was not live in gate 78, so the same id live in P-TODO.md too was a duplicate the gate
         # passed.
         r = self._gate78(self.HDR + "| 1.1 | title |\n", "## Q\n### 1.1 the same item, copied\n")
@@ -63646,7 +63646,7 @@ class TodoIndexRowGrammarParityTests(unittest.TestCase):
         self.assertIn("\u00a71.1: .working/TODO.md:3 AND P-TODO.md:2", r.stdout)
 
     def test_gate78_public_heading_cross_list_duplicate_end_to_end(self):
-        # In the earlier repository, the tool counted a ``### <id>`` heading in .working/TODO.md, but gate 78 read
+        # In the past, the tool counted a ``### <id>`` heading in .working/TODO.md, but gate 78 read
         # .working/TODO.md for rows and bullets only, so a public ``### RB-6`` heading beside a private RB-6 bullet
         # was a duplicate the gate passed.
         r = self._gate78("# TODO\n### RB-6 public heading\n", "## Q\n- **RB-6 [private] private bullet** x\n")
@@ -63654,7 +63654,7 @@ class TodoIndexRowGrammarParityTests(unittest.TestCase):
         self.assertIn("RB-6: .working/TODO.md:2 AND P-TODO.md:2", r.stdout)
 
     def test_gate78_punctuated_coded_heading_cross_list_duplicate_end_to_end(self):
-        # In the earlier repository, gate 78's heading regex ended an id only at whitespace or a colon, while the tool
+        # In the past, gate 78's heading regex ended an id only at whitespace or a colon, while the tool
         # and the hook ended it at a word boundary, so ``### RB-6. private`` counted as RB-6 there and was not live
         # here; with a public RB-6 bullet the gate exited 0 on a cross-list duplicate.
         r = self._gate78("# TODO\n- **RB-6 [public] public bullet** x\n", "## Q\n### RB-6. private\n")
@@ -63667,7 +63667,7 @@ class OrchestratorAdvisoryToolTests(unittest.TestCase):
     """Orchestrator-side tools' own ``--self-test`` runs, wired here so they cannot
     silently rot.
 
-    In the earlier repository the set was mixed, with advisory tools (audit-inbox-drops,
+    In the past the set was mixed, with advisory tools (audit-inbox-drops,
     check-class-completeness, cleanup-tmp) and gates (check-class-attestation-on-pr),
     and manage-workers.py, a retired tmux-keystroke worker tool, was covered here until
     the tool and its self-test row were removed. The four-surface gate-parity machinery
@@ -64091,7 +64091,7 @@ class UnwiredToolSelfTests(LinterTestCase):
     Several project tools ship a ``--self-test`` that guards pure decision/parsing logic but
     was never exercised in CI. Each ``--self-test`` below was verified to run on inline
     fixtures with no sibling / config / network read at test time, so it is CI-safe; a
-    regression in the guarded logic would otherwise reach CI green. In the earlier repository
+    regression in the guarded logic would otherwise reach CI green. In the past
     ``TokenSpendToolTests`` closed the same gap for the token-spend tool, and
     ``audit-cross-repo-references.py`` was deferred because its self-test read real paths and
     needed a CI-safety pass first; neither ships here.
@@ -64462,7 +64462,7 @@ class WebGeneratorReadingRoomTests(unittest.TestCase):
                     )
 
     def test_pr2b_security_qa_fixes_fail_loudly_or_render(self):
-        # Each case below is now guarded. In the earlier repository every
+        # Each case below is now guarded. In the past every
         # shape below was ABSENT from the 18 pages then published (verified),
         # so these are loud-fail / correctness additions, not
         # corpus-rendering changes.
@@ -64491,8 +64491,8 @@ class WebGeneratorReadingRoomTests(unittest.TestCase):
             # A literal brace in a heading is rejected with an accurate message
             # (headings are plain text, braces reserved).
             ("## The {rule} set\n\nbody", "in a section heading unsupported"),
-            # A CLOSING brace in a heading is rejected too (in the earlier
-            # repository the escape asymmetry left `}` slipping through the
+            # A CLOSING brace in a heading is rejected too (in the past
+            # the escape asymmetry left `}` slipping through the
             # comparison).
             ("## The }rule set\n\nbody", "in a section heading unsupported"),
             ("### The }sub set\n\nbody", "in a section heading unsupported"),
@@ -64745,7 +64745,7 @@ class WebGeneratorReadingRoomTests(unittest.TestCase):
             attacked.count(figures["calver"]), control.count(figures["calver"])
         )
         # The tokens render as literal escaped text ('{' -> &#123;), the
-        # unknown {{ZZZ}} included (in the earlier repository, before
+        # unknown {{ZZZ}} included (in the past, before
         # the fix, it raised in pass 2, and the known tokens expanded
         # silently, which was the live-script defect).
         for token in ("SCRIPT", "HEAD_STYLE", "CALVER", "BASE", "ZZZ"):
@@ -64756,8 +64756,8 @@ class WebGeneratorReadingRoomTests(unittest.TestCase):
     # --- Regressions: silently-rendering constructs now fail loud ---
 
     def test_silently_rendering_constructs_now_fail_loudly(self):
-        """The constructs found rendering SILENTLY in the earlier
-        repository (setext headings, pipe-less GFM tables, spaced thematic
+        """The constructs found rendering SILENTLY in the past
+        (setext headings, pipe-less GFM tables, spaced thematic
         breaks, raw HTML tags/blocks, HTML entities) each raise a loud
         BuildError before the paragraph fallback, so the 'loud on every
         unsupported construct' claim is true again."""
@@ -64797,7 +64797,7 @@ class WebGeneratorReadingRoomTests(unittest.TestCase):
     # --- Regressions: the line-start detector's bypass class ---
 
     def test_closing_hash_and_container_nested_blocks_fail_loudly(self):
-        """In the earlier repository, the line-start detector classified a
+        """In the past, the line-start detector classified a
         line by its MARKER and never re-checked the marker's content, so a
         closing-hash ATX heading leaked its hashes into the rendered
         heading text ('## Heading ##' -> '<h2>Heading ##</h2>') and a block
@@ -65178,7 +65178,7 @@ class FloorMonotonicityDeltaTests(unittest.TestCase):
         into _FloorParseError naming the source. A value nested shallowly
         enough to decode is still not an integer, and its repr in that
         message is bounded (reprlib), so composing the message cannot
-        overflow the stack either. In the earlier repository, at the deepest
+        overflow the stack either. In the past, at the deepest
         nesting the decoder accepts, a plain repr raised RecursionError in a
         probe on Python 3.14, and on 3.11 a value 5000 deep raised
         RecursionError, since the C scanner's recursion check for each '[' or
@@ -65333,8 +65333,8 @@ class FloorMonotonicityDeltaTests(unittest.TestCase):
         decode, or output that is not two tree names -- raising
         _GitCallFailed naming the call, and main() refuses with exit 2,
         never a traceback. Mutation killed: the except clause narrowed to
-        CalledProcessError and the name-count check dropped; in the earlier
-        repository that mutation exited 1 with a traceback for the OSError,
+        CalledProcessError and the name-count check dropped; in the past
+        that mutation exited 1 with a traceback for the OSError,
         decode and one-name faults."""
         m = self._mod()
         import io, contextlib
@@ -65476,7 +65476,7 @@ class TodoNumberPermanenceTests(LinterTestCase):
         # ``### <id> <title>`` fixture line as an index row so the gate (which
         # reads rows) sees the declared items. Counters/headers pass through.
         # Gate 78 reads rows only under the ``| ID | Item | Tags |`` header, as
-        # the audit tool and the hook did in the earlier repository, so the
+        # the audit tool and the hook did in the past, so the
         # header goes before the first rendered row (a fixture with no row
         # keeps its line numbers).
         import re as _re
@@ -65702,7 +65702,7 @@ class TodoNumberPermanenceTests(LinterTestCase):
 
     def test_pid_retired_recycle_flagged(self) -> None:
         # Positive control: a private-list P-id whose number DONE.md has retired is
-        # reused for a new LIVE item and must be flagged; in the earlier repository,
+        # reused for a new LIVE item and must be flagged; in the past,
         # before the P_RETIRED_RE pass, this was a silent false-negative.
         root, result = self._run(
             "perm-pid-recycle",
@@ -66186,7 +66186,7 @@ class TodoNumberPermanenceTests(LinterTestCase):
     def test_number_live_in_ptodo_and_retired_in_done_fails(self) -> None:
         # Load-bearing migration case: a migrated N.M id (kept on move into
         # P-TODO.md) whose number DONE.md retired must flag, though public
-        # .working/TODO.md no longer carries it. In the earlier repository this
+        # .working/TODO.md no longer carries it. In the past this
         # case could not arise before the migration into P-TODO.md.
         root, result = self._run(
             "perm-ptodo-recycle",
@@ -66278,7 +66278,7 @@ class TodoNumberPermanenceTests(LinterTestCase):
 
     def test_destination_mention_not_flagged(self) -> None:
         # '### TODO §2.5 (... re-homed to §2.17-§2.21): ...' retires 2.5 only.
-        # In the earlier repository this was a MEASURED false positive before
+        # In the past this was a MEASURED false positive before
         # parentheticals were stripped.
         root, result = self._run(
             "perm-destination",
@@ -66635,7 +66635,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
             import shutil; shutil.rmtree(root, ignore_errors=True)
 
     def test_malformed_index_row_flagged(self):
-        # In the earlier repository, a malformed id in an item-shaped index
+        # In the past, a malformed id in an item-shaped index
         # row (and its matching malformed ### block) were BOTH silently
         # skipped -> vacuous "match". The index-side row must now be flagged
         # rather than skipped.
@@ -66898,7 +66898,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
     def test_indented_marker_does_not_hide_index_rows(self):
         # A lone backtick marker indented four or more columns is content under
         # the shared is_fence_line, not a fence, so the index rows after it stay
-        # scanned. In the earlier repository, this gate's private
+        # scanned. In the past, this gate's private
         # _non_fence_lines treated the marker as a toggle and swallowed every
         # later row, so the unmatched 1.3 passed silently while gate 66 (which
         # certifies only the shared toggle model) saw no fence at all.
@@ -66911,7 +66911,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
 
     @unittest.skipIf(os.geteuid() == 0, "root ignores directory permission bits")
     def test_unreadable_private_root_fails_closed(self):
-        # In the earlier repository, a mode-000 --private-root read as a directory with no
+        # In the past, a mode-000 --private-root read as a directory with no
         # P-TODO pair and passed with the not-checked line. It now fails with exit 2 naming
         # the path.
         root = Path(tempfile.mkdtemp(prefix="bij-priv000-", dir=FIXTURE_DIR))
@@ -66934,7 +66934,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
     @unittest.skipIf(os.geteuid() == 0, "root ignores file permission bits")
     def test_unreadable_private_pair_file_fails_closed(self):
         # An unreadable P-TODO.md or P-TODO-REFERENCE.md fails with exit 2 naming the file,
-        # alone or beside its partner (in the earlier repository it raised a traceback or read
+        # alone or beside its partner (in the past it raised a traceback or read
         # as absent).
         for rels in (("P-TODO.md",), ("P-TODO-REFERENCE.md",),
                      ("P-TODO.md", "P-TODO-REFERENCE.md")):
@@ -66972,7 +66972,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
                           "--root", str(root), "--private-root", str(priv)), root, priv
 
     def test_unrecognised_ptodo_fails_closed(self):
-        # In the earlier repository, a P-TODO.md without an index header counted as legacy,
+        # In the past, a P-TODO.md without an index header counted as legacy,
         # so one holding only garbage, or nothing, passed claiming a legacy ### -block file
         # (or, beside its reference, failed with parity findings). It is now refused with
         # exit 2 naming the path and the reason, with or without P-TODO-REFERENCE.md.
@@ -66995,7 +66995,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
                         shutil.rmtree(root, ignore_errors=True); shutil.rmtree(priv, ignore_errors=True)
 
     def test_invalid_utf8_backlog_file_fails_closed(self):
-        # In the earlier repository, invalid UTF-8 in a backlog file ended in a
+        # In the past, invalid UTF-8 in a backlog file ended in a
         # UnicodeDecodeError traceback (exit 1). Each file is now read once, strictly, and
         # refused with exit 2.
         bad = b"# P-TODO\n## Group A\n### P-1.1 ptask (H)\n\n\xff\xfe body\n"
@@ -67031,7 +67031,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
             shutil.rmtree(root, ignore_errors=True); shutil.rmtree(priv, ignore_errors=True)
 
     def test_private_root_without_pair_fails_closed(self):
-        # In the earlier repository, an explicitly named --private-root holding neither P-TODO.md
+        # In the past, an explicitly named --private-root holding neither P-TODO.md
         # nor P-TODO-REFERENCE.md printed the not-checked line and exited 0. The flag declares the
         # private input, so its absence is a failure (check-fails-closed-on-unreadable): exit 2
         # naming the path, whether or not the directory supplies TODO-REFERENCE.md, and whether
@@ -67124,7 +67124,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
         self.assertNotIn("DEGRADED", out + err)
 
     def test_default_empty_sibling_fails(self):
-        # In the earlier repository, a resolved sibling holding nothing passed (exit 0, "no
+        # In the past, a resolved sibling holding nothing passed (exit 0, "no
         # two-file backlog pair present"). An empty sibling is likely stray, so it fails with
         # exit 2 naming it and saying to remove it or pass --private-root.
         rc, out, err, priv = self._run_default("empty", {})
@@ -67134,7 +67134,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
                                    "likely stray: remove it, or pass --private-root naming the private store")
 
     def test_default_sibling_with_only_todo_reference_fails(self):
-        # In the earlier repository, a sibling holding TODO-REFERENCE.md but neither P-TODO file
+        # In the past, a sibling holding TODO-REFERENCE.md but neither P-TODO file
         # passed with the public pair checked and the private pair silently skipped; it now fails
         # with exit 2. It is a populated store, so the message says to restore the pair and never to
         # remove or rename it.
@@ -67159,7 +67159,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
                 self._assert_sibling_error(rc, out, err, message)
 
     def test_default_store_without_backlog_notes_not_checked(self):
-        # In the earlier repository, the gate once failed a sibling holding other content and none
+        # In the past, the gate once failed a sibling holding other content and none
         # of the backlog files, advising its removal; that is the README's transitional fallback
         # store for .working/ records, which other tools read. It passes with the not-checked line
         # naming it.
@@ -67180,7 +67180,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
     def _imitate_311_is_dir(self, stack):
         """Patch Path.is_dir to behave as Python 3.11's (CI): it stats the path and returns False
         only for ENOENT, ENOTDIR, EBADF and ELOOP, so EACCES raises PermissionError where 3.14
-        returns False. In the earlier repository, a CI failure was a 3.11 difference no 3.14 run
+        returns False. In the past, a CI failure was a 3.11 difference no 3.14 run
         reproduced."""
         import errno
         import stat
@@ -67210,7 +67210,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
         return None
 
     def test_default_unreadable_records_tree_fails(self):
-        # In the earlier repository, the store-without-a-backlog pass never examined the records
+        # In the past, the store-without-a-backlog pass never examined the records
         # tree, so a .working that cannot be listed or read passed (exit 0) as a store without a
         # backlog. Each case now fails with exit 2 naming the path; ``perm`` cases rely on
         # permission bits.
@@ -67344,7 +67344,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
         os.mknod(path, stat.S_IFCHR | 0o600, os.makedev(1, 3))
 
     def test_default_records_tree_not_a_directory_fails(self):
-        # In the earlier repository, _probe_records never checked that .working is a directory,
+        # In the past, _probe_records never checked that .working is a directory,
         # so a regular file there had one byte read and passed (exit 0), and a FIFO, socket or
         # device ("other") was never examined. Each fails with exit 2 naming the path and its
         # kind.
@@ -67371,7 +67371,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
                 self.assertNotIn("Traceback", err)
 
     def test_default_records_tree_unexpected_entry_kind_fails(self):
-        # In the earlier repository, an entry in the tree that is neither a regular file nor a
+        # In the past, an entry in the tree that is neither a regular file nor a
         # directory passed silently. Opening a FIFO would block, so it is reported as an
         # unexpected kind, unopened.
         def fifo(priv):
@@ -67398,7 +67398,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
                                            "not opened;")
 
     def test_default_records_tree_out_of_store_link_fails(self):
-        # In the earlier repository, the walk followed links out of the store with no bound. A
+        # In the past, the walk followed links out of the store with no bound. A
         # link that resolves outside the store root fails as an out-of-store link naming it, and
         # is not followed.
         def top_link(base, priv):
@@ -67428,7 +67428,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
 
     def test_default_records_tree_vanished_entry_fails(self):
         # An entry listed and then gone during the walk leaves the walk incomplete, so it fails
-        # naming the entry as vanished (in the earlier repository, no subtest covered the case the
+        # naming the entry as vanished (in the past, no subtest covered the case the
         # docstrings name).
         def setup(stack, mod, base, priv):
             from unittest.mock import patch
@@ -67447,7 +67447,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
                                        "during the walk (")
 
     def test_default_unreadable_or_wrong_kind_inputs_fail(self):
-        # In the earlier repository, .working/TODO.md and the root TODO-REFERENCE.md were probed with
+        # In the past, .working/TODO.md and the root TODO-REFERENCE.md were probed with
         # Path.is_file(), so a present but unreadable, dangling or wrong-kind file read as absent
         # (.working/TODO.md as "required file missing", TODO-REFERENCE.md as no reference at all). Each now
         # fails with exit 2 naming the path. No companion folder, so the root TODO-REFERENCE.md is the one
@@ -67505,7 +67505,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
                 self.assertNotIn("Traceback", err)
 
     def test_private_root_wrong_kind_names_kind(self):
-        # In the earlier repository, a private P-TODO file of the wrong kind failed without
+        # In the past, a private P-TODO file of the wrong kind failed without
         # naming its kind; the message now names the path and the kind, and the FIFO is never
         # opened.
         base = Path(tempfile.mkdtemp(prefix="bij-private-kind-"))
@@ -67553,7 +67553,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
 
     def test_default_sibling_present_but_unusable_fails(self):
         # The non-strict resolve_sibling returns None for anything at the sibling path that is not a
-        # usable directory, so in the earlier repository each case below read as no store and passed
+        # usable directory, so in the past each case below read as no store and passed
         # DEGRADED (exit 0). The gate now examines that path and fails with exit 2 naming it. Except
         # for the directory case, the gate runs the real non-strict lookup against the fixture, so
         # each case is one that lookup reads as no sibling. In the two permission cases Python 3.11's
@@ -67630,7 +67630,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
                             lc = sys.modules[mod.require_dir.__module__]
                             stack.enter_context(patch.object(lc, "REPO_ROOT", base / "grc_library"))
                             stack.enter_context(patch.object(mod, "resolve_sibling", lc.resolve_sibling))
-                            # In the earlier repository, assertIsNone here errored on 3.11, whose
+                            # In the past, assertIsNone here errored on 3.11, whose
                             # lookup raises on EACCES.
                             raised = self._assert_lookup_finds_no_sibling(lc)
                             # the imitation must reach the lookup, or the 3.11 run proves nothing;
@@ -67643,7 +67643,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
                     self.assertNotIn("Traceback", err)
 
     def test_default_lookup_permission_error_fails_without_traceback(self):
-        # In the earlier repository, the gate called the non-strict resolve_sibling first, and
+        # In the past, the gate called the non-strict resolve_sibling first, and
         # Python 3.11's (CI) Path.is_dir() raises PermissionError on EACCES, so an inaccessible
         # store ended in a traceback before the gate's own probe could fail with exit 2.
         # Path.is_dir is patched to raise as 3.11 does, on any interpreter; the gate runs the
@@ -67690,7 +67690,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
                 self.assertNotIn("Traceback", err)
 
     def test_default_degraded_line_names_only_absent_pairs(self):
-        # In the earlier repository, the preliminary DEGRADED line tested the root
+        # In the past, the preliminary DEGRADED line tested the root
         # TODO-REFERENCE.md with Path.is_file(), so a present but broken one was called skipped
         # before the gate failed on it. It is now named as skipped only when absent; each case
         # still fails with exit 2.
@@ -67734,7 +67734,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
                 self.assertTrue(error and str(found["path"]) in error[0], err)
 
     def test_default_degraded_line_classifies_todo_before_naming_it(self):
-        # In the earlier repository, with no private store and no root TODO-REFERENCE.md, the
+        # In the past, with no private store and no root TODO-REFERENCE.md, the
         # DEGRADED line was printed before .working/TODO.md was read, so a present but broken
         # .working/TODO.md was first called skipped before the gate failed on it. The line is built
         # after .working/TODO.md is classified.
@@ -67761,7 +67761,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
                 self.assertTrue(error and str(found["path"]) in error[0], err)
 
     def test_default_records_tree_out_of_store_link_checked_before_kind(self):
-        # In the earlier repository, _probe_records checked a link's kind before its destination,
+        # In the past, _probe_records checked a link's kind before its destination,
         # so a .working link out of the store to a file or a FIFO failed as not a directory, and a
         # dangling one as a link that does not resolve. Each now fails as an out-of-store link, not
         # followed.
@@ -67811,7 +67811,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
     @unittest.skipIf(os.geteuid() == 0, "run as root: permission bits do not deny root's search, so the "
                                         "entry under the mode-0600 directory would still be examined")
     def test_default_records_tree_unsearchable_subdir_fails_without_traceback(self):
-        # In the earlier repository, _probe_records' error handler called Path.is_symlink(), which
+        # In the past, _probe_records' error handler called Path.is_symlink(), which
         # Python 3.11 (CI) raises PermissionError from on EACCES, so an entry under a .working/sub
         # of mode 0600 (listable, not searchable) ended in a traceback, not exit 2. Path.is_symlink
         # is patched to behave as 3.11's does (only ENOENT, ENOTDIR, EBADF and ELOOP read as False),
@@ -67878,7 +67878,7 @@ class TodoIndexReferenceParityTests(LinterTestCase):
         return sorted(calls)
 
     def test_no_kind_or_existence_call_outside_helper(self):
-        # In the earlier repository, 4 successive checks each found one more pathlib kind or
+        # In the past, 4 successive checks each found one more pathlib kind or
         # existence call that Python 3.11 (CI) raises PermissionError from on EACCES, the last
         # inside an error handler. The gate's source may call none outside _is_link, which tests
         # with os.lstat and reads any OSError as False; the flip adds one, so the scan is shown
@@ -68081,7 +68081,7 @@ class TagGateTests(LinterTestCase):
 class FixedTargetStrictFlagsTests(LinterTestCase):
     """Fixed-target gates and dev aids that take no argument (or only --self-test).
 
-    In the earlier repository each ignored any argument and ran with exit 0, so a typo such
+    In the past each ignored any argument and ran with exit 0, so a typo such
     as --slef-test or a stray path looked like a clean check. Each now refuses an unknown or
     surplus argument with exit 2 before doing any work (lint_common.strict_flags)."""
 
@@ -68110,7 +68110,7 @@ class FixedTargetStrictFlagsTests(LinterTestCase):
 
 
 class NormalizedPositionalArgsTests(LinterTestCase):
-    """In the earlier repository, the fast-ready gate tools were normalized to
+    """In the past, the fast-ready gate tools were normalized to
     accept a uniform positional multi-file ``.md`` list (the
     ``.claude/skills/corpus-management/tools/quick-guard.sh`` contract). This
     regression-guards the normalization: each must accept two positional .md
@@ -68146,7 +68146,7 @@ class NormalizedPositionalArgsTests(LinterTestCase):
             )
 
     def test_argparse_additions_scan_every_positional_file(self):
-        # The 3 tools that read only argv[1] in the earlier repository now
+        # The 3 tools that read only argv[1] in the past now
         # use argparse; prove they scan EVERY positional file by putting a
         # bad fixture SECOND and asserting it is caught (a regression to
         # argv[1]-only would miss it).
@@ -68203,7 +68203,7 @@ class NormalizedPositionalArgsTests(LinterTestCase):
         """Regression guard: quick-guard's CHANGED-FILE set (FAST_TOOLS) must
         hold only per-file-sound gates. A FIXED-TARGET gate (the matrix /
         CHANGELOG gate) placed there mis-validates an arbitrary changed doc AS
-        its one special file and spuriously FAILs. In the earlier repository
+        its one special file and spuriously FAILs. In the past
         the prior test used content-free fixtures and missed this; here we (a)
         lock the two known fixed-target gates into the default-mode set, and
         (b) run every FAST_TOOLS gate on a REAL, suite-passing corpus doc that
@@ -68255,7 +68255,7 @@ class SsdfControlIdTests(LinterTestCase):
 
     def test_218a_genai_tasks_pass(self) -> None:
         # Regression: the SP 800-218A GenAI-profile tasks (PW.3 practice and its
-        # PW.3.x tasks, PO.5.3, PS.1.3) are valid; in the earlier repository a
+        # PW.3.x tasks, PO.5.3, PS.1.3) are valid; in the past a
         # base-218-only valid set false-flagged them. The union valid set must
         # accept them.
         fixture = self.make_fixture(
@@ -68286,7 +68286,7 @@ class SsdfControlIdTests(LinterTestCase):
     def test_pw43_gap_id_flagged(self) -> None:
         # Regression: PW.4.3 was a v1.0 task moved for v1.1 whose id was NOT
         # reused (218A gap-numbering note); it is valid in neither base 218 nor
-        # 218A, so a citation must be flagged. In the earlier repository
+        # 218A, so a citation must be flagged. In the past
         # VALID_TASKS whitelisted it: a false negative in the gate's own class.
         fixture = self.make_fixture(
             "ssdf-pw43-gap.md",
@@ -68487,7 +68487,7 @@ class CorpusManagementScanScopeTests(unittest.TestCase):
         self.stack.enter_context(patch.object(Path, "open", open_file))
 
         # lint-version-bump-recency walked with Path.rglob (virtualized
-        # above) in the earlier repository; it now walks with os.walk and a
+        # above) in the past; it now walks with os.walk and a
         # raising onerror, and its classifier stats every markdown path
         # through Path.stat, failing closed on any stat error other than
         # ENOENT. The virtual tree must answer both, or the production
@@ -68647,8 +68647,8 @@ class CorpusManagementScanScopeTests(unittest.TestCase):
             if name == "lint-library-version-monotonicity.py":
                 stack.enter_context(self.patch.object(m, "git_show", return_value=None))
                 # The gate reads each document through read_current (os.open, fstat and a read
-                # from that descriptor), which the in-memory tree above does not answer, so in
-                # the earlier repository every virtual document was refused as unreadable.
+                # from that descriptor), which the in-memory tree above does not answer, so in the past
+                # every virtual document was refused as unreadable.
                 # read_current is the content-read boundary: a virtual document is read from
                 # the tree and recorded, and any other path goes to the production reader and
                 # its refusals.
@@ -69190,7 +69190,7 @@ class CorpusManagementPackActivationTests(unittest.TestCase):
         man = self._load("core/manifest.toml")
         self.assertEqual(man["schema_version"], 1)
         self.assertEqual(man["pack"]["state"], "active", "compile PR-2 activates the pack")
-        self.assertEqual(man["pack"]["version"], "0.25.1", "0.25.1 changes the message of gate 57 and nothing that the gate finds (PATCH); 0.25.0 makes gates 21 and 22 read fenced lines and refuse a file that is not UTF-8 text, adds the optional argument binary_ok to the secret scan, and changes the secret-content and pii-content clauses to state it (MINOR); the level a changed value, a binding inside a function or class or an import alias needs is the matching row of _RELEASE_CASES in src/tools/pack_release_delta.py, which test_release_level_table runs through the check. The release history in src/README.md describes each version from 0.22.2")
+        self.assertEqual(man["pack"]["version"], "0.25.2", "0.25.2 changes words only (PATCH); 0.25.1 changes the message of gate 57 and nothing that the gate finds (PATCH); 0.25.0 makes gates 21 and 22 read fenced lines and refuse a file that is not UTF-8 text, adds the optional argument binary_ok to the secret scan, and changes the secret-content and pii-content clauses to state it (MINOR); the level a changed value, a binding inside a function or class or an import alias needs is the matching row of _RELEASE_CASES in src/tools/pack_release_delta.py, which test_release_level_table runs through the check. The release history in src/README.md describes each version from 0.22.2")
         addons = man["addons"]
         self.assertEqual(addons["available"], ["matrix-fit", "claim-fit", "reference-audit", "publication-screening"])
         self.assertEqual(addons["enabled"], [], "every add-on ships disabled in the skeleton")
@@ -69385,8 +69385,8 @@ class CorpusManagementCompilerTests(LinterTestCase):
                    clauses=None, sources=None, files=None,
                    gates_toml=None, gates_register_line=None):
         # Unique per-call scratch dir + self-registered cleanup so two concurrent
-        # suite runs cannot delete or overwrite each other's tree (in the earlier
-        # repository, the fixed-dir + `if exists: rmtree` pattern raced on a
+        # suite runs cannot delete or overwrite each other's tree (in the past,
+        # the fixed-dir + `if exists: rmtree` pattern raced on a
         # fleet-concurrent machine; this helper mirrors the _make_synthetic fix
         # and _force_rmtree). Outside the repository, since one caller makes a
         # target chmod-0 and a mode-0 entry under tests/tmp stops a concurrent
@@ -70398,7 +70398,7 @@ class NarrativeScanScopeTests(LinterTestCase):
         """A PRIVATE repository-shaped root holding ``files`` (relative path
         to content), built under the self-cleaning ``_fixture_base`` dir so
         no behavioural probe is ever written into the shared repository tree
-        (in the earlier repository, a concurrent repository scan saw the
+        (in the past, a concurrent repository scan saw the
         fixed-name probes, including the deliberately planted credential)."""
         root = self._fixture_base(prefix)
         for rel, content in files.items():
@@ -71279,7 +71279,7 @@ class UnusedImportsGateTests(unittest.TestCase):
 class HookParserStrictnessTests(LinterTestCase):
     """Hook and revision-tool parsers accept only their documented forms.
 
-    In the earlier repository, each ignored a surplus or unknown argument and ran its normal
+    In the past, each ignored a surplus or unknown argument and ran its normal
     path with exit 0 (for example check-pr-attribution --text-file FILE --stray, or tension-scan
     BASE HEAD --stray). The real caller shapes stay accepted: the commit-msg and pre-commit
     hooks' single flag, the pre-push hook's --pre-push plus git's remote name and URL, and the
@@ -71332,8 +71332,8 @@ class HookParserStrictnessTests(LinterTestCase):
         # refusal, not an accepted documented form (D12; its refusal is pinned in
         # CollapsedRangeRefusalTests). The range is a two-commit fixture
         # repository, the floor at the base and a README.md change at the head, so
-        # the run does not read the checkout's history (the new repository starts
-        # with one commit, where HEAD~1 does not resolve). The gate reads the
+        # the run does not read the checkout's history (a history can start with
+        # one commit, where HEAD~1 does not resolve). The gate reads the
         # repository it runs in.
         repo = td / "repo"
 
@@ -71606,7 +71606,7 @@ class HookLauncherIsolationGateTests(unittest.TestCase):
                 self.assertIn('ERROR: settings.json: non-JSON constant ' + constant, r.stderr)
 
     def test_deeply_nested_settings_refused_without_traceback(self):
-        # In the earlier repository, nesting past the decoder's recursion
+        # In the past, nesting past the decoder's recursion
         # limit raised an uncaught RecursionError (exit 1, which means
         # "lacks isolation"); it is now a refusal with a one-line error.
         with tempfile.TemporaryDirectory() as td:
@@ -71791,8 +71791,8 @@ class HookSiblingImportIsolationTests(unittest.TestCase):
             self.assertIn('verification-pipes', state.read_text(encoding='utf-8'))
 
     def test_bulk_git_add_decoys_not_imported(self):
-        # Runs the shipped hook that loads _hookutil.py at import time; in the
-        # earlier repository this case ran block-claude-attribution.py, which does
+        # Runs the shipped hook that loads _hookutil.py at import time; in the past
+        # this case ran block-claude-attribution.py, which does
         # not ship.
         with tempfile.TemporaryDirectory() as td:
             d, env = self._arena(td, 'block-bulk-git-add.py', '_hookutil.py')
@@ -71892,7 +71892,7 @@ class HookSiblingImportIsolationTests(unittest.TestCase):
                 offenders.append(py.name)
         self.assertEqual(offenders, [])
 
-    # Five cases of the earlier repository were retired because their hooks do not
+    # Five cases of an earlier version were retired because their hooks do not
     # ship and no shipped hook has their property: surface-session-facts (worker
     # detection through _hookutil), block-unjustified-decision and
     # block-askuserquestion-unattended (helpers loaded from the skill tools
@@ -77332,8 +77332,8 @@ class AIQTVendorDigestTests(LinterTestCase):
         # concurrent import of aiqt_corpus inside the verification window
         # fails closed with ModuleNotFoundError instead of executing
         # rewritten disk bytes, and the module the bootstrap then installs
-        # is built from the captured verified bytes (in the earlier
-        # repository, the bootstrap removed the entry only after capture
+        # is built from the captured verified bytes (in the past,
+        # the bootstrap removed the entry only after capture
         # and then accepted the disk module by origin).
         import importlib
         import threading
@@ -77493,7 +77493,7 @@ class AIQTVendorDigestTests(LinterTestCase):
         # concurrent importer neither blocks on a lock the bootstrap
         # holds, nor sees a half-built module in sys.modules, nor imports
         # the on-disk file; the module the bootstrap then publishes is
-        # complete. (In the earlier repository, the suite passed with the
+        # complete. (In the past, the suite passed with the
         # install lock or the _initializing flag removed; this exercises
         # the execution window itself.)
         import importlib
@@ -77556,7 +77556,7 @@ class AIQTVendorDigestTests(LinterTestCase):
         # what sys.modules holds carries this bootstrap's installation
         # marker AND the located copy's origin. A module published without
         # the marker -- even with a matching origin, the exact acceptance
-        # the earlier repository's bootstrap applied -- is refused instead
+        # the earlier bootstrap applied -- is refused instead
         # of returned.
         import types
         from unittest.mock import patch
@@ -77629,7 +77629,7 @@ class AIQTVendorDigestTests(LinterTestCase):
         # markerless parent -- is matched by its RESOLVED path and removed
         # at the start of bootstrap, so a concurrent import inside the
         # verification window fails closed instead of executing rewritten
-        # disk bytes (in the earlier repository, the scrub matched only the
+        # disk bytes (in the past, the scrub matched only the
         # entry's literal spelling, and such an alias survived it).
         import importlib
         import threading
@@ -77710,7 +77710,7 @@ class AIQTVendorDigestTests(LinterTestCase):
         # sys.path is consulted for the name, the rewritten disk bytes
         # never run, and the main thread itself then fails closed on the
         # still-hostile entry (the masquerade scan) instead of publishing
-        # past it. In the earlier repository, both variants executed the
+        # past it. In the past, both variants executed the
         # rewritten bytes in the window.
         if os.name != "posix":
             self.skipTest("needs POSIX symlinks")
@@ -77812,7 +77812,7 @@ class AIQTVendorDigestTests(LinterTestCase):
         # verification window is refused with ModuleNotFoundError before
         # sys.path is consulted for the name, the rewritten pack bytes
         # never run through the alias, and the main thread fails closed at
-        # the masquerade scan. In the earlier repository, the concurrent
+        # the masquerade scan. In the past, the concurrent
         # import executed the rewritten bytes from the alias directory.
         if os.name != "posix":
             self.skipTest("needs POSIX symlinks")
@@ -77886,7 +77886,7 @@ class AIQTVendorDigestTests(LinterTestCase):
             importlib.invalidate_caches()
 
     def test_embedded_nul_sys_path_entry_never_raises_valueerror(self):
-        # In the earlier repository, a change moved os.path.realpath
+        # In the past, a change moved os.path.realpath
         # ahead of the empty-entry check's name test while catching only
         # OSError, so a sys.path entry with an embedded NUL raised
         # ValueError out of ensure_on_path(), which promises ImportError.
@@ -78089,7 +78089,7 @@ class AIQTVendorDigestTests(LinterTestCase):
         # is accepted only with the installation marker. A module at the
         # EXPECTED origin but without the marker -- what an import of the
         # on-disk file through a stale entry leaves behind, and exactly what
-        # the earlier repository's origin-only acceptance admitted -- is
+        # the earlier origin-only acceptance admitted -- is
         # refused.
         import types
         from unittest.mock import patch
@@ -78143,7 +78143,7 @@ class AIQTVendorDigestTests(LinterTestCase):
                 sys.modules["aiqt_corpus"] = saved_module
 
     def test_repo_root_premise_and_dotted_routes_scrubbed(self):
-        # In the earlier repository, the bootstrap disclosed the
+        # In the past, the bootstrap disclosed the
         # dotted-name residual on a false premise -- that the repository
         # root, an ancestor of the in-repo pack, is a legitimate sys.path
         # entry through which a dotted import runs the on-disk pack
@@ -78301,7 +78301,7 @@ class AIQTVendorDigestTests(LinterTestCase):
             importlib.invalidate_caches()
 
     def test_rerun_displaces_a_finder_placed_in_front_of_the_guard(self):
-        # In the earlier repository, the bootstrap inserted the guard only
+        # In the past, the bootstrap inserted the guard only
         # when absent, so a finder placed at sys.meta_path[0] after the
         # first bootstrap stayed in front of the guard on every later run
         # and decided the name first. Now every bootstrap run removes the
@@ -78353,7 +78353,7 @@ class AIQTVendorDigestTests(LinterTestCase):
             sys.meta_path[:] = saved_meta
 
     def test_non_str_sys_path_entries_are_skipped_never_typeerror(self):
-        # In the earlier repository, a bytes or int sys.path entry made the
+        # In the past, a bytes or int sys.path entry made the
         # scrub raise TypeError out of ensure_on_path(), which promises
         # ImportError. The import system's own PathFinder skips such entries
         # (observed: find_spec over a bytes or int entry returns None); the
@@ -78414,7 +78414,7 @@ class AIQTVendorDigestTests(LinterTestCase):
             importlib.invalidate_caches()
 
     def test_refront_keeps_guard_present_in_every_meta_path_state(self):
-        # In the earlier repository, the bootstrap re-fronted the guard
+        # In the past, the bootstrap re-fronted the guard
         # with sys.meta_path.remove() followed by insert(0, ...) -- two
         # list operations. Python 3.14's importer snapshots sys.meta_path
         # with list(meta_path) BEFORE taking any import lock (gh-130094),
@@ -78515,7 +78515,7 @@ class AIQTVendorDigestTests(LinterTestCase):
             sys.path[:] = saved_path
 
     def test_refused_prebootstrap_module_is_removed_from_sys_modules(self):
-        # In the earlier repository, the bootstrap raised ImportError
+        # In the past, the bootstrap raised ImportError
         # when an unmarked aiqt_corpus was already in sys.modules, but
         # left the module there, so a later import of the name in the
         # same process returned the unmarked module while the guard
@@ -78556,7 +78556,7 @@ class AIQTVendorDigestTests(LinterTestCase):
             sys.meta_path[:] = saved_meta
 
     def test_empty_sys_path_entry_is_scrubbed_like_dot(self):
-        # In the earlier repository, _pack_dotted_entry returned False for
+        # In the past, _pack_dotted_entry returned False for
         # the empty sys.path entry while removing ".", so with the working
         # directory at a pack root or at a pack root's parent the empty
         # entry survived the scrub and import tools.aiqt_corpus (or
@@ -78619,7 +78619,7 @@ class AIQTVendorDigestTests(LinterTestCase):
                         "(guards against an unscrubbed empty sys.path entry)")
 
     def test_every_refusal_path_removes_unmarked_module(self):
-        # In the earlier repository, the bootstrap removed a refused
+        # In the past, the bootstrap removed a refused
         # unmarked aiqt_corpus from sys.modules only on the
         # before-this-bootstrap-ran path. An unmarked module present when
         # the bootstrap FAILED before that check (a broken strict override),
@@ -78709,7 +78709,7 @@ class AIQTVendorDigestTests(LinterTestCase):
     def test_dotted_route_disclosure_names_the_class_not_a_complete_list(self):
         # The defect class behind the repository-root premise, the
         # symlinked dotted route and the empty-entry route is the claim of
-        # an exhaustive dotted-route list: in the earlier repository,
+        # an exhaustive dotted-route list: in the past,
         # three times in a row a route turned up that the docstrings said
         # did not exist or was removed. The docstrings now claim
         # protection only for what the guard owns (the bare name
@@ -78834,7 +78834,7 @@ class AIQTVendorDigestTests(LinterTestCase):
                          "published verified module")
 
     def test_non_importerror_bootstrap_failure_removes_unmarked_module(self):
-        # In the earlier repository, the failure handler was `except
+        # In the past, the failure handler was `except
         # ImportError` only, so a bootstrap failure raising RuntimeError
         # (Path.expanduser on an unknown-user override), OSError or
         # SyntaxError (_load_verifier beside the shim) left a planted
@@ -78908,7 +78908,7 @@ class AIQTVendorDigestTests(LinterTestCase):
                         importlib.import_module("aiqt_corpus")
             # Routes 4 and 5: BaseException failures that are NOT Exception
             # subclasses -- KeyboardInterrupt and SystemExit -- must behave
-            # the same way: in the earlier repository, narrowing the handler
+            # the same way: in the past, narrowing the handler
             # to `except Exception` left all 104 tests passing, so these
             # routes pin the breadth: the unmarked module is removed and the
             # SAME exception object propagates unchanged.
@@ -78947,7 +78947,7 @@ class AIQTVendorDigestTests(LinterTestCase):
             importlib.invalidate_caches()
 
     def test_failure_does_not_remove_or_unpublish_marked_module(self):
-        # In the earlier repository, the failure handler called
+        # In the past, the failure handler called
         # _remove_refused_module on the module captured as preexisting
         # unconditionally. The helper's checks are object identity, so a
         # racing run that accepted and published the SAME pre-existing
@@ -79022,8 +79022,8 @@ class AIQTVendorDigestTests(LinterTestCase):
 
     def test_failure_path_wording_states_marker_and_identity_semantics(self):
         # "Left alone" held only for a DIFFERENT module object -- the
-        # helper's checks are object identity, so the earlier
-        # repository's comments ("a module this run (or a racing run)
+        # helper's checks are object identity, so the earlier comments ("a
+        # module this run (or a racing run)
         # accepted or published meanwhile is left alone"; "A module
         # another thread swapped in or published meanwhile is left
         # alone") were refuted by a racing publication of the same
@@ -79079,7 +79079,7 @@ class AIQTVendorDigestTests(LinterTestCase):
             self.assertIn("a failing run unpublishing a verified module", doc,
                           f"the {where} docstring must state the "
                           "marked-module guarantee")
-        # In the earlier repository, the docstring wording overclaimed
+        # In the past, the docstring wording overclaimed
         # the raising-descriptor protection -- "a __dict__ descriptor
         # raising any exception ... is treated as unmarked" -- but
         # _module_marker catches only Exception, so a descriptor raising
@@ -79117,7 +79117,7 @@ class AIQTVendorDigestTests(LinterTestCase):
         # (marker only) and then refused by the after-installation origin
         # re-check; without the retraction the guard keeps serving the
         # refused module to a later bare-name import after the
-        # sys.modules cleanup. In the earlier repository, no test
+        # sys.modules cleanup. In the past, no test
         # exercised that branch (deleting it left all 100
         # AIQTVendorDigestTests and AIQTCutoverTests green). This test
         # drives the real mid-install publication and re-check refusal
@@ -79177,7 +79177,7 @@ class AIQTVendorDigestTests(LinterTestCase):
             importlib.invalidate_caches()
 
     def test_refused_override_bytes_never_become_the_reference(self):
-        # In the earlier repository, _verified() assigned
+        # In the past, _verified() assigned
         # _verified_corpus_source BEFORE _pinned_to_repository() decided
         # whether to admit an override, so on a re-run a self-consistent
         # pack whose release root differs from the repository pin replaced
@@ -79227,7 +79227,7 @@ class AIQTVendorDigestTests(LinterTestCase):
             importlib.invalidate_caches()
 
     def test_wrong_digest_marker_is_unmarked_after_bytes_captured(self):
-        # In the earlier repository, replacing the digest comparison in
+        # In the past, replacing the digest comparison in
         # _marked_for_verified_bytes with `return True` left all 104
         # AIQTVendorDigestTests and AIQTCutoverTests passing. This drives
         # the comparison itself: after bytes WERE captured, a pre-existing
@@ -79273,7 +79273,7 @@ class AIQTVendorDigestTests(LinterTestCase):
             importlib.invalidate_caches()
 
     def test_entry_without_module_dict_is_unmarked_and_removed(self):
-        # In the earlier repository, an object without __dict__ (an int,
+        # In the past, an object without __dict__ (an int,
         # a __slots__ instance) in sys.modules["aiqt_corpus"] made
         # _accept_installed raise AttributeError and
         # _marked_for_verified_bytes raise AGAIN inside the failure
@@ -79353,7 +79353,7 @@ class AIQTVendorDigestTests(LinterTestCase):
             importlib.invalidate_caches()
 
     def test_raising_dict_descriptor_is_unmarked_and_removed(self):
-        # In the earlier repository, _module_marker read the module
+        # In the past, _module_marker read the module
         # namespace with getattr(module, "__dict__", None), which
         # suppresses only AttributeError, so an entry whose __dict__
         # descriptor raises any OTHER exception (a property raising
@@ -79454,8 +79454,8 @@ class AIQTVendorDigestTests(LinterTestCase):
         # installation marker, imported through sys.path BEFORE the guard
         # exists, survives a bootstrap failure that happens before any
         # bytes were captured, and a later plain import is served that
-        # module from sys.modules with no acceptance check. In the earlier
-        # repository, the docstring DENIED this ("carries no marker at
+        # module from sys.modules with no acceptance check. In the past,
+        # the docstring DENIED this ("carries no marker at
         # all", "loses nothing"). The keep is deliberate -- removing an
         # unvalidatable marked module could remove a module another shim
         # instance verified -- so this test pins BOTH the chosen behaviour
@@ -80186,8 +80186,8 @@ class ProfileLoaderTests(unittest.TestCase):
 
     def test_concern_table_shaped_as_regex_is_plain_data(self):
         # A concern table whose keys are exactly {regex, ignorecase} must be
-        # returned as plain data, never misread as a regex table (in the
-        # earlier repository, that misreading crashed).
+        # returned as plain data, never misread as a regex table (in the past,
+        # that misreading crashed).
         self._write(self.defaults, "widgets",
                     'schema_version = 1\n\n[widgets]\nregex = "abc"\nignorecase = true\n')
         prof = self._load()
@@ -80233,8 +80233,8 @@ class CorpusManagementProfilesRegisterTests(unittest.TestCase):
 
     def _make_root(self, *, register, profiles=None, clauses=None):
         # Unique per-call scratch dir + self-registered cleanup so two concurrent
-        # suite runs cannot delete or overwrite each other's tree (in the earlier
-        # repository, the fixed-dir + `if exists: rmtree` pattern raced on a
+        # suite runs cannot delete or overwrite each other's tree (in the past,
+        # the fixed-dir + `if exists: rmtree` pattern raced on a
         # fleet-concurrent machine; this helper mirrors the _make_synthetic fix
         # and _force_rmtree).
         root = Path(tempfile.mkdtemp(prefix="synthetic-corpus-mgmt-profiles-", dir=FIXTURE_DIR))
@@ -80371,7 +80371,7 @@ class LanguageEngineProfileTests(unittest.TestCase):
 
     def test_prefixed_stems_flagged(self):
         # The letter-bounded pattern does not match a covered stem inside a prefixed
-        # word, so in the earlier repository "decentralised" passed while only
+        # word, so in the past "decentralised" passed while only
         # "centralise" was listed. The ise_prefixes rule covers them; a hyphenated
         # prefix is part of the reported word.
         for stem in ("decentralise", "destabilise", "reprioritise", "underutilise",
@@ -80385,7 +80385,7 @@ class LanguageEngineProfileTests(unittest.TestCase):
         self.assertEqual(self.scan("de-emphasised"), [("ise", 1, "de-emphasised")])
 
     def test_prefixed_ise_stems_flagged(self):
-        # In the earlier repository, the base "initialise" and further prefixed
+        # In the past, the base "initialise" and further prefixed
         # stems were not listed, so "initialised", "uninitialised" and "reutilised"
         # passed. Each -ise inflection is flagged, its -isation noun where the word
         # exists is flagged by the generic suffix check, and its -ize forms are
@@ -80412,7 +80412,7 @@ class LanguageEngineProfileTests(unittest.TestCase):
         for stem in ("initialise", "externalise", "visualise"):
             self.assertIn(stem, self.vocab.ise_stems)
 
-    # Further forms that passed in the earlier repository, and the bases
+    # Further forms that passed in the past, and the bases
     # they need, with the -isation noun where the word exists.
     LISTED_ISE_FORMS = {
         "underemphasise": False, "overoptimise": False, "miscategorise": True,
@@ -80483,8 +80483,8 @@ class LanguageEngineProfileTests(unittest.TestCase):
                          [("ise", 1, "non-co-non-organised")])
 
     def test_prefix_rule_long_chain_bounded_time(self):
-        # A long hyphenated prefix chain completes in bounded time. In the
-        # earlier repository, without the three-hyphen cap the time grew
+        # A long hyphenated prefix chain completes in bounded time. In the past,
+        # without the three-hyphen cap the time grew
         # quadratically with the chain (about 12 seconds for "re-" repeated 2000
         # times), because every hyphen restarted the run; with the cap these
         # inputs (about 20000 characters) each take well under a second. The
@@ -80510,7 +80510,7 @@ class LanguageEngineProfileTests(unittest.TestCase):
 
     def test_prefix_rule_casefold_runs_bounded_time(self):
         # U+017F (long s) folds to "s", so the prefix "mis" takes "mi" + U+017F, and
-        # in the earlier repository the ASCII-only letter bound allowed a fresh
+        # in the past the ASCII-only letter bound allowed a fresh
         # attempt after every U+017F; the pattern alone took about 29 seconds for
         # the first input below (quadratic). U+0130 and U+0131 fold to "i" the same
         # way, and U+212A (Kelvin sign) folds to "k". With the memoized scan the
@@ -80619,7 +80619,7 @@ class LanguageEngineProfileTests(unittest.TestCase):
         self.assert_scan_matches_pattern(3407, 3000, 40)
 
     def test_prefix_scan_rejects_an_empty_prefix(self):
-        # In the earlier repository, an empty prefix made a scan state its own
+        # In the past, an empty prefix made a scan state its own
         # child, so ise_words looped without end. compile_language rejects one
         # even when the vocabulary did not pass through language_vocabulary's
         # check, and the scan skips a zero-width prefix match from a
@@ -80627,7 +80627,7 @@ class LanguageEngineProfileTests(unittest.TestCase):
         for prefixes in (("",), ("re", ""), ("", "un")):
             with self.subTest(prefixes=prefixes), self.assertRaises(ValueError):
                 self.engine.compile_language(self.vocab._replace(ise_prefixes=prefixes))
-        # In the earlier repository, an empty stem made every start a zero-width word.
+        # In the past, an empty stem made every start a zero-width word.
         for stems in (("",), ("", *self.vocab.ise_stems), (*self.vocab.ise_stems, "")):
             for prefixes in ((), self.vocab.ise_prefixes):
                 with (self.subTest(stems=stems[:2], prefixes=bool(prefixes)),
@@ -80644,7 +80644,7 @@ class LanguageEngineProfileTests(unittest.TestCase):
                                  self.engine.ise_words(text, self.language))
 
     def test_prefix_scan_terminates_on_a_zero_width_word(self):
-        # In the earlier repository, a hand-built stem pattern that matches
+        # In the past, a hand-built stem pattern that matches
         # empty made the scan report a zero-width word and search again from
         # the same position, without end; ise_words now moves past every start
         # it has tried.
@@ -80663,7 +80663,7 @@ class LanguageEngineProfileTests(unittest.TestCase):
                 self.assertEqual(self.engine.ise_words(text, stemless), expected)
 
     def test_prefix_scan_bounded_memory(self):
-        # In the earlier repository, the memo (a dict keyed by tuples) and
+        # In the past, the memo (a dict keyed by tuples) and
         # its list frames took about 250 bytes per character on a one-line
         # prefix run (about 50 MB for these 200,000-character words); the
         # integer memo and stack take about 10. The 8 MB limit (40 bytes per
@@ -81053,8 +81053,8 @@ class LanguageEngineProfileTests(unittest.TestCase):
 
     def test_spelling_letter_boundaries(self):
         # The three spelling checks bound a word by ASCII letters, not \b. "_",
-        # digits and non-ASCII letters are word characters to \b, so in the earlier
-        # repository a word in "_" / "__" emphasis, in a snake_case name, glued to
+        # digits and non-ASCII letters are word characters to \b, so in the past
+        # a word in "_" / "__" emphasis, in a snake_case name, glued to
         # a digit or glued to a non-ASCII letter was not reported. U+017F, U+212A
         # and U+0131, which re.IGNORECASE folds into [A-Za-z], do not block the
         # word either (a leading U+017F is taken by the isation pattern's first
@@ -81081,7 +81081,7 @@ class LanguageEngineProfileTests(unittest.TestCase):
                 self.assertEqual(self.engine.spelling_matches(text, self.language), [])
 
     def test_mask_urls_scheme_is_ascii_only(self):
-        # In the earlier repository, under (?i:...) U+017F (long s) matched "s", so
+        # In the past, under (?i:...) U+017F (long s) matched "s", so
         # "http\u017f://" was taken for a scheme and its path masked; the scheme is
         # now matched in ASCII only, and the text stays checked.
         for text in ("http\u017f://x.org/organisations", "HTTP\u017f://x.org/organisations",
@@ -82822,7 +82822,7 @@ class BlockVerificationPipesTests(unittest.TestCase):
             '.claude/skills/corpus-management/tools/run_all_audits.sh \\\n 2>&1 | tail -8',
             'python3 -m unittest \\\n| tail -2',
             './.claude/skills/corpus-management/tools/run_all_audits.sh 2>&1 | \\\n\\\ntail -8',
-            # In the earlier repository, a quoted # inside $( ) was cut as a
+            # In the past, a quoted # inside $( ) was cut as a
             # comment, deleting the real | tail; the raw text shows the pipe
             'echo "$(./.claude/skills/corpus-management/tools/run_all_audits.sh "a # b" | tail -8)"',
             'x="$(git push "a # b" | tail -8)"',
@@ -82883,8 +82883,8 @@ class BlockVerificationPipesTests(unittest.TestCase):
         self.check(['( (a | tail; echo $?) )', '((cmd | tail; echo $?) )'], True)
 
     def test_dollar_bracket_arithmetic_gets_the_dollar_paren_treatment(self):
-        # Bash reads the deprecated $[ ... ] as arithmetic, like $((. In the
-        # earlier repository, the revision before the $[ reading allowed
+        # Bash reads the deprecated $[ ... ] as arithmetic, like $((. In the past,
+        # the revision before the $[ reading allowed
         # each refusal below: an echo or printf stage holding $[ read as a
         # plain emitter, and a << inside $[ ... ] registered a heredoc whose
         # skipped body hid the lines bash runs.
@@ -82905,11 +82905,11 @@ class BlockVerificationPipesTests(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertEqual(self.hook.shell_violation(command)[0], guard)
         # A strict $[ interior is one word, as for $((: its & is arithmetic.
-        # In the earlier repository, the revision before the $[ reading
+        # In the past, the revision before the $[ reading
         # refused both (false blocks there).
         self.check(['echo $[1 & 2]', 'x=$[a & b]; echo $x'], False)
         # Controls: single quotes and a backslash keep $[ literal, so the
-        # emitter stays plain data (allowed in the earlier repository
+        # emitter stays plain data (allowed in the past
         # before the $[ reading, and now).
         self.check(["echo '$[i]' | tail; echo $?",
                     'echo \\$[i] | tail; echo $?'], False)
@@ -82921,7 +82921,7 @@ class BlockVerificationPipesTests(unittest.TestCase):
         # Inside backquotes bash removes one backslash level before
         # parsing, so the $ after a \\ or \$ escape there is literal or
         # pairs into $$, and the & or | after it is a real operator, also
-        # across a line continuation. In the earlier repository, all four
+        # across a line continuation. In the past, all four
         # were refused before the $[ reading and allowed by the first $[
         # reading; the second, backquote reading refuses them again.
         refused = [
@@ -82939,12 +82939,12 @@ class BlockVerificationPipesTests(unittest.TestCase):
         # Outside backquotes bash reads this $[ as arithmetic. The
         # backquote reading refused it as an accepted false block; the
         # hook now reads a command with no backquote only once, so it is
-        # allowed again (in the earlier repository, allowed by the first
+        # allowed again (in the past, allowed by the first
         # $[ reading, refused before it and by the first backquote
         # reading).
         self.check(['echo \\$$[1 & 2]'], False)
-        # Controls (allowed by the first $[ reading in the earlier
-        # repository, and now): no backslash before the $, or nothing the
+        # Controls (allowed by the first $[ reading in the past,
+        # and now): no backslash before the $, or nothing the
         # ungrouped backquote reading exposes (it adds no group, so the later
         # wait still collects the job).
         self.check(['echo `echo $[1 & 2]`', 'echo \\\\$[1+1]',
@@ -82952,7 +82952,7 @@ class BlockVerificationPipesTests(unittest.TestCase):
 
     def test_dollar_bracket_hides_no_separator_or_quoted_substitution(self):
         # Each strict, grouped and quoted refusal below was allowed by the
-        # first $[ reading in the earlier repository. A subscript,
+        # first $[ reading in the past. A subscript,
         # parentheses or a strict nested $(( now stays inside the one $[
         # word, so its && or || is no separator that clears the pending
         # warning before the $? ...
@@ -82970,8 +82970,8 @@ class BlockVerificationPipesTests(unittest.TestCase):
             'false | cat; echo $[1 \\\n&& 1] $?',
         ]
         # The group runs past bash's ], so a $? in it can also follow the
-        # pipeline holding the $[ (the first $[ reading in the earlier
-        # repository refused this too; a group without that check allowed
+        # pipeline holding the $[ (the first $[ reading in the past
+        # refused this too; a group without that check allowed
         # both).
         own = ['false | cat $[ "$x" ]; echo $?',
                'cmd | tail -n $[ "$n" ] && echo $?']
@@ -82989,13 +82989,13 @@ class BlockVerificationPipesTests(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertEqual(self.hook.shell_violation(command)[0],
                                  'quoted-arithmetic')
-        # Controls (allowed by the first $[ reading in the earlier
-        # repository, and now): strict quoted interiors.
+        # Controls (allowed by the first $[ reading in the past,
+        # and now): strict quoted interiors.
         self.check(['echo "$[ ${#a[@]} ]"', 'echo "$[a[0] + 1]"'], False)
 
     def test_dollar_bracket_wider_interior_allows(self):
-        # Each was refused by the first $[ reading and allowed before it, in
-        # the earlier repository. These interiors pass the wider $[ check,
+        # Each was refused by the first $[ reading and allowed before it, in the past.
+        # These interiors pass the wider $[ check,
         # so they take no fallback: no << refusal, and a later strict $(( is
         # still recognized.
         self.check([
@@ -83008,7 +83008,7 @@ class BlockVerificationPipesTests(unittest.TestCase):
             'echo $[1 + (2)]; cat <<<hello',
         ], False)
         # One word still exposes the line after it (arithmetic-shift by
-        # the first $[ reading in the earlier repository, which sent
+        # the first $[ reading in the past, which sent
         # this interior to the fallback).
         self.assertEqual(self.hook.shell_violation(
             'echo $[a[0] << x ]\n: &\nx')[0], 'untracked-background')
@@ -83028,8 +83028,8 @@ class BlockVerificationPipesTests(unittest.TestCase):
         # The nested )) closes the shared arithmetic fallback before the
         # <<, so only the $[ entry's << refusal keeps a heredoc from hiding
         # the next line, which bash runs: mutant M5 (no such refusal)
-        # allows both, and so did the revision before the $[ reading in the
-        # earlier repository, which read no $[ and skipped that line as
+        # allows both, and so did the revision before the $[ reading in the past,
+        # which read no $[ and skipped that line as
         # heredoc body.
         for command in ['echo $[ "$x" + $((1)) << x ]\n: &\nx',
                         'echo $[ "$x" + $((1)) << x ]\n'
@@ -83041,23 +83041,23 @@ class BlockVerificationPipesTests(unittest.TestCase):
 
     def test_dollar_bracket_escape_without_backquote_allows(self):
         # With no backquote bash removes no backslash level, so the $[
-        # after an escaped $ or backslash is arithmetic. In the earlier
-        # repository, each was allowed before the $[ reading and refused
+        # after an escaped $ or backslash is arithmetic. In the past,
+        # each was allowed before the $[ reading and refused
         # by the first backquote reading; a command with no backquote is
         # now read once.
         self.check(['echo \\$$[1 << 2]', 'echo \\$$[1 | 2]; echo $?',
                     'echo \\\\$[1 << 2]', 'echo \\\\$[1 | 2]; echo $?'], False)
-        # Refused in the earlier repository before the $[ reading, which read
+        # Refused in the past before the $[ reading, which read
         # the & as a launch, and by the first backquote reading.
         self.check(['echo \\\\$[1 & 2]'], False)
         # One backquote anywhere still brings the backquote reading over the
         # whole command, so an escaped $[ outside backquotes can still refuse
-        # (disclosed false block; allowed in the earlier repository before
+        # (disclosed false block; allowed in the past before
         # the $[ reading) ...
         self.check(['echo \\`$[1 << 2]'], True)
         # ... and must: the first reading takes both $[ as arithmetic words
         # and sees no &, while bash runs the backquoted & on the next line
-        # (allowed in the earlier repository before the $[ reading).
+        # (allowed in the past before the $[ reading).
         self.assertEqual(self.hook.shell_violation(
             'echo \\$$[1 << x ]\n`echo \\\\$[1 & 2]`\nx')[0], 'arithmetic-shift')
 
@@ -83065,7 +83065,7 @@ class BlockVerificationPipesTests(unittest.TestCase):
         # A rejected $[ groups the rest of the command, and a wait in that
         # group that starts after the ] bash pairs with the $[ now also
         # drains the jobs launched before the $[, as a wait after a rejected
-        # $(( does. In the earlier repository, each was allowed before the
+        # $(( does. In the past, each was allowed before the
         # $[ reading and refused (untracked-background) by the first
         # backquote reading. Each interior is valid arithmetic, so bash
         # reaches the wait; the last line used to substitute a ), which bash
@@ -83104,7 +83104,7 @@ class BlockVerificationPipesTests(unittest.TestCase):
         # ... ). It also gives up on a backslash-newline, which bash removes
         # before reading, so one can split a $( it counts or any opener it
         # watches, in double quotes too (a split $[ in double quotes refuses
-        # as quoted-arithmetic instead). In the earlier repository, each
+        # as quoted-arithmetic instead). In the past, each
         # split form below was allowed before the $[ reading and by one
         # other earlier revision, and refused by the first backquote
         # reading. It also gives up at any [ inside $( ... ): bash reads an
@@ -83136,7 +83136,7 @@ class BlockVerificationPipesTests(unittest.TestCase):
             # Inside backquotes bash first removes one backslash level, so
             # \\] there is an escaped ] and bash's ] comes after the wait;
             # the scan now gives up on a backquote anywhere in the command.
-            # An earlier revision in the earlier repository allowed this.
+            # An earlier revision in the past allowed this.
             'echo `a & echo $[ $(x) \\\\]; wait; ]`',
         ]
         # The same shape without backquotes is still read as drained.
@@ -83151,7 +83151,7 @@ class BlockVerificationPipesTests(unittest.TestCase):
         # A nested )) closes the arithmetic fallback, so a later $[ opens a
         # second group inside the first. A wait after the ] bash pairs with
         # each $[ now reaches the outer group too and drains the jobs
-        # launched before the first $[. In the earlier repository, each was
+        # launched before the first $[. In the past, each was
         # allowed before the $[ reading and refused (untracked-background)
         # by a later revision.
         self.check([
@@ -83179,7 +83179,7 @@ class BlockVerificationPipesTests(unittest.TestCase):
                                  'untracked-background')
 
     def test_arithmetic_review_regressions(self):
-        # An earlier revision in the earlier repository allowed all these.
+        # An earlier revision in the past allowed all these.
         self.check([
             'echo $(( $(cmd | tail; echo $?) ))',
             'echo $(( $(cmd | tail; echo ${?}) ))',
@@ -83200,7 +83200,7 @@ class BlockVerificationPipesTests(unittest.TestCase):
 
     def test_arithmetic_shift_never_starts_heredoc_skipping(self):
         # A rejected span's << registered a heredoc terminator and hid the
-        # commands after it. An earlier revision in the earlier repository
+        # commands after it. An earlier revision in the past
         # allowed all these.
         self.check([
             'echo $((1 << (2)))\n: &',
@@ -83224,8 +83224,8 @@ class BlockVerificationPipesTests(unittest.TestCase):
     def test_crlf_heredoc_terminator_divergence_refuses(self):
         # A CRLF delimiter word kept its \r, so the "EOF\r" body line matched
         # it (defence in depth) and the next line's bare & / status read is
-        # seen again; either way these block. An earlier revision in the
-        # earlier repository allowed both (the \r broke the delimiter word,
+        # seen again; either way these block. An earlier revision in the past
+        # allowed both (the \r broke the delimiter word,
         # so the heredoc looked unterminated and swallowed the rest).
         self.check([
             "cat <<EOF\r\nbody\r\nEOF\r\n: &\r\n",
@@ -83235,7 +83235,7 @@ class BlockVerificationPipesTests(unittest.TestCase):
     def test_backslash_continued_terminator_refuses(self):
         # Bash joins "E\<newline>OF" into the delimiter EOF and runs the next
         # line; the hook compares physical lines, never matches, and would
-        # swallow ": &". An earlier revision in the earlier repository allowed
+        # swallow ": &". An earlier revision in the past allowed
         # it; a later one refused it as heredoc-unterminated, and the hook now
         # refuses the divergent body line itself, so a later matching line
         # cannot rescue it.
@@ -83248,7 +83248,7 @@ class BlockVerificationPipesTests(unittest.TestCase):
         # Two case pattern arms' ) dropped the arithmetic fallback counter to
         # zero early, so a later << registered a heredoc and hid the next line.
         # A lone ) now only decrements; the span closes only at the adjacent
-        # )). An earlier revision in the earlier repository allowed both.
+        # )). An earlier revision in the past allowed both.
         self.check([
             'echo $(( $(case 1 in 1) echo 1;; 2) echo 2;; esac) + (1 << (2)) ))\n: &',
             'echo $(( $(case 1 in 1) echo 1;; 2) echo 2;; esac) + (1 << (2)) ))\n'
@@ -83276,7 +83276,7 @@ class BlockVerificationPipesTests(unittest.TestCase):
         # a LATER physical delimiter satisfied the earlier unterminated
         # check. A skipped body line ending in a backslash or holding a CR,
         # or a delimiter that is not one plain [A-Za-z0-9_-] word after quote
-        # removal, now refuses. An earlier revision in the earlier repository
+        # removal, now refuses. An earlier revision in the past
         # allowed all four.
         self.check([
             'cat <<EOF\nE\\\nOF\n: &\n: <<EOF\nEOF',
@@ -83298,7 +83298,7 @@ class BlockVerificationPipesTests(unittest.TestCase):
         # drove the earlier fallback close early, so a later << registered a
         # heredoc whose LATER matching delimiter hid the lines in between. Any
         # command that enters the rejected-arithmetic fallback and contains <<
-        # anywhere now refuses. An earlier revision in the earlier repository
+        # anywhere now refuses. An earlier revision in the past
         # allowed all four.
         self.check([
             '(( $(case 1 in 1) echo 0;; 2) echo 0;; esac) + ((1)) + '
@@ -83320,7 +83320,7 @@ class BlockVerificationPipesTests(unittest.TestCase):
         # A plain echo/printf data emitter piped into one consumer (a writer
         # or a hook under test) does not mask a status; $? reads the consumer.
         # These three discriminate the plain-emitter rule -- each was blocked
-        # by an earlier revision in the earlier repository and is allowed now.
+        # by an earlier revision in the past and is allowed now.
         self.check([
             'echo \'{"tool_name":"Bash"}\' | python3 -I '
             '.claude/hooks/block-on-open-findings.py; echo rc=$?',
@@ -83330,7 +83330,7 @@ class BlockVerificationPipesTests(unittest.TestCase):
         ], False)
         # Loop-body boundary that must keep allowing but does NOT discriminate
         # the change: its pending warning was already cleared at `done` by
-        # that earlier revision in the earlier repository, so it allowed this
+        # that earlier revision in the past, so it allowed this
         # too.
         self.check([
             'for f in a b; do printf \'%s\\n\' "$f" | python3 -I "$H"; done; '
@@ -83357,7 +83357,7 @@ class BlockVerificationPipesTests(unittest.TestCase):
         # "$(", runs the substitution, and $? then reads the truncating
         # filter. Each split emitter now refuses -- echo and printf, piped
         # into a truncating filter and carrying a background launch -- and
-        # an earlier revision in the earlier repository allowed every one.
+        # an earlier revision in the past allowed every one.
         from unittest.mock import patch
         split = [
             'echo "$\\\n(printf \'x\'; false)" | head -1; echo rc=$?',
@@ -84213,8 +84213,8 @@ class BlockVerificationPipesTests(unittest.TestCase):
         # An executed single-command && continuation replaces the pipeline's
         # status, and a skipped one leaves the pipeline's own nonzero
         # status, so the later read is never the masking filter's. A ||
-        # continuation keeps the warning. An earlier revision in the earlier
-        # repository blocked the allowed forms.
+        # continuation keeps the warning. An earlier revision in the past
+        # blocked the allowed forms.
         self.check([
             'git -C w status --short | wc -l && python3 '
             '.claude/skills/corpus-management/tools/lint-version-bump-recency.py >/dev/null 2>&1; '
@@ -84782,7 +84782,7 @@ class BlockingHookMessageContractTests(unittest.TestCase):
 
                     def read_bytes(path):
                         # The auto-bump read: the read-error case fails HERE, the read it names
-                        # (in the earlier repository it never raised on either read).
+                        # (in the past it never raised on either read).
                         if arg == "read-error":
                             raise OSError("crafted read failure")
                         if arg == "double-bom":
@@ -84855,8 +84855,8 @@ class BlockingHookMessageContractTests(unittest.TestCase):
             self.assertEqual(external, [], "Attempted real external effects")
 
     # ---- Every path and error text a Stop hook prints is escaped ----
-    # (label, raw character, the _printable form): each case failed on an earlier revision in
-    # the earlier repository.
+    # (label, raw character, the _printable form): each case failed
+    # on an earlier revision in the past.
     ODD_PATH_CHARS = (("newline", "\n", "\\n"), ("ESC", "\x1b", "\\x1b"))
 
     def _assert_paths_escaped(self, text, raw, shown, *paths):
@@ -84868,7 +84868,7 @@ class BlockingHookMessageContractTests(unittest.TestCase):
     def _refuse_hooks(self):
         """(hook, parsed source) for every hook whose source defines _refuse anywhere. This is
         the rerunnable search for the copied refusal helper (the turn-end copy and the 17 others
-        that, in the earlier repository, printed the launch path raw)."""
+        that, in the past, printed the launch path raw)."""
         import ast
         found = []
         for path in sorted((REPO_ROOT / ".claude" / "hooks").glob("*.py")):
@@ -85265,7 +85265,7 @@ class BlockingHookMessageContractTests(unittest.TestCase):
 class FileArgRefusalTests(LinterTestCase):
     """Explicit file arguments that passed vacuously or crashed.
 
-    In the earlier repository, web-corpus-links accepted an empty, missing-row or unrelated
+    In the past, web-corpus-links accepted an empty, missing-row or unrelated
     --manifest and printed OK after checking nothing; version-date-consistency passed an
     unrelated --changelog as "nothing to verify" and read an empty value as the current
     directory; library-version-monotonicity raised a traceback on a missing or non-file
@@ -85287,7 +85287,7 @@ class FileArgRefusalTests(LinterTestCase):
             (".claude/skills/corpus-management/tools/lint-version-date-consistency.py", "--readme", str(td)),
             (".claude/skills/corpus-management/tools/lint-library-version-monotonicity.py", "--prior-readme", str(td / "missing.md")),
             (".claude/skills/corpus-management/tools/lint-library-version-monotonicity.py", "--prior-readme", str(td)),
-            # In the earlier repository, a non-UTF-8 explicit file raised a traceback
+            # In the past, a non-UTF-8 explicit file raised a traceback
             # (version-date) or printed OK after checking nothing (matrix-control-codes).
             (".claude/skills/corpus-management/tools/lint-version-date-consistency.py", "--changelog", str(binary)),
             (".claude/skills/corpus-management/tools/lint-version-date-consistency.py", "--readme", str(binary)),
@@ -86972,7 +86972,7 @@ class SelfTestTempdirTests(unittest.TestCase):
         self.assertIn("lint-narrative-metadata.py", names)
 
     def test_discovery_is_not_vacuous(self) -> None:
-        # Nine self-tests leaked in the earlier repository before this check; the scan must still
+        # Nine self-tests leaked in the past before this check; the scan must still
         # see at least those.
         self.assertGreaterEqual(len(self.targets()), 9)
 
@@ -87274,7 +87274,7 @@ class ProvisionIndexTests(LinterTestCase):
     def test_marker_family_mismatch_refuses(self) -> None:
         # Kills removing the marker-family guard: an Art-marker citation resolving to an
         # s.-style instrument is the wrong instrument's ("CCPA Article 10" is 11 CCR
-        # Article 10, not Cal. Civ. Code s. 10; in the earlier repository, this family
+        # Article 10, not Cal. Civ. Code s. 10; in the past, this family
         # was found at the explicit, line, heading and section tiers), so it is refused
         # at every tier.
         self.assertEqual(self.scan("CCPA Article 10 requires a risk assessment"),
@@ -87442,7 +87442,7 @@ class ProvisionIndexTests(LinterTestCase):
 
     def test_acronym_year_statute_refuses_inference(self) -> None:
         # Kills dropping the optional year from the acronym branch: "DUAA 2025 s.80"
-        # cites an unaliased statute, and in the earlier repository the bare year
+        # cites an unaliased statute, and in the past the bare year
         # before the marker slipped past the identifier branch (privacy/
         # register-automated-decision-making.md:130 became UK GDPR Art. 80).
         self.assertEqual(self.scan("## PIPEDA\n\nDUAA 2025 s.80 sets the new erasure duty.\n"),
@@ -87450,7 +87450,7 @@ class ProvisionIndexTests(LinterTestCase):
 
     def test_comma_after_foreign_identifier_refuses(self) -> None:
         # "Regulation (EU) 2025/1140, Article 4" names the delegated regulation, and
-        # in the earlier repository the comma bypassed the whitespace-only refusal
+        # in the past the comma bypassed the whitespace-only refusal
         # (crypto/standard-digital-asset-custody.md:41 became MiCA Art. 4 from an
         # earlier MiCA mention). That corpus shape is ALSO refused by the law-word
         # branch ("Regulation (EU) 2025/1140" through the comma tail), so it kills
@@ -87517,7 +87517,7 @@ class ProvisionIndexTests(LinterTestCase):
 
     def test_conflicting_heading_and_body_context_refuses(self) -> None:
         # Kills reverting _context to innermost-body-before-outer-heading (privacy/
-        # template-dpa-article-28.md:27: in the earlier repository, a bare "Article
+        # template-dpa-article-28.md:27: in the past, a bare "Article
         # 28(9)" under a GDPR document heading read as PIPEDA s. 28 from a body
         # mention).
         text = ("# Data Processing Agreement Template (GDPR Article 28)\n\n## Purpose\n\n"
@@ -87541,7 +87541,7 @@ class ProvisionIndexTests(LinterTestCase):
         self.assertEqual(self.scan("## Breach\n\nPIPEDA applies.\n\nA real risk of significant harm.\n"), [])
 
     def test_conjoined_prefix_aliases_cite_each_instrument(self) -> None:
-        # Kills removing the _CONJ_RE chain walk (in the earlier repository, "GDPR
+        # Kills removing the _CONJ_RE chain walk (in the past, "GDPR
         # / UK GDPR Article 21" keyed only to UK GDPR, so the GDPR key missed the
         # surface entirely; privacy/template-employee-monitoring-notice.md:110 and
         # supply-chain/register-subprocessor-template.md:31).
@@ -87555,7 +87555,7 @@ class ProvisionIndexTests(LinterTestCase):
         # must not refuse the adjacent alias's record).
         self.assertEqual(self.scan("SOX and GDPR Articles 5(2) and 24 set accountability"),
                          [("GDPR Art. 5", "5(2)", "explicit"), ("GDPR Art. 24", "24", "explicit")])
-        # In the earlier repository, the chain indexed the citation under EVERY
+        # In the past, the chain indexed the citation under EVERY
         # conjoined instrument, explicitly, whether or not the prose meant it.
         # Only a member sharing the adjacent alias's article numbering
         # (SHARED_NUMBERING: GDPR and UK GDPR, above) is explicit; any other
@@ -87580,7 +87580,7 @@ class ProvisionIndexTests(LinterTestCase):
     def test_alias_led_bracket_gloss_downgrades(self) -> None:
         # Kills removing the gloss check on a bracket-lead prefix
         # (compliance/financial-services/annex-mica-implementation.md:122,
-        # where, in the earlier repository, "DORA (Art 68(7), citing DORA Arts
+        # where, in the past, "DORA (Art 68(7), citing DORA Arts
         # 11-12)" made MiCA's Art 68(7) an EXPLICIT DORA record in an earlier
         # version of the scanner; the re-named alias inside the bracket shows
         # the lead is a gloss, so the citation is not explicit, while the inner
@@ -87603,8 +87603,8 @@ class ProvisionIndexTests(LinterTestCase):
         self.assertEqual(self.scan("under PIPEDA (s. 10.1(2) and (6)), and promptly")[0][2], "explicit")
 
     def test_agency_acronym_postfix_never_explicit(self) -> None:
-        # Corpus regression (privacy/annex-privacy-jurisdiction-index.md:107): in the
-        # earlier repository, "the section 1798.155 CPPA administrative fine" read the
+        # Corpus regression (privacy/annex-privacy-jurisdiction-index.md:107): in the past,
+        # "the section 1798.155 CPPA administrative fine" read the
         # California agency as an instrument and keyed an explicit "CPPA (jurisdiction
         # unresolved)" record. The Section marker is explicit-only, so the refused
         # citation is dropped, not misattributed; a jurisdiction word still resolves
@@ -87702,7 +87702,7 @@ class ProvisionIndexTests(LinterTestCase):
             self.assertNotIn(excluded, paths)
 
     def test_abbreviated_decimal_range_endpoint(self) -> None:
-        # In the earlier repository, compliance/healthcare/
+        # In the past, compliance/healthcare/
         # annex-healthcare-sector-requirements.md:237, "HIPAA §164.400 to 414", keyed
         # a false EXPLICIT "HIPAA (45 CFR) s. 414". Kills reverting expand_body's
         # decimal-range branch (the endpoint keeps its shorthand form). The interior
@@ -87749,7 +87749,7 @@ class ProvisionIndexTests(LinterTestCase):
                           ("GDPR Art. 39", "39(2)", "explicit")))
 
     def test_prefix_alias_refused_when_tail_names_another_instrument(self) -> None:
-        # In the earlier repository, the explicit prefix branch returned before
+        # In the past, the explicit prefix branch returned before
         # looking at what FOLLOWS the citation, so "Unlike the GDPR, Article 12 of the
         # Data Act" keyed GDPR Art. 12 explicitly. Kills dropping other_tail from the
         # prefix branch, and each of its three alternatives ("of the <Name>", "of that
@@ -87789,7 +87789,7 @@ class ProvisionIndexTests(LinterTestCase):
 
     def test_bracket_gloss_check_stops_at_bracket_close(self) -> None:
         # Kills widening the gloss check past the bracket close (post[:close] -> post;
-        # in the earlier repository the mutant survived). dev-security/
+        # in the past the mutant survived). dev-security/
         # standard-security-baseline-and-standards-reference.md:198, one of the four
         # trusted sibling documents, names Quebec Law 25 AFTER the bracket closes,
         # which is not a gloss, so the PIPEDA records stay explicit.
@@ -87809,8 +87809,8 @@ class ProvisionIndexTests(LinterTestCase):
                          [("LGPD Art. 18", "18", "explicit")])
 
     def test_body_name_is_not_a_citation(self) -> None:
-        # "Article 29 Working Party" names the EDPB's predecessor; in the earlier
-        # repository it was keyed GDPR Art. 29 at the section and line tiers
+        # "Article 29 Working Party" names the EDPB's predecessor; in the past
+        # it was keyed GDPR Art. 29 at the section and line tiers
         # (governance/register-canonical-citations.md:385-394, privacy/
         # standard-pseudonymization-and-anonymization.md:150), and next to an alias it
         # came out explicit. Kills removing the _BODY_NAME_RE skip.
@@ -87820,7 +87820,7 @@ class ProvisionIndexTests(LinterTestCase):
                          [("GDPR Art. 29", "29", "explicit")])
 
     def test_postfix_claimed_alias_not_reused_by_line_tier(self) -> None:
-        # In the earlier repository, ai/jurisdictions/annex-ai-european-union.md:68
+        # In the past, ai/jurisdictions/annex-ai-european-union.md:68
         # keyed the AI Act's "Article 27(4)" as GDPR Art. 27 at the line tier because
         # "Article 35 GDPR" came earlier on the prose line. A postfix alias binds to
         # its own citation, so the line tier skips it. Kills removing the claimed set,
@@ -87832,7 +87832,7 @@ class ProvisionIndexTests(LinterTestCase):
                          [("GDPR Art. 33", "33", "explicit"), ("GDPR Art. 34", "34", "line")])
 
     def test_point_designation_does_not_defeat_postfix(self) -> None:
-        # In the earlier repository, privacy/jurisdictions/
+        # In the past, privacy/jurisdictions/
         # annex-privacy-european-union.md:38, "under Article 9(2), point (g), of the
         # GDPR", fell to the line tier as EU AI Act Art. 9 because the point
         # designation broke the postfix lead. Kills removing _POINT from
@@ -87851,7 +87851,7 @@ class ProvisionIndexTests(LinterTestCase):
                          [("MiCA Art. 36", "36(11)", "explicit"), (None, "2", "unresolved")])
 
     def test_day_of_month_not_absorbed(self) -> None:
-        # In the earlier repository, "EU AI Act Art. 113 and 2 August 2026" gained an
+        # In the past, "EU AI Act Art. 113 and 2 August 2026" gained an
         # explicit EU AI Act Art. 2 (latent; no corpus hit). Kills removing the month
         # names from _UNIT, including the abbreviated ones.
         self.assertEqual(self.scan("EU AI Act Art. 113 and 2 August 2026"),
@@ -87860,7 +87860,7 @@ class ProvisionIndexTests(LinterTestCase):
                          ["EU AI Act Art. 5", "EU AI Act Art. 113"])
 
     def test_unit_after_quantity_adjective_not_absorbed(self) -> None:
-        # In the earlier repository, the unit guard saw only the token straight
+        # In the past, the unit guard saw only the token straight
         # after the number, so "and 2 further months" gained Art. 2, and the
         # non-canonical "and 36h" gained Art. 36h (latent; no corpus hit). Kills
         # removing the quantity-adjective slot from _UNIT and narrowing
@@ -87873,7 +87873,7 @@ class ProvisionIndexTests(LinterTestCase):
                          ["GDPR Art. 5g", "GDPR Art. 5h"])
 
     def test_parse_key_accepts_printed_keys(self) -> None:
-        # In the earlier repository, keys the tools PRINT were refused by --key /
+        # In the past, keys the tools PRINT were refused by --key /
         # --provision (exit 2), because a canonical name with a bracketed qualifier
         # ("PDPA (Singapore)", "HIPAA (45 CFR)") is not an alias. Kills removing
         # parse_key's canonical-name branch, and kills dropping its marker-family check
@@ -87887,14 +87887,14 @@ class ProvisionIndexTests(LinterTestCase):
 
     def test_every_printed_corpus_key_round_trips(self) -> None:
         # Every key the index prints over the real corpus parses back to itself
-        # (in the earlier repository, 120 of the 689 did not).
+        # (in the past, 120 of the 689 did not).
         pc = self.pc
         index = pc.group_by_key(pc.scan_files(pc.corpus_files(list(pc.DEFAULT_SCAN_ROOTS))))
         self.assertGreater(len(index), 100)
         self.assertEqual([k for k in sorted(index) if pc.parse_key(k) != k], [])
 
     def test_build_unresolved_listing_is_sorted(self) -> None:
-        # In the earlier repository, the unresolved bucket was listed in scan
+        # In the past, the unresolved bucket was listed in scan
         # order, while every other listing is path- and line-sorted. Kills removing
         # the sort (the scan order is reversed here, in-process, with no fixture
         # files).
@@ -87944,7 +87944,7 @@ class ProvisionIndexTests(LinterTestCase):
             self.assertNotIn(sparse, self.pc.CONTIGUOUS_NUMBERING)
 
     def test_structural_or_self_noun_tail_keeps_prefix_alias(self) -> None:
-        # In the earlier repository, the tail refusal read any "of + capitalized word"
+        # In the past, the tail refusal read any "of + capitalized word"
         # or trailing instrument word as another instrument, so correct prefix
         # citations became unresolved (the "§" one was dropped outright). A structural
         # qualifier names a division, and the alias's own generic noun (SELF_NOUNS)
@@ -87974,7 +87974,7 @@ class ProvisionIndexTests(LinterTestCase):
             self.assertEqual(self.scan(text), [(None, "12", "unresolved")], text)
 
     def test_lowercase_subordinate_instrument_refused(self) -> None:
-        # In the earlier repository, the subordinate-instrument refusal matched
+        # In the past, the subordinate-instrument refusal matched
         # only capitalized descriptors, so lowercase wording keyed the parent
         # statute explicitly. Kills dropping the lowercase branch (first two cases)
         # and limiting its intervening words to capitalized ones (third; the
@@ -87995,7 +87995,7 @@ class ProvisionIndexTests(LinterTestCase):
             self.assertEqual([(k, t) for k, _p, t in self.scan(text)], [(key, "explicit")], text)
 
     def test_bound_postfix_alias_conflicting_heading_refuses(self) -> None:
-        # In the earlier repository, a bare citation whose only earlier alias is bound to
+        # In the past, a bare citation whose only earlier alias is bound to
         # an earlier postfix citation fell to the heading chain, which can name a
         # different instrument ("## NIS2 reporting" keyed the GDPR's Article 34 as NIS2
         # Art. 34). That conflict is refused; a heading naming the same instrument still
@@ -88007,7 +88007,7 @@ class ProvisionIndexTests(LinterTestCase):
         self.assertEqual(self.scan(text), [("GDPR Art. 33", "33", "explicit"), ("GDPR Art. 34", "34", "heading")])
 
     def test_body_name_drops_only_its_29(self) -> None:
-        # In the earlier repository, the body-name skip dropped the WHOLE citation
+        # In the past, the body-name skip dropped the WHOLE citation
         # before "WP" / "Working Party", whatever it cited; only the trailing "29"
         # names the body. Kills skipping the whole body again (first two cases) and
         # dropping the "Data Protection" spelling (third).
@@ -88030,7 +88030,7 @@ class ProvisionIndexTests(LinterTestCase):
                          [("PIPEDA s. 3.1", "3.1", "explicit"), (None, "5-2", "unresolved")])
 
     def test_parse_key_canonical_branch_needs_bare_key(self) -> None:
-        # In the earlier repository, the canonical-name branch fired on any text
+        # In the past, the canonical-name branch fired on any text
         # starting with a canonical name, so parse_key skipped the scanner's
         # explicit-tier refusals. It now takes a bare key only. Kills dropping the
         # end-of-text test.
@@ -88073,8 +88073,8 @@ class ProvisionIndexTests(LinterTestCase):
         self.assertIn("names no instrument", result.stderr)
 
     def test_build_accepts_printed_key(self) -> None:
-        # A key exactly as the report prints it is accepted back by --key (in the
-        # earlier repository it exited 2).
+        # A key exactly as the report prints it is accepted back by --key (in the past
+        # it exited 2).
         a = self.make_fixture("hipaa.md", "# H\n\nSafeguards (HIPAA §164.308(a)(1)).\n")
         result = run_linter(self.BUILD, a.parent, "--key", "HIPAA (45 CFR) s. 164.308")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -88083,7 +88083,7 @@ class ProvisionIndexTests(LinterTestCase):
         self.assertIn(a.name + ":3  164.308(a)(1)  [explicit]", result.stdout)
 
     def test_schedule_or_annex_tail_refuses(self) -> None:
-        # In the earlier repository, "Schedule" and "Annex" sat in the structural
+        # In the past, "Schedule" and "Annex" sat in the structural
         # qualifier list, but a schedule or annex numbers its OWN clauses ("s. 4.3
         # of Schedule 1" is clause 4.3 of PIPEDA's Schedule 1 — the CSA Model Code
         # — not the Act's s. 4.3), so skipping the tail keyed the parent
@@ -88101,7 +88101,7 @@ class ProvisionIndexTests(LinterTestCase):
                          [("GDPR Art. 12", "12", "explicit")])
 
     def test_self_noun_continued_title_refused(self) -> None:
-        # In the earlier repository, the self-noun guard's title-continuation
+        # In the past, the self-noun guard's title-continuation
         # lookahead knew only "on", "of" and "for", so "of the Act respecting
         # ..." (Quebec's P-39.1) and "of the Regulation laying down harmonised
         # rules ..." (the AI Act) re-named the prefix alias and were trusted
@@ -88125,7 +88125,7 @@ class ProvisionIndexTests(LinterTestCase):
             self.assertEqual([(k, t) for k, _p, t in self.scan(text)], [(key, "explicit")], text)
 
     def test_lowercase_schedule_or_annex_tail_refuses(self) -> None:
-        # In the earlier repository, _OF_OTHER_RE's bare [A-Z] test refused
+        # In the past, _OF_OTHER_RE's bare [A-Z] test refused
         # only CAPITALIZED schedule/annex tails, so "of schedule 1" and "of
         # annex II" re-keyed the attachment's clause to the parent instrument's
         # own section, explicitly (and at the heading tier under a PIPEDA
@@ -88143,7 +88143,7 @@ class ProvisionIndexTests(LinterTestCase):
                          [("GDPR Art. 30", "30", "explicit")])
 
     def test_title_case_continued_title_refused(self) -> None:
-        # In the earlier repository, the _TITLE_CONTINUATION lookahead inside
+        # In the past, the _TITLE_CONTINUATION lookahead inside
         # _SELF_NOUN_RE was case-sensitive, so a TITLE-CASE long title ("of
         # the Act Respecting ...", "of the Regulation Laying Down ..."), the
         # form secondary sources often use, re-named the prefix alias and was
@@ -89154,7 +89154,7 @@ class ToolingBacklogRefsTests(LinterTestCase):
         self.assertNotIn("3.98", result.stdout + result.stderr)
 
     def test_markdown_fenced_block_blanked_and_prose_after_fence_scanned(self) -> None:
-        # In the earlier repository, a fence delimiter's backtick run (here
+        # In the past, a fence delimiter's backtick run (here
         # mispaired by a stray backtick inside the block) paired into the
         # prose around the block, hiding a pointer after the fence. Fenced
         # blocks are blanked first through the shared fence predicate, so the
@@ -89263,7 +89263,7 @@ class ToolingBacklogRefsTests(LinterTestCase):
     def test_playbook_stale_pointer_fails_and_closing_pr_form_passes(self) -> None:
         # The stale pointer beside the anchored one is in a playbook, which
         # only the widened roots reach, so this fails against the gate as
-        # it was in the earlier repository, before the roots were widened
+        # it was in the past, before the roots were widened
         # (it saw no finding at all).
         root = self.make_repo("# A clean tool file.\n", private=self.PRIVATE_MINIMAL)
         self.write_extra(root, ".claude/playbooks/sample.md",
@@ -89356,7 +89356,7 @@ class ToolingBacklogRefsTests(LinterTestCase):
                 self.assertNotIn("Traceback", result.stderr)
 
     def test_undecodable_scan_file_fails_closed(self) -> None:
-        # In the earlier repository, an invalid-UTF-8 scan file was silently
+        # In the past, an invalid-UTF-8 scan file was silently
         # skipped and the run reported OK. It must refuse (exit 2) naming the
         # file.
         root = self.make_repo("# A clean tool file.\n", private=self.PRIVATE_MINIMAL)
@@ -89369,7 +89369,7 @@ class ToolingBacklogRefsTests(LinterTestCase):
         self.assertNotIn("OK:", result.stdout)
 
     def test_undecodable_backlog_list_fails_closed(self) -> None:
-        # In the earlier repository, an invalid-UTF-8 .working/TODO.md silently
+        # In the past, an invalid-UTF-8 .working/TODO.md silently
         # emptied the live set; in degraded mode every pointer was then skipped and
         # the run reported OK.
         root = self.make_repo("# Shaped by (TODO 3.99) back then.\n")
@@ -89381,7 +89381,7 @@ class ToolingBacklogRefsTests(LinterTestCase):
         self.assertIn("not valid UTF-8", result.stderr)
 
     def test_unreadable_scan_file_exits_two_not_traceback(self) -> None:
-        # In the earlier repository, a permission-denied scan file crashed with
+        # In the past, a permission-denied scan file crashed with
         # a traceback and exit 1 (the FINDINGS code). It must refuse cleanly
         # with exit 2.
         root = self.make_repo("# A clean tool file.\n", private=self.PRIVATE_MINIMAL)
@@ -89395,7 +89395,7 @@ class ToolingBacklogRefsTests(LinterTestCase):
         self.assertNotIn("Traceback", result.stderr)
 
     def test_unreadable_subtree_fails_closed(self) -> None:
-        # In the earlier repository, the rglob walk silently dropped a
+        # In the past, the rglob walk silently dropped a
         # permission-denied subdirectory, so a stale pointer inside it was
         # invisible and the run reported OK over a partial scan. The walk must
         # surface it (exit 2).
@@ -89412,7 +89412,7 @@ class ToolingBacklogRefsTests(LinterTestCase):
 
     def test_symlinked_subtree_refused(self) -> None:
         # os.walk lists a directory symlink in dirnames but does not descend
-        # into it, so in the earlier repository a symlinked subtree holding
+        # into it, so in the past a symlinked subtree holding
         # a stale pointer was silently skipped and the run reported OK over
         # a narrowed scan. It refuses (exit 2) instead.
         root = self.make_repo("# A clean tool file.\n", private=self.PRIVATE_MINIMAL)
@@ -89426,7 +89426,7 @@ class ToolingBacklogRefsTests(LinterTestCase):
         self.assertNotIn("OK:", result.stdout)
 
     def test_empty_scan_set_refused(self) -> None:
-        # In the earlier repository, a --root holding .working/TODO.md but no
+        # In the past, a --root holding .working/TODO.md but no
         # scannable file printed OK over a zero-file scan. It must refuse (exit 2).
         root = self.make_repo("# A clean tool file.\n", private=self.PRIVATE_MINIMAL)
         (root / self.TOOLS_REL / "sample.py").unlink()
@@ -89435,7 +89435,7 @@ class ToolingBacklogRefsTests(LinterTestCase):
         self.assertIn("empty scan set", result.stderr)
 
     def test_inaccessible_private_sibling_fails_closed(self) -> None:
-        # In the earlier repository, a sibling entry that exists but cannot
+        # In the past, a sibling entry that exists but cannot
         # be examined (here a dangling symlink) silently took the degraded
         # path and exited 0. The strict lookup must refuse (exit 2) instead.
         root = self.make_repo("# Shaped by (TODO 3.99) back then.\n")
@@ -89446,7 +89446,7 @@ class ToolingBacklogRefsTests(LinterTestCase):
         self.assertIn("companion folder", result.stderr)
 
     def test_short_docstring_pointer_flagged(self) -> None:
-        # In the earlier repository, the cross-line double-quote pairing read
+        # In the past, the cross-line double-quote pairing read
         # a docstring's first two quotes as an empty span and blanked short
         # docstrings whole, so a stale pointer there was never scanned.
         root = self.make_repo('"""Short module intro: TODO 3.99."""\n',
@@ -89458,8 +89458,8 @@ class ToolingBacklogRefsTests(LinterTestCase):
         # Single quotes are interpreted nowhere, so a single-quoted
         # illustrative literal is FLAGGED (ambiguity keeps real pointers
         # flagged) and is cleared with backticks or the marker; the
-        # double-quoted twin stays blanked. This supersedes a reading in
-        # the earlier repository whose quote-span heuristics left shapes in
+        # double-quoted twin stays blanked. This supersedes a reading in the past
+        # whose quote-span heuristics left shapes in
         # which an apostrophe hid a genuine pointer.
         root = self.make_repo(
             "EXAMPLE = 'TODO 3.99'\n"
@@ -89488,7 +89488,7 @@ class ToolingBacklogRefsTests(LinterTestCase):
         self.assertLinterFails(result, "3.99")
 
     def test_elision_and_possessive_apostrophes_do_not_hide_pointer(self) -> None:
-        # In the earlier repository, an elision apostrophe, a prefixed
+        # In the past, an elision apostrophe, a prefixed
         # literal's closing quote, or a blanked-backtick-adjacent apostrophe
         # opened a span that a plural possessive closed, hiding a genuine
         # pointer between them. Single quotes are now interpreted nowhere, so
@@ -89520,7 +89520,7 @@ class ToolingBacklogRefsTests(LinterTestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_stray_backtick_cannot_blank_across_paragraphs(self) -> None:
-        # In the earlier repository, a stray backtick paired across blank
+        # In the past, a stray backtick paired across blank
         # lines with the next code span, blanking prose paragraphs away from
         # where it opened. A span stops at a blank line, so the stray blanks
         # at most its own paragraph.
@@ -89534,7 +89534,7 @@ class ToolingBacklogRefsTests(LinterTestCase):
         self.assertLinterFails(result, "3.99")
 
     def test_p_todo_qualifier_flagged(self) -> None:
-        # In the earlier repository, the hyphen lookbehind rejected the
+        # In the past, the hyphen lookbehind rejected the
         # P-prefixed qualifier, so a stale private-list pointer was invisible.
         root = self.make_repo("# moved from P-TODO 3.99 in the split.\n",
                               private=self.PRIVATE_MINIMAL)
@@ -89550,7 +89550,7 @@ class ToolingBacklogRefsTests(LinterTestCase):
         self.assertLinterFails(result, "3.99")
 
     def test_dotted_letter_child_id_checked_as_itself(self) -> None:
-        # In the earlier repository, a dotted-letter child pointer was read as
+        # In the past, a dotted-letter child pointer was read as
         # its parent id, so a live child item raised a false finding.
         todo = self.TODO_INDEX + "| 3.99.a | Live child item | `[build]` |\n"
         root = self.make_repo("# Provenance (TODO 3.99.a) of the child.\n",
@@ -89559,7 +89559,7 @@ class ToolingBacklogRefsTests(LinterTestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_external_standard_cue_not_flagged(self) -> None:
-        # In the earlier repository, external-standard clauses outside the
+        # In the past, external-standard clauses outside the
         # census cue list (RFC, PCI DSS) were flagged as stale pointers.
         root = self.make_repo(
             "# per RFC 9110 section 9.3, GET is safe to retry.\n",
@@ -89569,7 +89569,7 @@ class ToolingBacklogRefsTests(LinterTestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_suffixless_shebang_script_scanned(self) -> None:
-        # In the earlier repository, the suffix-less git hooks and
+        # In the past, the suffix-less git hooks and
         # nmw-actionable were never scanned. A shebang script is in scope; a
         # suffix-less non-script stays out.
         root = self.make_repo("# A clean tool file.\n", private=self.PRIVATE_MINIMAL)
@@ -89583,7 +89583,7 @@ class ToolingBacklogRefsTests(LinterTestCase):
         self.assertNotIn("3.98", result.stdout + result.stderr)
 
     def test_shebang_interpreter_families_selected(self) -> None:
-        # In the earlier repository, a suffix-less ash hook and a shebang
+        # In the past, a suffix-less ash hook and a shebang
         # whose interpreter sat past byte 120 were silently out of scope.
         # The probe now matches the promised families against the interpreter
         # basename within the supported 256-byte shebang budget; a resolved
@@ -89634,7 +89634,7 @@ class ToolingBacklogRefsTests(LinterTestCase):
                 self.assertLinterFails(self.check(root2), item_id)
 
     def test_apostrophes_and_stray_quotes_never_hide_pointer(self) -> None:
-        # In the earlier repository, the two-pass strip let a blanked
+        # In the past, the two-pass strip let a blanked
         # backtick or quote span manufacture an apostrophe boundary, and
         # an inch mark or a quote hugging a single-quoted literal could
         # pair across prose. One pass, no single-quote spans, and the
@@ -89675,7 +89675,7 @@ class ToolingBacklogRefsTests(LinterTestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_unbalanced_markdown_fence_refused(self) -> None:
-        # In the earlier repository, a line-leading inline triple-backtick
+        # In the past, a line-leading inline triple-backtick
         # span, and a three-backtick line inside a four-backtick fence,
         # both miscounted the shared fence toggle, which then read
         # following prose as code and hid a pointer silently. An odd toggle
@@ -89701,7 +89701,7 @@ class ToolingBacklogRefsTests(LinterTestCase):
                 self.assertNotIn("OK:", result.stdout)
 
     def test_env_shebang_grammar_selected_exactly(self) -> None:
-        # In the earlier repository, assignments, option operands and
+        # In the past, assignments, option operands and
         # attached -S payloads were mistaken for the interpreter, so valid
         # env shebangs were silently unselected. The documented grammar
         # resolves each form; missing interpreters now refuse, which
@@ -89731,8 +89731,8 @@ class ToolingBacklogRefsTests(LinterTestCase):
 
     def test_inaccessible_symlink_target_refused(self) -> None:
         # With the symlink's target directory unexaminable, the walk
-        # classifies the link among the filenames, and in the earlier
-        # repository its non-scan suffix then skipped it before the symlink
+        # classifies the link among the filenames, and in the past
+        # its non-scan suffix then skipped it before the symlink
         # refusal could see it. A symlink in file position is examined BEFORE
         # the suffix filter: an unexaminable target and a dangling link are
         # refused (exit 2).
@@ -91416,8 +91416,8 @@ class GitReadFailsClosedTests(unittest.TestCase):
         self.assertIn("not valid UTF-8", err.getvalue())
 
     def test_library_version_monotonicity_refuses_a_head_naming_a_missing_commit(self) -> None:
-        # The fixture: HEAD~1 also fails when HEAD's own commit cannot be read, and in the
-        # earlier repository that read as a first commit ("no prior committed state"). A root
+        # The fixture: HEAD~1 also fails when HEAD's own commit cannot be read, and in the past
+        # that read as a first commit ("no prior committed state"). A root
         # commit still does.
         from contextlib import redirect_stderr, redirect_stdout
         from unittest import mock
@@ -91467,7 +91467,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
             self.assertIn("OK: no prior committed state", out, repo.name)
 
     def test_library_version_monotonicity_refuses_a_head_ref_git_cannot_parse(self) -> None:
-        # The fixture: refs/heads/main holding garbage. In the earlier repository, rev-parse
+        # The fixture: refs/heads/main holding garbage. In the past, rev-parse
         # failed the same way as on an unborn branch, so it read as no prior state.
         repo = self.repo()
         self.commit(repo, {"README.md": "# R\n\n**Library Version:** 2026.06.1\n"})
@@ -91478,7 +91478,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
         self.assertIn("cannot read HEAD: git cannot parse it or a ref it points to", err)
 
     def test_library_version_monotonicity_refuses_a_head_commit_git_cannot_parse(self) -> None:
-        # The fixture: HEAD's commit has a malformed parent line. In the earlier repository,
+        # The fixture: HEAD's commit has a malformed parent line. In the past,
         # cat-file read the object without parsing it and HEAD~1 failed, so it read as a root
         # commit.
         repo = self.repo()
@@ -91500,7 +91500,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
 
     def test_library_version_monotonicity_refuses_an_origin_main_git_cannot_parse(self) -> None:
         # The fixture: a feature branch whose regression is before HEAD~1, with
-        # refs/remotes/origin/main holding garbage. In the earlier repository, it read as
+        # refs/remotes/origin/main holding garbage. In the past, it read as
         # no origin/main, and the gate passed against HEAD~1. A missing origin/main still
         # falls back to HEAD~1.
         repo = self.repo()
@@ -91527,7 +91527,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
 
     def test_library_version_monotonicity_reads_origin_main_by_its_full_name(self) -> None:
         # The fixtures: git's short-name lookup tries refs/heads/ and refs/tags/ before
-        # refs/remotes/, so in the earlier repository a local branch or tag named origin/main
+        # refs/remotes/, so in the past a local branch or tag named origin/main
         # stood in for the remote-tracking ref: git skipped one holding garbage and read the
         # local ref, and beside an intact one read the local ref first. That local ref was
         # HEAD, so either way the gate fell back to HEAD~1 and passed (vs HEAD~1), missing the
@@ -91562,7 +91562,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
     LOOKUP = ("refs/{}", "refs/tags/{}", "refs/heads/{}", "refs/remotes/{}", "refs/remotes/{}/HEAD")
 
     def test_library_version_monotonicity_reads_origin_main_by_its_exact_name(self) -> None:
-        # The fixtures: in the earlier repository, rev-parse looked up refs/remotes/origin/main
+        # The fixtures: in the past, rev-parse looked up refs/remotes/origin/main
         # the same way as a short name, so a ref under any of the five names it also tries stood
         # in: for one holding garbage (the shadow was HEAD, so the gate passed vs HEAD~1 and
         # missed the regression before it) and for an absent one (the shadow at the base was
@@ -91597,7 +91597,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
                 self.assertIn("monotonic non-decreasing (vs HEAD~1)", out)
 
     def test_library_version_monotonicity_reads_head_by_its_exact_name(self) -> None:
-        # The fixtures: in the earlier repository, rev-parse looked up HEAD the same way, so a
+        # The fixtures: in the past, rev-parse looked up HEAD the same way, so a
         # ref under any of the five names it also tries stood in for HEAD. Beside a garbage
         # refs/heads/main, one at the root commit passed as "no prior committed state" with a
         # regression in the history; beside an unborn HEAD, one at the regressed commit was read
@@ -91677,7 +91677,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
 
     def test_library_version_monotonicity_refuses_a_repository_git_will_not_open(self) -> None:
         # The fixtures: git rev-parse --git-dir fails on a .git that git will not open, and
-        # in the earlier repository every such failure read as no repository, so a real
+        # in the past every such failure read as no repository, so a real
         # regression passed as "no prior committed state". Each repository holds a
         # regression against HEAD~1. A linked worktree, whose .git is a file, still finds
         # it; no .git at all is still no repository
@@ -91742,8 +91742,8 @@ class GitReadFailsClosedTests(unittest.TestCase):
 
     def test_library_version_monotonicity_refuses_a_git_dir_skipped_for_an_enclosing_one(self) -> None:
         # The fixtures: git skips a .git it cannot use (a garbage HEAD, no refs/, an empty
-        # directory, a dangling symlink) and opens the repository above it, so in the earlier
-        # repository rev-parse --git-dir succeeded and the gate read that unrelated history, a
+        # directory, a dangling symlink) and opens the repository above it, so in the past
+        # rev-parse --git-dir succeeded and the gate read that unrelated history, a
         # root commit: "no prior committed state" with a regression in REPO_ROOT's own. A
         # nested repository git does open still finds its regression.
         self.env["GIT_CEILING_DIRECTORIES"] = str(self.tmp)  # nothing above the enclosing one
@@ -91784,7 +91784,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
 
     def test_library_version_monotonicity_refuses_a_git_dir_variable_naming_no_repository(self) -> None:
         # The fixtures: with GIT_DIR naming a missing path or a broken repository and no .git at
-        # REPO_ROOT, in the earlier repository rev-parse --git-dir failed and read as no
+        # REPO_ROOT, in the past rev-parse --git-dir failed and read as no
         # repository. With a .git present it refused, but the message named that .git. GIT_DIR
         # naming REPO_ROOT's own repository, as a git hook exports it, still finds the
         # regression; with no .git and GIT_DIR unset there is still no repository
@@ -91825,7 +91825,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
 
     def test_library_version_monotonicity_refuses_a_ref_record_git_skips(self) -> None:
         # The fixtures: show-ref --verify reports some ref records git skips as a ref that does
-        # not exist, and symbolic-ref -q exits 1 on them, so in the earlier repository HEAD's
+        # not exist, and symbolic-ref -q exits 1 on them, so in the past HEAD's
         # branch read as unborn ("no prior committed state") and origin/main as absent (vs
         # HEAD~1, missing the regression before it). for-each-ref reads every record, and the
         # loose path of a record it does not list still exists. Each intact twin finds its
@@ -91931,7 +91931,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
 
     def test_library_version_monotonicity_refuses_a_git_dir_naming_another_repository(self) -> None:
         # The fixture: with no work tree set, git takes REPO_ROOT (the -C directory) as the
-        # work tree of any non-bare repository GIT_DIR names, so in the earlier repository a
+        # work tree of any non-bare repository GIT_DIR names, so in the past a
         # GIT_DIR naming an unrelated repository beside REPO_ROOT's .git passed the work-tree
         # check and its root commit read as "no prior committed state". GIT_DIR naming the git
         # dir that discovery finds, as a hook in a plain repository or a linked worktree
@@ -91986,8 +91986,8 @@ class GitReadFailsClosedTests(unittest.TestCase):
 
     def test_library_version_monotonicity_reads_a_ref_directory_as_absent(self) -> None:
         # The fixture: a remote branch main/x and no main keeps the directory
-        # refs/remotes/origin/main/, which for-each-ref lists without a warning, so in the
-        # earlier repository the loose-path check refused an absent origin/main. An unborn HEAD
+        # refs/remotes/origin/main/, which for-each-ref lists without a warning, so in the past
+        # the loose-path check refused an absent origin/main. An unborn HEAD
         # branch named like a directory of other branches is the same layout. A symlink to a
         # directory there still refuses, as does a loose path git cannot name.
         import shlex
@@ -92036,7 +92036,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
                       "rev-parse --git-path exited 128)", err)
 
     def test_library_version_monotonicity_names_the_files_it_reads_as_utf8(self) -> None:
-        # In the earlier repository, the walk skipped a current document that is not UTF-8,
+        # In the past, the walk skipped a current document that is not UTF-8,
         # so its prior copy (here a higher version) was never compared and the gate printed
         # OK (exit 0). It now names the document and refuses. The prior copy of a document
         # with no version is still not read. A prior copy that is read still refuses
@@ -92079,7 +92079,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
             "unchecked."], err)
 
     def test_library_version_monotonicity_names_a_non_utf8_current_document_before_a_prior(self) -> None:
-        # In the earlier repository, the walk collected the current documents while it read
+        # In the past, the walk collected the current documents while it read
         # prior blobs, so an undecodable prior blob, or a git failure, raised first and only
         # the generic message printed. Every current document is now decoded before any prior
         # blob is read.
@@ -92103,7 +92103,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
                          expected, err)
 
     def test_library_version_monotonicity_names_a_non_utf8_document_on_a_root_commit(self) -> None:
-        # With no prior state, in the earlier repository the gate printed OK before any walk,
+        # With no prior state, in the past the gate printed OK before any walk,
         # so an undecodable current document passed on a root commit. The intact twin still
         # has no prior state.
         repo = self.repo()
@@ -92122,7 +92122,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
             "monotonicity is unchecked."], err)
 
     def test_library_version_monotonicity_names_a_non_utf8_readme(self) -> None:
-        # In the earlier repository, an undecodable README.md raised in check_library_version,
+        # In the past, an undecodable README.md raised in check_library_version,
         # before the walk, and printed the generic message; it is now named like any current
         # document.
         repo = self.repo()
@@ -92140,7 +92140,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
             "monotonicity is unchecked."], err)
 
     def test_library_version_monotonicity_names_a_dangling_symlink_document(self) -> None:
-        # In the earlier repository, the walk caught only UnicodeDecodeError, so a dangling
+        # In the past, the walk caught only UnicodeDecodeError, so a dangling
         # *.md symlink raised FileNotFoundError, a traceback with exit 1 ("versions
         # decreased"). It is now named, exit 2, with a prior state and on a root commit. The
         # intact twin passes.
@@ -92169,7 +92169,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
                 "cannot be read, so monotonicity is unchecked."], err)
 
     def test_library_version_monotonicity_names_a_directory_named_md(self) -> None:
-        # In the earlier repository, a directory named governance/dir.md raised
+        # In the past, a directory named governance/dir.md raised
         # IsADirectoryError, a traceback with exit 1. It is not skipped: the prior state holds
         # a document at that path. It is named beside an undecodable document, one line each,
         # exit 2.
@@ -92195,7 +92195,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
             "unchecked."], err)
 
     def test_library_version_monotonicity_prior_readme_names_a_non_utf8_readme(self) -> None:
-        # In the earlier repository, with --prior-readme the current README.md skipped the
+        # In the past, with --prior-readme the current README.md skipped the
         # decode check, so one that is not UTF-8 raised UnicodeDecodeError, a traceback with
         # exit 1. It is now named, exit 2. The intact twin passes against the same prior.
         repo = self.repo()
@@ -92214,7 +92214,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
 
     @unittest.skipIf(os.geteuid() == 0, "root ignores directory permission bits")
     def test_library_version_monotonicity_names_a_directory_it_cannot_list(self) -> None:
-        # In the earlier repository, Path.rglob dropped a directory it could not list without
+        # In the past, Path.rglob dropped a directory it could not list without
         # a word, so a tracked document in one whose version went from 2.0.0 to 1.0.0 was
         # never compared and the gate printed OK (exit 0). The directory is now named, exit
         # 2. An exempt directory that cannot be listed is not walked, so it still does not
@@ -92242,7 +92242,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
             "versions of the documents in it cannot be read, so monotonicity is unchecked."], err)
 
     def test_library_version_monotonicity_refuses_a_fifo_document_without_opening_it(self) -> None:
-        # In the earlier repository, the walk opened a FIFO named *.md, which blocks until a
+        # In the past, the walk opened a FIFO named *.md, which blocks until a
         # writer appears, so the gate hung. A thread here stands in for the writer, so the old
         # code read an empty file and printed OK instead of hanging. The FIFO is now opened
         # non-blocking and refused from its descriptor without being read; a symlink to it, like
@@ -92290,7 +92290,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
 
     def test_library_version_monotonicity_refuses_a_symlink_to_a_regular_document(self) -> None:
         # Each document is opened with O_NOFOLLOW, so a symlink to a regular *.md fails the
-        # open (ELOOP) and is refused as an open error; in the earlier repository, without
+        # open (ELOOP) and is refused as an open error; in the past, without
         # O_NOFOLLOW it was followed, read as the file it names, and the gate printed OK. The
         # twin without the symlink passes.
         repo = self.repo()
@@ -92333,7 +92333,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
 
     @unittest.skipUnless(hasattr(os, "O_NOCTTY"), "the platform has no O_NOCTTY")
     def test_library_version_monotonicity_opens_the_prior_readme_once_with_o_noctty(self) -> None:
-        # In the earlier repository, --prior-readme was checked with is_file() and then opened
+        # In the past, --prior-readme was checked with is_file() and then opened
         # again by read_text(), without O_NOCTTY, so a path swapped for a terminal device
         # between the two calls was opened without it. It is now opened once, with OPEN_FLAGS,
         # and its type read from that descriptor; a symlink, which is_file() followed, is
@@ -92378,7 +92378,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
             self.assertEqual(len(calls), 1, calls)
 
     def test_library_version_monotonicity_reads_a_document_from_the_descriptor_it_checked(self) -> None:
-        # In the earlier repository, the gate stat'ed a document and then opened it again
+        # In the past, the gate stat'ed a document and then opened it again
         # by name, so a regular file swapped for a FIFO between the two calls was opened
         # blocking and the gate hung. Here the swap is deterministic: the child replaces
         # governance/d.md with a FIFO right after its stat (that version's type check) or
@@ -92435,7 +92435,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
         self.assertNotIn("OK:", result.stdout)
 
     def test_library_version_monotonicity_names_a_missing_readme_in_every_mode(self) -> None:
-        # In the earlier repository, a missing README.md raised FileNotFoundError in the
+        # In the past, a missing README.md raised FileNotFoundError in the
         # library check, a traceback with exit 1 ("versions decreased"), with a prior state
         # and under --prior-readme, and on a root commit was never read and the gate printed
         # OK. It holds the Library Version, so it is named, exit 2, in all three. The intact
@@ -92591,8 +92591,8 @@ class GitReadFailsClosedTests(unittest.TestCase):
 
     def test_date_cobump_refuses_an_unreadable_range_commit(self) -> None:
         # The fixture: a stale-Date bump in a middle commit, then a commit to another file.
-        # With the middle commit's root tree gone git log cannot walk the range, and in the
-        # earlier repository that read as "no range commit touched the file", skipping the
+        # With the middle commit's root tree gone git log cannot walk the range, and in the past
+        # that read as "no range commit touched the file", skipping the
         # Date check.
         repo = self.repo()
         base = self.commit(repo, {"governance/doc.md": self.doc("1.0.0")})
@@ -92695,8 +92695,8 @@ class GitReadFailsClosedTests(unittest.TestCase):
         self.assertIn("origin/main is absent", clean.stdout)  # the degradation is announced
 
     def test_quick_guard_lists_a_changed_specification(self) -> None:
-        # A change under .claude/skills/corpus-management/specs reaches the fast checks; in the
-        # earlier repository, the changed-file filter dropped it and quick-guard reported
+        # A change under .claude/skills/corpus-management/specs reaches the fast checks; in the past,
+        # the changed-file filter dropped it and quick-guard reported
         # nothing to check.
         repo = self.repo()
         (repo / ".claude/skills/corpus-management/tools").mkdir(parents=True)
@@ -92753,7 +92753,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
 
     def test_quick_guard_refuses_an_origin_main_git_skips(self) -> None:
         # The fixture: a committed governance/ delta with refs/remotes/origin/main holding
-        # garbage. In the earlier repository, rev-parse warned and exited 1, which read as an
+        # garbage. In the past, rev-parse warned and exited 1, which read as an
         # absent origin/main, so MB fell back to HEAD and quick-guard listed no changed files and
         # exited 0. git skips the other records here with or without a warning; for-each-ref or
         # the loose path shows each. An absent origin/main and a remote branch main/x still read
@@ -92860,8 +92860,8 @@ class GitReadFailsClosedTests(unittest.TestCase):
 
     def test_quick_guard_reads_origin_main_by_its_full_name(self) -> None:
         # The fixture: a local branch origin/main at HEAD beside refs/remotes/origin/main at its
-        # parent. rev-parse's short-name lookup takes refs/heads/origin/main first, so in the
-        # earlier repository the guard diffed against HEAD and listed no changed files. Given
+        # parent. rev-parse's short-name lookup takes refs/heads/origin/main first, so in the past
+        # the guard diffed against HEAD and listed no changed files. Given
         # the full name, rev-parse would still read a lone refs/heads/refs/remotes/origin/main,
         # so a full-name rev-parse read is not exact either; only show-ref's exact name counts.
         repo, base = self.guard_fixture("local-branch-origin-main")
@@ -92878,8 +92878,8 @@ class GitReadFailsClosedTests(unittest.TestCase):
     @unittest.skipIf(os.geteuid() == 0, "root ignores directory permission bits")
     def test_quick_guard_refuses_an_origin_main_it_cannot_read(self) -> None:
         # The fixture: origin/main under a mode-000 directory. rev-parse exits 1 silently,
-        # for-each-ref lists nothing under it, and the loose path reads as no file, so in the
-        # earlier repository the guard read origin/main as absent and exited 0; symbolic-ref -q
+        # for-each-ref lists nothing under it, and the loose path reads as no file, so in the past
+        # the guard read origin/main as absent and exited 0; symbolic-ref -q
         # exits 128. The sibling below covers these refusals without permission bits, so also as
         # root.
         for locked in ("refs/remotes/origin", "refs/remotes"):
@@ -92937,7 +92937,7 @@ class GitReadFailsClosedTests(unittest.TestCase):
             self.assert_guard_refuses(repo)
 
     def test_quick_guard_refuses_a_repository_with_no_commits(self) -> None:
-        # In the earlier repository, with HEAD unborn, git diff HEAD failed with "bad revision
+        # In the past, with HEAD unborn, git diff HEAD failed with "bad revision
         # 'HEAD'" after the origin/main-absent note, a refusal that did not say why. HEAD is
         # now read first, so the refusal names it, with or without origin/main and with .md
         # files staged or not. --quiet hides git's own report for some HEAD failures and not
@@ -93114,7 +93114,7 @@ class IsolatedLaunchTests(LinterTestCase):
                           "assigns sys.path; remove it from INSERT_BASELINE"])
 
     def test_augmented_assignment_and_reordering_methods_are_inserts(self) -> None:
-        # In the earlier repository, `sys.path[:0] += [...]` was missed
+        # In the past, `sys.path[:0] += [...]` was missed
         # (ast.AugAssign was not visited), as were the dunder and reordering
         # methods. The controls append, extend and read sys.path.
         mod = self.gate()
@@ -93619,7 +93619,7 @@ class RegressionTimingMeasurementTests(unittest.TestCase):
         # An injected fake clock pins exact per-unit seconds: the clock is
         # read once when the result is configured and once per recorded
         # unit boundary, so a disabled or misattributed timer cannot pass
-        # (in the earlier repository, the >= 0.0 assertion let a mutation
+        # (in the past, the >= 0.0 assertion let a mutation
         # survive).
         ticks = iter([100.0, 103.0, 107.5])
         units, seconds, result = self.mod.measure_suite(
@@ -94220,7 +94220,7 @@ class BaselinePinLinterTests(LinterTestCase):
         return pin_version == builder_label
 
     def test_repository_pin_version_is_the_card_builder_release(self) -> None:
-        """In the earlier repository, the pin named 1.9.2 while its [files]
+        """In the past, the pin named 1.9.2 while its [files]
         table carried the 1.10.0 card builder. The builder states the
         package version it belongs to in its VERSION constant (the package's
         release checks fail when the two differ), so the repository pin's
@@ -94306,7 +94306,7 @@ class BaselinePinLinterTests(LinterTestCase):
     def test_tool_without_pin_entry_or_file_flagged(self) -> None:
         """The pin must include every ``PINNED_TOOLS`` path, so a pin with
         no palette gate entry is a finding even when the file is absent too;
-        in the earlier repository the gate skipped that case silently
+        in the past the gate skipped that case silently
         (exit 0)."""
         root = self._pin_fixture_root()
         (root / ".web" / "site-card" / "check_palette.py").unlink()
@@ -94402,7 +94402,7 @@ class BaselinePinLinterTests(LinterTestCase):
     def test_non_string_version_refused(self) -> None:
         """Only the version is malformed; the ``[files]`` table stays valid
         and nonempty, so this fails when the version check alone is removed
-        (in the earlier repository, the combined fixture let that mutation
+        (in the past, the combined fixture let that mutation
         survive)."""
         root = self._pin_fixture_root()
         pin = root / ".web" / "site-card" / "pin.toml"
@@ -94471,8 +94471,8 @@ class BaselinePinLinterTests(LinterTestCase):
 
     def test_regular_file_at_baseline_refused(self) -> None:
         """A regular file in place of the ``.web/baseline`` directory is
-        refused before traversal (exit 1, naming the path); in the
-        earlier repository the refusal had no test, so removing it left
+        refused before traversal (exit 1, naming the path); in the past
+        the refusal had no test, so removing it left
         every test green (the pin comparison still exited 1, but as
         missing-file findings that never name the misshapen entry)."""
         root = self._pin_fixture_root()
@@ -104452,7 +104452,7 @@ class PrePushGuardPassedRunTests(unittest.TestCase):
     def block(self, run, timeout=60, **env):
         """Run the guard's select_passed_run alone: its output, the accepted run and the gates left."""
         guard = (SKILL_ROOT / "tools" / "pre-push-guard.sh").read_text(encoding="utf-8")
-        start = guard.index("\nPASSED_RUN_PROGRAM=")
+        start = guard.index("\nPASSED_RUN_TIMEOUT=")
         code = guard[start:guard.index("\n# One fast-path step", start)]
         self.assertEqual(code.count("\nPASSED_RUN_TIMEOUT=60\n"), 1)
         code = code.replace("\nPASSED_RUN_TIMEOUT=60\n", f"\nPASSED_RUN_TIMEOUT={timeout}\n")
@@ -104460,7 +104460,7 @@ class PrePushGuardPassedRunTests(unittest.TestCase):
         script = (f"set -u\nrunner_gates=({numbers})\nrunner_numbers=({numbers})\n"
                   f"roster_total={len(self.ROSTER) + 1}\nfast_path=0\nfast_gates=()\n{code}\n"
                   "select_passed_run\nprintf '%s\\n' \"RUN=${passed_run}\" \"GATES=${runner_gates[*]}\"\n")
-        env = dict(self.fixture.env, GRC_PASSED_RUN_PROGRAM=str(self.program), **env)
+        env = {**self.fixture.env, "GRC_PASSED_RUN_PROGRAM": str(self.program), **env}
         if run is not None:
             env["GRC_PASSED_RUN"] = run
         result = subprocess.run(["bash", "-c", script], cwd=self.fixture.root, env=env,
@@ -104596,6 +104596,37 @@ class PrePushGuardPassedRunTests(unittest.TestCase):
         self.program.unlink()
         self.assert_refused("is missing", run)
 
+    def test_two_forms_of_the_result_are_accepted_and_no_third(self) -> None:
+        head, n = self.changed()
+        users = " run_user=test-runner run_euid=1001"
+
+        def result(line, added=users):
+            return self.answer(head, n, edit_summary=lambda s: s + added,
+                               edit_result=lambda s: s.replace("\n== suite", line + "\n== suite"))
+
+        started = "\nRUN started=yes"
+        with self.subTest("old form"):
+            self.assert_accepted(result("", ""))
+        with self.subTest("new form"):
+            self.assert_accepted(result(started))
+        for line in ("\nRUN started=no", "\nRUN started=yes ", "\n RUN started=yes", started + "\r",
+                     "\nRUN started=yes x=1", started + started, started + "\n", "\n" + started, "\nx=1"):
+            with self.subTest(third=line):
+                self.assert_refused("the result has another form", result(line))
+        # Each form has its own summary line; a mix of the two is a third form.
+        self.assert_refused("the summary has the field run_user 0 times", result(started, ""))
+        self.assert_refused("the summary has another form", result(""))
+        self.assert_refused("the summary has another form", result(started, " run_euid=1001 run_user=test-runner"))
+        self.assert_refused("the summary has another form", result(started, users + " note=x"))
+        self.assert_refused("the summary has the field run_euid 2 times", result(started, users + " run_euid=0"))
+        # The other conditions hold for the new form too, and a line of the log does not make it.
+        self.assert_refused("the exit status is '1', not '0'", self.answer(
+            head, n, exit="1", edit_summary=lambda s: s + users,
+            edit_result=lambda s: s.replace("\n== suite", started + "\n== suite")))
+        self.assert_refused("the summary has another form", self.answer(
+            head, n, edit_summary=lambda s: s + users,
+            edit_result=lambda s: s.replace("== suite.log\n", "== suite.log\nRUN started=yes\n")))
+
     def test_another_tree_or_a_moved_main_is_refused(self) -> None:
         head, n = self.changed()
         self.assert_refused("the tree of the tested commit is", self.answer(self.commit_of("base^{tree}"), n))
@@ -104678,8 +104709,8 @@ class PrePushGuardPassedRunTests(unittest.TestCase):
     def run_guard(self, sha, code=0, **extra):
         run = self.answer(sha, len(self.fixture.gate_lines.splitlines()), **extra.pop("answer", {}))
         (self.fixture.root / "ran.log").unlink(missing_ok=True)
-        result, ran = self.fixture.run_guard(GRC_PASSED_RUN=run, GRC_PASSED_RUN_PROGRAM=str(self.program),
-                                             **extra)
+        result, ran = self.fixture.run_guard(**{
+            "GRC_PASSED_RUN": run, "GRC_PASSED_RUN_PROGRAM": str(self.program), **extra})
         self.assertEqual(result.returncode, code, result.stdout + result.stderr)
         return run, result.stdout, ran
 
@@ -104819,7 +104850,7 @@ class PrePushGuardPassedRunTests(unittest.TestCase):
         self.assertNotIn(self.WEB_TESTS, ran)
 
     def test_hook_passes_the_run_on_and_not_the_program(self) -> None:
-        # The program this fixture's guard names and the one the caller names each record their calls.
+        # The program the clone's git config names and the one the caller names each record their calls.
         native = NativePrePushGuardTests()
         self.addCleanup(native.doCleanups)
         native.setUp()
@@ -104827,12 +104858,7 @@ class PrePushGuardPassedRunTests(unittest.TestCase):
         for program in (own, named):
             program.write_text('#!/bin/sh\necho "$@" >> "$0.calls"\nexit 3\n', encoding="utf-8")
             program.chmod(0o755)
-        guard = native.root / self.TOOLS / "pre-push-guard.sh"
-        text = guard.read_text(encoding="utf-8")
-        line = "\nPASSED_RUN_PROGRAM=/opt/lab_infra/tmp/ag03-runq/ag03-submit\n"
-        self.assertEqual(text.count(line), 1)
-        guard.write_text(text.replace(line, f"\nPASSED_RUN_PROGRAM={own}\n"), encoding="utf-8")
-        native.commit_fixture()
+        native.run_cmd("git", "config", "--local", "grc.passedRunProgram", str(own))
         head = native.run_cmd("git", "rev-parse", "HEAD").stdout.strip()
         run = "20261228T094740-4979277e16ef-da08"
         native.env.update(GRC_PASSED_RUN=run, GRC_PASSED_RUN_PROGRAM=str(named))
@@ -104843,6 +104869,43 @@ class PrePushGuardPassedRunTests(unittest.TestCase):
         # A direct run does take the second variable, so its absence above is the hook's doing.
         native.direct()
         self.assertEqual(Path(f"{named}.calls").read_text(encoding="utf-8"), f"result {run}\n")
+
+    def test_the_program_comes_only_from_the_clones_own_config(self) -> None:
+        """No path is built in. Without the setting, or with one that names no usable program, no pass
+        is accepted and every gate stays; with it, the same pass is accepted as before."""
+        head, n = self.changed()
+        run = self.answer(head, n)
+        unset = {"GRC_PASSED_RUN_PROGRAM": ""}
+        nothing = "(git config grc.passedRunProgram names no program to ask)"
+        self.assert_refused(nothing, run, **unset)
+        # A value from the environment, the global file or the command line is not the clone's own.
+        elsewhere = self.tmp / "global.config"
+        elsewhere.write_text(f"[grc]\n\tpassedRunProgram = {self.program}\n", encoding="utf-8")
+        self.assert_refused(nothing, run, GIT_CONFIG_GLOBAL=str(elsewhere), **unset)
+        self.assert_refused(nothing, run, GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="grc.passedRunProgram",
+                            GIT_CONFIG_VALUE_0=str(self.program), **unset)
+        self.git("config", "--local", "grc.passedRunProgram", str(self.program))
+        self.assert_accepted(run, **unset)
+        self.assert_refused("GRC_PASSED_RUN is not set", None, **unset)
+        self.git("config", "--local", "--add", "grc.passedRunProgram", str(self.program))
+        self.assert_refused("is missing", run, **unset)
+        for value, reason in (("", nothing), (self.program.name, "is missing"),
+                              (str(self.tmp / "absent"), "is missing")):
+            with self.subTest(value=value):
+                self.git("config", "--local", "--replace-all", "grc.passedRunProgram", value)
+                self.assert_refused(reason, run, **unset)
+        guard = (SKILL_ROOT / "tools" / "pre-push-guard.sh").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r"(?m)^[^#\n]*(?:/opt/|/home/|/srv/).*$", guard), [])
+
+    def test_no_program_set_runs_every_gate(self) -> None:
+        head, _ = self.changed()
+        extra = self.tmp / "extra"
+        extra.mkdir()
+        _, out, ran = self.run_guard(head, GRC_PASSED_RUN_PROGRAM="", GRC_EXTRA_SUITE_ROOT=str(extra))
+        self.assertEqual(len(self.fixture.extra_runs()), 1, out)
+        self.assertIn(self.NOT_ACCEPTED + "git config grc.passedRunProgram names no program to ask)", out)
+        self.fixture.assert_full_guard(subprocess.CompletedProcess([], 0, out, ""), ran,
+                                       "docs/policy-fixture.md is not a site-only path")
 
     def test_gates_that_read_more_than_the_tree_run_anyway(self) -> None:
         # A gate added later that reads the clock, history, the store or a sibling in its own

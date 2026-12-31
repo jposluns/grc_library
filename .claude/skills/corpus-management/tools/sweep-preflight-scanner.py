@@ -38,7 +38,7 @@ history register accumulates findings):
   PF-04 stale-version-literal: any "currently <version>" / "the current
         <version>" / "now at <version>" where the captured version does
         not match any of the canonical library, pack, or spec versions
-        (in the earlier repository, .claude/skills/corpus-management/docs/adopter-guide.md:57
+        (in the past, .claude/skills/corpus-management/docs/adopter-guide.md:57
         read "ships with its own version sequence (currently `1.22.0`)").
 
 Noise reduction:
@@ -521,7 +521,7 @@ def main(argv: list[str]) -> int:
 
 if __name__ == "__main__":
     # This tool takes no argument; an unknown or surplus one was ignored with exit 0
-    # in the earlier repository, so it is refused (exit 2) before the check runs.
+    # in the past, so it is refused (exit 2) before the check runs.
     import os as _os
     sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
     from lint_common import strict_flags as _strict_flags

@@ -2,11 +2,11 @@
 
 **Document Title:** OT Incident Response Procedure\
 **Document Type:** Procedure\
-**Version:** 3.0.0\
-**Date:** 2026-12-29\
+**Version:** 3.1.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`operations/ot/README.md`](README.md), [`operations/ot/annex-ot-security-overview.md`](annex-ot-security-overview.md), [`operations/ot/standard-ot-ics-security.md`](standard-ot-ics-security.md), [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md), [`security/sop-incident-escalation-matrix.md`](../../security/sop-incident-escalation-matrix.md), [`resilience/procedure-cross-domain-incident-coordination.md`](../../resilience/procedure-cross-domain-incident-coordination.md), [`resilience/procedure-security-incident-reporting-and-escalation.md`](../../resilience/procedure-security-incident-reporting-and-escalation.md), [`resilience/standard-business-continuity-and-disaster-recovery.md`](../../resilience/standard-business-continuity-and-disaster-recovery.md), [`resilience/template-lessons-learned.md`](../../resilience/template-lessons-learned.md), [`risk/procedure-risk-register.md`](../../risk/procedure-risk-register.md), [`compliance/procedure-capa.md`](../../compliance/procedure-capa.md), [`compliance/annex-nis-2-implementation.md`](../../compliance/annex-nis-2-implementation.md), [`compliance/energy-and-utilities/annex-energy-and-utilities-sector-requirements.md`](../../compliance/energy-and-utilities/annex-energy-and-utilities-sector-requirements.md), [`governance/register-canonical-citations.md`](../../governance/register-canonical-citations.md), [`governance/register-glossary.md`](../../governance/register-glossary.md), [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../../privacy/procedure-data-protection-and-privacy-breach-response.md)\
+**Related Documents:** [`operations/ot/README.md`](README.md), [`operations/ot/annex-ot-security-overview.md`](annex-ot-security-overview.md), [`operations/ot/standard-ot-ics-security.md`](standard-ot-ics-security.md), [`operations/ot/procedure-ot-change-management.md`](procedure-ot-change-management.md), [`operations/ot/annex-bms-overlay.md`](annex-bms-overlay.md), [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md), [`security/sop-incident-escalation-matrix.md`](../../security/sop-incident-escalation-matrix.md), [`resilience/procedure-cross-domain-incident-coordination.md`](../../resilience/procedure-cross-domain-incident-coordination.md), [`resilience/procedure-security-incident-reporting-and-escalation.md`](../../resilience/procedure-security-incident-reporting-and-escalation.md), [`resilience/standard-business-continuity-and-disaster-recovery.md`](../../resilience/standard-business-continuity-and-disaster-recovery.md), [`resilience/template-lessons-learned.md`](../../resilience/template-lessons-learned.md), [`risk/procedure-risk-register.md`](../../risk/procedure-risk-register.md), [`compliance/procedure-capa.md`](../../compliance/procedure-capa.md), [`compliance/annex-nis-2-implementation.md`](../../compliance/annex-nis-2-implementation.md), [`compliance/energy-and-utilities/annex-energy-and-utilities-sector-requirements.md`](../../compliance/energy-and-utilities/annex-energy-and-utilities-sector-requirements.md), [`governance/register-canonical-citations.md`](../../governance/register-canonical-citations.md), [`governance/register-glossary.md`](../../governance/register-glossary.md), [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../../privacy/procedure-data-protection-and-privacy-breach-response.md)\
 **Classification:** Public\
 **Category:** Operations: Operational Technology\
 **Review Frequency:** Annual and following any material OT incident or change to IEC 62443 / NIST SP 800-82\
@@ -100,6 +100,8 @@ OT incident severity uses the severity levels and criteria in [`security/procedu
 | **P3: Medium** | Unauthorized configuration change detected post-event. Failed authentication storm against an OT identity surface. Policy violation (for example, unsanctioned removable media use) with no compromise evidence. |
 | **P4: Low** | Single suspicious event without corroboration. |
 
+An incident in a building management system (BMS) that may affect fire protection or life safety is P1 by default ([Building Management Systems Overlay](annex-bms-overlay.md)).
+
 Classification is initial; severity is re-evaluated at each phase of the procedure.
 
 ---
@@ -123,13 +125,13 @@ OT incidents may be detected through:
 
 - Records the detection in the incident-tracking system.
 - Assigns an initial severity using the criteria in section 5.
-- Notifies the OT Security Lead.
+- Notifies the OT Security Lead and, where the alert cannot be resolved in that time and shows production-impacting indicators, the Plant Manager too (section 10.1.3 of the [OT/ICS Security Standard](standard-ot-ics-security.md)).
 - For a P1, notifies the Incident Commander, CISO and CIO immediately, per [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md) §3.1.
 
 6.2.2 The OT Security Lead within 30 minutes of notification:
 
 - Confirms or revises severity (a downgrade from P1 needs the Incident Commander's approval after consulting the appropriate roles, per [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md) §3.2).
-- Notifies the Plant Manager of the affected facility.
+- Notifies the Plant Manager of the affected facility, unless the SOC has already done so under 6.2.1.
 - For P2 incidents, notifies the Incident Commander and the CISO, per [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md) §3.1.
 - Where the severity is revised to P1, from any level, notifies the Incident Commander, CISO and CIO immediately, per [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md) §3.1 (an initial P1 is notified under 6.2.1).
 - For incidents affecting safety-instrumented systems or with potential safety consequence, notifies the Process Safety Engineer immediately regardless of severity.
@@ -169,9 +171,11 @@ Containment actions in OT carry production-impact risk that does not arise in IT
 
 7.2.2 SIS bypass conditions detected during the incident are documented and reported in safety-management channels in addition to the security incident record.
 
+7.2.3 In a building, a containment action that could affect the transmission of a fire alarm, the signals for an evacuation, or the emergency lighting is not permitted without explicit authorization from facilities management and, where required, from the authority for fire protection (the Authority Having Jurisdiction, AHJ). For any containment action that affects fire protection or life safety, the Facilities Manager and, where local rules require it, the AHJ are notified (section 4.1 of the [Building Management Systems Overlay](annex-bms-overlay.md)).
+
 ### 7.3 Vendor remote-access containment
 
-7.3.1 On declaration of any P1 or P2 incident, vendor remote-access sessions to the affected zones are terminated and re-establishment is prohibited until the OT Security Lead approves resumption. A session on which safety or care depends, or may depend, ends only under Case B in section 2.2 of [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md).
+7.3.1 On declaration of any P1 or P2 incident, vendor remote-access sessions to the affected zones are terminated and re-establishment is prohibited until the Incident Commander approves resumption and the OT Security Lead and the affected Plant Manager have approved the access under section 7.4.1 of the [OT/ICS Security Standard](standard-ot-ics-security.md). This rule also holds in recovery (section 9.2.1, item 5). A session on which safety or care depends, or may depend, ends only under Case B in section 2.2 of [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md).
 
 7.3.2 Vendor remote-access logs covering the period of suspected compromise are preserved before terminating sessions where possible.
 
@@ -184,7 +188,7 @@ Containment actions in OT carry production-impact risk that does not arise in IT
 - Capture network-traffic snapshots from conduit boundaries.
 - Document the alarm queue contents.
 
-7.4.2 Where preservation and containment conflict on time, the Incident Commander decides. The decision is documented in the incident record. The exceptions in section 7.1 do not wait for this capture.
+7.4.2 Where preservation and containment conflict on time, the Incident Commander decides, by the rule in section 5.1 of [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md): containment goes first only where waiting would let serious harm go on, and the log says what evidence is missing. The decision is documented in the incident record. The exceptions in section 7.1 do not wait for this capture.
 
 7.4.3 Evidence is stored per the records retention standard ([`governance/standard-records-retention-and-destruction.md`](../../governance/standard-records-retention-and-destruction.md)) with longer retention for safety-implicated incidents per applicable safety regulation.
 
@@ -255,7 +259,7 @@ Eradication actions must consider:
 2. Verify monitoring and alerting are restored.
 3. Verify control system integrity (configuration match to known-good baselines).
 4. Restore communications conduits in a controlled sequence.
-5. Restore vendor remote access only after explicit Incident Commander approval and re-secured access controls.
+5. Restore vendor remote access only after the approvals in section 7.3.1, the explicit approval of the Incident Commander among them, and with re-secured access controls.
 6. Re-enable automated control on a phased basis with manual oversight initially.
 7. Confirm process stability for a defined observation period before declaring full recovery.
 
@@ -273,7 +277,7 @@ Eradication actions must consider:
 | Multi-site OT compromise (full recovery) | Days to weeks |
 | SIS-implicated incident (with safety-engineering re-verification) | Days minimum |
 
-These windows are indicative; the resilience domain's BC/DR standard ([`resilience/standard-business-continuity-and-disaster-recovery.md`](../../resilience/standard-business-continuity-and-disaster-recovery.md)) governs binding RTOs at zone level.
+These windows are indicative; the resilience domain's BC/DR standard ([`resilience/standard-business-continuity-and-disaster-recovery.md`](../../resilience/standard-business-continuity-and-disaster-recovery.md)) governs: the recovery time and recovery point objectives set for each critical service under its section 2.2 are the binding ones.
 
 ---
 
@@ -281,7 +285,7 @@ These windows are indicative; the resilience domain's BC/DR standard ([`resilien
 
 ### 10.1 Lessons learned
 
-10.1.1 Within 10 business days of recovery, the Incident Commander convenes a lessons-learned review using the template at [`resilience/template-lessons-learned.md`](../../resilience/template-lessons-learned.md). The review must include the OT Security Lead, Plant Manager, Process Safety Engineer, Control System Engineer involved, IT SOC analyst lead, and Vendor Liaison.
+10.1.1 The Incident Commander convenes a lessons-learned review, for P1 and P2 within 5 business days and for P3 within 10 business days of incident closure (section 7.1 of [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md)), and in any case no later than 10 business days after recovery, using the template at [`resilience/template-lessons-learned.md`](../../resilience/template-lessons-learned.md). The review must include the OT Security Lead, Plant Manager, Process Safety Engineer, Control System Engineer involved, IT SOC analyst lead, and Vendor Liaison.
 
 10.1.2 The review specifically considers:
 
@@ -298,13 +302,21 @@ These windows are indicative; the resilience domain's BC/DR standard ([`resilien
 
 10.2.1 Where the incident had or could have had safety consequences, the lessons-learned output also feeds into the next scheduled HAZOP and LOPA reviews for the affected process. Cyber threat vectors identified become initiating events in the safety analysis.
 
-10.2.2 SIS modifications identified as necessary follow the safety-management change-control process, not the general change-management procedure.
+10.2.2 SIS modifications identified as necessary follow the safety-management change-control process in addition to the [OT Change Management Procedure](procedure-ot-change-management.md) (its sections 2.3 and 5.5); the safety process takes precedence on any conflict.
+
+10.2.3 A change made as an emergency change during the incident is recorded when it is made, and the OT-CAB reviews it within 5 business days (section 5.3 of the same procedure).
 
 ### 10.3 Standards and library updates
 
 10.3.1 Where the incident demonstrates that a library standard, procedure, or guideline requires update, the Document Owner of the affected artefact files an issue and proposes a revision.
 
 10.3.2 Glossary, canonical-citations, or coverage-gap register updates triggered by the incident are filed at the same time.
+
+### 10.4 Exercises and upkeep of the plan
+
+10.4.1 This procedure is exercised at least once a year as part of the joint exercises that the [Cross-Domain Incident Coordination Procedure](../../resilience/procedure-cross-domain-incident-coordination.md) requires (its section "Joint exercises"), wherever the organization operates OT.
+
+10.4.2 A Responsible Entity under NERC CIP-008 has further duties for its high and medium impact systems. In the words of CIP-008-7.1, it tests its plan at least once every 15 calendar months (Requirement R2, Part 2.1). No later than 90 calendar days after a test or an actual reportable incident, it documents the lessons learned or that there are none, updates the plan with them, and notifies each person or group with a defined role in it (Part 3.1). No later than 60 calendar days after a change of roles or technology that it determines would affect its ability to carry out the plan, it updates the plan and notifies the same people (Part 3.2). Its plan also holds the criteria for an attempt to compromise (Part 1.2.1).
 
 ---
 
@@ -322,14 +334,15 @@ These windows are indicative; the resilience domain's BC/DR standard ([`resilien
 
 ### 11.2 External communications
 
-11.2.1 Regulatory reporting obligations vary by jurisdiction and sector. The Communications Owner and Legal Counsel determine applicability and timing for each incident. Personal data breach notifications follow the Communications Owner row in section 4. The Communications Owner and Legal Counsel keep every other notification for the same incident, such as the NIS 2 Article 23 report below, except a China Cybersecurity Law report on an incident that involves no personal data, which the CISO makes ([`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md) §6.2). Common OT reporting obligations and related guidance:
+11.2.1 Regulatory reporting obligations vary by jurisdiction and sector. The Communications Owner and Legal Counsel determine applicability and timing for each incident. Personal data breach notifications follow the Communications Owner row in section 4. The Communications Owner and Legal Counsel keep every other notification for the same incident, such as the NIS 2 Article 23 report below, except a China Cybersecurity Law report, or a report on an incident in the provision of data abroad, where the incident involves no personal data, which the CISO makes ([`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md) §§6.1 and 6.2). Common OT reporting obligations and related guidance:
 
-- **NERC Reliability Standards, including CIP** (North American electricity): EOP-004-4 emergency reporting; CIP-008 reportable cyber security incidents. NERC EOP-004-4 is not held in the reference base; adopters confirm its current text and reporting obligations directly. <!-- ref-absence: EOP-004-4 -->
-- **EU NIS 2** (essential or important entities subject to Article 23): Entities must submit to the CSIRT or, where applicable, the competent authority: early warning without undue delay and in any event within 24 hours of becoming aware of the significant incident, incident notification with an initial assessment without undue delay and in any event within 72 hours of becoming aware of the significant incident, except that a trust service provider must notify without undue delay and in any event within 24 hours of becoming aware of significant incidents that have an impact on the provision of its trust services (Article 23(4), second subparagraph), an intermediate report on relevant status updates upon request of a CSIRT or, where applicable, the competent authority (Article 23(4)(c)), final report within one month after submission of the incident notification (or, where the incident is still ongoing at that point, a progress report then and the final report within one month of handling, Art 23(4)(e)) per the NIS 2 implementation annex ([`compliance/annex-nis-2-implementation.md`](../../compliance/annex-nis-2-implementation.md)).
-- **Sector-specific transport requirements and guidance**: TSA pipeline directives (US; the reference base holds SD Pipeline-2021-01G, effective January 16, 2026 through January 15, 2027, and SD Pipeline-2021-02G, effective May 3, 2026 through May 2, 2027; covered owner/operators confirm applicability against the directives), maritime cyber risk management guidance (IMO MSC-FAL.1/Circ.3/Rev.4: high-level recommendations, Annex paragraph 1.1; it sets no reporting time frame of its own, and its Respond functional element calls for reporting incidents to necessary parties within required time frames as defined by the Administration, Annex paragraph 3.5), aviation cybersecurity guidance (the non-binding ICAO Aviation Cybersecurity Strategy, October 2019).
+- **NERC Reliability Standards, including CIP** (North American electricity): EOP-004-4 emergency reporting; CIP-008 cyber security incidents. A Responsible Entity must notify the E-ISAC and, if subject to the jurisdiction of the United States, CISA, unless prohibited by law: **within one hour** after it determines that there is a Reportable Cyber Security Incident, and by the end of the next calendar day after it determines that an incident was an attempt to compromise an applicable system. It sends updates within seven calendar days after it determines that there is new or changed information on the functional impact, the attack vector, or the level of intrusion (CIP-008-7.1, Requirement R4, Parts 4.1 to 4.3; the entity checks which version of the standard is in force for it). NERC EOP-004-4 is not held in the reference base; adopters confirm its current text and reporting obligations directly. <!-- ref-absence: EOP-004-4 -->
+- **EU NIS 2** (essential or important entities subject to Article 23): Entities must submit to the CSIRT or, where applicable, the competent authority: early warning without undue delay and in any event within 24 hours of becoming aware of the significant incident, incident notification with an initial assessment without undue delay and in any event within 72 hours of becoming aware of the significant incident, except that a trust service provider must notify without undue delay and in any event within 24 hours of becoming aware of significant incidents that have an impact on the provision of its trust services (Article 23(4), second subparagraph), an intermediate report on relevant status updates upon request of a CSIRT or, where applicable, the competent authority (Article 23(4)(c)), final report within one month after submission of the incident notification (or, where the incident is still ongoing at that point, a progress report then and the final report within one month of handling, Art 23(4)(e)) per the NIS 2 implementation annex ([`compliance/annex-nis-2-implementation.md`](../../compliance/annex-nis-2-implementation.md)). That annex also says when an incident is significant (Article 23(3)), and when the entity tells the recipients of its services: of a significant incident that is likely to affect the service, and, for a significant cyber threat, which measures they can take (Article 23(1) and (2)).
+- **EU critical entities** (Directive (EU) 2022/2557, Article 15, as national law sets it): notify the competent authority without undue delay of an incident that significantly disrupts, or may significantly disrupt, an essential service; unless operationally unable to do so, the first notice goes no later than 24 hours after becoming aware of the incident, followed, where relevant, by a detailed report no later than one month after that. This duty does not apply to critical entities in banking, financial market infrastructure, and digital infrastructure, unless national law provides otherwise (Article 8).
+- **Sector-specific transport requirements and guidance**: TSA pipeline directives (US; the reference base holds SD Pipeline-2021-01G, effective January 16, 2026 through January 15, 2027, and SD Pipeline-2021-02G, effective May 3, 2026 through May 2, 2027; covered owner/operators confirm applicability against the directives; under SD Pipeline-2021-01G, Section II.C, they report a cybersecurity incident to CISA as soon as practicable, but no later than 72 hours after they identify it, and send information that was still missing within 24 hours of it becoming available), maritime cyber risk management guidance (IMO MSC-FAL.1/Circ.3/Rev.4: high-level recommendations, Annex paragraph 1.1; it sets no reporting time frame of its own, and its Respond functional element calls for reporting incidents to necessary parties within required time frames as defined by the Administration, Annex paragraph 3.5), aviation cybersecurity guidance (the non-binding ICAO Aviation Cybersecurity Strategy, October 2019).
 - **Privacy regulators**: where the OT incident affects personal data (operator credentials, employee records on engineering workstations) per the privacy breach response procedure ([`privacy/procedure-data-protection-and-privacy-breach-response.md`](../../privacy/procedure-data-protection-and-privacy-breach-response.md)).
 
-11.2.2 Sector coordinator reporting (E-ISAC for North American electricity; WaterISAC for US water sector; equivalent ISACs by sector) is voluntary but encouraged and may be required by sector-specific obligations the adopter participates in.
+11.2.2 Reporting to the E-ISAC is mandatory for a Responsible Entity in the cases and the times in the NERC bullet of 11.2.1. Other reports to a sector coordinator (WaterISAC for US water sector; equivalent ISACs by sector) are voluntary but encouraged and may be required by sector-specific obligations the adopter participates in.
 
 ### 11.3 Vendor communications
 

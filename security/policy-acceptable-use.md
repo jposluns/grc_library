@@ -2,11 +2,11 @@
 
 **Document Title:** Acceptable Use Policy\
 **Document Type:** Policy\
-**Version:** 1.3.9\
-**Date:** 2026-12-30\
+**Version:** 1.4.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/standard-security-awareness-and-training.md`](standard-security-awareness-and-training.md), [`security/standard-authentication-and-password-management.md`](standard-authentication-and-password-management.md), [`security/policy-byod.md`](policy-byod.md)\
+**Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/standard-security-awareness-and-training.md`](standard-security-awareness-and-training.md), [`security/standard-authentication-and-password-management.md`](standard-authentication-and-password-management.md), [`security/policy-byod.md`](policy-byod.md), [`security/policy-workforce-network-monitoring.md`](policy-workforce-network-monitoring.md), [`security/standard-data-classification-and-handling.md`](standard-data-classification-and-handling.md), [`security/procedure-security-disciplinary-process.md`](procedure-security-disciplinary-process.md)\
 **Classification:** Public\
 **Category:** Information Security\
 **Review Frequency:** Annual and upon material threat, framework, or regulatory change\
@@ -38,6 +38,8 @@ Authorized users may use systems and devices for work purposes. Incidental perso
 - consume excessive bandwidth or storage;
 - involve prohibited content; or
 - create security or legal risk.
+
+Whoever handles information keeps to the rules for its class (Public, Controlled, Internal, Confidential, or Restricted) in section 4 of the [Data Classification and Handling Standard](standard-data-classification-and-handling.md). For example, Internal information leaves the organization only with an approval or a non-disclosure agreement, and Confidential information is open only to people who are authorized.
 
 ---
 
@@ -72,20 +74,26 @@ All personnel must be aware that social engineering attacks are frequently condu
 ## 6. Remote access and BYOD
 
 - Access to company resources from personal devices is subject to Conditional Access policies enforced at the enterprise identity provider layer.
-- Personal devices used for company work must comply with minimum security standards (up-to-date OS, device encryption, active anti-malware) where technically enforceable.
+- Personal devices used for company work must meet the minimum requirements of the route by which they are connected. With managed applications only, the application protection rules in section 5 of the [BYOD Policy](policy-byod.md) apply, among them the minimum operating system version, and the organization does not manage the encryption, the password, or the screen lock of the device. With full device management or a managed work profile, section 8.2 of the [Endpoint Management and Device Compliance Procedure](../operations/procedure-endpoint-management-and-device-compliance.md) also asks for a supported operating system, encryption, and endpoint protection.
 - Personal device access is governed by the organization's [BYOD Policy](policy-byod.md), which defines the approved BYOD deployment models and access model; the Conditional Access compliance requirements above are enforced as part of that model.
 
 ---
 
 ## 7. Monitoring
 
-The organization reserves the right to monitor activity on company systems and devices for security and compliance purposes. Monitoring is conducted in accordance with applicable privacy law and is disclosed through this policy. Users have no expectation of privacy when using company-owned devices or systems. Monitoring results may be used in disciplinary or legal proceedings.
+The organization reserves the right to monitor activity on company systems and devices for security and compliance purposes. Monitoring keeps to the limits of the [Workforce Network Monitoring Policy](policy-workforce-network-monitoring.md) and to applicable privacy law, and is disclosed through both policies.
+
+- **What is monitored:** network metadata, telemetry, and security signals, such as sign-ins, connections, and alerts from devices. The content of communications is not inspected as a routine; the exception, with its approval in advance, stands in section 4 of that policy. Legally privileged or protected communications are never inspected.
+- **What to expect:** these data are collected whenever somebody uses company systems or devices. The reasonable privacy expectations of personnel still count when the organization weighs a kind of monitoring (section 4 of that policy).
+- **What it is not used for:** no automatic discipline, no measure of performance from presence or activity, and no monitoring in secret (section 7 of that policy).
+
+Monitoring results may be used in legal proceedings, and in disciplinary proceedings only after a person has reviewed them, under the due process of that section.
 
 ---
 
 ## 8. Violations
 
-Violations of this policy are subject to disciplinary action up to and including termination of employment or contract. Serious violations involving criminal conduct will be reported to law enforcement. All violations are handled in accordance with the Security Disciplinary Process Procedure and the applicable HR disciplinary framework.
+Violations of this policy are subject to disciplinary action up to and including termination of employment or contract. Serious violations involving criminal conduct will be reported to law enforcement. Legal Counsel advises on the referral and on any duty to report ([Security Disciplinary Process Procedure](procedure-security-disciplinary-process.md)). All violations are handled in accordance with the Security Disciplinary Process Procedure and the applicable HR disciplinary framework.
 
 ---
 

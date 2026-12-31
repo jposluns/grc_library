@@ -32,8 +32,8 @@ directory `.claude/skills/corpus-management/`, where the compiler owns only its 
 `CM_SKILL_SHIPPED` names (`adopter-config.json`, `data`, `docs`, `procedures`, `registers`, `specs`,
 `src`, `tests` and `tools`) and everything beneath them, unless the entry is itself a symlink. Any
 other file that is not a declared target, any other symlink (a declared target included), and a
-symlink in place of a shipped entry fail `--check` (exit 1) and generation (exit 2). In the earlier
-repository, after the pack moved under `.claude/skills/corpus-management/src/`, and until the
+symlink in place of a shipped entry fail `--check` (exit 1) and generation (exit 2). In the past,
+after the pack moved under `.claude/skills/corpus-management/src/`, and until the
 2026-11-08 change that added this skip, the scan walked the whole relocated skill directory and reported every shipped
 tool, test, data file and document as an unexpected file, so gate 99 could not pass.
 
@@ -100,7 +100,7 @@ The `normative-wording` rule (`core/rules/normative-wording.md`) names the adopt
 ## Standards currency (gate 6)
 The grc wrapper's module docstring (`.claude/skills/corpus-management/tools/lint-standards-currency.py`, "Exit codes") is the one authoritative list of each gate 6 exit status and every condition that produces it; this README does not repeat it. It names only the classes of exit: in report mode, only the legacy stale check's findings and a historical exception that does not bind block; a ratchet failure and malformed data in the tree exit 1; and unreadable or unsafe inputs, a base that cannot be determined or read, and malformed data at the base exit 2, apart from the exceptions the wrapper's exit-code list names. The standards-currency rule states the ratchet.
 
-Until the earlier repository's 2026-10-20 change that read an explicit part or volume after a hyphenated SP number as part of the identity, the NIST grammar read the SP 800 series itself as an identity: "SP 800-series" and "SP 800-..." were read as "NIST SP 800", and "SP 800 series" as "NIST SP 800 series". All three now fall to the candidate inventory; a bare "NIST SP 800" still reads as the identity "NIST SP 800". In the earlier repository's 2026-10-27 change that read an allowlisted parenthesized programme name followed by a version as the citation's version ("NIST SP 800-218 (SSDF 1.1)" reads edition 1.1), one finding changed when measured over the corpus at main: the UNPINNED report for `dev-security/standard-jakarta-ee-application-security.md:269` was removed (UNPINNED 727 to 726 occurrences), and no other finding changed.
+Until the 2026-10-20 change that read an explicit part or volume after a hyphenated SP number as part of the identity, the NIST grammar read the SP 800 series itself as an identity: "SP 800-series" and "SP 800-..." were read as "NIST SP 800", and "SP 800 series" as "NIST SP 800 series". All three now fall to the candidate inventory; a bare "NIST SP 800" still reads as the identity "NIST SP 800". In the 2026-10-27 change that read an allowlisted parenthesized programme name followed by a version as the citation's version ("NIST SP 800-218 (SSDF 1.1)" reads edition 1.1), one finding changed when measured over the corpus at main: the UNPINNED report for `dev-security/standard-jakarta-ee-application-security.md:269` was removed (UNPINNED 727 to 726 occurrences), and no other finding changed.
 
 ## Deliberately broad fence screens
 Every engine that opens or closes a fenced region (the shared `aiqt_corpus.is_fence_line` toggle and the marker-aware parsers) reads a top-level backtick or tilde marker only after zero to three spaces of indent, as CommonMark does. The deliberately broad fence screens differ: each matches a fence-shaped line at any indentation, four or more columns or a tab included, and none decides which lines are fenced code. They are:
@@ -128,7 +128,7 @@ non-empty strings, a known class, titles that differ), reports a linked header w
 field or a repeated one in the metadata head, reports a baseline entry that matched no readable
 row (a warning when `title_baseline_partial` is set) and reports a run that compared no title.
 The class names, the title field and the baseline stay project configuration.
-Until the earlier repository's 2026-10-22 change that added the Title comparator, a linked document that was not
+Until the 2026-10-22 change that added the Title comparator, a linked document that was not
 valid UTF-8 raised an uncaught `UnicodeDecodeError`; such a document is now a per-row finding
 (`cannot read linked document`).
 
@@ -293,11 +293,13 @@ parameters, `__all__`, or a binding by augmented assignment, a `type` statement 
 `try`, `with`, `for`, `while` or `match` block is not seen as public surface; the level of
 replacing a counted name with such a binding, with an annotation without a value or with an
 import alias is the matching row of `_RELEASE_CASES`. A maintainer-approved row in
-`core/release-waivers.toml` can waive one exact upward transition. When the mode was added in the
-earlier repository on 2026-09-26, the manifest version was re-baselined from 0.6.0 to 0.6.80 under such a waiver,
+`core/release-waivers.toml` can waive one exact upward transition. When the mode was added on 2026-09-26,
+the manifest version was re-baselined from 0.6.0 to 0.6.80 under such a waiver,
 covering 79 earlier pack changes that had shipped without a bump, plus that change.
 
 ## Release history
+- **0.25.2:** words only. Comments, docstrings and this file tell earlier behaviour in shorter words;
+  no engine, clause or finding changes.
 - **0.25.1:** the message of gate 57 (`tools/gate_lint_todo_marked_done.py`) says that the closure of an
   item goes into your own closure record. What the gate finds does not change.
 - **0.25.0:** gates 21 and 22 (`tools/gate_lint_secrets_in_content.py`,
@@ -399,20 +401,20 @@ covering 79 earlier pack changes that had shipped without a bump, plus that chan
 The startup census of `.claude/skills/corpus-management/tools/check-claude-md-size.py` counts
 `.claude/CLAUDE.md` and the unscoped files under `.claude/rules/` only. It does not count skill
 discovery metadata, such as the name and description in the frontmatter of the generated
-`.claude/skills/corpus-management/SKILL.md`. In the earlier repository's 2026-10-23 change that added the skill, its
+`.claude/skills/corpus-management/SKILL.md`. In the 2026-10-23 change that added the skill, its
 name-plus-description source metadata measured 287 characters, its frontmatter block 347
 characters and the whole generated file 2545 characters, and the counted startup census was
-unchanged. In the earlier repository's 2026-10-25 change that moved the rule index into the skill, the startup census
+unchanged. In the 2026-10-25 change that moved the rule index into the skill, the startup census
 fell from 233014 to 227391 characters (139 to 138 files; 227529
 once that change was combined with the quotation policy change): moving the index removed 5904 characters, and
 the `.claude/CLAUDE.md` sentence pointing corpus work to the skill added 281; the ceiling moved
-from 233300 to 228150. A 2026-10-25 change in the earlier repository to the skill description added 100 characters of discovery
+from 233300 to 228150. A 2026-10-25 change in the past to the skill description added 100 characters of discovery
 metadata: the name-plus-description source lines grew from 287 to 387 characters, the
 frontmatter block from 347 to 447 and the whole generated skill file from 2555 to 2758. These
 figures count the source metadata, not the text the harness injects, and the census may not
 measure every startup surface.
 
-One measured change in advisory output is also recorded. In the earlier repository's 2026-10-01 change that moved
+One measured change in advisory output is also recorded. In the 2026-10-01 change that moved
 gate 66's engine onto the shared `aiqt_corpus.is_fence_line` predicate, which accepts a fence
 only after zero to three spaces of indent, an advisory reference audit that consumes that predicate
 (not a CI gate; it exits 0 on every reporting path) began to scan lines of one archived
@@ -420,37 +422,37 @@ validation sweep that indented traceback tildes had fence-masked. That added 49 
 missing, 16 ambiguous and 3 existing) and removed none; every gated check's output was
 unchanged.
 
-In the earlier repository's 2026-10-17 change that bounded gate 2's three spelling checks by ASCII letters instead of `\b`, the new bounds found only the
+In the 2026-10-17 change that bounded gate 2's three spelling checks by ASCII letters instead of `\b`, the new bounds found only the
 `normalised_section` and `normalised_section_or_artefact` dedupe keys in two guardrail skills in
 gate 2's scope, now `normalized_section` and `normalized_section_or_artefact`; the `ensure` bound
-found nothing new. In the earlier repository's 2026-10-27 change that made gate 18 recognize Canadian federal
+found nothing new. In the 2026-10-27 change that made gate 18 recognize Canadian federal
 instrument identifiers (CCCS publication numbers, the TBS SPIN number form and the CCCS baseline
-title) as external-framework names, the earlier repository's main corpus had no gate 18 finding before or after; on the
+title) as external-framework names, the earlier main corpus had no gate 18 finding before or after; on the
 head of one corpus pull request, the 19 findings that the CCCS publications and the baseline
 title raised before the change were no longer reported, and the head of another had no finding
-before or after. In the earlier repository's 2026-10-27 change that made gate 30 group a run by the rendered
+before or after. In the 2026-10-27 change that made gate 30 group a run by the rendered
 paragraph, the corpus had no gate 30 finding before or after.
 
-Earlier defects, each since corrected, are also recorded. Before the earlier repository's 2026-10-13 change, the
+Earlier defects, each since corrected, are also recorded. Before the 2026-10-13 change, the
 denylist reasons in `defaults/grc/citations.toml` expanded three CSA CCM domains in forms that did
 not match the CSA CCM v4.1 domain titles: `CCM GRM` as "Governance, Risk, Compliance", `CCM EKM`
 as "Cryptography, Encryption, Key Management" and `CCM TIM` as "Threat and Vulnerability
-Management". Before the earlier repository's 2026-10-16 changes, the COBIT 2019 objective-title engine (gate 73)
+Management". Before the 2026-10-16 changes, the COBIT 2019 objective-title engine (gate 73)
 recognized only titles opening with Manage, Managed, Ensure or Ensured, and the todo-marked-done
-engine's rotation message (gate 57) named the retired private-sibling location instead of the
-operational store. Before the earlier repository's 2026-10-21 change, the per-document NIST CSF control-code engine
+engine's rotation message (gate 57) named an old location instead of the
+operational store. Before the 2026-10-21 change, the per-document NIST CSF control-code engine
 (gate 54) passed a Category followed by U+FE58, U+2E3A, U+2E3B, U+058A or U+2043 and digits as the
-bare Category instead of checking it as a Subcategory. Before the earlier repository's 2026-10-24 change, the gate 2
+bare Category instead of checking it as a Subcategory. Before the 2026-10-24 change, the gate 2
 description in the audit-programme specification and the language engine's module docstring
 enumerated the verbatim texts that the `ensure that` check exempts instead of pointing to the
 `verbatim_ensure_titles` field, an enumeration that went stale whenever the field changed. Before
-the earlier repository's 2026-10-25 change that moved the rule index into the skill, the skill description named corpus
+the 2026-10-25 change that moved the rule index into the skill, the skill description named corpus
 documents but not every file a corpus gate scans, so it did not cover files outside the corpus
 document set such as `.working/TODO.md` (gate 57) and `README.md` and `CONTRIBUTING.md` (gate 67).
-Until the earlier repository's 2026-11-08 change, the `COBIT 2025` path exemptions in `defaults/grc/citations.toml`
+Until the 2026-11-08 change, the `COBIT 2025` path exemptions in `defaults/grc/citations.toml`
 listed the `.project-governance` path, the registers directory's pre-move name.
 
-In the earlier repository, transfer parity was measured as gate engines moved into the pack. Each gate ran clean with 0
+In the past, transfer parity was measured as gate engines moved into the pack. Each gate ran clean with 0
 findings after its move, on 511 files for gates 14 and 17, 510 files for gates 15 and 25, 509
 files for gate 18, and 771, 769, 773, 779 and 473 files for gates 21, 22, 23, 24 and 20. The
 engines of those gates moved byte-identical, except gate 22's, whose check output stayed

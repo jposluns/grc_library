@@ -17,8 +17,8 @@ Why the existing gates leave a gap:
   - Gate 31 (document-date-staleness) compares the Date against the
     file's most-recent commit date but tolerates a 1-day lag (to absorb
     timezone-boundary commits). The recurring residue this gate targets
-    ("Version bumped, Date left one day stale", observed in the earlier
-    repository on the audit-programme spec and on the pack README) falls
+    ("Version bumped, Date left one day stale", observed in the past
+    on the audit-programme spec and on the pack README) falls
     inside that 1-day tolerance, so gate 31 passes it.
 
 This gate is *delta-scoped*: it inspects only the files a PR changed
@@ -145,13 +145,13 @@ EXEMPT_PREFIXES: tuple[str, ...] = (
 # treated as a missing canonical line, a FAIL for a bumped file,
 # as under the retired private regex. One finding-text delta:
 # a shape-valid but calendar-invalid Date (e.g. 2026-02-30)
-# in the earlier repository drew its own "not a valid ISO
+# in the past drew its own "not a valid ISO
 # date" message; it now folds into the missing-canonical-line
 # message. The failing exit is the same either way for a file
 # a range commit touched. The parse also moved AHEAD of the
 # defensive no-range-commit skip: a calendar-invalid Date on a
-# diff-listed file no range commit touched (a merge artefact) in
-# the earlier repository hit that silent skip first and passed;
+# diff-listed file no range commit touched (a merge artefact) in the past
+# hit that silent skip first and passed;
 # it now fails loud on the Date before the skip is reached.
 
 
@@ -238,8 +238,8 @@ def bump_commit_date_utc(merge_base: str, head: str, path: str) -> datetime.date
     git not running at all (OSError) or output the locale codec cannot
     decode (UnicodeDecodeError) is not that answer, so it propagates for
     main() to refuse with exit 2; so does a nonzero exit (CalledProcessError)
-    and a stamp that is not an ISO 8601 date (ValueError), which in the
-    earlier repository read as that answer and skipped the file unchecked."""
+    and a stamp that is not an ISO 8601 date (ValueError), which in the past
+    read as that answer and skipped the file unchecked."""
     stamp = git(
         "log",
         "-1",

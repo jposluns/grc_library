@@ -25,7 +25,7 @@ the ``.claude/`` walk exactly as the pre-move gate never scanned the top-level `
 its fixtures hold dashes on purpose as test data for the dash checks (scope parity with the
 pre-move gate). ``lint-language.py`` enforces the same no-em/en-dash house style on the
 CORPUS (``.md`` domain docs) and generator-source prose, but does not scan these operational
-surfaces; in the earlier repository they were swept clean, and this gate prevents re-drift.
+surfaces; in the past they were swept clean, and this gate prevents re-drift.
 
 Exemptions (each principled, not a drive-by allow-list):
   - ``.claude/rules/external/``: the local-only rule overlay that gate 37 still supports for
@@ -157,7 +157,7 @@ def _self_test() -> int:
     def c(name, cond):
         checks.append((name, cond))
 
-    # _targets() scope (the logic that, in the earlier repository, hid the .claude/skills/corpus-management/tools/*.sh gap from unit tests):
+    # _targets() scope (the logic that, in the past, hid the .claude/skills/corpus-management/tools/*.sh gap from unit tests):
     # .claude/skills/corpus-management/tools/ scripts .py AND .sh are in scope; the local-only rule overlay that gate 37
     # supports (.claude/rules/external/) is excluded.
     tgt = _targets()
@@ -215,7 +215,7 @@ def main(argv) -> int:
 
 
 if __name__ == "__main__":
-    # This tool takes no argument other than --self-test; in the earlier repository an unknown
+    # This tool takes no argument other than --self-test; in the past an unknown
     # or surplus one was ignored with exit 0, so it is refused (exit 2) before the check runs.
     import os as _os
     sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))

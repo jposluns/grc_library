@@ -2,8 +2,8 @@
 
 **Document Title:** Mexico Privacy Regulatory Requirements\
 **Document Type:** Annex\
-**Version:** 0.0.5\
-**Date:** 2026-12-30\
+**Version:** 0.1.0\
+**Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/annex-privacy-jurisdiction-index.md`](../annex-privacy-jurisdiction-index.md), [`privacy/policy-privacy-and-data-governance.md`](../policy-privacy-and-data-governance.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](../procedure-privacy-impact-and-cross-border-transfer.md), [`privacy/jurisdictions/annex-privacy-latin-america.md`](annex-privacy-latin-america.md), [`compliance/register-global-regulatory-applicability.md`](../../compliance/register-global-regulatory-applicability.md)\
@@ -45,7 +45,7 @@ The controlling text is the LFPDPPP itself; where this annex states an obligatio
 
 ## Data-subject rights (ARCO)
 
-The LFPDPPP grants the data subject the ARCO rights (Articles 21 to 34): **acceso** (access), **rectificación** (rectification), **cancelación** (cancellation), and **oposición** (opposition), plus the right to revoke consent. The responsable must communicate its determination on an ARCO request within a maximum of **twenty business days** from receipt (Articles 2(VIII) and 31), and, if the request is well founded, give effect to it within fifteen business days after that answer. Each period can be extended once by the same length where the circumstances justify it (Article 31). The 2025 law preserves the ARCO framework of the prior regime while reassigning the oversight and appeal functions to the Secretaría. A distinct limb of the opposition right (Article 26, fracción II) lets the data subject object where their personal data are subject to automated processing that produces unwanted legal effects or significantly affects their interests, rights, or freedoms and is intended to evaluate, without human intervention, personal aspects such as professional performance, economic situation, health, or behaviour.
+The LFPDPPP grants the data subject the ARCO rights (Articles 21 to 34): **acceso** (access), **rectificación** (rectification), **cancelación** (cancellation), and **oposición** (opposition), plus the right to revoke consent. The responsable must communicate its determination on an ARCO request within a maximum of **twenty business days** from receipt (Articles 2(VIII) and 31), and, if the request is well founded, give effect to it within fifteen business days after that answer. Each period can be extended once by the same length where the circumstances justify it (Article 31). The request is free, except for the costs that Article 34 allows. A refusal needs a ground of Article 33, covers only the part concerned, and is given with its reason within the same periods (see section 3 of the [Data Subject Rights Management Procedure](../procedure-data-subject-rights-management.md)). The 2025 law preserves the ARCO framework of the prior regime while reassigning the oversight and appeal functions to the Secretaría. A distinct limb of the opposition right (Article 26, fracción II) lets the data subject object where their personal data are subject to automated processing that produces unwanted legal effects or significantly affects their interests, rights, or freedoms and is intended to evaluate, without human intervention, personal aspects such as professional performance, economic situation, health, or behaviour.
 
 ---
 

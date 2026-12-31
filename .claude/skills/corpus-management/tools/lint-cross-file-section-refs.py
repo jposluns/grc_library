@@ -7,7 +7,7 @@ via a binding declaration, a file-wide "Section numbers below refer to that
 standard." sentinel after which bare §N references bind to the declared target.
 When the target is renumbered, such references silently go stale; the
 intra-document gate deliberately filters cross-document context out, so this
-class was gate-blind (escaped-miss clusters in the earlier repository motivated this
+class was gate-blind (escaped-miss clusters in the past motivated this
 gate). The names phase (gate 65, lint-cross-file-section-names.py) layers
 title-fit checking on top of this gate's number-existence checking.
 

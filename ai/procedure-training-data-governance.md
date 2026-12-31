@@ -2,8 +2,8 @@
 
 **Document Title:** Training Data Governance Procedure\
 **Document Type:** Procedure\
-**Version:** 0.1.0\
-**Date:** 2026-12-30\
+**Version:** 0.2.0\
+**Date:** 2026-12-31\
 **Owner:** AI Data Steward\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/standard-ai-security-and-risk.md`](standard-ai-security-and-risk.md), [`ai/standard-ai-model-risk.md`](standard-ai-model-risk.md), [`ai/template-dataset-datasheet.md`](template-dataset-datasheet.md), [`ai/register-model-registry.md`](register-model-registry.md), [`ai/procedure-ai-system-impact-assessment.md`](procedure-ai-system-impact-assessment.md), [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md), [`privacy/standard-pseudonymization-and-anonymization.md`](../privacy/standard-pseudonymization-and-anonymization.md), [`privacy/procedure-data-subject-rights-management.md`](../privacy/procedure-data-subject-rights-management.md)\
@@ -81,11 +81,12 @@ Before any training, fine-tuning, or RL pipeline consumes the dataset:
 
 | Approval | Trigger | Approver |
 | --- | --- | --- |
-| Dataset acceptance | Every new dataset or material refresh | AI Data Steward with Data Protection Officer co-sign if personal data; Legal Counsel co-sign if licensed corpus |
+| Dataset acceptance | Every new dataset or material refresh | AI Data Steward; if personal data, also whoever is responsible for the data use, with the Data Protection Officer's advice recorded; where the residual risk remains high or critical, or the Data Protection Officer advises against the data use, the Executive Committee decides instead of that person, with a written reason (Step 5.1 of the [Privacy Impact and Cross-Border Transfer Procedure](../privacy/procedure-privacy-impact-and-cross-border-transfer.md)); Legal Counsel co-sign if licensed corpus |
 | Data-quality readiness | Every new dataset or material refresh, before the training pipeline consumes it | AI Data Steward, per the [AI Data Quality and Readiness Validation Standard](standard-ai-data-quality-and-readiness-validation.md) readiness sign-off gate |
 | Use-case fit | Per training run | Service owner |
 | Risk assessment | High-risk training run (e.g. foundation-model-scale, regulated-sector model, agentic system), or any run in scope of CCPA Article 10 (personal information used to train significant-decision ADMT or covered recognition/profiling technology, section 7150(b)(6)), which mandates a documented assessment before processing begins (section 7155(a)(1)) | AI Governance Council |
 | Sustainability check | High-compute training | Per the sustainability framework |
+| Model-inversion and membership-inference risk: can the model give away its training data, or who was in it | After training, before the model is released | Data Protection Officer assesses the risk; the release is conditional on the outcome (section 5.5, item 2, of the [Pseudonymization and Anonymization Standard](../privacy/standard-pseudonymization-and-anonymization.md)) |
 
 ### Step 5: Lineage tracking
 
