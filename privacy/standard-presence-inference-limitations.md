@@ -2,7 +2,7 @@
 
 **Document Title:** Presence Inference Limitations Standard\
 **Document Type:** Standard\
-**Version:** 0.3.0\
+**Version:** 0.3.1\
 **Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -120,7 +120,7 @@ The following are prohibited:
 
 ### 5.5 Retention and minimization
 
-Presence and presence-derived data is retained only as long as necessary for its stated purpose and is then destroyed or de-identified, per the [Data Retention Schedule](../governance/register-data-retention-schedule.md) and the parent policy (Section 8). Retention periods are organization-defined and recorded in the retention schedule; they are not prescribed by this standard or attributed to any external standard. The same period holds for copies in the SIEM, as "Workforce monitoring records in the SIEM" in section 3 of the retention schedule sets out.
+Presence and presence-derived data is retained only as long as necessary for its stated purpose and is then destroyed, or made anonymous where section 8 of the [Records Retention and Destruction Standard](../governance/standard-records-retention-and-destruction.md) allows it, per the [Data Retention Schedule](../governance/register-data-retention-schedule.md) and the parent policy (Section 8). Retention periods are organization-defined and recorded in the retention schedule; they are not prescribed by this standard or attributed to any external standard. The same period holds for copies in the SIEM, as "Workforce monitoring records in the SIEM" in section 3 of the retention schedule sets out.
 
 ---
 

@@ -2,7 +2,7 @@
 
 **Document Title:** Key Escrow and Recovery Procedure\
 **Document Type:** Procedure\
-**Version:** 2.3.0\
+**Version:** 2.4.0\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -82,12 +82,14 @@ The category determines the escrow design (for the keys in the category that may
 | --- | --- | --- |
 | User locked out of their own encrypted device | Category 1 | IT service desk per the documented self-service workflow |
 | Departed employee's encrypted device requires recovery of business-critical data | Category 1 | Request by HR or IT Operations; CISO or delegate approval; Legal Counsel notified; the person is told before the review, the review is limited, and private messages stay out of it, as items 7.5.3, 7.5.4, and 8.5.1 of the [Onboarding and Offboarding Procedure](procedure-onboarding-and-offboarding.md) set |
-| Investigation requires access to a specific user's encrypted material under documented lawful basis | Category 1 | Request by the investigator; Legal Counsel approval; approval of whoever is responsible for the data use, who is not the investigator, with the Data Protection Officer's advice recorded; where the residual risk to individuals remains high or critical, or the Data Protection Officer advises against the recovery, the Executive Committee decides instead of that person, with a written reason (Step 5.1 of the [Privacy Impact and Cross-Border Transfer Procedure](../privacy/procedure-privacy-impact-and-cross-border-transfer.md)); investigation per the security incident response procedure. Where the data is needed at once, "Investigation that cannot wait" below this table applies |
+| Investigation requires access to a specific user's encrypted material under documented lawful basis | Category 1 | Request by the investigator; Legal Counsel approval; approval of whoever is responsible for the data use, who is not the investigator, with the Data Protection Officer's advice recorded; where the residual risk to individuals remains high or critical, or the Data Protection Officer advises against the recovery, the Executive Committee decides instead of that person, with a written reason (Step 5.1 of the [Privacy Impact and Cross-Border Transfer Procedure](../privacy/procedure-privacy-impact-and-cross-border-transfer.md)); where that person is the one under suspicion, or a close colleague, "The person under suspicion" below this table applies; investigation per the security incident response procedure. Where the data is needed at once, "Investigation that cannot wait" below this table applies |
 | Service-account secret loss preventing automated workflow | Category 2 | Request by the service owner; approval per the Category 2 routine row of the dual-control matrix in Section 4; secret rotated rather than recovered where rotation is feasible; no person reads the secret, except in an emergency (the Access row for Category 2 in Section 2) |
 | Material customer-impacting outage where a known secret is the blocker | Category 2 | Request by the responder performing the recovery; approval by a different person: the Incident Commander or, for security P1 and P2 before an Incident Commander is assigned, the interim technical authority (Security Incident Response Procedure §2.2), or, for a security P3 or P4 with no Incident Commander assigned, the CISO or delegate, or, for an outage handled as an IT operations incident under the IT Service Management Framework, the CIO or CISO; an Incident Coordinator, where appointed, coordinates only and does not approve the recovery |
 | Production payment-related key requires recovery (lost or corrupted) | Category 3 | Joint approval by CISO and CIO and Finance; PCI DSS implications reviewed |
 | CA root or code-signing root recovery | Category 3 | Joint approval by CISO and CIO; documented ceremony |
 | Disaster recovery testing | Categories 1, 2, and 3 | Per the resilience testing schedule; non-production keys preferred where possible |
+
+**The person under suspicion.** Whoever is responsible for the data use may be the person under suspicion, or a close colleague. The Executive Committee then takes the place of that person in the table and in the look on the next working day below. Neither the person under suspicion nor the close colleague is told of the investigation for this approval, and a member of the Committee who is one of them takes no part.
 
 **Investigation that cannot wait.** Where an investigation needs the data at once and there is no time for the approvals in the table:
 
@@ -106,7 +108,7 @@ Recovery is the exception; rotation is the default. Where rotation is feasible w
 | --- | --- |
 | Category 1 routine self-service | Single authorized role with logged action; user-side authentication |
 | Category 1 departed-employee recovery | Two roles: requester (HR or IT Operations) and approver (CISO or delegate); logged action |
-| Category 1 investigation recovery | Three approvals: requester (investigator), Legal Counsel, and whoever is responsible for the data use or, where Section 3 says so, the Executive Committee; the Data Protection Officer's advice recorded; logged action. Where the data is needed at once, Legal Counsel alone approves first, and whoever is responsible for the data use and the Data Protection Officer look at it on the next working day and can stop it; where the decision is the Executive Committee's, the access ends until the Committee has decided (Section 3) |
+| Category 1 investigation recovery | Three approvals: requester (investigator), Legal Counsel, and whoever is responsible for the data use or, where Section 3 says so (also where that person is the one under suspicion, or a close colleague), the Executive Committee; the Data Protection Officer's advice recorded; logged action. Where the data is needed at once, Legal Counsel alone approves first, and whoever is responsible for the data use and the Data Protection Officer look at it on the next working day and can stop it; where the decision is the Executive Committee's, the access ends until the Committee has decided (Section 3) |
 | Category 2 routine | Two roles: requester (service owner) and approver (security operations lead); logged action. The secret goes from its store back to the service, and no person reads it; a person reads it only in an emergency (the Access row for Category 2 in Section 2) |
 | Category 2 incident | Documented within the incident timeline; two roles: the responder performing the recovery as requester and, as approver, a different person: the Incident Commander or, for security P1 and P2 before an Incident Commander is assigned, the interim technical authority (Security Incident Response Procedure §2.2), or, for a security P3 or P4 with no Incident Commander assigned, the CISO or delegate, or, for an outage handled as an IT operations incident under the IT Service Management Framework, the CIO or CISO; logged action; an Incident Coordinator, where appointed, coordinates only and does not approve the recovery |
 | Category 3 | Joint approval by CISO and CIO, with Finance also approving a production payment-related key; documented ceremony with at minimum three custodians and one independent observer; recorded and retained as Section 5 sets. Each custodian of a payment-related key acknowledges the duties of a custodian in writing or electronically (PCI DSS v4.0.1, requirement 3.7.8) |
@@ -204,7 +206,7 @@ Where the affected key is in scope of the post-quantum cryptography roadmap, whi
 | Activity | Cadence |
 | --- | --- |
 | Escrow service health check | Quarterly |
-| Recovery test (non-disaster) | Quarterly for Category 1; annually for Category 2; per the ceremony cadence for Category 3 |
+| Recovery test (non-disaster) | Quarterly for Category 1; once a year for Categories 2 and 3, for Category 3 with a trial key where possible |
 | Recovery-record completeness audit | Quarterly |
 | Independent assurance over the procedure | Annual for Category 3 operations; every two years for Categories 1 and 2 |
 | Metric reporting | Quarterly to the CISO; aggregate annual report to the Executive Sponsor |

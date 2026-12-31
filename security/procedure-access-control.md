@@ -2,7 +2,7 @@
 
 **Document Title:** Access Control Procedure\
 **Document Type:** Procedure\
-**Version:** 1.6.0\
+**Version:** 1.7.0\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
@@ -62,13 +62,13 @@ Applies to all access to organizational systems including cloud platforms, on-pr
 
 1.2.4 Auto-escalation and auto-decline events are logged in the ITSM portal and reviewed by the CISO quarterly as part of the access-control programme metrics.
 
-1.3 Privileged access (administrative rights, root/sudo, domain admin) requires additional approval from the CISO or the Delegated Security Lead defined in the roles table above.
+1.3 Privileged access (administrative rights, root/sudo, domain admin) requires additional approval from the CISO or the Delegated Security Lead defined in the roles table above. Before somebody who already works here gets it, the earlier background check is looked at again (section 6, item 5 of the [Personnel Security Screening Standard](standard-personnel-security-screening.md)). For an emergency, see 1.4.
 
-1.4 Emergency access requests may be approved verbally only when (a) a declared incident response is **active and classified as P1 or P2 severity** under [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md), or (b) the delay imposed by ITSM-portal submission would itself cause **material business or safety harm**. The approver in either case is the CISO or the Delegated Security Lead, and never the person who receives the access.
+1.4 Emergency access requests may be approved verbally only when (a) a declared incident response is **active and classified as P1 or P2 severity** under [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md), or (b) the delay imposed by ITSM-portal submission would itself cause **material business or safety harm**. The approver in either case is the CISO or the Delegated Security Lead, and never the person who receives the access. For people who may need privileged access in an emergency, the earlier background check is looked at in advance where possible. Where that has not been done, the approver may give the access without it, only for the time of the emergency; Human Resources then looks at the check without delay, and the CISO sees every adverse finding (the same item 5).
 
 > **Sample-data note**: "P1 or P2 severity" reflects this template's incident-severity tier model (four tiers P1 through P4, with P1 being most severe). Adopters with a different severity model (e.g., Critical / High / Medium / Low) must substitute the equivalent top-two severity bands. "Material business or safety harm" means the delay would, on its own, more likely than not cause an outcome that would itself trigger a P1 or P2 incident under the adopter's incident-severity policy (e.g., demonstrable risk of regulated-data exposure, safety incident, customer-facing outage exceeding the adopter's SLA-breach threshold).
 
-1.4.1 Verbal approval must be formalized by the approver as an ITSM ticket within 24 hours of grant, with the trigger condition, the named approver, the granted access, and the access expiry recorded. The access ends at the latest 24 hours after the grant, unless the independent person named in advance extends it before then, each time by 24 hours at most (sections 4.4 and 4.5 of the [Emergency Authority Standard](../governance/standard-emergency-authority.md)).
+1.4.1 Verbal approval must be formalized by the approver as an ITSM ticket within 24 hours of grant, with the trigger condition, the named approver, the granted access, and the access expiry recorded. The access ends with the emergency, and at the latest 24 hours after the grant, unless it is extended before then, each time by 24 hours at most: the first two times by the independent person named in advance, and from the third time on by the Executive Committee. When the access starts, an alert goes at once to somebody independent (sections 4.1, 4.4, and 4.5 of the [Emergency Authority Standard](../governance/standard-emergency-authority.md)).
 
 1.4.2 If verbal-approval access has not been formalized within 24 hours, the Identity Team must revoke the access at the 24-hour mark and notify the CISO. **Escalation**: if the Identity Team has not acknowledged the revocation requirement within 30 minutes of the 24-hour mark (as evidenced by an ITSM ticket update or chat acknowledgement), the SOC escalates to the SOC L2 on-call (or equivalent second-tier security operations role). If the L2 has not acknowledged within a further 30 minutes, the SOC escalates to the CISO directly. Re-grant of access requires the standard request-and-approval flow under §1.1.
 

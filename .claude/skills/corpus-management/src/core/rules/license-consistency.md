@@ -26,5 +26,7 @@ no file is not a finding. A missing, unreadable or malformed map stops the check
 with an error.
 
 When you add a file, check that the map gives it the right licence. Put a file
-under the tool licence only when it is the project's own work and holds no text,
-titles or lists from another publisher.
+under the tool licence only when it is the project's own work. It may hold titles,
+identifiers or single sentences of another publisher: the licence covers the
+project's part, and the publisher's words stay the publisher's. Do not copy a full
+paragraph of another publisher into it.

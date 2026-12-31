@@ -2,7 +2,7 @@
 
 **Document Title:** Authentication and Password Management Standard\
 **Document Type:** Standard\
-**Version:** 2.4.0\
+**Version:** 2.5.0\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -46,8 +46,8 @@ To establish consistent, risk-proportionate authentication controls that reduce 
 
 | Parameter | Requirement |
 | --- | --- |
-| Minimum length | 14 characters for standard accounts; 20 characters for privileged accounts. The passcode of a phone or tablet follows "Phones and tablets" in section 4 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md). |
-| Complexity | Must include characters from at least 3 of: uppercase, lowercase, numerals, special characters. Passphrases are preferred over complex short passwords. **Adopter awareness:** NIST SP 800-63B Rev. 4 §3.1.1.2 prohibits verifiers from imposing character-composition rules and instead emphasizes sufficient length, screening the full password against a blocklist of common, expected, or compromised values, and forced change when compromise is evidenced. The 3-of-4 requirement above is therefore a deliberate organizational divergence from NIST guidance. |
+| Minimum length | 14 characters for standard accounts; 20 characters for privileged accounts. The passcode of a phone or tablet follows "Phones and tablets" in section 4 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md). A short code that opens only the one laptop on which it was set (a device PIN) has at least 6 digits; simple and repeated codes, such as 123456, are refused, and at most 10 failed attempts are allowed, which the key hardware of the laptop counts. Where the key hardware does not count them, the code has the minimum length for passwords. |
+| Complexity | Does not apply to the short code of a laptop above. Must include characters from at least 3 of: uppercase, lowercase, numerals, special characters. Passphrases are preferred over complex short passwords. **Adopter awareness:** NIST SP 800-63B Rev. 4 §3.1.1.2 prohibits verifiers from imposing character-composition rules and instead emphasizes sufficient length, screening the full password against a blocklist of common, expected, or compromised values, and forced change when compromise is evidenced. The 3-of-4 requirement above is therefore a deliberate organizational divergence from NIST guidance. |
 | Prohibited passwords | Banned via enterprise password protection service (common passwords, company name variants, sequential patterns). Dictionary words as sole content are prohibited. |
 | Hints and security questions | No password hint is shown to anybody who is not logged in. Security questions, such as the name of a first pet, are not used. |
 | Check | The whole password is asked for and checked, not only some of its characters. |
@@ -79,7 +79,7 @@ MFA is enforced at the enterprise identity provider Conditional Access layer.
 
 Cloud and productivity sessions must be governed by Conditional Access sign-in-frequency and application session policies:
 - Maximum session lifetime before re-authentication: 8 hours for standard users; privileged-role activations are governed by the [Privileged Access Management Standard](standard-privileged-access-management.md) §4.2 (the single authoritative source for that maximum).
-- Cloud sessions on managed devices must expire after 15 minutes of inactivity, enforced through application session policy alongside Conditional Access sign-in-frequency controls. Endpoint auto-lock must remain at a maximum of 5 minutes.
+- Cloud sessions on managed devices must expire after 15 minutes of inactivity, enforced through application session policy alongside Conditional Access sign-in-frequency controls. Endpoint auto-lock must remain at a maximum of 5 minutes, and of 2 minutes on phones and tablets.
 - Persistent browser sessions are disabled for high-sensitivity applications.
 
 ---

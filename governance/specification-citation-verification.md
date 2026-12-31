@@ -2,8 +2,8 @@
 
 **Document Title:** Citation Verification Specification\
 **Document Type:** Specification\
-**Version:** 1.3.1\
-**Date:** 2026-12-30\
+**Version:** 1.3.2\
+**Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/register-canonical-citations.md`](register-canonical-citations.md), [`governance/template-citation-verification-worklist.md`](template-citation-verification-worklist.md), [`governance/register-document-index-and-classification.md`](register-document-index-and-classification.md), [`.claude/skills/corpus-management/tools/lint-standards-currency.py`](../.claude/skills/corpus-management/tools/lint-standards-currency.py), [`governance/specification-ingestion.md`](specification-ingestion.md)\
@@ -191,7 +191,7 @@ The fenced `json citation-publishers` block at the end of this section is the so
 | ISACA | `isaca.org` | COBIT. |
 | MITRE | `attack.mitre.org`, `cve.mitre.org`, `cwe.mitre.org`, `atlas.mitre.org` | ATT&CK, ATLAS, CVE, CWE. |
 | NIST FedRAMP | `fedramp.gov` | FedRAMP. |
-| US Federal | `federalregister.gov`, `ecfr.gov`, `congress.gov`, `whitehouse.gov`, `cisa.gov`, `tsa.gov`, `dhs.gov`, `hhs.gov`, `ftc.gov`, `sec.gov`, `govinfo.gov`, `cbp.gov`, `dodcio.defense.gov` | US federal regulation, directives, and public laws (govinfo.gov is the US GPO public-law repository: HITECH, SOX; ecfr.gov is the Electronic Code of Federal Regulations, e.g. CMMC 32 CFR 170; cbp.gov is US Customs and Border Protection, for the CTPAT Minimum Security Criteria; dodcio.defense.gov is the DoD CIO, for CMMC program documentation). |
+| US Federal | `federalregister.gov`, `ecfr.gov`, `congress.gov`, `whitehouse.gov`, `cisa.gov`, `tsa.gov`, `dhs.gov`, `hhs.gov`, `ftc.gov`, `sec.gov`, `govinfo.gov`, `cbp.gov`, `dodcio.defense.gov`, `federalreserve.gov` | US federal regulation, directives, and public laws (govinfo.gov is the US GPO public-law repository: HITECH, SOX; ecfr.gov is the Electronic Code of Federal Regulations, e.g. CMMC 32 CFR 170; cbp.gov is US Customs and Border Protection, for the CTPAT Minimum Security Criteria; dodcio.defense.gov is the DoD CIO, for CMMC program documentation; federalreserve.gov, added 2026-12-31, is the Board of Governors of the Federal Reserve System, for its supervision letters such as SR 26-2). |
 | EU | `eur-lex.europa.eu`, `digital-strategy.ec.europa.eu`, `enisa.europa.eu`, `europa.eu` | EU regulations, directives, ENISA; europa.eu covers the other EU institution hosts the corpus cites, such as the European Commission and the EDPB. |
 | UK | `legislation.gov.uk`, `ico.org.uk`, `ncsc.gov.uk`, `gov.uk` | UK regulation and ICO/NCSC; gov.uk is the UK government parent domain. |
 | Canada | `laws-lois.justice.gc.ca`, `gazette.gc.ca`, `priv.gc.ca`, `cyber.gc.ca`, `tbs-sct.canada.ca`, `osfi-bsif.gc.ca`, `ola.org`, `dgc-cgn.org`, `canada.ca`, `parl.ca` | Canadian federal regulation and OPC; Treasury Board (TBS Directive on Automated Decision-Making); OSFI (Guideline E-23); Legislative Assembly of Ontario (Bill 194 / Enhancing Digital Security and Trust Act); Digital Governance Council / DGSI (CAN/DGSI 101:2025); Government of Canada parent domain (canada.ca); Parliament of Canada (parl.ca). |
@@ -211,7 +211,7 @@ The fenced `json citation-publishers` block at the end of this section is the so
 | Switzerland | `admin.ch`, `edoeb.admin.ch` | Swiss nFADP. |
 | China | `npc.gov.cn`, `cac.gov.cn` | Chinese regulation (PIPL; CAC cross-border data provisions). |
 | Saudi Arabia | `sdaia.gov.sa` | Saudi PDPL. |
-| US States and localities | `ilga.gov`, `leg.colorado.gov`, `nyc.gov`, `oag.ca.gov`, `cppa.ca.gov`, `capitol.texas.gov` | US state and municipal legislation (Illinois BIPA via the Illinois General Assembly; Colorado AI Act / SB 24-205 / SB 26-189 via the Colorado General Assembly; New York City Local Law 144 / DCWP Automated Employment Decision Tools via nyc.gov; the California CCPA statute via the Attorney General (oag.ca.gov) and the CCPA Regulations via the California Privacy Protection Agency (cppa.ca.gov); Texas TRAIGA / HB 149 via the Texas Legislature (capitol.texas.gov)). |
+| US States and localities | `ilga.gov`, `leg.colorado.gov`, `nyc.gov`, `oag.ca.gov`, `cppa.ca.gov`, `capitol.texas.gov`, `app.leg.wa.gov`, `nyassembly.gov`, `cga.ct.gov`, `delcode.delaware.gov` | US state and municipal legislation (Illinois BIPA via the Illinois General Assembly; Colorado AI Act / SB 24-205 / SB 26-189 via the Colorado General Assembly; New York City Local Law 144 / DCWP Automated Employment Decision Tools via nyc.gov; the California CCPA statute via the Attorney General (oag.ca.gov) and the CCPA Regulations via the California Privacy Protection Agency (cppa.ca.gov); Texas TRAIGA / HB 149 via the Texas Legislature (capitol.texas.gov); added 2026-12-31: the Revised Code of Washington via the Washington State Legislature (app.leg.wa.gov), New York bills and acts via the New York State Assembly (nyassembly.gov), the Connecticut General Statutes via the Connecticut General Assembly (cga.ct.gov), and the Delaware Code (delcode.delaware.gov)). |
 | Malaysia | `pdp.gov.my`, `mosti.gov.my` | Malaysia PDPA (Personal Data Protection Department); National Guidelines on AI Governance and Ethics (Ministry of Science, Technology and Innovation). |
 | OWASP | `owasp.org`, `genai.owasp.org`, `owaspsamm.org`, `cyclonedx.org` | OWASP Top 10, ASVS, SAMM, the GenAI Security Project (LLM Top 10), and the CycloneDX Bill of Materials specification (ECMA-424). |
 | LINDDUN | `linddun.org` | LINDDUN privacy threat taxonomy (KU Leuven imec-DistriNet). |
@@ -357,9 +357,10 @@ The allow-list itself is subject to the same verification discipline as register
       "sec.gov",
       "govinfo.gov",
       "cbp.gov",
-      "dodcio.defense.gov"
+      "dodcio.defense.gov",
+      "federalreserve.gov"
     ],
-    "covers": "US federal regulation, directives, and public laws (govinfo.gov is the US GPO public-law repository: HITECH, SOX; ecfr.gov is the Electronic Code of Federal Regulations, e.g. CMMC 32 CFR 170; cbp.gov is US Customs and Border Protection, for the CTPAT Minimum Security Criteria; dodcio.defense.gov is the DoD CIO, for CMMC program documentation)."
+    "covers": "US federal regulation, directives, and public laws (govinfo.gov is the US GPO public-law repository: HITECH, SOX; ecfr.gov is the Electronic Code of Federal Regulations, e.g. CMMC 32 CFR 170; cbp.gov is US Customs and Border Protection, for the CTPAT Minimum Security Criteria; dodcio.defense.gov is the DoD CIO, for CMMC program documentation; federalreserve.gov, added 2026-12-31, is the Board of Governors of the Federal Reserve System, for its supervision letters such as SR 26-2)."
   },
   {
     "publisher": "EU",
@@ -526,9 +527,13 @@ The allow-list itself is subject to the same verification discipline as register
       "nyc.gov",
       "oag.ca.gov",
       "cppa.ca.gov",
-      "capitol.texas.gov"
+      "capitol.texas.gov",
+      "app.leg.wa.gov",
+      "nyassembly.gov",
+      "cga.ct.gov",
+      "delcode.delaware.gov"
     ],
-    "covers": "US state and municipal legislation (Illinois BIPA via the Illinois General Assembly; Colorado AI Act / SB 24-205 / SB 26-189 via the Colorado General Assembly; New York City Local Law 144 / DCWP Automated Employment Decision Tools via nyc.gov; the California CCPA statute via the Attorney General (oag.ca.gov) and the CCPA Regulations via the California Privacy Protection Agency (cppa.ca.gov); Texas TRAIGA / HB 149 via the Texas Legislature (capitol.texas.gov))."
+    "covers": "US state and municipal legislation (Illinois BIPA via the Illinois General Assembly; Colorado AI Act / SB 24-205 / SB 26-189 via the Colorado General Assembly; New York City Local Law 144 / DCWP Automated Employment Decision Tools via nyc.gov; the California CCPA statute via the Attorney General (oag.ca.gov) and the CCPA Regulations via the California Privacy Protection Agency (cppa.ca.gov); Texas TRAIGA / HB 149 via the Texas Legislature (capitol.texas.gov); added 2026-12-31: the Revised Code of Washington via the Washington State Legislature (app.leg.wa.gov), New York bills and acts via the New York State Assembly (nyassembly.gov), the Connecticut General Statutes via the Connecticut General Assembly (cga.ct.gov), and the Delaware Code (delcode.delaware.gov))."
   },
   {
     "publisher": "Malaysia",

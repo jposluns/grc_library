@@ -2,7 +2,7 @@
 
 **Document Title:** Remote Working Security Standard\
 **Document Type:** Standard\
-**Version:** 1.4.0\
+**Version:** 1.4.1\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -60,7 +60,7 @@ This standard supports the Information Security Policy, the Acceptable Use Polic
 | Endpoint protection software | Enabled, current signature database, real-time scanning active |
 | Full-disk encryption | Active and verified on all storage volumes |
 | Operating system patching | Within the patch compliance window defined in the Endpoint Management and Device Compliance Procedure |
-| Screen lock | Activates after no more than 5 minutes of inactivity; requires authentication to unlock |
+| Screen lock | Activates after no more than 5 minutes of inactivity, on a phone or tablet after no more than 2; requires authentication to unlock |
 | VPN client | Installed, current version, and functional |
 | Certificate-based authentication | Device certificate provisioned and valid; used for network authentication and conditional access |
 

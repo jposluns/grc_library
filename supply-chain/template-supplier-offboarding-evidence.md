@@ -2,7 +2,7 @@
 
 **Document Title:** Supplier Offboarding Evidence Template\
 **Document Type:** Template\
-**Version:** 1.1.1\
+**Version:** 1.1.2\
 **Date:** 2026-12-31\
 **Owner:** Supplier Risk Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -78,7 +78,8 @@ Access revocation timing follows the governing supplier-exit procedure (step 5):
 | Confidential business data | Return OR destruction | As above | |
 | Trade or regulated data (e.g. BASC, customs) | Return OR destruction per the applicable retention requirement for BASC-certified data | As above | |
 | Backup copies | Destruction within the contracted retention window after the operational data is returned or destroyed | Supplier attestation; backup-system log where accessible | |
-| Embeddings, vectors, derived data | Destruction or anonymization | Supplier attestation describing the technical action | |
+| What an AI made from the data (model artefacts, embeddings and other vectors, fine-tuned weights, and evaluation data) | Transfer to organization OR destruction | Transfer: secure transfer log and the certificate of destruction for the supplier's retained copies; destruction: certificate of destruction signed by the supplier | |
+| Other derived data | Return OR destruction; making personal data anonymous counts as deletion only where Legal Counsel confirms this for the country concerned (section 8 of the [Records Retention and Destruction Standard](../governance/standard-records-retention-and-destruction.md)) | Return or destruction: as above; anonymization: Legal Counsel's confirmation and a supplier attestation describing the technical action | |
 | Logs and monitoring data | Retention per contract; destruction at end of retention | Supplier attestation | |
 | Documentation and configuration | Return or destruction | As above | |
 

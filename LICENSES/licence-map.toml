@@ -9,7 +9,8 @@
 # origin = "copied"  taken from another project or publisher; `terms` names the
 #                    file that holds or explains its licence, and that file
 #                    decides.
-# reason             why a program or settings file is not under Apache-2.0.
+# reason             why a program or settings file is not under Apache-2.0, or
+#                    what in the file the licence does not cover.
 #
 # Text that a tool writes into a document or a web page is part of that document
 # or page, and has its licence. A document or web page of the library is never
@@ -187,11 +188,13 @@ paths = [
     ".claude/skills/corpus-management/tests/fixtures/web-editions/**",
 ]
 
+# --- Tool files that hold words of other publishers --------------------------
+
 [[area]]
 name = "Lists made from other publishers' catalogues"
-licence = "CC BY-SA 4.0"
+licence = "Apache-2.0"
 origin = "own"
-reason = "The file holds control titles or identifiers from another publisher's catalogue; the library's licence covers only its own part, and that publisher keeps its rights."
+reason = "The file holds control titles or identifiers from another publisher's catalogue. Apache-2.0 covers the library's part; the publisher's words stay the publisher's."
 paths = [
     ".claude/skills/corpus-management/tools/alignment_citation_ids.json",
     ".claude/skills/corpus-management/tools/alignment_citation_reference.py",
@@ -206,9 +209,9 @@ paths = [
 
 [[area]]
 name = "Tool files with quoted text"
-licence = "CC BY-SA 4.0"
+licence = "Apache-2.0"
 origin = "own"
-reason = "The file mixes the library's own work with titles or sentences quoted from other publishers; the library's licence covers only its own part."
+reason = "The file holds titles or single sentences quoted from other publishers. Apache-2.0 covers the library's part; the publishers' words stay theirs."
 paths = [
     ".claude/skills/corpus-management/src/defaults/grc/language.toml",
     ".claude/skills/corpus-management/tests/test_linters.py",

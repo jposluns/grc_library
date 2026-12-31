@@ -5,10 +5,10 @@ worklist tool). It records ONLY the factual identifiers needed to assess
 citation fit: the 93 ISO/IEC 27001:2022 Annex A control codes with their
 canonical short titles, keyed in the ``A.<theme>.<n>`` form the corpus and the
 compliance matrix cite (e.g. ``A.5.1``, ``A.7.10``, ``A.8.34``). Identifier
-lists and short titles are recorded here under the same fair-use
-citation-index rationale as ``ccm_aicm_reference.py`` and
-``cobit_iso31000_reference.py``; no framework body text is reproduced, and
-this module is not a substitute for the licensed standard.
+lists and short titles are recorded here as reasonable use, for the reason that
+``ccm_aicm_reference.py`` gives; no framework body text is reproduced, and this
+module is not a substitute for the licensed standard. The library's part of this
+file is under Apache-2.0; the publisher's words stay the publisher's.
 
 Provenance: the 93 code -> title pairs are the ISO/IEC 27001:2022 Annex A
 (Table A.1) controls, cross-checked against the reference base's held

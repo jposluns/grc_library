@@ -2,7 +2,7 @@
 
 **Document Title:** Personnel Security Screening Standard\
 **Document Type:** Standard\
-**Version:** 1.1.0\
+**Version:** 1.2.0\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -30,7 +30,7 @@ This standard supports the Identity and Access Management Policy, the Informatio
 
 1. Applies to all new hires, contractors, and consultants prior to onboarding.
 2. Applies to existing personnel when promoted or reassigned into security-sensitive roles.
-3. Does not apply to existing employees in their current role unless re-screening is triggered by a role change or a specific risk event.
+3. Does not apply to existing employees in their current role unless re-screening is triggered by a role change or a specific risk event, or item 5 of section 6 applies.
 
 ---
 
@@ -38,8 +38,8 @@ This standard supports the Identity and Access Management Policy, the Informatio
 
 | Role | Responsibility |
 | --- | --- |
-| **Human Resources** | Initiates and manages the screening process; maintains screening records; notifies the Hiring Manager of any adverse finding, and the CISO only of those that item 2 of section 7 names. |
-| **Chief Information Security Officer (CISO)** | Defines screening requirements for security-sensitive roles; reviews the adverse findings that item 2 of section 7 names. |
+| **Human Resources** | Initiates and manages the screening process; maintains screening records; notifies the Hiring Manager of any adverse finding, and the CISO only of those that item 2 of section 7 names. A finding about the CISO goes to the CISO's superior instead. |
+| **Chief Information Security Officer (CISO)** | Defines screening requirements for security-sensitive roles; reviews the adverse findings that item 2 of section 7 names, except one about the CISO. |
 | **Hiring Manager** | Confirms role classification and security sensitivity before hire; approves any conditional onboarding pending screening completion. |
 | **Legal Counsel** | Advises on applicable legal constraints (privacy, police-record-check, and consumer-reporting law) on background check scope by jurisdiction. |
 
@@ -70,13 +70,14 @@ Background check scope varies by jurisdiction. Criminal record checks and certai
 2. Screening must be substantially complete before the individual is granted access to company systems.
 3. Conditional access pending screening completion requires written CISO approval and must be documented with a defined completion deadline.
 4. Access is not granted until the minimum Tier 1 requirements are verified.
+5. Before somebody who already works for the organization gets administrator (privileged) rights, Human Resources looks at the earlier screening. Within the limits of section 5, the CISO sees every adverse finding in it, also an old one, before the rights are given. For people who may need such rights in an emergency, this is done in advance where possible. In an emergency, as section 1.4 of the [Access Control Procedure](procedure-access-control.md) defines it, the CISO or the Delegated Security Lead (the CISO's deputy in that procedure) may give the rights without this check, but never to themselves, and only for the time of the emergency. The rights end with it. Once they are given, Human Resources looks at the earlier screening without delay, and the CISO sees every adverse finding in it, within the same limits. In the normal case and in an emergency, a finding about the CISO goes to the CISO's superior instead, as item 2 of section 7 says.
 
 ---
 
 ## 7. Adverse findings
 
 1. Adverse findings are reviewed by Human Resources and the relevant Hiring Manager.
-2. The CISO is notified of every adverse finding about a person who has, or is to receive, administrator (privileged) rights, whatever the role tier. For everybody else in a Tier 3 or Tier 4 role, the CISO is notified of any adverse finding related to fraud, computer crime, or breach of trust, and of no other finding.
+2. The CISO is notified of every adverse finding about a person who has, or is to receive, administrator (privileged) rights, whatever the role tier. For everybody else in a Tier 3 or Tier 4 role, the CISO is notified of any adverse finding related to fraud, computer crime, or breach of trust, and of no other finding. A finding about the CISO goes to the CISO's superior instead, who also reviews it.
 3. Human Resources manages the decision on offer withdrawal or role reassignment in consultation with Legal Counsel.
 4. Adverse finding decisions and the rationale for each outcome are documented and retained in accordance with the Records Retention and Destruction Standard.
 5. Adverse findings do not automatically disqualify a candidate; decisions must be proportionate to the nature of the finding and the sensitivity of the role.

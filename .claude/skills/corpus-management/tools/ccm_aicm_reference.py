@@ -2,7 +2,7 @@
 
 PROVENANCE AND LICENCE (read before editing)
 --------------------------------------------
-This module is a **fair-use citation-verification index** derived from two
+This module is a **citation-verification index**, made as reasonable use, from two
 CSA-published catalogues, used as the source of truth by
 ``.claude/skills/corpus-management/tools/lint-ccm-aicm-citations.py``:
 
@@ -18,7 +18,8 @@ questions. Control IDs are factual identifiers (not copyrightable); the short
 titles are quoted for the purpose of citation accuracy with attribution to the
 Cloud Security Alliance. This is an index, NOT a redistribution of the
 matrices, which carry an explicit no-redistribution clause and are obtained
-directly from CSA (https://cloudsecurityalliance.org).
+directly from CSA (https://cloudsecurityalliance.org). The library's part of
+this file is under Apache-2.0; the Alliance's words stay the Alliance's.
 
 CCM-vs-AICM RELATIONSHIP (read before reasoning about these two catalogues)
 ---------------------------------------------------------------------------

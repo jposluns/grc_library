@@ -2,7 +2,7 @@
 
 **Document Title:** Governance Library Charter\
 **Document Type:** Charter\
-**Version:** 1.3.0\
+**Version:** 1.3.1\
 **Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -46,7 +46,7 @@ It governs:
 
 1. **Organization neutrality:** Documents must be reusable without editing out company-specific or person-specific content.
 2. **Role-based accountability:** Owners and approving authorities must be generic roles, not named individuals.
-3. **Licence compatibility:** The library's own documents are CC BY-SA 4.0 and its own tools are Apache-2.0, as [`NOTICE.md`](../NOTICE.md) states. Restricted third-party material must not be copied into the repository.
+3. **Licence compatibility:** The library's own documents are CC BY-SA 4.0 and its own tools are Apache-2.0, as [`NOTICE.md`](../NOTICE.md) states. Restricted third-party material must not be copied into the repository beyond the short, attributed quotation that [`NOTICE.md`](../NOTICE.md) allows or its transition clause keeps.
 4. **Traceability:** Documents should identify parent artefacts, related artefacts, applicable domains, and evidence classes.
 5. **Applicability discipline:** Documents must distinguish legal obligation, regulatory interpretation, industry practice, architectural recommendation, and optional assurance evidence.
 6. **Data lifecycle focus:** AI, privacy, supplier, and resilience artefacts must address data collection, storage, processing, use, retention, deletion, and evidence handling.
@@ -141,7 +141,7 @@ Repository content must not include:
 
 ## Framework and regulatory mapping
 
-Mappings may identify external frameworks, standards, or laws at a high level. They must not reproduce restricted source text and must not imply certification, conformity, audit conclusion, or regulatory approval.
+Mappings may identify external frameworks, standards, or laws at a high level. They must not reproduce restricted source text beyond the short, attributed quotation that [`NOTICE.md`](../NOTICE.md) allows or its transition clause keeps, and must not imply certification, conformity, audit conclusion, or regulatory approval.
 
 Mappings must state whether they represent:
 

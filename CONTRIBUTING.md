@@ -2,7 +2,7 @@
 
 **Document Title:** Contributing to the GRC Documentation Library\
 **Document Type:** Guideline\
-**Version:** 1.5.0\
+**Version:** 1.5.1\
 **Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -147,6 +147,6 @@ By submitting a contribution to this repository, you license your contribution t
 
 The licence map, [`LICENSES/licence-map.toml`](LICENSES/licence-map.toml), gives the licence of each file. A change that adds a file must leave that file with a licence in the map; the license consistency gate fails otherwise. You retain copyright in your contribution; the licence grants the library and downstream adopters the right to use, modify, and redistribute it under the same terms.
 
-Inbound = outbound covers your own work. A short, attributed quotation that [`NOTICE.md`](NOTICE.md) allows is not yours to license: it keeps its source licence, is not relicensed under CC BY-SA 4.0, and is accepted when it meets that exception and carries its Licence basis statement.
+Inbound = outbound covers your own work. A short, attributed quotation that [`NOTICE.md`](NOTICE.md) allows is not yours to license: it keeps its source licence, is not relicensed under CC BY-SA 4.0, and is accepted when it meets that exception. A quotation of one sentence names its source; a longer passage also carries its Licence basis statement.
 
 Apart from such a quotation, contributions must be your own original work, or work for which you have the right to grant the licence of the file: CC BY-SA 4.0 for a document, Apache-2.0 for a tool. Do not contribute material whose original licence is incompatible with that licence (for example: CC BY-NC, CC BY-ND, CC BY-NC-ND, or proprietary content; and, for a tool, also CC BY-SA). If you cannot grant that licence to the material you are submitting, and it is not such a quotation, do not submit it.

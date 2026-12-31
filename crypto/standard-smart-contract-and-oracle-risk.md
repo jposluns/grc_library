@@ -2,7 +2,7 @@
 
 **Document Title:** Smart-Contract and Oracle Risk Standard\
 **Document Type:** Standard\
-**Version:** 0.1.0\
+**Version:** 0.2.0\
 **Date:** 2026-12-31\
 **Owner:** Crypto-Asset Governance Approver\
 **Approving Authority:** Governance Library Maintainer\
@@ -36,7 +36,7 @@ The deployment decision explicitly accounts for the append-only nature of a dist
 
 ### 3.3 Upgrade and change governance
 
-Any upgrade, migration, proxy-pattern change, parameter change, or pause or termination of a deployed contract has a named change authority, an approval, and a record, and is treated as an organizational control the domain exercises over the contracts it deploys. A contract that exposes an upgrade or administrative mechanism records who holds that authority and how its use is controlled; a contract that is genuinely immutable records that it has no such mechanism. Where a contract exposes such a mechanism, at least two people sign each change, the change takes effect only after a delay, and an emergency stop works at once.
+Any upgrade, migration, proxy-pattern change, parameter change, or pause or termination of a deployed contract has a named change authority, an approval, and a record, and is treated as an organizational control the domain exercises over the contracts it deploys. A contract that exposes an upgrade or administrative mechanism records who holds that authority and how its use is controlled; a contract that is genuinely immutable records that it has no such mechanism. Where a contract exposes such a mechanism, at least two people sign each change, the change takes effect only after a delay, and an emergency stop works at once. The keys that allow such changes are protected as strictly as the keys of client assets (section 3.5 of the [Digital Asset Custody Standard](standard-digital-asset-custody.md)). Their use is watched, and a use that nobody expected alerts the SOC at once.
 
 ### 3.4 Oracle and external-data-feed dependency
 

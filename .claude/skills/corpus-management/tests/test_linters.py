@@ -35965,6 +35965,34 @@ class ExternalLinkDomainsTests(LinterTestCase):
         result = run_linter(".claude/skills/corpus-management/tools/lint-external-link-domains.py", fixture)
         self.assertLinterFails(result)
 
+    def test_official_us_law_sites_pass_and_their_neighbours_fail(self) -> None:
+        """Four state law sites and the Federal Reserve Board are on the
+        allow-list by their own host. The parent domain of a listed host, a
+        sibling host and a lookalike are not."""
+        script = ".claude/skills/corpus-management/tools/lint-external-link-domains.py"
+        mod = load_linter_module(script, "_extlink_official_us_law_sites")
+        listed = ("app.leg.wa.gov", "nyassembly.gov", "cga.ct.gov",
+                  "delcode.delaware.gov", "federalreserve.gov")
+        for host in listed:
+            with self.subTest(listed=host):
+                self.assertIn(host, mod.ALLOW_LIST)
+                self.assertTrue(mod._engine().is_allowed(
+                    host, allow_list=mod.ALLOW_LIST))
+        for host in ("wa.gov", "leg.wa.gov", "ct.gov", "delaware.gov",
+                     "ny.gov", "app.leg.wa.gov.example.com",
+                     "nyassembly.gov.example.com", "notcga.ct.gov",
+                     "myfederalreserve.gov"):
+            with self.subTest(refused=host):
+                self.assertFalse(mod._engine().is_allowed(
+                    host, allow_list=mod.ALLOW_LIST))
+        links = " ".join(f"[{host}](https://{host}/page)" for host in listed)
+        fixture = self.make_fixture(
+            "register-official-us-law-sites.md",
+            VALID_METADATA + f"\n\nSee {links}.\n",
+        )
+        result = run_linter(script, fixture)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
 
 class ExternalLinkDomainsBaselineCardLicenceTests(LinterTestCase):
     """The pinned Inter card-font licence and
@@ -49489,7 +49517,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         build-relationship-model.py NO_FS F 781d3a55adc07061982181e7d61051f7b47d4f330e70ac1505eedc8051ea8b86
         build-taxonomy.py NO_FS F a48c723ac087b60d5d05f54c095348a68f7d85b3f26d913f4120db78860de3ab
         build-todo-number-allocation.py NO_FS F e98cde3d4df066acf934b7e57bcb4e4463d5138b858b1265772a6d80551a3649
-        ccm_aicm_reference.py PASSIVE F b04c7900274737516041fe496613d4fbe675bce3ca54f1567fcaa5d1b5f17647
+        ccm_aicm_reference.py PASSIVE F fb2f123df5a0b269d789f93e4891daf7dd99016e5246f9a2688a10b55edab7c0
         changelog_diff.py PASSIVE F 16d66c4f29bf3f1ff11128f9b00ef3a26642e72b16ea07213ced9aeeddbb3deb
         check-alignment-register-on-pr.py NO_FS F e6a37d07fd3d8818c0fcfa0d49843da140a54cd6575f571c213eac706f32992a
         check-changelog-dash-on-pr.py NO_FS F 2bfc7a1c0c67d88f172023cf33c2be40fa87f6310f0eec3aa3264415a19a729a
@@ -49517,7 +49545,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         check-version-bump-commit.py MESSAGE F 3d730c7b70eba21d8db729027cfdcc5594a307747400412e7fba46f859152032
         check-version-bump-on-pr.py NO_FS F 27eed68eae3b03bb6cbeb450464eeaa671fb93168d212e892b202932375fc4ac
         citation_publishers.py PASSIVE F 865c2ab43568ae70b3d19b165e802853bc6ce30468a9b54cf43c834a659045ea
-        cobit_iso31000_reference.py PASSIVE F 396aa674262ec1a794c27adb7ce50f8b2adbfe863eec66e7845a45a07fbd2c61
+        cobit_iso31000_reference.py PASSIVE F 57456a6d29f9c38d2fa01aec3b89f147f93df915b0cf62c09f7c99e6db884b9c
         fleet_owner_report.py PASSIVE F 6cb66051f8337eb0c0798f7f47a308da17d2aff2c212bb7fb04162dd03a5701b
         fleet_records.py OWN F 2f12253aa3df0e68b8a106b9d39477bae94e8679f1e15a0f97a65a79a47de431
         fleet_withdrawal.py PASSIVE F d047b648af8d22d0885c04d94babd27262f81a16dfc6253dbab609d53056ec3e
@@ -49527,7 +49555,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         git-hooks/pre-push TRANSPORT F a3659a777b5ff1ef374458860c628579b1df59fe0f353fbae3f060055784359b
         historical_citation_register.py PASSIVE F 59bbbb7596193ad2218986c5893afbb0e2ce339ae8d458bc3ea1bdd3326c31ac
         install-git-hooks.sh FIXED F 0a6850dd06fd92b8230fab31e0e70a5289f5dd1dcca6d593d2c8845ffbf44ede
-        iso27001_reference.py PASSIVE F e30a3492e8cdac5e4f97bd93f5e0bc37758bfffd375e87218a8ace5577c8acd5
+        iso27001_reference.py PASSIVE F 83c308572f8ad986cee880aa287f6dd6b817e0598206948dfcf45bc9c3e11c46
         iso_27001_reference.py PASSIVE F e8789346ac57b557de2f5c93c7fc2b31651b49be25bc8180e8bdc84310b21418
         lint-acronym-consistency.py CWD F b5ef8c043946b895b5b8be67a58e7067ce0a4ce36737174266511ca504353055
         lint-aiqt-vendor-digest.py NO_FS F 49f26e0c53d3c6c5b88c455204bec8a092ddca252890e189f4dc988baf0e7c8d
@@ -49537,7 +49565,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-audit-spec-detailed-prose.py OWN F e5024175beb822c76db4557e4f1e802b67c187d30637017c8a24e6d58e23496c
         lint-bare-normative-shall.py ROOT F 0de8d8f46a8d953aa02ca38c8b86d8f08a5c642e1b900483f3008c2c3983e203
         lint-baseline-pin.py OWN F 33cbe14512f04fb1da1c9c0a44e53ecaef7e618968e8314a48b812b30595035a
-        lint-ccm-aicm-citations.py CWD F b2c3b6225f1d68dcc904b167ef69963c35ac03b169d87478ac39e1f94edb6242
+        lint-ccm-aicm-citations.py CWD F 0f7a84eea33ff6bbb73feaaab1344f1cf8a57445ec6410226d622fc10b8997a1
         lint-ccm-provider-member-in-range.py CWD F 3b6aed2769f3d8eb23d754862c355f16e760518d051462b6a217b62a9a31ac7b
         lint-changelog-link-coverage.py CWD F 5e0c2e8520be9e8418bf0835decd744ff234ed93b9c3a707255121120cdf9437
         lint-changelog-mirror-header-parity.py OWN F e64b34d9a71c772c36266d228f1c3245ba1e3d78d0a9cc9ede77fb95b73c2820
@@ -49558,7 +49586,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-document-control-codes.py OWN F eb400222d37c66dfc435cb9d56e62f725c706083d446d7db07ad88038d5f9103
         lint-document-date-staleness.py CWD F 9dd38c4d0f9f23ee3d2a97a06c77d74696357b069916b7e5c280f445b224308d
         lint-document-iso-annex-a.py OWN F 2013f08f6a062b91ac609daf092fee9c3021538155ed3442e82dcfa4298cfdd9
-        lint-external-link-domains.py CWD F 479d523c3438c35dd3474df9929e695ca6a43d317a4f5dc6fca636d891d19686
+        lint-external-link-domains.py CWD F 1aeb29c319b9d21067ae768e23a32047bed0d750e9e3af91ab80ec3222982d7f
         lint-filename-title-alignment.py ROOT F 425af063d16a333f1ae02a1b2f7afbd6cf867e4aaae3bd8ee659603f1851b58d
         lint-fleet-byte-binding.py OWN F 0fff028bac5299d27c9dfbfb5632ad8896d6bb95fc553cb1550a995b9ec9f127
         lint-fleet-install-route.py OWN F 76001ebf2bb65d1a0962670a6bcccb3d45fa2771ecf4991427f2b8b2951ffdbe
@@ -69193,7 +69221,7 @@ class CorpusManagementPackActivationTests(unittest.TestCase):
         man = self._load("core/manifest.toml")
         self.assertEqual(man["schema_version"], 1)
         self.assertEqual(man["pack"]["state"], "active", "compile PR-2 activates the pack")
-        self.assertEqual(man["pack"]["version"], "0.26.0", "0.26.0 adds the licence-map checks to gate 15, makes gate 1 read the License value of a domain README, and changes the license-consistency clause to state the map checks (MINOR); 0.25.2 changes words only (PATCH); 0.25.1 changes the message of gate 57 and nothing that the gate finds (PATCH); 0.25.0 makes gates 21 and 22 read fenced lines and refuse a file that is not UTF-8 text, adds the optional argument binary_ok to the secret scan, and changes the secret-content and pii-content clauses to state it (MINOR); the level a changed value, a binding inside a function or class or an import alias needs is the matching row of _RELEASE_CASES in src/tools/pack_release_delta.py, which test_release_level_table runs through the check. The release history in src/README.md describes each version from 0.22.2")
+        self.assertEqual(man["pack"]["version"], "0.26.1", "0.26.1 changes words only, in the license-consistency clause (PATCH); 0.26.0 adds the licence-map checks to gate 15, makes gate 1 read the License value of a domain README, and changes the license-consistency clause to state the map checks (MINOR); 0.25.2 changes words only (PATCH); 0.25.1 changes the message of gate 57 and nothing that the gate finds (PATCH); 0.25.0 makes gates 21 and 22 read fenced lines and refuse a file that is not UTF-8 text, adds the optional argument binary_ok to the secret scan, and changes the secret-content and pii-content clauses to state it (MINOR); the level a changed value, a binding inside a function or class or an import alias needs is the matching row of _RELEASE_CASES in src/tools/pack_release_delta.py, which test_release_level_table runs through the check. The release history in src/README.md describes each version from 0.22.2")
         addons = man["addons"]
         self.assertEqual(addons["available"], ["matrix-fit", "claim-fit", "reference-audit", "publication-screening"])
         self.assertEqual(addons["enabled"], [], "every add-on ships disabled in the skeleton")

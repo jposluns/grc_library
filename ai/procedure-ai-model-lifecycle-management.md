@@ -2,7 +2,7 @@
 
 **Document Title:** AI Model Lifecycle Management Procedure\
 **Document Type:** Procedure\
-**Version:** 1.4.0\
+**Version:** 1.5.0\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
@@ -152,7 +152,7 @@ Applies to all AI models and machine learning systems developed internally, proc
 
 The person responsible for the work there (in a hospital, the clinical lead on duty), never an owner or somebody who depends on the system alone, says in writing that a stop endangers people, and until when, for rows 2 and 3 never beyond the 24 hours. Legal sees it the next working day. If they cannot be reached, people come first, within the same limits. Whoever row 2 names arranges the work by hand.
 
-6A.4 **Who decides?** Whether a law bans it: Legal, in writing, within the same 24 hours, weekends included. No answer counts as a ban. If no law bans it, the AIGC and Legal decide that day whether it stops and how people stay safe. Undecided by the end of the next working day, it stops once that endangers nobody. For the AIGC, the Chair and two members decide, by phone or in writing; if the Chair cannot be reached or is responsible for the system, the Deputy Chair leads in place of the Chair. The full council looks at the decision at its next meeting ("Urgent decisions" in its [charter](charter-ai-governance-council.md)).
+6A.4 **Who decides?** Whether a law bans it: Legal, in writing, within the same 24 hours, weekends included. No answer counts as a ban. If no law bans it, the AIGC and Legal decide that day whether it stops and how people stay safe. Undecided by the end of the next working day, it stops once that endangers nobody. For the AIGC, the Chair and two members decide, by phone or in writing; if the Chair cannot be reached or is responsible for the system, the Deputy Chair leads in place of the Chair. If this is also true of the Deputy Chair, the General Counsel leads, and another lawyer, whom Legal names in advance, gives Legal's answer. A Deputy Chair responsible for the system has a seat, but does not lead. The full council looks at the decision at its next meeting ("Urgent decisions" in its [charter](charter-ai-governance-council.md)).
 
 6A.5 **Who lets it start again?** What a law or a tier bans: nobody. Anything else, also after Legal finds no ban, needs a tier and written permission, from the first that fits:
 
@@ -162,7 +162,7 @@ The person responsible for the work there (in a hospital, the clinical lead on d
 
 Whoever owns, bought, built, or first approved it is excluded, but not for an earlier AIGC vote. The request says why it stopped and what has changed. A system that was suspended because a legal duty was not met starts again only when the duty is met (point 2 under "Legal conditions outside the score" in the [compliance checklist](checklist-ai-algorithmic-compliance.md)).
 
-6A.6 **Who stands in?** The CISO, the CIO, and the head of the organization each name a deputy in advance, and Legal a lawyer for weekends. If the CISO owns or may not restart it, the CIO acts, also as Chair. The head takes a role that nobody holds, but never gives Legal's answer. Without permission, it stays off.
+6A.6 **Who stands in?** The CISO, the CIO, and the head of the organization each name a deputy in advance, and Legal a lawyer for weekends and for the time that the General Counsel leads the AIGC (6A.4). If the CISO owns or may not restart it, the CIO acts, also as Chair. The head takes a role that nobody holds, but never gives Legal's answer. Without permission, it stays off.
 
 6A.7 **Law or our own rule?** Article 5 also bans the use of running systems, but names no duty to report them: that is our choice. For high-risk systems, Articles 26(5) (deployers) and 20 (providers) can require a stop and a report to the market surveillance authority (dates: policy, section 5). This lifts no legal duty. The hours, days, and roles are ours.
 

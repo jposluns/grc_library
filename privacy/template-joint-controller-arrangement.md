@@ -2,7 +2,7 @@
 
 **Document Title:** Joint Controller Arrangement Template\
 **Document Type:** Template\
-**Version:** 1.1.1\
+**Version:** 1.1.2\
 **Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -85,7 +85,7 @@ Where more than two joint controllers exist, repeat the per-party field set.
 | Lawful basis (per purpose) | Article 6(1)(a) to (f); plus the applicable Article 9(2) condition where special categories; plus Article 10 conditions where criminal-conviction data. Where consent is the basis, identify who collects, who can demonstrate, and how withdrawal cascades to all joint controllers. |
 | Means of processing | Systems, platforms, tooling jointly determined by the parties |
 | Data flows | Identify which data flows between the joint controllers; the lawful basis for each flow; whether any cross-border transfer is involved |
-| Retention period | Maximum retention; deletion or anonymization procedure; alignment between joint controllers' retention schedules |
+| Retention period | Maximum retention; deletion or anonymization procedure (anonymization only where Legal Counsel confirms this for the country concerned (section 8 of the [Records Retention and Destruction Standard](../governance/standard-records-retention-and-destruction.md))); alignment between joint controllers' retention schedules |
 | ROPA reference | Each joint controller maintains its own Article 30 ROPA referencing this joint arrangement |
 
 ### Section 3: Allocation of GDPR responsibilities

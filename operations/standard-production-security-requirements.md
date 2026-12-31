@@ -2,7 +2,7 @@
 
 **Document Title:** Production Security Requirements\
 **Document Type:** Standard\
-**Version:** 2.3.0\
+**Version:** 2.3.1\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -95,7 +95,7 @@ In an attack, the SOC lead on duty may cut a system off the network at once unde
 
 Vulnerability-remediation SLAs by severity, including the Critical exploitation-status grading (actively exploited, publicly disclosed, otherwise), are governed by [`../security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md) section 2, the single source of truth; that procedure governs on any discrepancy.
 
-Authenticated vulnerability scans must run at minimum weekly, except for OT assets: see item 5 of the Scope of the [Vulnerability Management Procedure](../security/procedure-vulnerability-management.md). Results must be reviewed within 48 hours, but a finding under active exploitation is confirmed and assigned within 24 elapsed hours (section 3.1 of that procedure), and any other Critical finding within 48 elapsed hours after it has reached the organization; otherwise its remediation time starts by itself at the end of these hours (section 2 of that procedure). Critical findings trigger immediate alert. No EOL OS, middleware, database, or runtime versions are permitted in production without the approved exception and compensating controls that section 11 describes. Upgrade plans must be initiated at minimum 180 days before any EOL date; the upgrade is in active execution at 90 days, in emergency remediation at 30 days, and at the EOL date the system is escalated to the CIO immediately (the milestones in section 5 of that procedure).
+Authenticated vulnerability scans must run at minimum weekly, except for OT assets: see item 5 of the Scope of the [Vulnerability Management Procedure](../security/procedure-vulnerability-management.md). Results must be reviewed within 48 hours, but a finding under active exploitation is confirmed and assigned within 24 elapsed hours (section 3.1 of that procedure), and any other Critical finding within 48 elapsed hours after it has reached the organization or was rated Critical later; otherwise its remediation time starts by itself at the end of these hours (section 2 of that procedure). Critical findings trigger immediate alert. No EOL OS, middleware, database, or runtime versions are permitted in production without the approved exception and compensating controls that section 11 describes. Upgrade plans must be initiated at minimum 180 days before any EOL date; the upgrade is in active execution at 90 days, in emergency remediation at 30 days, and at the EOL date the system is escalated to the CIO immediately (the milestones in section 5 of that procedure).
 
 **Framework:** CSA CCM TVM-03 through TVM-12
 

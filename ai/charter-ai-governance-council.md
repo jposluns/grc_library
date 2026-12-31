@@ -2,7 +2,7 @@
 
 **Document Title:** AI Governance Council Charter\
 **Document Type:** Charter\
-**Version:** 1.4.0\
+**Version:** 1.5.0\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
@@ -76,7 +76,7 @@ The council is an active body. Where any member seat is unfilled at a given time
 
 Quorum requires attendance of the Chair (or Deputy Chair) plus at least four members. Decisions are recorded with the date, attendees, and the decision rationale. A vote on a remediation plan needs no quorum: see 3. Audit and assurance under Responsibilities.
 
-**Urgent decisions.** Where a page asks the council to decide the same day, the Chair and two members decide, by phone or in writing. If the Chair cannot be reached or is responsible for the system, the Deputy Chair leads in place of the Chair. The full council looks at the decision at its next meeting.
+**Urgent decisions.** Where a page asks the council to decide the same day, the Chair and two members decide, by phone or in writing. If the Chair cannot be reached or is responsible for the system, the Deputy Chair leads in place of the Chair. If this is also true of the Deputy Chair, the General Counsel leads. Where the page also asks for Legal's answer, another lawyer then gives it, the organization's own or an outside one, whom Legal has named in advance; so the General Counsel has one vote, as the leader, and does not also check the law. A Deputy Chair who is responsible for the system does not lead, but has a seat as one of the two members. This is an exception, for urgent decisions only: nobody responsible for a system votes on its remediation plan (see 3. Audit and assurance under Responsibilities), and section 6A.5 of the [AI Model Lifecycle Management Procedure](procedure-ai-model-lifecycle-management.md) still says who lets a stopped system start again. The full council looks at the decision at its next meeting.
 
 ### Roles outside the council that report into it
 

@@ -2,7 +2,7 @@
 
 **Document Title:** Security Quick Reference\
 **Document Type:** Standard\
-**Version:** 3.3.0\
+**Version:** 3.3.1\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
@@ -169,7 +169,7 @@ This table restates, for quick lookup, the authoritative remediation SLAs owned 
 | Severity | SLA |
 | --- | --- |
 | Emergency (any CVSS; CISA KEV listed or credible equivalent intelligence establishing active exploitation) | Takes precedence over CVSS tiers: 24 elapsed hours from first confirmation and assignment if already applicable then, and that step is due within 24 elapsed hours, so 48 at most in all (that procedure's section 3.1); later reclassification uses section 2's clock and retains any earlier deadline |
-| Critical (CVSS 9.0 to 10.0) | 24 hours if actively exploited; 72 hours if publicly disclosed with a proof-of-concept available and not actively exploited; 7 days otherwise. A finding not under active exploitation is confirmed and assigned within 48 elapsed hours after it has reached the organization; otherwise its time starts by itself at the end of these hours |
+| Critical (CVSS 9.0 to 10.0) | 24 hours if actively exploited; 72 hours if publicly disclosed with a proof-of-concept available and not actively exploited; 7 days otherwise. A finding not under active exploitation is confirmed and assigned within 48 elapsed hours after it has reached the organization or was rated Critical later; otherwise its time starts by itself at the end of these hours |
 | High (CVSS 7.0 to 8.9) | 14 days |
 | Medium (CVSS 4.0 to 6.9) | 30 days |
 | Low (CVSS 0.1 to 3.9) | 90 days or next maintenance window |

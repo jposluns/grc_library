@@ -2,7 +2,7 @@
 
 **Document Title:** Supplier Security and Privacy Assurance Standard\
 **Document Type:** Standard\
-**Version:** 1.3.0\
+**Version:** 1.3.1\
 **Date:** 2026-12-31\
 **Owner:** Supplier Risk Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -57,7 +57,7 @@ The tier classification in [`risk/standard-third-party-and-supply-chain-risk.md`
 |---|---|---|
 | Information security policy | Documented and board-approved | Policy document |
 | Access control: least privilege | Documented procedures | Policy; access review evidence |
-| Vulnerability management: critical patches within 7 days, high within 30 days | Documented process | Self-attestation or scan summary |
+| Vulnerability management: critical patches within 7 days, high within 30 days | Documented process | Scan summary, which we ask for first; the contract decides, and where it gives no right to a scan, a written statement of the supplier is enough |
 | Incident response: documented procedure | Written IRP | IRP document |
 | Incident notification | Within 24 hours; also within 24 hours of becoming aware of any incident, or suspected incident, that touches organization data or services | Contractual obligation |
 | Penetration testing | Annual or most recent within 18 months | Attestation letter or abbreviated report |
@@ -122,7 +122,7 @@ The organization accepts supplier security assurance in the following priority o
 | 2 | Third-party audit report (ISAE 3000; SOC 2 Type I; penetration test by named CREST/CHECK provider) | Accepted for Tier 1 and Tier 2; review findings for exceptions |
 | 3 | Regulatory approval or certification (PCI DSS; FedRAMP; NHS DSPT) | Accepted within scope of certification |
 | 4 | Completed security questionnaire with supporting evidence | Accepted for Tier 2 and Tier 3; Tier 1 requires supplemental evidence |
-| 5 | Self-declaration without supporting evidence | Acceptable only for Tier 3 and Tier 4 non-data-access suppliers |
+| 5 | Self-declaration without supporting evidence | Acceptable only for Tier 3 and Tier 4 non-data-access suppliers, except where the vulnerability management row in section 3.2 accepts a written statement |
 
 ---
 

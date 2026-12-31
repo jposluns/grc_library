@@ -2,7 +2,7 @@
 
 **Document Title:** Canonical Citations Register\
 **Document Type:** Register\
-**Version:** 1.20.1\
+**Version:** 1.20.2\
 **Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -112,6 +112,7 @@ When citing a standard in library content, use the **Standard ID** plus the **Cu
 | NIST SP 800-218 | 1.1 | 2022-02 | Secure Software Development Framework (SSDF) (SSDF version 1.0 preceded this Version 1.1; a 2020 NIST Cybersecurity White Paper on the SSDF has identifier NIST.CSWP.04232020; 1.0 is listed as superseded so the linter flags citations of it) | 1.0 | https://csrc.nist.gov/pubs/sp/800/218/final | 2026-06-30 |
 | NIST SP 800-161 | Rev. 1 | 2022-05 (with 2024-11 update) | Cybersecurity Supply Chain Risk Management | 2015 | https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final | 2026-06-30 |
 | NIST SP 800-82 | Rev. 3 | 2023-09 | Guide to Operational Technology (OT) Security (formerly Guide to Industrial Control Systems Security) | Rev. 2, Rev. 1 | https://csrc.nist.gov/pubs/sp/800/82/r3/final | 2026-06-30 |
+| NIST FIPS 186-5 | 2023 | 2023-02 | Digital Signature Standard (DSS) | FIPS 186-4 | https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-5.pdf | needs-reconfirm |
 | NIST FIPS 203 | 2024 | 2024-08 | Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM) | - | - | needs-reconfirm |
 | NIST FIPS 204 | 2024 | 2024-08 | Module-Lattice-Based Digital Signature Standard (ML-DSA) | - | - | needs-reconfirm |
 | NIST FIPS 205 | 2024 | 2024-08 | Stateless Hash-Based Digital Signature Standard (SLH-DSA) | - | - | needs-reconfirm |
@@ -240,14 +241,14 @@ When citing a standard in library content, use the **Standard ID** plus the **Cu
 | US EO 14365 | 2025-12 | 2025-12 | Executive Order 14365, "Ensuring a National Policy Framework for Artificial Intelligence" (11 December 2025; 90 FR 58499): federal action on state AI laws (AI Litigation Task Force, evaluation of state laws, BEAD and discretionary-grant conditions, an FCC proceeding and an FTC policy statement, a preemptive legislative recommendation) | - | https://www.federalregister.gov/documents/2025/12/16/2025-23092/ensuring-a-national-policy-framework-for-artificial-intelligence | 2026-09-24 |
 | US AI Action Plan | 2025-07 | 2025-07 | "America's AI Action Plan" (the White House): United States national AI strategy in three pillars; recommended policy actions, not binding | - | https://www.whitehouse.gov/wp-content/uploads/2025/07/Americas-AI-Action-Plan.pdf | 2026-09-24 |
 | NYC Local Law 144 (AEDT) | Local Law 144 of 2021, implemented by the DCWP final rule 6 RCNY 5-300 to 5-304; effective 1 January 2023 and enforced by the Department of Consumer and Worker Protection from 5 July 2023; in force in 2026 | 2021 (Local Law 144); 2023 (DCWP rule) | Automated employment decision tools: annual independent bias audit, and notice to each candidate for a job and each employee considered for promotion who resides in the city | - | https://www.nyc.gov/site/dca/about/automated-employment-decision-tools.page | 2026-07-11 |
-| Washington My Health My Data Act | Chapter 19.373 RCW (2023 c 191), as published on 2026-12-25 | 2023 | Consumer health data: consent, consumer rights, sale, and geofences | - | - | needs-reconfirm |
-| New York Civil Rights Law s. 52-c | Chapter 583 of 2021, signed 8 November 2021 (later amendments not checked) | 2021-11 | Notice of electronic monitoring of employees | - | - | needs-reconfirm |
-| Connecticut General Statutes s. 31-48d | Online edition as read on 2026-12-25 | - | Notice of electronic monitoring of employees | - | - | needs-reconfirm |
-| Delaware Code title 19 s. 705 | Online edition as read on 2026-12-25 | - | Notice of monitoring of telephone, email, and internet use of employees | - | - | needs-reconfirm |
+| Washington My Health My Data Act | Chapter 19.373 RCW (2023 c 191), as published on 2026-12-25 | 2023 | Consumer health data: consent, consumer rights, sale, and geofences | - | https://app.leg.wa.gov/RCW/default.aspx?cite=19.373&full=true | 2026-12-25 |
+| New York Civil Rights Law s. 52-c | Chapter 583 of 2021, signed 8 November 2021 (later amendments not checked) | 2021-11 | Notice of electronic monitoring of employees | - | https://nyassembly.gov/leg/?bn=A00430&term=2021&Actions=Y | needs-reconfirm |
+| Connecticut General Statutes s. 31-48d | Online edition as read on 2026-12-25 | - | Notice of electronic monitoring of employees | - | https://www.cga.ct.gov/current/pub/chap_557.htm | 2026-12-25 |
+| Delaware Code title 19 s. 705 | Online edition as read on 2026-12-25 | - | Notice of monitoring of telephone, email, and internet use of employees | - | https://delcode.delaware.gov/title19/c007/sc01/index.html | 2026-12-25 |
 | Utah Code chapter 13-72b | Chapter 352, 2026 General Session; in force from 1 January 2027 | 2026 | Counterfeit intimate images: generation services and covered platforms | - | - | needs-reconfirm |
 | US 28 CFR Part 202 | eCFR as of 22 December 2026 | - | Access to sensitive personal data and government-related data by countries of concern or covered persons | - | https://www.ecfr.gov/ | 2026-12-28 |
 | US 16 CFR 1.98 | eCFR as of 22 December 2026; amounts for penalties assessed after 17 January 2025 (90 FR 5581) | 2025-01 | Adjusted civil penalty amounts of the Federal Trade Commission | - | https://www.ecfr.gov/ | 2026-12-28 |
-| US Federal Reserve letter SR 26-2 | 17 April 2026 | 2026-04 | Guidance on model risk management for banking organizations | SR 11-7, SR 21-8 | - | needs-reconfirm |
+| US Federal Reserve letter SR 26-2 | 17 April 2026 | 2026-04 | Guidance on model risk management for banking organizations | SR 11-7, SR 21-8 | https://www.federalreserve.gov/supervisionreg/srletters/sr2602.htm | 2026-12-28 |
 | US FedRAMP | Rev. 5 and 20x, both under the Consolidated Rules for 2026 | 2026-06 | Federal Risk and Authorization Management Program; Rev. 5 of May 2023 is aligned with NIST SP 800-53 Rev. 5 and will be replaced by FedRAMP 20x, open for new Class A, B and C certifications since August 2026 | Rev. 4 | https://www.fedramp.gov/ | 2026-12-26 |
 | US CMMC | 2.0 (model); the program rule, 32 CFR part 170, took effect 2024-12-16 and the 48 CFR / DFARS acquisition rule 2025-11-10; Phase 2 of 4 since 2026-11-10 | 2024-10 (program rule); 2025-09 (acquisition rule) | Cybersecurity Maturity Model Certification | 1.0, 1.02 | https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170 | needs-reconfirm |
 | Canada CPPA / successor C-36 (PPCDA) | CPPA lapsed 2025-01-06 (Bill C-27 died on prorogation); successor Bill C-36 (Protecting Privacy and Consumer Data Act) introduced 2026-06-15, at second reading (proposed, NOT in force) | 2022 (CPPA proposed); 2026 (C-36 proposed) | Consumer Privacy Protection Act (C-27, never enacted); Protecting Privacy and Consumer Data Act (C-36, proposed) PIPEDA remains in force; C-36 would repeal PIPEDA Part 1, rename PIPEDA to the "Electronic Documents Act", and create a Privacy and Consumer Data Commissioner. | - | https://www.parl.ca/legisinfo/en/bill/45-1/c-36 | 2026-08-12 |

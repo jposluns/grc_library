@@ -2,7 +2,7 @@
 
 **Document Title:** Information Security Policy\
 **Document Type:** Policy\
-**Version:** 2.2.1\
+**Version:** 2.2.2\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -108,7 +108,7 @@ In an attack, or at any sign of one, section 2.2 of the [Security Incident Respo
 ### 4.6 Vulnerability and patch management
 
 4.6.1 Vulnerability scans must occur at least as often as section 1.2 of the [Vulnerability Management Procedure](procedure-vulnerability-management.md) sets for each kind of asset (weekly for production servers, web applications, and network devices), at least monthly for any system that it does not name, and after any major change. Scans of operational technology (OT) assets follow item 5 of the Scope of that procedure instead, because a scan can disturb a running machine.
-4.6.2 Critical vulnerabilities must be remediated within 24 hours if actively exploited, within 72 hours if publicly disclosed with a proof-of-concept available and not actively exploited, and within seven days otherwise; High vulnerabilities must be remediated within fourteen days, per the tiers and clock in the [Vulnerability Management Procedure](procedure-vulnerability-management.md) section 2. A Critical finding is confirmed and assigned within 48 elapsed hours after it has reached the organization; otherwise its time starts by itself at the end of these hours. The Emergency tier takes precedence regardless of CVSS score: findings already CISA KEV listed or supported by credible equivalent intelligence of active exploitation when first confirmed and assigned are due within 24 elapsed hours from that date; subsequent reclassification follows section 2 and retains any earlier deadline.
+4.6.2 Critical vulnerabilities must be remediated within 24 hours if actively exploited, within 72 hours if publicly disclosed with a proof-of-concept available and not actively exploited, and within seven days otherwise; High vulnerabilities must be remediated within fourteen days, per the tiers and clock in the [Vulnerability Management Procedure](procedure-vulnerability-management.md) section 2. A Critical finding is confirmed and assigned within 48 elapsed hours after it has reached the organization or was rated Critical later; otherwise its time starts by itself at the end of these hours. The Emergency tier takes precedence regardless of CVSS score: findings already CISA KEV listed or supported by credible equivalent intelligence of active exploitation when first confirmed and assigned are due within 24 elapsed hours from that date; subsequent reclassification follows section 2 and retains any earlier deadline.
 4.6.3 Patch deployment must be automated where possible and tracked for compliance metrics.
 
 ### 4.7 Information handling and data protection

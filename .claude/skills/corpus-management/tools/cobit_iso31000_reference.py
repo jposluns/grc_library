@@ -9,9 +9,10 @@ the per-objective management-practice count (every objective's
 practices are contiguous from .01, so a count fully determines the
 valid practice-code range), and the ISO 31000:2018 clause-number tree
 with clause headings. Identifier lists and short titles are cited here
-under the same fair-use citation-index rationale as
-``ccm_aicm_reference.py``; no framework body text is reproduced, and
-this module is not a substitute for the licensed publications.
+as reasonable use, for the reason that ``ccm_aicm_reference.py`` gives;
+no framework body text is reproduced, and this module is not a
+substitute for the licensed publications. The library's part of this
+file is under Apache-2.0; the publishers' words stay theirs.
 
 Provenance: both sets were derived DETERMINISTICALLY (a parse script,
 not hand transcription) from the reference base's held full-text

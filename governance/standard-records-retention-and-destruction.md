@@ -2,7 +2,7 @@
 
 **Document Title:** Records Retention and Destruction Standard\
 **Document Type:** Standard\
-**Version:** 3.1.0\
+**Version:** 3.2.0\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -150,6 +150,8 @@ Upon expiration of the applicable retention period, records must be securely des
 
 The steps of rule 2 that apply only to devices, such as the remote lock within 1 hour, do not apply to records.
 
+**Anonymous instead of deleted.** Making personal data in records anonymous counts as deletion only where Legal Counsel confirms this for the country concerned. This holds for all records, on every page of the library that lets data be made anonymous when its time is over.
+
 ### 8.1 Acceptable destruction methods
 
 | Media Type | Accepted Methods |
@@ -171,7 +173,7 @@ Select the applicable paper row using the highest classification of information 
 
 ### 8.2 Destruction documentation
 
-All destruction actions, other than normal disposal of Public paper under section 8.1, must be logged in the Destruction Register. A decision to keep data past its retention period because cryptographic erasure is the only purge option and the encryption's adequacy cannot be confirmed (§8.2 of the Data Classification and Handling Standard) is also logged there. Each entry must include the following; an entry for such a decision includes each field only where it applies:
+All destruction actions, other than normal disposal of Public paper under section 8.1, must be logged in the Destruction Register, except the destruction of a cryptographic key: one note in the Key Lifecycle Register is enough (section 5.5 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md)). Where records are destroyed by destroying their key (cryptographic erase), the destruction of the records is still logged here. A decision to keep data past its retention period because cryptographic erasure is the only purge option and the encryption's adequacy cannot be confirmed (§8.2 of the Data Classification and Handling Standard) is also logged there. Each entry must include the following; an entry for such a decision includes each field only where it applies:
 
 - Record identifier and classification level.
 - Destruction method applied and, for cryptographic erase of Restricted data, a reference to the CISO's confirmation that the encryption is expected to stay adequate, where §8.2 of the Data Classification and Handling Standard requires one.

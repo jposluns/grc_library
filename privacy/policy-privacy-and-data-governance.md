@@ -2,7 +2,7 @@
 
 **Document Title:** Privacy and Data Governance Policy\
 **Document Type:** Policy\
-**Version:** 1.6.0\
+**Version:** 1.7.0\
 **Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -91,7 +91,7 @@ This policy defines principles, governance structure, and control framework for 
 ### 4.4 Records and retention management
 
 - Records must be maintained according to approved retention schedules and applicable legal or regulatory timeframes.
-- Destruction or anonymization of records must be conducted securely and verifiably. Making training data anonymous counts as deletion only where Legal Counsel confirms this for the country concerned (section 9 of the [Records Retention and Destruction Standard](../governance/standard-records-retention-and-destruction.md)).
+- Destruction or anonymization of records must be conducted securely and verifiably. Making records anonymous, training data included, counts as deletion only where Legal Counsel confirms this for the country concerned (section 8 of the [Records Retention and Destruction Standard](../governance/standard-records-retention-and-destruction.md)).
 - Retention schedules must cover both structured data and AI training artifacts.
 
 ### 4.5 Privacy by design and default

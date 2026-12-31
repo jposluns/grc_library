@@ -2,8 +2,8 @@
 
 **Document Title:** NIS 2 Implementation Annex\
 **Document Type:** Annex\
-**Version:** 1.4.0\
-**Date:** 2026-12-30\
+**Version:** 1.4.1\
+**Date:** 2026-12-31\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/README.md`](README.md), [`compliance/policy-legal-and-regulatory-compliance.md`](policy-legal-and-regulatory-compliance.md), [`compliance/register-global-regulatory-applicability.md`](register-global-regulatory-applicability.md), [`compliance/matrix-grc-compliance-alignment.md`](matrix-grc-compliance-alignment.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`resilience/framework-business-continuity-and-resilience.md`](../resilience/framework-business-continuity-and-resilience.md), [`compliance/public-sector/annex-eidas-requirements.md`](public-sector/annex-eidas-requirements.md)\
@@ -102,7 +102,7 @@ Significance threshold (Article 23(3)): the incident has caused or is capable of
 
 Recipients of the services: where appropriate, the entity also notifies them, without undue delay, of a significant incident that is likely to adversely affect the provision of those services (Article 23(1)). Where applicable, it tells the recipients who are potentially affected by a significant cyber threat, without undue delay, which measures or remedies they can take in response and, where appropriate, tells them of the threat itself (Article 23(2)).
 
-Library coverage: [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) provides the lifecycle; [`resilience/procedure-security-incident-reporting-and-escalation.md`](../resilience/procedure-security-incident-reporting-and-escalation.md) provides the internal escalation. An incident that may be significant under Article 23(3) goes at once to the CISO and Legal Counsel, whatever its severity level, also as a P3 or P4 ([`security/sop-incident-escalation-matrix.md`](../security/sop-incident-escalation-matrix.md), Special escalation triggers). Legal Counsel starts the assessment at once, without waiting for containment, and owns the notification unless the applicable domain procedure assigns it elsewhere. Adopting entities encode the NIS 2 windows in their severity playbooks and ensure that the early-warning and final-report templates are pre-prepared per national-CSIRT requirements.
+Library coverage: [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) provides the lifecycle; [`resilience/procedure-security-incident-reporting-and-escalation.md`](../resilience/procedure-security-incident-reporting-and-escalation.md) provides the internal escalation. An incident that may be significant under Article 23(3) goes at once to the CISO and Legal Counsel and, if the CISO does not answer, also to the CISO's deputy named in advance, whatever its severity level, also as a P3 or P4 ([`security/sop-incident-escalation-matrix.md`](../security/sop-incident-escalation-matrix.md), Special escalation triggers). Legal Counsel starts the assessment at once, without waiting for containment, and owns the notification unless the applicable domain procedure assigns it elsewhere. A lawyer is on call day and night for these limits, and the early warning and the notification go out before their limit ends even without an answer (section 6.2, step 2 of the Security Incident Response Procedure). Adopting entities encode the NIS 2 windows in their severity playbooks and ensure that the early-warning and final-report templates are pre-prepared per national-CSIRT requirements.
 
 ---
 

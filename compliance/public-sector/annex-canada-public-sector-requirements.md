@@ -2,8 +2,8 @@
 
 **Document Title:** Canada Public Sector GRC Requirements Annex\
 **Document Type:** Annex\
-**Version:** 0.0.30\
-**Date:** 2026-12-03\
+**Version:** 0.0.31\
+**Date:** 2026-12-31\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/public-sector/README.md`](README.md), [`compliance/public-sector/annex-public-sector-requirements.md`](annex-public-sector-requirements.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../policy-legal-and-regulatory-compliance.md), [`compliance/register-global-regulatory-applicability.md`](../register-global-regulatory-applicability.md), [`governance/register-canonical-citations.md`](../../governance/register-canonical-citations.md), [`security/README.md`](../../security/README.md), [`operations/README.md`](../../operations/README.md), [`privacy/jurisdictions/annex-privacy-canada.md`](../../privacy/jurisdictions/annex-privacy-canada.md), [`ai/jurisdictions/annex-ai-canada.md`](../../ai/jurisdictions/annex-ai-canada.md)\
@@ -108,7 +108,7 @@ This section carries the federal public-sector AI layer. It distinguishes bindin
 
 ### Federal automated decision-making baseline
 
-This baseline records the Treasury Board Directive on Automated Decision-Making from the library's reference copy of its text, taken from the Directive's web page, whose page metadata (not the Directive's own text) gives the date modified as 2025-06-24, and labels its force under the authority and force model above. It paraphrases the Directive and gives the section each statement rests on, rather than quoting: under the quotation rule in [`NOTICE.md`](../../NOTICE.md), which the licence notes of domain clusters 4 and 5 apply, a new quotation needs the publisher's licence or terms of use to have been acquired, and the library's copy of the Directive carries only a Crown copyright notice (His Majesty the King in right of Canada, represented by the President of the Treasury Board, 2021) and no licence terms. In the table below, an edition or date is named only where the Directive's own text states it. The Directive has a row in the [Canonical Citations Register](../../governance/register-canonical-citations.md); this subsection records the edition of the library's copy, and an adopter confirms the current version with the Treasury Board of Canada Secretariat before relying on it. The adopter reads each provision in its full context before relying on it.
+This baseline records the Treasury Board Directive on Automated Decision-Making from the library's reference copy of its text, taken from the Directive's web page, whose page metadata (not the Directive's own text) gives the date modified as 2025-06-24, and labels its force under the authority and force model above. It paraphrases the Directive and gives the section each statement rests on, rather than quoting: under the quotation rule in [`NOTICE.md`](../../NOTICE.md), which the licence notes of domain clusters 4 and 5 apply, a new quotation of more than one sentence needs the publisher's licence or terms of use to have been acquired, and the library's copy of the Directive carries only a Crown copyright notice (His Majesty the King in right of Canada, represented by the President of the Treasury Board, 2021) and no licence terms. In the table below, an edition or date is named only where the Directive's own text states it. The Directive has a row in the [Canonical Citations Register](../../governance/register-canonical-citations.md); this subsection records the edition of the library's copy, and an adopter confirms the current version with the Treasury Board of Canada Secretariat before relying on it. The adopter reads each provision in its full context before relying on it.
 
 | Source and force | Edition or date as the Directive's text states it | What it establishes (paraphrased, with pinpoints) |
 | --- | --- | --- |
@@ -153,7 +153,7 @@ A source reference or framework-alignment row does not establish implementation,
 
 ### Federal security and cyber baseline
 
-This baseline lists the held federal security and cyber sources for this cluster and labels the force of each under the authority and force model above. It paraphrases each source and gives the section, subsection or control number read, rather than quoting: under the quotation rule in [`NOTICE.md`](../../NOTICE.md), which the licence notes of domain clusters 4 and 5 apply, a new quotation needs the publisher's terms to be held. An edition or date is named only where the held text states it. The adopter reads each provision in its full context before relying on it.
+This baseline lists the held federal security and cyber sources for this cluster and labels the force of each under the authority and force model above. It paraphrases each source and gives the section, subsection or control number read, rather than quoting: under the quotation rule in [`NOTICE.md`](../../NOTICE.md), which the licence notes of domain clusters 4 and 5 apply, a new quotation of more than one sentence needs the publisher's terms to be held. An edition or date is named only where the held text states it. The adopter reads each provision in its full context before relying on it.
 
 None of these sources has a row in the [Canonical Citations Register](../../governance/register-canonical-citations.md) yet. Until a source passes an upstream currency check and receives that row, this subsection records it as held, not as confirmed current. Control and procedure content stays in the operating domains, indexed in [`security/README.md`](../../security/README.md) and [`operations/README.md`](../../operations/README.md); this subsection gives applicability and force, not procedure.
 

@@ -2,7 +2,7 @@
 
 **Document Title:** AI Red Team Report Template\
 **Document Type:** Template\
-**Version:** 1.1.0\
+**Version:** 1.1.1\
 **Date:** 2026-12-31\
 **Owner:** AI Security Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -202,7 +202,7 @@ A summary of findings (without exploit detail) feeds the AI risk register and th
 
 1. Every red team engagement produces a report from this template.
 2. The report is delivered within 10 business days of engagement close for engagements under two weeks; longer engagements deliver within 20 business days.
-3. Findings rated Critical or High in active production systems are reported to the AI Security Maintainer and CISO within 2 business days of identification, not awaiting the full report.
+3. Findings rated Critical or High in active production systems are reported to the AI Security Maintainer and CISO, not awaiting the full report. Critical: at once, so that the 48 elapsed hours in section 2 of the [Vulnerability Management Procedure](../security/procedure-vulnerability-management.md) are kept. High: within 2 business days of identification.
 4. Corrective actions are tracked in the corrective action register; ageing actions escalate per the CAPA procedure.
 5. Reports are archived for at least seven years; longer where litigation hold or regulatory request applies. No report is destroyed before the hold check in section 8 of the [Records Retention and Destruction Standard](../governance/standard-records-retention-and-destruction.md) is complete.
 

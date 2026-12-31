@@ -2,8 +2,8 @@
 
 **Document Title:** Document Architecture and Interrelationship Framework\
 **Document Type:** Framework\
-**Version:** 1.1.6\
-**Date:** 2026-09-05\
+**Version:** 1.1.7\
+**Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/charter-governance-library.md`](charter-governance-library.md), [`governance/register-document-index-and-classification.md`](register-document-index-and-classification.md), [`governance/register-role-authority.md`](register-role-authority.md), [`governance/procedure-continuous-improvement-register.md`](procedure-continuous-improvement-register.md), [`governance/framework-sustainability-and-responsible-technology.md`](framework-sustainability-and-responsible-technology.md), [`governance/framework-governance-relationship-and-flow-modelling.md`](framework-governance-relationship-and-flow-modelling.md)\
@@ -122,7 +122,7 @@ Evidence examples include policy approval records, control assessment results, a
 
 ## External framework mapping rules
 
-External mappings must be original summaries or identifiers. They must not copy restricted third-party control text, questionnaire text, guidance text, or metrics catalogue text.
+External mappings must be original summaries or identifiers. They must not copy restricted third-party control text, questionnaire text, guidance text, or metrics catalogue text beyond the short, attributed quotation that [`NOTICE.md`](../NOTICE.md) allows or its transition clause keeps.
 
 Mappings should use the following pattern:
 
@@ -163,7 +163,7 @@ Before publication, each document must be checked for:
 - No real organization names.
 - No real person names.
 - No internal identifiers.
-- No copied restricted third-party text.
+- No copied restricted third-party text beyond the short, attributed quotation that [`NOTICE.md`](../NOTICE.md) allows or its transition clause keeps.
 - Role-based ownership and approval.
 - Clear parent and dependent artefacts.
 - Accurate distinction between obligation, interpretation, practice, and recommendation.

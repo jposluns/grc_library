@@ -2,8 +2,8 @@
 
 **Document Title:** Endpoint Hardening Standard\
 **Document Type:** Standard\
-**Version:** 1.3.0\
-**Date:** 2026-12-29\
+**Version:** 1.3.1\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/policy-byod.md`](policy-byod.md), [`security/standard-authentication-and-password-management.md`](standard-authentication-and-password-management.md), [`security/standard-data-loss-prevention.md`](standard-data-loss-prevention.md), [`security/standard-data-classification-and-handling.md`](standard-data-classification-and-handling.md), [`security/standard-remote-working-security.md`](standard-remote-working-security.md), [`security/procedure-vulnerability-management.md`](procedure-vulnerability-management.md), [`security/framework-zero-trust-architecture.md`](framework-zero-trust-architecture.md), [`operations/procedure-endpoint-management-and-device-compliance.md`](../operations/procedure-endpoint-management-and-device-compliance.md), [`operations/procedure-patch-management.md`](../operations/procedure-patch-management.md), [`operations/procedure-media-handling-and-transport.md`](../operations/procedure-media-handling-and-transport.md)\
@@ -45,7 +45,7 @@ It does not cover servers, network appliances, IoT or OT devices, or container h
 | Authentication strength | Phishing-resistant authentication on all managed devices where the OS and hardware support it; passcode minimum complexity per the authentication standard, but on a phone or tablet per section 12 instead |
 | Biometrics | Platform biometric authentication permitted; secure-enclave-backed |
 | Privileged-action elevation | UAC, sudo, or equivalent enabled; standing local administrative rights prohibited; just-in-time elevation per the privileged access standard |
-| Screen lock | Auto-lock after 5 minutes of inactivity or sooner; unlock requires authentication |
+| Screen lock | Auto-lock after 5 minutes of inactivity or sooner, on a phone or tablet after 2 minutes or sooner; unlock requires authentication |
 | Session lock on idle | Per the data classification of the device's expected content |
 
 ---
