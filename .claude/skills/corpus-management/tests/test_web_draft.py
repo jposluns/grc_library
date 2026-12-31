@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The promoted site tree (the rebuild on the shared family site template,
-baseline 1.20.1, flipped to the site root at the draft-site promotion).
+baseline 1.22.0, flipped to the site root at the draft-site promotion).
 
 What is locked here, each test failing without its feature:
 
@@ -333,13 +333,13 @@ What is locked here, each test failing without its feature:
    adds, and the 1.10.0 card fonts), carry their releases' digests in the pin,
    in the repository and, for the served ones, in the draft copy, except
    scheme.js, which the 1.18.0 and 1.20.1 moves change, and the overflow
-   check, which the 1.20.1 move changes: both carry their 1.20.1 SHA256SUMS
+   check, which the 1.20.1 move changes: both carry their 1.22.0 SHA256SUMS
    digests; the file
    RELEASE_1_11_0_DIGESTS pins (item 49) carries 1.11.0's, the files
-   RELEASE_1_12_4_DIGESTS pins (item 51) carry their 1.20.1 SHA256SUMS
+   RELEASE_1_12_4_DIGESTS pins (item 51) carry their 1.22.0 SHA256SUMS
    digests, which that table holds, RELEASE_1_16_0_DIGESTS (item 51)
-   holds the 1.20.1 SHA256SUMS digests of the 6 copied files the 1.16.0
-   move changes, and RELEASE_1_18_0_DIGESTS (item 51) holds the 1.20.1
+   holds the 1.22.0 SHA256SUMS digests of the 6 copied files the 1.16.0
+   move changes, and RELEASE_1_18_0_DIGESTS (item 51) holds the 1.22.0
    SHA256SUMS digests of 7 of the 8 copied files the 1.18.0 move changed; the
    card builder and
    its fonts are never served, and the live card is unchanged (a card change
@@ -438,7 +438,7 @@ What is locked here, each test failing without its feature:
 47. The decision narratives index takes its kind's name,
    /decide/decision-narratives/, and the old /decide/choices/ address
    redirects there; only the pages on which the reader does a task keep a Next
-   block (baseline 1.20.1); and every trade programme page the combined
+   block (baseline 1.22.0); and every trade programme page the combined
    reverse section covers renders the shared control-area table.
 48. Five held instruments join the crosswalk: ISO/IEC 27002, ISO 31000,
    ISO/IEC 27701, the LGPD and the PIPL each have a page under Also in the
@@ -462,21 +462,21 @@ What is locked here, each test failing without its feature:
    moves, by replacing baseline.css, with no markup change; spec section
    7.19): 1.11.1 changed 2 files grc copies (baseline.css and the card
    builder) and added no file; 1.12.4 changes both again, and the 1.16.0,
-   1.18.0 and 1.20.1 moves each change both once more, so they carry the 1.20.1
+   1.18.0, 1.20.1 and 1.22.0 moves each change both once more, so they carry the 1.22.0
    SHA256SUMS digests RELEASE_1_12_4_DIGESTS holds (item 51), which
    RELEASE_1_16_0_DIGESTS and RELEASE_1_18_0_DIGESTS also hold.
 51. Baseline 1.12.4 (maintainer decisions
    2026-11-14 16:06Z and 2026-11-15 13:14Z): the pin named 1.12.4, then
-   1.16.0, 1.18.0 and, since the 1.20.1 move, names 1.20.1, and the
+   1.16.0, 1.18.0, 1.20.1 and, since the 1.22.0 move, names 1.22.0, and the
    7 files grc copies whose 1.12.4 SHA256SUMS digest differs from 1.11.1's
    (NOTICE.md, baseline.css, fonts.css, palettes.css, the palette gate, the
    card builder and the new fonts/dancing-script-wght-normal.ttf,
-   RELEASE_1_12_4_DIGESTS, which holds their 1.20.1 SHA256SUMS digests)
+   RELEASE_1_12_4_DIGESTS, which holds their 1.22.0 SHA256SUMS digests)
    carry those digests in the pin, in the repository and, for the served
-   ones, in the served copy; RELEASE_1_16_0_DIGESTS holds the 1.20.1
+   ones, in the served copy; RELEASE_1_16_0_DIGESTS holds the 1.22.0
    SHA256SUMS digests of the 6 copied files the 1.16.0 move changes
    (LICENSE, NOTICE.md, marks/NOTICE.md, baseline.css, rail.js and the
-   card builder), and RELEASE_1_18_0_DIGESTS holds the 1.20.1 SHA256SUMS
+   card builder), and RELEASE_1_18_0_DIGESTS holds the 1.22.0 SHA256SUMS
    digests of 7 of the 8 copied files the 1.18.0 move changed (NOTICE.md,
    baseline.css, palettes.css, copy.js, scheme.js, the palette gate and the
    card builder; the eighth, select.js, left at the 1.20.1 move); the removed
@@ -515,7 +515,7 @@ from unittest import mock
 # (<root>/.claude/skills/corpus-management/tests/).
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
-# The draft CSP, copied from baseline 1.20.1 SPECIFICATION.md section 9
+# The draft CSP, copied from baseline 1.22.0 SPECIFICATION.md section 9
 # (unchanged since 1.3.1), the shared policy for draft pages; build.py must
 # carry it byte for byte.
 SPEC_SECTION_9_CSP = (
@@ -569,13 +569,13 @@ RELEASE_1_10_0_CARD_DIGESTS = {
 # .claude/skills/corpus-management/tools/check_overflow.js, which the site pins beside the palette gate, spec
 # section 4 item 3), of search.js, which 1.7.0 changed, and of scheme.js,
 # which 1.6.0 added (since the 1.20.1 move, which changes scheme.js and the
-# overflow check, their entries are their 1.20.1 SHA256SUMS digests;
+# overflow check, their entries are their 1.22.0 SHA256SUMS digests;
 # RELEASE_1_18_0_DIGESTS below also holds that of scheme.js); every other
 # pinned file not named in this table, the
 # card-font table above, RELEASE_1_11_0_DIGESTS, RELEASE_1_12_4_DIGESTS,
 # RELEASE_1_16_0_DIGESTS or RELEASE_1_18_0_DIGESTS below is unchanged from
-# 1.6.1, except logos/cleanlanguage.svg, which 1.20.1 changes and
-# SiteBaseline1201Tests pins. 1.9.2 itself changes only
+# 1.6.1, except logos/cleanlanguage.svg, which 1.20.1 changes, and
+# logos/opfiles.svg, which 1.21.0 changes; SiteBaseline1201Tests pins both. 1.9.2 itself changes only
 # .claude/skills/corpus-management/tools/build_card.js and the documents, none of which grc copied then.
 RELEASE_1_9_2_DIGESTS = {
     ".web/baseline/scheme.js":
@@ -604,10 +604,10 @@ RELEASE_1_11_0_DIGESTS = {
 # TrueType file), palettes.css, the palette gate, the card builder, and
 # fonts/dancing-script-wght-normal.ttf, which replaces the removed
 # fonts/dancing-script-latin-wght-normal.woff2. The table keeps the name
-# it took at the 1.12.4 move, but since the 1.20.1 move each digest in it
-# is its file's entry in the 1.20.1 SHA256SUMS: NOTICE.md, baseline.css,
+# it took at the 1.12.4 move, but since the 1.22.0 move each digest in it
+# is its file's entry in the 1.22.0 SHA256SUMS: NOTICE.md, baseline.css,
 # palettes.css, the palette gate and the card builder carry the digests
-# 1.20.1 gives them (they differ from the ones the 1.18.0 pin held, and
+# 1.22.0 gives them (they differ from the ones the 1.18.0 pin held, and
 # RELEASE_1_18_0_DIGESTS below checks them again with the other copied
 # files the 1.18.0 move changes), and the other 2 digests (fonts.css and
 # the Dancing Script font) are unchanged from the 1.12.4 pin.
@@ -615,13 +615,13 @@ RELEASE_1_11_0_DIGESTS = {
 # RELEASE_1_16_0_DIGESTS, RELEASE_1_11_0_DIGESTS,
 # RELEASE_1_10_0_CARD_DIGESTS, RELEASE_1_9_2_DIGESTS or the set the 1.9.2
 # comment above names as unchanged from 1.6.1, and every digest in the pin
-# equals its file's entry in the 1.20.1 SHA256SUMS, so the pin's version
-# is 1.20.1.
+# equals its file's entry in the 1.22.0 SHA256SUMS, so the pin's version
+# is 1.22.0.
 RELEASE_1_12_4_DIGESTS = {
     ".web/baseline/NOTICE.md":
         "c944a8469f2b05c300d9c5d5515c9ef6cebca1191e482ba537f9afefeebe3388",
     ".web/baseline/baseline.css":
-        "3df5cd4e8b9cc7726f18e27f13264e018e8ab1e159e7054d2bba945b8b1153db",
+        "9327eedbd347c78b56dfb7f491fb86692610d174e6a01da713adbeff645a1048",
     ".web/baseline/fonts.css":
         "b9573d444f52dc81cae6e2620aedfe819976858bd7224bfa721ec00b8880dfad",
     ".web/baseline/fonts/dancing-script-wght-normal.ttf":
@@ -629,18 +629,18 @@ RELEASE_1_12_4_DIGESTS = {
     ".web/baseline/palettes.css":
         "2fc4a2d1502653c8f4b57e32f630cead8cc3ac26a2dc1452c3f47ffab7567cb6",
     ".web/site-card/build_card.js":
-        "42417495c9ee86b8bf60aaf0a563420705e823842964f787a84136b5fca1ae0d",
+        "76557d17b17c730d8f05e277de71e23d84316bf6d0e6daf1852d3a2acd657fb6",
     ".web/site-card/check_palette.py":
-        "06e505137a8a5ed1e6d24663de252ef7aadcb99c0fe20e44e40a7bdc22198c9c",
+        "b0b7eced4096a60649a6fe5ca368d61e64374ab68eea1afdca968eaaf2d512fa",
 }
 # The 6 copied files whose digest the move from the 1.12.4 pin to 1.16.0
 # changes. The table keeps the name it took at the 1.16.0 move, but since
-# the 1.20.1 move each digest in it is the entry of that file in the
-# 1.20.1 SHA256SUMS: LICENSE (line 3), NOTICE.md (line 4), marks/NOTICE.md
+# the 1.22.0 move each digest in it is the entry of that file in the
+# 1.22.0 SHA256SUMS: LICENSE (line 3), NOTICE.md (line 4), marks/NOTICE.md
 # (line 70), baseline.css (line 7), rail.js (line 78) and the card builder
-# (tools/build_card.js, line 126). NOTICE.md, baseline.css and the card builder
-# carry the digests 1.20.1 gives them, which RELEASE_1_18_0_DIGESTS below
-# also holds, marks/NOTICE.md carries its 1.20.1 digest, and the other 2 are
+# (tools/build_card.js, line 127). NOTICE.md, baseline.css and the card builder
+# carry the digests 1.22.0 gives them, which RELEASE_1_18_0_DIGESTS below
+# also holds, marks/NOTICE.md carries its 1.22.0 digest, and the other 2 are
 # unchanged from the 1.16.0 pin. The pin
 # linter checks only that the pin and the copies agree with each other;
 # this table ties each copy to the release itself.
@@ -652,29 +652,29 @@ RELEASE_1_16_0_DIGESTS = {
     ".web/baseline/marks/NOTICE.md":
         "4aff03bb8a7d2b48d49801867df4ec0eeacb2fa3f333cdb77c52f06b503e31c5",
     ".web/baseline/baseline.css":
-        "3df5cd4e8b9cc7726f18e27f13264e018e8ab1e159e7054d2bba945b8b1153db",
+        "9327eedbd347c78b56dfb7f491fb86692610d174e6a01da713adbeff645a1048",
     ".web/baseline/rail.js":
         "83a27465fe49c60282e31306a64d3c19c98bd13dc8125fa75fb2a3c9c74d3bc2",
     ".web/site-card/build_card.js":
-        "42417495c9ee86b8bf60aaf0a563420705e823842964f787a84136b5fca1ae0d",
+        "76557d17b17c730d8f05e277de71e23d84316bf6d0e6daf1852d3a2acd657fb6",
 }
-# The 1.20.1 SHA256SUMS digests of 7 of the 8 copied files whose digest the
+# The 1.22.0 SHA256SUMS digests of 7 of the 8 copied files whose digest the
 # move from the 1.16.0 pin to 1.18.0 changed (the template owner's 1.18.0
 # notice, its From 1.16.0 row). The eighth was select.js: no page of this
 # site loads it, so it left the pin at the 1.20.1 move, as step 1 of the
 # 1.20.0 notice says. The table keeps the name it took at the 1.18.0 move,
-# but since the 1.20.1 move each digest in it is the entry of that file in
-# the 1.20.1 SHA256SUMS: NOTICE.md (line 4), baseline.css (line 7), copy.js
+# but since the 1.22.0 move each digest in it is the entry of that file in
+# the 1.22.0 SHA256SUMS: NOTICE.md (line 4), baseline.css (line 7), copy.js
 # (line 9, unchanged from 1.18.0), palettes.css (line 77), scheme.js (line
-# 98), the card builder (tools/build_card.js, line 126) and the palette gate
-# (tools/check_palette.py, line 134). The pin linter checks only that the
+# 99), the card builder (tools/build_card.js, line 127) and the palette gate
+# (tools/check_palette.py, line 135). The pin linter checks only that the
 # pin and the copies agree with each other; this table ties each copy to the
 # release itself.
 RELEASE_1_18_0_DIGESTS = {
     ".web/baseline/NOTICE.md":
         "c944a8469f2b05c300d9c5d5515c9ef6cebca1191e482ba537f9afefeebe3388",
     ".web/baseline/baseline.css":
-        "3df5cd4e8b9cc7726f18e27f13264e018e8ab1e159e7054d2bba945b8b1153db",
+        "9327eedbd347c78b56dfb7f491fb86692610d174e6a01da713adbeff645a1048",
     ".web/baseline/copy.js":
         "859cec0e53aa18d38455c9109466b1adde230a16fb856b93734b72a4e18b8822",
     ".web/baseline/palettes.css":
@@ -682,9 +682,9 @@ RELEASE_1_18_0_DIGESTS = {
     ".web/baseline/scheme.js":
         "f19e96b8f5fa927b3cd540dc91edeba00bbb96a9817297d6287b8bbad1c8c9f8",
     ".web/site-card/build_card.js":
-        "42417495c9ee86b8bf60aaf0a563420705e823842964f787a84136b5fca1ae0d",
+        "76557d17b17c730d8f05e277de71e23d84316bf6d0e6daf1852d3a2acd657fb6",
     ".web/site-card/check_palette.py":
-        "06e505137a8a5ed1e6d24663de252ef7aadcb99c0fe20e44e40a7bdc22198c9c",
+        "b0b7eced4096a60649a6fe5ca368d61e64374ab68eea1afdca968eaaf2d512fa",
 }
 # The self-hosted fonts grc copies from 1.12.4 (the 1.12.4
 # SHA256SUMS fonts/ entries): Dancing Script is now the upstream .ttf, and
@@ -3027,8 +3027,16 @@ class DraftSiteRenderTests(unittest.TestCase):
             r'\s*<div class="wrap"><div class="doc measure-full">\n'
             r'<p class="full"><a href="/">Home</a></p>\n'
             r'<h1 class="full">Install the GRC Documentation Library</h1>\n'
-            r'(.*?)<ol class="num full">\n(.*?)\n</ol>\n</div></div>\s*', main, re.S)
+            r'(.*?)<ol class="num full">\n(.*?)\n</ol>\n(.*?)</div></div>\s*', main, re.S)
         self.assertIsNotNone(body)
+        with self.subTest(check="licence paragraph right below the steps"):
+            self.assertEqual(
+                body.group(3),
+                '<p class="full">The library\'s own documents are under '
+                'CC BY-SA 4.0 and its own tools under the Apache License 2.0. '
+                '<a href="/license/">Read the licence page</a> before you '
+                'share a copy or an adapted version.</p>\n')
+            self.assertIn(_page_rel_for("/license/"), self.draft_html)
         with self.subTest(check="lead paragraph"):
             self.assertEqual(
                 body.group(1),
@@ -3838,7 +3846,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     def test_footer_marks_this_site_on_every_page(self):
         """The footer card of this site says "page" on the home page and
         "true" (the current site of the 7) on every other page, as the
-        reference pages of baseline 1.20.1 do. The served baseline.css draws
+        reference pages of baseline 1.22.0 do. The served baseline.css draws
         the marker for both forms: with the rule for "page" alone, which it
         had until 1.20.0, the marker was gone off the home page."""
         css = self.draft_all["assets/baseline/baseline.css"].decode("utf-8")
@@ -4390,7 +4398,9 @@ class DraftSiteRenderTests(unittest.TestCase):
             if rel in allowed:
                 continue
             self.assertNotIn("/disclosure/", html, rel)
-            self.assertNotIn("/license/", html, rel)
+            # The install page names the licences and links their page once.
+            self.assertEqual(html.count("/license/"),
+                             int(rel == "install/index.html"), rel)
 
     # -- licence and disclosure copy -----------------------------------------
 
@@ -4715,23 +4725,42 @@ class DraftSiteRenderTests(unittest.TestCase):
     def test_licence_page_pins_the_whole_page_and_checks_licence_identifiers(self):
         """Check licence identifiers and pin the complete rendered page."""
         page = self.draft_html["license/index.html"]
-        # Only the callout and the tools section, each held word for word,
-        # may name another licence, and the section names Apache only.
         self.assertEqual(page.count(LICENCE_CALLOUT), 1,
-                         "the callout of baseline 1.20.1 spec 7.16")
-        self.assertEqual(page.count(LICENCE_TOOLS_SECTION), 1)
-        rest = page.replace(LICENCE_CALLOUT, "").replace(
-            LICENCE_TOOLS_SECTION, "")
+                         "the callout of baseline 1.22.0 spec 7.16")
+        paragraphs = _licence_paragraphs(page)
+        self.assertEqual([text for _, text in paragraphs],
+                         [name + text for name, text in LICENCE_PARAGRAPHS])
+        for (html, _), (name, _) in zip(paragraphs, LICENCE_PARAGRAPHS):
+            bold = [name] if name else []
+            with self.subTest(bold=bold):
+                self.assertEqual(
+                    re.findall(r"<strong>(.*?)</strong>", html), bold)
+                self.assertTrue(html.startswith(
+                    f"<p><strong>{name}</strong>" if name else "<p>Read "))
+        # Each licence name is linked once, to the licence's own page.
+        links = [
+            (re.sub(r"<span.*?</span>", "", label), href)
+            for html, _ in paragraphs
+            for href, label in re.findall(r'<a href="([^"]*)"[^>]*>(.*?)</a>', html)]
+        self.assertEqual(
+            [(label, href.removeprefix("https://")) for label, href in links],
+            list(LICENCE_LINKS))
+        self.assertTrue(all(href.startswith("https://") for _, href in links))
+        # Only the callout and the two paragraphs on the tools, each held
+        # word for word, may name another licence, and these name Apache only.
+        tools = [html for html, text in paragraphs if "Apache" in text]
+        self.assertEqual(len(tools), 2)
+        rest = page.replace(LICENCE_CALLOUT, "")
+        for html in tools:
+            rest = rest.replace(html, "")
         for name, pattern, sample in self._OTHER_LICENCES:
             with self.subTest(licence=name):
                 self.assertRegex(sample, pattern, f"{name} pattern catches its sample")
                 self.assertNotRegex(rest, pattern, f"the licence page names {name}")
                 if name != "Apache":
-                    self.assertNotRegex(LICENCE_TOOLS_SECTION, pattern)
+                    self.assertNotRegex("".join(tools), pattern)
         self.assertNotIn("Parts under a different licence", page)
-        # Site standard 1.3: plain words on what is under which licence.
         text = " ".join(unescape(re.sub(r"<[^>]+>", "", rest)).split())
-        self.assertIn(LICENCE_SCOPE_SENTENCES, text)
         self.assertNotIn("except the parts listed below", text)
         self.assertNotRegex(
             text, r"(?i)\b(?:baseline|template)\s+(?:version\s+)?\d+\.\d+")
@@ -4808,13 +4837,15 @@ class DraftSiteRenderTests(unittest.TestCase):
             self.assertNotIn(("p", set()), children[title + 1:rail])
         with self.subTest(markup="callout count"):
             self.assertEqual(parser.callout_count, 1)
-        with self.subTest(markup="the order of baseline 1.20.1 spec 7.16"):
-            section = [("p", {"lbl", "sec"}), ("h2", set()), ("p", set())]
+        with self.subTest(markup="the order of baseline 1.22.0 spec 7.16"):
+            # The one h2, its paragraphs and the closing line.
+            section = [("h2", set())] + [("p", set())] * (
+                len(LICENCE_PARAGRAPHS) + 1)
             self.assertEqual(
                 parser.doc_children,
                 [("p", set()), ("p", {"lbl", "first"}), ("h1", set()),
                  ("div", {"rail"}), ("div", {"callout"}),
-                 *section, *section, *section, ("p", set())])
+                 *section])
         with self.subTest(markup="Home first, closing line last"):
             self.assertIn('<div class="doc"><p><a href="/">Home</a></p>\n', page)
             self.assertIn("<p>The licence text governs; this page is not legal "
@@ -7114,7 +7145,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                              "root specifications stay out of the filter rows")
 
     def test_document_pages_have_no_next_block(self):
-        """Baseline 1.20.1 spec 7.15: a document page is one to look
+        """Baseline 1.22.0 spec 7.15: a document page is one to look
         something up in, so it has no Next block. Its marked top bar link
         is the way to the documents index (the test above)."""
         rels = list(self._doc_pages())
@@ -11059,12 +11090,13 @@ class DraftSiteRenderTests(unittest.TestCase):
         to 1.9.2 instead, with the same steps), the move to 1.10.0, which
         changed no copied file but the card builder, the move to 1.11.0, then
         the move to 1.11.1 (CHANGELOG 1.11.1: every site moves, by replacing
-        baseline.css), then the moves to 1.12.4, 1.16.0, 1.18.0 and
-        1.20.1: the pin names 1.20.1; the 7 files grc copies whose
+        baseline.css), then the moves to 1.12.4, 1.16.0, 1.18.0, 1.20.1 and
+        1.22.0: the pin names 1.22.0; the 7 files grc copies whose
         digest 1.12.4 changes or adds (RELEASE_1_12_4_DIGESTS, named for the
-        1.12.4 move) carry their 1.20.1 SHA256SUMS digests, 5 of which
+        1.12.4 move) carry their 1.22.0 SHA256SUMS digests, 5 of which
         (NOTICE.md, baseline.css, palettes.css, the palette gate and the card
-        builder) the 1.20.1 move changed, the file
+        builder) the 1.20.1 move changed and 3 of these (baseline.css, the
+        palette gate and the card builder) the 1.22.0 move too, the file
         1.11.0 adds that 1.11.1 to 1.12.4 leave byte-identical
         (logos/vendorreplies.png, RELEASE_1_11_0_DIGESTS) carries 1.11.0's,
         and the files RELEASE_1_9_2_DIGESTS and
@@ -11080,7 +11112,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         pin = tomllib.loads(
             (REPO_ROOT / ".web" / "site-card" / "pin.toml").read_text(encoding="utf-8")
         )
-        self.assertEqual(pin["version"], "1.20.1")
+        self.assertEqual(pin["version"], "1.22.0")
         for key, digest in {**RELEASE_1_12_4_DIGESTS,
                             **RELEASE_1_11_0_DIGESTS}.items():
             self.assertEqual(pin["files"].get(key), digest, f"{key} pin")
@@ -19506,6 +19538,26 @@ class PaletteGateFixtureTests(unittest.TestCase):
                                     r"FAIL grclibrary / dark: --bg"):
             self.mod.run_palette_gate(bad)
 
+    def test_gate_reads_the_sites_own_stylesheets(self):
+        """From 1.21.0 the gate also reads a site's own stylesheet. The build
+        gives it every stylesheet the site serves beside the template's, and
+        one that sets a gold heading ink or holds an @import fails, whichever
+        it is."""
+        own = sorted(p.name for p in (REPO_ROOT / ".web/static").glob("*.css"))
+        self.assertEqual(
+            sorted(p.name for p in self.mod.SITE_STYLESHEETS), own)
+        for line, message in (
+                (".entries { --heading-fg: #123456; }", "heading-fg"),
+                ('@import "other.css";', "@import")):
+            bad = self._root() / "home-cards.css"
+            bad.write_text(line + "\n", encoding="utf-8")
+            for place in range(len(own)):
+                sheets = list(self.mod.SITE_STYLESHEETS)
+                sheets[place] = bad
+                with self.subTest(line=line, place=place):
+                    with self.assertRaisesRegex(self.mod.BuildError, message):
+                        self.mod.run_palette_gate(stylesheets=sheets)
+
     def test_altered_gate_is_not_run(self):
         gate = self._root() / "check_palette.py"
         gate.write_bytes(
@@ -20431,7 +20483,7 @@ class DraftTemplateTypedCountTests(unittest.TestCase):
 class SiteBaseline1160Tests(unittest.TestCase):
     """The move to baseline 1.16.0, each test failing without its fix:
     no draft template says the site template is under CC0, the copied
-    files the move changes carry the pinned 1.20.1 release's digests, the
+    files the move changes carry the pinned 1.22.0 release's digests, the
     footer signature keeps the plain-address form, and neither the licence
     page nor the disclosure page restates the site template's terms, which
     live only in the template's own served LICENSE and NOTICE.md."""
@@ -20481,7 +20533,7 @@ class SiteBaseline1160Tests(unittest.TestCase):
     def test_copied_files_carry_the_1_16_0_release_digests(self):
         """Each copied file the move to 1.16.0 changes is byte for byte
         its file in the pinned release (RELEASE_1_16_0_DIGESTS, from the
-        1.16.0 SHA256SUMS at first and now from the pinned 1.20.1
+        1.16.0 SHA256SUMS at first and now from the pinned 1.22.0
         SHA256SUMS since); the pin linter checks only that the pin and
         the copies agree with each other."""
         self.assertEqual(len(RELEASE_1_16_0_DIGESTS), 6)
@@ -20489,7 +20541,7 @@ class SiteBaseline1160Tests(unittest.TestCase):
             with self.subTest(key=key):
                 self.assertEqual(
                     hashlib.sha256((REPO_ROOT / key).read_bytes()).hexdigest(),
-                    digest, f"{key} is not the 1.20.1 release's file")
+                    digest, f"{key} is not the 1.22.0 release's file")
 
     def test_footer_signature_is_the_plain_address_form(self):
         """The footer's signature link carries the 1.16.0 plain-address
@@ -20524,8 +20576,13 @@ class SiteBaseline1160Tests(unittest.TestCase):
         for name in ("license.html", "disclosure.html"):
             source = (template_root / name).read_text(encoding="utf-8")
             if name == "license.html":
-                # Spec 7.16 gives these two texts; nothing else may name them.
-                for given in (LICENCE_CALLOUT, LICENCE_TEMPLATE_SENTENCE):
+                # Only the callout and the approved paragraphs, each held
+                # word for word, may name them.
+                paragraphs = _licence_paragraphs(source)
+                self.assertEqual(
+                    [text for _, text in paragraphs],
+                    [name + text for name, text in LICENCE_PARAGRAPHS])
+                for given in (LICENCE_CALLOUT, *(html for html, _ in paragraphs)):
                     self.assertEqual(source.count(given), 1)
                     source = source.replace(given, "")
             for phrase in phrases:
@@ -20537,7 +20594,7 @@ class SiteBaseline1160Tests(unittest.TestCase):
 
 class SiteBaseline1180Tests(unittest.TestCase):
     """The files the move to baseline 1.18.0 changed carry the digests of the
-    pinned release, 1.20.1, in the repository and in the pin."""
+    pinned release, 1.22.0, in the repository and in the pin."""
 
     def test_copied_files_carry_the_1_18_0_release_digests(self):
         """Each file has its RELEASE_1_18_0_DIGESTS digest, in the pin too."""
@@ -20545,13 +20602,13 @@ class SiteBaseline1180Tests(unittest.TestCase):
         pin = tomllib.loads(
             (REPO_ROOT / ".web" / "site-card" / "pin.toml").read_text(
                 encoding="utf-8"))
-        self.assertEqual(pin["version"], "1.20.1")
+        self.assertEqual(pin["version"], "1.22.0")
         self.assertEqual(len(RELEASE_1_18_0_DIGESTS), 7)
         for key, digest in RELEASE_1_18_0_DIGESTS.items():
             with self.subTest(key=key):
                 self.assertEqual(
                     hashlib.sha256((REPO_ROOT / key).read_bytes()).hexdigest(),
-                    digest, f"{key} is not the 1.20.1 release's file")
+                    digest, f"{key} is not the 1.22.0 release's file")
                 self.assertEqual(pin["files"].get(key), digest,
                                  f"{key} pin")
 
@@ -20836,7 +20893,7 @@ class SiteB8FixTests(unittest.TestCase):
                           self.draft_html[rel], rel)
 
     def test_f29_only_task_pages_keep_a_next_block(self):
-        """Baseline 1.20.1 spec 7.15: the home page, the 404 page, reference
+        """Baseline 1.22.0 spec 7.15: the home page, the 404 page, reference
         pages and last pages have no Next block. The domain pages are lists
         to look something up in, so their "Next on the tour" left too. The
         three pages on which the reader works through steps keep the block,
@@ -32540,9 +32597,8 @@ class MarkdownReadingTableTests(unittest.TestCase):
                                          "It calls __planted_name here.")))
 
 
-# Baseline 1.20.1 SPECIFICATION.md section 7.16: the callout of a licence
-# page, word for word, and the sentence that says the page does not cover the
-# shared site template.
+# Baseline 1.22.0 SPECIFICATION.md section 7.16: the callout of a licence
+# page, word for word.
 LICENCE_CALLOUT = (
     "Jeff Posluns and the project teams prefer to publish openly. "
     "Under their policy, a project focused on tooling, skills, plugins "
@@ -32560,40 +32616,64 @@ LICENCE_CALLOUT = (
     "BY-SA 4.0, and those grants keep their conditions; other terms "
     "govern themselves."
 )
-LICENCE_TEMPLATE_SENTENCE = (
-    "The shared site template that the site is built on is not covered by "
-    "this statement.")
-# Site standard 1.3: the scope sentence says in plain words what is under
-# which licence. The two openings are approved words. What stands after them
-# is what LICENSE and NOTICE.md say.
-LICENCE_SCOPE_SENTENCES = (
-    "These are under Creative Commons Attribution-ShareAlike 4.0 "
-    "International: the original content of the documents of the GRC "
-    "Documentation Library, the instructions for its tools, and the pages "
-    "of its site. These are under their own licences: the files from other projects, "
-    "described under Other parts. "
-    + LICENCE_TEMPLATE_SENTENCE)
-
-# The section of the licence page that names the licence of the tools, word for
-# word. It says what NOTICE.md and LICENSES/licence-map.toml say.
-LICENCE_TOOLS_SECTION = (
-    '<p class="lbl sec">The tools</p>\n'
-    '<h2 id="the-tools">Apache License, Version 2.0</h2>\n'
-    "<p>These are under the Apache License, Version 2.0: the library's "
-    "own tools, which are its programs, scripts, hooks and tests, "
-    "their settings, and the generator of this website. A few tool "
-    "files hold titles, identifiers or single sentences from other "
-    "publishers: the licence covers the library's part, and the "
-    "publishers' words stay theirs. <a "
-    'href="https://github.com/jposluns/grc_library/blob/main/LICENSES/licence-map.toml" '
-    'target="_blank" rel="noopener noreferrer">The licence map<span '
-    'class="vh"> (opens in a new tab)</span></a> gives the licence of '
-    "each file. Read <a "
-    'href="https://github.com/jposluns/grc_library/blob/main/LICENSES/Apache-2.0.txt" '
-    'target="_blank" rel="noopener noreferrer">the Apache licence '
-    'file<span class="vh"> (opens in a new tab)</span></a> in the '
-    "repository.</p>\n"
+# The paragraphs under the licence page's one h2, word for word: the bold name
+# at the start of each, then the rest. The last one links the licence files.
+# They say what NOTICE.md and LICENSES/licence-map.toml say.
+LICENCE_PARAGRAPHS = (
+    ("The site grclibrary.ai",
+     ", its own text and pictures, and the commands and examples on it, are "
+     "under CC BY-SA 4.0."),
+    ("The GRC Documentation Library",
+     ", the original content of its documents, is under CC BY-SA 4.0, also "
+     "where this site shows it."),
+    ("The guides to its tools",
+     ", which are the instructions for using them, are under CC BY-SA 4.0."),
+    ("The library's own tools",
+     ", which are its programs, scripts, hooks and tests, their settings, "
+     "and the generator of this website, are under the Apache License 2.0. "
+     "A few tool files hold titles, identifiers or single sentences of other "
+     "publishers; the licence covers our part of them, and the words of the "
+     "publishers stay theirs. The licence map gives the licence of each "
+     "file."),
+    ("Laws and standards", " quoted here keep the terms of their source."),
+    ("Files from other projects",
+     " are under their own licences. The details are in NOTICE.md."),
+    ("The shared site template",
+     ", on which this site is built, has its own terms and is not covered by "
+     "this page."),
+    ("",
+     "Read the licence file of GRC Library (CC BY-SA 4.0). Read the licence "
+     "file of the library's own tools (Apache License 2.0)."),
 )
+# Every link in these paragraphs, in order: its text, and its address after
+# the scheme.
+LICENCE_LINKS = (
+    ("CC BY-SA 4.0", "creativecommons.org/licenses/by-sa/4.0/"),
+    ("Apache License 2.0", "www.apache.org/licenses/LICENSE-2.0"),
+    ("The licence map",
+     "github.com/jposluns/grc_library/blob/main/LICENSES/licence-map.toml"),
+    ("NOTICE.md", "github.com/jposluns/grc_library/blob/main/NOTICE.md"),
+    ("the licence file of GRC Library",
+     "github.com/jposluns/grc_library/blob/main/LICENSE"),
+    ("the licence file of the library's own tools",
+     "github.com/jposluns/grc_library/blob/main/LICENSES/Apache-2.0.txt"),
+)
+
+
+def _licence_paragraphs(source):
+    """(HTML, reader's text) of each paragraph between the licence page's one
+    h2 and its closing line."""
+    heading = '<h2 id="licences">What is under which licence</h2>\n'
+    closing = "<p>The licence text governs;"
+    for piece in (heading, closing):
+        if source.count(piece) != 1:
+            raise AssertionError(f"licence page: expected exactly once: {piece}")
+    body = source.split(heading)[1].split(closing)[0]
+    return [
+        (html, unescape(re.sub(
+            r"<[^>]+>", "",
+            html.replace('<span class="vh"> (opens in a new tab)</span>', ""))))
+        for html in body.splitlines()]
 
 
 def _outside_licence_form(path, text):
@@ -32617,22 +32697,24 @@ class SiteBaseline1201Tests(unittest.TestCase):
     owner's notices for 1.20.0, its From 1.18.0 row without its step 4, and
     for 1.20.1): the replaced files, the one file that left, the site's own
     card rules, the Home link below the bar, and the install page, which
-    stays until the owner has decided on a new one."""
+    stays until the owner has decided on a new one. The move to 1.22.0 (the
+    notices for 1.21.0 and 1.22.0, their From 1.20.1 rows) replaced 3 of the
+    files again, and the OPFiles logo."""
 
-    # The entries of the 9 replaced files in the 1.20.1 SHA256SUMS.
+    # The entries of these 9 files in the 1.22.0 SHA256SUMS.
     REPLACED = {
         ".web/baseline/NOTICE.md":
             "c944a8469f2b05c300d9c5d5515c9ef6cebca1191e482ba537f9afefeebe3388",
         ".web/baseline/baseline.css":
-            "3df5cd4e8b9cc7726f18e27f13264e018e8ab1e159e7054d2bba945b8b1153db",
+            "9327eedbd347c78b56dfb7f491fb86692610d174e6a01da713adbeff645a1048",
         ".web/baseline/palettes.css":
             "2fc4a2d1502653c8f4b57e32f630cead8cc3ac26a2dc1452c3f47ffab7567cb6",
         ".web/baseline/scheme.js":
             "f19e96b8f5fa927b3cd540dc91edeba00bbb96a9817297d6287b8bbad1c8c9f8",
         ".web/site-card/build_card.js":
-            "42417495c9ee86b8bf60aaf0a563420705e823842964f787a84136b5fca1ae0d",
+            "76557d17b17c730d8f05e277de71e23d84316bf6d0e6daf1852d3a2acd657fb6",
         ".web/site-card/check_palette.py":
-            "06e505137a8a5ed1e6d24663de252ef7aadcb99c0fe20e44e40a7bdc22198c9c",
+            "b0b7eced4096a60649a6fe5ca368d61e64374ab68eea1afdca968eaaf2d512fa",
         ".web/baseline/logos/cleanlanguage.svg":
             "e85d10ebdfb66d95d2b081d164bb36730784299647aa27b78539bbe42f29c7e8",
         ".web/baseline/marks/NOTICE.md":
@@ -32657,7 +32739,7 @@ class SiteBaseline1201Tests(unittest.TestCase):
         pin = tomllib.loads(
             (REPO_ROOT / ".web" / "site-card" / "pin.toml").read_text(
                 encoding="utf-8"))
-        self.assertEqual(pin["version"], "1.20.1")
+        self.assertEqual(pin["version"], "1.22.0")
         self.assertEqual(len(self.REPLACED), 9)
         for key, digest in self.REPLACED.items():
             with self.subTest(key=key):
@@ -32668,11 +32750,19 @@ class SiteBaseline1201Tests(unittest.TestCase):
         self.assertNotIn(".web/baseline/select.js", pin["files"])
         self.assertFalse((REPO_ROOT / ".web/baseline/select.js").exists())
 
+    def test_opfiles_logo_is_the_release_file(self):
+        """From 1.21.0 the arrow in the logo is orange."""
+        logo = self.outputs["assets/baseline/logos/opfiles.svg"]
+        self.assertEqual(
+            hashlib.sha256(logo).hexdigest(),
+            "a24392b3e32c1055a1dae7695303a6c6268fa2f29c4f1399b21a422e208e58da")
+        self.assertIn(b'stroke="#b85c06"', logo)
+
     def test_notice_entry_names_the_pinned_version(self):
         notice = (REPO_ROOT / "NOTICE.md").read_text(encoding="utf-8")
         self.assertEqual(
             re.findall(r"shared site template \(baseline (\d+\.\d+\.\d+),",
-                       notice), ["1.20.1"])
+                       notice), ["1.22.0"])
 
     def test_home_link_opens_every_page_but_home_and_404(self):
         """The Home link is the first element of the document on every page
@@ -32733,15 +32823,20 @@ class SiteBaseline1201Tests(unittest.TestCase):
         project" and the rules of the two cards that keep a link in their
         text (site standard 1.3): the first link draws the frame round the
         whole card, with the template's own border, and no rule reaches a
-        card that is one whole link."""
+        card that is one whole link. One rule more places the five "By need"
+        cards of /browse/ (the next test)."""
         css = self.outputs["assets/home-cards.css"].decode("utf-8")
+        # The rules inside an @media block count as the others do.
         rules = re.findall(r"([^{}]+)\{([^{}]*)\}",
-                           re.sub(r"/\*.*?\*/", "", css, flags=re.S))
-        rules = [(s.strip(), d.strip()) for s, d in rules]
+                           re.sub(r"/\*.*?\*/|@media[^{]*\{", "", css,
+                                  flags=re.S))
+        rules = [(s.strip().lstrip("}").strip(), d.strip())
+                 for s, d in rules]
         self.assertEqual(
             rules[0], (".region .about + .about", "margin-top: 0.6rem;"))
-        self.assertGreater(len(rules), 1)
-        for selector, _ in rules[1:]:
+        self.assertEqual(rules[1][0], ".entries:has(> li:nth-child(5))")
+        self.assertGreater(len(rules), 2)
+        for selector, _ in rules[2:]:
             with self.subTest(selector=selector):
                 self.assertTrue(
                     selector.startswith(".entries .card-with-link"))
@@ -32752,9 +32847,45 @@ class SiteBaseline1201Tests(unittest.TestCase):
             self.assertIn(part, whole)
             self.assertIn(part, frame)
         self.assertIn("position: absolute; inset: 0;", frame)
+        # From 1.21.0 a linked card lights up. The template's box under a
+        # lifted card is the link's ::after too, with a height of its own,
+        # which the frame must not take. The card's ground, edge and lift are
+        # the template's own.
+        self.assertRegex(
+            baseline, r"\.entries a:is\(:hover, :focus-visible\)::after "
+                      r"\{[^}]*height: 3px;")
+        self.assertIn("height: auto;", frame)
+        lit = ".entries .card-with-link:has(> a:is(:hover, :focus-visible))"
+        found = " ".join(d for s, d in rules if s == lit)
+        for part in ("background: color-mix(in srgb, var(--gold) 15%, "
+                     "transparent);", "transform: translateY(-2px);"):
+            self.assertIn(part, baseline)
+            self.assertIn(part, found)
+        self.assertEqual(
+            dict(rules)[".entries .card-with-link a:is(:hover, "
+                        ":focus-visible)"],
+            "background: none; transform: none;")
         landing = self.html["index.html"]
         self.assertIn('href="/assets/home-cards.css"', landing)
         self.assertEqual(landing.count('<li class="card-with-link">'), 2)
+
+    def test_five_cards_stand_three_in_a_row_in_a_narrow_window(self):
+        """Five cards side by side broke words in the middle in a window
+        just above 1000 px. The rule reaches the five cards of /browse/ and
+        not the four of the home page."""
+        css = self.outputs["assets/home-cards.css"].decode("utf-8")
+        self.assertIn(
+            "@media (min-width: 1001px) and (max-width: 1200px) {\n"
+            "  .entries:has(> li:nth-child(5)) { grid-auto-flow: row; "
+            "grid-template-columns: repeat(3, minmax(0, 1fr)); }\n}\n", css)
+        link = '<link rel="stylesheet" href="/assets/home-cards.css">'
+        self.assertEqual({rel for rel, page in self.html.items()
+                          if link in page},
+                         {"index.html", "browse/index.html"})
+        for rel, count in (("index.html", 4), ("browse/index.html", 5)):
+            cards = re.search(r'<ol class="entries">(.*?)</ol>',
+                              self.html[rel], re.S).group(1)
+            self.assertEqual(len(re.findall(r"<li\b", cards)), count, rel)
 
     def test_install_page_stays_until_the_owner_decides(self):
         """Step 4 of the 1.20.0 notice waits: the page keeps its address,

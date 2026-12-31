@@ -1,14 +1,34 @@
 /* A small gap between the two boxes beside "About this project". */
 .region .about + .about { margin-top: 0.6rem; }
 
+/* Five cards side by side ("By need" on /browse/) are too narrow in a window just above 1000 px: words broke in the
+   middle. There the cards stand three in a row. */
+@media (min-width: 1001px) and (max-width: 1200px) {
+  .entries:has(> li:nth-child(5)) { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 /* Two cards keep a link in their text. The first link of the card draws the frame round the whole card, and a click
    anywhere in the card opens it; the link in the text lies above it. */
 .entries .card-with-link { position: relative; align-content: start; }
 .entries .card-with-link > a { border: 0; padding: calc(1rem + 1px) calc(1.1rem + 1px) 0; }
-.entries .card-with-link > a::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--rule); border-radius: 4px; }
-.entries .card-with-link > a:hover::after { border-color: var(--rule-strong); }
+.entries .card-with-link > a::after { content: ""; position: absolute; inset: 0; height: auto; border: 1px solid var(--rule); border-radius: 4px; }
 .entries .card-with-link > a:focus-visible { outline: none; }
 .entries .card-with-link > a:focus-visible::after { outline: 3px solid var(--focus); outline-offset: 2px; }
 .entries .card-with-link > .d { padding: 0 calc(1.1rem + 1px) calc(1.1rem + 1px); }
 .entries .card-with-link > .d a { display: inline; position: relative; z-index: 1; padding: 0; border: 0; color: var(--link); text-decoration: underline var(--rule-strong) 1px; text-underline-offset: 0.18em; }
 .entries .card-with-link > .d a:hover { color: var(--link-hover); text-decoration-color: currentColor; }
+
+/* The template lights up a card that is one link: a gold edge, a gold ground and a lift. Here the whole card does that,
+   not the link alone, with the template's own values. The link in the text keeps the look of a link. */
+.entries .card-with-link a:is(:hover, :focus-visible) { background: none; transform: none; }
+.entries .card-with-link > .d a:is(:hover, :focus-visible)::after { content: none; }
+@media screen and (forced-colors: none) {
+  .entries .card-with-link:has(> a:is(:hover, :focus-visible)) { background: color-mix(in srgb, var(--gold) 15%, transparent); border-radius: 4px; }
+  .entries .card-with-link > a:is(:hover, :focus-visible)::after { border-color: var(--gold); }
+  .entries .card-with-link:has(> a:is(:hover, :focus-visible)) > .d { color: var(--text); }
+}
+@media screen and (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+  .entries .card-with-link { transition: background-color 0.15s, transform 0.15s; }
+  .entries .card-with-link:has(> a:is(:hover, :focus-visible)) { transform: translateY(-2px); }
+  .entries .card-with-link > a:is(:hover, :focus-visible)::before { content: ""; position: absolute; inset: 100% 0 auto; height: 3px; }
+}
