@@ -2,8 +2,8 @@
 
 **Document Title:** Notice: External Reference Materials and Licence Boundaries\
 **Document Type:** Policy\
-**Version:** 1.8.0\
-**Date:** 2026-12-30\
+**Version:** 1.9.0\
+**Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](README.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`governance/specification-citation-verification.md`](governance/specification-citation-verification.md), [`governance/register-canonical-citations.md`](governance/register-canonical-citations.md)\
@@ -20,7 +20,14 @@
 
 This notice defines how external standards, control frameworks, regulatory texts, questionnaires, guidance documents, metrics catalogues, implementation guides, and audit references are treated by this repository.
 
-The repository content is released under **Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)**. That licence applies only to original repository content. It does not apply to external reference materials referenced by the library.
+The library's own work is under two licences:
+
+- **Documents.** The library's documents and records, the instructions for its tools, and the pages of its website are released under **Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)**. The licence text is in [`LICENSE`](LICENSE).
+- **Tools.** The library's own tools are released under the **Apache License, Version 2.0 (Apache-2.0)**: its programs, scripts, hooks and tests, their settings, and the generator of the website. The licence text is in [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt).
+
+The licence map, [`LICENSES/licence-map.toml`](LICENSES/licence-map.toml), gives the licence of each file, and it decides. A few tool files hold titles, identifiers or sentences from other publishers. They are not under Apache-2.0, and the map gives the reason for each. Text that a tool writes into a document or a web page has the licence of that document or page.
+
+The two licences apply only to the library's own work. They do not apply to external reference materials referenced by the library.
 
 The library is built on a clear principle: **we do not copy external third-party content into the library's documents**, except the short, attributed quotation the exception below allows. We reference external standards, frameworks, and resources by name and identifier; we paraphrase publicly documented capabilities; we use external work as inspiration for original synthesis. We do not paste verbatim text, controls, or questionnaire items from standards, frameworks, or other third-party sources beyond that quotation: they are paraphrased with pinpoint citations. The principle governs the library's documents. Vendored third-party material outside them, including the Apache-2.0 AIQT rule snapshot in `.claude/aiqt/rules/` with its rendered copies in `.claude/rules/aiqt/` and `.claude/rules/security/`, the other vendored AIQT files in `.claude/aiqt/`, and the separately copyrighted CC BY-SA 4.0 skill in `.claude/skills/cleanlanguage/` that the Attribution section records, is a separate carve-out that keeps its own licence.
 
@@ -72,11 +79,13 @@ These prohibitions apply to every third-party source beyond the short, attribute
 
 ## Attribution
 
-The library is released under **CC BY-SA 4.0**, which requires attribution of the library when content is redistributed (in original or modified form). Its "ShareAlike" condition requires an adopter who shares an adaptation to license their own contributions to it under CC BY-SA 4.0, a later CC BY-SA version, or a BY-SA-compatible licence. The library's own text stays under CC BY-SA 4.0; quoted or vendored third-party material keeps its own terms, as this notice records.
+The library's documents are released under **CC BY-SA 4.0**, which requires attribution of the library when content is redistributed (in original or modified form). Its "ShareAlike" condition requires an adopter who shares an adaptation to license their own contributions to it under CC BY-SA 4.0, a later CC BY-SA version, or a BY-SA-compatible licence. The documents' own text stays under CC BY-SA 4.0; quoted or vendored third-party material keeps its own terms, as this notice records.
 
-Original GRC Library material is licensed CC BY-SA 4.0. The AIQT rules snapshot in `.claude/aiqt/rules/`, taken from the AIQT project (https://aiqt.ai), and the local copies rendered from it in `.claude/rules/aiqt/` and `.claude/rules/security/` are licensed Apache-2.0; the upstream LICENSE and NOTICE files are kept in `.claude/aiqt/`. The other upstream AIQT files vendored in `.claude/aiqt/` (the generic corpus-tool module `.claude/aiqt/tools/aiqt_corpus.py`, and the release manifest `.aiqt/manifest.toml` with its release root record `.aiqt/release/root.txt`, which inventory the rule snapshot above) belong to the same upstream release and are licensed Apache-2.0 under the same LICENSE and NOTICE files. The pin record `.claude/aiqt/PIN.toml` is GRC Library material. The Clean Language skill vendored in `.claude/skills/cleanlanguage/` keeps its upstream CC BY-SA 4.0 licence under its own upstream copyright and attribution, which are not folded into the library's, held in the LICENSE and NOTICE.md files in that directory beside its PROVENANCE.md.
+The library's own tools are released under **Apache-2.0**. Section 4 of that licence says what a person who shares the tools, changed or not, must include and state. The attribution notice for the tools is: "GRC Library tools, by Jeff Posluns, https://github.com/jposluns/grc_library".
 
-The library's website, grclibrary.ai: the original content of its own pages is licensed CC BY-SA 4.0, like the library. The shared site template, and quoted or vendored material that the pages show, keep their own terms.
+The library's own documents are licensed CC BY-SA 4.0 and its own tools Apache-2.0, as [`LICENSES/licence-map.toml`](LICENSES/licence-map.toml) lists them. The AIQT rules snapshot in `.claude/aiqt/rules/`, taken from the AIQT project (https://aiqt.ai), and the local copies rendered from it in `.claude/rules/aiqt/` and `.claude/rules/security/` are licensed Apache-2.0; the upstream LICENSE and NOTICE files are kept in `.claude/aiqt/`. The other upstream AIQT files vendored in `.claude/aiqt/` (the generic corpus-tool module `.claude/aiqt/tools/aiqt_corpus.py`, and the release manifest `.aiqt/manifest.toml` with its release root record `.aiqt/release/root.txt`, which inventory the rule snapshot above) belong to the same upstream release and are licensed Apache-2.0 under the same LICENSE and NOTICE files. The pin record `.claude/aiqt/PIN.toml` is GRC Library material and one of the settings of its tools. The Clean Language skill vendored in `.claude/skills/cleanlanguage/` keeps its upstream CC BY-SA 4.0 licence under its own upstream copyright and attribution, which are not folded into the library's, held in the LICENSE and NOTICE.md files in that directory beside its PROVENANCE.md.
+
+The library's website, grclibrary.ai: the original content of its own pages is licensed CC BY-SA 4.0, like the library's documents. The generator that builds the pages is one of the library's own tools and is under Apache-2.0. The shared site template, and quoted or vendored material that the pages show, keep their own terms.
 
 Site template: the shared site template (baseline 1.20.1, https://posluns.ca/baseline/) is Copyright 2026 Jeff Posluns and is licensed under the Apache License, Version 2.0, with 3 exceptions; its licence text and its NOTICE.md travel with the copied files. The fonts Newsreader, Public Sans, JetBrains Mono and Dancing Script and, where present, the card builder's Inter fonts are licensed by their authors under the SIL Open Font License 1.1; each font's licence file travels with its font files. The GitHub Invertocat, the LinkedIn [in] bug and the ORCID iD icon are trademarks of their owners, used under their owners' published terms as recorded in the NOTICE.md that travels with the marks, and are not covered by the Apache License 2.0 grant. The project names that the logos carry (SecureConfig, OPFiles, AuditThis, CleanLanguage, AIQT, GRC Library, VendorReplies and NodeKeeper) and the projects' domain names are the projects' own names and marks, for which the Apache License 2.0 grants no permission beyond what its section 6 allows.
 
@@ -122,7 +131,7 @@ Roles must be generic, such as Chief Information Officer, Chief Information Secu
 
 ## Notes for adopters bringing in external content
 
-Adopters using the library may choose to incorporate external content (rule sets, frameworks, tools) from other sources into their own projects on top of the library. When they do so, they are responsible for verifying that the external content's licence is compatible with their use, and for complying with any attribution, share-alike, non-commercial, or no-derivatives restrictions those external sources impose. The library's CC BY-SA 4.0 covers the library content only; it does not relicense anything an adopter brings in from elsewhere.
+Adopters using the library may choose to incorporate external content (rule sets, frameworks, tools) from other sources into their own projects on top of the library. When they do so, they are responsible for verifying that the external content's licence is compatible with their use, and for complying with any attribution, share-alike, non-commercial, or no-derivatives restrictions those external sources impose. The library's licences cover the library's own work only; they do not relicense anything an adopter brings in from elsewhere.
 
 The AI-assisted setup generator now published by the AIQT project (https://aiqt.ai) surfaces the licence of each external rule source it offers so the adopter can make an informed decision.
 

@@ -2,8 +2,8 @@
 
 **Document Title:** Security and Content Defect Reporting\
 **Document Type:** Procedure\
-**Version:** 1.1.0\
-**Date:** 2026-12-29\
+**Version:** 1.1.1\
+**Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](README.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`NOTICE.md`](NOTICE.md), [`governance/policy-exception-and-risk-acceptance-management.md`](governance/policy-exception-and-risk-acceptance-management.md), [`governance/specification-citation-verification.md`](governance/specification-citation-verification.md)\
@@ -24,10 +24,10 @@ This file describes how to report problems with the contents of this repository.
 
 ## Scope
 
-This repository contains mainly documentation, and also scripts. Report a security vulnerability in it privately, as above. The reporting paths below cover the other issues that matter for a CC BY-SA 4.0 governance library:
+This repository contains mainly documentation, and also scripts. Report a security vulnerability in it privately, as above. The reporting paths below cover the other issues that matter for a public governance library:
 
 - **Content accuracy defects.** A document overstates compliance, misattributes a regulatory citation, repeats an incorrect framework identifier, or includes guidance that is materially wrong.
-- **Licence concerns.** A document appears to reproduce restricted third-party text without permission, or a contribution otherwise raises a licence-compatibility concern with the library's CC BY-SA 4.0 licence.
+- **Licence concerns.** A document appears to reproduce restricted third-party text without permission, or a contribution otherwise raises a licence-compatibility concern with the library's licences (CC BY-SA 4.0 for documents, Apache-2.0 for tools).
 - **Organization or personal data leakage.** A document includes a real company name, personal name, email address, phone number, internal system name, incident detail, IP address, or other identifier that should have been substituted per [`governance/specification-ingestion.md`](governance/specification-ingestion.md) Appendix A.
 - **Broken or harmful external link.** An external reference in a document points to a defaced, replaced, or malicious resource.
 - **Specification or tooling defect.** A scripted audit produces false positives or false negatives that allow conformance violations to land.

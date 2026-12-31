@@ -36,6 +36,9 @@ DEFAULT_PATHS = [str(REPO_ROOT)]
 # main() drops from discovery (root-anchored, resolved against REPO_ROOT):
 # the Inter card-font licence that .claude/skills/corpus-management/tools/lint-baseline-pin.py (gate 110) pins.
 PINNED_LICENCE_TEXT = (REPO_ROOT / ".web" / "site-card" / "card-fonts" / "inter-LICENSE.txt").resolve()
+# The one other: the official Apache-2.0 text, whose SHA-256
+# .claude/skills/corpus-management/tools/lint-license-consistency.py (gate 15) pins.
+TOOL_LICENCE_TEXT = (REPO_ROOT / "LICENSES" / "Apache-2.0.txt").resolve()
 
 SCAN_SUFFIXES = {".md", ".py", ".yaml", ".yml", ".json", ".toml", ".txt", ".cff"}
 
@@ -246,7 +249,9 @@ def main(argv: list[str]) -> int:
     # byte (never served). Exactly that file and nothing wider: the rest of
     # .web/site-card/ and of card-fonts/ is still scanned, and so is a file of the
     # same name anywhere else, so no domain is added to ALLOW_LIST for it.
-    targets = [t for t in targets if t != PINNED_LICENCE_TEXT]
+    # The official Apache-2.0 text in LICENSES/, pinned by gate 15, is left out the
+    # same way: that file only, and a copy of it anywhere else is scanned.
+    targets = [t for t in targets if t not in (PINNED_LICENCE_TEXT, TOOL_LICENCE_TEXT)]
     # Same reasoning for the ephemeral build output: .web/dist/ is the
     # git-ignored render artefact (never committed, absent in CI), and it
     # carries the draft's byte-verified copy of the pinned tree above

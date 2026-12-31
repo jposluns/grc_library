@@ -5,8 +5,8 @@
 **Confidentiality:** Public\
 **License:** CC BY-SA 4.0\
 **SPDX-License-Identifier:** CC-BY-SA-4.0\
-**Library Version:** 2026.12.44 (CalVer, library-wide; see [`governance/specification-master-project.md`](governance/specification-master-project.md) §4.5)\
-**README Version:** 1.12.8 (semantic per-document version for this file)
+**Library Version:** 2026.12.45 (CalVer, library-wide; see [`governance/specification-master-project.md`](governance/specification-master-project.md) §4.5)\
+**README Version:** 1.12.9 (semantic per-document version for this file)
 
 ---
 
@@ -35,7 +35,7 @@ In modern programmes the boundaries between the three overlap with **security** 
 
 ## Purpose
 
-The Governance, Risk, and Compliance Documentation Library is a reference set for building an organization-neutral governance, risk, compliance, security, privacy, resilience, supplier, and artificial intelligence governance programme. Its own text is released under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0; full licence text in [LICENSE](LICENSE)). See [`NOTICE.md`](NOTICE.md).
+The Governance, Risk, and Compliance Documentation Library is a reference set for building an organization-neutral governance, risk, compliance, security, privacy, resilience, supplier, and artificial intelligence governance programme. Its own text is released under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0; full licence text in [LICENSE](LICENSE)). Its own tools are released under the Apache License, Version 2.0 (Apache-2.0; full licence text in [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt)). The licence map, [`LICENSES/licence-map.toml`](LICENSES/licence-map.toml), gives the licence of each file. See [`NOTICE.md`](NOTICE.md).
 
 The library is designed to be adopted, adapted, or extended by any organization without retaining references to a specific company, individual, internal system, customer, vendor, geography, or operating environment.
 
@@ -58,7 +58,7 @@ The eight thematic areas above span 12 governance domain directories, and the li
 
 This repository is, primarily, a **GRC documentation corpus**: organization-neutral governance artefacts (charters, frameworks, policies, standards, procedures, registers, matrices, plans, guidelines, templates) across twelve governance domain directories, whose own text is under CC BY-SA 4.0. See [`NOTICE.md`](NOTICE.md). The corpus is the product an adopter takes away.
 
-The corpus is maintained by a small team using Claude Code as an AI coding assistant, under documented governance and discipline. To keep the corpus internally consistent under that maintenance model, the project carries an audit toolchain ([`.claude/skills/corpus-management/tools/`](.claude/skills/corpus-management/tools/), the multi-gate audit programme under [`.claude/skills/corpus-management/tools/run_all_audits.sh`](.claude/skills/corpus-management/tools/run_all_audits.sh)) and the pinned AIQT rules (https://aiqt.ai). The audit toolchain is the maintainer's quality-assurance machinery, not an adopter dependency: adopters who only consume the corpus do not need it. Adopters who want the same maintenance discipline for their own fork can adopt the toolchain (it is copy-paste portable), but doing so is optional. The rules-and-skills pack formerly maintained in this repository is replaced by the AIQT project (https://aiqt.ai), whose pinned snapshot ships with the corpus (separately Apache-2.0): an adopter who is not building a GRC library can still adopt AIQT on any project. The rules are a by-product of the corpus's maintenance, not a parallel deliverable.
+The corpus is maintained by a small team using Claude Code as an AI coding assistant, under documented governance and discipline. To keep the corpus internally consistent under that maintenance model, the project carries an audit toolchain ([`.claude/skills/corpus-management/tools/`](.claude/skills/corpus-management/tools/), the multi-gate audit programme under [`.claude/skills/corpus-management/tools/run_all_audits.sh`](.claude/skills/corpus-management/tools/run_all_audits.sh)) and the pinned AIQT rules (https://aiqt.ai). The audit toolchain is the maintainer's quality-assurance machinery, not an adopter dependency: adopters who only consume the corpus do not need it. Adopters who want the same maintenance discipline for their own fork can adopt the toolchain (it is copy-paste portable, and its own tools are under Apache-2.0), but doing so is optional. The rules-and-skills pack formerly maintained in this repository is replaced by the AIQT project (https://aiqt.ai), whose pinned snapshot ships with the corpus (separately Apache-2.0): an adopter who is not building a GRC library can still adopt AIQT on any project. The rules are a by-product of the corpus's maintenance, not a parallel deliverable.
 
 The audit gates and the discipline rules grew out of the corpus, not the other way around. Audit gates were added in response to specific drift modes observed in the corpus. The discipline rules, now published by the AIQT project (https://aiqt.ai), were extracted from real failure modes the maintainer encountered while keeping the corpus consistent. The corpus is the headline; the maintenance discipline is the methodology that keeps the headline honest.
 
@@ -68,9 +68,9 @@ An adopter can engage with this repository at any of three levels:
 
 - **Fork the whole repo.** You want both the GRC corpus and the maintenance toolkit. Your organization forks, substitutes organization-specific values across the artefacts, and inherits the audit programme and the pinned AIQT rules (https://aiqt.ai) as the operational layer your AI coding assistant uses to keep the corpus consistent. See [`.claude/skills/corpus-management/docs/adopter-guide.md`](.claude/skills/corpus-management/docs/adopter-guide.md) for the full path.
 
-- **Adopt the corpus only.** You want the Markdown artefacts as a starting point and have your own maintenance workflow (or no AI assistance in the loop). Take the domain directories you need; ignore [`.claude/skills/corpus-management/tools/`](.claude/skills/corpus-management/tools/) and the pinned AIQT snapshot. The library's own text stays under CC BY-SA 4.0; quoted or vendored material keeps its own terms (see [`NOTICE.md`](NOTICE.md)).
+- **Adopt the corpus only.** You want the Markdown artefacts as a starting point and have your own maintenance workflow (or no AI assistance in the loop). Take the domain directories you need; ignore [`.claude/skills/corpus-management/tools/`](.claude/skills/corpus-management/tools/) and the pinned AIQT snapshot. The documents' own text stays under CC BY-SA 4.0; quoted or vendored material keeps its own terms (see [`NOTICE.md`](NOTICE.md)).
 
-- **Adopt the pinned AIQT runtime only.** The exact snapshot is pinned in `.claude/aiqt/PIN.toml` (the upstream release-root digest) and inventoried by the vendored upstream release manifest (`.claude/aiqt/.aiqt/manifest.toml`); the rendered rule copies under `.claude/rules/aiqt/` and `.claude/rules/security/` carry the declared scope insertions. See the AIQT project (https://aiqt.ai) for installation. The upstream snapshot is separately Apache-2.0 with its LICENSE and NOTICE retained; GRC-original compatibility and procedures remain CC BY-SA 4.0.
+- **Adopt the pinned AIQT runtime only.** The exact snapshot is pinned in `.claude/aiqt/PIN.toml` (the upstream release-root digest) and inventoried by the vendored upstream release manifest (`.claude/aiqt/.aiqt/manifest.toml`); the rendered rule copies under `.claude/rules/aiqt/` and `.claude/rules/security/` carry the declared scope insertions. See the AIQT project (https://aiqt.ai) for installation. The upstream snapshot is separately Apache-2.0 with its LICENSE and NOTICE retained; the library's own compatibility tools are Apache-2.0 and its procedures are CC BY-SA 4.0 (see [`LICENSES/licence-map.toml`](LICENSES/licence-map.toml)).
 
 The third mode is an emergent use that has been adopted by developers in practice; it is supported alongside the primary fork-the-whole-repo path.
 
@@ -91,7 +91,7 @@ The third mode is an emergent use that has been adopted by developers in practic
 
 2. **Identify the documents relevant to your programme.** Begin with the Day-1 floor and the Tier 1 starter set (see [`governance/template-quickstart.md`](governance/template-quickstart.md) and [`.claude/skills/corpus-management/docs/adopter-guide.md`](.claude/skills/corpus-management/docs/adopter-guide.md)), then grow toward the Core reference set below and into domain-specific standards and procedures as the programme matures.
 
-3. **Copy and adapt.** GRC-original content is CC BY-SA 4.0; the pinned AIQT snapshot is separately Apache-2.0. Copy documents into your own repository and substitute organization-specific values: role names, jurisdiction, sector, system names, risk appetite, and contact details. The library's own text stays under CC BY-SA 4.0; quoted or vendored material keeps its own terms (see [`NOTICE.md`](NOTICE.md)).
+3. **Copy and adapt.** The library's own documents are CC BY-SA 4.0 and its own tools are Apache-2.0; the pinned AIQT snapshot is separately Apache-2.0. Copy documents into your own repository and substitute organization-specific values: role names, jurisdiction, sector, system names, risk appetite, and contact details. The documents' own text stays under CC BY-SA 4.0; quoted or vendored material keeps its own terms (see [`NOTICE.md`](NOTICE.md)).
 
 4. **Validate applicability.** Not every document applies to every organization. Validate that each document's scope, jurisdictional references, and control requirements match your operating environment, sector, and regulatory obligations before adoption.
 
@@ -249,6 +249,7 @@ Additional repository hygiene files:
 | --- | --- |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Contribution workflow, metadata block requirements, style rules, filename rules, and review path. |
 | [`.working/CHANGELOG.md`](.working/CHANGELOG.md) | The weekly change record. |
+| [`LICENSES/licence-map.toml`](LICENSES/licence-map.toml) | The licence of each file: CC BY-SA 4.0 for the library's documents, Apache-2.0 for its own tools, and the terms of copied material. |
 | [`SECURITY.md`](SECURITY.md) | How to report content accuracy defects, licence concerns, organization or personal data leakage, and tooling defects. |
 | [`.claude/skills/corpus-management/docs/adopter-guide.md`](.claude/skills/corpus-management/docs/adopter-guide.md) | How to fork, adapt, and operate the library inside an adopting organization. |
 | [`governance/worked-example.md`](governance/worked-example.md) | End-to-end walkthrough of converting a draft into a library-compliant artefact (ingestion). |
@@ -407,7 +408,7 @@ The developer security domain (`/dev-security/`) sets secure-development standar
 
 Contributions must satisfy the following conditions:
 
-1. Content must be original, CC BY-SA 4.0-licensable, and organization-neutral, apart from the short, attributed quotation in condition 3.
+1. Content must be original, licensable under CC BY-SA 4.0 (or under Apache-2.0 for a tool), and organization-neutral, apart from the short, attributed quotation in condition 3.
 2. Content must not include real company names, personal names, internal identifiers, customer details, vendor-specific implementation data, or proprietary evidence.
 3. Third-party materials may be used only for non-verbatim reference, except the short, attributed quotation that [`NOTICE.md`](NOTICE.md) allows or its transition clause keeps. The library does not otherwise copy external third-party content; it references and synthesizes.
 4. Framework references must be accurate, version-aware, and scoped to the stated purpose.
@@ -427,7 +428,7 @@ AI, data security, privacy, and cloud assurance content should be reviewed on a 
 
 ## Licence and third-party reference boundary
 
-The library's own text stays under CC BY-SA 4.0; quoted or vendored third-party material keeps its own terms (see [`NOTICE.md`](NOTICE.md)).
+The documents' own text stays under CC BY-SA 4.0 and the library's own tools are under Apache-2.0; quoted or vendored third-party material keeps its own terms (see [`NOTICE.md`](NOTICE.md)). The licence map, [`LICENSES/licence-map.toml`](LICENSES/licence-map.toml), gives the licence of each file.
 
 External standards, regulatory texts, control frameworks, questionnaires, implementation guides, audit guides, metrics catalogues, and similar materials remain subject to their own licence terms. This repository may use such materials only as reference inputs for independent synthesis, high-level alignment, terminology normalization, and non-verbatim mapping structures, and may carry the short, attributed quotation that [`NOTICE.md`](NOTICE.md) allows or its transition clause keeps.
 
@@ -441,7 +442,7 @@ See [`NOTICE.md`](NOTICE.md) for repository rules governing external reference m
 
 Originally created and maintained by **Jeff Posluns** ([@jposluns](https://github.com/jposluns), <jeff@posluns.ca>, [LinkedIn](https://linkedin.com/in/jposluns), [ORCID](https://orcid.org/0009-0000-7775-2233)).
 
-Original GRC Library material is licensed under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0); the AI-assistant rules taken from the AIQT project are separately licensed Apache-2.0, with their upstream LICENSE and NOTICE files kept in `.claude/aiqt/`. The library's own text stays under CC BY-SA 4.0; quoted or vendored material keeps its own terms (see [`NOTICE.md`](NOTICE.md)). For machine-readable citation metadata see [`CITATION.cff`](CITATION.cff); for full attribution context and acknowledgement of contributors see [`AUTHORS.md`](AUTHORS.md).
+The library's own documents are licensed under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) and its own tools under the Apache License, Version 2.0 (Apache-2.0), as [`LICENSES/licence-map.toml`](LICENSES/licence-map.toml) lists them; the AI-assistant rules taken from the AIQT project are separately licensed Apache-2.0, with their upstream LICENSE and NOTICE files kept in `.claude/aiqt/`. The documents' own text stays under CC BY-SA 4.0; quoted or vendored material keeps its own terms (see [`NOTICE.md`](NOTICE.md)). For machine-readable citation metadata see [`CITATION.cff`](CITATION.cff); for full attribution context and acknowledgement of contributors see [`AUTHORS.md`](AUTHORS.md).
 
 ---
 

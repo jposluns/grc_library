@@ -2,7 +2,7 @@
 
 **Document Title:** DPIA (Data Protection Impact Assessment) Template\
 **Document Type:** Template\
-**Version:** 1.1.0\
+**Version:** 1.1.1\
 **Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -28,7 +28,7 @@ This template defines the structure of a Data Protection Impact Assessment (DPIA
 2. The EDPB WP248 nine-criteria framework (the indicators that, when two or more apply, signal high risk requiring a DPIA).
 3. The Article 35(7) content checklist (what a complete DPIA must contain).
 
-A populated DPIA is operationally sensitive material and must not be published in this public CC BY-SA 4.0 repository. Adopting organizations populate the template internally, classify it under the organization's information classification scheme, and retain it per the retention requirements of the operative procedure.
+A populated DPIA is operationally sensitive material and must not be published in this public repository. Adopting organizations populate the template internally, classify it under the organization's information classification scheme, and retain it per the retention requirements of the operative procedure.
 
 This template addresses Data Protection Impact Assessments only. Assessments of cross-border data transfers (Transfer Impact Assessments, TIAs) are out of scope and are addressed by a separate template ([`privacy/template-transfer-impact-assessment.md`](template-transfer-impact-assessment.md)); see [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](procedure-privacy-impact-and-cross-border-transfer.md) Step 4 for the controlling procedure.
 

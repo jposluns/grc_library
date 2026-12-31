@@ -347,6 +347,11 @@ destination = "R"
 location = "README.md"
 
 [[path]]
+match = "LICENSES/"
+destination = "R"
+location = "LICENSES/"
+
+[[path]]
 match = "CONTRIBUTING.md"
 destination = "R"
 location = "CONTRIBUTING.md"

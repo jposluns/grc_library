@@ -2,7 +2,7 @@
 
 **Document Title:** Record of Processing Activities Template\
 **Document Type:** Template\
-**Version:** 1.3.0\
+**Version:** 1.3.1\
 **Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -24,7 +24,7 @@
 
 This template defines the structure of a Record of Processing Activities (ROPA) sufficient to satisfy GDPR Article 30 and equivalent record-keeping obligations under UK GDPR, LGPD, PIPL, and similar privacy regimes. Under PIPEDA, a ROPA is not a mandated statutory record but serves as accountability evidence supporting the Act's openness and accountability principles. It provides separate field sets for the controller view and the processor view. Adopting organizations populate one row per processing activity per controller or processor role.
 
-A populated ROPA is sensitive operational data and must not be published in this public CC BY-SA 4.0 repository. Use this template structurally; populate, classify, and store internally.
+A populated ROPA is sensitive operational data and must not be published in this public repository. Use this template structurally; populate, classify, and store internally.
 
 ---
 

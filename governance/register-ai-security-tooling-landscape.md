@@ -2,8 +2,8 @@
 
 **Document Title:** AI Security Tooling Landscape Register\
 **Document Type:** Register\
-**Version:** 1.1.20\
-**Date:** 2026-12-28\
+**Version:** 1.1.21\
+**Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/register-canonical-citations.md`](register-canonical-citations.md), [`governance/specification-citation-verification.md`](specification-citation-verification.md), [`ai/standard-ai-and-agentic-development-security.md`](../ai/standard-ai-and-agentic-development-security.md), [`ai/standard-ai-model-risk.md`](../ai/standard-ai-model-risk.md), [`ai/guide-ai-adversarial-test-reference.md`](../ai/guide-ai-adversarial-test-reference.md), [`dev-security/guideline-ai-coding-assistant-security.md`](../dev-security/guideline-ai-coding-assistant-security.md)\
@@ -914,7 +914,7 @@ Total: 55 entries (some projects appear under bundles: Meta PurpleLlama bundles 
 #### 5.6.2 Wiz secure-rules-files
 
 - **Scope**: Baseline security rules compatible with Claude Code, Cursor, and Copilot; organized by language and framework.
-- **License**: CC BY-NC-ND 4.0, as the licence file states (2026-12-27 AI check). It permits no commercial use and no sharing of adapted text, and a shared copy must keep the creator's name, the notices, and the source link supplied with it, and state the licence with its text or a link (all attribution conditions: section 3(a)(1) of that licence; its terms with a capital letter, such as NonCommercial and Share, are defined in section 1). It is not compatible with this library's CC BY-SA 4.0 (Licence compatibility rules of [`specification-ingestion.md`](specification-ingestion.md)).
+- **License**: CC BY-NC-ND 4.0, as the licence file states (2026-12-27 AI check). It permits no commercial use and no sharing of adapted text, and a shared copy must keep the creator's name, the notices, and the source link supplied with it, and state the licence with its text or a link (all attribution conditions: section 3(a)(1) of that licence; its terms with a capital letter, such as NonCommercial and Share, are defined in section 1). It is not compatible with CC BY-SA 4.0 (Licence compatibility rules of [`specification-ingestion.md`](specification-ingestion.md)).
 - **Library reference status**: Cited in [`dev-security/guideline-ai-coding-assistant-security.md`](../dev-security/guideline-ai-coding-assistant-security.md); cited in the Canonical Citations Register.
 - **Key capabilities**: Language and framework baselines (less extensive than TikiTribe).
 - **GRC concern surfaced**: Demonstrates the rule-file portability pattern across multiple AI coding assistants.

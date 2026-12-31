@@ -2,8 +2,8 @@
 
 **Document Title:** Master Project Specification\
 **Document Type:** Specification\
-**Version:** 1.7.19\
-**Date:** 2026-12-30\
+**Version:** 1.7.20\
+**Date:** 2026-12-31\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Chief Risk Officer\
 **Related Documents:** [`governance/specification-ingestion.md`](specification-ingestion.md), [`.claude/skills/corpus-management/specs/instruction-ai-document-ingestion.md`](../.claude/skills/corpus-management/specs/instruction-ai-document-ingestion.md), [`README.md`](../README.md), [`NOTICE.md`](../NOTICE.md), [`governance/charter-governance-library.md`](charter-governance-library.md), [`governance/framework-document-architecture-and-interrelationship.md`](framework-document-architecture-and-interrelationship.md)\
@@ -43,7 +43,7 @@ This specification applies to every AI response within the project, including:
 4. Document-type rules (policy, standard, procedure, etc.).
 5. Any user-provided overrides.
 
-When conflict occurs, the highest item prevails. Exception: where any conflict concerns licence compatibility with the library's CC BY-SA 4.0 licence (for example, a proposal to incorporate external third-party content), the more restrictive rule prevails regardless of document position in this order. This exception does not override the transition clause for existing quotations that [`NOTICE.md`](../NOTICE.md) and section 8 state: a quotation that clause keeps stays even where another rule is more restrictive.
+When conflict occurs, the highest item prevails. Exception: where any conflict concerns licence compatibility with the library's licences, CC BY-SA 4.0 for documents and Apache-2.0 for tools (for example, a proposal to incorporate external third-party content), the more restrictive rule prevails regardless of document position in this order. This exception does not override the transition clause for existing quotations that [`NOTICE.md`](../NOTICE.md) and section 8 state: a quotation that clause keeps stays even where another rule is more restrictive.
 
 ---
 
@@ -81,6 +81,7 @@ Top-level structure for governance artefacts:
 /README.md
 /NOTICE.md
 /LICENSE
+/LICENSES/
 /governance/
 /security/
 /ai/
@@ -301,7 +302,7 @@ Rules:
 - Dates use ISO 8601 format: `YYYY-MM-DD`.
 - Classification defaults to Public unless the user requires otherwise.
 - Related Documents must reference canonical filenames using repository-relative paths.
-- License is always `CC BY-SA 4.0`.
+- License is always `CC BY-SA 4.0` for documents.
 
 ---
 

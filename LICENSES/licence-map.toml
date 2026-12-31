@@ -1,0 +1,279 @@
+# Licence map: the one place that says which licence covers each file.
+#
+# How to read it. Each [[area]] names files by path and gives their licence.
+# A path is exact, or ends in /** (everything under that directory), or ends in
+# /*.EXT (files with that ending directly in that directory). When more than one
+# area names a file, the last one in this file decides.
+#
+# origin = "own"     written for this library.
+# origin = "copied"  taken from another project or publisher; `terms` names the
+#                    file that holds or explains its licence, and that file
+#                    decides.
+# reason             why a program or settings file is not under Apache-2.0.
+#
+# Text that a tool writes into a document or a web page is part of that document
+# or page, and has its licence. A document or web page of the library is never
+# under Apache-2.0.
+#
+# Check: .claude/skills/corpus-management/tools/lint-license-consistency.py fails
+# on a tracked file that no area names, and on a licence that does not fit.
+schema_version = 1
+
+[licences."CC BY-SA 4.0"]
+spdx = "CC-BY-SA-4.0"
+text = "LICENSE"
+
+[licences."Apache-2.0"]
+spdx = "Apache-2.0"
+text = "LICENSES/Apache-2.0.txt"
+
+# Used by copied fonts only.
+[licences."OFL-1.1"]
+spdx = "OFL-1.1"
+text = ".web/baseline/fonts/public-sans-LICENSE.txt"
+
+# Used by copied trademarks and licence texts only: no licence above covers them.
+[licences."owner terms"]
+
+# --- Documents, records and web pages -----------------------------------------
+
+[[area]]
+name = "Documents"
+licence = "CC BY-SA 4.0"
+origin = "own"
+paths = [
+    "ai/**",
+    "architecture/**",
+    "compliance/**",
+    "crypto/**",
+    "dev-security/**",
+    "executive/**",
+    "governance/**",
+    "operations/**",
+    "privacy/**",
+    "resilience/**",
+    "risk/**",
+    "security/**",
+    "supply-chain/**",
+    "AUTHORS.md",
+    "CITATION.cff",
+    "CONTRIBUTING.md",
+    "NOTICE.md",
+    "README.md",
+    "SECURITY.md",
+    ".working/**",
+]
+
+[[area]]
+name = "Instructions, procedures, specifications and guides for the tools"
+licence = "CC BY-SA 4.0"
+origin = "own"
+paths = [
+    ".claude/CLAUDE.md",
+    ".claude/commands/**",
+    ".claude/references/corpus-management/**",
+    ".claude/rules/corpus-management/**",
+    ".claude/skills/adopt/**",
+    ".claude/skills/corpus-management/*.md",
+    ".claude/skills/corpus-management/docs/**",
+    ".claude/skills/corpus-management/procedures/**",
+    ".claude/skills/corpus-management/registers/*.md",
+    ".claude/skills/corpus-management/specs/**",
+    ".claude/skills/corpus-management/src/README.md",
+    ".claude/skills/corpus-management/src/addons/**",
+    ".claude/skills/corpus-management/src/core/**",
+    ".claude/skills/corpus-management/src/defaults/grc/README.md",
+    ".claude/skills/corpus-management/src/tools/README.md",
+    ".claude/skills/corpus-management/tests/README.md",
+    ".claude/skills/corpus-management/tools/README.md",
+]
+
+[[area]]
+name = "Data taken from the documents, and records"
+licence = "CC BY-SA 4.0"
+origin = "own"
+reason = "The content comes from the library's documents, or is a record and not a setting."
+paths = [
+    "governance/relationship-model.generated.json",
+    ".claude/skills/corpus-management/data/narrative.yml",
+    ".claude/skills/corpus-management/data/relationship-model-source.json",
+    ".claude/skills/corpus-management/data/taxonomy.yml",
+    ".claude/skills/corpus-management/registers/*.toml",
+]
+
+[[area]]
+name = "The website's own pages"
+licence = "CC BY-SA 4.0"
+origin = "own"
+reason = "Page text, page templates, page styles and page images belong to the website's pages."
+paths = [
+    ".web/corpus-link-manifest.md",
+    ".web/site-card/site-card.toml",
+    ".web/static/**",
+    ".web/templates-draft/**",
+]
+
+[[area]]
+name = "The website's card image"
+licence = "CC BY-SA 4.0"
+origin = "own"
+reason = "This licence covers the library's words on the card; the logo on it comes from the site template and keeps the terms in .web/baseline/NOTICE.md."
+paths = [".web/static/images/grclibrary-card.png"]
+
+# --- Tools --------------------------------------------------------------------
+
+[[area]]
+name = "Programs, scripts and hooks"
+licence = "Apache-2.0"
+origin = "own"
+paths = [
+    ".claude/hooks/*.py",
+    ".claude/skills/corpus-management/src/tools/*.py",
+    ".claude/skills/corpus-management/tools/*.py",
+    ".claude/skills/corpus-management/tools/*.sh",
+    ".claude/skills/corpus-management/tools/git-hooks/**",
+    ".web/build.py",
+    ".web/md_render.py",
+    ".web/tools/*.mjs",
+]
+
+[[area]]
+name = "Settings of the tools"
+licence = "Apache-2.0"
+origin = "own"
+paths = [
+    ".claude/aiqt/PIN.toml",
+    ".claude/corpus-management/*.toml",
+    ".claude/settings.json",
+    ".claude/skills/corpus-management/adopter-config.json",
+    ".claude/skills/corpus-management/data/audit-gate-weights.json",
+    ".claude/skills/corpus-management/data/audit-gates.txt",
+    ".claude/skills/corpus-management/data/page-test-classes.txt",
+    ".claude/skills/corpus-management/src/core/*.toml",
+    ".claude/skills/corpus-management/src/defaults/grc/*.toml",
+    ".claude/skills/corpus-management/src/gensrc.toml",
+    ".claude/skills/corpus-management/tools/*.json",
+    ".gitattributes",
+    ".github/**",
+    ".gitignore",
+    ".pre-commit-config.yaml",
+    ".web/site-card/pin.toml",
+    "LICENSES/licence-map.toml",
+    "requirements.txt",
+]
+
+[[area]]
+name = "Tests and their data"
+licence = "Apache-2.0"
+origin = "own"
+paths = [
+    ".claude/skills/corpus-management/tests/*.py",
+    ".claude/skills/corpus-management/tests/regression-shard-weights.json",
+    ".claude/skills/corpus-management/tests/fixtures/*.toml",
+    ".claude/skills/corpus-management/tests/fixtures/*.txt",
+    ".web/tools/*.py",
+]
+
+# --- Tool files that are not under Apache-2.0 --------------------------------
+
+[[area]]
+name = "Copies of page text in the tests"
+licence = "CC BY-SA 4.0"
+origin = "own"
+reason = "Each file is a copy of website page text, or a list made from it."
+paths = [
+    ".claude/skills/corpus-management/tests/fixtures/install-mentions.json",
+    ".claude/skills/corpus-management/tests/fixtures/license-page.html",
+    ".claude/skills/corpus-management/tests/fixtures/web-editions/**",
+]
+
+[[area]]
+name = "Lists made from other publishers' catalogues"
+licence = "CC BY-SA 4.0"
+origin = "own"
+reason = "The file holds control titles or identifiers from another publisher's catalogue; the library's licence covers only its own part, and that publisher keeps its rights."
+paths = [
+    ".claude/skills/corpus-management/tools/alignment_citation_ids.json",
+    ".claude/skills/corpus-management/tools/alignment_citation_reference.py",
+    ".claude/skills/corpus-management/tools/ccm_aicm_reference.py",
+    ".claude/skills/corpus-management/tools/cobit_iso31000_reference.py",
+    ".claude/skills/corpus-management/tools/iso27001_reference.py",
+    ".claude/skills/corpus-management/tools/iso_27001_reference.py",
+    ".claude/skills/corpus-management/tools/lint-ssdf-control-ids.py",
+    ".claude/skills/corpus-management/tools/nist_csf_reference.py",
+    ".claude/skills/corpus-management/tools/tsc_reference.py",
+]
+
+[[area]]
+name = "Tool files with quoted text"
+licence = "CC BY-SA 4.0"
+origin = "own"
+reason = "The file mixes the library's own work with titles or sentences quoted from other publishers; the library's licence covers only its own part."
+paths = [
+    ".claude/skills/corpus-management/src/defaults/grc/language.toml",
+    ".claude/skills/corpus-management/tests/test_linters.py",
+    ".claude/skills/corpus-management/tests/test_web_draft.py",
+]
+
+# --- Copied from others ------------------------------------------------------
+
+[[area]]
+name = "Licence texts"
+licence = "owner terms"
+origin = "copied"
+terms = "NOTICE.md"
+paths = [
+    "LICENSE",
+    "LICENSES/Apache-2.0.txt",
+]
+
+[[area]]
+name = "AIQT rules, tool module and release records"
+licence = "Apache-2.0"
+origin = "copied"
+terms = ".claude/aiqt/NOTICE"
+paths = [
+    ".claude/aiqt/.aiqt/**",
+    ".claude/aiqt/LICENSE",
+    ".claude/aiqt/NOTICE",
+    ".claude/aiqt/rules/**",
+    ".claude/aiqt/tools/**",
+    ".claude/rules/aiqt/**",
+    ".claude/rules/security/**",
+]
+
+[[area]]
+name = "Clean Language skill"
+licence = "CC BY-SA 4.0"
+origin = "copied"
+terms = ".claude/skills/cleanlanguage/NOTICE.md"
+paths = [".claude/skills/cleanlanguage/**"]
+
+[[area]]
+name = "Site template and its card builder"
+licence = "Apache-2.0"
+origin = "copied"
+terms = ".web/baseline/NOTICE.md"
+paths = [
+    ".web/baseline/**",
+    ".web/site-card/build_card.js",
+    ".web/site-card/check_overflow.js",
+    ".web/site-card/check_palette.py",
+]
+
+[[area]]
+name = "Fonts"
+licence = "OFL-1.1"
+origin = "copied"
+terms = ".web/baseline/NOTICE.md"
+paths = [
+    ".web/baseline/fonts/**",
+    ".web/site-card/card-fonts/**",
+]
+
+[[area]]
+name = "Trademarks of GitHub, LinkedIn and ORCID"
+licence = "owner terms"
+origin = "copied"
+terms = ".web/baseline/marks/NOTICE.md"
+paths = [".web/baseline/marks/**"]

@@ -2,7 +2,7 @@
 
 **Document Title:** Coverage Gap Analysis Register\
 **Document Type:** Register\
-**Version:** 1.4.0\
+**Version:** 1.4.1\
 **Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -64,7 +64,7 @@ Industry sectors covered by `/compliance/<sector>/` sub-directories or otherwise
 | Retail and consumer goods | None | Deferred | Backlog candidate: retail sector overlay (not currently scheduled in TODO) | E-commerce-specific compliance, payment, consumer protection |
 | Hospitality and travel | None | Deferred | Backlog candidate: hospitality sector overlay (not currently scheduled in TODO) | PCI DSS-heavy; some overlap with retail |
 | Education | None | Deferred | Backlog candidate: education sector overlay (not currently scheduled in TODO) | FERPA (US), student-data regulations per jurisdiction |
-| Defence and aerospace | None | Out of scope | n/a | Highly jurisdiction- and clearance-specific; not appropriate for a CC BY-SA 4.0 library |
+| Defence and aerospace | None | Out of scope | n/a | Highly jurisdiction- and clearance-specific; not appropriate for a public library |
 | Mining and extractive industries | None | Out of scope | n/a | Niche; would require subject-matter expertise the library does not have |
 | Agriculture and food | None | Out of scope | n/a | Niche; HACCP and food-safety regulations are outside the library's information-security focus |
 | Real estate and construction | None | Out of scope | n/a | Niche; minimal information-security overlap |

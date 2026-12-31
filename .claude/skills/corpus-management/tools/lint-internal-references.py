@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Detect internal-deployment references that should not appear in an openly-published (CC BY-SA 4.0) library.
+"""Detect internal-deployment references that should not appear in an openly-published library.
 
 A vendor-neutral, organization-neutral public library should not contain
 references to specific deployments: internal hostnames, cloud-region
@@ -120,7 +120,7 @@ def main(argv: list[str]) -> int:
         total += len(findings)
     print(f"\nFAIL: {total} internal-reference finding(s) across {len(grouped)} file(s).")
     print(
-        "Internal-deployment patterns detected. An openly-published (CC BY-SA 4.0) library should be "
+        "Internal-deployment patterns detected. An openly-published library should be "
         "vendor-neutral and organization-neutral; replace specific cloud "
         "regions, internal hostnames, or non-documentation subnets with "
         "placeholders or generic references."

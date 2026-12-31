@@ -2,8 +2,8 @@
 
 **Document Title:** Resilience Metrics and Testing Log Register\
 **Document Type:** Register\
-**Version:** 1.1.3\
-**Date:** 2026-08-26\
+**Version:** 1.1.4\
+**Date:** 2026-12-31\
 **Owner:** Resilience Owner\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`resilience/framework-business-continuity-and-resilience.md`](framework-business-continuity-and-resilience.md), [`resilience/standard-business-continuity-and-disaster-recovery.md`](standard-business-continuity-and-disaster-recovery.md), [`resilience/procedure-continuity-and-recovery-testing.md`](procedure-continuity-and-recovery-testing.md), [`resilience/policy-business-continuity-and-disaster-recovery.md`](policy-business-continuity-and-disaster-recovery.md), [`governance/register-digital-trust-and-assurance-metrics.md`](../governance/register-digital-trust-and-assurance-metrics.md)\
@@ -31,7 +31,7 @@ Completed versions must not be published under CC BY-SA 4.0 unless sanitized. Re
 3. Record assumptions, limitations, failed criteria, and residual risk.
 4. Track corrective actions to closure.
 5. Link testing evidence to business impact analysis, recovery objectives, supplier assessments, AI system continuity records, and risk registers.
-6. Do not include real operational evidence in the public CC BY-SA 4.0 repository.
+6. Do not include real operational evidence in the public repository.
 
 ---
 

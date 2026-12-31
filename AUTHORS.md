@@ -2,8 +2,8 @@
 
 **Document Title:** Authors and Acknowledgements\
 **Document Type:** Register\
-**Version:** 1.1.10\
-**Date:** 2026-11-10\
+**Version:** 1.2.0\
+**Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](README.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`NOTICE.md`](NOTICE.md)\
@@ -31,9 +31,11 @@ More than 50 contributors, reviewers, and editors have worked on the library, an
 
 ## Attribution posture
 
-The library is released under [Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)](LICENSE). CC BY-SA 4.0 **requires** attribution of the library when content is redistributed (in original or modified form). Its "ShareAlike" condition requires an adopter who shares an adaptation to license their own contributions to it under CC BY-SA 4.0, a later CC BY-SA version, or a BY-SA-compatible licence. The library's own text stays under CC BY-SA 4.0; quoted or vendored third-party material keeps its own terms, as [`NOTICE.md`](NOTICE.md) records.
+The library's documents are released under [Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)](LICENSE). CC BY-SA 4.0 **requires** attribution of the library when content is redistributed (in original or modified form). Its "ShareAlike" condition requires an adopter who shares an adaptation to license their own contributions to it under CC BY-SA 4.0, a later CC BY-SA version, or a BY-SA-compatible licence. The documents' own text stays under CC BY-SA 4.0; quoted or vendored third-party material keeps its own terms, as [`NOTICE.md`](NOTICE.md) records.
 
-Original GRC Library material is licensed CC BY-SA 4.0. The AI-assistant rules in `.claude/aiqt/rules/`, taken from the AIQT project (https://aiqt.ai), and the local copies rendered from them in `.claude/rules/aiqt/` and `.claude/rules/security/` are licensed Apache-2.0; if you redistribute them, include the upstream LICENSE and NOTICE files from `.claude/aiqt/`.
+The library's own tools are released under the [Apache License, Version 2.0 (Apache-2.0)](LICENSES/Apache-2.0.txt), as [`LICENSES/licence-map.toml`](LICENSES/licence-map.toml) lists them. Section 4 of that licence says what a person who shares the tools must include and state; [`NOTICE.md`](NOTICE.md) gives their attribution notice.
+
+The AI-assistant rules in `.claude/aiqt/rules/`, taken from the AIQT project (https://aiqt.ai), and the local copies rendered from them in `.claude/rules/aiqt/` and `.claude/rules/security/` are licensed Apache-2.0; if you redistribute them, include the upstream LICENSE and NOTICE files from `.claude/aiqt/`.
 
 Attribution forms (when you share the library, any of these can meet the attribution requirement in a reasonable manner, together with indicating any changes and identifying the licence with its URI or a link to it; the canonical machine-readable form is the [`CITATION.cff`](CITATION.cff) metadata):
 
@@ -72,7 +74,7 @@ Substantial portions of the library content were drafted with AI assistance (pri
 
 ## Contributors
 
-Contributions are welcomed under the CC BY-SA 4.0 licence ("inbound = outbound"). See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the contribution process. Contributors who would like to be acknowledged here may add themselves to the section below as part of their pull request.
+Contributions are welcomed under the licence of the file they change: CC BY-SA 4.0 for documents and Apache-2.0 for tools ("inbound = outbound"). See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the contribution process. Contributors who would like to be acknowledged here may add themselves to the section below as part of their pull request.
 
 ### Acknowledged contributors
 

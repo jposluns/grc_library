@@ -2,8 +2,8 @@
 
 **Document Title:** Contributing to the GRC Documentation Library\
 **Document Type:** Guideline\
-**Version:** 1.4.2\
-**Date:** 2026-12-30\
+**Version:** 1.5.0\
+**Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](README.md), [`governance/specification-master-project.md`](governance/specification-master-project.md), [`governance/specification-ingestion.md`](governance/specification-ingestion.md), [`SECURITY.md`](SECURITY.md), [`NOTICE.md`](NOTICE.md), [`AUTHORS.md`](AUTHORS.md), [`.working/CHANGELOG.md`](.working/CHANGELOG.md)\
@@ -16,7 +16,7 @@
 
 ---
 
-Thank you for considering a contribution. This library is released under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0). By submitting a contribution, you license your own work in it to the library and downstream adopters under the same CC BY-SA 4.0 terms; a short, attributed quotation that [`NOTICE.md`](NOTICE.md) allows keeps its source licence and is not relicensed (see Licence section below for full details). Before submitting a change, please read the two governing specifications:
+Thank you for considering a contribution. The library's documents are released under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) and its own tools under the Apache License, Version 2.0 (Apache-2.0). By submitting a contribution, you license your own work in it to the library and downstream adopters under the licence of the file you change; a short, attributed quotation that [`NOTICE.md`](NOTICE.md) allows keeps its source licence and is not relicensed (see Licence section below for full details). Before submitting a change, please read the two governing specifications:
 
 - [`governance/specification-master-project.md`](governance/specification-master-project.md): document model, type vocabulary, metadata block, formatting rules.
 - [`governance/specification-ingestion.md`](governance/specification-ingestion.md): how new content is ingested, licence-compatibility checks, organization-neutrality rules, filename rules.
@@ -140,8 +140,13 @@ A maintainer reviews each pull request for licence compliance (original authorsh
 
 ## Licence
 
-By submitting a contribution to this repository, you license your contribution to the library and to all downstream recipients under [Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/). You retain copyright in your contribution; the licence grants the library and downstream adopters the right to use, modify, and redistribute it under the same CC BY-SA 4.0 terms ("inbound = outbound").
+By submitting a contribution to this repository, you license your contribution to the library and to all downstream recipients under the licence of each file you change or add ("inbound = outbound"):
+
+- **Documents:** [Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/).
+- **Tools:** the Apache License, Version 2.0 (Apache-2.0), whose text is in [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt).
+
+The licence map, [`LICENSES/licence-map.toml`](LICENSES/licence-map.toml), gives the licence of each file. A change that adds a file must leave that file with a licence in the map; the license consistency gate fails otherwise. You retain copyright in your contribution; the licence grants the library and downstream adopters the right to use, modify, and redistribute it under the same terms.
 
 Inbound = outbound covers your own work. A short, attributed quotation that [`NOTICE.md`](NOTICE.md) allows is not yours to license: it keeps its source licence, is not relicensed under CC BY-SA 4.0, and is accepted when it meets that exception and carries its Licence basis statement.
 
-Apart from such a quotation, contributions must be your own original work, or work for which you have the right to grant a CC BY-SA 4.0 licence. Do not contribute material whose original licence is incompatible with CC BY-SA 4.0 (for example: CC BY-NC, CC BY-ND, CC BY-NC-ND, or proprietary content). If you cannot grant a CC BY-SA 4.0 licence to the material you are submitting, and it is not such a quotation, do not submit it.
+Apart from such a quotation, contributions must be your own original work, or work for which you have the right to grant the licence of the file: CC BY-SA 4.0 for a document, Apache-2.0 for a tool. Do not contribute material whose original licence is incompatible with that licence (for example: CC BY-NC, CC BY-ND, CC BY-NC-ND, or proprietary content; and, for a tool, also CC BY-SA). If you cannot grant that licence to the material you are submitting, and it is not such a quotation, do not submit it.
