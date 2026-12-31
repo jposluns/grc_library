@@ -107,7 +107,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.files:
         # Every named extract must be a readable regular file, checked before scanning.
-        # In the earlier repository, a missing or empty value printed UNREADABLE and exited 0
+        # In the past, a missing or empty value printed UNREADABLE and exited 0
         # with zero findings, so a screen could finish without reading the extract it was
         # asked to screen.
         bad: list[tuple[str, str]] = []
@@ -169,7 +169,7 @@ def main(argv: list[str] | None = None) -> int:
           f"literature are expected hits.")
     if unreadable:
         # An extract that could not be read was not screened; the run must not report
-        # success (in the earlier repository it exited 0 and counted the unreadable
+        # success (in the past it exited 0 and counted the unreadable
         # extract as flagged).
         print(f"ERROR: {unreadable} extract(s) could not be read and were not screened.",
               file=sys.stderr)

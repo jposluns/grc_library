@@ -236,8 +236,8 @@ What is locked here, each test failing without its feature:
    Documents every corpus document, which the adopter documents it leaves out
    are not.
 29. Crosswalk left rail and views (baseline 1.5.1 sections 7.30 to 7.32,
-   unchanged at 1.6.0; the matrix.js presets are retired, as in the earlier
-   repository their in-place column switch happened out of sight): the
+   unchanged at 1.6.0; the matrix.js presets are retired, as in the past
+   their in-place column switch happened out of sight): the
    crosswalk page and its topic views are left-rail pages with no right rail
    (the instrument pages keep the logo-only rail); the side list names every
    instrument under its group, the Also in the corpus instruments included;
@@ -427,7 +427,7 @@ What is locked here, each test failing without its feature:
    count-only column's width (the Trade view scrolled sideways at 1512px); a
    table spanning more than one group keeps both. The item 44 checks read
    markup only; layout was measured in a browser.
-46. The crosswalk box scrolls sideways only (in the earlier repository the
+46. The crosswalk box scrolls sideways only (in the past the
    crosswalk scrolled vertically by a few pixels, measured in headless
    Chrome): the served baseline.css caps a .tablewrap.bounded, and a
    .tablewrap holding table.sticky, at 75vh with overflow: auto, and the
@@ -991,7 +991,7 @@ def _xw_na_faults(table):
 
 # The owner-approved "What it gives you" paragraph (landing page), compared
 # whole after whitespace normalization, with only the computed document total
-# substituted (in the earlier repository, a one-phrase check let "confers no
+# substituted (in the past, a one-phrase check let "confers no
 # certification" flip to "confers certification").
 APPROVED_VALUE_PARAGRAPH = (
     "Starting a governance, risk, or compliance programme means writing "
@@ -1004,8 +1004,8 @@ APPROVED_VALUE_PARAGRAPH = (
 )
 
 # The executive layer's authority qualifier as each of its three draft page
-# types carries it (design D sections 2 and 5 item 7), compared whole. In the
-# earlier repository, removing any clause passed every test, and line 7 of
+# types carries it (design D sections 2 and 5 item 7), compared whole. In the past,
+# removing any clause passed every test, and line 7 of
 # executive/README.md said every claim resolves to the corpus. The subtype
 # index makes the promise per page, as that line now does.
 NARRATIVE_QUALIFIER = (
@@ -1322,7 +1322,7 @@ class RepoLinkAllowListTests(unittest.TestCase):
                 self.assertIn("synthetic/index.html", str(ctx.exception))
 
     def test_counted_links_pass_including_srcset_with_a_comma(self):
-        # In the earlier repository, a counted srcset URL followed by a
+        # In the past, a counted srcset URL followed by a
         # comma was wrongly rejected; candidates are now read by the HTML
         # image-candidate grammar, and the rule THIS test pins is that
         # grammar's trailing-comma strip (flip: drop the
@@ -1762,7 +1762,7 @@ class RepoLinkAllowListTests(unittest.TestCase):
                     "| Corpus target | Website location | Link text |", text)
 
     def test_llms_destination_grammar_refuses_other_commonmark_forms(self):
-        # In the earlier repository, the reader took an angle-bracketed
+        # In the past, the reader took an angle-bracketed
         # destination and one carrying balanced parentheses per
         # CommonMark, and both consumed their entries. Since
         # render_llms_txt writes neither form, the destination grammar
@@ -1841,7 +1841,7 @@ class RepoLinkAllowListTests(unittest.TestCase):
         # regex reads inside it again, read a backslash-escaped \] as
         # closing a label, skip the code-span parse, or restore the
         # whole-run overlap skip with no owner-bearing remainder
-        # refusal): in the earlier repository, each construct below
+        # refusal): in the past, each construct below
         # either consumed a ledger entry it never linked or hid an
         # owner-bearing run. The llms.txt grammar admits no autolink and
         # no text after a list-item link but ", [", "." or ": " and a
@@ -1904,7 +1904,7 @@ class RepoLinkAllowListTests(unittest.TestCase):
                               str(ctx.exception))
 
     def test_llms_autolink_is_refused(self):
-        # In the earlier repository, the reader took an autolink's URI
+        # In the past, the reader took an autolink's URI
         # as a destination, so a ledgered root autolink passed. Now
         # render_llms_txt writes no autolink, and a < is outside the
         # llms.txt grammar anywhere, so the autolink fails the build by
@@ -1918,8 +1918,8 @@ class RepoLinkAllowListTests(unittest.TestCase):
 
     def test_llms_raw_html_is_refused(self):
         # Raw HTML (flip: skip a < that opens no autolink): a raw tag
-        # is text a Markdown renderer passes through, so in the
-        # earlier repository a link written inside its attribute
+        # is text a Markdown renderer passes through, so in the past
+        # a link written inside its attribute
         # consumed the ROOT entry while no rendered link carried it.
         # In llms.txt any < that opens no autolink now fails the build
         # by line and column, at the subset check; an autolink is
@@ -2005,7 +2005,7 @@ class RepoLinkAllowListTests(unittest.TestCase):
         self.assertNotIn("is not served as Markdown", flat)
 
     def test_llms_backtick_anywhere_is_refused(self):
-        # In the earlier repository, the reader took a backtick inside
+        # In the past, the reader took a backtick inside
         # a link destination as destination text, so "- [y](z`a)
         # [x](ROOT) `note`" passed; that case is now one of the
         # llms.txt grammar's anywhere-refusals (flip: drop the backtick
@@ -2043,7 +2043,7 @@ class RepoLinkAllowListTests(unittest.TestCase):
                               str(ctx.exception))
 
     def test_llms_cross_paragraph_code_span_fails(self):
-        # In the earlier repository, a lone backtick in one paragraph
+        # In the past, a lone backtick in one paragraph
         # paired with a backtick inside a later raw tag's attribute, so
         # the code-span scan skipped the tag's < and the [x](ROOT) inside
         # the attribute consumed the ROOT entry while no rendered link
@@ -2109,7 +2109,7 @@ class RepoLinkAllowListTests(unittest.TestCase):
                     text)
 
     def test_llms_prose_bracket_is_refused(self):
-        # In the earlier repository, the reader took an unmatched [ in
+        # In the past, the reader took an unmatched [ in
         # prose as plain text, as CommonMark does, and the later ROOT
         # link consumed its entry. Now render_llms_txt writes no bracket
         # outside a list-item link, so a list item that does not open
@@ -2135,7 +2135,7 @@ class RepoLinkAllowListTests(unittest.TestCase):
                               str(ctx.exception))
 
     def test_non_ascii_whitespace_fakes_no_destination_end(self):
-        # In the earlier repository, this test pinned that U+00A0 cannot
+        # In the past, this test pinned that U+00A0 cannot
         # end a bare URL run (the WHATWG cleaning removes only ASCII
         # whitespace). No bare URL runs are read now; the same guarantee
         # comes from the grammars (flip: admit non-ASCII characters in
@@ -2303,8 +2303,8 @@ class RepoLinkAllowListTests(unittest.TestCase):
 
     def test_llms_counterexamples_are_refused(self):
         # The llms.txt line shapes (flip: let a line that is none of the
-        # llms.txt shapes through instead of refusing it): in the
-        # earlier repository, each of these let text no renderer links
+        # llms.txt shapes through instead of refusing it): in the past,
+        # each of these let text no renderer links
         # consume the ROOT entry: an indented code block, a ~~~ fence, a
         # reference definition, and a block-quoted reference definition
         # whose search URL carries [x](ROOT). Each now fails by line and
@@ -2454,7 +2454,7 @@ class RepoLinkAllowListTests(unittest.TestCase):
 
     def test_robots_txt_reads_no_markdown(self):
         # The robots.txt line format (flip: let a robots.txt line that
-        # is none of its shapes through): in the earlier repository, the
+        # is none of its shapes through): in the past, the
         # shared reader, which modelled no code spans, read [x](ROOT)
         # inside backticks in robots.txt as a Markdown link and consumed
         # the ROOT entry. robots.txt is now read by its own line format:
@@ -2581,7 +2581,7 @@ class RepoLinkAllowListTests(unittest.TestCase):
 
     def test_text_control_refusal_in_each_line_format_and_sitemap(self):
         # Text-control refusal (flip: make _refuse_text_controls a
-        # no-op): in the earlier repository, the control-character
+        # no-op): in the past, the control-character
         # refusal had no test outside llms.txt. One control character
         # in each of robots.txt, _headers, security.txt and
         # sitemap.xml fails naming that grammar, the code point and
@@ -2608,7 +2608,7 @@ class RepoLinkAllowListTests(unittest.TestCase):
 
     def test_output_with_no_grammar_must_be_a_pinned_copy(self):
         # The whole-copy rule (flip: skip a token-free output no
-        # grammar reads unread, as the earlier repository did): an
+        # grammar reads unread, as an earlier version did): an
         # output no grammar reads passes only as one whole
         # pin-verified copy, token-free or not, so a token-free
         # synthetic output with no whole-copy entry fails naming line
@@ -2673,7 +2673,7 @@ class RepoLinkAllowListTests(unittest.TestCase):
                 'sitemap/0.9">\n' + body + "\n</urlset>\n")
 
     def test_sitemap_cdata_counterexample_is_refused(self):
-        # In the earlier repository, a CDATA section split the owner
+        # In the past, a CDATA section split the owner
         # token inside a <loc>, so the raw and decoded views held no
         # token, the token-free sitemap was never read, and the XML a
         # crawler reads carried an unledgered repository URL. A CDATA
@@ -2687,8 +2687,8 @@ class RepoLinkAllowListTests(unittest.TestCase):
 
     def test_sitemap_declarations_and_references_are_refused(self):
         # Sitemap refusals (flips: drop "<!" or "&" from
-        # _XML_REFUSED_RE, or skip a token-free sitemap as the earlier
-        # repository did): a DOCTYPE, a comment, an entity or
+        # _XML_REFUSED_RE, or skip a token-free sitemap as an earlier version
+        # did): a DOCTYPE, a comment, an entity or
         # character reference and a processing instruction after the
         # declaration are each refused by line and column, with no
         # owner token in sight.
@@ -2765,8 +2765,8 @@ class RepoLinkAllowListTests(unittest.TestCase):
         # sitemap or a line-format output (a copied asset such as
         # assets/baseline/NOTICE.md) is read by no grammar, so its
         # owner-token occurrences pass only as one whole pin-verified
-        # copy; a ledgered sibling link in such an output, which the
-        # earlier repository read as a bare URL, fails naming the line
+        # copy; a ledgered sibling link in such an output, which an earlier version
+        # read as a bare URL, fails naming the line
         # and column.
         sibling = "https://github.com/jposluns/guardrails"
         content = f"see {sibling} for the rule-pack\n"
@@ -2982,7 +2982,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertIn("https://grclibrary.ai/for-ai/", self.by_rel["llms.txt"][0])
 
     def test_real_llms_txt_matches_the_line_grammar(self):
-        # In the earlier repository the rendered llms.txt was held to
+        # In the past the rendered llms.txt was held to
         # the subset; it is held to the line grammar (flip: restore the
         # summary's "(see NOTICE.md)" wording, whose parentheses are
         # outside the prose rule): the rendered llms.txt holds no
@@ -3227,7 +3227,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         )
 
     def test_sitemap_urls_equal_the_indexable_html_page_set_exactly(self):
-        # In the earlier repository, the page list fed to the sitemap took
+        # In the past, the page list fed to the sitemap took
         # every variant output except 404.html, so the 37 copied baseline
         # asset files (fonts, CSS, JS, logos, licence texts) were listed as
         # pages. The sitemap URL set must equal the rendered indexable HTML
@@ -3294,7 +3294,7 @@ class DraftSiteRenderTests(unittest.TestCase):
 
     def test_manifest_scan_counts_only_the_indexable_variant_pages(self):
         # The manifest's declared scope is the indexable root variant's
-        # pages, but in the earlier repository the scan read every
+        # pages, but in the past the scan read every
         # variant's HTML, so a staging tree's links would gain manifest
         # rows with root-relative locations. A staging-prefixed page's
         # counted-target link must produce no row.
@@ -3396,7 +3396,7 @@ class DraftSiteRenderTests(unittest.TestCase):
             "| no-such-quoted.md | /synthetic/ | quoted probe |", text)
 
     def test_truncated_href_spellings_are_counted_whole(self):
-        # In the earlier repository, the extraction cut a quoted href at a
+        # In the past, the extraction cut a quoted href at a
         # closing parenthesis, angle bracket, backslash or single quote, so
         # each of these was counted as README.md while the real target never
         # resolved. The parser takes the attribute value whole, so each is
@@ -3782,7 +3782,7 @@ class DraftSiteRenderTests(unittest.TestCase):
             # weakened guard cannot pass silently.
             self.assertNotIn("–", html, rel)
             self.assertNotIn("—", html, rel)
-            # In the earlier repository, an exact spelling list missed valid
+            # In the past, an exact spelling list missed valid
             # entity forms, so the test asserts with the guard's own decoding:
             # nothing on the page may decode to a dash, whatever its spelling.
             decoded = unescape(html)
@@ -3907,7 +3907,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 for item in re.findall(r"<li>(.*?)</li>", block.group(1))]
 
     def test_concern_chips_carry_no_near_duplicate_plain_names(self):
-        """In the earlier repository, a dedupe collapsed only the
+        """In the past, a dedupe collapsed only the
         instrument-aliased spellings, so near-duplicate plain names (ETSI EN
         304 223 with and without its date, OECD AI Principles with its dated
         variant, the NIST AI 600-1 variants on /decide/accountability/)
@@ -3942,7 +3942,7 @@ class DraftSiteRenderTests(unittest.TestCase):
             "the profile keeps exactly one spelling")
 
     def test_document_chips_link_the_two_aliased_spellings(self):
-        """In the earlier repository, the chips "EU AI Act 2024" and "NIST
+        """In the past, the chips "EU AI Act 2024" and "NIST
         AI RMF 1.0: Govern function" on /documents/ai/policy-ai-compliance/
         opened a search though their instrument pages exist; both spellings
         sit in the committed alias map and link their instrument pages."""
@@ -3954,7 +3954,7 @@ class DraftSiteRenderTests(unittest.TestCase):
             "NIST AI RMF 1.0: Govern function</a>", html)
 
     def test_narrative_tables_have_no_counted_name_and_carry_heading_labels(self):
-        """In the earlier repository, the narrative table regions were
+        """In the past, the narrative table regions were
         named "Table n", which tells a reader which table, not what it
         holds; the region's aria-label is the table's preceding section
         heading (the constrained renderer has no captions), with the
@@ -3977,7 +3977,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                             "outcome-map-control-effectiveness/index.html"])
 
     def test_copy_status_region_renders_exactly_where_copy_js_loads(self):
-        """In the earlier repository, the copy-status live region sat in
+        """In the past, the copy-status live region sat in
         every template though no draft page loaded copy.js (the script is
         opt-in per page), leaving a status element nothing wrote to. The
         region renders exactly on a page that loads the script that fills
@@ -3991,7 +3991,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 "copy.js loads")
 
     def test_policies_gap_sentence_states_only_the_checkable_reliance(self):
-        """In the earlier repository, the policies page said the domains
+        """In the past, the policies page said the domains
         with no policy or template "rely on the overarching security and
         governance policies", a claim nothing checked. The sentence now
         states what the taxonomy shows: documents in those domains name the
@@ -4008,7 +4008,7 @@ class DraftSiteRenderTests(unittest.TestCase):
 
     def test_for_ai_resource_rows_separate_name_and_description(self):
         """Row-name and row-desc have no stylesheet rule, so the spans
-        render inline, and in the earlier repository a description span
+        render inline, and in the past a description span
         flush against the row text displayed fused ("system.Documented").
         Every description span follows whitespace."""
         html = self.draft_html["for-ai/index.html"]
@@ -4142,7 +4142,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                     target = rel
                 if hash_sign:
                     # Every fragment, same-page included, must name an id in
-                    # the destination HTML (in the earlier repository a
+                    # the destination HTML (in the past a
                     # broken Browse section id survived the old
                     # fragment-stripping check).
                     self.assertTrue(fragment, f"{rel}: empty fragment {ref}")
@@ -4876,7 +4876,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 for p in re.findall(r"<p>(.*?)</p>", body, re.S)]
 
     def test_disclosure_data_handling_claim_keeps_every_sentence(self):
-        """In the earlier repository, Entry 6's claim was one paragraph of
+        """In the past, Entry 6's claim was one paragraph of
         about 1,270 characters, hard to read, so it is split into short
         paragraphs by subject. The split adds, drops and rewords nothing, and
         one sentence, the search script's, was later reworded for baseline
@@ -5058,7 +5058,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 f"{rel}: the list the form filters is already on the page")
 
     def test_disclosure_evidence_lists_every_loaded_script(self):
-        """In the earlier repository, Entry 6's evidence for "its own
+        """In the past, Entry 6's evidence for "its own
         scripts" listed copy.js and search.js but not rail.js, which the
         draft pages load. The evidence links exactly the scripts the rendered
         draft pages load, each to its vendored source, and every script is a
@@ -5088,7 +5088,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     # -- pinned version named in prose ---------------------------------------
 
     def test_prose_names_the_pinned_baseline_version(self):
-        """In the earlier repository, nothing checked that prose naming the
+        """In the past, nothing checked that prose naming the
         pinned template version agrees with ``.web/site-card/pin.toml``, so
         build.py comments kept saying "baseline 1.3.1" after the bump to
         1.4.1. Every "baseline <version>" that names the current template
@@ -5151,7 +5151,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         root_count = total - len(domain_docs)
         browse = self.draft_html["browse/index.html"]
         # The meta sentence separates the in-domain documents from the root
-        # library specifications (in the earlier repository "360 documents in
+        # library specifications (in the past "360 documents in
         # 12 domains" overcounted; 2 of the 360 lived in no domain).
         self.assertIn(
             f'<p class="meta">{total} documents: {len(domain_docs)} across '
@@ -5229,7 +5229,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                     1, "the page states the licence rule exactly once")
 
     def test_domain_label_gives_context_instead_of_repeating_the_h1(self):
-        # In the earlier repository, the kicker label repeated the h1 ("AI"
+        # In the past, the kicker label repeated the h1 ("AI"
         # over "AI"); every other page type uses the label for context
         # (type.html says "Document type"), so the domain pages say "Domain".
         for dp in self.figures["domain_pages"]:
@@ -5241,7 +5241,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertIn(f"<h1>{label}</h1>", html)
 
     def test_domain_callout_links_notice_md(self):
-        # In the earlier repository, the callout named NOTICE.md as
+        # In the past, the callout named NOTICE.md as
         # plain text; it links the committed file with the site's
         # external-link idiom.
         notice = (
@@ -5259,7 +5259,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertIn(notice, callout.group(1),
                               "the callout links NOTICE.md")
 
-    # -- 5b. search coverage (in the earlier repository the page carried only
+    # -- 5b. search coverage (in the past the page carried only
     # the 36 most recently dated rows, so most queries matched nothing) -------
 
     _SEARCH_ROW_RE = re.compile(r'<li data-search="([^"]*)"><a href="([^"]*)">')
@@ -5329,8 +5329,8 @@ class DraftSiteRenderTests(unittest.TestCase):
             # Two of the page's own example searches, each matching its
             # document only through purpose words after the first 200
             # characters ("retention" first appears at offset 294 of this
-            # purpose, "incident" at offset 419 of the next); in the earlier
-            # repository a truncated purpose lost both.
+            # purpose, "incident" at offset 419 of the next); in the past
+            # a truncated purpose lost both.
             ("retention",
              "/documents/operations/"
              "procedure-media-handling-and-transport/"),
@@ -5407,7 +5407,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     # item it covers, checked against the rendered pages ----------------------
 
     def test_browse_adopter_intro_is_true_for_every_item(self):
-        """In the earlier repository, the adopter section intro named only
+        """In the past, the adopter section intro named only
         some of the listed documents and called them all 'how to adopt the
         library'. The sentence now derives its count from the generated list
         and claims only what every item satisfies (each is read from its own
@@ -5428,7 +5428,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertNotIn("How to adopt the library", browse)
 
     def test_browse_adopter_intro_is_a_sentence_singular_for_one(self):
-        """In the earlier repository, the intro opened with a fragment
+        """In the past, the intro opened with a fragment
         ('The 12 adopter documents under docs/.'), would read 'The 1
         adopter documents' for one file, and 'its own record' did not say
         it meant the metadata block. Rendered from the browse values for
@@ -5529,7 +5529,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         return texts
 
     def test_no_page_prose_calls_every_adopter_document_a_guide(self):
-        """In the earlier repository, the adopter area held guides, templates
+        """In the past, the adopter area held guides, templates
         and a register. The .claude/skills/corpus-management/docs/ area holds
         only Guides today, but the page prose is generated without regard to
         type, so it must stay true when a non-Guide arrives: no paragraph,
@@ -5608,7 +5608,7 @@ class DraftSiteRenderTests(unittest.TestCase):
             (REPO_ROOT / rel_md).read_text(encoding="utf-8"))
 
     def test_generated_portal_and_scorecard_ledes_are_true_here(self):
-        """In the earlier repository, the generated ledes said 'Each section
+        """In the past, the generated ledes said 'Each section
         lists' and 'per the heuristic below', describing content these pages
         do not show; the generator wording is now true wherever it is shown.
         The two pages are exempt from the taxonomy and get no draft page, so
@@ -5629,7 +5629,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertIn("recorded in the scorecard", scorecard)
 
     def test_scorecard_names_every_class_it_can_publish(self):
-        """In the earlier repository, the scorecard lede named three classes
+        """In the past, the scorecard lede named three classes
         while the generator also published an Unknown class (its summary read
         'Unknown: 0'). A version it cannot class now fails the build, and the
         classes the lede names are exactly the classes the committed
@@ -5658,7 +5658,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertNotIn("Unknown", text)
 
     def test_lede_drops_a_leading_bold_run_in_label(self):
-        """In the earlier repository, the manifest's lede opened 'Purpose. A
+        """In the past, the manifest's lede opened 'Purpose. A
         public bibliography...', the flattened run-in label kept as prose. The
         manifest moved to CM/registers/, which is neither the adopter home nor
         a taxonomy area, so it renders no draft page; the build's lede reader
@@ -5710,7 +5710,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                       "the status line stays empty for search.js to fill")
 
     def test_search_landmark_live_status_and_list_name_are_exposed(self):
-        """In the earlier repository, removing the search landmark, the
+        """In the past, removing the search landmark, the
         status line's live-region roles, or the list's accessible name
         passed every test. The list is named for what it holds on this page,
         not "All documents" or "Documents", the names of the separate full
@@ -5737,8 +5737,8 @@ class DraftSiteRenderTests(unittest.TestCase):
         the adopter documents under .claude/skills/corpus-management/docs/) and
         the corpus rows' domains, a field it states plainly is carried by every
         row, and a purpose only some rows state is qualified with the count of
-        rows that do. Frameworks carry no count and are qualified in words (in
-        the earlier repository "by framework for the 240 that map to one"
+        rows that do. Frameworks carry no count and are qualified in words (in the past
+        "by framework for the 240 that map to one"
         counted a row whose taxonomy frameworks list held only prose
         fragments). The groupings counted are the corpus domains, as on Browse;
         the adopter area is no domain, so the stated field is the row's
@@ -5863,8 +5863,8 @@ class DraftSiteRenderTests(unittest.TestCase):
                               if d["domain"] == "privacy")]
 
         # A frameworks list is empty (0), names a framework (1), or holds only
-        # extraction fragments (2), the shape of the row the earlier
-        # repository counted as mapping to a framework; the prompt never
+        # extraction fragments (2), the shape of the row an earlier version
+        # counted as mapping to a framework; the prompt never
         # counts either kind, so both read the same.
         framework_lists = ([], ["ISO 31000:2018"],
                            ["Normative weight.", "Distributed traceability."])
@@ -6067,7 +6067,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                         "the list the sentence calls below is below it")
 
     def test_search_address_with_words_shows_results_on_load(self):
-        """In the earlier repository, "the results stay empty until you
+        """In the past, "the results stay empty until you
         type" was false for a /draft/search/?q=<words> address, which the
         framework chips open. The sentence now names that address, and each
         part is checked: search.js reads ?q= into the input before its first
@@ -6105,7 +6105,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                          "an address with no words stays empty")
 
     def test_search_prose_names_only_the_fields_a_row_matches(self):
-        """In the earlier repository, "a document shows when it holds every
+        """In the past, "a document shows when it holds every
         word" claimed the whole document, but a row matches on its
         data-search text alone. The status prompt and the results sentence
         each name those fields (SEARCH_MATCH_FIELDS), qualifying purpose and
@@ -6145,7 +6145,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     _FW_CHIP_RE = re.compile(r'<li><a href="([^"]*)">([^<]*)</a></li>')
 
     def test_document_framework_chips_open_their_instrument_page_or_search(self):
-        """In the earlier repository every chip searched even where the
+        """In the past every chip searched even where the
         instrument page existed. A framework chip whose exact name the
         committed alias map ties to a crosswalk instrument links that
         instrument's page, a compound name links each resolved part to its
@@ -6193,7 +6193,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     _RECORD_DD_RE = re.compile(r"<dt>([^<]*)</dt><dd>(.*?)</dd>", re.S)
 
     def test_document_record_links_its_type_and_category_hubs(self):
-        """In the earlier repository, the record named Type and Category as
+        """In the past, the record named Type and Category as
         plain text, so a document page carried no link to its own domain or
         type hub. The record's Type opens the document's rendered type page,
         Category opens its domain page, and an adopter document under
@@ -6236,7 +6236,7 @@ class DraftSiteRenderTests(unittest.TestCase):
 
     def test_no_document_lead_ends_mid_promise_with_a_colon(self):
         """Six taxonomy purposes end with a colon introducing a list the
-        lead never shows, so in the earlier repository those leads ended
+        lead never shows, so in the past those leads ended
         mid-promise. draft_doc_purpose drops the trailing colon-terminated
         fragment back to the last whole sentence, closes a lone fragment
         with a full stop, and no rendered document lead ends with a
@@ -6260,7 +6260,7 @@ class DraftSiteRenderTests(unittest.TestCase):
             "Only a fragment that promises.")
 
     def test_long_single_word_outline_takes_the_plan_columns(self):
-        """In the earlier repository the glossary outline rendered 27
+        """In the past the glossary outline rendered 27
         mostly single-letter bullets one per line. An outline of more than
         15 single-word headings takes the stylesheet's multi-column plan
         idiom, and every other outline stays a plain list."""
@@ -6405,7 +6405,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         """The page prose rule, on the index: the meta line says every listed
         document has its own page and the list runs A to Z, generated from
         the library; the list heading names the documents its list holds,
-        read off the rendered heading (in the earlier repository "Every
+        read off the rendered heading (in the past "Every
         document" sat over a list that left out the library
         specifications)."""
         index = self.draft_html[self._INDEX_REL]
@@ -6629,7 +6629,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                         "the chips sit above the list they filter")
 
     def test_documents_index_counts_hold_in_every_combined_state(self):
-        """In the earlier repository, "Each chip's count is the number of
+        """In the past, "Each chip's count is the number of
         documents in this list that it keeps, and All keeps the whole list"
         was false once filters combine (with ?type=policy&area=ai the Policy
         and AI chips kept their whole-list counts while one row showed). From
@@ -6935,7 +6935,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         by root specifications still counts among the page's types (the meta
         line counts every document on the page), but no filtered row carries
         it, so its group has no chip: a chip whose count is the rows it
-        keeps would read 0 (in the earlier repository a count on this page
+        keeps would read 0 (in the past a count on this page
         differed from what the chip's landing showed)."""
         root = self.mod.ROOT_DOMAIN
         values = self.mod.draft_documents_values([
@@ -6983,8 +6983,8 @@ class DraftSiteRenderTests(unittest.TestCase):
         """The Browse body links the index by name, and its sentence about the
         index holds on the rendered index: every library document is linked
         there (its page, or its GitHub source for a library specification), and
-        the filter covers exactly the documents across the domains (in the
-        earlier repository "the whole library in one list you can filter" left
+        the filter covers exactly the documents across the domains (in the past
+        "the whole library in one list you can filter" left
         out the library specifications, which sit outside the filtered list).
         All Documents carries the corpus, not the adopter documents under
         .claude/skills/corpus-management/docs/, which have pages but no row on
@@ -7026,7 +7026,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self._assert_index_links_every_corpus_document()
 
     def test_govern_names_all_documents_by_its_corpus_scope(self):
-        """In the earlier repository, govern said All Documents shows every
+        """In the past, govern said All Documents shows every
         library document, but it omits the adopter documents under
         .claude/skills/corpus-management/docs/; the sentence says every corpus
         document, checked on the rendered index."""
@@ -7152,7 +7152,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                     f"{rel}: the chips are the registry's domain tags")
 
     def test_narrative_citations_land_on_their_document_pages(self):
-        """In the earlier repository, brief-ai-data-governance carried 35
+        """In the past, brief-ai-data-governance carried 35
         GitHub blob citations and 0 internal /documents/ links, so every
         governing-document citation ejected the reader to raw Markdown
         although the site renders a page for each. In every reading-room
@@ -7233,7 +7233,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                                  "and no other")
                 self.assertIn(f"{label}, {len(expected)}</p>", html,
                               "the generated count")
-                # In the earlier repository, the meta line's count and the
+                # In the past, the meta line's count and the
                 # sibling counts had no test, so an off-by-one at either
                 # passed.
                 noun = "page" if len(expected) == 1 else "pages"
@@ -7275,7 +7275,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                     f'<li><a href="#leadership">Leadership, {len(joined)}'
                     "</a></li>", _RAIL_RE.search(html).group(0),
                     "the rail lists the section with its generated count")
-                # In the earlier repository, the section label's count had no
+                # In the past, the section label's count had no
                 # test.
                 self.assertIn(
                     f'<p class="lbl sec">Leadership, {len(joined)}</p>\n'
@@ -7296,8 +7296,8 @@ class DraftSiteRenderTests(unittest.TestCase):
 
     def test_forced_empty_narrative_join_renders_the_declared_gap(self):
         # Every corpus domain currently joins at least one narrative, so the
-        # live render never reaches the declared-gap branch (in the earlier
-        # repository it had no test); force an empty join through the
+        # live render never reaches the declared-gap branch (in the past
+        # it had no test); force an empty join through the
         # promoted renderer.
         dp = dict(self.figures["domain_pages"][0])
         dp["narratives"] = []
@@ -7318,7 +7318,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                          "no narrative link on an empty join")
 
     def test_type_absent_from_the_route_table_fails_the_build(self):
-        # In the earlier repository, the unrouted-type guard
+        # In the past, the unrouted-type guard
         # (narrative_route_bodies) had no test, so a weakened guard
         # passed. A type present in DRAFT_NARRATIVE_SUBTYPES but absent
         # from NARRATIVE_ROUTE_TYPES fails the build too, even with no
@@ -7346,7 +7346,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertIn(dropped, str(ctx.exception))
 
     def test_every_executive_page_carries_the_authority_qualifier(self):
-        """In the earlier repository, removing any clause of the layer's
+        """In the past, removing any clause of the layer's
         authority qualifier passed every test. Every reading-room page, every
         subtype index and every domain page's leadership section carries it
         whole."""
@@ -7377,7 +7377,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         "Every claim in them resolves to the governing reference documents in "
         "the corpus, and it is those documents that govern."
     )
-    # In the earlier repository, the hub's opening sentence also said "a page
+    # In the past, the hub's opening sentence also said "a page
     # here".
     HUB_QUALIFIER_SENTENCE = (
         "Adopting a page this path leads to decides nothing for you. The "
@@ -7406,7 +7406,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         False: "The governing documents below are the corpus material that "
                "supports the concern today.</p></div>",
     }
-    # In the earlier repository, the hub lead claimed every list was
+    # In the past, the hub lead claimed every list was
     # generated, while the concern groups are the curated DRAFT_CONCERNS
     # table.
     HUB_LEAD = (
@@ -7456,7 +7456,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     }
     # The frameworks intro is count-neutral: it sits over a shelf of any
     # size. The crosswalk page is built, so the intro says which names link
-    # and which stay plain text (in the earlier repository the sentence said
+    # and which stay plain text (in the past the sentence said
     # the crosswalk page was not built yet); the list is normalized against
     # the alias maps, one entry per instrument, so the intro describes the
     # collapsed list, not one chip per spelling.
@@ -7566,7 +7566,7 @@ class DraftSiteRenderTests(unittest.TestCase):
 
     def test_every_draft_table_scrolls_inside_a_tablewrap(self):
         """A table outside the baseline's .tablewrap widens the page when
-        its columns outgrow it (in the earlier repository the outcome maps'
+        its columns outgrow it (in the past the outcome maps'
         nowrap uppercase headers made the page 522 px wide at 320 px);
         inside it, the table scrolls in its own box. Every table on every
         draft page opens its .tablewrap, the leadership pages' body tables
@@ -7584,7 +7584,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertGreaterEqual(narrative, 3,
                                 "the outcome maps' tables are under test")
 
-    # In the earlier repository, a register address with no break opportunity
+    # In the past, a register address with no break opportunity
     # widened its instrument page (nist-sp-800-53's 50 characters ran 325 px
     # from a 16 px inset, 341 px wide at 320 px; headless Chrome, the record's
     # 0.95rem Public Sans, about 6.5 px a character). The record has about 273
@@ -7624,7 +7624,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     def test_no_path_link_text_outruns_a_320px_column(self):
         """The same holds for every link whose text is an address or a corpus
         path (a slash, no space) on every draft page, such as a related
-        document's source row (in the earlier repository,
+        document's source row (in the past,
         "compliance/healthcare/README.md" in a 191 px title column took two
         document pages to 323 px at 320 px)."""
         link_re = re.compile(r"<a\b[^>]*>(.*?)</a>", re.S)
@@ -7646,8 +7646,8 @@ class DraftSiteRenderTests(unittest.TestCase):
                            "the document pages' source rows are under test")
 
     def test_every_path_link_text_breaks_after_each_slash(self):
-        """A run under the limit above can still outrun a narrower column (in
-        the earlier repository, "compliance/healthcare/README.md", 31
+        """A run under the limit above can still outrun a narrower column (in the past,
+        "compliance/healthcare/README.md", 31
         characters, in a 191 px source row took two document pages to 323 px at
         320 px), so every link whose text is the address or corpus path it
         opens (a register address on a crosswalk page, a source row on a
@@ -7676,8 +7676,8 @@ class DraftSiteRenderTests(unittest.TestCase):
                                "test")
 
     # Each title word of 15 to 17 letters with its width in px set alone in the
-    # h1 at 320 px in the dark scheme, the wider one (measured in the earlier
-    # repository: headless Chrome 156, the 2.2rem Newsreader 300, 0.01em
+    # h1 at 320 px in the dark scheme, the wider one (measured:
+    # headless Chrome 156, the 2.2rem Newsreader 300, 0.01em
     # tracking).
     _MEASURED_TITLE_WORDS = {
         "Trustworthiness": 238.9,
@@ -7704,7 +7704,7 @@ class DraftSiteRenderTests(unittest.TestCase):
             "list it")
 
     def test_document_heading_words_can_break_at_320px(self):
-        """In the earlier repository, "Telecommunications" (18 letters) ran 19
+        """In the past, "Telecommunications" (18 letters) ran 19
         px past its 288 px h1 box at 320 px in the dark scheme and widened its
         page to 323 px. No draft h1 holds a run of more than
         DRAFT_TITLE_RUN_MAX letters without a soft hyphen; a document heading
@@ -7846,7 +7846,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                         "domain")
 
     def test_concern_frameworks_are_normalized_against_the_alias_maps(self):
-        """In the earlier repository, one chip per raw taxonomy spelling put EU
+        """In the past, one chip per raw taxonomy spelling put EU
         AI Act and EU AI Act (2024) side by side on /decide/accountability/,
         both linking one instrument page. The list is normalized before listing
         and counting: every spelling the committed alias maps resolve collapses
@@ -7946,7 +7946,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     # -- rendered-site fixes: chips, register rows, page leads ---------------
 
     def test_b4_concern_chips_disambiguate_the_devops_dora(self):
-        """In the earlier repository, /decide/resilience/ showed the plain chip
+        """In the past, /decide/resilience/ showed the plain chip
         "DORA accelerate metrics" beside linked EU DORA chips, one short name
         for two unrelated texts. The corpus names the DevOps research programme
         in full, so no concern page shows the bare spelling and the expanded
@@ -7970,7 +7970,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertTrue(seen, "the disambiguated DevOps DORA chip renders")
 
     def test_b4_register_carries_the_aeo_row_and_the_page_shows_it(self):
-        """In the earlier repository, /crosswalk/aeo/ disclosed that the
+        """In the past, /crosswalk/aeo/ disclosed that the
         canonical citations register carries no row for the programme, while
         the disclosure page says hand-written editions are checked against the
         register. The register carries the AEO/AEO-S row, the instrument is
@@ -7990,7 +7990,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertIn("<dt>Standard ID</dt>", page)
 
     def test_b4_the_three_fallback_lead_documents_carry_purposes(self):
-        """In the earlier repository, three documents had no Purpose text, so
+        """In the past, three documents had no Purpose text, so
         their pages led with the generated fallback ("A matrix in the
         Compliance area of the GRC Library."). Each carries a taxonomy purpose,
         rendered as its page lead, so no fallback sentence remains on the
@@ -8011,7 +8011,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertIn(self.mod._esc(doc["purpose"]), html)
 
     def test_b4_the_dev_security_lead_uses_display_names(self):
-        """In the earlier repository, /dev-security/ rendered raw directory
+        """In the past, /dev-security/ rendered raw directory
         syntax from its README ("the same shape as content in security/, risk/,
         and the other domain directories"). The README names the domains by
         their display names, so the page does too."""
@@ -8021,7 +8021,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertIn("the Security and Risk domains", html)
 
     def test_b4_the_checklist_purpose_expands_aigc_on_first_use(self):
-        """In the earlier repository, the checklist purpose said "used by the
+        """In the past, the checklist purpose said "used by the
         AIGC and CISO" with AIGC unexpanded, its first use on the document page
         and on /types/checklist/. The corpus expands it to the glossary
         name."""
@@ -8132,7 +8132,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertTrue(seen_gap, "the declared-gap page is covered")
 
     def test_shelf_sentences_agree_in_number_with_the_rendered_shelf(self):
-        """In the earlier repository, the gap page's shelf sentences were
+        """In the past, the gap page's shelf sentences were
         plural over a shelf of one document. On every concern page the
         evidence-shelf intro, and on a declared-gap page also the qualifier and
         the gap block's closing sentence, take the form for the number of rows
@@ -8160,7 +8160,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertTrue(seen_gap, "the declared-gap page is covered")
 
     def test_concern_ledes_stand_on_a_single_concern_page(self):
-        """In the earlier repository, the ai-systems lede was v2 copy from a
+        """In the past, the ai-systems lede was v2 copy from a
         page listing every concern ("among the concerns on this page"). Each
         rendered lede equals its curated lede and contains none of the listed
         page-level phrases ("on this page", "this page", "among the ten",
@@ -8263,7 +8263,7 @@ class DraftSiteRenderTests(unittest.TestCase):
             self.assertEqual(
                 sorted(self._XW_COL_RE.findall(page)), sorted(preset.columns),
                 f"the '{preset.slug}' view renders exactly its own columns")
-            # In the earlier repository, a bare href check also matched the
+            # In the past, a bare href check also matched the
             # Next block's link, so a removed All link passed; pin the list
             # item itself.
             self.assertIn(
@@ -8304,7 +8304,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     _XWI_RECORD_RE = re.compile(r'<dl class="record">.*?</dl>', re.S)
 
     def test_crosswalk_instrument_pages_free_of_register_internal_text(self):
-        """In the earlier repository, the instrument lead piped the whole
+        """In the past, the instrument lead piped the whole
         register Topic cell, so /draft/crosswalk/cobit/ showed the register's
         internal "Note: COBIT 2025 is not a published version..." remark and
         its lint tool reference. Pages show the descriptive name alone, and no
@@ -8369,7 +8369,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                          "reaches the page")
 
     def test_crosswalk_instrument_register_sits_in_the_main_column(self):
-        """In the earlier repository, /crosswalk/mitre-atlas/ showed "a massive
+        """In the past, /crosswalk/mitre-atlas/ showed "a massive
         gap below the first sentence". The register record rendered as <dl
         class="record side">, and the baseline rule `.doc > .side {
         grid-column: 1; grid-row: span 7 }` (baseline.css) places a side record
@@ -8401,7 +8401,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                         "so the rule bites")
 
     def test_browse_and_landing_link_the_crosswalk(self):
-        """In the earlier repository, no page outside /draft/crosswalk/ linked
+        """In the past, no page outside /draft/crosswalk/ linked
         the crosswalk. The Browse page and the landing page link it in their
         page bodies, apart from the top bar's Crosswalk link."""
         count = len([i for i in self.mod.CROSSWALK_INSTRUMENTS
@@ -8428,7 +8428,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         rule holds for anchors, by role, because a preset view's required
         self-canonical (a head <link>, page hygiene test) names its own
         /draft/crosswalk/view/ URL and is no preset link. The rail is the
-        left-rail page's side list (spec 7.32); in the earlier repository the
+        left-rail page's side list (spec 7.32); in the past the
         right rail stood in for it until the template carried one."""
         pages = ["crosswalk/index.html"]
         pages += [f"crosswalk/view/{p.slug}/index.html"
@@ -8456,8 +8456,8 @@ class DraftSiteRenderTests(unittest.TestCase):
 
     def test_trade_programme_pages_render_the_combined_reverse_section(self):
         """The combined trade section's rows all carry CTPAT MSC domain area
-        labels (none is BASC-labelled), so no filter splits it. In the earlier
-        repository, the table rendered once, on the CTPAT page, and the other
+        labels (none is BASC-labelled), so no filter splits it. In the past,
+        the table rendered once, on the CTPAT page, and the other
         programmes only pointed there; every programme the section names now
         renders the whole table, with a sentence naming the section, checked
         against the parsed section so it stays true of the source data."""
@@ -8507,7 +8507,7 @@ class DraftSiteRenderTests(unittest.TestCase):
 
     def test_aicpa_tsc_taxonomy_spellings_all_aliased(self):
         """No alias maps to aicpa-tsc because no taxonomy frameworks string
-        names the AICPA TSC at all (verified in the earlier repository: 0
+        names the AICPA TSC at all (verified in the past: 0
         matches for AICPA, TSC, TSP, or Trust Services across the 758 distinct
         strings), so none was added; an alias would be invented data. This
         canary fails the moment a TSC spelling appears in the taxonomy without
@@ -8573,7 +8573,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         h1, then the side list (logo once, above a labelled nav list), then the
         page's blocks; rail.js stays off (a left-rail page has no nav.rail).
         The preset views are the crosswalk page shown without script, so they
-        take the same layout. In the earlier repository, the instrument pages
+        take the same layout. In the past, the instrument pages
         carried the standard document grid with the logo-only rail, while the
         hub and views offered the Views and instrument links that an instrument
         page then dropped; every crosswalk page now takes the left-rail layout
@@ -8639,7 +8639,7 @@ class DraftSiteRenderTests(unittest.TestCase):
             for href in hrefs:
                 self.assertIn(_page_rel_for(href), self.draft_html, href)
 
-    # The topic views of design C 3.7 as the earlier repository's build carried
+    # The topic views of design C 3.7 as the earlier build carried
     # them (slug, label, columns, related instrument pages), pinned as literals
     # so a preset model regenerated from anything else fails here; the views
     # stay by topic. The privacy view's related pages also hold ISO/IEC 27701,
@@ -8665,7 +8665,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         r'<ul class="chips">(.*?)</ul>', re.S)
 
     def test_crosswalk_rail_views_are_plain_links_that_navigate(self):
-        """In the earlier repository, many links in the left bar's Views list
+        """In the past, many links in the left bar's Views list
         brought the visitor to nothing visible: as matrix.js presets (spec
         7.30) the view links switched columns in place while the matrix sat
         below the fold at 1512 and 390 px, so an unmodified rail click changed
@@ -8807,7 +8807,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     def test_crosswalk_rail_current_view_carries_the_styled_marker(self):
         """The vendored baseline styles the lrail current item only as
         [aria-current="true"] or [aria-pressed="true"] (baseline.css .lrail
-        rule), so the aria-current="page" form of the earlier repository
+        rule), so the aria-current="page" form of an earlier version
         rendered no visible marker. The crosswalk page marks All, each view
         page marks its own view, with aria-current="true", exactly one marker
         per rail."""
@@ -8825,7 +8825,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 f"{rel}: its own view carries the styled marker")
 
     def test_crosswalk_instrument_pages_carry_the_rail_marked_current(self):
-        """In the earlier repository, the hub and views carried the full side
+        """In the past, the hub and views carried the full side
         list while an instrument page had only the logo, so every sideways path
         (the other instruments, the views) vanished one click in. Each
         instrument page carries the same generated rail: the Views list is All
@@ -8871,7 +8871,7 @@ class DraftSiteRenderTests(unittest.TestCase):
 
     def test_crosswalk_instrument_register_shows_the_bare_verified_date(self):
         """The register's Last verified column mixes "verified <date>" and
-        bare-date cells, so in the earlier repository some pages read "Last
+        bare-date cells, so in the past some pages read "Last
         verified (UTC): verified 2026-09-25" while others showed the date
         alone. The record shows the date alone under its label on every
         instrument page; the register row itself keeps whichever form it
@@ -8948,7 +8948,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         """The page prose rule: the sentences about the table are generated
         from the columns each page renders and checked against its rendered
         cells. A cell with no count link reads "no mapping" (td.na, spec 7.34;
-        in the earlier repository it was empty on screen) and has no mapping in
+        in the past it was empty on screen) and has no mapping in
         the model; a count-link cell lands on its instrument page at its
         domain; identifiers show only in the columns the compliance alignment
         matrix carries (wherever the model has any), and the other columns'
@@ -9206,7 +9206,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                              r"every instrument under its group", rel)
 
     def test_disclosure_claim_carries_no_view_clause(self):
-        """In the earlier repository, the ?view= clause was recorded against
+        """In the past, the ?view= clause was recorded against
         matrix.js; the matrix script has since left the crosswalk (the rail
         views navigate instead of switching columns out of sight), so no page
         loads it, nothing on the site writes ?view=, and the disclosure's claim
@@ -9616,7 +9616,7 @@ class DraftSiteRenderTests(unittest.TestCase):
 
     # -- 33. type-page filter and crosswalk opening sentences --------------
 
-    # In the earlier repository, the opening told the reader which generator
+    # In the past, the opening told the reader which generator
     # table each value came from ("each as a column of the compliance alignment
     # matrix or in a section of the reverse framework control crosswalk"); it
     # now says what a column and a cell mean, and the matrix-by-matrix
@@ -9629,7 +9629,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     )
 
     def test_type_filter_sentence_names_only_the_filters_that_narrow(self):
-        """In the earlier repository, a type page whose All Documents rows all
+        """In the past, a type page whose All Documents rows all
         sit in one area (Guides, Principles, SOPs and Specifications today)
         said the area chips narrow them, but with the type chosen every row
         carries that one area, so no area chip keeps fewer of them; the
@@ -9711,7 +9711,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertTrue(named, "a type page names the area chips today")
 
     def test_crosswalk_opening_sentence_holds_for_every_column(self):
-        """In the earlier repository, "columns are instruments the alignment
+        """In the past, "columns are instruments the alignment
         matrices map" was false for AICPA TSC, which no domain maps, on the
         full table and the Security view. The opening sentence now says what
         every column is, checked on every table page: each rendered column's
@@ -9747,7 +9747,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                       "the Security view carries the column no domain maps")
 
     def test_crosswalk_one_column_groups_name_their_column(self):
-        """In the earlier repository, a one-column group read "the 1 column
+        """In the past, a one-column group read "the 1 column
         here for PIP"; the sentence names the column directly ("the PIP column
         here"). On every table page no sentence counts one column, and each
         column a sentence names alone is one of the page's rendered columns
@@ -9772,7 +9772,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertTrue(named, "some page names a one-column group today")
 
     def test_crosswalk_hidden_tail_never_runs_into_the_count(self):
-        """In the earlier repository, the visually hidden ", and more" ran into
+        """In the past, the visually hidden ", and more" ran into
         the count link's text, so read aloud a cell said "more22"; a space
         follows the hidden span (a plain space outside it,
         test_crosswalk_codes_and_count_link_are_spaced_in_every_cell). On every
@@ -9805,7 +9805,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     def test_crosswalk_tables_take_the_spec_7_34_combined_form(self):
         """Item 43: every crosswalk view's table is the spec 7.34 combined form
         (_xw_combined_form_faults) with exactly one pin cap,
-        CROSSWALK_PIN_CLASS (in the earlier repository, no test required
+        CROSSWALK_PIN_CLASS (in the past, no test required
         pin-r10); no table takes data-matrix or the column highlight, a
         matrix.js feature, since no page loads matrix.js (item 29); every cell
         of a count-only column stays on 1 line (td.nowrap), and no code cell is
@@ -9921,7 +9921,7 @@ class DraftSiteRenderTests(unittest.TestCase):
 
     def test_no_crosswalk_table_can_stretch_its_pinned_column(self):
         """Item 44: table.fixed has a 56rem minimum and every table a 100%
-        width, and in the earlier repository the topic views' rem columns, the
+        width, and in the past the topic views' rem columns, the
         pinned one included, summed to 18rem to 74rem, so fixed layout spread
         the spare width over every column, the pinned one past its cap. On the
         crosswalk page and every static view, the table's markup has none of
@@ -9952,7 +9952,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     # -- 45. one-group crosswalk tables carry no group tag ------------------
 
     def test_one_group_crosswalk_tables_carry_no_group_tag(self):
-        """Item 45 (in the earlier repository the Trade view scrolled sideways
+        """Item 45 (in the past the Trade view scrolled sideways
         at 1512px, measured in headless Chrome): a table whose columns all
         share one instrument group carries no group tag (.grp) and no data-grp
         accent (_xw_one_group_tag_faults); the Privacy, Trade and Canada views
@@ -9982,7 +9982,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     # -- 46. the crosswalk box scrolls sideways only ------------------------
 
     def test_crosswalk_table_box_scrolls_sideways_only(self):
-        """Item 46 (in the earlier repository the crosswalk scrolled vertically
+        """Item 46 (in the past the crosswalk scrolled vertically
         by a few pixels; in headless Chrome the table box did: on main by 3px
         to 6px at 1024 by 768, where the horizontal scrollbar's gutter passed
         the 75vh cap, and with the 7.34 form's wrapping cells by 1px to 317px,
@@ -10021,7 +10021,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         r'<div class="wide"><ul class="plan one described">(.*?)</ul>', re.S)
 
     def test_type_filter_sentence_names_its_scope_after_the_adopter_block(self):
-        """In the earlier repository, on a type page with adopter documents the
+        """In the past, on a type page with adopter documents the
         All Documents sentence came straight after the adopter block and said
         "the 3 of these in a corpus area", so "these" read as the adopter
         documents. Read off every rendered type page with an adopter block: the
@@ -10078,7 +10078,7 @@ class DraftSiteRenderTests(unittest.TestCase):
             for i in self.mod.CROSSWALK_INSTRUMENTS]
 
     def test_crosswalk_tsc_caveat_only_where_the_table_has_the_column(self):
-        """In the earlier repository, the caveat "In the AICPA TSC column, an
+        """In the past, the caveat "In the AICPA TSC column, an
         N/A records ..." sat on all 29 crosswalk pages, though no cell showed
         N/A any more and most of those pages had no such column. On every
         crosswalk page the caveat renders exactly when the page's table has the
@@ -10142,7 +10142,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertTrue(cells, "some page carries the caveat and the column")
 
     def test_crosswalk_codes_and_count_link_are_spaced_in_every_cell(self):
-        """Accessibility: in the earlier repository, the last code in a cell
+        """Accessibility: in the past, the last code in a cell
         under the cap sat directly against the count link, so read aloud it ran
         into the count ("A.622"). In every cell that shows a code, capped or
         not, on every table page, a plain space outside any visually hidden
@@ -10173,7 +10173,7 @@ class DraftSiteRenderTests(unittest.TestCase):
             re.sub(r"<[^>]+>", "", caveats.group(1)).split()))
 
     def test_crosswalk_tsc_caveat_names_the_rows_the_matrix_lists(self):
-        """In the earlier repository, the caveat said a cell is empty "where
+        """In the past, the caveat said a cell is empty "where
         every document of the domain has N/A", but a cell is empty where every
         row the compliance alignment matrix lists for the domain is N/A, and
         the matrix lists only some of most domains' documents (ai 45 of 65).
@@ -10226,7 +10226,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertTrue(pages and cells, "some page has the column today")
 
     def test_crosswalk_tsc_instrument_page_carries_its_own_caveat(self):
-        """In the earlier repository, moving the AICPA TSC caveat to the tables
+        """In the past, moving the AICPA TSC caveat to the tables
         with that column left the AICPA TSC instrument page without its only
         caveat on that column's N/A. That page's compliance alignment matrix
         caveat says how many of the column's rows are N/A today, recounted
@@ -10404,7 +10404,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         return unescape(" ".join(re.sub(r"<[^>]+>", "", html).split()))
 
     def test_crosswalk_tsc_view_caveat_follows_the_matrix_status(self):
-        """In the earlier repository, a view page whose table had the AICPA TSC
+        """In the past, a view page whose table had the AICPA TSC
         column said the column "is being populated domain by domain" whatever
         the matrix said, while the instrument page followed the matrix. The
         view sentence renders on the same parsed status: on the rendered pages
@@ -10473,7 +10473,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                              self._XW_TSC_CAVEAT in text, rel)
 
     def test_crosswalk_tsc_instrument_caveat_one_row_forms(self):
-        """In the earlier repository, a one-row column with no N/A read "none
+        """In the past, a one-row column with no N/A read "none
         of its 1 rows is". The single-row form, as the all-N/A branch has,
         renders for a one-row column in both states of that row, and the plural
         forms stay for several rows."""
@@ -10502,7 +10502,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     # -- 37. AICPA TSC status from the reading guide ------------------------
 
     def test_crosswalk_tsc_status_is_an_exact_pin_of_the_reading_guide(self):
-        """In the earlier repository, the AICPA TSC 2017 column's status was
+        """In the past, the AICPA TSC 2017 column's status was
         read by matching phrases, and rewordings slipped through. The status is
         read from the matrix's reading-guide paragraph alone, the first
         paragraph after the framework column key table, and that paragraph must
@@ -10746,7 +10746,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         link in the bar's order, so renaming, adding or removing a bar link
         without updating the lead fails.
 
-        In the earlier repository, the check matched each label as a
+        In the past, the check matched each label as a
         case-insensitive word in its item, so renaming the bar's All Documents
         to Documents passed. Each item names its bar link by its exact label,
         or, for a label listed in _404_LEAD_FORMS, by that fixed form only.
@@ -10771,7 +10771,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertTrue(self._404_lead_problems(flip_bar, flip_page))
 
     def test_crosswalk_section_pin_message_names_the_pin_to_update(self):
-        """In the earlier repository, the section pin failure message said only
+        """In the past, the section pin failure message said only
         that the section must read exactly the pin, which pointed an author who
         fixed a typo in the matrix toward reverting it.
 
@@ -11104,8 +11104,8 @@ class DraftSiteRenderTests(unittest.TestCase):
                 [key for key in pin["files"] if card_data in key], card_data)
         # The data file template is never copied: not beside the pin and the
         # site's data file in .web/site-card/, not into the served
-        # .web/baseline/ copy, and not into the draft output. (In the
-        # earlier repository, the check looked under .baseline/, a directory
+        # .web/baseline/ copy, and not into the draft output. (In the past,
+        # the check looked under .baseline/, a directory
         # the tree no longer has, so it passed whatever the copy step did.)
         card_home = REPO_ROOT / ".web" / "site-card"
         self.assertTrue((card_home / "pin.toml").is_file())
@@ -11277,12 +11277,12 @@ class DraftSiteRenderTests(unittest.TestCase):
             self.assertNotIn(name, content,
                              f"{name} is zone-owned and never set here")
         # Bluetooth is not a Permissions-Policy feature Chromium recognizes, so
-        # naming it logged one console warning per page load in the earlier
-        # repository.
+        # naming it logged one console warning per
+        # page load in the past.
         self.assertNotIn("bluetooth", content,
                          "no unrecognized Permissions-Policy feature")
 
-    # -- 8. type pages (design A: in the earlier repository the draft had no
+    # -- 8. type pages (design A: in the past the draft had no
     # type landing, and its type links circled between Browse and Search) ---
 
     _TYPE_ROW_RE = re.compile(
@@ -11389,7 +11389,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 if p]
 
     def test_type_page_prose_is_true_for_every_row(self):
-        """In the earlier repository, the type page said a document page holds
+        """In the past, the type page said a document page holds
         every row's record and outline, but a root specification row opens its
         GitHub source and has no page; it also said every document page holds
         frameworks, but that section renders only for a document that has
@@ -12072,7 +12072,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         """The comply instruments intro states how many of its rows the
         crosswalk table holds and names the instruments the crosswalk lists
         under Also in the corpus, checked against the rendered crosswalk page's
-        columns and Also list; the claim, made in the earlier repository, that
+        columns and Also list; the claim, made in the past, that
         the crosswalk shows the same instruments is gone. The Also in the
         corpus instruments are a group list in the crosswalk's left-rail side
         list, no longer chips under the table."""
@@ -12133,7 +12133,7 @@ class DraftSiteRenderTests(unittest.TestCase):
             f"{link}, {annex['count']} in the corpus, including those for "
             "specific jurisdictions.</li>", govern)
         self.assertNotIn("jurisdiction-specific obligations", govern)
-        # In the earlier repository, "those for your jurisdiction or sector"
+        # In the past, "those for your jurisdiction or sector"
         # assumed every reader has an annex; the sentence names the overlay
         # kinds the page includes instead.
         comply = self.draft_html["comply/index.html"]
@@ -12267,7 +12267,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         # alias map.
     }
     # Separate texts that name no crosswalk instrument but sit beside one in
-    # a taxonomy string (in the earlier repository, each linked whole to the
+    # a taxonomy string (in the past, each linked whole to the
     # instrument page); a linked span may not name any of them. ISO/IEC 27002
     # left this map when it gained its own instrument page (item 48).
     SEPARATE_TEXT_RES = {
@@ -12275,7 +12275,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     }
 
     def test_no_plain_concern_framework_name_names_an_instrument(self):
-        """In the earlier repository, the concern-page sentence said a name
+        """In the past, the concern-page sentence said a name
         the crosswalk carries as an instrument links its page, but only
         exact alias spellings linked, so compliance-assurance showed NIST
         Cybersecurity Framework 2.0 as plain text beside a linked NIST CSF
@@ -12352,7 +12352,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertIn('<a href="/crosswalk/nist-csf/">NIST CSF</a>', page)
 
     def test_type_pages_list_their_adopter_documents(self):
-        """In the earlier repository, the type page said every document of
+        """In the past, the type page said every document of
         the type while the adopter documents of the type were on no type
         page. Each type page lists every adopter document of its type
         after the corpus list, under the adopter area label with its
@@ -12436,7 +12436,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                          "every adopter document is on exactly one type page")
 
     def test_policies_start_sentence_is_true_of_the_type_pages(self):
-        """In the earlier repository, policies said each row opens a type
+        """In the past, policies said each row opens a type
         page listing every document of the type, which left out the adopter
         documents. Checked against each start row's rendered type page: it
         links every corpus document and every adopter document of the type,
@@ -12505,7 +12505,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     }
 
     def test_type_page_counts_state_their_scope(self):
-        """In the earlier repository, comply said "the registers that carry
+        """In the past, comply said "the registers that carry
         the evidence, 39 documents" while the Register type page lists 40
         (39 in the corpus and 1 adopter document). On comply, govern,
         solutions, policies and Browse, every count beside a type page link
@@ -12565,7 +12565,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         return set(_ROW_HREF_RE.findall(block.group(1))) if block else set()
 
     def test_compound_parts_count_toward_their_instruments(self):
-        """In the earlier repository, the compound split raised crosswalk
+        """In the past, the compound split raised crosswalk
         citations and comply counts, but exact-alias counting failed no
         test. Each instrument's rendered citation list is exactly the
         non-root documents naming it through an exact alias or a compound
@@ -12623,7 +12623,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                           self._citation_hrefs("csa-aicm"), d["path"])
 
     def test_compound_parts_naming_other_texts_render_plain(self):
-        """In the earlier repository, "UK GDPR / Data Protection Act 2018"
+        """In the past, "UK GDPR / Data Protection Act 2018"
         linked whole to the GDPR page and "ISO/IEC 27001:2022 / ISO/IEC
         27002:2022" whole to the 27001 page. Under the normalized list the
         compound never renders as one chip: its instrument part collapses
@@ -12664,7 +12664,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                     tuple(key for _, key in parts[name] if key is not None))
 
     def test_comply_count_sentence_states_the_alias_scope(self):
-        """In the earlier repository, comply said each count was the
+        """In the past, comply said each count was the
         documents the matrices map to the instrument or whose framework
         alignment names it, while taxonomy strings naming an instrument in
         an unaliased form counted toward none. The rendered sentence scopes
@@ -12697,7 +12697,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertIn("through the committed alias map.</p>", page)
 
     def test_alias_comment_scopes_the_clause_rule_to_concern_pages(self):
-        """In the earlier repository, the comment above
+        """In the past, the comment above
         CROSSWALK_ALIASES said every spelling citing an instrument by a
         clause is aliased; that holds for the concern pages' names only,
         and the comment says so."""
@@ -12814,7 +12814,7 @@ class DraftSiteRenderTests(unittest.TestCase):
 
     def test_iso_iec_27002_has_a_crosswalk_page(self):
         """Item 48: ISO/IEC 27002, cited by 25 documents in its bare
-        spelling in the earlier repository, was a --check alias warning and
+        spelling in the past, was a --check alias warning and
         plain text on the concern pages. It is an instrument page now, and
         the compound it shares with ISO/IEC 27001 links both pages on every
         concern page carrying it, never a plain ISO/IEC 27002 chip."""
@@ -12832,30 +12832,30 @@ class DraftSiteRenderTests(unittest.TestCase):
             self.assertNotIn("<li>ISO/IEC 27002:2022</li>", html, slug)
 
     def test_iso_31000_has_a_crosswalk_page(self):
-        """Item 48: ISO 31000, a --check alias warning in the earlier
-        repository, is an instrument page now."""
+        """Item 48: ISO 31000, a --check alias warning in the past,
+        is an instrument page now."""
         self._assert_added_instrument("iso-31000")
 
     def test_iso_iec_27701_has_a_crosswalk_page(self):
-        """Item 48: ISO/IEC 27701, a --check alias warning in the earlier
-        repository whose clause spellings sat in the plain-text map, is an
+        """Item 48: ISO/IEC 27701, a --check alias warning in the past
+        whose clause spellings sat in the plain-text map, is an
         instrument page now."""
         self._assert_added_instrument("iso-iec-27701")
 
     def test_lgpd_has_a_crosswalk_page(self):
-        """Item 48: Brazil's LGPD, a --check alias warning in the earlier
-        repository whose article spellings sat in the plain-text map, is an
+        """Item 48: Brazil's LGPD, a --check alias warning in the past
+        whose article spellings sat in the plain-text map, is an
         instrument page now."""
         self._assert_added_instrument("lgpd")
 
     def test_pipl_has_a_crosswalk_page(self):
-        """Item 48: China's PIPL, a --check alias warning in the earlier
-        repository whose article spellings sat in the plain-text map, is an
+        """Item 48: China's PIPL, a --check alias warning in the past
+        whose article spellings sat in the plain-text map, is an
         instrument page now."""
         self._assert_added_instrument("pipl")
 
     def test_every_taxonomy_spelling_of_an_added_instrument_counts(self):
-        """In the earlier repository, five taxonomy spellings of the added
+        """In the past, five taxonomy spellings of the added
         instruments were unaliased, so they counted toward no page. Every
         taxonomy framework string the concern-page matcher
         (INSTRUMENT_NAME_RES) ties to one of the five added instruments,
@@ -12881,8 +12881,8 @@ class DraftSiteRenderTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertIn(key, self.mod.crosswalk_alias_keys(name))
 
-    # The single-instrument taxonomy spellings that had no alias in the
-    # earlier repository, each with the instrument it names, pinned so the
+    # The single-instrument taxonomy spellings that had no alias in the past,
+    # each with the instrument it names, pinned so the
     # sweep below cannot pass on a taxonomy that no longer carries them. "UK
     # HMRC AEO / AEO-S guidance" is the aeo instrument itself, which the
     # citations register defines by that guidance; the WCO SAFE spelling is
@@ -12903,7 +12903,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         "ISO/IEC 27001:2022 Annex A.5.7": "iso-iec-27001",
         "ISO/IEC 27001:2022 §9.1": "iso-iec-27001",
         "ISO/IEC 42001:2023 §9.2.1-9.2.2": "iso-iec-42001",
-        "ISO/IEC 42001:2023 §9.3.1-9.3.3": "iso-iec-42001",
+        "ISO/IEC 42001:2023 §9.3.2": "iso-iec-42001",
         "NIST CSF 2.0 DE.AE-02, DE.AE-03, DE.AE-07": "nist-csf",
         "NIST CSF 2.0 DE.CM-01, DE.CM-09": "nist-csf",
         "NIST SP 800-53 Rev. 5 SI-4": "nist-sp-800-53",
@@ -12947,7 +12947,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     }
 
     def test_every_single_instrument_spelling_is_aliased(self):
-        """In the earlier repository, single-instrument spellings such as
+        """In the past, single-instrument spellings such as
         "GDPR Art. 15" and "COBIT 2019 DSS05" had no alias, so they
         rendered unlinked and counted on no page. Every taxonomy framework
         string outside both instrument maps that the concern-page matcher
@@ -12987,7 +12987,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         "compliance/logistics/procedure-aeo-united-kingdom-self-assessment.md")
 
     def test_hmrc_aeo_guidance_counts_on_the_aeo_page(self):
-        """In the earlier repository, "UK HMRC AEO / AEO-S guidance" sat in
+        """In the past, "UK HMRC AEO / AEO-S guidance" sat in
         NOT_INSTRUMENT_NAMES as guidance on the AEO programme, but the
         citations register defines the aeo instrument by that HMRC
         guidance, so the UK AEO procedure that calls it its primary
@@ -13031,7 +13031,7 @@ class DraftSiteRenderTests(unittest.TestCase):
 
     def test_quebec_law_25_aliases_name_p39_1_as_amended(self):
         """The quebec-law-25 instrument is CQLR c. P-39.1 as amended by
-        S.Q. 2021, c. 25 (Law 25). In the earlier repository, the alias
+        S.Q. 2021, c. 25 (Law 25). In the past, the alias
         map routed both the amending act and P-39.1 to it, and "Quebec Law
         25 (Canada, CQLR c. P-39.1)" was held out with no alias. No alias
         names the amending act alone; each required P-39.1 spelling
@@ -13095,7 +13095,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                       for row in domain_rows]
 
     def test_wco_safe_citation_names_no_ict_security_pillar(self):
-        """In the earlier repository, the UK AEO procedure cited a "WCO
+        """In the past, the UK AEO procedure cited a "WCO
         SAFE Framework of Standards: ICT security pillar", but the held
         2025 text rests on three pillars (Customs-to-Customs,
         Customs-to-Business, Customs-to-other Government Agencies), and the
@@ -13157,7 +13157,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                       self._citation_hrefs("wco-safe"))
 
     def test_wco_safe_operator_security_cites_annex_iv_element_f(self):
-        """In the earlier repository, the AEO procedure cited 2.6.6 ICT
+        """In the past, the AEO procedure cited 2.6.6 ICT
         Security, which the held 2025 text addresses to Customs ("Customs
         have to undertake risk assessment"), while the operator condition
         this IT self-assessment evidences is Annex IV element F ("have a
@@ -13200,7 +13200,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertNotIn("| AEO Security |", refs[0])
 
     def test_wco_safe_matrix_cites_no_standard_6_for_access(self):
-        """In the earlier repository, seven compliance matrix rows put IT
+        """In the past, seven compliance matrix rows put IT
         access control at "Pillar II (Standard 6, access)", but the held
         2025 text's Pillar 2 Standard 6 is Facilitation (Pillar 1 Standard 6
         is Advance Electronic Information); access to information systems is
@@ -13321,8 +13321,8 @@ class DraftSiteRenderTests(unittest.TestCase):
     # and L", "F (...), K (...)", "F (...), K: ..."): followed by a comma,
     # semicolon, pipe, parenthesis, colon or dash (a hyphen, or an en or em
     # dash, written as escapes), by "and" or "or", or by the end of the
-    # text, sentence punctuation before it included (_WCO_TERMINAL_END). In
-    # the earlier repository, the colon and the dash were missing, so after
+    # text, sentence punctuation before it included (_WCO_TERMINAL_END). In the past,
+    # the colon and the dash were missing, so after
     # a parenthesized title "and N: Cargo Security" was read by no matcher
     # and passed.
     _WCO_LONE_LETTER = (r"[A-Z](?=\s*(?:[,;|():\-\u2013\u2014]"
@@ -13405,8 +13405,8 @@ class DraftSiteRenderTests(unittest.TestCase):
     # What may follow a citation once its title, its description and its list
     # members are read: nothing before the end of its identifier (a semicolon
     # or table pipe) but sentence punctuation (_WCO_TERMINAL_RE), or a comma,
-    # "and" or "or" (_WCO_CONTINUATION_RE) and then another citation. In the
-    # earlier repository, a part name with any number, numeral or letter
+    # "and" or "or" (_WCO_CONTINUATION_RE) and then another citation. In the past,
+    # a part name with any number, numeral or letter
     # after it was accepted as that citation, though no matcher read
     # "Standard X", "Section Z", "Standard K" or "element 1", so the text
     # after it went unchecked. The citation must now be one a matcher reads
@@ -13562,7 +13562,7 @@ class DraftSiteRenderTests(unittest.TestCase):
 
     def _wco_description_findings(self, part, description):
         """The held titles of other parts that a description of part (a
-        _wco_held_parts key) names. In the earlier repository, a wrong
+        _wco_held_parts key) names. In the past, a wrong
         attribution phrased as a description ("Annex IV K, the Crisis
         Management and Incident Recovery element") escaped every
         comparison. A held title is named when it stands in the
@@ -13817,8 +13817,8 @@ class DraftSiteRenderTests(unittest.TestCase):
         held text's I to VII (VIII, or an Arabic 6), or whose title, in any
         _WCO_TITLE form, is not that section's held title exactly, the
         complete title compared (an omitted title passes); a hyphen may
-        stand for the held en dash in the titles of Sections III and IV. In
-        the earlier repository, no guard checked a title after "Section
+        stand for the held en dash in the titles of Sections III and IV. In the past,
+        no guard checked a title after "Section
         <numeral>". A title not in parentheses ends at a comma that
         introduces another citation (_WCO_NEXT_CITATION), as in "Section VI:
         Trade Continuity and Resumption, Annex IV L: Crisis Management and
@@ -14088,7 +14088,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         return rows
 
     def test_wco_safe_title_guards_resolve_the_pillar(self):
-        """In the earlier repository, both title guards looked every
+        """In the past, both title guards looked every
         standard up in the Pillar 2 table, so a correct "Pillar I Standard
         2 (Cargo Inspection Authority)" was flagged and a wrong "Pillar I
         Standard 2 (Security)" passed. A standard's title is looked up in
@@ -14124,7 +14124,7 @@ class DraftSiteRenderTests(unittest.TestCase):
             "Pillar 1 Standard 6", exact=True), [])
 
     def test_wco_safe_matrix_standards_carry_their_held_titles(self):
-        """In the earlier repository, fifteen compliance matrix rows cited
+        """In the past, fifteen compliance matrix rows cited
         "Pillar II (Customs-to-Business; Standard 6)" or "(Standard 6,
         business partners); (Standard 5, supply chain)" for supplier and
         business partner rows and for the BASC IT and Information Security
@@ -14212,7 +14212,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     )
 
     def test_wco_safe_access_control_rows_cite_held_titles(self):
-        """In the earlier repository, seven IT access control rows of the
+        """In the past, seven IT access control rows of the
         compliance matrix cited "Pillar II Standard 2 (Security, access
         control)", a subtitle the held 2025 text does not carry. Each cites
         Standard 2 with its held title and Annex IV element F with its held
@@ -14230,7 +14230,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                                 if "access control" in cell), [])
 
     def test_wco_safe_business_partner_rows_cite_held_standards(self):
-        """In the earlier repository, the thirteen business-partner rows
+        """In the past, the thirteen business-partner rows
         cited "Pillar II Standard 2 (Security, business partners)", a
         subtitle the held 2025 text lacks, though Standard 1 (Partnership)
         names business partners declaring their intention to comply (held
@@ -14261,7 +14261,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                       compared)
 
     def test_wco_safe_continuity_row_cites_section_vi_and_element_l(self):
-        """In the earlier repository, the trade and supply-chain
+        """In the past, the trade and supply-chain
         continuity annex's matrix row cited "Pillar II Standard 2
         (Security, business partners)" beside Annex IV L, but the held
         2025 text puts trade continuity in Section VI (Trade Continuity
@@ -14279,7 +14279,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertNotRegex(cells[0], r"\bStandard\b")
 
     def test_wco_safe_pillar_only_rows_follow_their_documents(self):
-        """In the earlier repository, the legal and regulatory compliance
+        """In the past, the legal and regulatory compliance
         policy's and the metrics framework's matrix rows still cited only
         "Pillar II (Customs-to-Business; AEO)" and "Pillar II
         (Customs-to-Business)" after the documents' own WCO SAFE rows were
@@ -14364,7 +14364,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     }
     # The cells left citing Pillar II alone. Each is spelled as held line
     # 4535 spells the pillar, "Pillar II (Customs-to-Business
-    # Partnerships)"; in the earlier repository, three cells took the
+    # Partnerships)"; in the past, three cells took the
     # short form from the held contents entry for Pillar 2 (line 139,
     # which writes "Pillar 2", an en dash and "Customs-to-Business"), and
     # they now carry that one held form (_WCO_PILLAR_ROW).
@@ -14380,7 +14380,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     }
 
     def test_wco_safe_pillar_only_cells_reviewed_for_elements(self):
-        """In the earlier repository, eleven compliance matrix rows cited
+        """In the past, eleven compliance matrix rows cited
         WCO SAFE by pillar alone. Six were given the Annex IV element the
         held 2025 text clearly supports, and the trade compliance programme
         gap assessment template was given element M, each with its exact
@@ -14405,7 +14405,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                    if re.fullmatch(r"Pillar II \([^)]*\)", cell)),
             sorted(self._WCO_PILLAR_ONLY_ROWS))
         # The CTPAT register's rationale: its physical security controls
-        # overlap element I, so the earlier repository's "no single held
+        # overlap element I, so the earlier "no single held
         # element clearly fits" overstated it.
         doc = " ".join(
             self.test_wco_safe_pillar_only_cells_reviewed_for_elements
@@ -14416,7 +14416,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertNotRegex(doc, r"clearly fits [^.;]*CTPAT")
 
     def test_wco_safe_element_cells_cite_no_bare_pillar(self):
-        """In the earlier repository, six cells that gained an Annex IV
+        """In the past, six cells that gained an Annex IV
         element kept "Pillar II (Customs-to-Business); " beside it, unlike
         the element-only cells of rows 71, 117 and 144. The convention is:
         a cell that cites an Annex IV element cites the element alone, or
@@ -14452,7 +14452,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         r"Pillar II \(Customs-to-Business Partnership(?!s)")
 
     def test_wco_safe_pillar_ii_spelled_as_held(self):
-        """In the earlier repository, the charter's matrix row spelled
+        """In the past, the charter's matrix row spelled
         Pillar II "(Customs-to-Business Partnership)", but held line 4535
         spells it "Pillar II (Customs-to-Business Partnerships)". No
         taxonomy document and no line of the compliance matrix carries the
@@ -14485,7 +14485,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertIn("Pillar II (Customs-to-Business Partnerships)", text)
 
     # The CTPAT (US) part of the supply chain programme matrix's NEEC
-    # Mutual Recognition cell: in the earlier repository, it read "CTPAT
+    # Mutual Recognition cell: in the past, it read "CTPAT
     # (US)" as settled. The held WCO AEO Compendium (2020) records October
     # 2014, US and Mexico, among concluded MRAs (lines 14854 to 14855) and
     # titles Mexico's programme "Authorized Economic Operator" (line 2038).
@@ -14499,7 +14499,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         "Mexico's programme Authorized Economic Operator; it does not name "
         "NEEC)")
 
-    # The NEEC cell's WCO SAFE part: in the earlier repository, it said
+    # The NEEC cell's WCO SAFE part: in the past, it said
     # "alignment with WCO SAFE" of NEEC. The held Mexico-Canada AEO mutual
     # recognition arrangement benefits guide
     # (programs/AEO-MRA-Mexico-Canada/) says of the minimum-security
@@ -14513,8 +14513,8 @@ class DraftSiteRenderTests(unittest.TestCase):
         "Economic Operator programme are aligned with the SAFE Framework, "
         "and no held text uses the name NEEC")
 
-    # No programme claim about WCO SAFE is held back now. In the earlier
-    # repository, each line here said that BASC, PIP, NEEC or HMRC AEO-S
+    # No programme claim about WCO SAFE is held back now. In the past,
+    # each line here said that BASC, PIP, NEEC or HMRC AEO-S
     # derives from, rests on, aligns with, implements or is recognized
     # within the Framework. The held 2025 Framework names none of the
     # programmes; each line is reworded to what a named held source
@@ -14621,12 +14621,12 @@ class DraftSiteRenderTests(unittest.TestCase):
     # 6031). The held HMRC criteria (programs/UK-AEO/, section 11) name
     # neither WCO nor the SAFE Framework, but the held introduction
     # (section 1.1, line 22) says the UK AEO Programme is based on the WCO
-    # SAFE Framework standards; the two lines that in the earlier
-    # repository called that relationship unconfirmed now state what
+    # SAFE Framework standards; the two lines that in the past
+    # called that relationship unconfirmed now state what
     # section 1.1 says (HmrcHandbookClaimsTests). The NEEC cell rests on
     # the Mexico-Canada guide (_SUPPLY_CHAIN_NEEC_WCO).
     _WCO_ATTRIBUTED_BASIS_CLAIMS = tuple(sorted((
-        # In the earlier repository, "AEO status is granted by HMRC" was
+        # In the past, "AEO status is granted by HMRC" was
         # replaced with what sections 11.1 (line 13) and 1.4 (lines 60 to
         # 62) hold, but section 12.7 says HMRC grants AEO status ("HMRC
         # would not have granted the" / "AEO" / " status", lines 135 to
@@ -14779,7 +14779,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         "starting point for national AEO programme implementation")
 
     def test_wco_safe_derivation_claims_follow_the_held_text(self):
-        """In the earlier repository, the supply chain programme matrix said
+        """In the past, the supply chain programme matrix said
         "All national AEO/trusted-trader programmes derived from WCO SAFE"
         and "All national programmes derive from WCO SAFE standards", with
         the Framework underpinning them all, while held lines 4532 to 4534
@@ -14846,7 +14846,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         rows = [line for line in text.splitlines()
                 if line.startswith("| **WCO SAFE Framework** |")]
         self.assertEqual(len(rows), 1, rows)
-        # In the earlier repository, the Mutual Recognition cell held the
+        # In the past, the Mutual Recognition cell held the
         # Framework's design intent, which belongs with its Benefit; it now
         # says recognition runs through MRAs between Customs administrations
         # (held lines 5212 to 5216) and points to the note after the
@@ -14866,7 +14866,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         "may lead to fewer examinations")
 
     def test_wco_safe_mutual_recognition_note_follows_the_held_text(self):
-        """In the earlier repository, the supply chain programme matrix's
+        """In the past, the supply chain programme matrix's
         programme-pair table (Programme Pair, Mutual Recognition Basis,
         Shared Evidence Possible) had a "WCO SAFE ↔ All" row, presenting the
         Framework as one side of a universal pairing, with "Confirm per
@@ -14976,7 +14976,7 @@ class DraftSiteRenderTests(unittest.TestCase):
          "| 1 | CTPAT | Primary US market access; its evidence set is a "
          "candidate starting point for the applications below, subject to "
          "each programme's acceptance |"),
-        # In the earlier repository, the application priority rows below
+        # In the past, the application priority rows below
         # stated CTPAT's reuse or recognition as settled.
         ("uses the CTPAT evidence set",
          "| 2 | AEO-S (UK) | UK market access; the CTPAT evidence set is a "
@@ -15000,7 +15000,7 @@ class DraftSiteRenderTests(unittest.TestCase):
          "| 7 | OEA | Brazilian market access; the WCO AEO Compendium (2020) "
          "records no EU or UK arrangement with Brazil; check any concluded "
          "later before relying on it |"),
-        # In the earlier repository, the BASC priority row stated reuse of
+        # In the past, the BASC priority row stated reuse of
         # the CTPAT controls as settled.
         ("builds on CTPAT controls",
          "| 5 | BASC | Latin American market access; the CTPAT controls are "
@@ -15009,7 +15009,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     )
 
     def test_supply_chain_evidence_reuse_is_candidate_overlap(self):
-        """In the earlier repository, the supply chain programme matrix's
+        """In the past, the supply chain programme matrix's
         note after the programme-pair table said a programme with no listed
         pair has no shared-evidence basis, while the section's opening ("can
         often satisfy another"), the shared evidence table's lead-in ("can
@@ -15082,7 +15082,7 @@ class DraftSiteRenderTests(unittest.TestCase):
             "certification and continue to monitor these business partners\" "
             "to ensure that they maintain their certification, and list Canada "
             "among United States MRAs as of March 2020 (criterion 3.4)",
-        # In the earlier repository, the cell described a facilitation
+        # In the past, the cell described a facilitation
         # benefit at Brazilian customs, which would need a UK-Brazil
         # arrangement that the held WCO AEO Compendium (2020) does not
         # record (sections V and VI, lines 14683 to 15091; the Brazil table,
@@ -15120,7 +15120,7 @@ class DraftSiteRenderTests(unittest.TestCase):
             "Candidate overlap, subject to each programme's acceptance "
             "requirement by requirement; confirm against the issuing body "
             "before relying on it",
-        # In the earlier repository, the cell said "Substantial overlap"; no
+        # In the past, the cell said "Substantial overlap"; no
         # held source compares the UK and EU programmes after the UK's exit
         # (the WCO AEO Compendium 2020, lines 6027 to 6031, still records
         # the UK programme as "AEO (European Union Programme)"). The cell
@@ -15140,7 +15140,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     }
 
     def test_supply_chain_pair_shared_evidence_is_candidate_overlap(self):
-        """In the earlier repository, five Shared Evidence Possible cells in
+        """In the past, five Shared Evidence Possible cells in
         the supply chain programme matrix's programme-pair table said "Yes"
         ("Yes: most domains", "Yes, subject to", "Yes: AEO-S holders may
         receive facilitation at Brazilian customs", "Yes"), stating shared
@@ -15224,7 +15224,7 @@ class DraftSiteRenderTests(unittest.TestCase):
          "Not confirmed by a held source: AEO (EU); AEO-S (UK); CTPAT (US) "
          "(the WCO AEO Compendium (2020) lists the US as under negotiation "
          "with Brazil and no EU or UK arrangement with Brazil)"),
-        # In the earlier repository, "no Canada-UK arrangement" read as a
+        # In the past, "no Canada-UK arrangement" read as a
         # fact; the Compendium's Canada table (lines 12537 to 12547) lists
         # no United Kingdom entry, which records no arrangement rather than
         # showing none exists.
@@ -15255,7 +15255,7 @@ class DraftSiteRenderTests(unittest.TestCase):
             "US-EU Mutual Recognition Agreement (2012, a concluded MRA in the "
             "WCO AEO Compendium (2020)); the 2019 update is not confirmed by "
             "a held source"),
-        # In the earlier repository, the cell hedged a legal basis the held
+        # In the past, the cell hedged a legal basis the held
         # HMRC Customs Technical Handbook (AEO) states. Section 1.7 (held
         # introduction lines 115 to 129) says AEO-S authorizations have been
         # governed since 1 January 2021 by the UCC and its Delegated and
@@ -15290,7 +15290,7 @@ class DraftSiteRenderTests(unittest.TestCase):
             "Not confirmed by a held source: EU-Brazil mutual recognition "
             "agreement (the WCO AEO Compendium (2020) lists no EU-Brazil "
             "MRA, concluded or under negotiation)"),
-        # In the earlier repository, the cell did not cite the Compendium's
+        # In the past, the cell did not cite the Compendium's
         # record of June 2008, Canada and US, among concluded MRAs (lines
         # 14700 to 14701).
         "CTPAT ↔ PIP": (
@@ -15302,7 +15302,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     }
 
     def test_supply_chain_recognition_claims_name_their_held_source(self):
-        """In the earlier repository, the supply chain programme matrix's
+        """In the past, the supply chain programme matrix's
         programme summary Mutual Recognition cells for CTPAT, AEO-S, AEO and
         OEA, and five Mutual Recognition Basis cells of its programme-pair
         table, stated recognition as settled, including arrangements the
@@ -15344,7 +15344,7 @@ class DraftSiteRenderTests(unittest.TestCase):
 
     def test_supply_chain_priority_recognition_is_a_facilitation_benefit(
             self):
-        """In the earlier repository, the supply chain programme matrix's
+        """In the past, the supply chain programme matrix's
         application priority row 7 (OEA) said "AEO/AEO-S mutual recognition
         is a possible application advantage, to confirm against each
         arrangement itself", which presupposes EU and UK arrangements with
@@ -15378,7 +15378,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertIn("possible facilitation benefit", rows["6"])
 
     def test_supply_chain_neec_ctpat_recognition_is_not_confirmed(self):
-        """In the earlier repository, the supply chain programme matrix's
+        """In the past, the supply chain programme matrix's
         NEEC Mutual Recognition cell said "CTPAT (US); alignment with WCO
         SAFE", the CTPAT recognition stated as settled. Its CTPAT part now
         says it is not confirmed by a held source and what the Compendium
@@ -15399,7 +15399,7 @@ class DraftSiteRenderTests(unittest.TestCase):
              "alignment.md", rows[0]), self._WCO_ATTRIBUTED_BASIS_CLAIMS)
 
     def test_supply_chain_mra_note_excludes_unconfirmed_pairs(self):
-        """In the earlier repository, the note after the programme-pair
+        """In the past, the note after the programme-pair
         table limited its "no mutual recognition is established here" to the
         programmes with no listed pair, which implied it was established for
         every listed pair, while four pairs give their basis as not
@@ -15417,7 +15417,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertEqual(len(unconfirmed), 4, unconfirmed)
 
     def test_supply_chain_aeo_s_oea_facilitation_needs_an_arrangement(self):
-        """In the earlier repository, the AEO-S and OEA (Brazil) Shared
+        """In the past, the AEO-S and OEA (Brazil) Shared
         Evidence Possible cell described "facilitation that AEO-S holders
         may receive at Brazilian customs", a recognition benefit that would
         need a UK-Brazil arrangement no held source records. The cell now
@@ -15433,7 +15433,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertNotIn("may receive at Brazilian customs", rows[0])
 
     def test_supply_chain_pip_recognition_follows_the_compendium(self):
-        """In the earlier repository, the CTPAT and PIP pair basis stated
+        """In the past, the CTPAT and PIP pair basis stated
         the Canada-US recognition without its held source, and the PIP
         summary cell's "no Canada-UK arrangement" read as a fact rather than
         as the Compendium's silence. The pair cites the Compendium's
@@ -15498,7 +15498,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     )
 
     def test_ctpat_registers_qualify_uk_recognition(self):
-        """In the earlier repository, the CTPAT IT controls register said
+        """In the past, the CTPAT IT controls register said
         CTPAT and UK AEO-S "maintain a mutual recognition arrangement", and
         the CTPAT MSC register said CTPAT "maintains mutual recognition
         arrangements with AEO (EU), UK AEO-S, and Canada PIP" and that the
@@ -15526,7 +15526,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                           r"arrangements?")
 
     def test_ctpat_it_register_aeo_s_shared_evidence_is_candidate(self):
-        """In the earlier repository, the CTPAT IT controls register's
+        """In the past, the CTPAT IT controls register's
         CTPAT-AEO-S control alignment table answered "Yes" in every Shared
         Evidence Possible cell and its lead-in said the table would "reduce
         duplication of evidence", stating reuse for AEO-S as settled, as the
@@ -15548,7 +15548,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         prefix = "Candidate overlap, subject to HMRC acceptance"
         self.assertEqual([cell for cell in cells
                           if not cell.startswith(prefix)], [])
-        # In the earlier repository, the IT-5 supplement was replaced and
+        # In the past, the IT-5 supplement was replaced and
         # the counterparts made the organization's own
         # (ProgrammeClaimsTests). The notification duty then called
         # unconfirmed is held in section 12.4 of the HMRC Customs Technical
@@ -15571,7 +15571,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                          "\n".join(lines))
 
     def test_wco_safe_recognition_routes_are_not_exclusive(self):
-        """In the earlier repository, the supply chain programme matrix's
+        """In the past, the supply chain programme matrix's
         WCO SAFE summary row said recognition "runs through" MRAs and the
         note after the programme-pair table said it "comes from" other
         Customs administrations through MRAs, which reads as the only route.
@@ -15612,7 +15612,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         "equivalent supply chain security standards")
 
     def test_glossary_aeo_is_the_approved_operator(self):
-        """In the earlier repository, the glossary defined the AEO as a "WCO
+        """In the past, the glossary defined the AEO as a "WCO
         SAFE Framework partnership programme", but held lines 3701 to 3703
         define it as the approved operator. The entry now quotes that
         definition (_WCO_HELD_AEO_DEFINITION) and describes the national AEO
@@ -15632,13 +15632,13 @@ class DraftSiteRenderTests(unittest.TestCase):
             "itself is not a programme: it provides "
             f"{self._WCO_HELD_GUIDANCE}. |"])
         self.assertNotIn("Framework partnership programme", rows[0])
-        # In the earlier repository, "under their own AEO programmes" left
+        # In the past, "under their own AEO programmes" left
         # out the regional Customs union AEO programmes of held Section VII,
         # 2.1 (lines 3578 to 3607).
         self.assertNotIn("under their own AEO programmes", rows[0])
 
     def test_wco_legend_test_docstring_and_spacing(self):
-        """In the earlier repository, the WCO SAFE legend test's docstring
+        """In the past, the WCO SAFE legend test's docstring
         said element M was on "two rows" beside "element M is on three
         rows", and its continuity row assignment had lost the space before
         its opening parenthesis."""
@@ -15653,7 +15653,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertEqual(re.findall(r"\n[ ]+[a-z_]+ =\(", source), [])
 
     def test_wco_safe_splitter_docstring_quotes_a_current_cell(self):
-        """In the earlier repository, the docstring of _xw_split_identifiers
+        """In the past, the docstring of _xw_split_identifiers
         in .web/build.py gave "Pillar II (Customs-to-Business; Standard 6)"
         as its example, a cell since retired from the matrix (the held
         Pillar 2 Standard 6 is Facilitation). The example it quotes is a
@@ -15671,7 +15671,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertIn(example, pieces)
 
     def test_wco_safe_compound_and_trailing_limits_are_stated(self):
-        """In the earlier repository, two guard limits were not disclosed.
+        """In the past, two guard limits were not disclosed.
         Compound wording ending in a one-word held title and another kind's
         noun is reported under the kind-noun rule, and emphasis after a full
         stop or a closing curly quotation mark (U+201D) after a citation is
@@ -15704,7 +15704,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         self.assertIn("(a known guard limit)", unread)
 
     def test_wco_safe_alignment_references_name_held_parts(self):
-        """In the earlier repository, framework-alignment tables gave WCO
+        """In the past, framework-alignment tables gave WCO
         SAFE a reference the held 2025 text does not carry, "AEO Security"
         (legal and regulatory compliance policy), "AEO performance
         standards" (metrics framework) and "Supply Chain Security"
@@ -15755,7 +15755,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                     f"WCO SAFE Framework (2025 edition) | {case}"))
 
     def test_wco_safe_section_citations_carry_held_titles(self):
-        """In the earlier repository, the first Section citation was added
+        """In the past, the first Section citation was added
         while neither title guard checked a title after "Section <numeral>",
         so "Section VI (Mutual Recognition)" and "Section VIII (Trade
         Continuity and Resumption)" passed both. The held section titles are
@@ -15791,7 +15791,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertNotEqual(document, [])
 
     def test_wco_safe_titles_after_colon_dash_or_comma_are_compared(self):
-        """In the earlier repository, a title set off by a colon, dash or
+        """In the past, a title set off by a colon, dash or
         comma after a standard number or element letter escaped the
         exact-title rule ("Pillar II Standard 2: Cargo Security", "Pillar II
         Standard 2 - Security, access control", "Annex IV F - information
@@ -15849,7 +15849,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertNotEqual(document, [])
 
     def test_wco_safe_matrix_and_document_guards_differ_on_a_comma(self):
-        """In the earlier repository, both guards accepted a comma between
+        """In the past, both guards accepted a comma between
         pillar and standard, but the build splits each matrix cell on
         top-level commas and semicolons (_xw_split_identifiers,
         .web/build.py) and the crosswalk shows each piece as an identifier,
@@ -15892,7 +15892,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertEqual(not document, document_ok, document)
 
     def test_wco_safe_combined_references_keep_each_title(self):
-        """In the earlier repository, a title after a colon, dash or comma
+        """In the past, a title after a colon, dash or comma
         ran to the next semicolon or pipe, so in a reference combining
         citations with a comma the first title took in the next citation
         ("Pillar II Standard 1: Partnership, Standard 2 (Security)" captured
@@ -15961,7 +15961,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertNotEqual(document, [])
 
     def test_wco_safe_element_lists_check_every_member(self):
-        """In the earlier repository, only the first letter of an
+        """In the past, only the first letter of an
         abbreviated element list was validated, so "Annex IV F, N and Z"
         passed the document guard; and a colon or dash title stops at a
         comma before a lone capital letter, so "Annex IV F: Information
@@ -16018,7 +16018,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertNotEqual(document, [])
 
     def test_wco_safe_descriptions_name_no_other_part(self):
-        """In the earlier repository, a phrase after a comma opening with a
+        """In the past, a phrase after a comma opening with a
         listed lowercase word (_WCO_DESCRIPTION) skipped every comparison,
         so a wrong attribution phrased as a description passed ("Annex IV K,
         the Crisis Management and Incident Recovery element"). The opener
@@ -16076,7 +16076,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertNotEqual(document, [])
 
     def test_wco_safe_next_citation_needs_a_number(self):
-        """In the earlier repository, the plural part names in
+        """In the past, the plural part names in
         _WCO_NEXT_CITATION were exercised by no test, and "Standards",
         "Sections" and "elements" with no number after them ended a title,
         so "Annex IV element F, Standards of security" passed. A part name
@@ -16108,7 +16108,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertNotEqual(self._wco_both_guards(case)[1], [])
 
     def test_wco_safe_matrix_element_pieces_carry_annex_iv(self):
-        """In the earlier repository, the matrix guard accepted a piece such
+        """In the past, the matrix guard accepted a piece such
         as "element K (Trading Partner Security)" with no "Annex IV" before
         it, though the held text never writes "element <letter>" alone and
         the crosswalk shows each piece as an identifier of its own. Each
@@ -16134,7 +16134,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                     "Confidentiality)")
 
     def test_wco_safe_later_members_take_colon_and_dash_titles(self):
-        """In the earlier repository, a lone letter followed by a colon or
+        """In the past, a lone letter followed by a colon or
         dash was not a list member (_WCO_LONE_LETTER), and a parenthesized
         title absorbs nothing after it, so after F's parenthesized title a
         later member with a colon or dash title was read by no matcher: "...
@@ -16176,7 +16176,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                      if kind == "Annex IV"}, set(letters))
 
     def test_wco_safe_unread_text_after_a_citation_is_reported(self):
-        """In the earlier repository, text after a citation that no matcher
+        """In the past, text after a citation that no matcher
         read passed both guards, so an invalid or wrongly titled letter in
         it went unchecked: range and other list forms ("Annex IV F to N", "F
         through N", "F/K", "F & K"), a letter after a description ("F, the
@@ -16245,7 +16245,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertEqual(self._wco_both_guards(case)[1], [])
 
     def test_wco_safe_one_word_titles_named_as_names(self):
-        """In the earlier repository, a one-word held title of a part of
+        """In the past, a one-word held title of a part of
         another kind was never counted in a description, so an explicit
         misattribution passed: "Annex IV K, the Partnership standard",
         "Annex IV K, the Security standard" ("Security" also stands inside
@@ -16285,7 +16285,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertEqual(self._wco_both_guards(case)[1], [])
 
     def test_wco_safe_description_hyphens_read_as_spaces(self):
-        """In the earlier repository, a hyphen in a description hid another
+        """In the past, a hyphen in a description hid another
         part's held title, so "Annex IV K, the crisis-management and
         incident recovery element" passed. Each hyphen or dash is read as a
         space on both sides before the comparison
@@ -16306,7 +16306,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertEqual(self._wco_both_guards(case)[1], [])
 
     def test_wco_safe_continuations_are_citations_a_matcher_reads(self):
-        """In the earlier repository, a part name with any number, numeral
+        """In the past, a part name with any number, numeral
         or letter after it was accepted as a continuation, so a citation no
         matcher reads, and the title after it, passed both guards: "Annex IV
         F (...) and Standard X (Cargo Security)", "... and Section Z (Cargo
@@ -16371,7 +16371,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertEqual(self._wco_both_guards(case)[1], [])
 
     def test_wco_safe_sentence_punctuation_ends_a_citation(self):
-        """In the earlier repository, the unread-text rule reported a
+        """In the past, the unread-text rule reported a
         trailing full stop, so "Pillar II Standard 2 (Security)." and "Annex
         IV F (Information Exchange, Access and Confidentiality)." failed
         both guards. Sentence punctuation at the end of an identifier
@@ -16408,7 +16408,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertNotEqual(document, [])
 
     def test_wco_safe_one_word_titles_with_another_kinds_noun(self):
-        """In the earlier repository, only a one-word held title followed by
+        """In the past, only a one-word held title followed by
         its own kind's noun was counted as a name, so "Annex IV F, the
         Benefits element" and "Annex IV K, the Partnership element" passed.
         A one-word held title followed by any kind noun is now counted where
@@ -16444,7 +16444,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         """A description using a one-word held title with its own kind's
         noun is reported even where the held text supports the wording (held
         lines 4612 and 5497 call Annex IV's content "security standards");
-        in the earlier repository, _wco_description_findings did not say so.
+        in the past, _wco_description_findings did not say so.
         The cases are pinned as reported, and that docstring states them."""
         for case, word in (
                 ("Annex IV K, the trading partner security standard",
@@ -16465,7 +16465,7 @@ class DraftSiteRenderTests(unittest.TestCase):
 
     def test_wco_safe_lone_letters_inside_descriptions_are_reported(self):
         """A description ends before "and" or "or" and a lone capital letter
-        only, so in the earlier repository a lone letter joined any other
+        only, so in the past a lone letter joined any other
         way was absorbed into the description and never validated: "Annex IV
         F, the policy & N", "the policy to N", "the policy/N", "the policy,
         then N" and "as in N" passed the document guard. A lone capital
@@ -16568,7 +16568,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     }
 
     def test_wco_safe_matrix_legend_describes_the_column(self):
-        """In the earlier repository, the matrix's column key described the
+        """In the past, the matrix's column key described the
         WCO SAFE column as "Pillar and standard references", and its
         coverage row said "chiefly Standard 2 (Security) ... Annex IV ...
         element F", though the cells already cited Pillar 2 Standards 1 and
@@ -16730,7 +16730,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         return bad
 
     def test_exclusion_docstrings_name_the_held_out_class(self):
-        """In the earlier repository, two docstrings described every
+        """In the past, two docstrings described every
         NOT_INSTRUMENT_NAMES exclusion as a namesake or derived text, but
         the map also held a spelling out pending an instrument-identity
         decision ("Quebec Law 25 (Canada, CQLR c. P-39.1)"). While any
@@ -16804,7 +16804,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 self.assertIn(href, self._citation_hrefs(key), (rel, key))
 
     def test_gdpr_uk_gdpr_ccpa_chip_links_each_instrument(self):
-        """In the earlier repository, "GDPR / UK GDPR / CCPA" had no alias
+        """In the past, "GDPR / UK GDPR / CCPA" had no alias
         parts, so the BMS overlay annex page showed it as one chip searching
         the whole string. GDPR and UK GDPR now link the GDPR page, and CCPA,
         no crosswalk instrument, keeps a search for itself alone, as an
@@ -16820,7 +16820,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     def test_gdpr_uk_gdpr_equivalents_chip_keeps_filler_plain(self):
         """The compound "GDPR / UK GDPR / equivalents" names GDPR and UK
         GDPR; both link the GDPR page. The word "equivalents" is a filler
-        word naming no text, and in the earlier repository its search found
+        word naming no text, and in the past its search found
         unrelated documents, so it is plain, unlinked text in the chip and
         no page carries its search address. CCPA, a real text that is no
         crosswalk instrument, keeps its search chip (the test above). The
@@ -16973,7 +16973,7 @@ class DraftSiteRenderTests(unittest.TestCase):
     }
 
     # Literal expected Current version lines (the rows whose recorded
-    # identifiers the earlier repository's repeated-leading-word, year, and
+    # identifiers the earlier repeated-leading-word, year, and
     # 40-character rules dropped, plus a short marker, a "continuous" row,
     # and the version those rules joined into the heading; one row whose
     # version sits inside the ID text, so a substring check of the heading
@@ -17526,7 +17526,7 @@ class QuebecLaw25IdentityTests(unittest.TestCase):
         return paths
 
     def test_register_row_names_p39_1_as_amended(self):
-        """In the earlier repository, the register row's Current version,
+        """In the past, the register row's Current version,
         publication date and Topic named the amending act (2021, "An Act to
         modernize ...") while its upstream check location is P-39.1. Following
         the PIPEDA row's pattern, the one Quebec Law 25 row names P-39.1 as
@@ -17557,7 +17557,7 @@ class QuebecLaw25IdentityTests(unittest.TestCase):
         self.assertEqual(verified, "needs-reconfirm")
 
     def test_law_25_identifications_name_p39_1_as_amended(self):
-        """In the earlier repository, the privacy charter (twice) and the
+        """In the past, the privacy charter (twice) and the
         master specification named Law 25 (S.Q. 2021, c. 25) as the instrument
         amending P-39.1 ("amending", or "amends" in the charter's second row),
         and the charter's first row also cited a P-39.1 section (s. 3.1); the
@@ -17814,7 +17814,7 @@ class QuebecLaw25IdentityTests(unittest.TestCase):
         self.assertTrue(self._identity_problem(old_row))
 
     def test_corpus_never_cuts_p39_1_title_short(self):
-        """In the earlier repository, the breach-response procedure called the
+        """In the past, the breach-response procedure called the
         act "Act Respecting the Protection of Personal Information", dropping
         "in the private sector", which reads as the public-sector act (CQLR c.
         A-2.1). No corpus document cuts the title short. The procedure's Quebec
@@ -17835,7 +17835,7 @@ class QuebecLaw25IdentityTests(unittest.TestCase):
                        "response.md"))
 
     def test_citation_verification_calls_law_25_a_statute(self):
-        """In the earlier repository, the publisher table and its JSON block
+        """In the past, the publisher table and its JSON block
         called Law 25 a "Quebec provincial regulation"; it is a statute. The
         check reads the Quebec publisher entries only, the table row whose
         Publisher cell is Quebec and the JSON entries whose publisher is
@@ -18068,7 +18068,7 @@ class DraftCompoundAliasAndAdopterTypeGuardTests(unittest.TestCase):
             self.mod.render_draft_variant(patched, draft)
 
     def test_content_boundary_names_each_extra_read_of_the_draft(self):
-        """In the earlier repository, the boundary said adopter-guide pages
+        """In the past, the boundary said adopter-guide pages
         while the adopter area of that time, governance/, held templates,
         guides and a register. Like the version-rule docstring test, this holds
         the docstring to the code: each file or tree the draft reads beyond the
@@ -18132,7 +18132,7 @@ class DraftRefusalGuardTests(unittest.TestCase):
 
     def test_each_entity_encoded_dash_spelling_raises(self):
         """An entity-encoded dash would render as a dash and pass the
-        literal-character scan, and in the earlier repository an exact spelling
+        literal-character scan, and in the past an exact spelling
         list missed valid forms with no trailing semicolon, with leading zeros,
         and the Windows-1252 code points; the guard decodes the page, so every
         spelling that decodes to a dash must be refused."""
@@ -18503,7 +18503,7 @@ class DraftCrosswalkParserTests(unittest.TestCase):
         cls.mod = _load_build()
 
     def test_blank_line_inside_a_reverse_table_raises(self):
-        """In the earlier repository, a blank line inside a section's table set
+        """In the past, a blank line inside a section's table set
         the parser state to outside and silently dropped the rest of that
         table."""
         text = (self._RM_HEAD + self._RM_ROW + "\n"
@@ -18526,7 +18526,7 @@ class DraftCrosswalkParserTests(unittest.TestCase):
                          ["x/a.md"])
 
     def test_reverse_cell_accepts_backticked_and_bare_links(self):
-        """In the earlier repository, the backtick-only pattern silently
+        """In the past, the backtick-only pattern silently
         dropped a bare markdown link in a multi-link cell."""
         text = (self._RM_HEAD
                 + "| A.1 | [`x/a.md`](../x/a.md), [x/b.md](../x/b.md) | "
@@ -18551,7 +18551,7 @@ class DraftCrosswalkParserTests(unittest.TestCase):
                     self.mod.parse_reverse_matrix(text)
 
     def test_repeated_reverse_heading_raises(self):
-        """In the earlier repository, two sections under one heading made the
+        """In the past, two sections under one heading made the
         second table overwrite the first silently (only its rows survived)."""
         text = (self._RM_HEAD + self._RM_ROW + "\n"
                 + self._RM_HEAD
@@ -18561,7 +18561,7 @@ class DraftCrosswalkParserTests(unittest.TestCase):
             self.mod.parse_reverse_matrix(text)
 
     def test_plain_text_path_in_a_matrix_cell_raises(self):
-        """In the earlier repository, a document path written as plain text
+        """In the past, a document path written as plain text
         beside the links was dropped silently."""
         cases = (
             "[`x/a.md`](../x/a.md), `x/b.md`",
@@ -18585,7 +18585,7 @@ class DraftCrosswalkParserTests(unittest.TestCase):
                          ["x/a.md", "x/b.md", "x/c.md"])
 
     def test_topic_name_cuts_only_at_a_sentence_end(self):
-        """In the earlier repository, any top-level period cut the name, so
+        """In the past, any top-level period cut the name, so
         "Privacy Framework 1.0 for ..." became "Privacy Framework 1". Expected
         names are literal strings."""
         cases = {
@@ -18607,7 +18607,7 @@ class DraftCrosswalkParserTests(unittest.TestCase):
                 self.assertEqual(self.mod._xw_topic_name(topic), name)
 
     def test_reverse_paths_validated_for_every_instrument(self):
-        """In the earlier repository, paths were validated only for instruments
+        """In the past, paths were validated only for instruments
         without a compliance column; a stale path in, say, the ISO/IEC 27001
         section (which has one) surfaced as a KeyError at render. Every reverse
         row's paths fail the build loudly."""
@@ -18769,8 +18769,8 @@ class DraftLoadedScriptsTests(unittest.TestCase):
 
 
 class GeneratorOkLineTests(unittest.TestCase):
-    """The writing run's OK line labels its counts apart (in the earlier
-    repository, one log said "wrote 541 page(s)" and then "540 pages" for the
+    """The writing run's OK line labels its counts apart (in the past,
+    one log said "wrote 541 page(s)" and then "540 pages" for the
     same build, the first count silently including the committed manifest, and
     "wrote 540 page(s)" counted 44 non-HTML dist files as pages, so the HTML
     pages and the other dist files now count apart). The committed
@@ -19254,7 +19254,7 @@ class CorpusTextAndCommittedMapTests(unittest.TestCase):
         cls.mod = _load_build()
 
     def test_matrix_purpose_points_at_the_cross_framework_matrix(self):
-        """In the earlier repository, the compliance matrix's Purpose described
+        """In the past, the compliance matrix's Purpose described
         this project's website inside an adopter-facing document; the sentence
         is replaced by a neutral pointer to the cross-framework matrix. That
         fix raised the Version from 1.12.8 to 1.12.10 in two PATCH bumps; the
@@ -19272,7 +19272,7 @@ class CorpusTextAndCommittedMapTests(unittest.TestCase):
         _assert_version_at_least(self, text, "1.12.21")
 
     def test_quick_reference_purpose_matches_its_exception_rows(self):
-        """In the earlier repository, the Purpose said "the absolute
+        """In the past, the Purpose said "the absolute
         prohibitions" though section 2 says some rows are exceptionable; the
         Purpose now says "the prohibitions and their exception requirements".
         The Version, 1.1.32 after that fix, must be 1.1.32 or higher."""
@@ -19353,7 +19353,7 @@ class MatrixPurposeCorpusTextTests(unittest.TestCase):
     the /comply/ and instrument-register tests)."""
 
     def test_matrix_purpose_claims_only_the_documents_it_lists(self):
-        """In the earlier repository, the Purpose said the matrix "maps each
+        """In the past, the Purpose said the matrix "maps each
         GRC library document", but rows each carried one document path and some
         library documents (ai/framework-ai-assurance-evidence.md at the time)
         had no row; the Purpose now says it maps "the GRC library documents it
@@ -19510,7 +19510,7 @@ class PaletteGateFixtureTests(unittest.TestCase):
 
     def test_symlinked_gate_is_not_run(self):
         """A symbolic link to the pinned gate bytes is refused by lstat, never
-        followed (in the earlier repository, is_file followed it)."""
+        followed (in the past, is_file followed it)."""
         gate = self._root() / "check_palette.py"
         gate.symlink_to(REPO_ROOT / self.mod.PALETTE_GATE_KEY)
         with self.assertRaisesRegex(self.mod.BuildError,
@@ -19605,8 +19605,8 @@ class StickyTableBoundFixtureTests(unittest.TestCase):
 class MatrixScriptFixtureTests(unittest.TestCase):
     """6: the rule that matrix.js loads exactly on a page with a matrix
     (spec section 7.30 and section 8), on fixtures, so the render test above
-    cannot pass while no rendered page has a matrix (in the earlier
-    repository, False equalled False on every page)."""
+    cannot pass while no rendered page has a matrix (in the past,
+    False equalled False on every page)."""
 
     SCRIPT = '<script src="/assets/baseline/matrix.js" defer></script>'
     MATRIX = ('<div class="tablewrap bounded" tabindex="0">'
@@ -19839,7 +19839,7 @@ class AdopterDocsFixtureTests(unittest.TestCase):
                          [".claude/skills/corpus-management/docs/adopter-guide.md"])
 
     def test_fenced_example_block_never_reads_as_the_document(self):
-        """In the earlier repository, with a guide's real block removed, the
+        """In the past, with a guide's real block removed, the
         scanner read the fenced example's block as the document instead of
         failing; only the leading block may count."""
         body = (
@@ -19857,7 +19857,7 @@ class AdopterDocsFixtureTests(unittest.TestCase):
             self._parse({"fixture.md": "# Fixture guide\n\nProse only.\n"})
 
     def test_a_blank_line_mid_block_fails_loudly(self):
-        """In the earlier repository, a blank line mid-block dropped every
+        """In the past, a blank line mid-block dropped every
         later field silently (the first four satisfied the old check)."""
         lines = self._block().splitlines()
         lines.insert(4, "")
@@ -19867,7 +19867,7 @@ class AdopterDocsFixtureTests(unittest.TestCase):
             self._parse({"fixture.md": doc})
 
     def test_a_missing_license_fails(self):
-        """In the earlier repository, a missing License rendered an empty
+        """In the past, a missing License rendered an empty
         licence."""
         with self.assertRaisesRegex(self.mod.BuildError, "License"):
             self._parse({"fixture.md": self._doc(drop=("License",))})
@@ -19895,7 +19895,7 @@ class AdopterDocsFixtureTests(unittest.TestCase):
                         {"fixture.md": self._doc({"Version": bad})})
 
     def test_version_rule_agrees_with_the_corpus_rule(self):
-        """In the earlier repository, the site rule refused a leading zero
+        """In the past, the site rule refused a leading zero
         ('01.0.0') that the corpus metadata gate, which covers governance/,
         and the maturity heuristic both accept, so one file could pass
         lint-metadata and fail the site build. Every version string below,
@@ -19931,7 +19931,7 @@ class AdopterDocsFixtureTests(unittest.TestCase):
                         "the corpus rule accepts a leading zero")
 
     def test_module_docstring_agrees_with_the_version_rule(self):
-        """In the earlier repository, a module docstring item said a Version
+        """In the past, a module docstring item said a Version
         with a leading zero fails the build, which a later rule change reversed
         (item 21: a leading zero is accepted). The docstring must never claim a
         leading zero fails while the rule accepts one: every docstring sentence
@@ -19946,7 +19946,7 @@ class AdopterDocsFixtureTests(unittest.TestCase):
             self.assertNotIn("fail", sentence, sentence)
 
     def test_a_repeated_field_name_fails(self):
-        """In the earlier repository, a second Version line overwrote the first
+        """In the past, a second Version line overwrote the first
         silently, so the page showed whichever came last."""
         with self.assertRaisesRegex(self.mod.BuildError,
                                     "repeats metadata field 'Version'"):
@@ -19954,7 +19954,7 @@ class AdopterDocsFixtureTests(unittest.TestCase):
                 {"fixture.md": self._doc(extra=(("Version", "9.9.9"),))})
 
     def test_a_related_entry_the_parser_cannot_keep_fails(self):
-        """In the earlier repository, a Related Documents link without
+        """In the past, a Related Documents link without
         backticked text, or whose target is not a .md file, was dropped
         silently, and so was an entry that is not a link at all."""
         cases = (
@@ -19973,7 +19973,7 @@ class AdopterDocsFixtureTests(unittest.TestCase):
                         {"Related Documents": value})})
 
     def test_a_related_target_that_is_not_a_tracked_repo_file_fails(self):
-        """In the earlier repository, a backticked link over a .md target was
+        """In the past, a backticked link over a .md target was
         kept whatever the target named, so an absolute URL, a path outside the
         repository, and a missing file each rendered as a broken link."""
         cases = (
@@ -20014,8 +20014,8 @@ class AdopterDocsFixtureTests(unittest.TestCase):
             self.mod._tracked_repo_files = original
 
     def _doctored_repo_root(self):
-        """A doctored repository root for the two target-resolution tests (in
-        the earlier repository, the check's is_file() and resolve() clauses had
+        """A doctored repository root for the two target-resolution tests (in the past,
+        the check's is_file() and resolve() clauses had
         no test), restored after the test."""
         repo = Path(tempfile.mkdtemp(prefix="adopter-repo-"))
         self.addCleanup(shutil.rmtree, repo, ignore_errors=True)
@@ -20070,7 +20070,7 @@ class AdopterDocsFixtureTests(unittest.TestCase):
             self.mod._tracked_repo_files = original
 
     def test_related_target_variable_does_not_shadow_the_parse_loop(self):
-        """In the earlier repository, inside parse_adopter_docs, the Related
+        """In the past, inside parse_adopter_docs, the Related
         Documents target path was assigned to ``path``, the parse loop's own
         variable (the adopter file under parse), so any later use of ``path``
         in the loop body would silently mean the last related target instead of
@@ -20103,7 +20103,7 @@ class AdopterDocsFixtureTests(unittest.TestCase):
             self.mod.ADOPTER_DOCS_DIR = original
 
     def test_a_readme_is_not_silently_skipped(self):
-        """In the earlier repository, an adopter-home README.md was skipped
+        """In the past, an adopter-home README.md was skipped
         silently; it must carry the block like any other adopter file or fail
         the build."""
         with self.assertRaisesRegex(self.mod.BuildError,
@@ -20114,7 +20114,7 @@ class AdopterDocsFixtureTests(unittest.TestCase):
             })
 
     def test_related_documents_resolve_by_target_not_text(self):
-        """In the earlier repository, the parser kept the link TEXT, so a
+        """In the past, the parser kept the link TEXT, so a
         descriptive text lost its link; the target, normalized from
         .claude/skills/corpus-management/docs/, names the file."""
         doc = self._doc({"Related Documents":
@@ -20127,7 +20127,7 @@ class AdopterDocsFixtureTests(unittest.TestCase):
                           "governance/register-glossary.md"])
 
     def test_a_leading_bold_run_in_label_is_stripped(self):
-        """In the earlier repository, a lede opened 'Purpose. A public
+        """In the past, a lede opened 'Purpose. A public
         bibliography...' with the run-in label flattened into the prose."""
         body = ("# Fixture guide\n\n" + self._block()
                 + "\n\n---\n\n## Overview\n\n"
@@ -20585,7 +20585,7 @@ class SiteB5FixTests(unittest.TestCase):
             "area is Adopter documents.", search)
 
     def test_f09_browse_lists_every_instrument_with_both_counts(self):
-        """In the earlier repository, the By instrument heading sat over a lone
+        """In the past, the By instrument heading sat over a lone
         sentence with no list, its count never squared with the instrument
         pages. The section lists every configured instrument, each link opening
         a rendered page, and its sentence carries both generated counts."""
@@ -20613,7 +20613,7 @@ class SiteB5FixTests(unittest.TestCase):
         self.assertIn(f"the {total} instrument pages", browse)
 
     def test_f11_scope_pointers_and_fallback_sort(self):
-        """In the earlier repository, the index/search scope reconciliation
+        """In the past, the index/search scope reconciliation
         lived on Browse alone. All Documents points at the adopter documents it
         leaves out; the search page says the library specifications have no row
         and that the no-JS list runs newest first, checked on the rendered
@@ -20683,7 +20683,7 @@ class SiteB5FixTests(unittest.TestCase):
                       self.draft_html["browse/index.html"])
 
     def test_f25_landing_glosses_the_rule_pack(self):
-        """In the earlier repository, the phrase "governance rule pack"
+        """In the past, the phrase "governance rule pack"
         appeared without introduction. The AIQT note glosses it in place."""
         landing = self.draft_html["index.html"]
         self.assertIn(
@@ -20691,7 +20691,7 @@ class SiteB5FixTests(unittest.TestCase):
             "rules an AI assistant follows, is the", landing)
 
     def test_f27_browse_reconciles_the_specification_count(self):
-        """In the earlier repository, the Browse meta's library specifications
+        """In the past, the Browse meta's library specifications
         and the By type Specification row read as a contradiction. The scope
         line splits the row's count, with the recomputed numbers."""
         browse = self.draft_html["browse/index.html"]
@@ -20705,7 +20705,7 @@ class SiteB5FixTests(unittest.TestCase):
             browse)
 
     def test_f36_index_filter_mechanics_sit_in_a_details_block(self):
-        """In the earlier repository, filter mechanics of 1,296 characters
+        """In the past, filter mechanics of 1,296 characters
         stood in body copy. The body keeps one short usage paragraph; the
         mechanics sit in a collapsed details element, no claim dropped."""
         index = self.draft_html["documents/index.html"]
@@ -20722,7 +20722,7 @@ class SiteB5FixTests(unittest.TestCase):
             self.assertIn(kept, index, "no mechanics claim is dropped")
 
     def test_f40_govern_type_clauses_read_generic_singular(self):
-        """In the earlier repository, the clause "roadmaps stage it" overstated
+        """In the past, the clause "roadmaps stage it" overstated
         a type holding one corpus document. Each configured clause reads as the
         type's role, generic singular, and the rendered sentence carries the
         clauses."""
@@ -20736,7 +20736,7 @@ class SiteB5FixTests(unittest.TestCase):
             + self.mod._draft_series(roles.values()) + ".", html)
 
     def test_f41_policies_name_the_domains_without_a_policy(self):
-        """In the earlier repository, domains outside the subject list had no
+        """In the past, domains outside the subject list had no
         pointer to where their governing intent lives. The page names exactly
         the domains with no policy or template, and the sentence states only
         what the taxonomy shows (a Related Documents entry naming a policy),
@@ -20792,7 +20792,7 @@ class SiteB8FixTests(unittest.TestCase):
         }
 
     def test_f16_decision_narratives_index_takes_its_kinds_name(self):
-        """In the earlier repository, the decision narratives index sat at
+        """In the past, the decision narratives index sat at
         /decide/choices/, a third name beside its heading and its reading-room
         segment. Every kind's index slug is its heading in kebab case, at most
         a leading qualifier dropped, and ends its pages' reading-room segment;
@@ -20861,7 +20861,7 @@ class SiteB8FixTests(unittest.TestCase):
                     f'<a class="start" href="{href}">{text} <span', html)
 
     def test_f34_trade_programme_pages_render_the_shared_table(self):
-        """In the earlier repository, the /crosswalk/aeo/ page said its
+        """In the past, the /crosswalk/aeo/ page said its
         control-area table is rendered on the CTPAT page. Every programme page
         the combined section covers carries the section's table, with a
         sentence naming the section, and the CTPAT page keeps its own
@@ -20901,7 +20901,7 @@ class SiteB8FixTests(unittest.TestCase):
                 self.assertEqual(found.group(2), ctpat.group(2))
 
     def test_trade_programme_pages_keep_the_reverse_crosswalk_anchor(self):
-        """In the earlier repository, the BASC, PIP, WCO SAFE and AEO pages
+        """In the past, the BASC, PIP, WCO SAFE and AEO pages
         lost their old id="reverse-crosswalk" anchor, so an outside link to it
         landed at the top. The shared table's section label carries that id
         again, once, right above the section heading; the CTPAT page, which
@@ -20923,7 +20923,7 @@ class SiteB8FixTests(unittest.TestCase):
 
 
 class DraftTestSectionNumberTests(unittest.TestCase):
-    """In the earlier repository, two test sections both said 8. Each numbered
+    """In the past, two test sections both said 8. Each numbered
     section comment carries its own number from the module docstring's list. A
     class docstring's leading section number ("25: ...") names a docstring item
     too, and the item whose words it uses."""
@@ -20951,7 +20951,7 @@ class DraftTestSectionNumberTests(unittest.TestCase):
                 if a not in self.COMMON and b not in self.COMMON}
 
     # A class docstring's leading numbers: "25: ", "18 and 21: ", "29 to 31: "
-    # or "4, 5 and 6: " (in the earlier repository, "N and M:" was skipped
+    # or "4, 5 and 6: " (in the past, "N and M:" was skipped
     # unchecked).
     _LEAD_RE = re.compile(r"(\d+(?:(?:, | and | to )\d+)*): ")
 
@@ -21004,7 +21004,7 @@ class DraftTestSectionNumberTests(unittest.TestCase):
     def test_docstring_numbers_follow_the_module_docstring(self):
         """A class docstring's numbers name docstring items, and when the
         docstring shares a two-word phrase with exactly one item, one of its
-        own items is among those (in the earlier repository, the palette gate
+        own items is among those (in the past, the palette gate
         class said 24 while only item 25 names the palette gate). A lead naming
         several items ("18 and 21: ", "29 to 31: ") is checked number by
         number."""
@@ -21019,7 +21019,7 @@ class DraftTestSectionNumberTests(unittest.TestCase):
         self.assertTrue(multi, "a class docstring names several items today")
 
     def test_docstring_guard_parses_a_lead_naming_several_items(self):
-        """In the earlier repository, the guard read only a "N: " lead, so a
+        """In the past, the guard read only a "N: " lead, so a
         docstring opening "N and M: " was skipped and a number in it naming no
         item passed. On fixtures: each number of an "and" lead and of a "to"
         range must name an item, and a lead whose numbers all name items
@@ -21206,10 +21206,10 @@ class PromotedRouteCoverageTests(unittest.TestCase):
     # narratives index left /decide/choices/).
     MOVED = {"draft/decide/choices/index.html":
              "decide/decision-narratives/index.html"}
-    # The old draft routes whose documents moved in the new repository
+    # The old draft routes whose documents moved in the new
     # layout (12 under draft/documents/docs/, 2 under
-    # draft/documents/governance/ specification-*), retired for the new
-    # repository with no redirects.
+    # draft/documents/governance/ specification-*), retired with no
+    # redirects.
     RETIRED = frozenset({
         "draft/documents/docs/adopter-guide-multi-entity/index.html",
         "draft/documents/docs/adopter-guide/index.html",
@@ -21434,7 +21434,7 @@ class PromotedRouteCoverageTests(unittest.TestCase):
 
 class ProgrammeClaimsTests(unittest.TestCase):
     """Tests of the BASC, PIP, NEEC and UK AEO-S relationship claims held back
-    in the earlier repository, checked against the held texts, and of related
+    in the past, checked against the held texts, and of related
     small fixes, among them reference fixes in documents the change touched.
     Held paths are under the reference corpus; line numbers are those of
     the held full-text extracts, counting only LF as a line end (the
@@ -21662,7 +21662,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "|")
 
     def test_basc_recognition_within_wco_safe_removed(self):
-        """In the earlier repository, the logistics README, the glossary
+        """In the past, the logistics README, the glossary
         and the BASC programme overview annex said BASC is recognized
         within the WCO SAFE Framework, and the supply chain programme
         matrix gave BASC "WCO SAFE Framework aligned" as its mutual
@@ -21714,8 +21714,8 @@ class ProgrammeClaimsTests(unittest.TestCase):
         section 1.1 in the same clause.
 
         Scope: test_held_back_programme_claims_are_reworded applies it to
-        the inventory lines (_WCO_ATTRIBUTED_BASIS_CLAIMS). In the earlier
-        repository, this docstring's rule read as corpus-wide while it ran
+        the inventory lines (_WCO_ATTRIBUTED_BASIS_CLAIMS). In the past,
+        this docstring's rule read as corpus-wide while it ran
         on those lines only, so a new "the Framework is the international
         basis of PIP" elsewhere passed.
         HmrcHandbookClaimsTests.test_no_document_gives_an_unheld_basis now
@@ -21768,7 +21768,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
                 self.assertRegex(text, self._UNHELD_BASIS_WORDING)
 
     def test_held_back_programme_claims_are_reworded(self):
-        """In the earlier repository, the held-back lines said the UK AEO-S
+        """In the past, the held-back lines said the UK AEO-S
         programme is the UK's implementation of the Framework, or derives
         from it, that the Framework is its international basis, that PIP
         aligns with it, that PIP and AEO-S both derive from it with
@@ -21851,7 +21851,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "programme is not confirmed by a held source. |")
 
     def test_glossary_neec_follows_the_held_sources(self):
-        """Glossary NEEC row: in the earlier repository it called NEEC
+        """Glossary NEEC row: in the past it called NEEC
         Mexico's AEO-equivalent programme, "Also referred to as OEA
         (Operador Económico Autorizado) in Mexico", which no held text says.
         It now gives what the Compendium and the Mexico-Canada guide say and
@@ -21873,7 +21873,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "detail in §8.9 to §8.12). ")
 
     def test_msc_aeo_s_reuse_is_not_caused_by_the_arrangement(self):
-        """In the earlier repository, the MSC register's AEO-S section
+        """In the past, the MSC register's AEO-S section
         linked candidate reuse to the missing arrangement with "so", as if
         a confirmed arrangement would settle reuse, and said the equivalent
         AEO-S requirement exists for each CTPAT domain. The reuse sentence
@@ -21910,7 +21910,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "CTPAT access-control evidence covers these before relying on it |")
 
     def test_msc_access_controls_supplement_is_qualified(self):
-        """In the earlier repository, the MSC register said CTPAT access
+        """In the past, the MSC register said CTPAT access
         controls need "No significant supplement required" for AEO-S, a
         settled claim the held HMRC key-custody criterion (section 11.10)
         does not support. The row now names that criterion and asks for the
@@ -21921,7 +21921,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         self.assertEqual(lines.count(self._MSC_ACCESS_ROW), 1)
 
     def test_msc_register_labels_name_parallel_programmes(self):
-        """Class-wide search: in the earlier repository, the MSC register
+        """Class-wide search: in the past, the MSC register
         labelled AEO-S the "UK equivalent" and PIP the "Canada equivalent",
         equivalence stated as settled; like the IT controls register, it now
         calls each a parallel programme."""
@@ -21933,7 +21933,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
                       "Protection (PIP)", text)
 
     def test_ctpat_registers_give_the_eu_us_year_only(self):
-        """In the earlier repository, the registers said EU-US "May 2012",
+        """In the past, the registers said EU-US "May 2012",
         one of two dates in the held Compendium (May 2012 in its concluded
         MRA list, lines 14774 to 14775, and in the US table, line 12953;
         July 2012 for the USA in the EU's own table, line 13502). Both now
@@ -21991,7 +21991,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "evidence is reused:")
 
     def test_ctpat_it_register_tier_and_basc_lines_are_qualified(self):
-        """In the earlier repository, the CTPAT IT register stated tier 3's
+        """In the past, the CTPAT IT register stated tier 3's
         "enhanced facilitation benefits" and said BASC "requires comparable
         IT security controls for Latin American trade routes" with "Key
         overlapping criteria", both settled and unsourced. The tier list's
@@ -22017,7 +22017,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         self.assertNotIn("Key overlapping criteria", text)
 
     def test_ctpat_it_register_aeo_s_equivalence_is_not_settled(self):
-        """Class-wide search: in the earlier repository, the IT register
+        """Class-wide search: in the past, the IT register
         said "Both CTPAT and UK AEO-S require substantively equivalent IT
         security controls" before a table of candidate overlaps. It now
         says that equivalence is not confirmed by a held source."""
@@ -22106,7 +22106,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
     _COMPENDIUM_NEEC_NAME_LINES = []
 
     def test_compendium_neec_search_results_hold(self):
-        """In the earlier repository, the comment above
+        """In the past, the comment above
         _SUPPLY_CHAIN_NEEC_CTPAT said a search of the Compendium for the NEEC
         names and for the phrase certified companies found nothing, while held
         lines carry "certified companies". This test checks the search results
@@ -22151,7 +22151,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "(../privacy/jurisdictions/annex-privacy-brazil.md). |")
 
     def test_glossary_lgpd_gives_the_full_name(self):
-        """In the earlier repository, the LGPD row read "Lei Geral de
+        """In the past, the LGPD row read "Lei Geral de
         Proteção de Dados", dropping the law's last word. It now gives Lei
         Geral de Proteção de Dados Pessoais, Lei nº 13.709/2018, as the
         held ANPD cookies guide names it."""
@@ -22159,7 +22159,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
 
     def test_glossary_has_an_anpd_row(self):
         """ANPD is used across the library (the Brazil privacy annex among
-        others) but in the earlier repository had no glossary row, while
+        others) but in the past had no glossary row, while
         comparable regulators do. When first added, the row expanded ANPD with
         the superseded Autoridade wording; it now gives the current Article
         55-A name, Agência Nacional de Proteção de Dados, as the Brazil privacy
@@ -22186,7 +22186,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "DC 200, footnote 5). |")
 
     def test_glossary_defines_soc_2_apart_from_its_types(self):
-        """In the earlier repository, the glossary defined SOC 2 as "System
+        """In the past, the glossary defined SOC 2 as "System
         and Organization Controls Type 2", conflating the examination with
         one of its two types (AICPA DC 200, footnote 5). SOC 2 is now
         defined on its own, with Type 1 and Type 2 told apart, and the SOC
@@ -22195,8 +22195,8 @@ class ProgrammeClaimsTests(unittest.TestCase):
         self.assertNotIn("Controls Type 2",
                          "\n".join(self._lines(self.GLOSSARY)))
 
-    # The glossary's own sort rule (its Convention section: in the earlier
-    # repository the glossary stated no rule, and this is the order its A,
+    # The glossary's own sort rule (its Convention section: in the past
+    # the glossary stated no rule, and this is the order its A,
     # B, C, L, N and U sections were first sorted to).
     _GLOSSARY_SORT_RULE = (
         "- Rows in each section are sorted by term, ignoring case, "
@@ -22225,7 +22225,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         return sections
 
     def test_glossary_rows_are_in_order(self):
-        """In the earlier repository, BAI followed BIA, CIIO preceded CIAM,
+        """In the past, BAI followed BIA, CIIO preceded CIAM,
         UEM preceded UCC and nFADP followed NSG (fixed first); HITECH
         followed HKDF, I&S followed IPY, IT/OT convergence followed ITSM
         and MITRE ATLAS followed MITRE ATT&CK. The glossary now states its
@@ -22279,7 +22279,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
     _AEO_S_EXPANSION = "Authorized Economic Operator Security and Safety"
 
     def test_aeo_s_is_expanded_one_way(self):
-        """In the earlier repository, the glossary expanded AEO-S as "AEO
+        """In the past, the glossary expanded AEO-S as "AEO
         Security and Safety strand", and the CTPAT registers, the PIP
         register, the supply chain matrix and the audit planning procedure
         as "Authorized Economic Operator to Security and Safety" (or "to
@@ -22310,7 +22310,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
                 self.assertIn(text, "\n".join(self._lines(rel)))
 
     def test_aeo_s_headings_are_upper_case(self):
-        """In the earlier repository, the CTPAT IT register's heading read
+        """In the past, the CTPAT IT register's heading read
         "CTPAT-AEO-s control alignment"; the class-wide search found the
         same lower-case "AEO-s" in the headings of the MSC register, the
         PIP register and the UK AEO-S annex. No heading of a taxonomy
@@ -22320,7 +22320,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         self.assertEqual(found, [])
 
     def test_compliance_matrix_ctpat_key_row(self):
-        """In the earlier repository, the compliance matrix's column key
+        """In the past, the compliance matrix's column key
         gave the CTPAT framework as "C-TPAT", the only such spelling in the
         library corpus. The key row and the build's pin of it now read
         CTPAT. The row then gave the acronym again as the framework's name,
@@ -22343,7 +22343,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
                       "\n".join(self._lines(self.SUPPLY_MATRIX)))
 
     def test_compliance_matrix_pillar_ii_has_one_held_form(self):
-        """In the earlier repository, the charter's row cited "Pillar II
+        """In the past, the charter's row cited "Pillar II
         (Customs-to-Business Partnerships)", as held SAFE line 4535 spells
         it, while three rows cited "Pillar II (Customs-to-Business)",
         pairing the pillar's numeral with the contents entry's title for
@@ -22358,7 +22358,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
             set(cells), {"Pillar II (Customs-to-Business Partnerships)"})
 
     def test_no_hmrc_aeo_compendium(self):
-        """In the earlier repository, the supply chain matrix gave "HMRC
+        """In the past, the supply chain matrix gave "HMRC
         AEO Compendium" as the AEO-S key reference, and the class-wide
         search found the MSC register's "HMRC AEO Compendium application
         documentation". The AEO Compendium is a WCO publication; the matrix
@@ -22395,14 +22395,14 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "MRA, a concluded MRA in the WCO AEO Compendium (2020). |")
 
     def test_glossary_mra_row_follows_the_held_text(self):
-        """Class-wide search: in the earlier repository, the glossary's MRA row
+        """Class-wide search: in the past, the glossary's MRA row
         called an MRA "recognition of equivalent trusted-trader programmes",
         equivalence stated as settled. It now quotes the held Framework's
         description of mutual recognition between Customs administrations."""
         self.assertEqual(self._glossary_row("MRA"), self._MRA_ROW)
 
     def test_pip_shared_evidence_is_candidate(self):
-        """Class-wide search: in the earlier repository, the PIP register's
+        """Class-wide search: in the past, the PIP register's
         AEO-S table answered "Yes" (or "Partial") in every Evidence Sharing
         cell and its CTPAT row said "broadly equivalent" with "Yes", reuse
         stated as settled. Each cell now marks a candidate overlap subject to
@@ -22437,7 +22437,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
     _SAFE_BASC_LINES = []
 
     def test_safe_basc_search_result_holds(self):
-        """In the earlier repository, the comment above _BASC_README said a
+        """In the past, the comment above _BASC_README said a
         SAFE search for BASC found the reference store's header line 4. This
         test checks the search itself against the held SAFE extract: no line
         matches BASC or Business Alliance, case-insensitively, and its header
@@ -22452,7 +22452,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
     # Economic Operator Security and Safety (" / "AEOS" / ")
     # authorisation"; the library writes it with -ize.
     def test_readme_aeo_s_uses_the_hmrc_expansion(self):
-        """In the earlier repository, the README's compliance directory
+        """In the past, the README's compliance directory
         entry expanded AEO-S as "AEO Security variant". It now gives the
         expansion the glossary and the registers use."""
         text = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
@@ -22460,7 +22460,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         self.assertIn(f"AEO-S ({self._AEO_S_EXPANSION}), WCO SAFE", text)
 
     def test_compliance_matrix_aeo_s_key_row(self):
-        """In the earlier repository, the compliance matrix's column key,
+        """In the past, the compliance matrix's column key,
         and the build's pin of it, wrote "Authorized Economic Operator
         (Security and Safety)", a second AEO-S form. Both now give the
         single expansion. The row then called the whole column IT
@@ -22490,7 +22490,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
     # AGOSTO DE 2018" and line 27 "Lei Geral de Proteção de Dados Pessoais
     # (LGPD)."
     def test_canonical_citations_lgpd_gives_the_full_title(self):
-        """In the earlier repository, the Canonical Citations Register's
+        """In the past, the Canonical Citations Register's
         Brazil LGPD row gave the topic as "Lei Geral de Proteção de Dados",
         dropping the law's last word. It now gives the held title and law
         number."""
@@ -22524,13 +22524,13 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "Compendium's European Union entry lists under the Union Customs "
         "Code are not confirmed for the current UK programme. Confirm both "
         "with HMRC before relying on them. ")
-    # The earlier repository's form that left out the European Union entry
+    # The earlier form that left out the European Union entry
     # the United Kingdom entry names.
     _UK_BENEFITS_TOO_BROAD = ("or in the WCO AEO Compendium (2020), whose "
                               "United Kingdom entry lists no benefits")
 
     def test_uk_annex_purpose_qualifies_border_force_and_benefits(self):
-        """In the earlier repository, the UK AEO-S annex's purpose said the
+        """In the past, the UK AEO-S annex's purpose said the
         programme is "administered by HMRC and Border Force" and "grants
         recognized trade facilitation benefits", neither recorded in the
         held HMRC section 11. It now credits HMRC's tests to section 11.1
@@ -22565,7 +22565,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
 
     def test_supply_matrix_purpose_does_not_call_every_programme_recognized(
             self):
-        """In the earlier repository, the supply chain matrix's purpose
+        """In the past, the supply chain matrix's purpose
         called every programme it lists, BASC and NEEC included,
         "internationally recognized". It now points to the Mutual
         Recognition column and says BASC and NEEC are not recorded in the
@@ -22603,7 +22603,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "other programme title in the Compendium uses the term. |")
 
     def test_glossary_oea_row_follows_the_held_sources(self):
-        """In the earlier repository, the glossary's OEA row listed Mexico,
+        """In the past, the glossary's OEA row listed Mexico,
         Argentina, Colombia and Peru among countries using the term for
         "AEO-equivalent programmes". The Compendium titles those four in
         English and shows the Spanish term for Mexico only in SAT
@@ -22631,7 +22631,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         return titles
 
     def test_glossary_oea_row_names_every_compendium_oea_title(self):
-        """In the earlier repository, the OEA row said use of the term as a
+        """In the past, the OEA row said use of the term as a
         programme name in other countries is not confirmed, but the held
         Compendium titles El Salvador's programme "(OEA-SV)"; and it said
         Mexico's Spanish term appears "only" in SAT addresses, while the
@@ -22758,7 +22758,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "criteria, to be confirmed with HMRC.")
 
     def test_uk_procedure_purpose_follows_the_held_criteria(self):
-        """In the earlier repository, the UK self-assessment procedure's
+        """In the past, the UK self-assessment procedure's
         purpose said the programme is "administered by HMRC and Border
         Force" and requires "adequate IT and cybersecurity controls" to
         protect "trade systems, trade data, and the integrity of customs
@@ -22787,7 +22787,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "the programme is not confirmed by a held source.")
 
     def test_logistics_readme_uk_entry_qualifies_border_force(self):
-        """In the earlier repository, the logistics README called the UK
+        """In the past, the logistics README called the UK
         programme the "HMRC and Border Force trusted-trader programme". It
         now credits HMRC's tests to section 11.1 and says Border Force's
         role is not confirmed, as the UK annex does."""
@@ -22799,8 +22799,8 @@ class ProgrammeClaimsTests(unittest.TestCase):
     # The two forms a Border Force mention may take: the Australian Border
     # Force, or the one governed denial every corpus mention uses, "that
     # Border Force administers the programme is not confirmed by a held
-    # source" (any case, any whitespace between words). In the earlier
-    # repository, an open span between "that Border Force" and the denial,
+    # source" (any case, any whitespace between words). In the past,
+    # an open span between "that Border Force" and the denial,
     # with a fixed list of conjunctions excluded, let through any
     # conjunction not on the list (whilst, yet, so, though, or, because,
     # whose) that hands the denial to another subject.
@@ -22825,7 +22825,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         either is the subject of a denial in its own clause (That Border
         Force administers the programme is not confirmed by a held source)
         or names the Australian Border Force (the reference manifest's
-        Australian Trusted Trader row). In the earlier repository, the
+        Australian Trusted Trader row). In the past, the
         guard let through a line on which the phrase "not confirmed by a
         held source" or "Australian Border Force" appeared anywhere, even
         about something else; each mention is now read on its own
@@ -22839,7 +22839,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
     def test_border_force_guard_reads_the_governing_clause(self):
         """The Border Force guard catches a settled role whatever else the
         line says, starting with a flip sentence, and lets through only the
-        governed forms the corpus keeps. In the earlier repository, a
+        governed forms the corpus keeps. In the past, a
         conjunction inside the span (and, but, while, whereas, although)
         handed the denial to another subject; three such sentences are
         caught, with their elided ends written out. A conjunction not on
@@ -22901,7 +22901,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
                 self.assertEqual(self._unsettled_border_force(text), [])
 
     def test_aeo_s_glosses_use_the_hmrc_expansion(self):
-        """In the earlier repository, the UK procedure and the UK annex
+        """In the past, the UK procedure and the UK annex
         glossed AEO-S as "(Security and Safety)", the master specification
         as "Authorized Economic Operator, Security and Safety", and the
         logistics README as the "AEO-S security and safety strand". Each
@@ -22929,7 +22929,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         self.assertEqual(found, [])
 
     def test_readme_eu_aeo_uses_the_library_spelling(self):
-        """In the earlier repository, the README named the EU programme "EU
+        """In the past, the README named the EU programme "EU
         Authorised Economic Operator". The held EU AEO Guidelines
         (programs/EU-AEO/) spell it with -ise throughout, and the language
         gate allows that spelling for the programme name; the library's own
@@ -22946,7 +22946,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
     # logo"; the supply chain matrix's OEA row and the coverage gaps
     # register's Brazil row give the same Portuguese name.
     def test_brazil_oea_name_is_portuguese(self):
-        """In the earlier repository, the master specification gave
+        """In the past, the master specification gave
         Brazil's programme as "Operador Económico Autorizado", the Spanish
         form. It now gives the Portuguese form, and the Spanish or
         unaccented form appears in no tracked .md line except the glossary's
@@ -22978,7 +22978,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
                            for start, end in spans)]
 
     def test_spanish_oea_guard_reads_each_occurrence(self):
-        """Class-wide audit: in the earlier repository, the Spanish OEA
+        """Class-wide audit: in the past, the Spanish OEA
         guard let through any line on which "(Spanish)" stood anywhere,
         even beside another occurrence. Each occurrence is now read on its
         own."""
@@ -23053,7 +23053,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "confirmed with HMRC. ")
 
     def test_uk_annex_purpose_drops_the_cybersecurity_requirement(self):
-        """In the earlier repository, the UK annex's purpose said AEO-S
+        """In the past, the UK annex's purpose said AEO-S
         "specifically requires documented security controls covering IT
         systems, access controls, personnel security, and cybersecurity". HMRC
         section 11 names no cybersecurity or IT control. A later version of the
@@ -23088,7 +23088,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "11.2)"]
 
     def test_uk_annex_context_lists_the_held_criteria_areas(self):
-        """Class-wide search: in the earlier repository, the UK annex's
+        """Class-wide search: in the past, the UK annex's
         programme context said "AEO-S requires" adequate security standards
         across five domains, including information systems security and
         documentation security, which HMRC section 11 does not name as
@@ -23110,7 +23110,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
                       "the AEO-S criteria.", text)
 
     def test_uk_annex_mapping_column_is_the_organization_scoping(self):
-        """Class-wide search: in the earlier repository, the UK annex's mapping
+        """Class-wide search: in the past, the UK annex's mapping
         table headed its first column "AEO-S Requirement", though no row was
         HMRC text. The header now says the objectives are the organization's
         scoping."""
@@ -23121,7 +23121,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
             "HMRC text) | IT Control | Governing GRC Document(s) |"), 1)
 
     def test_uk_annex_self_assessment_is_not_an_hmrc_obligation(self):
-        """Class-wide search: in the earlier repository, the UK annex said
+        """Class-wide search: in the past, the UK annex said
         "AEO-S requires periodic self-assessment against HMRC AEO criteria".
         HMRC section 11 names no periodic self-assessment; its only
         self-assessment is the section 11.2 risk assessment, and section 11.3
@@ -23195,7 +23195,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "assessment.")
 
     def test_uk_procedure_purpose_names_no_hmrc_submission(self):
-        """In the earlier repository, the UK procedure's purpose named "the
+        """In the past, the UK procedure's purpose named "the
         annual ... self-assessment submission to HMRC". No held HMRC line
         matches annual or submission. The purpose now makes the annual
         cycle and its deadline the organization's own and gives what
@@ -23213,7 +23213,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         self.assertNotIn("name no annual self-assessment", "\n".join(lines))
 
     def test_uk_procedure_scoping_is_the_library_statement(self):
-        """In the earlier repository, the purpose concluded from the
+        """In the past, the purpose concluded from the
         handbook ("so") that the procedure's IT controls "are the
         organization's own scoping" of the criteria, a characterization
         rather than held text. The sentence now says it is how this
@@ -23228,7 +23228,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
                       "be confirmed with HMRC.", text)
 
     def test_uk_procedure_deadline_is_the_organization_own(self):
-        """Class-wide search: in the earlier repository, the UK procedure
+        """Class-wide search: in the past, the UK procedure
         gave an "HMRC submission window ... typically in Q4", timed its
         milestones against an "HMRC submission deadline", and said HMRC
         guidance "Defines AEO-S criteria and self-assessment obligations".
@@ -23308,7 +23308,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "(§12.4) is made on form C122, apart from any CBP notification |")
 
     def test_ctpat_it_register_cites_section_12_4_notification(self):
-        """Class-wide search: in the earlier repository, the CTPAT IT
+        """Class-wide search: in the past, the CTPAT IT
         register gave AEO-S's IT-5 counterpart as "Incident reporting to
         HMRC" with an "HMRC-specific notification supplement", called the
         counterparts AEO-S's own, and pointed to "HMRC submission
@@ -23340,7 +23340,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
                 self.assertNotIn(stale, text)
 
     def test_pip_register_cites_section_12_4_notification(self):
-        """Class-wide search: in the earlier repository, the PIP register
+        """Class-wide search: in the past, the PIP register
         gave AEO-S's CYB-6 counterpart as "Incident reporting to HMRC" and
         pointed to "HMRC submission guidance". The row now gives sections
         11.4 and 11.12. It then also said reporting to HMRC is not named,
@@ -23373,7 +23373,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
 
     def test_msc_register_it_supplement_cites_section_12_4_notification(
             self):
-        """Class-wide search: in the earlier repository, the MSC register's
+        """Class-wide search: in the past, the MSC register's
         Information Technology supplement was an "HMRC incident notification
         supplement", with no citation. The row says the supplement is not
         yet assessed and gives sections 11.4 and 11.12. It also said the
@@ -23438,7 +23438,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         r"law enforcement")
 
     def test_section_11_12_reporting_belongs_to_the_action_item(self):
-        """In the earlier repository, the CTPAT IT register's IT-5 row, the
+        """In the past, the CTPAT IT register's IT-5 row, the
         MSC register's Information Technology row and the PIP register's
         CYB-6 row attached "including reporting to law enforcement or
         senior management" to the reporting and recording item. Held
@@ -23550,7 +23550,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
     )
 
     def test_supply_matrix_aeo_s_partial_marks_state_their_reason(self):
-        """In the earlier repository, business continuity / IT recovery was ✓
+        """In the past, business continuity / IT recovery was ✓
         (§8.9), but held record keeping line 150 (section 8.9) says only
         "There should be satisfactory procedures in place for archiving
         records and information and for protection against the loss of
@@ -23662,7 +23662,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
             "\n".join(lines))
 
     def test_supply_matrix_aeo_s_it_and_notification_cells(self):
-        """In the earlier repository, the supply chain matrix marked AEO-S as
+        """In the past, the supply chain matrix marked AEO-S as
         requiring IT and Cybersecurity and Incident Reporting to Authority,
         and its IT comparison marked AEO-S Notification to customs authority.
         HMRC section 11 names the computer system only as a risk-assessment
@@ -23704,7 +23704,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
                       "no held section names multi-factor authentication, "
                       "encryption or an asset inventory.", text)
         self.assertNotIn("so IT and Cybersecurity is marked ~", text)
-        # In the earlier repository, a ✓ in the AEO-S (UK) column meant the
+        # In the past, a ✓ in the AEO-S (UK) column meant the
         # organization's scoping while a ✓ beside it meant the programme
         # addresses the area. Every AEO-S (UK) cell of the IT comparison was
         # then marked (Org), except the source-based Notification to customs
@@ -23757,7 +23757,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         r"mark\s")
 
     def test_supply_matrix_keys_define_only_marks_their_tables_use(self):
-        """In the earlier repository, the domain matrix key defined Not
+        """In the past, the domain matrix key defined Not
         confirmed = not found in the programme's held criteria, but no
         Security Domain row used that mark once AEO-S Incident Reporting to
         Authority was marked ~ (cargo units only). The entry is gone. Every
@@ -23864,7 +23864,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         coordination and the AEO and Customs (line 5064) are bound, not the
         reverse and not the AEO alone; in the C (a) sentence the programme
         reference covers the assessment process (the ratio measurements), not
-        the requirement, and not the reverse. In the earlier repository the
+        the requirement, and not the reverse. In the past the
         test accepted one negation after another (Not only, never moves, never
         limits, not without, does not bear, and neither does), so the test no
         longer lists reversals one by one but gives each guarded sentence a
@@ -24611,7 +24611,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         self.assertNotIn("national AEO programme", item)
 
     def test_gap_template_qualifies_aeo_s_attributions(self):
-        """In the earlier repository, the gap assessment template's
+        """In the past, the gap assessment template's
         Programme Source column attributed IT controls, annual reviews and
         incident reporting to AEO-S with no qualification. The purpose now
         says those attributions are the organization's own scoping, that
@@ -24691,7 +24691,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
                          "\n".join(self._lines(self.GAP_TEMPLATE)))
 
     def test_supplier_exit_cites_section_12_4_notification(self):
-        """In the earlier repository, the supplier exit procedure gave a
+        """In the past, the supplier exit procedure gave a
         change of approved service providers under AEO-S as an example of a
         programme reporting obligation, which no held section names. The
         step then said the HMRC criteria name no such reporting obligation,
@@ -24716,7 +24716,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
             "within 14 calendar days of the change, using form C122)", text)
 
     def test_audit_planning_aeo_s_frequency_is_organization_set(self):
-        """In the earlier repository, the audit planning procedure gave
+        """In the past, the audit planning procedure gave
         AEO-S an Annual minimum audit frequency under a lead-in that calls
         each frequency the scheme's own surveillance cycle. HMRC section 11
         sets no audit cycle; the cell now says the cadence is the
@@ -24729,7 +24729,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
             "cycle) | AEO-S IT control scope |"])
 
     def test_compliance_matrix_aeo_s_coverage_note(self):
-        """In the earlier repository, the compliance matrix's coverage note
+        """In the past, the compliance matrix's coverage note
         said the AEO/AEO-S column is focused on "the
         information-systems-security requirement area", which HMRC section
         11 does not have. The note now names the organization's IT scoping
@@ -24765,8 +24765,8 @@ class ProgrammeClaimsTests(unittest.TestCase):
                           r"|or)\s+)*")
     # "name no ... submission", "does not name a ... submission". A bare "no"
     # does not count: "no submission to HMRC may contain" presupposes the
-    # submission. "No held section names a ... submission" counts too; in the
-    # earlier repository the guard read it as a stated duty, which pushed
+    # submission. "No held section names a ... submission" counts too; in the past
+    # the guard read it as a stated duty, which pushed
     # corrections towards the "name no" form that left out section 12.2.
     _DENIED_NOUN_BEFORE = re.compile(
         r"(?i)(?:\b(?:names?|sets?|requires?|records?|holds?|states?|imposes?"
@@ -24784,8 +24784,8 @@ class ProgrammeClaimsTests(unittest.TestCase):
     # denial ends at a clause boundary (a full stop, semicolon, colon, closing
     # parenthesis, table cell edge or the end of the line), so "is not required
     # to be signed" does not count as "is not required"; and, as before the
-    # match, a bare "and" does not join the words between. In the earlier
-    # repository, the first counted as a denial and a bare "and" joined the
+    # match, a bare "and" does not join the words between. In the past,
+    # the first counted as a denial and a bare "and" joined the
     # words between.
     _DENIED_AFTER = re.compile(
         r"(?i)^(?:\s+(?:window|deadline|cycle|requirement|obligation|or"
@@ -24897,7 +24897,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         forms of a duty no held HMRC section holds: an HMRC submission
         deadline, window, requirements or guidance, a periodic
         self-assessment against the HMRC criteria, or AEO-S specifically
-        requiring cybersecurity controls. In the earlier repository,
+        requiring cybersecurity controls. In the past,
         incident reporting or notification to HMRC as an AEO-S requirement
         was also removed, on the premise that no held section names it. That
         premise was wrong. Section 12.4 (held maintaining the standards
@@ -24954,8 +24954,8 @@ class ProgrammeClaimsTests(unittest.TestCase):
 
     def test_hmrc_submission_guard_catches_each_form(self):
         """The widened guard catches the UK procedure sentences and the UK
-        annex sentence that stated a submission to HMRC, as they read in the
-        earlier repository, and lets through the denials the corpus keeps.
+        annex sentence that stated a submission to HMRC, as they read in the past,
+        and lets through the denials the corpus keeps.
         It also catches a claim that follows an unrelated no or not,
         starting with a planted flip sentence, and it lets through a denial
         only where the denial governs the duty. It catches two planted
@@ -25121,7 +25121,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
                                      for match in matches))
 
     def test_uk_procedure_hands_the_package_to_the_audit(self):
-        """In the earlier repository, the UK procedure's governance,
+        """In the past, the UK procedure's governance,
         anonymization, handoff, retention and audit-response sections said
         the AEO Compliance function manages "the HMRC submission process",
         that the package is "submitted to HMRC", and that HMRC audits "the
@@ -25307,7 +25307,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         return found
 
     def test_section_11_12_guards_read_the_citing_clause(self):
-        """In the earlier repository, the two section 11.12 guards counted
+        """In the past, the two section 11.12 guards counted
         the cargo-unit scope, the recipients and the section 11.8 citation
         anywhere on the line. Each now reads the citation's own clause
         (scope and recipients) or sentence within its table cell (section
@@ -25423,8 +25423,8 @@ class ProgrammeClaimsTests(unittest.TestCase):
     def test_section_11_12_citations_keep_cargo_scope_and_recipients(self):
         """HMRC section 11.12 is "Cargo security" (held line 112); its
         incident procedures are for cargo units (line 113) and name
-        reporting "to law enforcement/senior management" (line 122). In
-        the earlier repository, the CTPAT IT register, the PIP register,
+        reporting "to law enforcement/senior management" (line 122). In the past,
+        the CTPAT IT register, the PIP register,
         the MSC register and the supply chain matrix cited it as an
         incident-reporting provision without that scope, and the matrix
         marked Incident Reporting to Authority Not confirmed for AEO-S.
@@ -25456,7 +25456,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
                                "should state in its contracts")
 
     def test_ctpat_it_register_cites_section_11_14_for_third_parties(self):
-        """In the earlier repository, the IT register said the HMRC
+        """In the past, the IT register said the HMRC
         criteria "name the computer system only as" a risk-assessment area
         and gave its IT-8 third-party row no held anchor, while section
         11.14 lists software providers among external service providers
@@ -25481,7 +25481,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
                       "external service providers", rows[0])
 
     def test_supply_matrix_aeo_s_benefits_are_qualified(self):
-        """In the earlier repository, the supply chain matrix's AEO-S row
+        """In the past, the supply chain matrix's AEO-S row
         gave "Reduced customs examinations; priority treatment at UK ports;
         facilitated imports/exports" as settled benefits. Later rounds
         qualified the cell, but each said what held sources lacked, and each
@@ -25536,7 +25536,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
                          "\n".join(self._lines(self.SUPPLY_MATRIX)))
 
     # Every held line this class cites by number, with text it carries, counted
-    # on LF alone (in the earlier repository, a count with str.splitlines(),
+    # on LF alone (in the past, a count with str.splitlines(),
     # which also breaks on the BASC Norm's 19 form feeds and on the
     # Compendium's other separators, read clause 1.1 e at 332, the WBO line at
     # 145 and the US-table date at 12965).
@@ -25811,7 +25811,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
                 self.assertIn(excerpt, extracts[rel][number - 1])
 
     def test_supply_matrix_wco_safe_incident_quotations_are_held(self):
-        """In the earlier repository, the pinned quotations _SAFE_H_F and
+        """In the past, the pinned quotations _SAFE_H_F and
         _SAFE_G_D_REPORTING were not tied to the held text, so removing
         "unusual," from both the matrix and _SAFE_H_F passed every test.
         Each is now checked against the held lines it spans, joined and
@@ -25839,7 +25839,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
                     self.assertTrue(held.endswith(quote + ";"), held)
 
     def test_incident_citations_also_give_section_11_8(self):
-        """In the earlier repository, the IT-5 and CYB-6 rows, the MSC
+        """In the past, the IT-5 and CYB-6 rows, the MSC
         row and the matrix narrative gave section 11.12 as the handbook's
         incident reporting provision, though section 11.8 (held line 79)
         also asks "how security incidents are reported and dealt with" (line
@@ -25900,7 +25900,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "section setting a retention period.")
 
     def test_uk_annex_scope_sentence_matches_its_table(self):
-        """In the earlier repository, the UK annex's scope sentence said
+        """In the past, the UK annex's scope sentence said
         it addresses only the computer system area, while its mapping
         table has a personnel screening row and a trade records retention
         row. The sentence now names both, and the table still holds
@@ -26001,7 +26001,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
                            for start, end in spans)]
 
     def test_uk_programme_has_one_spelling_in_each_document(self):
-        """In the earlier repository, the UK annex and the logistics README
+        """In the past, the UK annex and the logistics README
         mixed "Authorised" and "Authorized" for the same programme. The
         convention is the library's -ize spelling everywhere; HMRC's own -ise
         spelling (held line 10) stays only in a quotation or a quoted title.
@@ -26095,8 +26095,8 @@ class ProgrammeClaimsTests(unittest.TestCase):
         self.assertEqual(found, [])
 
     def test_uk_procedure_has_no_bare_submission(self):
-        """The UK procedure's submission is internal, but in the earlier
-        repository a bare "submission" still read as something sent to
+        """The UK procedure's submission is internal, but in the past
+        a bare "submission" still read as something sent to
         HMRC, above all "the original submission" in the HMRC audit response
         section. Every use now says internal submission or self-assessment,
         except the procedure's denials of a submission to HMRC."""
@@ -26178,7 +26178,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "states neither list as a requirement. It does not cover:")
 
     def test_uk_procedure_scope_includes_its_records_retention_evidence(self):
-        """In the earlier repository, the UK procedure's section 1.2 excluded
+        """In the past, the UK procedure's section 1.2 excluded
         "trade record-keeping requirements" while its section 4.8 collects
         evidence that trade records are retained for required periods. As the
         UK annex's scope statement already does, the procedure's scope
@@ -26201,7 +26201,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
                       retention)
 
     def test_class_docstring_states_the_test_count_and_held_checks(self):
-        """In the earlier repository, the class docstring said each test
+        """In the past, the class docstring said each test
         fails without its fix, which a test that reads only a held extract
         cannot do, and a stated test count was stale. The docstring now
         separates the two kinds and states the count, and this test holds
@@ -26331,7 +26331,7 @@ class MscRegisterClaimsAndStatusTests(unittest.TestCase):
                     _tracked_files("*.md")
 
     def test_msc_register_title_names_no_full_criteria(self):
-        """In the earlier repository, the register's heading and Document Title
+        """In the past, the register's heading and Document Title
         said "Full Minimum Security Criteria", which no held source supports
         (the library holds CBP's criteria text only for U.S. Customs
         Brokers). The register, the
@@ -26378,8 +26378,8 @@ class MscRegisterClaimsAndStatusTests(unittest.TestCase):
 
     def test_msc_register_marks_no_unreviewed_row_implemented(self):
         """The status rule says Implemented stands only with
-        organization-specific evidence and a Last Reviewed date, yet in the
-        earlier repository every Implemented row had a blank Last Reviewed.
+        organization-specific evidence and a Last Reviewed date, yet in the past
+        every Implemented row had a blank Last Reviewed.
         Each such row, in every table of the register, is now Not assessed."""
         lines = self._lines(self.MSC_REGISTER)
         self.assertIn(
@@ -26409,7 +26409,7 @@ class MscRegisterClaimsAndStatusTests(unittest.TestCase):
         self.assertEqual(offending, [])
 
     def test_msc_register_coverage_claims_and_domain_8(self):
-        """In the earlier repository, the purpose said the register covers "the
+        """In the past, the purpose said the register covers "the
         full set" of the 2020 criteria "across all security domains" and the
         overview said the 2020 MSC "apply to all CTPAT entity types" in "seven
         MSC security domains", none of which a held source supports. Both now
@@ -26554,7 +26554,7 @@ class MscRegisterClaimPinTests(unittest.TestCase):
     depending on the cargo unit used, the tractor unit). In the document
     index: the register row's Primary Alignment Families (frameworks) cell
     only. Each pin has two kinds of counterexample, and the pin rejects every
-    one: its row's earlier text in the earlier repository, pasted verbatim;
+    one: its row's earlier text in the past, pasted verbatim;
     and deletions from the live row, the first removing the obligation (for
     the Purpose and the index cell, the statement) and the rest each a
     qualifier or permission. Two FCRA note deletions remove more than their
@@ -26878,8 +26878,8 @@ class MscRegisterClaimPinTests(unittest.TestCase):
             " only for U.S. Customs Brokers"),
     }
 
-    # The earlier rows, verbatim: each line as an earlier commit of the
-    # earlier repository gave it when these tests were written (register
+    # The earlier rows, verbatim: each line as an earlier commit gave
+    # it when these tests were written (register
     # lines 21, 50, 53, 92, 119, 140, 150 to 154, 164, 167 and 171; index
     # line 375).
     _EARLIER_PURPOSE = (
@@ -27410,8 +27410,8 @@ class MscRegisterClaimPinTests(unittest.TestCase):
 class HmrcHandbookClaimsTests(unittest.TestCase):
     """UK AEO-S and HMRC claims checked against the held HMRC Customs
     Technical Handbook (AEO) sections 1, 2, 7, 8, 9, 11 and 12
-    (programs/UK-AEO/, all public_updated_at 2025-07-17). In the earlier
-    repository, ten claims had no held source. Each corpus regression test
+    (programs/UK-AEO/, all public_updated_at 2025-07-17). In the past,
+    ten claims had no held source. Each corpus regression test
     below pins one corrected claim and fails with that correction reverted.
     Where a held section supports the claim, the corpus cites it and
     _HELD_CITATIONS holds the cited line; where none does, the claim is
@@ -27460,7 +27460,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
     status, including disclosure of security incidents, and should notify
     the AEO Central Site as soon as the change is known or, at the latest,
     within 14 calendar days, using the C122 form. A class-wide probe of
-    the earlier repository found nine lines in six files that called that
+    an earlier version found nine lines in six files that called that
     notification not confirmed, not named or absent for AEO-S; each now
     says what section 12.4 holds and cites it, and
     test_no_document_calls_hmrc_notification_absent records the probe.
@@ -27736,7 +27736,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
         keep their exact text, as the cell checks and the pinned rows
         require.
 
-        In the earlier repository, every blockquote line started a
+        In the past, every blockquote line started a
         paragraph, so a claim wrapped across two quoted lines was read as
         two units. Consecutive lines of one blockquote paragraph are now
         assembled like any other paragraph, with their quote prefixes
@@ -27850,7 +27850,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
 
     # -- CDS filing and API claims (no held section).
     def test_cds_rows_state_no_unsupported_obligation(self):
-        """In the earlier repository, the logistics annex said electronic
+        """In the past, the logistics annex said electronic
         customs declarations must be filed through CDS and that systems must
         meet CDS API requirements, and its gap table asked to keep API access
         credentials. No held section covers CDS; both rows now say so and state
@@ -27877,7 +27877,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
                                 "| **Customs Declaration Service (CDS)** |"))
 
     def test_hmrc_table_lead_in_calls_no_row_an_obligation(self):
-        """In the earlier repository, the lead-in "Key technology-related
+        """In the past, the lead-in "Key technology-related
         obligations:" introduced a CDS row that states no obligation. The
         lead-in now introduces items and says the CDS row states none."""
         lines = self._lines(self.LOGISTICS_ANNEX)
@@ -27888,7 +27888,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
 
     # -- CHIEF to CDS migration (no held section).
     def test_chief_migration_row_is_removed(self):
-        """In the earlier repository, the annex said all declarants must have
+        """In the past, the annex said all declarants must have
         migrated from CHIEF to CDS. No held section names CHIEF; the row is
         removed."""
         found = [line for line in self._lines(self.LOGISTICS_ANNEX)
@@ -27897,7 +27897,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
 
     # -- Trusted Smart Freight (no held section).
     def test_trusted_smart_freight_row_is_removed(self):
-        """In the earlier repository, the annex listed "TSP (Trusted Smart
+        """In the past, the annex listed "TSP (Trusted Smart
         Freight)" as an HMRC partnership for digital customs. No held section
         names it, so the programme's existence is not confirmed; the row is
         removed."""
@@ -27917,7 +27917,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
         return found[0]
 
     def test_supply_matrix_compliance_and_solvency_cite_held_sections(self):
-        """In the earlier repository, the AEO-S (UK) column ticked Customs
+        """In the past, the AEO-S (UK) column ticked Customs
         Compliance Record and Financial Solvency with no held UK source.
         Sections 1.4, 7.1 and 9.1 now support both ticks; each cell cites
         its sections and the lead-in says what they hold. The lead-in is
@@ -27961,7 +27961,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
                          sorted([self.SUPPLY_MATRIX, self.UK_ANNEX]))
 
     def test_supply_matrix_manifest_accuracy_is_partial(self):
-        """In the earlier repository, the AEO-S (UK) column ticked
+        """In the past, the AEO-S (UK) column ticked
         Documentation and Manifest Accuracy. Sections 8.1 and 8.7 name the
         accuracy of customs declarations; no held section names manifests.
         The cell is now partial and says why."""
@@ -27972,7 +27972,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
 
     # -- HMRC verification portals (no held route).
     def test_supplier_monitoring_names_no_hmrc_portal(self):
-        """In the earlier repository, the supplier monitoring procedure and the
+        """In the past, the supplier monitoring procedure and the
         third-party risk standard named an "HMRC AEO portal" and HMRC
         verification portals. No held section names a status verification route
         (section 1.8 gives enquiry contacts only); both now say the route is
@@ -28008,7 +28008,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
 
     # -- BASC IT register mapped to AEO-S.
     def test_basc_register_has_no_aeo_mapping(self):
-        """In the earlier repository, the compliance matrix mapped the BASC
+        """In the past, the compliance matrix mapped the BASC
         IT register to "All AEO-S IT requirement areas", though the register
         carries no AEO or HMRC text. Its AEO/AEO-S cell is now N/A."""
         lines = self._lines(self.COMPLIANCE_MATRIX)
@@ -28026,7 +28026,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
 
     # -- "AEO status is granted by HMRC".
     def test_uk_annex_states_what_held_sections_hold(self):
-        """In the earlier repository, a correction removed "AEO status is
+        """In the past, a correction removed "AEO status is
         granted by HMRC" as beyond sections 1, 2 and 11, but held section 12.7
         says "HMRC would not have granted the" / "AEO" / " status if the
         correct and complete information was provided in the application"
@@ -28064,7 +28064,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
         """Section 1.1 (held introduction line 22) says the UK AEO Programme
         is based on the WCO SAFE Framework standards, so a line saying the
         UK or HMRC programme's relationship to the Framework is not
-        confirmed is false. The class-wide probe of the earlier repository
+        confirmed is false. The class-wide probe of an earlier version
         found two: the UK annex's programme context and the UK
         self-assessment's Annex IV element F row. Across every taxonomy
         document and each directory README, no cell or clause that names the
@@ -28155,7 +28155,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
         or, at the latest, within 14 calendar days, using the C122 form
         (lines 53 to 57). So a line saying HMRC incident notification or
         notification of changes is not confirmed, not named or absent for
-        AEO-S is false. The class-wide probe of the earlier repository found
+        AEO-S is false. The class-wide probe of an earlier version found
         nine lines in six files: the supply chain matrix's domain lead-in,
         Incident Reporting to Authority cell, IT comparison lead-in and
         Notification to customs authority cell, the CTPAT IT register's IT-5
@@ -28229,7 +28229,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
         "attribution with HMRC before relying on it.")
 
     def test_gap_template_attributes_to_aeo_s_only_what_is_held(self):
-        """In the earlier repository, the gap template attributed manifest
+        """In the past, the gap template attributed manifest
         and bill of lading accuracy to AEO-S and marked its customs
         compliance history "(mandatory)" with no citation. Sections 1.4,
         7.1, 8.1, 8.7, 9.1 and 9.2 hold the cited rows. Each AEO-S
@@ -28298,7 +28298,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
 
     # -- MSC register "via HMRC" verification route.
     def test_msc_register_names_no_hmrc_verification_route(self):
-        """In the earlier repository, the MSC register verified partner
+        """In the past, the MSC register verified partner
         AEO-S status "via HMRC" as if a held route existed. The BP-3 row and
         the Business Partner Security supplement now say the route is not
         confirmed by a held source; the supplement also gives section 11.13
@@ -28344,7 +28344,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
     _MSC_STATUS_VALUES = ("Implemented", "Not assessed")
 
     def test_msc_register_status_rule_defines_the_values_it_uses(self):
-        """In the earlier repository, a status legend of the MSC register's own
+        """In the past, a status legend of the MSC register's own
         (Implemented, Partially implemented) gave way to the register's status
         rule; that legend and its Partially implemented value do not return.
         The register carries the rule paragraph once, with its exact text
@@ -28386,7 +28386,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
     )
 
     def test_section_12_2_self_assessment_is_recommended_not_denied(self):
-        """In the earlier repository, the UK annex said "The held HMRC
+        """In the past, the UK annex said "The held HMRC
         criteria name no periodic self-assessment or self-assessment
         submission", and the UK procedure's purpose and framework row said
         the criteria name no annual or periodic self-assessment (the row
@@ -28494,7 +28494,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
                            SUPPLY_MATRIX)
 
     def test_section_11_silence_on_it_cites_section_8(self):
-        """In the earlier repository, the UK annex, the UK procedure, the
+        """In the past, the UK annex, the UK procedure, the
         CTPAT IT register, the gap template and the supply chain matrix
         inferred from section 11's silence that HMRC sets no IT control,
         and made every IT control the organization's own scoping. Section
@@ -28512,7 +28512,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
         cell cites sections 1.4 and 8.1. The compliance matrix coverage
         note stays routed to a planned later change (_SECTION_8_ROUTED).
 
-        In the earlier repository, the check that each section 11 statement
+        In the past, the check that each section 11 statement
         has its section 8.1 pointer had become a check that each carrier
         document has one such paragraph, so deleting the pointer sentence
         from supply matrix line 72 passed; the check was made per paragraph
@@ -28531,7 +28531,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
         a new statement of section 11's silence elsewhere is left to
         review.
 
-        In the earlier repository, the section 8.1 citation could stand
+        In the past, the section 8.1 citation could stand
         anywhere in the paragraph, and supply matrix line 46 cites §8.1 a
         second time, for customs declarations submitted by third parties,
         so deleting its IT pointer clause passed. Each pin now names its
@@ -28586,7 +28586,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
                          "✓ (§1.4, §8.1)")
 
     def test_no_document_gives_an_unheld_basis(self):
-        """In the earlier repository, the international basis guard
+        """In the past, the international basis guard
         (ProgrammeClaimsTests._unheld_basis_clauses) read only the
         inventory lines, so "The WCO SAFE Framework is the international
         basis of PIP." added to the supply chain matrix passed every test.
@@ -28603,7 +28603,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
         self.assertEqual(found, [])
 
     def test_claim_units_read_wrapped_paragraphs(self):
-        """In the earlier repository, the claim units were physical lines,
+        """In the past, the claim units were physical lines,
         so a claim wrapped across lines evaded the clause checks, as "HMRC
         incident notification is" / "not confirmed by a held source." did.
         Paragraphs are now assembled first (_paragraphs): the wrapped and
@@ -28670,7 +28670,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
                          [(1, "a b"), (4, "| r |"), (5, "c\\"), (6, "d")])
 
     def test_claim_units_read_wrapped_blockquotes(self):
-        """In the earlier repository, _paragraphs flushed at every
+        """In the past, _paragraphs flushed at every
         blockquote line, so the quoted "HMRC incident notification is" /
         "not confirmed by a held source." stayed two units and passed.
         Consecutive lines of one blockquote paragraph are now one unit with
@@ -28911,7 +28911,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
                 for unit in cls._register_units(rel, text)]
 
     def test_register_units_carry_the_heading_chain(self):
-        """In the earlier repository, the word-list guard kept only the
+        """In the past, the word-list guard kept only the
         nearest heading, so a generic subheading under a UK heading cut
         the unit's UK tie. Each unit carries every ancestor heading from
         the outermost, and the document title. Under "## UK AEO-S" and
@@ -29124,8 +29124,8 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
                           (6, "code", ("# T",)), (9, "para", ("# T",))])
 
     def test_register_units_end_a_unit_at_each_fence_line(self):
-        """_paragraphs does not end a paragraph at a fence line, so in the
-        earlier repository prose directly under a closing fence joined the
+        """_paragraphs does not end a paragraph at a fence line, so in the past
+        prose directly under a closing fence joined the
         code unit, and a fence directly under prose joined the prose unit,
         as at security/sop-security-ticket-reporting-scheme.md lines 33 and
         34. In the register parser each opening fence line starts a unit
@@ -29234,7 +29234,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
         and the UK procedure's first System protection row (line 118) carry
         their full heading chains, title, header row and row label, and the
         supply chain matrix's two programme tables (header rows at lines 48
-        and 89, at lines 48 and 76 in the earlier repository) have exactly
+        and 89, at lines 48 and 76 in the past) have exactly
         one UK column, AEO-S (UK), and not AEO (EU). The annex's header row
         (line 40) is a unit of kind "header", and though its first cell
         names AEO-S, that cell heads the row-label column, so row 42 has no
@@ -29311,7 +29311,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
         return parts
 
     def test_uk_terms_match_every_uk_form(self):
-        """In the earlier repository, the word-list guard's UK column list
+        """In the past, the word-list guard's UK column list
         (AEO-S, HMRC and AEO (UK) only) and its anchor list differed, so an
         "AEO UK" column was not a UK column. The headers UK AEO, AEO UK,
         UK-AEO and AEO-UK are each a UK column. "Under AEO UK, IT security
@@ -29413,7 +29413,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
     def test_held_sections_name_no_unsupported_route(self):
         """The removed or reworded claims rest on no held section: none of the
         seven held sections names CDS, CHIEF, Trusted Smart Freight, a portal
-        or a manifest. In the earlier repository, this test also checked that
+        or a manifest. In the past, this test also checked that
         no held section calls AEO mandatory; that check was dropped because it
         guarded the reading that customs compliance is not a required AEO-S
         criterion, which sections 1.4 and 7.1 contradict. The record keeping
@@ -29450,7 +29450,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
     # (held extracts searched, pattern, the (extract, LF line) pairs the
     # pattern may and must match, sample lines the pattern matches). The
     # patterns and allowed lines start from those of the earlier word-list
-    # guard's _HELD_ABSENCES. In the earlier repository, four of them were
+    # guard's _HELD_ABSENCES. In the past, four of them were
     # kept here and called the only checks behind the kept statements,
     # though the other five back kept statements too. Those five now stand
     # here with their earlier patterns, the business continuity and
@@ -29558,7 +29558,7 @@ class HmrcHandbookClaimsTests(unittest.TestCase):
                       if pattern.search(line))
 
     def test_held_sections_bear_out_kept_absences(self):
-        """In the earlier repository, this test kept four absences of the
+        """In the past, this test kept four absences of the
         removed word-list guard (its _HELD_ABSENCES) over the held text
         and called them the only checks behind the kept corpus statements.
         That was wrong: the other five back kept statements too, and

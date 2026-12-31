@@ -2,8 +2,8 @@
 
 **Document Title:** Privacy Impact and Cross-Border Transfer Procedure\
 **Document Type:** Procedure\
-**Version:** 3.2.0\
-**Date:** 2026-12-30\
+**Version:** 3.3.0\
+**Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/template-dpia.md`](template-dpia.md), [`privacy/template-transfer-impact-assessment.md`](template-transfer-impact-assessment.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md), [`security/policy-information-security.md`](../security/policy-information-security.md), [`governance/standard-records-retention-and-destruction.md`](../governance/standard-records-retention-and-destruction.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), [`governance/register-role-authority.md`](../governance/register-role-authority.md), [`governance/policy-exception-and-risk-acceptance-management.md`](../governance/policy-exception-and-risk-acceptance-management.md), [`privacy/annex-privacy-jurisdiction-index.md`](annex-privacy-jurisdiction-index.md), [`privacy/register-cross-border-data-flow.md`](register-cross-border-data-flow.md), [`privacy/jurisdictions/annex-privacy-china.md`](jurisdictions/annex-privacy-china.md), [`privacy/jurisdictions/annex-privacy-european-union.md`](jurisdictions/annex-privacy-european-union.md)\
@@ -38,12 +38,14 @@ This procedure defines the process for conducting Privacy Impact Assessments (PI
 
 | Role | Responsibility |
 |---|---|
-| Data Protection Officer (DPO) | Accountable for ensuring that PIAs and cross-border transfer reviews are completed in compliance with global privacy laws. |
+| Executive Committee | Accountable for PIAs and cross-border transfer reviews that comply with global privacy laws. |
+| CIO | Carries out this work; the CIO's team prepares the PIAs and the transfer assessments; approves in writing a transfer to a jurisdiction that lacks adequate protection (Step 5.1). |
+| Data Protection Officer (DPO) | Advises on PIAs and cross-border transfer reviews and checks that they are completed in compliance with global privacy laws. |
 | CISO | Ensures that technical and organizational measures are implemented to mitigate identified risks. |
 | AIGC | Reviews AI-related impact assessments for ethical, transparency, and accountability alignment. |
 | Enterprise Risk Committee (ERC) | Oversight forum for high-risk processing activities; reviews escalations and monitors residual-risk acceptance decisions taken by the Executive Committee. |
 
-High-risk processing activities require DPO review and, where residual risk is accepted, Executive Committee acceptance per the canonical chain in [`governance/policy-exception-and-risk-acceptance-management.md`](../governance/policy-exception-and-risk-acceptance-management.md).
+High-risk processing activities require DPO review. Where the residual risk remains high or critical, or the DPO advises against the data use, the Executive Committee decides, with a written reason (Step 5.1). It accepts a risk per the canonical chain in [`governance/policy-exception-and-risk-acceptance-management.md`](../governance/policy-exception-and-risk-acceptance-management.md).
 
 ---
 
@@ -112,17 +114,17 @@ PIPL governs outbound transfer of personal information from China through a thre
 | Number of individuals whose sensitive personal information goes abroad, cumulative from 1 January of the current year | Count |
 | Is it necessary to send the personal information abroad on one of these grounds (Article 5(1) to (3) of the 2024 Provisions): to conclude or perform a contract to which the individual is a party; for cross-border HR management of employees under lawfully formulated labour rules and lawfully concluded collective contracts; or in an emergency, to protect the life, health, or property of a natural person? | Yes / No, with the ground and its evidence |
 
-The controller's confirmed CIIO status (Step A; Cybersecurity Law Article 33) OR "important data" presence forces the CAC Security Assessment mechanism regardless of volume, unless an exemption in Articles 3 to 6 of the 2024 Provisions applies (Article 7 of those Provisions). No Article 5 exemption covers important data, and the volume exemption (Article 5(4)) does not cover a CIIO.
+The controller's confirmed CIIO status (Step A; Cybersecurity Law Article 33) OR "important data" presence forces the CAC Security Assessment mechanism regardless of volume, unless an exemption in Articles 3 to 6 of the 2024 Provisions applies (Article 7 of those Provisions). No Article 5 exemption covers important data, and the volume exemption (Article 5(4)) does not cover a CIIO. **CIIO, the organization's own rule:** Whether a CIIO may use any of these exemptions is a question for a lawyer for Chinese law: ask one now. Until the lawyer has answered, a CIIO uses none of them and passes the full CAC Security Assessment for every transfer of personal information or important data.
 
 **Step B: Mechanism selection (PIPL Article 38).** Select the lowest-burden applicable mechanism. A transfer that meets any condition of the CAC Security Assessment row needs that assessment, also where it meets the Standard Contract row too, unless Articles 3 to 6 of the 2024 Provisions provide otherwise (Articles 7 and 8 of those Provisions). All volumes in the table are numbers of individuals, cumulative from 1 January of the current year; its article numbers are those of the 2024 Provisions. For details, and for the duties that apply whatever the mechanism, see [Cross-border transfer mechanisms in the China annex](jurisdictions/annex-privacy-china.md#cross-border-transfer-mechanisms):
 
 | Volume / category | Required mechanism |
 |---|---|
 | Safe-harbor (CAC 2024 Provisions): below 100,000 non-sensitive in calendar year, no sensitive, non-CIIO, no important data | No formal mechanism required; document the safe-harbor analysis and the controller's PIA |
-| Safe-harbor (Article 5(1) to (3)): transfer necessary on a contract, HR, or emergency ground in Step A, no important data | No formal mechanism required; document the ground, why the transfer is necessary, and the controller's PIA |
-| Other exemptions: data from activities such as international trade, transport, academic cooperation, manufacturing, or marketing, with no personal information or important data (Article 3); personal information collected abroad and only processed in China, with no personal information or important data from China added (Article 4); data outside the negative list of a pilot free trade zone, sent by a handler in that zone (Article 6) | No formal mechanism required; document the exemption and, for personal information, the controller's PIA |
+| Safe-harbor (Article 5(1) to (3)): transfer necessary on a contract, HR, or emergency ground in Step A, no important data; not for a CIIO (Step A) | No formal mechanism required; document the ground, why the transfer is necessary, and the controller's PIA |
+| Other exemptions: data from activities such as international trade, transport, academic cooperation, manufacturing, or marketing, with no personal information or important data (Article 3); personal information collected abroad and only processed in China, with no personal information or important data from China added (Article 4); data outside the negative list of a pilot free trade zone, sent by a handler in that zone (Article 6); for a CIIO, see Step A | No formal mechanism required; document the exemption and, for personal information, the controller's PIA |
 | No exemption above and no condition of the CAC Security Assessment row met: 100,000 to fewer than 1,000,000 non-sensitive in calendar year (non-CIIO), OR sensitive personal information of fewer than 10,000 individuals in calendar year (non-CIIO) | **PIPL Standard Contract** signed with recipient + filing of signed contract and PIA with provincial-level CAC |
-| 1,000,000 or more non-sensitive in calendar year (non-CIIO), OR sensitive personal information of 10,000 or more individuals in calendar year, OR any transfer of personal information or important data by a CIIO, OR any transfer of "important data", in each case with no exemption above | **CAC Security Assessment** (mandatory); 3-year validity per 2024 Provisions |
+| 1,000,000 or more non-sensitive in calendar year (non-CIIO), OR sensitive personal information of 10,000 or more individuals in calendar year, OR any transfer of personal information or important data by a CIIO, OR any transfer of "important data", in each case with no exemption above (a CIIO uses none: Step A) | **CAC Security Assessment** (mandatory); 3-year validity per 2024 Provisions |
 | Same cases as the Standard Contract row | **Third-party certification** by a recognized professional institution (alternative to the Standard Contract, not to the CAC Security Assessment; Article 8) |
 
 **Step C: PIPL Article 39 separate consent.** Independent of the mechanism in Step B, and also for an exempt transfer (Article 10 of the 2024 Provisions), the controller must notify each data subject and obtain their **separate, informed consent** before the cross-border transfer. The notice and the consent record must include:
@@ -135,12 +137,14 @@ The controller's confirmed CIIO status (Step A; Cybersecurity Law Article 33) OR
 
 Article 39 consent is **separate** from any general processing consent under Article 13; bundling fails the Article 39 standard.
 
+Whether data may leave before the person has consented where a life is in danger is a question for a lawyer for Chinese law: ask one now. Until the lawyer has answered, no data leaves before the consent.
+
 **Step D: PIPL Article 40 CIIO and regulated-quantity obligations.** Where the controller is a CIIO or processes personal information at regulated quantities:
 
 | Obligation | Source |
 |---|---|
 | Personal information must be stored within the territory of the People's Republic of China by default | Article 40 sentence 1 |
-| Outbound transfer is permitted only where truly necessary and after passing a CAC security assessment, unless laws, administrative regulations, or CAC provisions (such as Articles 3 to 6 of the 2024 Provisions) waive the assessment | Article 40 sentence 2 |
+| Outbound transfer is permitted only where truly necessary and after passing a CAC security assessment, unless laws, administrative regulations, or CAC provisions (such as Articles 3 to 6 of the 2024 Provisions) waive the assessment; the organization's own rule for a CIIO stands in Step A | Article 40 sentence 2 |
 | For any controller: where a treaty or agreement that China has concluded or joined sets conditions for the transfer, those conditions may be followed | Article 38 paragraph 2 |
 
 The Cybersecurity Law of China leaves the specific scope of, and the security protection measures for, critical information infrastructure to the State Council (关键信息基础设施的具体范围和安全保护办法由国务院制定, Cybersecurity Law Article 33; English rendering of the Chinese text, which is authoritative) and does not say who identifies a particular operator as a CIIO, so the controller confirms its CIIO status directly before relying on any non-CIIO threshold or exemption in Step B. The 2024 Provisions do not exempt CIIOs from Article 40's domestic-storage default.
@@ -154,7 +158,7 @@ The Cybersecurity Law of China leaves the specific scope of, and the security pr
 | Maintain the chosen mechanism's evidence (security-assessment report, signed Standard Contract, certification, or safe-harbor analysis) | Throughout the transfer |
 | Re-assess the volume thresholds | At least quarterly (volumes accumulate from 1 January of the current year; threshold crossings trigger mechanism upgrade) |
 | Extend or re-conduct the security assessment | Where nothing requires a new assessment, apply for an extension within the 60 working days before the 3-year validity expires (Article 9 of the 2024 Provisions); re-conduct on material change to processing |
-| Where a data security incident has occurred or may occur in the transfer, take remedial measures and report to the CAC office at provincial level or above and to the other competent departments (Article 11 of the 2024 Provisions; for other incident duties, see the China annex) | Promptly |
+| Where a data security incident has occurred or may occur in the transfer, take remedial measures and report to the CAC office at provincial level or above and to the other competent departments (Article 11 of the 2024 Provisions; for other incident duties, see the China annex). For a personal data breach, the DPO sends the report, as section 2.3 of the [Data Protection and Privacy Breach Response Procedure](procedure-data-protection-and-privacy-breach-response.md) sets. For an incident without personal data, the CISO sends it, and Legal Counsel approves the text (note 4 in section 6.1 of the [Security Incident Response Procedure](../security/procedure-security-incident-response.md)) | Promptly |
 | Update Article 39 consent | On material change to recipient, purpose, method, or categories |
 | Cross-reference China annex | On amendments to PIPL, DSL, or CAC implementing regulations |
 
@@ -194,14 +198,15 @@ This step has **two distinct pathways**: an internal governance pathway and a re
 
 - The DPO reviews all completed PIAs and transfer assessments. The DPO's advice is always recorded.
 - Whoever is responsible for the data use approves its assessment, except where the Executive Committee decides (last point).
-- For AI systems or high-risk processing, the AIGC conducts additional review per ISO/IEC 42005:2025 and EU AI Act Annex IV.
-- If residual risk remains **high**, or the DPO advises against the data use, the DPO provides a written advisory opinion and the Executive Committee decides before go-live, with a written reason. Accepting a high residual risk also needs Legal Counsel sign-off (the ERC monitors the escalation).
+- For AI systems or high-risk processing, the AIGC conducts additional review per ISO/IEC 42005:2025. For a high-risk AI system under the EU AI Act, this review also looks at three points: the technical documentation (Annex IV), as far as the organization has it; whether the DPIA uses the information that the provider gives under Article 13 (Article 26(9)); and whether a fundamental rights impact assessment is due (Article 27; see the [Integrated AI and Privacy Assessment Procedure](../ai/procedure-integrated-ai-and-privacy-assessment.md)).
+- A transfer to a jurisdiction that lacks adequate protection starts only with additional safeguards and the written approval of the CIO (section 4.6 of the [Privacy and Data Governance Policy](policy-privacy-and-data-governance.md)). The CIO's team prepares the transfer assessment and the safeguards for this approval, and the DPO checks them. The CIO gives or refuses the approval in writing. Where the Executive Committee decides (last point), its decision takes the place of this approval.
+- If residual risk remains **high** or **critical**, or the DPO advises against the data use, the DPO provides a written advisory opinion and the Executive Committee decides before go-live, with a written reason. Accepting a high or critical residual risk also needs Legal Counsel sign-off (the ERC monitors the escalation).
 
 This is the organization's internal governance check. It is necessary but not sufficient where the Article 36 regulatory pathway in Step 5.2 also applies.
 
 #### Step 5.2: GDPR Article 36 prior consultation with the supervisory authority (regulatory)
 
-**Trigger.** Article 36(1) requires the controller to consult the supervisory authority prior to processing where a DPIA conducted under Article 35 indicates that the processing would result in a **high risk to the rights and freedoms of natural persons in the absence of measures taken by the controller to mitigate the risk**. In operational terms, if the DPIA's *residual* risk after the controller's planned mitigations remains **high**, Article 36 prior consultation is mandatory before processing begins.
+**Trigger.** Article 36(1) requires the controller to consult the supervisory authority prior to processing where a DPIA conducted under Article 35 indicates that the processing would result in a **high risk to the rights and freedoms of natural persons in the absence of measures taken by the controller to mitigate the risk**. In operational terms, if the DPIA's *residual* risk after the controller's planned mitigations remains **high** or **critical**, Article 36 prior consultation is mandatory before processing begins. The level Critical is this procedure's own; for Article 36, it counts as a high risk.
 
 The Article 36 trigger is distinct from the internal Step 5.1 trigger. The internal trigger is the organization's risk-appetite threshold for executive escalation; the Article 36 trigger is the regulatory threshold for supervisory-authority consultation. A processing activity may trigger one, the other, or both.
 
@@ -216,19 +221,19 @@ The Article 36 trigger is distinct from the internal Step 5.1 trigger. The inter
 | The DPIA report itself | (e) |
 | Any other information requested by the supervisory authority | (f) |
 
-**Timeline (Article 36(2)).** The supervisory authority must provide written advice within **8 weeks** of receipt of the consultation request. The period may be extended by a **further 6 weeks** depending on the complexity of the intended processing; the supervisory authority must inform the controller of any extension within **1 month** of receipt of the request. **During the consultation period, the controller must not commence the processing.**
+**Timeline (Article 36(2)).** The supervisory authority must provide written advice where it is of the opinion that the intended processing would infringe the GDPR, in particular where the controller has insufficiently identified or mitigated the risk. It does so within **up to 8 weeks** of receipt of the consultation request. The period may be extended by **6 weeks**, taking into account the complexity of the intended processing; the supervisory authority must inform the controller of any extension within **1 month** of receipt of the request, with the reasons for the delay. These periods may be suspended until the supervisory authority has obtained the information that it asked for. The GDPR does not say that silence is an approval. **During the consultation period, the controller must not commence the processing.**
 
-**Supervisory authority powers.** The supervisory authority may (a) issue written advice (the default); or (b) exercise the corrective powers in Article 58 (warnings, orders, processing bans, fines) where the supervisory authority is of the opinion that the intended processing would infringe the GDPR.
+**Supervisory authority powers.** Where the supervisory authority is of the opinion that the intended processing would infringe the GDPR, it must give the written advice above, and may also use any of its powers in Article 58 (for example warnings, orders, processing bans, fines).
 
 **Interaction with the internal escalation pathway (Step 5.1).** The order of operations for a processing activity that triggers both pathways:
 
 1. DPIA complete with residual-risk assessment.
-2. Where residual risk is high, the DPO initiates Article 36 prior consultation with the lead supervisory authority (per the one-stop-shop mechanism for cross-border processing, or with each affected supervisory authority for processing not subject to the one-stop-shop).
-3. Supervisory authority responds with written advice or corrective measures within the Article 36(2) timeline.
+2. Where residual risk is high or critical, the DPO initiates Article 36 prior consultation with the lead supervisory authority (per the one-stop-shop mechanism for cross-border processing, or with each affected supervisory authority for processing not subject to the one-stop-shop).
+3. Where the supervisory authority finds that the processing would infringe the GDPR, it responds with written advice, and with corrective measures where it uses them, within the Article 36(2) timeline.
 4. Controller adjusts the processing per the supervisory authority's response, or decides to abandon the processing.
 5. Internal Executive Committee acceptance of the adjusted processing for go-live (Step 5.1).
 
-The Article 36 pathway is regulatory and external; the internal escalation pathway is governance and organizational. Both must be cleared before high-residual-risk processing begins.
+The Article 36 pathway is regulatory and external; the internal escalation pathway is governance and organizational. Both must be cleared before processing with a high or critical residual risk begins.
 
 **Non-EU equivalents.** Other jurisdictions have analogous prior-consultation regimes; consult the per-jurisdiction triggers and timelines in [`privacy/annex-privacy-jurisdiction-index.md`](annex-privacy-jurisdiction-index.md). Notable example: UK GDPR Article 36 (the post-Brexit retained prior-consultation provision). Most non-EU regimes rely on impact-assessment duties rather than a mandatory prior-consultation step: under LGPD Article 38 the ANPD may require a data-protection impact report (RIPD) for high-risk processing, and PIPL Article 55 requires an internal personal-information protection impact assessment before sensitive-data or automated-decision processing (PIPL's cross-border transfer mechanisms, including the CAC security assessment, sit in Articles 38 to 40). The trigger thresholds, content requirements, and timelines vary by regime.
 
@@ -238,7 +243,7 @@ Both pathways must be evidenced. Records retained per Step 6:
 
 | Pathway | Required records |
 |---|---|
-| Step 5.1 (internal escalation) | ERC meeting minutes recording the high-residual-risk processing; the DPO's written advisory opinion; Legal Counsel sign-off memo; residual-risk acceptance signature by the Executive Committee |
+| Step 5.1 (internal escalation) | For every assessment, the DPO's advice and the approval of whoever is responsible for the data use, or the decision of the Executive Committee. Where the Executive Committee decides, also: ERC meeting minutes recording the processing with a high or critical residual risk; the DPO's written advisory opinion; the written reason for the decision; for an accepted high or critical risk, the Legal Counsel sign-off memo and the acceptance signature by the Executive Committee; for a transfer to a jurisdiction that lacks adequate protection, the written approval of the CIO or the decision of the Executive Committee |
 | Step 5.2 (Article 36 prior consultation) | Article 36(3) consultation packet as sent to the supervisory authority; supervisory authority's written response (advice or corrective measures); the controller's response to the supervisory authority (adjustments made or decision to abandon); evidence of adjustment to processing prior to go-live |
 
 ---
@@ -281,7 +286,9 @@ Processing of children's personal data requires enhanced safeguards including ve
 |---|---|
 | Privacy Impact Assessment Requirements | ISO/IEC 27701:2025 Annex A.1.2.6 |
 | Data Protection Impact Assessments | GDPR Article 35 |
-| Conformity Assessment Information Requirements | EU AI Act Annex IV |
+| Technical Documentation of High-Risk AI Systems | EU AI Act Annex IV |
+| Use of the Provider's Information for the DPIA (Article 26(9)) | EU AI Act |
+| Fundamental Rights Impact Assessment (Article 27) | EU AI Act |
 | AI and automated-decision impact obligations (Canada) | Treasury Board Directive on Automated Decision-Making, section 6.1 (Algorithmic Impact Assessment; federal institutions subject to the Policy on Service and Digital and agents of Parliament); Quebec Law 25 (CQLR c. P-39.1) sections 3.3 and 12.1 (private sector) |
 | Privacy Impact and Risk Assessment Control | CSA CCM v4.1 DSP-09 |
 | Cross-Border Data Transfer Control | CSA CCM v4.1 DSP-10 |

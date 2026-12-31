@@ -2,8 +2,8 @@
 
 **Document Title:** Key Escrow and Recovery Procedure\
 **Document Type:** Procedure\
-**Version:** 2.1.0\
-**Date:** 2026-12-29\
+**Version:** 2.2.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-encryption-and-key-management.md`](policy-encryption-and-key-management.md), [`security/framework-cryptographic-key-lifecycle.md`](framework-cryptographic-key-lifecycle.md), [`security/procedure-cryptographic-key-operations.md`](procedure-cryptographic-key-operations.md), [`security/standard-privileged-access-management.md`](standard-privileged-access-management.md), [`security/standard-endpoint-hardening.md`](standard-endpoint-hardening.md), [`security/procedure-access-control.md`](procedure-access-control.md), [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md), [`security/procedure-onboarding-and-offboarding.md`](procedure-onboarding-and-offboarding.md), [`resilience/procedure-backup-and-recovery.md`](../resilience/procedure-backup-and-recovery.md), [`security/roadmap-post-quantum-cryptography.md`](roadmap-post-quantum-cryptography.md)\
@@ -62,7 +62,7 @@ The category determines the escrow design (for the keys in the category that may
 | Versioning | Multiple versions retained where rotation is mid-roll-out. A superseded data-encryption key version is purged only after the data it protects has been re-encrypted under the new version or destroyed (NIST SP 800-57 Part 1 Rev. 5, section 5.3.6), not merely after the rotation window. It is also kept while a legal hold or investigation covers data still encrypted under it, such as a backup or export ([Cryptographic Key Operations Procedure](procedure-cryptographic-key-operations.md), section 7.1). A credential (service-account secret, API key) is purged once rotation completes and dependents no longer reference it |
 | Access | Secrets accessed by service identities at runtime; human access restricted to break-glass scenarios |
 | Backup | Per the platform's documented backup model; recovery tested |
-| Compromise handling | Compromised secret rotated immediately; not recovered |
+| Compromise handling | Compromised secret rotated immediately, except where people's safety or care comes first ([Cryptographic Key Operations Procedure](procedure-cryptographic-key-operations.md), section 6.1); not recovered |
 
 ### Category 3 escrow
 
@@ -82,7 +82,7 @@ The category determines the escrow design (for the keys in the category that may
 | --- | --- | --- |
 | User locked out of their own encrypted device | Category 1 | IT service desk per the documented self-service workflow |
 | Departed employee's encrypted device requires recovery of business-critical data | Category 1 | Request by HR or IT Operations; CISO or delegate approval; Legal Counsel notified |
-| Investigation requires access to a specific user's encrypted material under documented lawful basis | Category 1 | Request by the investigator; Legal Counsel approval; Data Protection Officer approval; investigation per the security incident response procedure |
+| Investigation requires access to a specific user's encrypted material under documented lawful basis | Category 1 | Request by the investigator; Legal Counsel approval; approval of whoever is responsible for the data use, who is not the investigator, with the Data Protection Officer's advice recorded; where the residual risk to individuals remains high or critical, or the Data Protection Officer advises against the recovery, the Executive Committee decides instead of that person, with a written reason (Step 5.1 of the [Privacy Impact and Cross-Border Transfer Procedure](../privacy/procedure-privacy-impact-and-cross-border-transfer.md)); investigation per the security incident response procedure |
 | Service-account secret loss preventing automated workflow | Category 2 | Request by the service owner; approval per the Category 2 routine row of the dual-control matrix in Section 4; secret rotated rather than recovered where rotation is feasible |
 | Material customer-impacting outage where a known secret is the blocker | Category 2 | Request by the responder performing the recovery; approval by a different person: the Incident Commander or, for security P1 and P2 before an Incident Commander is assigned, the interim technical authority (Security Incident Response Procedure §2.2), or, for a security P3 or P4 with no Incident Commander assigned, the CISO or delegate, or, for an outage handled as an IT operations incident under the IT Service Management Framework, the CIO or CISO; an Incident Coordinator, where appointed, coordinates only and does not approve the recovery |
 | Production payment-related key requires recovery (lost or corrupted) | Category 3 | Joint approval by CISO and CIO and Finance; PCI DSS implications reviewed |
@@ -99,7 +99,7 @@ Recovery is the exception; rotation is the default. Where rotation is feasible w
 | --- | --- |
 | Category 1 routine self-service | Single authorized role with logged action; user-side authentication |
 | Category 1 departed-employee recovery | Two roles: requester (HR or IT Operations) and approver (CISO or delegate); logged action |
-| Category 1 investigation recovery | Three approvals: requester (investigator), Legal Counsel, Data Protection Officer; logged action |
+| Category 1 investigation recovery | Three approvals: requester (investigator), Legal Counsel, and whoever is responsible for the data use or, where Section 3 says so, the Executive Committee; the Data Protection Officer's advice recorded; logged action |
 | Category 2 routine | Two roles: requester (service owner) and approver (security operations lead); logged action |
 | Category 2 incident | Documented within the incident timeline; two roles: the responder performing the recovery as requester and, as approver, a different person: the Incident Commander or, for security P1 and P2 before an Incident Commander is assigned, the interim technical authority (Security Incident Response Procedure §2.2), or, for a security P3 or P4 with no Incident Commander assigned, the CISO or delegate, or, for an outage handled as an IT operations incident under the IT Service Management Framework, the CIO or CISO; logged action; an Incident Coordinator, where appointed, coordinates only and does not approve the recovery |
 | Category 3 | Joint approval by CISO and CIO, with Finance also approving a production payment-related key; documented ceremony with at minimum three custodians and one independent observer; recorded and retained per the cryptographic policy |

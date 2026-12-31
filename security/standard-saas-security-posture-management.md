@@ -2,8 +2,8 @@
 
 **Document Title:** SaaS Security Posture Management Standard\
 **Document Type:** Standard\
-**Version:** 1.1.0\
-**Date:** 2026-12-30\
+**Version:** 1.2.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/policy-identity-and-access-management.md`](policy-identity-and-access-management.md), [`security/standard-data-classification-and-handling.md`](standard-data-classification-and-handling.md), [`security/standard-data-loss-prevention.md`](standard-data-loss-prevention.md), [`operations/standard-cloud-security-configuration-baseline.md`](../operations/standard-cloud-security-configuration-baseline.md), [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](../supply-chain/standard-supplier-security-and-privacy-assurance.md), [`supply-chain/procedure-supplier-ongoing-monitoring.md`](../supply-chain/procedure-supplier-ongoing-monitoring.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md), [`security/policy-byod.md`](policy-byod.md)\
@@ -78,7 +78,7 @@ The configuration baseline is captured per application; deviation requires risk 
 | --- | --- |
 | Posture management capability | SSPM tooling deployed against Tier 1 and Tier 2 SaaS; manual posture verification for Tier 3 |
 | Drift detection | Configuration drift from baseline detected and alerted within the SLA defined per tier |
-| Remediation SLA | High-risk drift on a platform that the Cloud Security Configuration Baseline covers (section 2): treated as a P2 incident and remediated within 48 hours, as section 7 of that baseline sets. Otherwise: Tier 1 drift remediated within 5 business days; Tier 2 within 10 business days; Tier 3 within 20 business days |
+| Remediation SLA | High-risk drift on a platform that the Cloud Security Configuration Baseline covers (section 2): treated as a P2 incident and remediated within 48 hours, as section 7 of that baseline sets. High-risk drift, as that section describes it, in any other Tier 1 application: also remediated within 48 hours. Otherwise: Tier 1 drift remediated within 5 business days; Tier 2 within 10 business days; Tier 3 within 20 business days |
 | Posture report | Quarterly posture report per Tier 1 and Tier 2 application reviewed by the application owner and the security architecture function |
 | Trend monitoring | Drift frequency per application is a leading indicator of configuration discipline; trend reviewed at the annual application review |
 | User-onboarded automations | Tracking of user-created automations (Power Automate flows, Zapier, native automation) where they can affect data movement |

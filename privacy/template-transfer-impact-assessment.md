@@ -2,8 +2,8 @@
 
 **Document Title:** Transfer Impact Assessment (TIA) Template\
 **Document Type:** Template\
-**Version:** 1.2.0\
-**Date:** 2026-12-30\
+**Version:** 1.3.0\
+**Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](procedure-privacy-impact-and-cross-border-transfer.md), [`privacy/register-cross-border-data-flow.md`](register-cross-border-data-flow.md), [`privacy/template-dpia.md`](template-dpia.md), [`privacy/template-record-of-processing-activities.md`](template-record-of-processing-activities.md), [`privacy/standard-pseudonymization-and-anonymization.md`](standard-pseudonymization-and-anonymization.md), [`privacy/jurisdictions/annex-privacy-european-union.md`](jurisdictions/annex-privacy-european-union.md), [`privacy/charter-privacy-management-programme.md`](charter-privacy-management-programme.md)\
@@ -123,13 +123,13 @@ Where the importer is in breach of the Standard Contractual Clauses or cannot co
 | --- | --- |
 | Overall verdict | The transfer may proceed under the Article 46 tool (with the committed supplementary measures) / may not proceed and is paused or suspended. |
 | Committed supplementary measures | The measures relied on in Section 4 that must be implemented and maintained. |
-| Residual risk and its acceptance | Any residual risk after the measures. If it remains high, before the transfer starts: the DPO's written advisory opinion, acceptance by the Executive Committee, and sign-off by Legal Counsel ([transfer procedure](procedure-privacy-impact-and-cross-border-transfer.md), Step 5.1). Acceptance cannot replace essentially equivalent protection: without that, the transfer does not proceed. |
+| Residual risk and its acceptance | Any residual risk after the measures. If it remains high, before the transfer starts: the DPO's written advisory opinion, acceptance by the Executive Committee with a written reason, and sign-off by Legal Counsel. If the DPO advises against the transfer: the DPO's written advisory opinion and the decision of the Executive Committee with a written reason ([transfer procedure](procedure-privacy-impact-and-cross-border-transfer.md), Step 5.1). Acceptance cannot replace essentially equivalent protection: without that, the transfer does not proceed. |
 | Record of Processing Activities reference | The activity identifier this TIA is linked from. |
 | Cross-border data flow register reference | The register entry whose TIA-reference field points to this assessment. |
 | Assessor | Role that completed the TIA. |
 | Date completed | |
 | DPO review | Date of DPO review and the DPO's opinion on whether the transfer may proceed. |
-| Approver | Role with authority to approve the transfer on the basis of this TIA. Where a high residual risk is accepted, this is the Executive Committee (Step 5.1). For other transfers, the procedure requires the DPO's review but names no approver: enter the role to which your organization has given this authority. |
+| Approver | Role with authority to approve the transfer on the basis of this TIA. Where the residual risk remains high, or the DPO advises against the transfer, this is the Executive Committee (Step 5.1). For any other transfer to a jurisdiction that lacks adequate protection, it is the CIO, in writing (Step 5.1). For the rest, it is whoever is responsible for the data use (Step 5.1). |
 | Date approved | |
 | Date of next scheduled review | Per Section 6; for every transfer, also one rated Low or Medium. |
 

@@ -24,7 +24,7 @@ It FAILS if any of these exceeds its ceiling:
   3. DENSE RUN-ON: a sentence of more than --sentence-max words (default 45).
 Why 140 words: 4 sentences of about 35 words each, the length a plain-language summary
 sentence keeps to; the 45-word sentence ceiling is the one the per-change summaries used,
-which the earlier repository's drift (50 to 95-word sentences) was measured against. A
+which the earlier drift (50 to 95-word sentences) was measured against. A
 paragraph of 4 sentences at the ceilings passes; a fifth sentence, a 141st word or a 46th word
 in one sentence fails.
 

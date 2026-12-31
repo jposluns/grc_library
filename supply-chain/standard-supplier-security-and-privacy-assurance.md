@@ -2,8 +2,8 @@
 
 **Document Title:** Supplier Security and Privacy Assurance Standard\
 **Document Type:** Standard\
-**Version:** 1.2.0\
-**Date:** 2026-12-30\
+**Version:** 1.3.0\
+**Date:** 2026-12-31\
 **Owner:** Supplier Risk Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`supply-chain/README.md`](README.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](framework-supplier-and-cloud-governance.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md), [`supply-chain/procedure-supplier-due-diligence.md`](procedure-supplier-due-diligence.md), [`supply-chain/procedure-supplier-audit.md`](procedure-supplier-audit.md), [`supply-chain/procedure-supplier-onboarding-security-review.md`](procedure-supplier-onboarding-security-review.md), [`supply-chain/procedure-supplier-ongoing-monitoring.md`](procedure-supplier-ongoing-monitoring.md), [`supply-chain/template-supplier-security-questionnaire.md`](template-supplier-security-questionnaire.md), [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md), [`security/policy-information-security.md`](../security/policy-information-security.md), [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md)\
@@ -57,7 +57,7 @@ The tier classification in [`risk/standard-third-party-and-supply-chain-risk.md`
 |---|---|---|
 | Information security policy | Documented and board-approved | Policy document |
 | Access control: least privilege | Documented procedures | Policy; access review evidence |
-| Vulnerability management: critical patches within 60 days | Documented process | Self-attestation or scan summary |
+| Vulnerability management: critical patches within 7 days, high within 30 days | Documented process | Self-attestation or scan summary |
 | Incident response: documented procedure | Written IRP | IRP document |
 | Incident notification | Within 24 hours; also within 24 hours of becoming aware of any incident, or suspected incident, that touches organization data or services | Contractual obligation |
 | Penetration testing | Annual or most recent within 18 months | Attestation letter or abbreviated report |

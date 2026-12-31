@@ -2,11 +2,11 @@
 
 **Document Title:** AI Security and Risk Standard\
 **Document Type:** Standard\
-**Version:** 1.2.0\
-**Date:** 2026-12-29\
+**Version:** 1.3.0\
+**Date:** 2026-12-31\
 **Owner:** AI Security Maintainer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/procedure-ai-system-impact-assessment.md`](procedure-ai-system-impact-assessment.md), [`ai/template-ai-system-register.md`](template-ai-system-register.md), [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](../supply-chain/framework-supplier-and-cloud-governance.md), [`ai/register-ai-risk.md`](register-ai-risk.md), [`ai/guideline-ethical-ai-use.md`](guideline-ethical-ai-use.md), [`security/procedure-access-control.md`](../security/procedure-access-control.md), [`security/procedure-identity-management.md`](../security/procedure-identity-management.md), [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md), [`ai/standard-ai-human-oversight.md`](standard-ai-human-oversight.md)\
+**Related Documents:** [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/procedure-ai-system-impact-assessment.md`](procedure-ai-system-impact-assessment.md), [`ai/template-ai-system-register.md`](template-ai-system-register.md), [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](../supply-chain/framework-supplier-and-cloud-governance.md), [`ai/register-ai-risk.md`](register-ai-risk.md), [`ai/guideline-ethical-ai-use.md`](guideline-ethical-ai-use.md), [`security/procedure-access-control.md`](../security/procedure-access-control.md), [`security/procedure-identity-management.md`](../security/procedure-identity-management.md), [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md), [`ai/standard-ai-human-oversight.md`](standard-ai-human-oversight.md), [`security/standard-data-classification-and-handling.md`](../security/standard-data-classification-and-handling.md), [`governance/policy-exception-and-risk-acceptance-management.md`](../governance/policy-exception-and-risk-acceptance-management.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), [`governance/standard-records-retention-and-destruction.md`](../governance/standard-records-retention-and-destruction.md), [`risk/annex-ai-risk-methodology.md`](../risk/annex-ai-risk-methodology.md), [`risk/procedure-risk-assessment-methodology.md`](../risk/procedure-risk-assessment-methodology.md), [`ai/matrix-etsi-sai-baseline-alignment.md`](matrix-etsi-sai-baseline-alignment.md)\
 **Classification:** Public\
 **Category:** AI Governance\
 **Review Frequency:** 6 to 12 months and upon material AI threat, framework, or regulatory change\
@@ -64,13 +64,13 @@ Sections of the AI and Agentic Development Security Standard with no counterpart
 
 ### 4.1 Inventory and ownership
 
-1. Each AI system must be recorded in the AI System Register before production use.
+1. Each AI system must be recorded in the AI System Register before any use, a pilot included.
 2. Each AI system must have an assigned AI System Owner, Data Owner, Control Owner, and Supplier Owner where applicable.
 3. Each AI system must have a documented business purpose, approved use case, prohibited use conditions, lifecycle status, and review date.
 
 ### 4.2 Data governance
 
-1. Data used by the AI system must be classified before use.
+1. Data used by the AI system must be classified before use, in one of the five levels of the [Data Classification and Handling Standard](../security/standard-data-classification-and-handling.md): Public, Controlled, Internal, Confidential, or Restricted.
 2. Data provenance must be documented for training, fine-tuning, retrieval, prompt, inference, monitoring, and evaluation data.
 3. Data lineage must identify source, transformation, storage location, access path, retention period, and deletion method.
 4. Sensitive data must not be used unless authorized, risk-assessed, and controlled.
@@ -94,11 +94,15 @@ Sections of the AI and Agentic Development Security Standard with no counterpart
 
 ### 4.5 Model and data attack resistance
 
+The threats to the system are analyzed and the risks are treated before deployment, in the AI risk assessment ([AI-Specific Risk Methodology Annex](../risk/annex-ai-risk-methodology.md), "Integration with AI governance"), and again after each event in "AI risk review triggers" there. Each time, the effectiveness of the controls is rated and the residual risk is scored again (section 4.3 of the [Risk Assessment Methodology Procedure](../risk/procedure-risk-assessment-methodology.md)).
+
 Controls must address, proportionate to risk:
 
 - Prompt injection.
 - Indirect prompt injection.
 - Data poisoning.
+- Model poisoning, such as manipulated or backdoored weights.
+- Evasion with adversarial examples.
 - Training data leakage.
 - Retrieval data leakage.
 - Model inversion.
@@ -112,8 +116,8 @@ Controls must address, proportionate to risk:
 ### 4.6 Testing and validation
 
 1. AI systems must be tested before release and after material change. "Material" is defined by the Material change thresholds table in [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md).
-2. Test coverage must include intended use, prohibited use, security boundaries, data leakage, access control, prompt injection, unsafe outputs, failure modes, and monitoring triggers.
-3. High-risk AI systems must include adversarial or misuse testing proportionate to the impact of failure.
+2. Test coverage must include intended use, prohibited use, security boundaries, data leakage, access control, prompt injection, unsafe outputs, failure modes, and monitoring triggers. This holds at every risk tier, also at Minimal: Section 8 of the [testing standard](standard-ai-testing-validation-and-documentation.md) says which tests of that standard come on top at each tier and takes nothing away here.
+3. High-risk AI systems (here and in sections 4.7 and 4.10: systems classified High under the organizational AI risk classification, "AI system risk classification" in the [AI-Specific Risk Methodology Annex](../risk/annex-ai-risk-methodology.md)) must include adversarial or misuse testing proportionate to the impact of failure.
 4. Test results must be retained as evidence.
 5. Known limitations must be documented and communicated to users and control owners.
 6. Testing and validation documentation requirements are governed by [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md).
@@ -127,7 +131,7 @@ Controls must address, proportionate to risk:
 
 ### 4.8 Human oversight
 
-1. Human review is required where AI outputs may materially affect rights, eligibility, access, employment, finances, safety, regulatory reporting, or critical business operations.
+1. Human review is required where AI outputs may materially affect a person's rights, eligibility, access, employment, finances, health, safety, or legal exposure, or regulatory reporting or critical business operations, as section 4.3 of the [AI Human-Oversight Standard](standard-ai-human-oversight.md) sets.
 2. Human reviewers must receive enough context to challenge, override, or reject outputs.
 3. Automation boundaries must be documented.
 4. Users must not be led to treat probabilistic outputs as authoritative evidence without verification.
@@ -154,9 +158,11 @@ External AI services must be assessed for:
 1. AI incidents must be classified and escalated through incident management.
 2. AI-specific incidents include unauthorized disclosure, unexpected data retention, prompt injection success, unsafe tool execution, unauthorized model use, data poisoning, material output failure, and policy bypass.
 3. Exceptions must have owner, risk level, justification, compensating controls, expiry, and approval.
-4. High-risk exceptions must require independent review.
+4. Every exception takes the approval path of section 4.2.2 of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md). An exception whose risk level is high or critical goes to the Executive Committee or the Board Risk Committee, a security-related one also to the CISO for co-approval, or in an area of the CISO to the CISO's superior. Before that approval, somebody reviews it who neither asked for it nor has direct operational responsibility for the area concerned.
 
 ### 4.11 Decommissioning
+
+Nothing is deleted before its keeping period in section 7 of the [Data Retention Schedule](../governance/register-data-retention-schedule.md) has ended and the hold check in section 8 of the [Records Retention and Destruction Standard](../governance/standard-records-retention-and-destruction.md) allows it. For personal data, section 9 of that standard and the date that a law or an order sets come first.
 
 AI systems must be retired with controls for:
 
@@ -174,7 +180,7 @@ AI systems must be retired with controls for:
 
 ## 5. Evidence requirements
 
-At minimum, each AI system should maintain:
+At minimum, each AI system must maintain:
 
 - AI system register entry.
 - Impact assessment.
@@ -197,13 +203,15 @@ This standard does not establish legal compliance or certification. It defines a
 
 ## 7. Framework alignment
 
+A row names the provision that a section relates to. It does not say that the section meets the whole principle: "Provision-level coverage" in the [ETSI alignment matrix](matrix-etsi-sai-baseline-alignment.md) rates every provision and names what is missing.
+
 | Framework | Reference | Relevance |
 | --- | --- | --- |
 | ETSI EN 304 223 V2.1.1 (2025-12) | Provision 5.2.1-1 (Principle 5, Secure Development) | Asset inventory and ownership (Section 4.1) |
 | ETSI EN 304 223 V2.1.1 (2025-12) | Provision 5.1.2-2 and 5.1.3-1 (Principles 2 and 3, Secure Design) | Design to withstand adversarial attacks, and threat management for data poisoning, model inversion, and membership inference (Section 4.5) |
 | ETSI EN 304 223 V2.1.1 (2025-12) | Provision 5.1.4-1 and 5.1.4-3 (Principle 4, Secure Design) | Human oversight (Section 4.8) |
 | ETSI EN 304 223 V2.1.1 (2025-12) | Provision 5.2.3-1 (Principle 7, Secure Development) | Supplier and supply-chain controls (Section 4.9) |
-| ETSI EN 304 223 V2.1.1 (2025-12) | Provision 5.5.1-2 (Principle 13, Secure End of Life) | Secure decommissioning and data or model disposal (Section 4.11) |
+| ETSI EN 304 223 V2.1.1 (2025-12) | Provision 5.5.1-2 (Principle 13, Secure End of Life) | Secure decommissioning and data or model disposal (Section 4.11); in part only: the involvement of a Data Custodian, the transfer of ownership, and the secure deletion of configuration details are not set here |
 | ETSI TR 104 128 V1.1.1 (2025-05) | Informative implementation guidance (see-also, not a normative provision) | Implementation guide for the ETSI Securing-AI baseline the EN 304 223 rows above cite; corroborates those provisions with stakeholder guidance for meeting them (Sections 4.1, 4.5, 4.8, 4.9, 4.11 above), not an additional obligation |
 | NIST AI 100-2e2025 | Adversarial machine-learning taxonomy | Model and data attack resistance (Section 4.5) |
 | ISO/IEC 42001:2023 | §8.1 (Operational planning and control) | AI security controls within the AI management system |

@@ -2,8 +2,8 @@
 
 **Document Title:** Remote Working Security Standard\
 **Document Type:** Standard\
-**Version:** 1.3.0\
-**Date:** 2026-12-30\
+**Version:** 1.4.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/policy-acceptable-use.md`](policy-acceptable-use.md), [`security/standard-authentication-and-password-management.md`](standard-authentication-and-password-management.md), [`operations/procedure-endpoint-management-and-device-compliance.md`](../operations/procedure-endpoint-management-and-device-compliance.md), [`security/standard-data-classification-and-handling.md`](standard-data-classification-and-handling.md), [`security/policy-byod.md`](policy-byod.md)\
@@ -53,7 +53,7 @@ This standard supports the Information Security Policy, the Acceptable Use Polic
 
 4.1.1 Remote work must be conducted on a company-managed device enrolled in the endpoint management platform as the default. Personal (bring-your-own) devices are permitted only as provided in Section 8, and any use beyond what Section 8 allows requires an exception under Section 10, except that access to Restricted data from a personal device is permitted only through the managed-work-profile route referenced in Section 8.2 (a standing approved path per the BYOD policy Section 7); outside that route it is prohibited outright and is not available through the Section 10 exception process. The endpoint management platform enforces configuration baselines; conditional access policy enforcement blocks non-compliant managed devices (Section 4.2) and limits unmanaged personal devices to the access permitted under Section 8.
 
-4.1.2 Managed devices must maintain compliance with the endpoint configuration baseline at all times. The baseline requires, at minimum:
+4.1.2 Managed devices must maintain compliance with the endpoint configuration baseline at all times. Only a newly enrolled device has up to 8 business hours from its enrolment to reach it (section 6.3 of the [Endpoint Management and Device Compliance Procedure](../operations/procedure-endpoint-management-and-device-compliance.md)). The baseline requires, at minimum:
 
 | Control | Requirement |
 | --- | --- |
@@ -64,13 +64,13 @@ This standard supports the Information Security Policy, the Acceptable Use Polic
 | VPN client | Installed, current version, and functional |
 | Certificate-based authentication | Device certificate provisioned and valid; used for network authentication and conditional access |
 
-### 4.2 Device compliance grace period
+### 4.2 Devices that fall out of compliance
 
-4.2.1 Where a device falls out of compliance (e.g., due to a missed patch cycle or lapsed certificate), IT Operations will alert the device owner and the device will enter a compliance remediation period.
+4.2.1 Where a device falls out of compliance (e.g., due to a missed patch cycle or lapsed certificate), the device is blocked at once and IT Operations alerts the device owner.
 
-4.2.2 The compliance grace period is a maximum of 24 hours from the time non-compliance is detected. If the device is not remediated within 24 hours, conditional access policy enforcement will block access to organizational systems until compliance is restored.
+4.2.2 Conditional access policy enforcement blocks all access from the device to organizational systems until the device is repaired and compliance is restored (section 6.1 of the [Endpoint Management and Device Compliance Procedure](../operations/procedure-endpoint-management-and-device-compliance.md)). There is no grace period.
 
-4.2.3 During the grace period, access to Confidential and Restricted data is suspended regardless of the nature of the non-compliance.
+4.2.3 The block holds for data of every classification and regardless of the nature of the non-compliance.
 
 ### 4.3 Device maintenance
 
@@ -223,7 +223,7 @@ The VPN Required column states requirements by data classification; Section 5.1 
 - A documented compensating control that mitigates the associated risk
 - A proposed end date
 
-10.3 Exceptions are granted for a maximum of 90 calendar days. Renewal requires a fresh application and re-approval under §4.3.5 of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md): first renewal by the original approving authority, second by the ERC, third and final by the Board Risk Committee, within the §4.3.4 cumulative ceiling.
+10.3 Exceptions are granted for a maximum of 90 calendar days. Renewal requires a fresh application and re-approval under §4.3.5 of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md): first renewal by the original approving authority, second by the ERC (for a High or Critical exception, by the original approving authority as well), third and final by the Board Risk Committee, within the §4.3.4 cumulative ceiling.
 
 10.4 All approved exceptions are recorded in the policy exception register maintained under the Exception and Risk Acceptance Management Policy.
 

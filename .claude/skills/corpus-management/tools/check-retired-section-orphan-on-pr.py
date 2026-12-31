@@ -47,7 +47,7 @@ Four FP guards:
    INTENDED mechanism. That list is never checked out in GitHub CI, so
    this gate running in CI cannot see the migration destination; a
    `resolve_sibling`-based two-list read is a no-op in CI while working locally (a
-   local-pass/CI-fail split, why that fix was reverted in the earlier repository).
+   local-pass/CI-fail split, why that fix was reverted in the past).
    The opt-out, with a reason naming the migration, is correct.
 
 Exit: 0 = no retired ids / no LIVE survivors / opt-out / an empty .working/TODO.md diff
@@ -268,7 +268,7 @@ def run(base: str | None, head: str) -> int:
         print(f"ERROR: git failed (base={base}, head={head}): {exc}", file=sys.stderr)
         return 2
     except OSError as exc:
-        # In the earlier repository, git that cannot be started at all (not on
+        # In the past, git that cannot be started at all (not on
         # PATH, or not executable) exited 1, D9's own orphan FAIL code, with a
         # traceback; it refuses instead, naming the error, as D13 does.
         print(f"ERROR: git could not be run to find the merge base (base={base}, head={head}): "
@@ -307,7 +307,7 @@ def run(base: str | None, head: str) -> int:
                       f"the working tree, so nothing was evaluated.", file=sys.stderr)
                 return 2
             # The orphan scan reads REPO_ROOT's files, so the work tree git
-            # reports must be REPO_ROOT itself. In the earlier repository,
+            # reports must be REPO_ROOT itself. In the past,
             # GIT_DIR naming a bare clone plus GIT_WORK_TREE naming another
             # directory printed "D9 OK" over a head whose own control run
             # FAILs; a relative top level was accepted too, and Path resolves

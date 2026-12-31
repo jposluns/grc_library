@@ -2,8 +2,8 @@
 
 **Document Title:** Linter regression tests\
 **Document Type:** Guide\
-**Version:** 0.1.2\
-**Date:** 2026-12-30\
+**Version:** 0.1.3\
+**Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`CONTRIBUTING.md`](../../../../CONTRIBUTING.md)\
@@ -561,7 +561,7 @@ reintroduce the leak.
 A test or a verification that has to confirm how a real shell treats a command string (whether bash joins
 a continuation, whether `sh -c` runs an argument) runs it through
 [`.claude/skills/corpus-management/tools/run-shell-stubbed.py`](../tools/run-shell-stubbed.py), never through a shell-function stub, which a
-nested `sh -c` does not inherit (in the earlier repository, that gap let a real `gh pr merge` run during hook verification).
+nested `sh -c` does not inherit (in the past, that gap let a real `gh pr merge` run during hook verification).
 The tool runs the command in restricted bash with PATH holding only gh and git stand-ins,
 restricted `bash` and `sh` wrappers and a few harmless utilities, and with an environment built from scratch;
 restricted mode then refuses a slash in a command name, a PATH change, `command -p`, `exec` and similar, so
@@ -589,7 +589,7 @@ When a fixture targets a specific filter path or branch of a linter
 CHANGE (a widened window, a new skip class, a new verdict), verify
 before commit that the fixture FAILS against the pre-change linter
 (or a deliberately weakened copy): a fixture that passes both states
-guards nothing. The motivating catch, in the earlier repository, was a hollow fixture whose link
+guards nothing. The motivating catch, in the past, was a hollow fixture whose link
 filename satisfied an unrelated filter path, so the new trailing-window
 code was never exercised; the next build applied the weakened-copy
 mutation test to all four of its fixtures as the standing form of this

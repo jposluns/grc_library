@@ -2,11 +2,11 @@
 
 **Document Title:** Change Management and Configuration Control Procedure\
 **Document Type:** Procedure\
-**Version:** 2.0.0\
-**Date:** 2026-12-29\
+**Version:** 2.1.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`security/policy-information-security.md`](../security/policy-information-security.md), [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md), [`dev-security/standard-devops-security-requirements.md`](../dev-security/standard-devops-security-requirements.md), [`governance/standard-emergency-authority.md`](../governance/standard-emergency-authority.md), [`operations/framework-it-service-management.md`](framework-it-service-management.md), [`operations/standard-network-security-and-segmentation.md`](standard-network-security-and-segmentation.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md)\
+**Related Documents:** [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`security/policy-information-security.md`](../security/policy-information-security.md), [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md), [`dev-security/standard-devops-security-requirements.md`](../dev-security/standard-devops-security-requirements.md), [`governance/standard-emergency-authority.md`](../governance/standard-emergency-authority.md), [`operations/framework-it-service-management.md`](framework-it-service-management.md), [`operations/standard-network-security-and-segmentation.md`](standard-network-security-and-segmentation.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`operations/ot/procedure-ot-change-management.md`](ot/procedure-ot-change-management.md), [`operations/procedure-patch-management.md`](procedure-patch-management.md), [`operations/procedure-security-monitoring-and-alert-management.md`](procedure-security-monitoring-and-alert-management.md), [`operations/standard-certificate-authority-management.md`](standard-certificate-authority-management.md)\
 **Classification:** Public\
 **Category:** Operations\
 **Review Frequency:** Annual and upon material platform or regulatory change\
@@ -30,6 +30,7 @@ To ensure that changes to production systems are controlled, traceable, and reve
 2. Applies to IT Operations, Development Teams, Cloud Engineers, Security Engineering, and any third party with access to production environments.
 3. Covers on-premises, cloud platform, and hybrid environments.
 4. Does not govern changes to development or test environments unless those changes are promoted to production via a deployment pipeline.
+5. Changes to operational technology (OT) follow the [OT Change Management Procedure](ot/procedure-ot-change-management.md) wherever it differs from this one, for example on who authorizes an emergency change, on testing, and on maintenance windows. The joint approval of the CISO and the CIO for a High-risk change holds there too (its section 5.6).
 
 ---
 
@@ -57,6 +58,10 @@ All changes must be classified before submission to the change process.
 | **Normal** | Any change not pre-approved that does not meet Emergency or High-risk criteria. | Delegated authority (typically IT Operations Manager) | Yes |
 | **Emergency** | Unplanned change required to resolve or prevent a critical service outage or active security incident. | CIO or equivalent; for cutting a system off the network or disabling a stolen administrator or service account in an attack, the SOC lead on duty under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), wherever this procedure asks for this approval | Retrospective within 5 business days |
 | **High-risk** | Changes to identity systems, PAM, PKI, production network topology, firewall rule bases, or security monitoring infrastructure. | CISO and CIO (joint approval) | Yes |
+
+**Security monitoring:** a change to a critical detection rule, its threshold included, is High-risk. In an emergency it follows section 4, and no role in the SOC approves it alone (section 9.1 of the [Security Monitoring and Alert Management Procedure](procedure-security-monitoring-and-alert-management.md)).
+
+**PKI:** a change to the hierarchy of certificate authorities, to the trust boundary, or to the root CA is High-risk. The approval that section 3 of the [Certificate Authority Management Standard](standard-certificate-authority-management.md) asks of the CISO is part of the joint approval and does not replace that of the CIO. The renewal of a certificate under an approved profile is no such change: it follows the table in section 8 of that standard, where the CIO and the CISO approve a root CA certificate.
 
 ---
 
@@ -124,7 +129,7 @@ The CAB meets weekly. An emergency CAB can be convened within 4 hours for urgent
 The CAB evaluates each CR against:
 
 - Is the implementation plan complete and unambiguous?
-- Is the rollback plan tested and viable?
+- Is the rollback plan tested and viable? If it is not tested, are the conditions and the compensating controls of section 6 met?
 - Is the scheduled window appropriate?
 - Has the security impact been assessed?
 - Are affected parties notified?
@@ -142,8 +147,10 @@ Emergency changes follow an accelerated path:
 3. A retrospective CR is created in the ITSM platform within 4 hours of implementation.
 4. Retrospective CAB review is held within 5 business days.
 5. Any permanent configuration change resulting from an emergency change must be submitted within 5 business days and classified per the change-type criteria in section 1; a permanent change that meets the High-risk criteria (for example a firewall, PAM, PKI, identity-system, or production-network change) is submitted as a High-risk change and carries CISO and CIO joint approval.
+6. The log records how the change can be undone or, where it cannot, that it is irreversible, and why it was needed (section 4.3 of the [Emergency Authority Standard](../governance/standard-emergency-authority.md)).
+7. When the emergency ends, every access, session, and credential opened for it is closed, and the closing is confirmed, not assumed (section 4.6 of that standard).
 
-The CISO must be notified of all Emergency changes within 1 hour of initiation.
+The CISO must be notified of all Emergency changes within 1 hour of initiation. An Emergency patch needs more: the approval of the CISO before it is deployed, and a notice to the CAB within 2 hours after it (section 3 of the [Patch Management Procedure](procedure-patch-management.md)).
 
 ---
 
@@ -155,7 +162,7 @@ All production infrastructure configurations must be managed as code in the appr
 
 ### 5.2 Configuration drift management
 
-Automated configuration drift detection compares deployed configuration against the IaC baseline. Detected drift is alerted to IT Operations and Security Engineering. High-risk drift (critical security control disabled or authentication bypass introduced) is classified as a P2 incident.
+Automated configuration drift detection compares deployed configuration against the IaC baseline. Detected drift is alerted to IT Operations and Security Engineering. High-risk drift (critical security control disabled or authentication bypass introduced) is classified as a P2 incident and must be remediated within 48 hours (section 7 of the [Vulnerability Management Procedure](../security/procedure-vulnerability-management.md)). Every other drift is a change that nobody approved: it is reverted to the baseline, or it is submitted as a change request under section 2, or it is covered by a documented exception (section 5.1).
 
 ### 5.3 Baseline documentation
 
@@ -166,11 +173,13 @@ The following must be maintained as living artefacts and updated within 30 days 
 - Server and VM inventory with OS version and patch level.
 - Certificate inventory with expiry dates.
 
+Section 8 of the [Production Security Requirements](standard-production-security-requirements.md) holds the full list. It adds the endpoint protection status in the server inventory, the backup coverage register, the PAM account register, the SIEM alert rule register, and the DR runbook with its last test date; the 30 days hold for these too.
+
 ---
 
 ## 6. Rollback planning
 
-Every CAB-reviewed change must include a documented rollback plan that has been tested or reviewed for viability before CAB submission. The rollback plan must specify:
+Every CAB-reviewed change must include a documented rollback plan that has been tested before CAB submission. A review of its viability alone is not a test. The rollback plan must specify:
 
 - Trigger conditions for initiating rollback.
 - Step-by-step rollback actions.
@@ -178,7 +187,7 @@ Every CAB-reviewed change must include a documented rollback plan that has been 
 - Responsible person.
 - Verification steps to confirm successful rollback.
 
-Rollback plans that have not been tested must be explicitly flagged in the CR; the CAB may defer approval pending testing.
+Rollback plans that have not been tested must be explicitly flagged in the CR; the CAB defers approval pending testing, except as the next paragraph allows.
 
 Where deferral is not operationally feasible (for example, a time-sensitive security patch or a regulatory deadline) and the rollback plan cannot be fully tested before the change window, the CAB may instead approve the change with documented compensating controls in place of completed rollback testing, rather than defer. Compensating controls include, for example: a staged or canary rollout that limits blast radius; enhanced monitoring during and after the change window; a standby rollback team for the duration of the window; an extended maintenance window; or a verified point-in-time backup that enables restoration if rollback fails. The CAB records the compensating controls, the residual risk, and the named approver in the change record. The CISO veto for unresolved security concerns (§3.3) continues to apply. This pathway does not waive the rollback-plan requirement; it provides a risk-managed alternative to outright deferral where deferral itself carries unacceptable risk.
 
@@ -186,7 +195,7 @@ Where deferral is not operationally feasible (for example, a time-sensitive secu
 
 ## 7. Records and evidence
 
-All change records must be retained in the ITSM platform and archived for a minimum of 3 years. Required evidence includes: the approved CR with all attachments; CAB meeting minutes and vote records; implementation log with timestamps; PIR sign-off; and rollback evidence where applicable.
+All change records must be retained in the ITSM platform and archived for a minimum of 3 years. A change request that is itself the record of an emergency grant is kept for 7 years after the grant ends (section 5 of the [Emergency Authority Standard](../governance/standard-emergency-authority.md)). Required evidence includes: the approved CR with all attachments; CAB meeting minutes and vote records; implementation log with timestamps; PIR sign-off; and rollback evidence where applicable.
 
 ---
 

@@ -14,8 +14,8 @@
 #
 # A push whose every changed path is site-only, or that is pages-only, and that
 # clears every check below that would send it to the full guard, takes the FAST
-# PATH described below; any other push runs the full guard. Unless a pass of the
-# test machine is accepted (GRC_PASSED_RUN, below), both paths run every runner
+# PATH described below; any other push runs the full guard. Unless a pass of an
+# earlier full run is accepted (GRC_PASSED_RUN, below), both paths run every runner
 # gate except the linter regression test suite (gate 36) gate by gate, and the
 # FULL
 # guard then runs gate 36 WHOLE, with the private store present, as six
@@ -121,8 +121,8 @@
 #      run and step 1b is unchanged. The fast path runs neither step.
 #   1d. Only after an accepted pass (GRC_PASSED_RUN, below): the classes of
 #      .claude/skills/corpus-management/tests/test_web_draft.py that need the
-#      reference library (REFERENCE_TEST_CLASSES), which the test machine may
-#      not have. The library is GRC_REF_PATH or, when that is unset or empty,
+#      reference library (REFERENCE_TEST_CLASSES), which the earlier full run may
+#      not have had. The library is GRC_REF_PATH or, when that is unset or empty,
 #      ../grc_library_ref beside this checkout. A failure fails the push with
 #      its own status; no library, or a skipped test, refuses the push (exit
 #      4). A pages-only push runs this step too, in place of its listed classes;
@@ -316,7 +316,7 @@
 # is reported, and the push continues either way.
 # .claude/skills/corpus-management/tools/README.md gives the rules in full.
 #
-# Coverage: a green full guard that accepted no pass of the test machine
+# Coverage: a green full guard that accepted no pass of an earlier full run
 # (GRC_PASSED_RUN, below) has run every runner gate, gate 36 included
 # (whole, sharded, with the private store present), so its tests that skip
 # or degrade where the store is absent have run here. A green fast path
@@ -428,9 +428,11 @@
 #   path a passing gate's DUE-SOON, WARN and NOTE lines are not shown before
 #   the push (the full path shows them, as the runner does).
 #
-# Accepted pass of the test machine (GRC_PASSED_RUN=<run id>): what has passed
+# Accepted pass of an earlier full run (GRC_PASSED_RUN=<run id>): what has passed
 # there and has not changed is not checked again here. The guard asks the
-# program PASSED_RUN_PROGRAM itself ("result RUN" and "verdict RUN", within
+# program that this clone's own git config names, by its full path
+# (git config --local grc.passedRunProgram <path>; there is no default),
+# itself ("result RUN" and "verdict RUN", within
 # PASSED_RUN_TIMEOUT seconds together) and reads only the part "== summary.txt"
 # and the DETAIL and RUNQ-VERDICT lines, never the log after "== suite.log",
 # which the tested code writes. select_passed_run (PASSED_RUN_PY) accepts only
@@ -441,6 +443,10 @@
 #     (the queue does not judge such a run itself; the lines below must hold);
 #   - the run id has the form <date>T<time>-<12 hex>-<4 hex>, its 12 hex begin
 #     the tested sha, and the verdict names the same run, sha and origin_main;
+#   - "result" has one of two forms. In the old one, "== suite.log" follows the
+#     summary line at once. In the new one, the summary line also ends with
+#     run_user= and run_euid=, and the line "RUN started=yes" stands between it
+#     and "== suite.log". A mix of the two, or another line there, is refused;
 #   - summary: profile grc, exit 0, the full command of the parallel runner with
 #     nothing added, and "All N audit gates passed." with N the number of gates
 #     in this checkout's own roster;
@@ -451,14 +457,14 @@
 #     objects and grafts not read);
 #   - origin pushes to the address it fetches from, and to no other;
 #   - end= is not in the future and at most PASSED_RUN_MAX_AGE seconds old.
-# Anything else, an unset variable, PRE_PUSH_GUARD_ALLOW_DIRTY and a HEAD_REF
-# other than HEAD included, prints one line with the reason, and every gate
+# Anything else, an unset variable, no program named, PRE_PUSH_GUARD_ALLOW_DIRTY
+# and a HEAD_REF other than HEAD included, prints one line with the reason, and every gate
 # runs as without the variable; the check itself never fails or passes a push.
 # After an accepted pass the audit gates, gate 36 among them (and with it the
 # listed test classes of a pages-only push), do not run, on either path, except
 # those PASSED_RUN_RERUN_GATES names: their result depends on more than the tree. They read the day (6, 10, 27, 28, 31, 72), commits,
 # commit messages or refs (6, 13, 31, 40, 45, 99), the operational store or
-# another sibling, which the test machine may not have (45, 59, 78, 81, 90, 107),
+# another sibling, which the earlier full run may not have had (45, 59, 78, 81, 90, 107),
 # or the origin URL (113), or run self-tests that read the clock and git (111).
 # Every other step still runs: the checks before the gates, the leftover
 # report, the fetch, step 1c when GRC_EXTRA_SUITE_ROOT is set (full path only,
@@ -470,7 +476,7 @@
 # here. The installed hook
 # (.claude/skills/corpus-management/tools/pre-push-hook.py) passes GRC_PASSED_RUN
 # to this guard but not GRC_PASSED_RUN_PROGRAM, so only a direct run of this guard
-# can ask another program than PASSED_RUN_PROGRAM.
+# can ask another program than the one git config names.
 #
 # Scope boundary: this guard gates PUSHES (the full guard's two post-commit /
 # pre-push runners plus `.web/build.py --check` when .web/build.py is present,
@@ -2296,11 +2302,9 @@ select_fast_path() {
 }
 select_fast_path
 
-# The accepted pass of the test machine (header, "Accepted pass of the test
-# machine"). The program's path, the seconds its answers may take together and
-# the greatest age of a run in seconds. GRC_PASSED_RUN_PROGRAM replaces the path
-# in tests only.
-PASSED_RUN_PROGRAM=/opt/lab_infra/tmp/ag03-runq/ag03-submit
+# The accepted pass of an earlier full run (header, "Accepted pass of an earlier
+# full run"): the seconds the program's answers may take together and the
+# greatest age of a run in seconds.
 PASSED_RUN_TIMEOUT=60
 PASSED_RUN_MAX_AGE=86400
 # The gates that run although a pass was accepted (the header gives each
@@ -2329,10 +2333,13 @@ TEXT = "\"([^\"]*)\""
 SUMMARY = (("orch", WORD), ("profile", WORD), ("repo", "([^\"=]+)"), ("sha", OID), ("origin_main", OID),
            ("command", TEXT), ("start", TEXT), ("end", TEXT), ("wall_s", "([0-9]+)"), ("exit", "([0-9]+)"),
            ("result", TEXT), ("host", WORD), ("via", WORD))
+# The new form of the result: this line follows the summary, which ends with these fields.
+STARTED = "RUN started=yes"
+STARTED_SUMMARY = SUMMARY + (("run_user", WORD), ("run_euid", "([0-9]+)"))
 DETAIL = {"state": "done", "log": "complete", "failed": "-", "missing": "-", "infra": "no", "class": "merge"}
 # The status and the end of the verdict on a good run the queue does not judge.
 LEGACY_STATUS, LEGACY_END = 11, b" outcome=noresult reason=legacy-run\n"
-# The hours from UTC of the time zones the test machine prints.
+# The hours from UTC of the time zones an earlier full run prints.
 ZONES = {"EST": -5, "EDT": -4, "UTC": 0}
 
 def refuse(reason):
@@ -2392,9 +2399,15 @@ if not os.path.isabs(program) or not os.path.isfile(program):
     refuse("the program %s is missing" % ascii(program))
 
 lines = call([program, "result", run], "the program (result)")
-if len(lines) < 3 or lines[0] != "== summary.txt" or lines[2] != "== suite.log":
+if lines[0] != "== summary.txt":
     refuse("the result has another form")
-summary = fields(lines[1], "", SUMMARY, "summary")
+if lines[2:3] == ["== suite.log"]:
+    form = SUMMARY
+elif lines[2:4] == [STARTED, "== suite.log"]:
+    form = STARTED_SUMMARY
+else:
+    refuse("the result has another form")
+summary = fields(lines[1], "", form, "summary")
 need("the profile", summary["profile"], "grc")
 need("the exit status", summary["exit"], "0")
 need("the result", summary["result"], "All %d audit gates passed." % gates)
@@ -2454,13 +2467,19 @@ print("ACCEPTED " + run)
 select_passed_run() {
     local answer i number kept_numbers="" skipped_numbers=""
     local -a kept=()
+    # The variable is for tests. Only the clone's own config file counts, and no
+    # path is built in: an unset or unreadable setting names no program.
+    local program="${GRC_PASSED_RUN_PROGRAM:-}"
+    [ -n "${program}" ] || program="$(git config --local --get-all grc.passedRunProgram 2>/dev/null)" || program=""
     if [ -z "${GRC_PASSED_RUN:-}" ]; then
         answer="GRC_PASSED_RUN is not set"
     elif [ -n "${PRE_PUSH_GUARD_ALLOW_DIRTY:-}" ]; then
         answer="PRE_PUSH_GUARD_ALLOW_DIRTY is set, so the working tree may differ from the tested one"
     elif [ -n "${HEAD_REF:-}" ] && [ "${HEAD_REF}" != "HEAD" ]; then
         answer="HEAD_REF is not HEAD"
-    elif answer="$(python3 -I -c "${PASSED_RUN_PY}" "${GRC_PASSED_RUN}" "${GRC_PASSED_RUN_PROGRAM:-${PASSED_RUN_PROGRAM}}" \
+    elif [ -z "${program}" ]; then
+        answer="git config grc.passedRunProgram names no program to ask"
+    elif answer="$(python3 -I -c "${PASSED_RUN_PY}" "${GRC_PASSED_RUN}" "${program}" \
                 "${roster_total}" "${PASSED_RUN_TIMEOUT}" "${PASSED_RUN_MAX_AGE}" 2>/dev/null)" \
             && [ "${answer}" = "ACCEPTED ${GRC_PASSED_RUN}" ]; then
         for i in "${!runner_gates[@]}"; do

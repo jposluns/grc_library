@@ -2,8 +2,8 @@
 
 **Document Title:** Joint Controller Arrangement Template\
 **Document Type:** Template\
-**Version:** 1.0.15\
-**Date:** 2026-12-30\
+**Version:** 1.1.0\
+**Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/template-record-of-processing-activities.md`](template-record-of-processing-activities.md), [`privacy/template-privacy-notice.md`](template-privacy-notice.md), [`privacy/procedure-data-subject-rights-management.md`](procedure-data-subject-rights-management.md), [`privacy/procedure-data-protection-and-privacy-breach-response.md`](procedure-data-protection-and-privacy-breach-response.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](procedure-privacy-impact-and-cross-border-transfer.md), [`privacy/template-dpia.md`](template-dpia.md), [`privacy/register-cross-border-data-flow.md`](register-cross-border-data-flow.md)\
@@ -62,10 +62,12 @@ When in doubt, conduct a joint-controllership assessment per Article 26(1) befor
 | Joint Controller A, authorized representative | Name and title of signatory | <name>, <title> |
 | Joint Controller A, DPO contact | Name, email, postal address of DPO (or equivalent privacy lead) | <name>, <email>, <postal> |
 | Joint Controller A, EU representative | Where applicable per Article 27 | <name>, <address> |
+| Joint Controller A, UK representative | Where applicable per UK GDPR Article 27 | <name>, <address> |
 | Joint Controller B | Legal name, registered address, jurisdiction of incorporation | <name>, <address>, <jurisdiction> |
 | Joint Controller B, authorized representative | Name and title of signatory | <name>, <title> |
 | Joint Controller B, DPO contact | Name, email, postal address of DPO | <name>, <email>, <postal> |
 | Joint Controller B, EU representative | Where applicable per Article 27 | <name>, <address> |
+| Joint Controller B, UK representative | Where applicable per UK GDPR Article 27 | <name>, <address> |
 | Additional joint controllers | Same field set repeated for each additional party | n/a or repeat |
 | Supervisory authority (SA) of each party | Each party names its own competent authority (Article 55) or, where it has one for cross-border processing, its own lead authority (Article 56(1)). This arrangement cannot choose one authority for all parties (EDPB Guidelines 8/2022, points 33 and 34) | A: <name of SA>, <country>; B: <name of SA>, <country> |
 

@@ -2,8 +2,8 @@
 
 **Document Title:** Project Governance Separation Specification\
 **Document Type:** Specification\
-**Version:** 1.0.20\
-**Date:** 2026-12-30\
+**Version:** 1.0.21\
+**Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/register-document-index-and-classification.md`](../../../../governance/register-document-index-and-classification.md), [`governance/framework-document-architecture-and-interrelationship.md`](../../../../governance/framework-document-architecture-and-interrelationship.md), [`.claude/skills/corpus-management/specs/specification-audit-programme.md`](specification-audit-programme.md), [`governance/README.md`](../../../../governance/README.md)\
@@ -182,7 +182,7 @@ The one sweep behaviour that changes is adopter-facing inclusion: the generators
 
 ### 7.1 Corpus index becomes corpus-only
 
-`register-document-index-and-classification.md` lists corpus files only (§4 consequence 1). When the campaign cluster moved in the earlier repository, the index rows for those artefacts were removed in the same change.
+`register-document-index-and-classification.md` lists corpus files only (§4 consequence 1). When the campaign cluster moved in the past, the index rows for those artefacts were removed in the same change.
 
 ### 7.2 Generators exclude the registers directory
 
@@ -209,7 +209,7 @@ The audited-domain run now has a **single source of truth**: `AUDITED_DOMAIN_DIR
 
 ### 8.1 Phasing
 
-In the earlier repository, the migration moved the project-governance artefacts in 2 phases. Each move shipped as a single pull request scoped to that move, after this specification had merged:
+In the past, the migration moved the project-governance artefacts in 2 phases. Each move shipped as a single pull request scoped to that move, after this specification had merged:
 
 - **The §5.2 citation-verification campaign cluster** (six artefacts) moved first: it left `governance/`, the registers directory (§6.1) was created with its README index (§6.2), the §7 gate and generator changes applied, and the two path-targeted linters were re-pointed. That move created the directory as the top-level `.project-governance/` (§6.1) with its README index and moved the six artefacts into it. `register-citation-verifications.md` is now in the registers directory; the campaign bundle record and the four per-batch worklists are not part of this library (§5.2).
 - **The §5.4 document review schedule register** (one artefact) moved only once its §5.3 classification question was settled, into the directory that the first move created; its inbound corpus citations were severed or re-pointed to the reusable corpus patterns, and the adopter-facing artefacts were regenerated. After the first move, the register moved into the existing `.project-governance/` directory, and it is now in the registers directory.

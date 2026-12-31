@@ -21,7 +21,7 @@ preflight inherits the hook's environment, so it diffs the index git named in GI
 `git commit -a` or `git commit <path>` is about to commit). Its diff of a mirror kept in ANOTHER
 repository (the operational store or the companion folder) runs without the variables that
 `git rev-parse --local-env-vars` names as local to one repository (GIT_INDEX_FILE and GIT_DIR among
-them), so it reads that repository's own index (in the earlier repository, under `git commit -a`
+them), so it reads that repository's own index (in the past, under `git commit -a`
 it read this repository's temporary index there, found no staged mirror addition, and let a
 failing commit through). The preflight's own `git diff` overrides
 every setting that would reshape what it parses (an external diff driver, textconv, a -diff or binary
@@ -49,8 +49,8 @@ these commits because a Version bump belongs to a PR, which a merge does not hav
 a line, which it does. It REFUSES, naming the override (ignorance refuses, as in
 check-version-bump-commit.py): a git error while reading the staged state; a staged .working/CHANGELOG.md on
 an unborn HEAD (the preflight diffs against HEAD, so it has nothing to check against and exits 2);
-a staged .working/CHANGELOG.md in a checkout without .claude/skills/corpus-management/tools/preflight-changelog.py (in
-the earlier repository this failed open, silently, for an "older branch", but no older branch
+a staged .working/CHANGELOG.md in a checkout without .claude/skills/corpus-management/tools/preflight-changelog.py (in the past
+this failed open, silently, for an "older branch", but no older branch
 reaches this check: the tracked shim runs it only in a tree that carries it, and the preflight
 predates it, so only a working tree that has deleted or renamed the preflight gets here); and a
 preflight that cannot be started or exits other than 0 (its 1 is a finding or a crash, its 2 a git
@@ -88,7 +88,7 @@ _PINNED = ("diff.noprefix=false", "diff.mnemonicPrefix=false", "diff.srcPrefix=a
 
 def override_set(environ):
     """PURE. The override is honoured only when its value is exactly "1", as the GRC_ALLOW_BULK_ADD and
-    GRC_ALLOW_PR_ATTRIBUTION hooks read theirs (in the earlier repository, any non-empty value, "0"
+    GRC_ALLOW_PR_ATTRIBUTION hooks read theirs (in the past, any non-empty value, "0"
     included, once skipped the check)."""
     return environ.get(_OVERRIDE) == "1"
 
@@ -167,8 +167,8 @@ def changelog_staged(root):
 
 def run_preflight(root):
     """(exit_code, report) of the ACTIVE checkout's preflight on the staged diff; (None,
-    reason) when it could not be started, as in a checkout without it (in the earlier
-    repository that failed open, silently)."""
+    reason) when it could not be started, as in a checkout without it (in the past
+    that failed open, silently)."""
     if not (root / _PREFLIGHT).is_file():
         return None, f"check-changelog-preflight-commit: {_PREFLIGHT.as_posix()} is not in this checkout."
     try:
@@ -282,7 +282,7 @@ def _integration_self_test():
         # is made on another branch, so that feature stays unborn for the case after it.
         must(["git", "symbolic-ref", "HEAD", "refs/heads/first"])
         # The gate-2 engine the preflight loads is committed with .claude/skills/corpus-management/tools/, so a linked worktree carries
-        # it (in the earlier repository, untracked, it was absent there, and that case passed on the
+        # it (in the past, untracked, it was absent there, and that case passed on the
         # preflight's crash).
         must(["git", "add", ".claude/skills/corpus-management/tools", ".claude/skills/corpus-management/src",
               ".claude/aiqt/PIN.toml"])
@@ -298,7 +298,7 @@ def _integration_self_test():
         expect(refused(cp, "could not be read") and _OVERRIDE in cp.stderr,
                "a staged .working/CHANGELOG.md on an unborn HEAD was not refused")
         # The preflight itself fails closed on a git error: `git diff HEAD` on an unborn HEAD
-        # fails, which in the earlier repository it reported as 0 added lines and a pass (exit 0).
+        # fails, which in the past it reported as 0 added lines and a pass (exit 0).
         for args in ([], ["--staged"]):
             cp = run([sys.executable, _PREFLIGHT, *args])
             expect(cp.returncode == 2 and "git diff failed" in cp.stderr,
@@ -438,7 +438,7 @@ def _integration_self_test():
         expect(refused(cp) and "em/en dash in prose" in cp.stderr,
                "a CHANGELOG dash committed with git -C in a linked worktree was not refused")
         # A mirror kept in a SEPARATE repository (the operational store) is judged by that
-        # repository's own index: in the earlier repository the hook's GIT_INDEX_FILE, which
+        # repository's own index: in the past the hook's GIT_INDEX_FILE, which
         # `commit -a` and a pathspec commit point at this repository's temporary index, once reached
         # the mirror's diff, so a staged mirror dash that the standalone preflight refuses passed.
         store = repo.parent / "private"
@@ -485,8 +485,8 @@ def _integration_self_test():
                and "Traceback" not in cp.stderr,
                f"a missing gate-2 language engine did not refuse with a named reason: {cp.stderr.strip()}")
         engine.write_text(engine_text, encoding="utf-8")
-        # A preflight that does not complete refuses, and so does one that is absent (in the
-        # earlier repository, that failed open, silently).
+        # A preflight that does not complete refuses, and so does one that is absent (in the past,
+        # that failed open, silently).
         preflight = repo / _PREFLIGHT
         real = preflight.read_text(encoding="utf-8")
         preflight.write_text("import sys\nsys.exit(2)\n", encoding="utf-8")

@@ -2,8 +2,8 @@
 
 **Document Title:** Dataset Datasheet Template\
 **Document Type:** Template\
-**Version:** 1.0.10\
-**Date:** 2026-11-14\
+**Version:** 1.1.0\
+**Date:** 2026-12-31\
 **Owner:** AI Data Steward\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`ai/framework-ai-model-documentation-and-transparency.md`](framework-ai-model-documentation-and-transparency.md), [`ai/template-ai-system-register.md`](template-ai-system-register.md), [`ai/template-model-card.md`](template-model-card.md), [`ai/template-system-card.md`](template-system-card.md), [`ai/procedure-training-data-governance.md`](procedure-training-data-governance.md), [`ai/standard-ai-data-quality-and-readiness-validation.md`](standard-ai-data-quality-and-readiness-validation.md), [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md), [`privacy/standard-pseudonymization-and-anonymization.md`](../privacy/standard-pseudonymization-and-anonymization.md)\
@@ -168,7 +168,8 @@ This template applies to all datasets that influence model behaviour: training, 
 | --- | --- |
 | Dataset Maintainer | |
 | AI Data Steward | |
-| Data Protection Officer (if personal data) | |
+| Whoever is responsible for the data use (if personal data); where the residual risk remains high or critical, or the Data Protection Officer advises against the data use, the Executive Committee instead, with a written reason | |
+| Data Protection Officer (if personal data): advice recorded, not an approval | |
 | Legal Counsel (if external licensing or sharing) | |
 | AI Security Maintainer (if poisoning risk material) | |
 

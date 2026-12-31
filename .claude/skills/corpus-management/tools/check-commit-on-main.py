@@ -3,7 +3,7 @@
 
 ``.claude/hooks/block-branch-to-main-edit.py`` refuses an Edit/Write to a grc_library file while HEAD
 is ``main``, but a file written through Bash (python, sed, a heredoc) bypasses it: on 2026-09-24
-01:04Z, in the earlier repository, a gate edit was made on ``main`` after a merge and caught only by
+01:04Z, in the past, a gate edit was made on ``main`` after a merge and caught only by
 chance before the commit. The durable step to refuse is the COMMIT. A PreToolUse shell parser would have
 to model ``cd``, ``git -C``, subshells, and ``switch``/``checkout`` sequences; this check runs INSIDE
 ``git commit`` itself, so it sees every commit path (any tool, any worktree) and reads the committing

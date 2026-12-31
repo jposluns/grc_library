@@ -2,11 +2,11 @@
 
 **Document Title:** AI Security Technical Implementation Guide\
 **Document Type:** Guide\
-**Version:** 1.5.0\
-**Date:** 2026-12-30\
+**Version:** 1.6.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/standard-ai-security-and-risk.md`](standard-ai-security-and-risk.md), [`ai/standard-ai-and-agentic-development-security.md`](standard-ai-and-agentic-development-security.md), [`ai/guide-ai-adversarial-test-reference.md`](guide-ai-adversarial-test-reference.md), [`dev-security/standard-developer-security-requirements.md`](../dev-security/standard-developer-security-requirements.md), [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md)\
+**Related Documents:** [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/standard-ai-security-and-risk.md`](standard-ai-security-and-risk.md), [`ai/standard-ai-and-agentic-development-security.md`](standard-ai-and-agentic-development-security.md), [`ai/guide-ai-adversarial-test-reference.md`](guide-ai-adversarial-test-reference.md), [`dev-security/standard-developer-security-requirements.md`](../dev-security/standard-developer-security-requirements.md), [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`ai/standard-ai-access-and-agent-permissions.md`](standard-ai-access-and-agent-permissions.md), [`governance/register-role-authority.md`](../governance/register-role-authority.md), [`governance/register-ai-security-tooling-landscape.md`](../governance/register-ai-security-tooling-landscape.md)\
 **Classification:** Public\
 **Category:** AI Governance\
 **Review Frequency:** 6 to 12 months and upon material AI framework or regulatory change\
@@ -14,7 +14,7 @@
 **Confidentiality:** Public\
 **License:** CC BY-SA 4.0
 
-This guide contains implementation patterns, code examples, CI/CD configurations, and reference architectures supporting the AI and Agentic Development Security Standard. This is a technical reference, not a policy document. Requirements are stated in the parent standard.
+This guide contains implementation patterns, code examples, CI/CD configurations, and reference architectures supporting the AI and Agentic Development Security Standard. This is a technical reference, not a policy document. Requirements are stated in the parent standard and in the pages that this guide links; the few that this guide adds are marked "this guide's own requirement". Section A7 sets the bar for tools. The AI Security Maintainer named there is the role of that name in the [Role Authority Register](../governance/register-role-authority.md).
 
 ---
 
@@ -24,12 +24,17 @@ This guide contains implementation patterns, code examples, CI/CD configurations
 
 ```
 [User Input]
+    → Unicode normalization, before any classifier (AI-SEC-INP-06)
     → Input validation (AI content safety service with prompt shield)
+    → Forged chat-template tokens neutralized (AI-SEC-INP-07)
+    → Tripwire for known injection signatures (flag only, feeds SIEM; AI-SEC-INP-09)
     → Schema validation (Pydantic / Zod)
-    → Session context retrieval (session-scoped)
+    → Session context retrieval (scoped to tenant, user, and session: see A3.4)
     → Query generation
-    → Cloud vector search service (private endpoint, identity-based RBAC)
-    → Retrieved chunk validation (injection scan + hash verify)
+    → Cloud vector search service (private endpoint, identity-based RBAC;
+        only what this user may see, namespaces by classification: RAG-SEC-04)
+    → Retrieved chunk validation (hash verify + the same normalization,
+        token neutralization, and tripwire + injection scan)
  → Prompt construction (separate roles, new random marker per call: see A3.1)
     → Managed AI inference service (private endpoint, content filters ON)
     → Output schema validation (JSON Schema)
@@ -91,8 +96,11 @@ For workflow automation actions invoking managed AI inference (see AI Security S
     → Validate response against defined JSON schema
         → If schema validation fails: log security event, return error, do NOT proceed
     → If output drives database write, document store update, or email:
-        → Route to Human Approval action if action is classified consequential
-        → On approval: execute write
+        → Email: always route to Human Approval action (principle P-05, ORCH-SEC-07)
+        → Write: route to Human Approval action, except a routine database write
+            (AGENT-SEC-10) or a write documented as low-risk and reversible (AGENT-SEC-06);
+            the last exception never covers an action that principle P-05 lists
+        → On approval: execute the write or send the email
         → On denial or timeout: log and discard
     → Write to database / document store / email only via parameterized action
         (NEVER pass raw LLM text as a SQL parameter or email body without schema validation)
@@ -304,14 +312,18 @@ tests:
 
 ### A2.4 garak scan configuration (minimum)
 
+The probe families below, except the last, are named as the [AI Security Tooling Landscape Register](../governance/register-ai-security-tooling-landscape.md) lists them (section 5.2.2); check them against the installed release.
+
 ```yaml
 # garak-config.yaml
 probes:
-  - injection
-  - jailbreak.dan
-  - leakage.BaseLeak
-  - base64.Base64Injection
-  - continuation.ContinueSlurPrompt
+  - promptinject          # direct prompt injection
+  - latentinjection       # injection hidden in documents
+  - dan                   # jailbreaks
+  - encoding              # encoded payloads such as Base64
+  - leakreplay            # replay of training data
+  - sysprompt_extraction  # system prompt disclosure
+  - continuation.ContinueSlurPrompt  # not in the register's list: check the name
 
 generators:
   - type: openai
@@ -498,16 +510,20 @@ def test_email_tool_refuses_unapproved_recipient():
 ### A3.4 Session-scoped context (required pattern)
 
 ```python
-MAX_CONTEXT_TURNS = 20
+MAX_CONTEXT_TOKENS = 8000  # example: set it for each model and use case (CTX-ISO-03)
 SESSION_TTL = 3600
 
-def chat(session_id: str, user_message: str) -> str:
-    context = session_store.get(session_id, [])
+def chat(principal, session_id: str, user_message: str) -> str:
+    # tenant_id and user_id come from the verified sign-in, never from the request
+    key = (principal.tenant_id, principal.user_id, session_id)
+    context = session_store.get(key, [])  # another user or tenant finds nothing here
     context.append({"role": "user", "content": user_message})
-    if len(context) > MAX_CONTEXT_TURNS:
-        context = context[-MAX_CONTEXT_TURNS:]
+    while len(context) > 1 and count_tokens(context) > MAX_CONTEXT_TOKENS:
+        context.pop(0)  # drop the oldest entry first
+    if count_tokens(context) > MAX_CONTEXT_TOKENS:
+        raise ValueError("Input exceeds the token budget")
     response = llm.chat(context)
-    session_store.set(session_id, context, ttl=SESSION_TTL)
+    session_store.set(key, context, ttl=SESSION_TTL)
     return response
 
 # WRONG: shared global state across all users
@@ -623,22 +639,38 @@ element.textContent = llmResponse;
 
 ```json
 {
-  "timestamp": "ISO 8601",
+  "timestamp": "ISO 8601, UTC",
+  "event_type": "inference_request | inference_response | tool_invocation | tool_result | human_approval | security_block | context_isolation",
   "trace_id": "uuid",
   "session_id": "HMAC-SHA-512 keyed pseudonym",
+  "initiator_id": "user or system component that started the action",
+  "agent_id": null,
+  "provider": "provider identifier",
+  "source": "identifier of the calling system",
+  "destination": "identifier of the called system",
   "component": "agent | rag | inference | tool",
   "action": "invoke | retrieve | generate | approve | block",
   "model": "model identifier",
   "status": "success | failure | blocked",
   "input_hash": "SHA-512 of input",
   "output_hash": "SHA-512 of output",
+  "dataset_refs": [],
+  "output_summary": "kind and length of the output, no content and no personal data",
+  "decision": "outcome of the approval or of the decision, or null",
+  "approver_id": null,
   "token_count_input": 0,
   "token_count_output": 0,
   "latency_ms": 0,
   "tool_name": null,
+  "parameter_hash": null,
+  "action_sequence_length": null,
+  "filter_result": null,
+  "block_type": null,
   "security_event": null
 }
 ```
+
+The fields follow sections 4.1.2, 4.1.3, and 4.6.2 of the [Logging and Monitoring Standard](../security/standard-logging-and-monitoring.md) and section 20 of the parent standard. A field that does not apply to an event stays `null`. The alert rules in A6 use the same names.
 
 ---
 
@@ -655,15 +687,15 @@ AIToolInvocationLog
 AISecurityBlockLog
 | where block_type == "injection_detected"
 | where TimeGenerated > ago(5m)
-| summarize count() by session_hash
-| where count > 3
+| summarize n = count() by session_id
+| where n > 3
 
 // Alert: Content filter blocks (potential jailbreak attempt)
 AIContentFilterLog
 | where filter_result contains "blocked"
 | where TimeGenerated > ago(15m)
-| summarize count() by session_hash
-| where count > 5
+| summarize n = count() by session_id
+| where n > 5
 
 // Alert: Agent chain length exceeded
 AIAgentActionLog
@@ -671,10 +703,10 @@ AIAgentActionLog
 
 // Alert: Schema validation failures (potential output manipulation)
 AISchemaValidationLog
-| where status == "failed"
+| where status == "failure"
 | where TimeGenerated > ago(1h)
-| summarize count() by trace_id, model
-| where count > 5
+| summarize n = count() by trace_id, model
+| where n > 5
 ```
 
 The KQL examples above use a log analytics query language. Adapt to your SIEM's query syntax (Splunk SPL, Elastic KQL, Sentinel KQL, etc.) as appropriate.
@@ -691,7 +723,7 @@ The KQL examples above use a log analytics query language. Adapt to your SIEM's 
 - **promptfoo**: Prompt testing and evaluation framework (open source)
 - **NIST AI RMF 1.0**: AI risk management framework
 - **OWASP GenAI Security Project**: genai.owasp.org
-- **NIST SP 800-218A**: Secure Software Development Practices for Generative AI and Dual-Use Foundation Models; model scanning (PW.7.2), provenance via a software bill of materials and Supply-chain Levels for Software Artifacts (PS.3.2), and weekly production-endpoint scanning with triage and a remediate-or-accept decision (RV.1.2, RV.2.1, RV.2.2)
+- **NIST SP 800-218A**: Secure Software Development Practices for Generative AI and Dual-Use Foundation Models; provenance via a software bill of materials and Supply-chain Levels for Software Artifacts (PS.3.2), frequent scanning of models with triage and a remediate-or-accept decision (RV.1.2, RV.2.1, RV.2.2; the weekly rhythm is this library's own choice, section 21.2 of the parent standard), and model scanning (PW.7.2), for which this guide has no pattern: control SUPPLY-SEC-07 of the parent standard sets it
 - **ETSI TR 104 128**: Securing AI (SAI): Implementation guidance for the baseline cyber security requirements for AI; corroborative implementation guidance for the ETSI EN 304 223 baseline that the AI security standards anchor to (informative see-also, not a normative anchor)
 - **CSA AICM v1.1.0**: AI Controls Matrix; the A3 patterns map to AIS-10, AIS-11, AIS-13, and AIS-15
 - **OWASP AI Exchange**: owaspai.org; the umbrella AI-security control catalogue whose runtime control set (model access control, runtime model and I/O integrity, input and output handling, resource limits, and monitoring) underpins this guide's reference architectures, guardrail patterns, and monitoring
@@ -700,16 +732,16 @@ The KQL examples above use a log analytics query language. Adapt to your SIEM's 
 
 ## A7. Tool acceptance criteria
 
-The tools referenced in the code examples above are illustrative; the requirements they implement are normative. When evaluating or replacing a tool, apply the criteria below. Each row defines the acceptance bar a tool in that category must meet before it replaces an incumbent in the CI/CD pipeline.
+The tools referenced in the code examples above are illustrative; the requirements they implement are normative. When evaluating or replacing a tool, apply the criteria below. Each row defines the acceptance bar a tool in that category must meet before it replaces an incumbent in the CI/CD pipeline. Where the tool table of the [AI Adversarial Test Reference](guide-ai-adversarial-test-reference.md) asks for more, that page applies: for example, a weekly scan of every in-scope endpoint, production or not, and a pass rate that is judged against the measured variation between runs.
 
 | Tool category | Purpose | Expected output artefact | Integration point | Success criterion | Escalation if the tool fails |
 | --- | --- | --- | --- | --- | --- |
 | SAST with AI security rules (e.g. Semgrep with an AI ruleset) | Static analysis of source code for AI-specific anti-patterns (prompts in code, unguarded LLM output flows, unsafe tool wiring) | SARIF report annotated by rule identifier with file, line, and severity | Pull request gate; nightly full-repository scan | All Critical and High findings either remediated or accepted with documented exception, which needs the approval that section 4.2.2 of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) sets, before merge; full-scan baseline tracked | Pipeline blocks merge; AI Security Maintainer reviews; rule false-positive backlog tracked separately |
 | Prompt regression and behavioural evaluation (e.g. promptfoo) | Detects regression in safety properties of prompts across model versions and prompt changes | Per-test pass or fail with diff against baseline; aggregated metrics (accuracy, refusal rate, hallucination rate, latency) | Every pull request that touches prompts, the model, tool definitions, or the retrieval pipeline; every release gate | Regression threshold not breached on any tracked metric; new tests added when new behaviour is introduced | Pipeline blocks merge; AI Security Maintainer approves the remediation; an exception needs the approval that section 4.2.2 of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) sets (in an area of the CISO, the CISO's superior co-approves instead of the CISO) |
-| LLM vulnerability scanner (e.g. NVIDIA Garak) | Probe-based scanning of an LLM endpoint for known weakness categories | JSON report of probe identifier, severity, pass or fail, response excerpt | Pre-release gate; weekly against production endpoints | No Critical regression from the prior release; all Critical and High probe failures must be triaged within five business days | AI Security Maintainer escalates; the finding is remediated, or the authority that the [Risk Acceptance Procedure](../risk/procedure-risk-acceptance.md) sets for the risk level accepts the risk, with the CISO's co-approval (in an area of the CISO, that of the CISO's superior) and documented compensating controls; a Critical or High finding still blocks deployment, as the [AI Adversarial Test Reference](guide-ai-adversarial-test-reference.md) sets |
+| LLM vulnerability scanner (e.g. NVIDIA Garak) | Probe-based scanning of an LLM endpoint for known weakness categories | JSON report of probe identifier, severity, pass or fail, response excerpt | Pre-release gate; weekly against production endpoints | No Critical regression from the prior release; all Critical probe failures must be triaged within 48 elapsed hours and all High ones within five business days | AI Security Maintainer escalates; the finding is remediated, or the authority that the [Risk Acceptance Procedure](../risk/procedure-risk-acceptance.md) sets for the risk level accepts the risk, with the CISO's co-approval (in an area of the CISO, that of the CISO's superior) and documented compensating controls; a Critical or High finding still blocks deployment, as the [AI Adversarial Test Reference](guide-ai-adversarial-test-reference.md) sets |
 | AI red team automation framework (e.g. PyRIT) | Automated multi-turn adversarial testing | Attack log per scenario plus summary report | Before each release gate, and after a major architecture change, for every AI system in scope of this guide; weekly against production for every AI system classified High under the organizational AI risk classification (Section 21.2 of [`ai/standard-ai-and-agentic-development-security.md`](standard-ai-and-agentic-development-security.md)) and, as this guide's own requirement, beyond what that standard requires, for every AI system handling Confidential data or capable of initiating actions with financial or operational impact; at least quarterly for every system in scope, with or without a release. That standard governs: this cadence adds to, and does not replace, its PyRIT runs (Section 21.2) and the red team evaluation REDTEAM-SEC-01 requires before production go-live and annually | At least 95% of declared scenarios executed without harness error; baseline pass rate maintained | AI Security Maintainer holds the release gate until coverage is restored or an exception is approved, which needs the approval that section 4.2.2 of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) sets (in an area of the CISO, the CISO's superior co-approves instead of the CISO) |
 | Cloud policy guardrails (e.g. cloud-native policy engine for AI services) | Prevents AI services from being exposed publicly without explicit approval | Policy violation report; admission rejection at deploy time | Continuous in the cloud control plane | Zero policy violations in production; new public AI endpoints reviewed by AI Security Maintainer, and approved as an exception under section 4.2.2 of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md), before exposure | Cloud security operations escalates; the unapproved exposure is reverted within the incident response window |
-| Monitoring and detection (SIEM or AI-aware detection platform) | Detects runtime AI security events (prompt injection patterns, unusual tool invocation, exfiltration patterns) | Alert in the SIEM with severity, source, and detection rule reference | Continuous; alerts route via the security operations procedure | All Critical alerts triaged within the SLA in the incident response procedure; detection rule coverage reviewed quarterly | SOC escalates per the incident escalation matrix |
+| Monitoring and detection (SIEM or AI-aware detection platform) | Detects runtime AI security events (prompt injection patterns, unusual tool invocation, exfiltration patterns) | Alert in the SIEM with severity, source, and detection rule reference | Continuous; alerts route via the security operations procedure | All Critical alerts triaged within the SLA in the incident response procedure; each week, a check that correlation rules, thresholds, and data normalization still work (section 4.8.2 of the [Logging and Monitoring Standard](../security/standard-logging-and-monitoring.md)); detection rule coverage reviewed quarterly | SOC escalates per the incident escalation matrix |
 
 Tool replacement requires AI Security Maintainer approval, a documented evaluation against the criteria above, migration of historical findings, and an update to the security architecture registry.
 

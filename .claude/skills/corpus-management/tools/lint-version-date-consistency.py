@@ -107,7 +107,7 @@ Why both invariants are needed:
 
 The first invariant catches the failure mode where an author dates a
 CHANGELOG entry for today's calendar date but carries over the prior
-month's ``YYYY.MM`` in the library version. In the earlier repository,
+month's ``YYYY.MM`` in the library version. In the past,
 this happened on 2026-06-01, when six successive entries used
 ``2026.05.x`` while every entry was dated ``2026-06-01``; the
 version-monotonicity audit treats ``2026.05.x`` as monotonic (tuple
@@ -316,10 +316,10 @@ def main() -> int:
                   file=sys.stderr)
             return 2
         return readme_rise_check(args.base, args.head or "HEAD")
-    # An explicitly named file must be a regular file (in the earlier repository, an empty
+    # An explicitly named file must be a regular file (in the past, an empty
     # value was Path('.'), a directory read failed only with exit 1, and a wrong file passed
-    # as "nothing to verify"). Explicitness is whether the flag was given at all (in the
-    # earlier repository, comparing the value to the default string treated an explicitly
+    # as "nothing to verify"). Explicitness is whether the flag was given at all (in the past,
+    # comparing the value to the default string treated an explicitly
     # passed default path as omitted).
     explicit = {"--changelog": args.changelog is not None, "--readme": args.readme is not None}
     if args.changelog is None:
@@ -337,7 +337,7 @@ def main() -> int:
 
     try:
         changelog_text = changelog_path.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError) as exc:  # in the earlier repository, a non-UTF-8 file raised a traceback
+    except (OSError, UnicodeDecodeError) as exc:  # in the past, a non-UTF-8 file raised a traceback
         print(f"ERROR: cannot read changelog at {changelog_path}: {exc}", file=sys.stderr)
         return 2 if explicit["--changelog"] else 1
     try:

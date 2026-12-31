@@ -2,11 +2,11 @@
 
 **Document Title:** Patch Management Procedure\
 **Document Type:** Procedure\
-**Version:** 1.2.0\
-**Date:** 2026-12-30\
+**Version:** 1.3.0\
+**Date:** 2026-12-31\
 **Owner:** IT Operations Lead\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md), [`operations/procedure-change-management-and-configuration-control.md`](procedure-change-management-and-configuration-control.md), [`security/policy-information-security.md`](../security/policy-information-security.md)\
+**Related Documents:** [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md), [`operations/procedure-change-management-and-configuration-control.md`](procedure-change-management-and-configuration-control.md), [`security/policy-information-security.md`](../security/policy-information-security.md), [`operations/procedure-release-management.md`](procedure-release-management.md), [`operations/ot/procedure-ot-change-management.md`](ot/procedure-ot-change-management.md), [`operations/ot/standard-ot-ics-security.md`](ot/standard-ot-ics-security.md)\
 **Classification:** Public\
 **Category:** Operations Security\
 **Review Frequency:** Annual and upon material threat, framework, or regulatory change\
@@ -29,6 +29,7 @@ Effective patch management reduces the window of exposure between public vulnera
 1. Applies to all managed assets including: endpoints (workstations, laptops, mobile devices); servers (physical and virtual); network devices (firewalls, switches, routers, load balancers); cloud workloads (virtual machines, container images, serverless functions); applications (first-party and third-party); firmware (hardware management controllers, network device firmware); and third-party and open-source software libraries.
 2. Applies to production, staging, and development environments. Non-production environments are not exempt from patch SLAs where they share infrastructure with production or process sensitive data.
 3. Applies to IT Operations, Cloud Engineers, Development Teams, and any System Owner accountable for an in-scope asset.
+4. Patches of operational technology (OT) go another way, because a patch can stop or disturb a running machine. The change path, the approvals (OT-CAB), and emergency patches follow the [OT Change Management Procedure](ot/procedure-ot-change-management.md); the test before production, the timing by planned maintenance windows, and the controls where no patch is possible follow section 9.2 of the [OT/ICS Security Standard](ot/standard-ot-ics-security.md). The path through the CAB, automated deployment, and the direct deployment in section 2.2 do not apply to OT. The check of source and integrity in section 2 and the NERC CIP times in section 1 do.
 
 ---
 
@@ -90,6 +91,8 @@ The internal Emergency tier and its clock, including initial classification and 
 
 Standard patch classifications (Critical, High, Medium, Low) require deployment to a staging environment before production. The staging environment must be representative of the production configuration being patched.
 
+Patches of operating systems and applications are deployed automatically where possible, as item 4.6.3 of the [Information Security Policy](../security/policy-information-security.md) requires, after the tests of this section. An asset that has to be patched by hand is marked as such and tracked in the compliance dashboard (section 7.1).
+
 ### 2.2 Emergency patch exception
 
 Emergency patches may be deployed directly to production without prior staging when the 24-hour window makes staging impractical. The entities within the scope of Implementing Regulation (EU) 2024/2690 still test the patch before production, as the start of section 2 sets. Direct-to-production Emergency deployments must include:
@@ -140,24 +143,24 @@ Where an operational dependency prevents patching within the required SLA, for e
 | **Approval authority** | Approval through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md), with CISO co-approval, or in an area of the CISO that of the CISO's superior, for all (security-related) exceptions in addition to, not in place of, the risk-tier approver. |
 | **Risk rating** | A deferral of an Emergency-severity item (an actively exploited vulnerability) is assigned at least a High risk rating, so the risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (§4.2.2) routes its approval to the Executive Committee or Board Risk Committee. This is a risk-rating floor for actively-exploited items, not a per-document approver override, and it is at least as strong as any prior fixed sign-off. |
 | **Documentation** | Business justification; risk assessment; compensating controls implemented; target remediation date. |
-| **Maximum deferral** | Per the exception maximums in [`procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md) section 6 (the single source of truth): 30 days for Emergency (mapped to Critical for exception duration), Critical and High; 90 days for Medium; 180 days for Low. |
+| **Maximum deferral** | Per the exception maximums in [`procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md) section 6 (the single source of truth): 30 days for Emergency (mapped to Critical for exception duration), Critical and High; 90 days for Medium and for Low. The same limit holds for the first term and for each renewal. |
 | **NERC CIP systems** | An exception or deferral does not extend the NERC CIP times in section 1. |
 | **Compensating controls** | Required for all Critical and High deferrals. Examples: network isolation, WAF rule, egress restriction, enhanced monitoring. |
 | **Register** | All exceptions logged in the Exception Register with status and review dates tracked. |
-| **Review** | Open exceptions reviewed monthly by IT Operations and the CISO. A deferral extended beyond its class maximum is a renewal under §4.3.5 of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (original approving authority, then ERC, then Board Risk Committee) and must stay within the §4.3.4 cumulative ceiling. |
+| **Review** | Open exceptions reviewed monthly by IT Operations and the CISO. A deferral extended beyond its class maximum is a renewal under §4.3.5 of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (original approving authority, then ERC, for a High or Critical exception with the original approving authority again, then Board Risk Committee) and must stay within the §4.3.4 cumulative ceiling. |
 
 ---
 
 ## 5. End-of-life system management
 
-End-of-life (EOL) systems no longer receive security patches from vendors. No EOL system is permitted in production without an exception approved through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (with CISO co-approval, or in an area of the CISO that of the CISO's superior, as a security-related exception), consistent with the Production Security Requirements Standard.
+End-of-life (EOL) systems no longer receive security patches from vendors. No EOL system is permitted in production without an exception approved through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (with CISO co-approval, or in an area of the CISO that of the CISO's superior, as a security-related exception), consistent with the Production Security Requirements Standard. Such an exception is rated at least High risk, so that pathway routes its approval to the Executive Committee or Board Risk Committee (section 11 of the [Production Security Requirements](standard-production-security-requirements.md)), and each term is at most 30 days (section 11.2 of the [Security Baseline and Standards Reference](../dev-security/standard-security-baseline-and-standards-reference.md)).
 
 Upon a system reaching EOL status:
 
 1. IT Operations immediately notifies the relevant System Owner and the CISO.
 2. An EOL system in production is escalated to the CIO immediately, as section 5 of the [Vulnerability Management Procedure](../security/procedure-vulnerability-management.md) requires.
-3. A formal risk acceptance or decommission plan must be approved and documented within 30 days.
-4. Where risk acceptance is approved, enhanced compensating controls are mandatory: network segmentation, access restriction, and continuous monitoring.
+3. The exception must be approved by the EOL date. Without it, the system does not stay in production after that date: it is upgraded, replaced, or taken out of service. A plan to decommission it is documented within 30 days; that time does not replace the exception.
+4. Where the exception is approved, enhanced compensating controls are mandatory: network segmentation, access restriction, and continuous monitoring.
 5. EOL status and associated exceptions are reviewed monthly until the system is decommissioned or replaced.
 
 EOL tracking is maintained in the asset register, with automated alerts at 180, 90, and 30 days before each asset's EOL date as specified in the Vulnerability Management Procedure.
@@ -169,7 +172,7 @@ EOL tracking is maintained in the asset register, with automated alerts at 180, 
 Application dependencies, including open-source libraries, third-party SDKs, and container base images, are subject to the same patch SLA table as infrastructure assets.
 
 1. **Software Bill of Materials (SBOM):** Development Teams maintain an SBOM for each production application. SBOMs are updated on every release and reviewed for newly published vulnerabilities weekly.
-2. **SCA pipeline integration:** Software Composition Analysis (SCA) tooling is integrated into the CI/CD pipeline. Builds that introduce or fail to remediate High or Critical dependency vulnerabilities are blocked from promotion to production.
+2. **SCA pipeline integration:** Software Composition Analysis (SCA) tooling is integrated into the CI/CD pipeline. Builds that introduce or fail to remediate High or Critical dependency vulnerabilities are blocked from promotion to production. The only way past the block is an exception approved under section 4 before the promotion; this is the exception that the row "Vulnerability gate" of the [Release Management Procedure](procedure-release-management.md) means. That procedure sets how a release is deployed.
 3. **SAST integration:** Static Application Security Testing (SAST) is run on every commit. Findings are triaged and remediated under the same severity classification and SLA framework as infrastructure patches.
 4. **Container base images:** Container images are rebuilt against patched base images within the same SLA timelines as server-class systems. Deployed container images are rescanned weekly.
 

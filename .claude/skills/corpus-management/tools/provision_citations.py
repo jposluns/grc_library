@@ -3,7 +3,7 @@
 A clause of a statute (PIPEDA s. 10.1, GDPR Art. 33) is often restated on
 several corpus surfaces. When one surface is corrected, the others keep the
 old wording unless a reviewer finds them, and reviewers tend to grep the old
-PHRASE rather than the PROVISION: in the earlier repository, PIPEDA s. 10.1
+PHRASE rather than the PROVISION: in the past, PIPEDA s. 10.1
 qualifiers corrected on one surface survived without them on others. This
 module turns every recognizable statute-section citation into a normalized
 ``(instrument, section)`` key so two ADVISORY tools can group surfaces by
@@ -125,8 +125,8 @@ Extraction model (stdlib ``re``, fenced code skipped via
                  that an earlier citation on the line took as its POSTFIX
                  instrument (``Article 35 GDPR``) binds to that citation and
                  is not reused (in the EU AI annex, ``... Article 35 GDPR ...
-                 Article 27(4)`` is the AI Act's, not GDPR Art. 27 (in the
-                 earlier repository it was keyed as GDPR Art. 27)); a
+                 Article 27(4)`` is the AI Act's, not GDPR Art. 27 (in the past
+                 it was keyed as GDPR Art. 27)); a
                  prefix alias is reused (``GDPR Art. 33; notify
                  (Art. 34)``). A bare citation whose only earlier aliases
                  are bound that way falls to the heading chain only where
@@ -185,7 +185,7 @@ Extraction model (stdlib ``re``, fenced code skipped via
      as an adjectival compound (``GDPR-style``, ``GDPR-Article-26-style``)
      is not a mention.
   5. SIGNATURE PHRASES: a small seed table of phrases that restate a
-     provision WITHOUT citing it (in the earlier repository, before the
+     provision WITHOUT citing it (in the past, before the
      correction described above, most PIPEDA s. 10.1 surfaces carried no
      section number at all). A hit is reported with tier ``phrase`` as an
      uncited-restatement CANDIDATE, only on a non-heading line that carries
@@ -223,7 +223,7 @@ from lint_common import (
 # executive pages. CORPUS_SCAN_DIRS is the audited domains plus the
 # specifications in .claude/skills/corpus-management/specs/ and the adopter
 # guides in .claude/skills/corpus-management/docs/. This index reads the
-# adopter guides; gates 6 and 10 exclude them. In the earlier repository,
+# adopter guides; gates 6 and 10 exclude them. In the past,
 # before the move, the specifications sat in governance/ and at the root,
 # and the guides in a top-level docs/ root.
 DEFAULT_SCAN_ROOTS: tuple[str, ...] = ("README.md", *CORPUS_SCAN_DIRS, "executive")
@@ -472,7 +472,7 @@ _POSTFIX_CLOSE_RE = re.compile(r"\s*\)")
 _ANAPHOR_RE = re.compile(r"\b(?:its|whose|their)\s+$")
 _OF_THIS_RE = re.compile(_TAIL_LEAD + r"(?:this|that|such|said)\s+[A-Z]?[a-z]+")
 # A capitalized word after "of" names another instrument; a schedule, annex or
-# appendix tail refuses in ANY capitalization (in the earlier repository, "of
+# appendix tail refuses in ANY capitalization (in the past, "of
 # schedule 1" and "of annex II" slipped past the [A-Z] test and re-keyed the
 # attachment's clause to the parent instrument's own section).
 _OF_OTHER_RE = re.compile(

@@ -2,11 +2,11 @@
 
 **Document Title:** Endpoint Management and Device Compliance Procedure\
 **Document Type:** Procedure\
-**Version:** 2.2.0\
-**Date:** 2026-12-30\
+**Version:** 2.3.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`security/policy-information-security.md`](../security/policy-information-security.md), [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md), [`security/standard-authentication-and-password-management.md`](../security/standard-authentication-and-password-management.md), [`security/policy-byod.md`](../security/policy-byod.md)\
+**Related Documents:** [`security/policy-information-security.md`](../security/policy-information-security.md), [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md), [`security/standard-authentication-and-password-management.md`](../security/standard-authentication-and-password-management.md), [`security/policy-byod.md`](../security/policy-byod.md), [`security/standard-endpoint-hardening.md`](../security/standard-endpoint-hardening.md), [`operations/procedure-patch-management.md`](procedure-patch-management.md), [`operations/procedure-media-handling-and-transport.md`](procedure-media-handling-and-transport.md)\
 **Classification:** Public\
 **Category:** Operations\
 **Review Frequency:** Annual and upon material platform or regulatory change\
@@ -161,6 +161,10 @@ No end-of-life operating system version is permitted in production. OS versions 
 - At 30 days before EOL: emergency remediation; monthly status reported to the CIO.
 - At EOL without remediation: immediate escalation; an exception approved through the formal exception process in [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (the Section 4.2.2 risk-tier approver, with CISO co-approval, or in an area of the CISO that of the CISO's superior, as a security-related exception) with documented compensating controls is mandatory before the system may continue operating. An exception permitting an EOL operating system to continue operating in production is rated at least High risk (running an unsupported operating system is a high-severity exposure), so the Section 4.2.2 risk-tier pathway routes its approval to the Executive Committee or Board Risk Committee. This is a risk-rating floor for EOL-in-production, not a per-document approver override.
 
+### 5.6 Disk encryption
+
+Full-disk encryption is enabled on every organization-issued workstation and laptop, and the recovery key is held in escrow through the endpoint management platform, never on the device that it opens (item 4.5.2 of the [Information Security Policy](../security/policy-information-security.md) and section 4 of the [Endpoint Hardening Standard](../security/standard-endpoint-hardening.md)). The compliance assessment checks it. A device without it is non-compliant and is blocked under section 6.1.
+
 ---
 
 ## 6. Conditional access enforcement
@@ -182,7 +186,7 @@ The enterprise identity provider is the authoritative enforcement point for poli
 
 ### 6.2 Conditional access policy governance
 
-Policy-based access controls are defined and owned by the CISO. All policy changes require a High-risk change request per the Change Management and Configuration Control Procedure; a policy change that meets that procedure's Emergency criteria (an unplanned change required to resolve or prevent a critical service outage or active security incident) follows its Emergency path for the immediate action, with its permanent follow-up submitted as a High-risk change. Changes to policy-based access controls are logged, reviewed at CAB, and subject to post-implementation review within 48 hours.
+Policy-based access controls are defined and owned by the CISO. All policy changes require a High-risk change request per the Change Management and Configuration Control Procedure; a policy change that meets that procedure's Emergency criteria (an unplanned change required to resolve or prevent a critical service outage or active security incident) follows its Emergency path for the immediate action, with its permanent follow-up submitted as a High-risk change. Changes to policy-based access controls are logged, reviewed at CAB, and subject to post-implementation review within the same or next business day (section 2.6 of that procedure), and never later than 48 hours after the change.
 
 ### 6.3 Grace period for newly enrolled devices
 
@@ -209,7 +213,7 @@ The endpoint management platform generates a weekly patch compliance report. IT 
 
 ### 7.3 Patch testing
 
-Critical OS patches that affect server workloads are tested in a non-production environment before production deployment where technically feasible. The testing window must not exceed 48 hours for critical patches. Emergency patches may proceed directly to production with an approved Emergency Change; the Change Manager and CISO are notified immediately.
+Patches are tested and approved as sections 2 and 3 of the [Patch Management Procedure](procedure-patch-management.md) set: every Standard patch is tested in staging before production. The testing window must not exceed 48 hours for critical patches, and no test extends the deadline in section 2 of the [Vulnerability Management Procedure](../security/procedure-vulnerability-management.md). An Emergency patch may proceed directly to production only as section 2.2 of the Patch Management Procedure allows, with the authorization of the CIO or equivalent and the approval of the CISO before deployment; the Change Manager is notified immediately.
 
 ---
 
@@ -230,7 +234,7 @@ Organization-issued mobile devices are enrolled in the endpoint management platf
 
 Personally-owned devices using the approved MAM access path in §6.1 are governed by the application-protection and identity-layer controls in the [BYOD Policy](../security/policy-byod.md) §5, including minimum OS version and jailbreak or root detection. They are not enrolled in the endpoint management platform and are not subject to the device-level minimum requirements in the table below. Under MAM, the organization does not configure device-level password, encryption, or screen-lock settings, as specified in that policy's §6. MAM access remains limited to the cloud productivity platform (email, collaboration, file storage), subject to that policy's §§7 and 12 classification restrictions.
 
-Personally-owned devices using a full-device MDM or managed-work-profile route must meet the following minimum device security requirements before access is permitted, subject to the newly enrolled device grace period in §6.3. The enterprise identity provider evaluates their device compliance at authentication via the endpoint management platform. The following table applies only to the full-device MDM or managed-work-profile route:
+Personally-owned devices using a full-device MDM or managed-work-profile route must meet the following minimum device security requirements before access is permitted, subject to the newly enrolled device grace period in §6.3. The enterprise identity provider evaluates their device compliance at authentication via the endpoint management platform. The controls in section 5 of the [BYOD Policy](../security/policy-byod.md) apply on these two routes as well; the following table adds to them and applies only to the full-device MDM or managed-work-profile route:
 
 | Requirement | Minimum Standard |
 | --- | --- |
@@ -297,7 +301,7 @@ Certificates of Destruction are retained for a minimum of 7 years per the Record
 
 ### 9.4 Secure disposal vendor
 
-Where physical destruction is performed by a third-party vendor, the vendor must hold documented accreditation (e.g., R2, e-Stewards, or equivalent) and provide Certificates of Destruction for each disposal event. Vendor selection and contract terms are reviewed annually by the CISO.
+Where a third-party vendor sanitizes or destroys devices or media, the vendor must meet section 9.2 of the [Media Handling and Transport Procedure](procedure-media-handling-and-transport.md): documented and current accreditation (e.g., R2, e-Stewards, ADISA, or equivalent); a data processing or confidentiality agreement signed before it receives any media; and a Certificate of Destruction for each disposal event, itemized to the asset or batch level. IT Operations and the CISO review the vendor and the contract terms annually.
 
 ---
 

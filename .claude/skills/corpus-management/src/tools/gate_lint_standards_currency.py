@@ -659,8 +659,8 @@ def version_after(text, end, family):
     # is often followed by a qualifier inside the parens ("(1.0 core + 1.1
     # IPD draft)" for the NIST Privacy Framework), and requiring the close
     # discarded that real edition. A rare parenthetical prose quantity
-    # ("(2022 respondents)") is the accepted residual (in the earlier
-    # repository, the corpus had no occurrence).
+    # ("(2022 respondents)") is the accepted residual (in the past,
+    # the corpus had no occurrence).
     if family == "ISO/IEC":
         pat = r"\s*(?::\s*|\(\s*|\s)(\d{4})" + END
     elif family == "IEEE":
@@ -934,7 +934,7 @@ def _simple_fences(lines):
 
 
 def _whole_unit(lines, idx, start, end, sentence):
-    """True when lines[idx][start:end] is a STANDALONE PARAGRAPH (in the earlier repository, every
+    """True when lines[idx][start:end] is a STANDALONE PARAGRAPH (in the past, every
     structural branch once allowed, table cells and list items, was found to be bypassable, so
     exactly one shape is accepted). The line holds nothing but the sentence, starting at column 1;
     the sentence does not begin with a list, heading, blockquote, table or indentation marker; the
@@ -1122,7 +1122,7 @@ def coverage_report(
                 ),
             )
             # Discovery reads the ORIGINAL text and skips only the sanctioned spans:
-            # in the earlier repository, masking before discovery erased a
+            # in the past, masking before discovery erased a
             # neighbouring bare series member's context.
             sanctioned_spans = {
                 tuple(map(tuple, f["span"])) for f in sanctioned

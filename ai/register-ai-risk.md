@@ -2,11 +2,11 @@
 
 **Document Title:** AI Risk Register\
 **Document Type:** Register\
-**Version:** 1.1.0\
-**Date:** 2026-12-13\
+**Version:** 1.2.0\
+**Date:** 2026-12-31\
 **Owner:** GRC Programme Manager\
 **Approving Authority:** Chief Information Officer\
-**Related Documents:** [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/charter-ai-governance-council.md`](charter-ai-governance-council.md), [`ai/procedure-ai-model-lifecycle-management.md`](procedure-ai-model-lifecycle-management.md), [`risk/procedure-risk-assessment-methodology.md`](../risk/procedure-risk-assessment-methodology.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md), [`risk/standard-enterprise-risk-management.md`](../risk/standard-enterprise-risk-management.md), [`risk/annex-ai-risk-methodology.md`](../risk/annex-ai-risk-methodology.md)\
+**Related Documents:** [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/charter-ai-governance-council.md`](charter-ai-governance-council.md), [`ai/procedure-ai-model-lifecycle-management.md`](procedure-ai-model-lifecycle-management.md), [`risk/procedure-risk-assessment-methodology.md`](../risk/procedure-risk-assessment-methodology.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md), [`risk/standard-enterprise-risk-management.md`](../risk/standard-enterprise-risk-management.md), [`risk/annex-ai-risk-methodology.md`](../risk/annex-ai-risk-methodology.md), [`ai/policy-ai-compliance.md`](policy-ai-compliance.md)\
 **Classification:** Public\
 **Category:** AI Governance\
 **Review Frequency:** Quarterly and upon material AI system change or incident\
@@ -34,7 +34,7 @@ Each AI risk entry must contain the following fields:
 | **Risk Category** | Bias / Explainability / Security / Privacy / Safety / Performance / Compliance / Governance / Environmental and Sustainability |
 | **Risk Description** | Clear statement of the risk event and its potential consequences |
 | **Threat Source** | Technical failure / Human error / External threat / Regulatory change |
-| **Affected Stakeholders** | Internal users / Customers / Regulators / Third parties |
+| **Affected Stakeholders** | Internal users / Customers / Other persons whom the outputs affect / Regulators / Third parties |
 | **Inherent Likelihood** | 1 (Very Low) to 5 (Very High) |
 | **Inherent Impact** | 1 (Negligible) to 5 (Catastrophic) |
 | **Inherent Risk Score** | Likelihood × Impact |
@@ -76,19 +76,19 @@ A register entry carried into the enterprise risk register is entered there unde
 
 ## Representative risk entries
 
-The following entries represent the baseline risk register template. Their Inherent Score and Residual Score are base likelihood × impact values before any AI risk modifier, and their Rating is the [`risk/procedure-risk-assessment-methodology.md`](../risk/procedure-risk-assessment-methodology.md) Section 5.1 band of that base Residual Score; they are not the Composite AI Risk Score of the "Composite AI risk score" section of [`risk/annex-ai-risk-methodology.md`](../risk/annex-ai-risk-methodology.md). Actual operational entries are maintained in the GRC platform and are updated quarterly by the GRC Programme Manager.
+The following entries represent the baseline risk register template. Each score is a Composite AI Risk Score: the AI risk modifiers of [`risk/annex-ai-risk-methodology.md`](../risk/annex-ai-risk-methodology.md) are added to likelihood and impact, for the Inherent Score and the Residual Score alike, and the product is capped at 25. The Rating is the [`risk/procedure-risk-assessment-methodology.md`](../risk/procedure-risk-assessment-methodology.md) Section 5.1 band of that Residual Score. The modifiers in the table follow from the words of each entry alone; an actual entry takes the modifiers of its own system, with the rationale for each, and can score higher or lower. Actual operational entries are maintained in the GRC platform and are updated quarterly by the GRC Programme Manager.
 
-| Risk ID | AI System | Category | Risk Description | Inherent Score | Residual Score | Rating | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| AIR-2026-001 | All deployed AI systems | Governance | AI systems lack complete model documentation, preventing regulatory audit | 4×3=12 | 4×2=8 | Medium | Open |
-| AIR-2026-002 | Decision-support AI | Bias | Automated recommendations exhibit demographic disparity due to unrepresentative training data | 3×4=12 | 3×2=6 | Medium | Open |
-| AIR-2026-003 | Generative AI tools | Security | Prompt injection attacks manipulate AI outputs or extract confidential training data | 4×4=16 | 4×2=8 | Medium | Open |
-| AIR-2026-004 | Decision-support AI | Explainability | Where AI produces solely automated decisions with legal or similarly significant effects for customers, the meaningful information about the logic involved required by GDPR Articles 13(2)(f), 14(2)(g), and 15(1)(h) is not provided, and the Article 22 protections (the right not to be subject to such a decision, with safeguards on its limited exceptions) are not met | 3×3=9 | 3×2=6 | Medium | Open |
-| AIR-2026-005 | All AI systems | Compliance | AI systems classified as High-risk under EU AI Act are not fully compliant with Annex IV documentation requirements | 3×4=12 | 3×3=9 | Medium | Open |
-| AIR-2026-006 | ML/prediction models | Performance | Model performance drift causes incorrect outputs over time without detection | 3×3=9 | 3×1=3 | Low | Open |
-| AIR-2026-007 | Third-party AI | Governance | Third-party AI embedded in procured software lacks transparency on training data or decision logic | 4×3=12 | 4×2=8 | Medium | Open |
-| AIR-2026-008 | Action-capable AI | Safety | An autonomous or action-capable AI system takes an irreversible action endangering safety, property, or the environment without adequate human determination | 4×4=16 | 4×2=8 | Medium | Open |
-| AIR-2026-009 | Foundation and large models | Environmental and Sustainability | Training and high-volume inference impose a material energy, carbon, and water footprint that is not measured or weighed | 2×3=6 | 2×2=4 | Low | Open |
+| Risk ID | AI System | Category | Risk Description | AI Risk Modifiers (L likelihood, I impact) | Inherent Score | Residual Score | Rating | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| AIR-2026-001 | All deployed AI systems | Governance | AI systems lack complete model documentation, preventing regulatory audit | None named by the entry | 4×3=12 | 4×2=8 | Medium | Open |
+| AIR-2026-002 | Decision-support AI | Bias | Automated recommendations exhibit demographic disparity due to unrepresentative training data | I +2: hard to reverse, such as a refused credit | 3×6=18 | 3×4=12 | High | Open |
+| AIR-2026-003 | Generative AI tools | Security | Prompt injection attacks manipulate AI outputs or extract confidential training data | L +1: confidential data in training | 5×4=20 | 5×2=10 | High | Open |
+| AIR-2026-004 | Decision-support AI | Explainability | Where AI produces solely automated decisions with legal or similarly significant effects for customers, the meaningful information about the logic involved required by GDPR Articles 13(2)(f), 14(2)(g), and 15(1)(h) is not provided, and the Article 22 protections (the right not to be subject to such a decision, with safeguards on its limited exceptions) are not met | L +3 and I +3: solely automated; I +2: hard to reverse; L +1: personal data | 7×8=56, capped at 25 | 7×7=49, capped at 25 | Critical | Open |
+| AIR-2026-005 | All AI systems | Compliance | AI systems classified as High-risk under EU AI Act are not fully compliant with Annex IV documentation requirements | None named by the entry | 3×4=12 | 3×3=9 | Medium | Open |
+| AIR-2026-006 | ML/prediction models | Performance | Model performance drift causes incorrect outputs over time without detection | None named by the entry | 3×3=9 | 3×1=3 | Low | Open |
+| AIR-2026-007 | Third-party AI | Governance | Third-party AI embedded in procured software lacks transparency on training data or decision logic | None named by the entry | 4×3=12 | 4×2=8 | Medium | Open |
+| AIR-2026-008 | Action-capable AI | Safety | An autonomous or action-capable AI system takes an irreversible action endangering safety, property, or the environment without adequate human determination | L +3 and I +3: acts without human oversight; I +3: irreversible | 7×10=70, capped at 25 | 7×8=56, capped at 25 | Critical | Open |
+| AIR-2026-009 | Foundation and large models | Environmental and Sustainability | Training and high-volume inference impose a material energy, carbon, and water footprint that is not measured or weighed | None named by the entry | 2×3=6 | 2×2=4 | Low | Open |
 
 ---
 
@@ -108,7 +108,7 @@ The register is updated within 5 business days of any:
 - AI-related security or compliance incident.
 - Material regulatory development affecting AI governance.
 
-The register is also updated after any unscheduled AI risk review that an event listed in the "AI risk review triggers" section of [`risk/annex-ai-risk-methodology.md`](../risk/annex-ai-risk-methodology.md) starts.
+The Risk Owner also updates the register within 5 business days of any unscheduled AI risk review that an event listed in the "AI risk review triggers" section of [`risk/annex-ai-risk-methodology.md`](../risk/annex-ai-risk-methodology.md) starts.
 
 ---
 
@@ -118,7 +118,7 @@ The register is also updated after any unscheduled AI risk review that an event 
 | --- | --- | --- |
 | ISO/IEC 42001:2023 | §6.1: Actions to address risks and opportunities; §8.2: AI risk assessment; §8.3: AI risk treatment | AI risk identification and treatment |
 | ISO/IEC 42001:2023 | §9: Performance Evaluation | AI risk monitoring |
-| EU AI Act (2024) | Article 9: Risk Management System | Risk management system in relation to high-risk AI systems |
+| EU AI Act (2024) | Article 9: Risk Management System | Risk management system in relation to high-risk AI systems; it binds the provider (Article 16, point (a); section 5.5 of [`ai/policy-ai-compliance.md`](policy-ai-compliance.md)), and for a deployer this register is a rule of this library |
 | NIST AI RMF 1.0 (2023) | MAP and MEASURE functions; trustworthiness characteristics (including Safe) | AI risk mapping, measurement, and risk-category coverage |
 | ISO/IEC 23894:2023 | Annex A (informative), Objectives (11: A.2 to A.12, including A.5 Environmental impact and A.10 Safety) | Risk-category coverage |
 | NIST IR 8312 | Four principles of explainable AI | Explainability category |

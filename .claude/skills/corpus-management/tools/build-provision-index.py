@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Provision-restatement index: every corpus surface citing each statute provision (advisory).
 
-WHY. In the earlier repository, correcting one clause of a statute on one
+WHY. In the past, correcting one clause of a statute on one
 surface left the same provision restated on other surfaces with dropped
 qualifiers, because reviewers grepped the old PHRASE, not the PROVISION
 (PIPEDA s. 10.1 was such a case). This index groups every surface by
@@ -41,7 +41,7 @@ Exit codes:
 RESIDUE (stated, not hidden):
   - False negatives: a restatement that neither cites the section nor uses a
     seeded signature phrase is invisible (the shape most PIPEDA s. 10.1
-    surfaces had in the earlier repository before their correction); an
+    surfaces had in the past before their correction); an
     instrument outside the alias table, a citation whose inference is
     refused, and a heading-less bare citation in a document naming no
     instrument all land in the unresolved bucket (``--show-unresolved``),

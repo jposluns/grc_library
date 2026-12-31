@@ -2,8 +2,8 @@
 
 **Document Title:** Worked Example: Converting a Draft into a CC BY-SA 4.0 Artefact\
 **Document Type:** Guide\
-**Version:** 1.0.8\
-**Date:** 2026-12-30\
+**Version:** 1.1.0\
+**Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/specification-ingestion.md`](specification-ingestion.md), [`governance/specification-master-project.md`](specification-master-project.md), [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`.claude/skills/corpus-management/docs/adopter-guide.md`](../.claude/skills/corpus-management/docs/adopter-guide.md), [`governance/decision-tree.md`](decision-tree.md), [`.claude/skills/corpus-management/docs/worked-example-adoption.md`](../.claude/skills/corpus-management/docs/worked-example-adoption.md)\
@@ -85,6 +85,8 @@ New documents start at `0.0.1`, not `1.0.0`. Promotion to `1.0.0` happens upon f
 
 Apply the canonical body structure (Purpose, Scope, Procedure, Evidence requirements, Limitations, References and framework alignment, `End of Document`). Use sentence-case section headings. Pair `ensure` with `that`. Replace bullet markers with full sentences where it improves clarity.
 
+Compare the notes with the rules that the library already has. Here, the [Privileged Access Management Standard](../security/standard-privileged-access-management.md) (section 5) revokes an account that cannot be justified immediately and has the IAM Team validate the review. The 14 days of the notes can therefore stay only for accounts for which no answer has come, and the procedure needs a certification deadline.
+
 ```
 ---
 
@@ -119,14 +121,18 @@ the previous 90 days. Inactive accounts are flagged.
 
 ### Step 3: Certify
 
-System Owners certify each active account. Certification confirms
-business need, role correctness, and continued authorization.
+System Owners certify each active account within 14 calendar days of
+the extract (the certification deadline). Certification confirms
+business need, role correctness, and continued authorization. The IAM
+Team validates the result.
 
 ### Step 4: Deactivate
 
-Accounts that are not certified are disabled 14 calendar days after
-the certification deadline. Re-enablement requires SOC and System Owner
-joint approval.
+An account that the System Owner or the IAM Team finds not justified is
+revoked immediately. An account for which no answer has come by the
+certification deadline is disabled 14 calendar days after that deadline
+at the latest. Re-enablement requires SOC and System Owner joint
+approval.
 
 ---
 
@@ -174,7 +180,23 @@ The new artefact must appear in two places:
 1. [`governance/register-document-index-and-classification.md`](../governance/register-document-index-and-classification.md): add a new row with Domain, Type, Title, Repository Path, Owner Role, Review Frequency, Primary Alignment Families, Adoption Disposition. Bump the register's version (patch).
 2. [`security/README.md`](../security/README.md): add a new row in the Active Documents table.
 
-## Step 8: run the local audits
+Other pages may need a line too. This tool lists candidates; you decide which of them fit:
+
+```
+python3 .claude/skills/corpus-management/tools/suggest-listing-surfaces.py security/procedure-quarterly-privileged-access-review.md
+```
+
+## Step 8: rebuild the generated files
+
+The taxonomy, the portal, and the maturity scorecard are generated from the documents, so a new document changes them. Do not edit them by hand. Rebuild them in this order and read the differences before you go on:
+
+```
+python3 .claude/skills/corpus-management/tools/build-taxonomy.py
+python3 .claude/skills/corpus-management/tools/build-portal.py
+git diff
+```
+
+## Step 9: run the local audits
 
 ```
 .claude/skills/corpus-management/tools/run_all_audits.sh
@@ -182,14 +204,17 @@ The new artefact must appear in two places:
 
 The script runs the full audit programme defined in [`.claude/skills/corpus-management/specs/specification-audit-programme.md`](../.claude/skills/corpus-management/specs/specification-audit-programme.md) §6. All gates must exit clean before commit.
 
-## Step 9: commit
+## Step 10: commit
+
+Add the generated files to the same commit.
 
 ```
 git add security/procedure-quarterly-privileged-access-review.md governance/register-document-index-and-classification.md security/README.md
+git add .claude/skills/corpus-management/data/taxonomy.yml governance/portal.md governance/maturity-scorecard.md
 git commit -m "Add quarterly privileged access review procedure"
 ```
 
-## Step 10: open a pull request
+## Step 11: open a pull request
 
 Reference the issue if one exists. Note the version bump on the index register. List any new external framework references.
 

@@ -2,8 +2,8 @@
 
 **Document Title:** Security Quick Reference\
 **Document Type:** Standard\
-**Version:** 3.1.0\
-**Date:** 2026-12-30\
+**Version:** 3.2.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`dev-security/standard-security-baseline-and-standards-reference.md`](standard-security-baseline-and-standards-reference.md), [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`security/standard-authentication-and-password-management.md`](../security/standard-authentication-and-password-management.md), [`ai/standard-ai-and-agentic-development-security.md`](../ai/standard-ai-and-agentic-development-security.md)\
@@ -37,7 +37,7 @@ Prohibited by default. Most carry no exception path at all; where a row is excep
 | # | Prohibition | Why |
 | --- | --- | --- |
 | 1 | Put a secret, credential, API key, token, or password in source code or a config file in version control | Exposed to everyone with repository access and persists in git history forever. |
-| 2 | Copy production data to Test or Dev | Breaches PIPEDA, Quebec Law 25, and data governance policy. Documented masking process required. |
+| 2 | Copy production data to Test or Dev | Breaches data governance policy everywhere and, for personal data, can breach the privacy law that applies, for example PIPEDA or Quebec Law 25. Documented masking process required. |
 | 3 | Use NTLMv1 anywhere | Prohibited. Cannot be used in any environment. |
 | 4 | Deploy to production from a local script or developer workstation | All production deployments go through the approved pipeline with gates and approval. |
 | 5 | Make a manual production change outside a declared incident | All production changes require a documented change request, CAB review where applicable, and pipeline execution. Manual changes leave no audit trail and introduce untracked drift. |
@@ -51,7 +51,7 @@ Prohibited by default. Most carry no exception path at all; where a row is excep
 | 13 | Create a shadow IT system or unapproved cloud resource | All resources must be under organizational governance and in approved cloud environments. |
 | 14 | Store IaC state locally or in version control | Remote state backend with versioning and access logging only. |
 | 15 | Leave a self-signed certificate in production | CA-issued certificate required. Internal PKI for internal services; an approved external CA for external-facing services. |
-| 16 | Process personal data in a new or overhauled system without completing a Privacy Impact Assessment | Mandatory under Quebec Law 25. |
+| 16 | Process personal data in a new or overhauled system without completing a Privacy Impact Assessment | Mandatory in this library everywhere, and by law in some places, for example under Quebec Law 25. |
 | 17 | Put any secret in a workflow configuration file that is tracked in version control | Configuration files in source control are exposed to everyone with repository access. |
 | 18 | Hardcode a personal email address as an error notification or approval recipient | When that person leaves, every alert silently fails. |
 | 19 | Route production automation traffic to a test workflow endpoint or a disabled workflow | Routes to test endpoints serve wrong responses. Routes to disabled workflows cause silent data loss. |
@@ -72,7 +72,7 @@ Prohibited by default. Most carry no exception path at all; where a row is excep
 
 **Human user accessing the system?** 
 Use the enterprise IdP. MFA is mandatory; no bypass without an approved exception (Authentication Standard, Section 8).
-For Tier 0 (identity systems, PAM, PKI): phishing-resistant MFA (FIDO2 or certificate-based) required.
+For every privileged account, not only in Tier 0 (identity systems, PAM, PKI): phishing-resistant MFA (FIDO2 or certificate-based) required (section 5 of the [Authentication and Password Management Standard](../security/standard-authentication-and-password-management.md)). For the activation of a privileged role, no exception to MFA is possible (section 8 there), except at an old plant machine that cannot do MFA: on site only, in a locked room, logged, with an approved exception that has an end date, and never from a distance (section 4.2 of the [Privileged Access Management Standard](../security/standard-privileged-access-management.md)).
 
 **Service-to-service call?** 
 Cloud workload caller: use platform managed identity with minimum RBAC. 
@@ -121,7 +121,7 @@ Secret rotation must work without a code deployment. If rotating requires a depl
 
 | Transition | Allowed? | Gate |
 | --- | --- | --- |
-| Dev → Test | Yes | Merge + pipeline gates pass |
+| Dev → Test | Yes | Merge + pipeline gates pass + acceptance-into-service gate (security and functional sign-off; section 4.1 of the [DevOps Security Requirements](standard-devops-security-requirements.md)) |
 | Test → Prod | Yes | Acceptance-into-service gate + change approval per change class (see the change type table below) + manual pipeline approval |
 | Prod → Dev or Test | Never | Back-promotion prohibited |
 | Production data → Test | Never | Masking/synthetic data only |
@@ -135,11 +135,11 @@ Access in Prod: PAM only. Time-bound. Session recorded. Alert fires.
 
 ## 7. CI/CD pipeline gate summary
 
-Every pipeline touching Test or Production must include these checks in order. Pipeline fails on Critical findings unless a tracked exception exists.
+Every pipeline touching Test or Production must include these checks in order. The pipeline fails and stops on every finding that a line below names (section 2.2 of the [DevOps Security Requirements](standard-devops-security-requirements.md)). A tracked issue alone opens no gate. What the policy allows as an exception needs the approval in row 10 of section 2, in advance; for a secret in the code there is none.
 
 1. Secret scanning: fail on any secret detected
 2. SAST: fail on Critical/High
-3. SCA (dependency scan): fail on Critical CVE; High CVE fails (14-day tracked-remediation target), production release requires formal risk acceptance
+3. SCA (dependency scan): fail on Critical CVE; fail on High CVE too, which must be fixed within the mandatory 14 days (section 9); a production release before the fix requires formal risk acceptance, and that acceptance does not extend the 14 days
 4. Container image scan (if containers used): fail on Critical CVE in image
 5. IaC scan (if IaC present): fail on Critical misconfiguration
 6. Licence check: fail on unapproved copyleft licence
@@ -154,7 +154,7 @@ Every pipeline touching Test or Production must include these checks in order. P
 | Change Type | Approval | CAB Review |
 | --- | --- | --- |
 | Standard (pre-approved, low-risk) | Team lead | No |
-| Normal | CIO delegate | Yes |
+| Normal | Delegated authority (typically the IT Operations Manager; section 1 of the [Change Management and Configuration Control Procedure](../operations/procedure-change-management-and-configuration-control.md)) | Yes |
 | Emergency | CIO or equivalent | Retrospective within 5 business days |
 | High-risk (identity, PAM, PKI, production network, firewall rule bases, security monitoring) | CISO and CIO (joint approval) | Yes |
 
@@ -169,7 +169,7 @@ This table restates, for quick lookup, the authoritative remediation SLAs owned 
 | Severity | SLA |
 | --- | --- |
 | Emergency (any CVSS; CISA KEV listed or credible equivalent intelligence establishing active exploitation) | Takes precedence over CVSS tiers: 24 elapsed hours from first confirmation and assignment if already applicable then, and that step is due within 24 elapsed hours, so 48 at most in all (that procedure's section 3.1); later reclassification uses section 2's clock and retains any earlier deadline |
-| Critical (CVSS 9.0 to 10.0) | 24 hours if actively exploited; 72 hours if publicly disclosed with a proof-of-concept available and not actively exploited; 7 days otherwise |
+| Critical (CVSS 9.0 to 10.0) | 24 hours if actively exploited; 72 hours if publicly disclosed with a proof-of-concept available and not actively exploited; 7 days otherwise. A finding not under active exploitation is confirmed and assigned within 48 elapsed hours after it has reached the organization; otherwise its time starts by itself at the end of these hours |
 | High (CVSS 7.0 to 8.9) | 14 days |
 | Medium (CVSS 4.0 to 6.9) | 30 days |
 | Low (CVSS 0.1 to 3.9) | 90 days or next maintenance window |
@@ -186,7 +186,7 @@ These are mandatory SLAs, not targets. Critical findings trigger immediate alert
 | Encrypting data in transit | TLS 1.3 (or stronger), or SSH 2.0 (or stronger) or IPsec as the In Transit row in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets | TLS 1.2, TLS 1.1, TLS 1.0, SSL anything |
 | Hashing for integrity | SHA-512, BLAKE2b-512 (an externally mandated digest format keeps its own algorithm for interoperability only, per the Encryption and Key Management Policy) | MD5, SHA-1 |
 | Hashing passwords | Argon2id (preferred), scrypt or PBKDF2-HMAC (SHA-512 or SHA-256), each only under the conditions and minimum parameters in the Password-based encryption row of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md), section 6 | bcrypt in new systems, and in existing systems after the deadline in that row; PBKDF2 with SHA-1; MD5, SHA-1, SHA-256 or any other general-purpose hash used alone, salted or not; plain text |
-| Asymmetric encryption | RSA-4096, EC P-384 | RSA < 4096 |
+| Asymmetric encryption | New keys and certificates: RSA-4096, EC P-384 or stronger. RSA-2048 and EC P-256 already in use stay until they are retired, as section 6 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets | New keys and certificates below RSA-4096 or EC P-384 |
 | Key exchange | ECDHE, DHE (DH group ≥ 3072 bits, private exponent ≥ 256 bits) (approved protocols: [Approved Key-Agreement Protocols Register](../security/register-approved-key-agreement-protocols.md)) | Static RSA key exchange, DH < 3072 |
 | Signing certificates | SHA-256 RSA or ECDSA | SHA-1 |
 
@@ -204,7 +204,7 @@ All of the following must be confirmed before any application onboards to a prod
 - [ ] Data flow documentation produced.
 - [ ] Privacy Impact Assessment completed where personal data is processed.
 - [ ] Database deployed in an isolated network segment with no direct internet access.
-- [ ] SBOM generated for the release.
+- [ ] SBOM generated and archived for the production build.
 - [ ] Integration endpoints documented and firewall/ACL rules approved.
 - [ ] Application service owner entry populated in the application registry.
 
@@ -282,11 +282,11 @@ Before any customer-facing portal, external user interface, or AI-enabled featur
 1. Do not try to fix it quietly. Silent remediation of a security incident is a serious policy violation.
 2. Do not reimage, restart, or modify the affected system.
 3. Preserve evidence: take screenshots, capture logs without modifying the system.
-4. Alert the security team immediately. If unreachable, escalate to the CIO directly.
+4. Alert the security team immediately. It tells the CIO in every case that needs it, for a P1 at once ([Incident Escalation Matrix](../security/sop-incident-escalation-matrix.md)). If you cannot reach the security team, call the CIO directly.
 5. Follow instructions from the incident commander only.
 6. Document everything with timestamps in the incident ticket.
 
-Personal data breach? The DPO must be notified immediately. Quebec Law 25 requires prompt notification to the provincial regulator of a breach presenting a risk of serious injury (the Act sets no fixed hour-count).
+Personal data breach, or only a suspected one? Tell the DPO and the CISO immediately. The legal time limits are short and can already be running. Two examples: where the GDPR applies, the authority is told without undue delay and, where feasible, within 72 hours of becoming aware; where Quebec Law 25 applies, the regulator is told promptly of a breach presenting a risk of serious injury (the Act sets no fixed hour-count). In many cases the people affected must be told as well. Do not decide yourself whether a notice is due: sections 2.3 and 6.2 of the [Data Protection and Privacy Breach Response Procedure](../privacy/procedure-data-protection-and-privacy-breach-response.md) say who decides and by when. Every suspected or confirmed breach goes into the breach register, also where nobody has to be told (section 9.1 there).
 
 ---
 
@@ -306,7 +306,7 @@ Personal data breach? The DPO must be notified immediately. Quebec Law 25 requir
 | Privacy programme | Privacy and Data Governance Policy |
 | Cloud exit and portability | Cloud Exit and Data Portability Standard |
 | Exception request | Per [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) §4.2.2 risk-tier pathway (CISO co-approval, or in an area of the CISO that of the CISO's superior, for security-related): document in Exception Register |
-| Privacy Impact Assessment | Data Protection Officer / Legal |
+| Privacy Impact Assessment | CIO's team (prepares it) / Data Protection Officer (checks it) / Legal |
 
 ---
 

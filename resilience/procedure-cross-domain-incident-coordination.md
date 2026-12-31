@@ -2,8 +2,8 @@
 
 **Document Title:** Cross-Domain Incident Coordination Procedure\
 **Document Type:** Procedure\
-**Version:** 3.0.0\
-**Date:** 2026-12-29\
+**Version:** 3.1.0\
+**Date:** 2026-12-31\
 **Owner:** Resilience Owner\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md), [`resilience/framework-business-continuity-and-resilience.md`](framework-business-continuity-and-resilience.md), [`resilience/procedure-security-incident-reporting-and-escalation.md`](procedure-security-incident-reporting-and-escalation.md), [`resilience/plan-crisis-communication.md`](plan-crisis-communication.md), [`resilience/plan-business-continuity-and-crisis-management.md`](plan-business-continuity-and-crisis-management.md), [`security/sop-incident-escalation-matrix.md`](../security/sop-incident-escalation-matrix.md), [`security/sop-security-ticket-reporting-scheme.md`](../security/sop-security-ticket-reporting-scheme.md), [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](../supply-chain/standard-supplier-security-and-privacy-assurance.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md)\
@@ -38,7 +38,7 @@ Each incident is assigned a primary owning domain and zero or more participating
 | --- | --- | --- |
 | Confirmed or suspected security breach without personal data exposure | Security | Operations, Communications |
 | Security breach with personal data exposure | Security (technical) and Privacy (notification stream) jointly | Communications, Legal, Operations |
-| Personal data disclosure without security breach (e.g. accidental email, lost device with encrypted data) | Privacy | Security (if security control gap), Legal |
+| Personal data disclosure without security breach (e.g. accidental email, lost device with encrypted data) | Privacy | Security (always: it takes the report and the containment steps of section 5.2 of the privacy procedure, such as the lock or wipe of a lost device), Legal |
 | Supplier breach affecting organization data | Supplier (coordination with supplier) | Security, Privacy, Legal, Communications |
 | AI system safety or security incident not involving personal data | AI | Security, Operations, Legal |
 | AI system incident involving personal data | AI and Privacy jointly | Security, Communications, Legal |
@@ -46,7 +46,7 @@ Each incident is assigned a primary owning domain and zero or more participating
 | Operational service outage with security or privacy implication | Operations and Security or Privacy jointly | Communications, Resilience, Legal |
 | Pandemic, physical site, or workforce disruption | Resilience | Operations, Communications, HR, Legal |
 | Regulator-initiated investigation triggering operational response | Compliance and Legal jointly | Privacy, Security, Communications |
-| Crisis-level incident (any class above declared at P1 with material reputational, regulatory, or service impact) | Resilience activates the crisis governance overlay; primary domain ownership continues underneath | All applicable domains |
+| Crisis-level incident (any class above declared at P1 with material reputational, regulatory, service, or safety impact) | Resilience activates the crisis governance overlay; primary domain ownership continues underneath | All applicable domains |
 
 If a domain is unsure whether it owns an incident, default to declaring jointly and resolving the primary owner at the first coordination call. Do not delay containment to resolve ownership.
 
@@ -61,8 +61,8 @@ When two or more domains are participating, the coordination is run by an **Inci
 | Incident Coordinator | Resilience Owner for P1; primary-domain lead otherwise | Owns the cross-stream timeline, the joint decision log, and the communication cadence. Convenes coordination calls. Escalates blockers to the Executive Sponsor. |
 | Primary-domain Lead | Set by the domain procedure (e.g. CISO for security, Data Protection Officer for privacy, Supplier Risk Maintainer for supplier) | Runs the technical response within their domain. Reports status into each coordination call. |
 | Participating-domain Lead(s) | Same selection rule per participating domain | Runs parallel response within their domain. Hands off evidence and decisions to the Primary-domain Lead as needed. |
-| Communications Lead | Communications Owner | Owns external messaging, regulator-facing messaging, employee messaging, and customer messaging. Coordinates with Legal and primary-domain Leads on content approval. |
-| Legal Lead | Legal Counsel | Owns privilege decisions, litigation hold, contractual notice obligations, and every regulatory notification other than a personal data breach notification, unless the applicable domain procedure assigns the notification elsewhere; for example, the CISO assesses a China Cybersecurity Law Article 27 report on an incident that involves no personal data, with Legal Counsel approving its content ([`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) §6.2). For personal data breach notifications, [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md) §2.1 and §2.3 set who decides, approves, and sends. |
+| Communications Lead | Communications Owner | Owns external messaging, employee messaging, and customer messaging. Notices to authorities, and the contact with them, stay with the owner of the notice (Legal Lead row). The CIO approves messages to affected customers and partners, other than notices that a law requires ([`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) §2.1). Coordinates with Legal and primary-domain Leads on content. |
+| Legal Lead | Legal Counsel | Owns privilege decisions, litigation hold, contractual notice obligations, and every regulatory notification other than a personal data breach notification, unless the applicable domain procedure assigns the notification elsewhere; for example, the CISO assesses a China Cybersecurity Law Article 27 report on an incident that involves no personal data, and sends it and a report on an incident in the provision of data abroad, with Legal Counsel approving the content ([`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) §§6.1 and 6.2). For personal data breach notifications, [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md) §2.1 and §2.3 set who decides, approves, and sends. |
 | Executive Sponsor | Designated by role per severity (CISO or Data Protection Officer for P2; CIO for P1 affecting multiple domains; CEO for crisis-level events) | Approves decisions that exceed Coordinator authority. Owns the executive briefing line. |
 | Evidence Custodian | SOC or domain-specific custodian | Owns the evidence index across all streams. Maintains chain of custody for forensic, legal, and audit purposes. |
 
@@ -81,7 +81,7 @@ The coordination lifecycle mirrors the domain procedures but layers cross-stream
 | Joint triage | Each participating domain confirms its own triage, severity, and immediate containment needs. Coordinator confirms domain assignments per the ownership decision rule. | Joint triage record, severity decision, ownership confirmation. |
 | Synchronized containment | Each domain executes containment per its own procedure; cross-stream decisions (e.g. service shutdown, supplier isolation, AI tool suspension) routed through the Coordinator. In an attack, a cut under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) does not wait for the Coordinator, who is told at once. Case B in that section, on systems that are part of safety or care, binds every domain. | Containment timeline, cross-stream decisions recorded. |
 | Investigation | Each domain investigates within its scope; Coordinator owns the consolidated timeline, the shared evidence index, and the cross-domain root cause draft. | Consolidated timeline, joint evidence index, root cause draft. |
-| Notification and communication | Privacy and Legal own regulatory notification streams as the Legal Lead row under Joint command structure divides them, unless the applicable domain procedure assigns the notification elsewhere; for example, Security (the CISO) owns a China Cybersecurity Law Article 27 report on an incident that involves no personal data ([`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) §6.2); Communications owns external messaging. All public statements approved by the CEO, after advice from Legal Counsel (§6.4 of the same procedure). | Notification records, communication log, approval evidence. |
+| Notification and communication | Privacy and Legal own regulatory notification streams as the Legal Lead row under Joint command structure divides them, unless the applicable domain procedure assigns the notification elsewhere; for example, Security (the CISO) owns a China Cybersecurity Law Article 27 report on an incident that involves no personal data ([`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) §6.2); Communications owns external messaging. All public statements approved by the CEO, after advice from Legal Counsel (§6.4 of the same procedure), except a notice that a law requires; messages to affected customers and partners approved by the CIO (§2.1 there), with the same exception. | Notification records, communication log, approval evidence. |
 | Recovery and validation | Each domain validates within its scope; Coordinator confirms cross-domain dependencies are satisfied before return to service. | Recovery validation by domain, joint return-to-service approval. |
 | Joint post-incident review | Multi-domain PIR within the per-severity deadline set in the Severity rules across streams table (P1 within 5 business days, P2 within 5, P3 within 10, of closure). Output is one consolidated PIR; per-domain PIRs feed into it. | Joint PIR report, corrective action register, lessons learned. |
 | Closure | All domains confirm independent closure criteria are met; Executive Sponsor signs joint closure. | Joint closure record, residual risk acceptance. |
@@ -111,6 +111,14 @@ These checklists govern the transitions between streams. The Coordinator confirm
 6. Communication boundary: who at the supplier and at the organization may discuss the incident, and what is on or off the record.
 7. When the supplier or processor notified the organization of the breach (UTC), and whether the contract specifies how the supplier or processor provides the information necessary for the organization to fulfil its obligation to notify relevant authorities (ISO/IEC 27701:2025 B.3.12).
 
+### Supplier to Security and Privacy hand-off (when the supplier reports the incident)
+
+1. The notice itself goes to the SOC at once. If it concerns personal data, it also goes to the Data Protection Officer at once, outside business hours by phone ([`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) §4.2 step 1).
+2. The time when the organization, not the SOC, first received the notice (UTC).
+3. What the supplier has said about the affected service, data, and access, and what is still open.
+4. The start of the supplier incident assessment, within 4 hours of the notice for a Tier 1 or Tier 2 supplier ([`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md) section 8.1).
+5. The contact at the supplier, and the next update that the supplier has promised.
+
 ### Security to AI hand-off (when an AI system is implicated)
 
 1. AI system identifier, model identifier, version, and provider, from the AI system register.
@@ -133,8 +141,8 @@ These checklists govern the transitions between streams. The Coordinator confirm
 
 ### Any domain to Resilience hand-off (crisis activation)
 
-1. Trigger met for crisis governance under [`resilience/plan-business-continuity-and-crisis-management.md`](plan-business-continuity-and-crisis-management.md): material reputational, regulatory, service, or safety impact.
-2. Crisis Coordinator named; Executive Sponsor identified.
+1. Trigger met for crisis governance: a condition in section "Activation criteria" of [`resilience/plan-business-continuity-and-crisis-management.md`](plan-business-continuity-and-crisis-management.md) exists, or the incident is crisis-level under the domain ownership decision rule above (P1 with material reputational, regulatory, service, or safety impact).
+2. Crisis Manager named; Executive Sponsor identified.
 3. Continuity activation needed (yes / no), and if yes which services are affected.
 4. Communication state: existing approvals, current messaging, embargo posture.
 5. Open decisions requiring crisis-level authority.
@@ -169,6 +177,7 @@ The Joint decision log is the authoritative cross-stream record for the incident
 | Rationale | One- or two-sentence justification |
 | Dissent (if any) | Any participating-domain Lead who disagreed and the alternative they proposed |
 | Implementation owner | Role responsible for executing the decision |
+| End of an emergency decision | When a decision under emergency authority expires, and who confirms the return to ordinary authority (section 4.4 of the [Emergency Authority Standard](../governance/standard-emergency-authority.md)); for a cut, §2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) sets both |
 | Status | Pending, In progress, Done, Reversed |
 
 Decisions reversed during the incident are not deleted; the reversal is logged as a new entry referencing the original.
@@ -192,16 +201,16 @@ Retention follows the strictest applicable rule across streams: typically seven 
 Cross-stream communication discipline reduces leakage and conflicting messages.
 
 1. Internal communication about an active incident is restricted to the joint roster plus role-specific need-to-know.
-2. External communication outside the approved channels is prohibited. Customer, regulator, journalist, and partner contact is routed to the Communications Lead.
+2. External communication outside the approved channels is prohibited. Customer, journalist, and partner contact is routed to the Communications Lead. Contact with an authority is routed to the owner of the notice (Legal Lead row under Joint command structure).
 3. Supplier communication during an active supplier-implicated incident is routed through the Supplier-domain Lead with copy to the Coordinator.
 4. Legal privilege is preserved where applicable; the Legal Lead designates which communications are privileged and which are not.
-5. No public statement about the incident is made until the CEO has approved it, after advice from Legal Counsel, as section 6.4 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) sets.
+5. No public statement about the incident is made until the CEO has approved it, after advice from Legal Counsel, as section 6.4 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) sets. A notice that a law requires does not wait for the CEO (same section).
 
 ---
 
 ## Joint post-incident review
 
-The Joint PIR is a single consolidated post-incident review that supersedes per-domain PIRs for cross-domain incidents. Per-domain PIR inputs feed into it. The Joint PIR covers:
+The Joint PIR is a single consolidated post-incident review for a cross-domain incident. It does not replace the reviews of the domains: each domain still runs the review that its own procedure requires, by the deadline there, and its results feed into the Joint PIR. The deadlines in the Severity rules across streams table hold for the Joint PIR also where the [Lessons Learned Template](template-lessons-learned.md) allows more time. The Joint PIR covers:
 
 1. Timeline reconstruction across all streams, with UTC timestamps.
 2. Per-domain root cause and the consolidated root cause where applicable.
@@ -213,6 +222,7 @@ The Joint PIR is a single consolidated post-incident review that supersedes per-
 8. Corrective actions, with named role owners, deadlines, and tracking in the corrective action register.
 9. Risk register updates across the affected domains.
 10. Recommendations for procedure or control changes.
+11. Proportionality of each decision taken under emergency authority, judged independently of the role that took it, as section 4.7 of the [Emergency Authority Standard](../governance/standard-emergency-authority.md) requires.
 
 The Joint PIR is owned by the Incident Coordinator, signed by the Executive Sponsor, and provided to Internal Audit. The PIR report classification follows the highest classification of its source domains, typically Restricted in adopting organizations.
 
@@ -255,7 +265,7 @@ Maintain joint declaration record, coordination roster snapshot, joint decision 
 | Business continuity coordination | ISO 22301:2019 §8.4 |
 | Cybersecurity incident handling | NIST SP 800-61 Rev. 3; China Cybersecurity Law Article 27; China Data Security Law Article 29 (data security incidents; unofficial DigiChina English translation of the law in force 1 September 2021) |
 | Personal data breach coordination | GDPR Articles 33 to 34; UK GDPR Articles 33 to 34 (consolidated text retrieved 29 September 2026); PIPL Article 57 (unofficial DigiChina English translation, last revised 7 September 2021); China Cybersecurity Law Articles 27 and 44 para. 2; LGPD Article 48 |
-| Operational resilience incident coordination | DORA Articles 17 and 19; Commission Delegated Regulation (EU) 2025/301 of 23 October 2024 Article 5 (time limits for DORA major-incident reports); NIS 2 Article 23; CER Directive (EU) 2022/2557 of 14 December 2022 Article 15 (critical entities) |
+| Operational resilience incident coordination | DORA Articles 17 and 19; Commission Delegated Regulation (EU) 2025/301 of 23 October 2024 Article 5 (time limits for DORA major-incident reports); NIS 2 Article 23; CER Directive (EU) 2022/2557 of 14 December 2022 Article 15 (critical entities; Article 8 leaves some sectors out) |
 | Operational service major incident coordination | ISO/IEC 20000-1:2018 §8.6.1 |
 | Cloud incident management | CSA CCM v4.1 SEF-03, SEF-07, SEF-08, SEF-09; ISO/IEC 27018:2025 A.10.1 (notification of a data breach involving PII) |
 | AI security incident response | NIST AI RMF 1.0 MANAGE 4.3; ISO/IEC 42001:2023 A.8.4 (Communication of incidents); ETSI TR 104 128 V1.1.1 (2025-05) clause 6.6.5; SANS Critical AI Security Guidelines v1.4 (March 2026), Incident Response and Forensics for AI Systems |

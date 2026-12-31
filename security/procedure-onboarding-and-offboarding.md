@@ -2,11 +2,11 @@
 
 **Document Title:** IT Onboarding and Offboarding Procedure\
 **Document Type:** Procedure\
-**Version:** 2.0.0\
-**Date:** 2026-12-29\
+**Version:** 2.1.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/policy-byod.md`](policy-byod.md), [`security/policy-acceptable-use.md`](policy-acceptable-use.md), [`security/standard-privileged-access-management.md`](standard-privileged-access-management.md), [`operations/procedure-endpoint-management-and-device-compliance.md`](../operations/procedure-endpoint-management-and-device-compliance.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md)\
+**Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/policy-byod.md`](policy-byod.md), [`security/policy-acceptable-use.md`](policy-acceptable-use.md), [`security/standard-privileged-access-management.md`](standard-privileged-access-management.md), [`security/standard-authentication-and-password-management.md`](standard-authentication-and-password-management.md), [`security/standard-personnel-security-screening.md`](standard-personnel-security-screening.md), [`operations/procedure-endpoint-management-and-device-compliance.md`](../operations/procedure-endpoint-management-and-device-compliance.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md)\
 **Classification:** Public\
 **Category:** Information Security\
 **Review Frequency:** Annual and upon material change\
@@ -77,7 +77,7 @@ This procedure supports the Information Security Policy and aligns to ISO/IEC 27
 
 4.2.3 Role-based access permissions are configured against the pre-approved access profile for the role. Any access that exceeds the standard role profile requires written approval from the line manager and, for Confidential or Restricted data access, the CISO or data owner.
 
-4.2.4 The provisional account must not be activated until HR has recorded the individual's signed non-disclosure agreement (or equivalent contractual non-disclosure obligation) and acknowledgement of the Information Security Policy and the Acceptable Use Policy.
+4.2.4 The provisional account must not be activated until HR has recorded the individual's signed non-disclosure agreement (or equivalent contractual non-disclosure obligation) and acknowledgement of the Information Security Policy and the Acceptable Use Policy. It also waits for the background screening, which must be substantially complete before any access to company systems (section 6 of the [Personnel Security Screening Standard](standard-personnel-security-screening.md), which also says when the CISO may approve conditional access in writing).
 
 ---
 
@@ -102,7 +102,7 @@ This procedure supports the Information Security Policy and aligns to ISO/IEC 27
 
 ### 5.3 Multi-factor authentication enrolment
 
-5.3.1 MFA must be enrolled on the individual's first working day, before access to any Confidential or Restricted data is granted.
+5.3.1 MFA must be enrolled on the individual's first working day, before the first login to any company system or data, of whatever classification. Without an enrolled second factor, there is no access (section 5 of the [Authentication and Password Management Standard](standard-authentication-and-password-management.md)).
 
 5.3.2 IT Operations will guide first-day MFA enrolment as part of the standard onboarding session.
 
@@ -129,6 +129,8 @@ This procedure supports the Information Security Policy and aligns to ISO/IEC 27
 6.2.1 An access review for the transferred individual must be triggered within 3 business days of HR notification.
 
 6.2.2 The access review will compare the individual's current access rights against the access profile for their new role. Any access that is no longer required in the new role is classified as excess access.
+
+6.2.3 The line manager also submits the change of access through the ITSM portal at the time of the role change, and the Identity Team processes it within 1 business day of approval (items 4.2 and 4.3 of the [Access Control Procedure](procedure-access-control.md)). The times in Section 6.3 are the latest ones; they do not extend that day.
 
 ### 6.3 Excess access removal
 
@@ -195,13 +197,13 @@ IT Operations must record the route, actions, timestamps, and wipe and deprovisi
 
 ### 8.1 Account suspension
 
-8.1.1 In the event of involuntary termination (dismissal, redundancy with immediate effect, or any termination where the individual is not permitted to work their notice), all accounts the organization directly controls must be suspended within 1 hour of the suspension instruction being received by IT Operations, effective at the time the termination decision is implemented; independently-authenticated external portal access follows the removal path in item 9.5 and the Section 11 checklist.
+8.1.1 In the event of involuntary termination (dismissal, redundancy with immediate effect, or any termination where the individual is not permitted to work their notice), privileged access and the items listed in 8.2.1 must be suspended within 1 hour of the suspension instruction being received by IT Operations, effective at the time the termination decision is implemented. That ends every login through the enterprise identity provider. An account that still works without it, for example with a password of its own, is suspended within the same hour where the organization directly controls it. The cleanup of accounts that no longer allow a login, such as closing the service desk account, follows the Section 11 checklist; independently-authenticated external portal access follows the removal path in item 9.5 and that checklist.
 
 8.1.2 Where possible, account suspension should be coordinated to occur at the same time as, or immediately before, the individual is informed of the termination.
 
 ### 8.2 Access removal timeline
 
-8.2.1 For an involuntary termination, privileged access is revoked first (per Section 10, within 1 hour), and the following critical access-removal actions must be completed within 1 hour of the suspension instruction being received by IT Operations. This 1-hour timeline applies only to the items listed below; all other deprovisioning actions retain the timelines in the Section 11 checklist:
+8.2.1 For an involuntary termination, privileged access is revoked first (per Section 10, within 1 hour), and the following critical access-removal actions must be completed within 1 hour of the suspension instruction being received by IT Operations. This 1-hour timeline applies to the items listed below and to every other account that still allows a login (item 8.1.1); all other deprovisioning actions retain the timelines in the Section 11 checklist:
 
 - Enterprise identity provider account suspension
 - Revocation of all active sessions and tokens
@@ -261,7 +263,7 @@ Disabling the enterprise identity-provider account and revoking active sessions,
 | --- | --- |
 | Service account used by systems the individual managed | Re-assign ownership to another authorized IT staff member immediately |
 | Service account used only by the departing individual | Ask the application owner at once what depends on the account, before disabling it. If nothing does, disable it immediately. If something does, re-assign ownership and reset the credentials instead. Confirm again that no downstream dependency exists before permanent deletion |
-| Service account credentials known only to the departing individual | Reset credentials immediately; document and re-issue to the new owner |
+| Service account credentials that the departing individual knew, alone or with others | Reset credentials immediately; document and re-issue to the owner and, where others need them, to them (Section 7 of the [Authentication and Password Management Standard](standard-authentication-and-password-management.md)) |
 
 Where safety or care depends on a service account, or may depend on it, Case B in section 2.2 of the [Security Incident Response Procedure](procedure-security-incident-response.md) comes before the account is disabled or its credentials are reset.
 

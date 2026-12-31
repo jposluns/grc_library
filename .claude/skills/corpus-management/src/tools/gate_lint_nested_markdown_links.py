@@ -6,7 +6,7 @@ No scanned markdown file may contain a nested markdown link of the form
 GitHub-flavoured Markdown as a broken literal ``[`` followed by a dangling ``](url)``.
 The class is GATE-BLIND to the link-coverage gate (a nested link still contains a
 well-formed inner link) and to the broken-link gate (the inner link resolves), so this
-gate closes that blind spot; it is preventive (in the earlier repository, a corpus
+gate closes that blind spot; it is preventive (in the past, a corpus
 census found zero after the cleanup that prompted the gate).
 
 Detection (the load-bearing constraint): for each non-fenced line (via the shared

@@ -104,8 +104,8 @@ def check_file(path: Path, root: Path = REPO_ROOT) -> list[tuple[int, str]]:
 
     # LINK check: any markdown link resolving into the root executive/ tree.
     # FAIL CLOSED (the gate-100 precedent): fenced code blocks are scanned too, so no block
-    # structure can hide a corpus-to-narrative link; measured cost on the earlier
-    # repository's corpus was zero.
+    # structure can hide a corpus-to-narrative link; measured cost
+    # on the earlier corpus was zero.
     for lineno, raw in enumerate(text.splitlines(), 1):
         for m in LINK_RE.finditer(raw):
             target = m.group(1)

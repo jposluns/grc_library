@@ -2,8 +2,8 @@
 
 **Document Title:** Model Context Protocol Server Register\
 **Document Type:** Register\
-**Version:** 1.0.15\
-**Date:** 2026-11-08\
+**Version:** 1.1.0\
+**Date:** 2026-12-31\
 **Owner:** AI Security Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`ai/standard-ai-access-and-agent-permissions.md`](standard-ai-access-and-agent-permissions.md), [`ai/standard-ai-and-agentic-development-security.md`](standard-ai-and-agentic-development-security.md), [`ai/standard-ai-security-and-risk.md`](standard-ai-security-and-risk.md), [`ai/register-model-registry.md`](register-model-registry.md), [`ai/template-ai-system-register.md`](template-ai-system-register.md), [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](../supply-chain/standard-supplier-security-and-privacy-assurance.md)\
@@ -54,7 +54,7 @@ Each row is one MCP server. Mandatory fields:
 | Authentication | Authentication mechanism (token, mTLS, OAuth; for a local STDIO server, the operating-system user and process boundary) |
 | Encryption in transit | Yes / configurable / no / not applicable (local STDIO) |
 | Permitted capabilities | The explicit list of tools, resources, or prompts the server exposes |
-| Capability risk classification | Per the agentic development security standard: Read-only Low; Write Low; Write Sensitive; Destructive |
+| Capability risk classification | Per section 6.1 of the [AI Access and Agent Permissions Standard](standard-ai-access-and-agent-permissions.md), which defines the four classes: Read-only Low; Write Low; Write Sensitive; Destructive |
 | Required confirmation mode | Per-action, Per-session, Asynchronous approval, None |
 | Data scope | What data the server can read, write, or expose |
 | Personal data exposure | Yes / no; data categories if yes |
@@ -100,7 +100,7 @@ Every approved server satisfies:
 | Input validation | The server validates inputs against the declared schema; rejects out-of-schema requests |
 | Output sanitization | Where the server returns data fed into downstream model context, the data is delimited and identified as untrusted to mitigate indirect prompt injection |
 | Rate limiting | Per-client rate limit enforced; chain-length limit where applicable |
-| Logging | Per-invocation logging with the user identity, agent identity, tool, arguments (sanitized), outcome |
+| Logging | Per-invocation logging with the user identity, agent identity, tool, a hash of the parameters (not their values), and outcome, sent to the SIEM (`MCP-SEC-06` and section 20 of the agentic development security standard) |
 | Secrets handling | No secrets in server source; secrets accessed from the secrets management service per invocation |
 | Supply chain | First-party servers follow the secure development standard; third-party servers follow the AI vendor security questionnaire |
 | Vulnerability management | Server software patched on the cadence in the vulnerability management procedure |

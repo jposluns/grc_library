@@ -2,8 +2,8 @@
 
 **Document Title:** Telecommunications Sector Requirements Annex\
 **Document Type:** Annex\
-**Version:** 0.1.0\
-**Date:** 2026-12-30\
+**Version:** 0.2.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/README.md`](../README.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../policy-legal-and-regulatory-compliance.md), [`compliance/register-global-regulatory-applicability.md`](../register-global-regulatory-applicability.md), [`compliance/annex-nis-2-implementation.md`](../annex-nis-2-implementation.md), [`security/policy-information-security.md`](../../security/policy-information-security.md), [`security/standard-logging-and-monitoring.md`](../../security/standard-logging-and-monitoring.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](../../supply-chain/framework-supplier-and-cloud-governance.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../../risk/standard-third-party-and-supply-chain-risk.md), [`privacy/policy-privacy-and-data-governance.md`](../../privacy/policy-privacy-and-data-governance.md)\
@@ -55,7 +55,7 @@ EU specifics: under NIS 2, a provider of public electronic communications networ
 
 UK specifics: the Telecommunications (Security) Act 2021, the Electronic Communications (Security Measures) Regulations 2022, and the government's Telecommunications Security Code of Practice (December 2022); Ofcom is the regulator. The code sets three tiers by relevant turnover: Tier 1, £1 billion or more; Tier 2, £50 million or more but less than £1 billion; Tier 3, less than £50 million and not a micro-entity. A provider keeps its tier until its turnover has been outside the range for at least two years (code, paragraph 0.15). Tier 3 providers are not expected to follow the code, but the act and the regulations still bind them. The regulations do not apply to micro-entities; the security duties of the act do.
 
-UK patching times: a patch is deployed within a period appropriate to the severity of the risk (regulation 12(a)). The longest periods that the code gives for network equipment are in its Table 2 (paragraph 11.3), for example 14 days for a vulnerability that is exploited in the wild. They run from the supplier's release of the patch, not, as the library's own times do, from the confirmation and assignment of the finding. A decision that more than 14 days are appropriate is taken at an appropriate governance level and recorded in writing (regulation 12(c)).
+UK patching times: a patch is deployed within a period appropriate to the severity of the risk (regulation 12(a)). The longest periods that the code gives for network equipment are in its Table 2 (paragraph 11.3), for example 14 days for a vulnerability that is exploited in the wild. They run from the supplier's release of the patch, not, as the library's own times do, from the confirmation and assignment of the finding, or for a Critical finding that is not confirmed in time, from the end of the 48 hours that section 2 of the [Vulnerability Management Procedure](../../security/procedure-vulnerability-management.md) sets. A decision that more than 14 days are appropriate is taken at an appropriate governance level and recorded in writing (regulation 12(c)).
 
 US specifics: CSRIC best practices; any FCC rules on cybersecurity reporting (check the current rules of the FCC); cyber incident reporting to CISA under CIRCIA, whose reporting duties take effect on the dates that the final rule of CISA sets (6 U.S.C. 681b(a)(7)). That rule was not yet published on 12 July 2026; check its current state.
 

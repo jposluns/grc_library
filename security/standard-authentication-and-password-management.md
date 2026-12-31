@@ -2,11 +2,11 @@
 
 **Document Title:** Authentication and Password Management Standard\
 **Document Type:** Standard\
-**Version:** 2.2.1\
-**Date:** 2026-12-30\
+**Version:** 2.3.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`security/policy-identity-and-access-management.md`](policy-identity-and-access-management.md), [`security/standard-privileged-access-management.md`](standard-privileged-access-management.md)\
+**Related Documents:** [`security/policy-identity-and-access-management.md`](policy-identity-and-access-management.md), [`security/standard-privileged-access-management.md`](standard-privileged-access-management.md), [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md)\
 **Classification:** Public\
 **Category:** Information Security\
 **Review Frequency:** Annual and upon material threat, framework, or regulatory change\
@@ -66,6 +66,8 @@ MFA is required for all user (interactive) accounts and for all remote access. N
 3. Software TOTP token
 4. SMS OTP: permitted only where no other method is technically feasible; deprecated by default. SMS OTP is **not** permitted for privileged accounts.
 
+**Which methods resist phishing:** of this list, only method 1. Other FIDO2 authentication, such as a passkey, and certificate-based authentication also resist it. Methods 2 to 4 do not, so a privileged account does not use them.
+
 MFA is enforced at the enterprise identity provider Conditional Access layer.
 
 ---
@@ -83,7 +85,7 @@ Cloud and productivity sessions must be governed by Conditional Access sign-in-f
 
 Service accounts must use managed identities, workload identities, or certificate-based authentication wherever technically feasible.
 
-Password-based service account authentication is only permitted where no alternative exists, and must be documented as an exception with a compensating control and a remediation target date. Service account passwords must meet privileged account length requirements and be stored in the secrets management service. Because a service account password is a long-lived shared secret rather than a human memorized secret, it must be rotated at least annually, upon a change of any person who knows it (staff, contractor, or supplier personnel), and upon suspected compromise, consistent with the Service Account Controls in the [Privileged Access Management Standard](standard-privileged-access-management.md).
+Password-based service account authentication is only permitted where no alternative exists, and must be documented as an exception with a compensating control and a remediation target date. Service account passwords must meet privileged account length requirements and be stored in the secrets management service. Such a password is not a password that people share: it belongs to one account of one entity, stays in the secrets management service, and each access to it is logged so that it can be traced to one person or system (item 4.2.4 of the [Identity and Access Management Policy](policy-identity-and-access-management.md); section 2.1 of the [Logging and Monitoring Standard](standard-logging-and-monitoring.md)). Because it lives long and is not a human memorized secret, it must be rotated at least annually, upon a change of any person who knows it (staff, contractor, or supplier personnel), and upon suspected compromise, consistent with the Service Account Controls in the [Privileged Access Management Standard](standard-privileged-access-management.md).
 
 A stolen service or administrator account is disabled, and its password changed, as section 2.2 of the [Security Incident Response Procedure](procedure-security-incident-response.md) sets: a service account at once, an administrator account as soon as another administrator account is confirmed to work. Where safety or care depends on the account, or may depend on it, people come first, as Case B in that section sets.
 
@@ -91,7 +93,7 @@ A stolen service or administrator account is disabled, and its password changed,
 
 ## 8. Exceptions
 
-Exceptions to any requirement in this standard are approved through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md), with CISO co-approval, or in an area of the CISO that of the CISO's superior (exceptions to this standard are security-related), in addition to, not in place of, the risk-tier approver, and must be documented with a compensating control and a remediation target date. Exception duration, renewal, and escalation are governed by the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (Section 4.3); this standard sets no separate exception term.
+Exceptions to any requirement in this standard are approved through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md), with CISO co-approval, or in an area of the CISO that of the CISO's superior (exceptions to this standard are security-related), in addition to, not in place of, the risk-tier approver, and must be documented with a compensating control and a remediation target date. Exception duration, renewal, and escalation are governed by the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) (Section 4.3); this standard sets no separate exception term. This path is not open for MFA on the activation of a privileged role: section 4.2 of the [Privileged Access Management Standard](standard-privileged-access-management.md) requires it, and its only exception is for an old plant machine that cannot do MFA.
 
 ---
 

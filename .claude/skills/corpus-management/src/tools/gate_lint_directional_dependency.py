@@ -59,7 +59,7 @@ def check_file(path: Path, *, project_gov_dir: str) -> list[tuple[int, str]]:
     # FAIL CLOSED (the gate-100 precedent): fenced code blocks are scanned
     # too, so no block structure can hide a link into project governance;
     # an example drops the link syntax and keeps a plain path mention.
-    # Measured cost on the earlier repository's corpus: zero findings.
+    # Measured cost on the earlier corpus: zero findings.
     with path.open("r", encoding="utf-8") as fh:
         for lineno, raw in enumerate(fh, 1):
             line = raw.rstrip("\n")

@@ -2,8 +2,8 @@
 
 **Document Title:** Data Subject Access Request Workflow Template\
 **Document Type:** Template\
-**Version:** 2.0.0\
-**Date:** 2026-12-30\
+**Version:** 2.1.0\
+**Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/procedure-data-subject-rights-management.md`](procedure-data-subject-rights-management.md), [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/template-record-of-processing-activities.md`](template-record-of-processing-activities.md), [`privacy/annex-privacy-jurisdiction-index.md`](annex-privacy-jurisdiction-index.md), [`security/standard-data-classification-and-handling.md`](../security/standard-data-classification-and-handling.md)\
@@ -43,7 +43,7 @@ The workflow has seven stages. Each stage has defined inputs, outputs, owners, a
 | Trigger | Any inbound communication that purports to exercise a data subject right |
 | Owner | Privacy team intake desk |
 | Inputs | Request body, sender contact, evidence attached, channel |
-| Outputs | Request record created with a unique identifier; receipt acknowledgement sent within one business day |
+| Outputs | Request record created with a unique identifier; receipt acknowledgement sent within one business day, which confirms the receipt and states the estimated response timeframe and any verification requirements still outstanding (section 5, item 7, of the governing procedure) |
 | SLA | Acknowledge within 1 business day. Restriction-of-processing requests additionally carry the governing procedure's 72-hour calendar ceiling on the receipt acknowledgement, which binds over weekends and holidays |
 | Quality gates | Channel logged; locale set; jurisdiction inferred; right-category classified |
 
@@ -65,7 +65,7 @@ The workflow has seven stages. Each stage has defined inputs, outputs, owners, a
 
 An objection to direct marketing (the marketing stops at once), a Colorado request for more information after an adverse outcome of covered ADMT (answered within 15 days; 4 CCR 904-6, Rules 7.6 and 8.5(I)), and requests that do not require a verifiable consumer request, the CCPA / CPRA rights to opt out of sale or sharing, to limit sensitive personal information, and to opt out of ADMT (11 CCR sections 7026, 7027, 7221), skip this identity-verification stage and proceed to Stage 3 (scope definition) and fulfilment; a request to access ADMT instead requires the heightened Article 5 standard (a reasonably high degree of certainty for non-accountholders, 11 CCR s. 7062(c); password-protected-account verification, s. 7061).
 
-If identity cannot be verified within 10 business days, the request is suspended (not closed). Suspension marks case status only: in every country, the periods of the law keep running unless that law itself says otherwise (Section 4.2 of the governing procedure). For CCPA / CPRA requests, the section 7021(b) clock runs from receipt regardless of verification time. The same applies to Indonesia's 3 x 24-hour windows, which run from receipt: verification does not pause them, and the request is verified and fulfilled, or refused on a lawful ground, within the window. The data subject is notified of the outstanding verification requirement and given a reasonable further period to provide acceptable evidence, per the governing procedure.
+If identity cannot be verified within 10 business days, the request is suspended (not closed). Suspension marks case status only: in every country, the periods of the law keep running unless that law itself says otherwise (Section 4.2 of the governing procedure). For CCPA / CPRA requests, the section 7021(b) clock runs from receipt regardless of verification time. The same applies to Indonesia's 3 x 24-hour windows, which run from receipt: verification does not pause them, and the request is verified and fulfilled, or refused on a lawful ground, within the window. Every refusal goes through Stages 5 and 6. The data subject is notified of the outstanding verification requirement and given a reasonable further period to provide acceptable evidence, per the governing procedure.
 
 ### Stage 3: Scope definition
 
@@ -74,7 +74,7 @@ If identity cannot be verified within 10 business days, the request is suspended
 | Owner | Privacy team with the requestor |
 | Inputs | Subject's stated scope; defaults from the right category |
 | Outputs | A scoped request: time range, data categories, systems involved, recipients of interest |
-| SLA | Scope confirmed within 3 business days of identity verification |
+| SLA | Scope confirmed within 3 business days of identity verification; the first scope is set at triage (section 5, item 5, of the governing procedure). Neither time extends a period of the law |
 | Quality gates | Scope is no broader than the subject's request; clarifying questions are limited to the minimum required |
 
 ### Stage 4: Search and assembly
@@ -93,9 +93,10 @@ If identity cannot be verified within 10 business days, the request is suspended
 | --- | --- |
 | Owner | Privacy team with Legal Counsel |
 | Inputs | Assembled data set, exception rules per jurisdiction |
-| Outputs | Redacted output set with rationale for each redaction; exemption decisions logged |
+| Outputs | Redacted output set with rationale for each redaction; exemption decisions logged; for a denial in whole or in part, the grounds with the legal provision, the written concurrence, and the written sign-off |
 | SLA | Within stage 4 SLA |
 | Quality gates | Personal data of third parties is redacted unless disclosure is lawful; legally privileged or trade-secret content is excepted with rationale; exception rationale is reviewable on request by the supervisory authority |
+| Approvals before a denial | The Data Protection Officer documents the grounds. Legal Counsel concurs in writing or, where Legal Counsel is away or has not decided, the substitute does. The Data Protection Officer then signs off in writing. No denial, in whole or in part, goes out before all three (section 7.3 of the governing procedure) |
 
 ### Stage 6: Response delivery
 
@@ -104,7 +105,9 @@ If identity cannot be verified within 10 business days, the request is suspended
 | Owner | Privacy team |
 | Inputs | Redacted output set, response template per right and per jurisdiction |
 | Outputs | Response delivered through a secure channel; subject confirmation requested |
-| SLA | Within the regulatory window |
+| Content of an access answer | All the information in the scope column of the access row in section 3 of the governing procedure, with a copy of the data (GDPR and UK GDPR Art. 15(1) to (3)); for the other rights, the response format in its section 6.4 |
+| Notice of a denial | In writing: the specific grounds, as far as they may be told, the right to complain to the supervisory authority, and the judicial and other remedies that the law gives (section 7.3, item 4, of the governing procedure) |
+| SLA | Within the regulatory window; a notice of a denial within the time in section 7.3, item 4, of the governing procedure, which under the GDPR is one month from receipt without extension |
 | Quality gates | Channel security appropriate to the data classification; delivery evidence retained; subject confirmation logged when received |
 
 ### Stage 7: Closure and audit trail
@@ -113,9 +116,11 @@ If identity cannot be verified within 10 business days, the request is suspended
 | --- | --- |
 | Owner | Privacy team |
 | Inputs | Delivered response, any follow-up correspondence |
-| Outputs | Closure record; metrics updated |
+| Before closure: recipients | After a correction, a deletion, or a restriction, the recipients are told as section 6.5 of the governing procedure sets. The record says who was told and when, or why this was impossible or involved disproportionate effort |
+| Before closure: data after a refusal | Under PIPEDA (s. 8(8)) and the Quebec private-sector Act (s. 36), the information that was asked for is kept until the recourses are exhausted. The Data Protection Officer has it recorded like a hold at once and confirms in writing when this ends (section 5.2, item 4, of the [Records Retention and Destruction Standard](../governance/standard-records-retention-and-destruction.md)) |
+| Outputs | Closure record with the closure approval of the Data Protection Officer (section 9.3 of the governing procedure); metrics updated |
 | SLA | Within 5 business days of last subject contact, or at the regulatory deadline if no further contact occurs |
-| Quality gates | Audit trail is complete: intake, verification, scope, search, redactions, delivery, closure |
+| Quality gates | Audit trail is complete: intake, verification, scope, search, redactions, any denial with its concurrence and sign-off, delivery, recipients told, closure approval |
 
 ---
 
@@ -136,14 +141,19 @@ If identity cannot be verified within 10 business days, the request is suspended
 | Systems searched | List of systems queried; per-system result (data found, null, refused with rationale) |
 | Redactions applied | Count and rationale categories |
 | Exception decisions | Right-specific exceptions invoked, with rationale |
+| Denial | In whole or in part; grounds with the legal provision; who concurred in writing (Legal Counsel or the substitute) and when; date of the Data Protection Officer's sign-off; date and content of the notice to the person |
+| Copy of the response | The response as delivered to the person |
+| Recipients told | For a correction, a deletion, or a restriction: who was told and when, or why this was impossible or involved disproportionate effort |
+| Data kept after a refusal | Where the law asks for it: what is kept, since when, and the written confirmation that the recourses are exhausted |
 | Delivery channel | Secure download, secure email, postal, in-product, regulator |
 | Delivery timestamp (UTC) | |
 | Confirmation of receipt | Where requested or required |
+| Closure approval | By the Data Protection Officer, with the date |
 | Closure timestamp (UTC) | |
 | Time to acknowledgement | Hours |
 | Time to delivery | Calendar days, or hours for a request under a clock measured in hours |
 | Extension invoked | Yes or no; rationale; subject notification date |
-| Appeal initiated | Yes or no; outcome reference |
+| Appeal initiated | Yes or no; who answers it (section 7.3 of the governing procedure); outcome reference |
 | Supervisory authority complaint reference | If a complaint follows |
 
 ---

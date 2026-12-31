@@ -2,8 +2,8 @@
 
 **Document Title:** Document Index and Classification Register\
 **Document Type:** Register\
-**Version:** 1.32.1\
-**Date:** 2026-12-30\
+**Version:** 1.33.0\
+**Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/charter-governance-library.md`](charter-governance-library.md), [`governance/framework-document-architecture-and-interrelationship.md`](framework-document-architecture-and-interrelationship.md), [`NOTICE.md`](../NOTICE.md)\
@@ -108,7 +108,7 @@ Documents are classified by their **primary** disposition. The small number that
 | Compliance | Matrix | GRC Library Compliance Alignment Matrix | [`compliance/matrix-grc-compliance-alignment.md`](../compliance/matrix-grc-compliance-alignment.md) | Chief Information Security Officer | Annual | CSA CCM v4.1, CSA AICM v1.1, ISO/IEC 27001:2022, NIST CSF 2.0, CTPAT, PIP, BASC v6, WCO SAFE, AEO/AEO-S, AICPA TSC 2017 | template |
 | Compliance | Standard | Internal Audit Standard | [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) | Chief Audit Executive | Annual | ISO 19011:2026, ISO/IEC 27001:2022 §9.2, audit principles, independence, CAPA | template |
 | Compliance | Standard | Sanctions and Export-Control Screening Standard | [`compliance/standard-sanctions-and-export-control-screening.md`](../compliance/standard-sanctions-and-export-control-screening.md) | Chief Compliance Officer | Annual | OFAC/UN/EU/UK OFSI sanctions, US EAR/ITAR, EU dual-use, ISO 37301:2021, denied-party screening, UBO/50-percent-rule | template |
-| Compliance | Procedure | Audit Planning Procedure | [`compliance/procedure-audit-planning.md`](../compliance/procedure-audit-planning.md) | Chief Audit Executive | Annual | Risk-based audit plan, annual scheduling, ERC approval, evidence retention | template |
+| Compliance | Procedure | Audit Planning Procedure | [`compliance/procedure-audit-planning.md`](../compliance/procedure-audit-planning.md) | Chief Audit Executive | Annual | Risk-based audit plan, annual scheduling, ERC review, Board Audit Committee approval, evidence retention | template |
 | Compliance | Procedure | Corrective and Preventive Action (CAPA) Procedure | [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) | Chief Information Security Officer | Annual | ISO 9001 §10.2, ISO/IEC 27001:2022 §10.2, root cause analysis, CAPA lifecycle | template |
 | Compliance | Procedure | UK AEO IT Self-Assessment Procedure | [`compliance/logistics/procedure-aeo-united-kingdom-self-assessment.md`](../compliance/logistics/procedure-aeo-united-kingdom-self-assessment.md) | Chief Information Security Officer | Annual | HMRC AEO-S, WCO SAFE Framework, ISO/IEC 27001:2022 §9.1, IT self-assessment | template |
 | Crypto | Framework | Crypto-Asset Governance Framework | [`crypto/framework-crypto-asset-governance.md`](../crypto/framework-crypto-asset-governance.md) | Crypto-Asset Governance Approver | 6 to 12 months | Crypto-asset classification, custody, blockchain risk | template |

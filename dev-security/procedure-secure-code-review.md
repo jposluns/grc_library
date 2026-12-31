@@ -2,8 +2,8 @@
 
 **Document Title:** Secure Code Review Procedure\
 **Document Type:** Procedure\
-**Version:** 0.1.0\
-**Date:** 2026-12-30\
+**Version:** 0.2.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`dev-security/policy-secure-development-and-engineering.md`](policy-secure-development-and-engineering.md), [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`dev-security/standard-software-composition-analysis.md`](standard-software-composition-analysis.md), [`dev-security/standard-api-security.md`](standard-api-security.md), [`dev-security/standard-quality-assurance-and-testing.md`](standard-quality-assurance-and-testing.md), [`dev-security/guideline-ai-coding-assistant-security.md`](guideline-ai-coding-assistant-security.md), [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md)\
@@ -85,7 +85,7 @@ Reviewers evaluate the change against the categories below. The reviewer is expe
 
 | Check | Description |
 | --- | --- |
-| Validation at trust boundary | Untrusted input validated against a permissive-deny pattern at boundary entry |
+| Validation at trust boundary | Untrusted input validated against an allow-list at boundary entry: type, length, format, and range are defined, and everything else is rejected, not repaired (section 6 of the [Developer Security Requirements](standard-developer-security-requirements.md)) |
 | Output encoding | Output encoded for the destination context; no string concatenation into HTML, SQL, shell, or LDAP |
 | Parameterized queries | Database access uses parameterized interfaces; ORM use does not introduce dynamic predicate strings |
 | Command and shell | No shell invocation of untrusted input; subprocess invocations use argument lists, not strings |
@@ -111,7 +111,7 @@ Reviewers evaluate the change against the categories below. The reviewer is expe
 | Algorithm and parameters | Approved algorithms per the encryption policy; no custom cryptography |
 | Random number generation | Cryptographic randomness used where required; not for non-security contexts |
 | Key handling | Keys sourced from the key management service; no embedded keys; rotation paths preserved |
-| TLS use | TLS configuration uses platform defaults; no certificate validation disabled |
+| TLS use | TLS 1.3 or stronger is set explicitly, as the In Transit row in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) requires; a platform default that allows an older version is not accepted; no certificate validation disabled |
 | Hashing | Password hashing uses an approved algorithm with appropriate parameters |
 | Constant-time comparison | Sensitive comparisons use constant-time primitives |
 

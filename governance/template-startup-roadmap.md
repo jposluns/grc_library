@@ -2,8 +2,8 @@
 
 **Document Title:** Adopter Startup Roadmap Template\
 **Document Type:** Template\
-**Version:** 2.2.19\
-**Date:** 2026-11-08\
+**Version:** 2.3.0\
+**Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/template-quickstart.md`](template-quickstart.md), [`.claude/skills/corpus-management/docs/adopter-guide.md`](../.claude/skills/corpus-management/docs/adopter-guide.md), [`governance/decision-tree.md`](decision-tree.md), [`governance/maturity-scorecard.md`](maturity-scorecard.md), [`governance/template-maturity-self-assessment.md`](template-maturity-self-assessment.md), [`README.md`](../README.md), [`governance/worked-example.md`](worked-example.md)\
@@ -165,7 +165,7 @@ Adopt the B1 set plus:
 
 #### B3: Children's data
 
-Triggered by processing data about people under the relevant age-of-majority threshold (typically 16 or 18, jurisdiction-dependent).
+Triggered by processing data about people under 18, unless local law says otherwise.
 
 Adopt the B1 set plus:
 - [`privacy/framework-childrens-data.md`](../privacy/framework-childrens-data.md).

@@ -2,8 +2,8 @@
 
 **Document Title:** Threat Intelligence and SIEM Operations Procedure\
 **Document Type:** Procedure\
-**Version:** 1.3.19\
-**Date:** 2026-11-29\
+**Version:** 1.4.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`operations/procedure-security-monitoring-and-alert-management.md`](procedure-security-monitoring-and-alert-management.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md)\
@@ -207,7 +207,7 @@ Predictive analytics and AI-assisted monitoring tools may be used to improve det
 - Automated alert enrichment with contextual threat intelligence.
 - Behavioural scoring of user and entity activity to surface high-risk sessions for analyst review.
 
-All AI-assisted detections must be reviewed by a human analyst before any containment or remediation action is initiated. Automated decisions must be explainable and logged for audit review, consistent with [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md) §4.9.
+All AI-assisted detections must be reviewed by a human analyst before any containment or remediation action is initiated. For a cut in an attack under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), the SOC lead on duty, a person, looks at the detection when deciding, at once; the cut waits for no second review, and Case B in that section still comes first where safety or care may depend on the system. Automated decisions must be explainable and logged for audit review, consistent with [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md) §4.9.
 
 ---
 
@@ -286,7 +286,7 @@ Excessive false positives degrade analyst efficiency and risk alert fatigue, cau
 
 1. **Immediate Tuning:** Any rule generating more than 10 false positives per analyst shift is reviewed within 48 hours of the pattern being identified.
 2. **Tuning Actions:** May include: scope narrowing (exclude known-good IP ranges, user accounts, or processes), threshold adjustment, additional corroborating condition requirements, or rule suppression during defined maintenance windows.
-3. **Approval:** Rule changes to reduce false positives follow the standard rule development and deployment workflow in §5.3. Emergency threshold adjustments may be approved verbally by the SOC Manager and documented within 4 hours.
+3. **Approval:** Rule changes to reduce false positives follow the standard rule development and deployment workflow in §5.3. Emergency threshold adjustments may be approved verbally by the SOC Manager and documented within 4 hours, but not for a critical detection rule, that is, one that covers a mandatory alert category in section 4 of the [Security Monitoring and Alert Management Procedure](procedure-security-monitoring-and-alert-management.md). For such a rule, only the Emergency path in section 9.1 of that procedure is open: the CIO or equivalent authorizes the change, and the permanent follow-up is a High-risk change.
 4. **Documentation:** All tuning actions are recorded in the SIEM Alert Rule Register with: rule ID, change description, reason, approver, and effective date.
 
 ### 9.2 Bi-annual full rule review

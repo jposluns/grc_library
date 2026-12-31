@@ -8,7 +8,7 @@ section asks that a standard is added "before the citing PR merges". Nothing
 enforced that: a PR could add a framework-alignment row, or name an EU
 instrument in prose, for an instrument with no register row, and the register
 (and so the standards-currency gate that reads it) would never learn of it.
-In the earlier repository, a change on 2026-10-04 was the observed case: it
+In the past, a change on 2026-10-04 was the observed case: it
 added Directive (EU) 2022/2557 and Recommendation 2003/361/EC in prose,
 neither of which had a row.
 
@@ -373,7 +373,7 @@ all 23 register tables one day later, 217 dates in 216 of their 219 rows (189 of
 Standard ID rows and the 27 rows of the AI security tooling references table, which is keyed
 by Project and which gate 6 does not parse; the other 3 rows read ``needs-reconfirm``), listed
 nothing, where taking each of those 189 Standard IDs as changed lists 86 citations). It exists
-because, in the earlier repository, one change at first aliased only the cited ``US TSA Pipeline
+because, in the past, one change at first aliased only the cited ``US TSA Pipeline
 Security Directives`` while the sibling row ``US TSA Rail Cybersecurity Directives`` kept
 warning until a later fix. The probe resolves citations with the head's alias file (an absent
 one is an empty map), so a replay against another head, or a PR that deletes the file,
@@ -419,7 +419,7 @@ with any changed entry and a distinctive word with at least one is a ``D15 SIBLI
 match)`` line after the strong ones, naming the shared
 words (``pipeline`` of ``Transportation Security Administration Pipeline Security Directives
 (SD Pipeline-2021-02G)`` beside the former alias key ``US TSA Pipeline Security Directives``
-(since removed; a test adds it back as a fixture), which in the earlier repository was lost
+(since removed; a test adds it back as a fixture), which in the past was lost
 while the probe matched an entry with an acronym on its acronym alone; ``quebec`` beside
 ``Quebec Law 25``). A word match is weak evidence: on
 2026-10-17 words such as ``party``, ``assessment``, ``access``, ``design``, ``provisions`` and
@@ -1881,8 +1881,8 @@ def run(base: str | None, head: str, register_ref: str | None) -> int:
     for rel in files:
         # Only git listing no entry at the head (a file deleted in the PR) or one that is not
         # a blob (a gitlink, which holds no file content) has nothing added; a failed diff or
-        # read skips the check with a note, never read as a deletion, which in the earlier
-        # repository left the file unscanned under a clean "D15 OK".
+        # read skips the check with a note, never read as a deletion, which in the past
+        # left the file unscanned under a clean "D15 OK".
         try:
             diff = git("diff", "-U0", "--no-renames", merge_base, head, "--", rel)
             text = git_show_strict(head, rel)
@@ -1895,8 +1895,8 @@ def run(base: str | None, head: str, register_ref: str | None) -> int:
         for ln, surface, citation in scan_text(text, added_lines(diff), resolver):
             hits.append((rel, ln, surface, citation))
     if not hits:
-        # Zero corpus files is phrased distinctly from the counted pass: in the
-        # earlier repository, a false clean printed exactly "D15 OK: 0 corpus
+        # Zero corpus files is phrased distinctly from the counted pass: in the past,
+        # a false clean printed exactly "D15 OK: 0 corpus
         # document(s) changed", and that string must never be reproducible.
         if files:
             print(f"D15 OK: {len(files)} corpus document(s) changed; no added citation lacks a register row.")

@@ -2,8 +2,8 @@
 
 **Document Title:** IT Disaster Recovery Plan\
 **Document Type:** Plan\
-**Version:** 1.6.1\
-**Date:** 2026-10-27\
+**Version:** 1.7.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`resilience/standard-business-continuity-and-disaster-recovery.md`](standard-business-continuity-and-disaster-recovery.md), [`resilience/plan-business-continuity-and-crisis-management.md`](plan-business-continuity-and-crisis-management.md), [`resilience/procedure-continuity-and-recovery-testing.md`](procedure-continuity-and-recovery-testing.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md), [`resilience/procedure-backup-and-recovery.md`](procedure-backup-and-recovery.md)\
@@ -77,7 +77,7 @@ The phased sequence below applies to a **catastrophic full-site recovery** (for 
 
 | Phase | Target | Description |
 | --- | --- | --- |
-| **Phase 1: Identity and Infrastructure** | Within 4 hours | Restore on-premises directory service and enterprise identity provider. Initiate cloud-based site recovery failover for Tier 1 systems. Validate network connectivity and firewall state. Confirm all attacker access removed and security controls re-enabled. |
+| **Phase 1: Identity and Infrastructure** | Within 4 hours | Restore on-premises directory service and enterprise identity provider. Initiate cloud-based site recovery failover for Tier 1 systems. Validate network connectivity and firewall state. Confirm all attacker access removed (for a plain breakdown, see "Pre-conditions for service restoration" below) and security controls re-enabled. |
 | **Phase 2: Core Production Systems** | Within 2 to 5 days | Restore ERP, core application servers, and databases. Validate data integrity against last clean backup. Confirm cloud productivity platform services are operational and secure. |
 | **Phase 3: Integration Layer** | Within 7 to 10 days | Restore integration middleware and EDI integrations. Validate data integrity for integration pipeline. Initiate customer re-onboarding with integrity verification before reconnection. |
 | **Phase 4: Reporting and Full Operations** | Within 30 days | Restore reporting services, data warehouse, and analytics platforms. Complete customer-specific integration restoration. Confirm full operational recovery. |
@@ -93,6 +93,8 @@ No production system is restored to service until the following conditions are c
 - Endpoint protection in enforcement mode on all restored systems.
 - Security information and event management (SIEM) log forwarding confirmed active.
 - CISO sign-off obtained.
+
+**Plain breakdown.** Where a system broke down, for example because a part failed, the first two conditions do not apply if the CISO first confirms in writing that nothing points to an attack. The other three always apply.
 
 ---
 
@@ -110,7 +112,7 @@ Backup status is reported monthly to the CISO. Any backup gap exceeding the defi
 
 ## Runbook references
 
-System-specific recovery runbooks are maintained per the recovery runbook template ([`resilience/template-recovery-runbook.md`](template-recovery-runbook.md)) and held in the operations documentation space owned by the IT/Operations function. Runbooks must be reviewed and tested at minimum annually. Runbook currency (last tested date) is tracked in the CMDB against each in-scope system. Runbooks not tested within 13 months are flagged as non-compliant.
+System-specific recovery runbooks are maintained per the recovery runbook template ([`resilience/template-recovery-runbook.md`](template-recovery-runbook.md)) and held in the operations documentation space owned by the IT/Operations function. Runbooks must be reviewed at minimum annually. The runbook of a production system must be tested at minimum quarterly (section 3 of the [Production Security Requirements](../operations/standard-production-security-requirements.md)), and that of any other system at minimum annually. Runbook currency (last tested date) is tracked in the CMDB against each in-scope system. A production runbook without a test in the last completed quarter, and any other runbook not tested within 13 months, is flagged as non-compliant.
 
 ---
 

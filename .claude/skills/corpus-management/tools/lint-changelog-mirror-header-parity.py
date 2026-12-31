@@ -34,16 +34,16 @@ numbered inside a range but dated in another period is not flagged; a completed 
 public summary has not been written yet is not reported; and a range is compared only with a
 mirror that holds that period.
 
-Repository epoch (the rename to the new repository, ``EPOCH_START`` =
-2026-11-09). Pull-request numbers restarted at #1 on that date, while the old
-repository's records carry numbers up to #3127, so a PR number alone no longer
+Numbering epoch (``EPOCH_START`` =
+2026-11-09). Pull-request numbers restarted at #1 on that date, while
+old-series records carry numbers up to #3127, so a PR number alone no longer
 names one pull request. The gate therefore reads dates as well as numbers:
 
 - ``CUTOFF_PR`` is 1 and no dynamic floor applies: a mirror line is compared when it fully
   matches a comparison shape at column 0, is dated on or after ``EPOCH_START``, carries a
   version at or above ``VERSION_FLOOR`` and passes the rest of entry classification (below).
-  The old repository's cutoff, its dynamic floor and its historical exemptions belong to
-  that repository's archived history and do not apply here.
+  The cutoff, the dynamic floor and the historical exemptions of the old series belong
+  to its archived history and do not apply here.
 - Root grammar. The root ``.working/CHANGELOG.md`` is read by a grammar of
   line shapes, not by pattern detection alone; ``main`` removes at most 1 leading byte order
   mark (U+FEFF), once, before the root is read (``root_findings`` removes none, so a
@@ -109,7 +109,7 @@ names one pull request. The gate therefore reads dates as well as numbers:
   character-reference decoding, no removal of format, control or default-ignorable
   characters and no NFKC). Any other line in that region
   fails: with the specific failure of the mirror rules below when they also fail it, otherwise
-  as an old-repository record when its first date is before ``EPOCH_START``, and otherwise as
+  as an old-series record when its first date is before ``EPOCH_START``, and otherwise as
   outside the root grammar, with a message naming the canonical shape (a legacy ``##`` header,
   a milestone, a weekly roll-up bold line, a table row, a second prose paragraph and an intro
   line holding a version or a PR identity all fail there). A canonical per-PR line is compared
@@ -194,7 +194,7 @@ names one pull request. The gate therefore reads dates as well as numbers:
   content and fails; a record quoted in an inline code span or a table row is not read.
 - A candidate by content, by a leading triple or as a milestone behind an opening that is not
   a column-0 full match of a
-  comparison shape always fails, and the exempt shapes never excuse it: as an old-repository
+  comparison shape always fails, and the exempt shapes never excuse it: as an old-series
   record when its first date is before ``EPOCH_START``; otherwise, when it is not a candidate by
   its opening, with the message naming the expected shapes, and when it is, by the rules below
   (each of which fails it).
@@ -211,7 +211,7 @@ names one pull request. The gate therefore reads dates as well as numbers:
   or the bold milestone form ``**YYYY-MM-DD | MILESTONE:**``, whether or not its
   text names a PR. Every other entry candidate fails with a message naming the
   expected shapes; no candidate passes unread.
-- A candidate is an old-repository record, and fails with a message naming it as a record to
+- A candidate is an old-series record, and fails with a message naming it as a record to
   archive, only when its first date is a calendar date before ``EPOCH_START``. The first date is
   the first year-first date joined by ``-`` or ``/`` (in any cell, with 1-digit or 2-digit months
   and days); when the line has none, the first date in any other form the content rule reads
@@ -224,7 +224,7 @@ names one pull request. The gate therefore reads dates as well as numbers:
   weekly shapes are exempt whatever their date when they match in full with a valid date; a
   ``## Week of`` heading or a bold ``Week of`` line with a date that is not a valid calendar date
   fails as unparseable, and a bold ``Week of`` line that does not match the roll-up shape fails
-  as an old-repository record when its first date is before ``EPOCH_START`` and otherwise as
+  as an old-series record when its first date is before ``EPOCH_START`` and otherwise as
   unreadable. A date that is not a valid ASCII ``YYYY-MM-DD`` calendar date fails as
   unparseable only in a line that matches a comparison shape, a weekly shape or the milestone
   form in full, or as the date-like token right after a candidate's marker; anywhere else, as in
@@ -233,9 +233,9 @@ names one pull request. The gate therefore reads dates as well as numbers:
   with the message that one header per PR is required. Every comparison shape needs a PR number
   of 1 or more with no leading zero, so a line naming ``PR #0`` (below ``CUTOFF_PR``) matches no
   comparison shape and fails with the message naming the expected shapes.
-- ``VERSION_FLOOR`` is ``2026.11.66``, the first version shipped by a new-repository PR (main
+- ``VERSION_FLOOR`` is ``2026.11.66``, the first version shipped by a new-series PR (main
   starts at 2026.11.65). A line that fully matches a comparison shape with a valid date on or
-  after ``EPOCH_START`` but carries a version below ``VERSION_FLOOR`` is an old-repository
+  after ``EPOCH_START`` but carries a version below ``VERSION_FLOOR`` is an old-series
   record and fails, whatever its date (an old record dated on the epoch day itself cannot be
   told from a new one by its date).
 - Residuals. The root grammar closes its line shapes: every root line is the title, an intro
@@ -278,7 +278,7 @@ names one pull request. The gate therefore reads dates as well as numbers:
 - A root or mirror file that cannot be read or is not valid UTF-8 fails the
   gate, naming the file, rather than reading as empty text.
 
-PR numbers cited below without further qualification are old-repository PRs;
+PR numbers cited below without further qualification are old-series PRs;
 they record why each rule exists.
 
 Empty comparison. When the gate compares no range while a mirror is present (a root with no
@@ -294,7 +294,7 @@ Exit codes:
         its period, the mirror's Library Versions strictly decrease and no mirror PR
         header is duplicated, the root follows its grammar, and every mirror entry
         candidate fully matches a comparison shape or a named exempt shape and is not
-        an old-repository record (with a DEGRADED line when no range was compared or no
+        an old-series record (with a DEGRADED line when no range was compared or no
         mirror is present)
     1   a compared range names other first or last PRs than the mirror holds for its
         period, a mirror header is duplicated, an entry candidate is dated before
@@ -334,18 +334,18 @@ ROOT_CHANGELOG_REL = ".working/CHANGELOG.md"
 DETAILED_MIRROR_REL = ".working/changelog-details/CHANGELOG-detailed.md"
 
 # Compare PRs at or above this number. Numbering restarted at #1 on
-# EPOCH_START, so every new-repository PR is in scope, and no dynamic floor
+# EPOCH_START, so every new-series PR is in scope, and no dynamic floor
 # raises it; see the module docstring.
 CUTOFF_PR = 1
 
-# The new repository's first day. A dated header-like line dated before it is an
-# old-repository record that must be archived; the gate fails on it before any
+# The first day of the new series. A dated header-like line dated before it is an
+# old-series record that must be archived; the gate fails on it before any
 # comparison is made.
 EPOCH_START = "2026-11-09"
 EPOCH_START_DATE = datetime.date.fromisoformat(EPOCH_START)
 
-# The first Library Version shipped by a new-repository PR (main starts at 2026.11.65). A
-# line that fully matches a comparison shape with a version below it is an old-repository
+# The first Library Version shipped by a new-series PR (main starts at 2026.11.65). A
+# line that fully matches a comparison shape with a version below it is an old-series
 # record, whatever its date, and fails before any comparison: a date alone cannot tell an old
 # record dated on EPOCH_START from a new one.
 VERSION_FLOOR = "2026.11.66"
@@ -380,7 +380,7 @@ COMPACT_HEADER_RE = re.compile(
 # The named exempt shapes, each matched in full with a valid date: a weekly heading, an old
 # weekly roll-up bold line with a PRs range, and the bold milestone form (its text may name a
 # PR). A weekly shape is exempt whatever its date; a milestone dated before EPOCH_START fails
-# as an old-repository record.
+# as an old-series record.
 WEEK_HEADING_RE = re.compile(r"^## Week of (\d{4}-\d{2}-\d{2})$", re.ASCII)
 WEEK_ROLLUP_RE = re.compile(
     r"^\*\*Week of (\d{4}-\d{2}-\d{2}) \(PRs #\d+-#?\d+\)\*\*(?: .*)?$", re.ASCII)
@@ -475,7 +475,7 @@ VERSION_ANY_RE = re.compile(r"(?<![\w.])v?\d+\.\d+\.\d+(?!\.\d)", re.IGNORECASE)
 CALVER_RE = re.compile(r"(?<![0-9])[vV]?20[0-9]{2}\.[0-9]{1,2}\.[0-9]+")
 
 # The strict character rule (an allowlist, because new Markdown forms, GitHub inline math such
-# as $2026$.11.67 among them, were found in the earlier repository to hide a CalVer version): a
+# as $2026$.11.67 among them, were found in the past to hide a CalVer version): a
 # root line that is not blank, and a mirror line that fully matches the canonical compact shape
 # (COMPACT_HEADER_RE), holds only the characters below (ASCII letters, digits, the space and
 # . , : ; - ' " ( ) / # | & % + ? ! = @), "*" only as the 2 bold delimiters of a canonical
@@ -551,11 +551,11 @@ TRIPLE_RE = re.compile(
 LEAD_TOKEN_RE = re.compile(r"\w+(?:[-/.]\w+)*")
 
 # A year-first date with "-" or "/" separators and 1 or 2 digit months and days. The first one on
-# a line (its first date cell) decides whether the line is an old-repository record.
+# a line (its first date cell) decides whether the line is an old-series record.
 LOOSE_DATE_RE = re.compile(r"(?<![0-9])([0-9]{4})([-/])([0-9]{1,2})\2([0-9]{1,2})(?![0-9])",
                            re.ASCII)
 
-# The other date forms that decide an old-repository record when a line has no year-first date
+# The other date forms that decide an old-series record when a line has no year-first date
 # joined by "-" or "/": a day and a month name with a year, then a dot-joined date.
 MONTHS = {name: number for number, name in enumerate(
     ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), start=1)}
@@ -566,13 +566,13 @@ NAMED_DATE_RE = re.compile(
 DOT_DATE_RE = re.compile(r"(?<![\w.])([0-9]{4})\.([0-9]{1,2})\.([0-9]{1,2})(?![\w]|\.[0-9])",
                          re.ASCII)
 
-# The parts of the other DATE_ANY_RE tokens that decide an old-repository record when a line
+# The parts of the other DATE_ANY_RE tokens that decide an old-series record when a line
 # has no year-first date joined by ASCII "-" or "/": 3 runs of digits joined by "-", "/" or a
 # Unicode dash (year-first when the first run has 4 digits, day-first when the last has), a
 # day-first dot-joined date, a day and a month name joined by dashes in either order, and the
 # 8-digit form. These parts patterns are ASCII-only, like the other shape patterns, so a date
 # in full-width digits yields no date parts here (_date_parts returns None) and never decides
-# an old-repository record. DATE_ANY_RE itself stays Unicode-wide on purpose, like the other
+# an old-series record. DATE_ANY_RE itself stays Unicode-wide on purpose, like the other
 # candidate detectors: the mirror's content rule reads it without NFKC, so a mirror line whose
 # only date is in full-width digits is still a candidate and then fails.
 _SEP_PARTS_RE = re.compile(r"([0-9]+)" + _DATE_SEP + r"([0-9]+)" + _DATE_SEP + r"([0-9]+)",
@@ -851,7 +851,7 @@ def _old_date(text: str) -> str | None:
     ``EPOCH_START``.
 
     Only the first date cell decides: a new entry that cites an older date later
-    on its line is not an old-repository record.
+    on its line is not an old-series record.
     """
     first = _first_date(text)
     if first is None or first[1] is None:
@@ -938,11 +938,11 @@ def _classify_line(found: EntryFindings, lineno: int, line: str, root: bool = Fa
        ``**Week of <date> (PRs #A-#B)**``, matched in full, is exempt whatever its date when the
        date is valid, and fails as ``unparseable`` when it is not;
     2. a candidate whose first date (``_first_date``) is a calendar date before
-       ``EPOCH_START`` is an old-repository record (``old``);
+       ``EPOCH_START`` is an old-series record (``old``);
     3. the bold milestone form ``**<date> | MILESTONE:**`` is exempt, whether or not its text
        names a PR;
     4. a line that fully matches one of the 2 comparison shapes is compared; a version below
-       ``VERSION_FLOOR`` makes it an old-repository record (``floor``) whatever its date, and a
+       ``VERSION_FLOOR`` makes it an old-series record (``floor``) whatever its date, and a
        compact mirror line whose summary tail holds an ``X.Y.Z`` version and a labelled PR
        identity naming another number fails as ``tail``. The shapes read only
        a PR number of 1 or more, so ``PR #0`` (below ``CUTOFF_PR``) matches no shape and fails
@@ -1216,7 +1216,7 @@ def lf_lines(text: str) -> list[str]:
 def epoch_findings(text: str) -> tuple[list[tuple[int, list[int], str]], list[tuple[int, str]]]:
     """``(old, unparseable)`` from ``entry_findings``: the epoch rule's 2 kinds of failure.
 
-    ``old`` holds ``(lineno, prs, date)`` for each old-repository record (an entry candidate
+    ``old`` holds ``(lineno, prs, date)`` for each old-series record (an entry candidate
     carrying a date before ``EPOCH_START``) and ``unparseable`` holds ``(lineno, token)`` for
     each candidate whose date is not a valid ASCII ``YYYY-MM-DD`` calendar date. PR numbers
     restarted at #1 on ``EPOCH_START``, so an old record's number may name a different pull
@@ -1252,7 +1252,7 @@ def print_epoch_failures(where: str, old: list[tuple[int, list[int], str]],
     if old:
         print(
             f"FAIL: per-PR header(s) in {where} dated before EPOCH_START {EPOCH_START} "
-            "are old-repository records to archive (PR numbers restarted at #1 on that "
+            "are old-series records to archive (PR numbers restarted at #1 on that "
             "date): " + ", ".join(_describe_old(*hit) for hit in old)
         )
     if unparseable:
@@ -1270,8 +1270,8 @@ def print_entry_failures(where: str, found: EntryFindings,
     if found.floor:
         print(
             f"FAIL: per-PR header(s) in {where} carry a Library Version below VERSION_FLOOR "
-            f"{VERSION_FLOOR} (the first version shipped by a new-repository PR; main starts at "
-            "2026.11.65), so they are old-repository records to archive, whatever their date: "
+            f"{VERSION_FLOOR} (the first version shipped by a new-series PR; main starts at "
+            "2026.11.65), so they are old-series records to archive, whatever their date: "
             + ", ".join(f"line {lineno} PR #{pr} ({version})" for lineno, pr, version in found.floor)
         )
     print_shape_failures(where, found.unreadable, found.multi, expected)
@@ -1485,7 +1485,7 @@ def main(argv: list[str]) -> int:
     if args.root is not None:
         # EXPLICIT --root stays verbatim: the regression fixtures build a synthetic tree
         # with its own .working/changelog-details/, read as given. An explicit --root
-        # must be a directory holding both inputs; in the earlier repository a missing
+        # must be a directory holding both inputs; in the past a missing
         # input raised a traceback (rc 1, the findings code).
         root = require_dir(args.root, "--root")
         root_changelog = root / ROOT_CHANGELOG_REL
@@ -1521,7 +1521,7 @@ def main(argv: list[str]) -> int:
             if root_found:
                 print_entry_failures(f"root {ROOT_CHANGELOG_REL}", root_found, ROOT_EXPECTED_SHAPE)
                 print(
-                    "\nOld-repository records dated before EPOCH_START "
+                    "\nOld-series records dated before EPOCH_START "
                     f"{EPOCH_START} must be archived out of the root .working/CHANGELOG.md, and "
                     "the root carries weekly summaries only (maintainer-directed 2026-11-13). "
                     "Above its first period heading the root must hold only the lines of the "
@@ -1558,7 +1558,7 @@ def main(argv: list[str]) -> int:
     cutoff = CUTOFF_PR
     # Entry classification, on the raw surfaces and BEFORE the comparison: the root must follow
     # its grammar (root_findings) and every mirror entry candidate must fully match a
-    # comparison shape or a named exempt shape; an old-repository record (dated before
+    # comparison shape or a named exempt shape; an old-series record (dated before
     # EPOCH_START), an unparseable date, a PR below CUTOFF_PR, a legacy line naming more than 1
     # PR and every other shape fail here. Failing lines are left out of the comparison.
     root_found = root_findings(root_text)
@@ -1614,7 +1614,7 @@ def main(argv: list[str]) -> int:
         "\nThe root .working/CHANGELOG.md carries weekly summaries only (maintainer-directed "
         "2026-11-13): each weekly or monthly heading's range must name exactly the lowest and "
         "the highest PR the detailed mirror dates in its period, and the mirror's Library "
-        "Versions must strictly decrease top-down with one header per PR. Old-repository "
+        "Versions must strictly decrease top-down with one header per PR. Old-series "
         f"records dated before EPOCH_START {EPOCH_START} must be archived out of both surfaces, "
         "and every dated mirror header must carry a valid YYYY-MM-DD date in a shape gate 59 "
         "can compare. Above its first period heading the root must hold only the lines of the "

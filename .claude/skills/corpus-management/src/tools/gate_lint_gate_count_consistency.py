@@ -109,7 +109,7 @@ PATTERNS: list[tuple[str, re.Pattern[str], str]] = [
     ),
     ("all N gates", re.compile(r"\ball\s+(\d+)\s+gates?\b", re.IGNORECASE), "gate_digit"),
     # P6: bare "<two-digit number> gates" without preceding qualifier.
-    # Narrower than the other patterns; in the earlier repository,
+    # Narrower than the other patterns; in the past,
     # prose in .claude/skills/corpus-management/tools/README.md used a bare "<stale-count> gates"
     # phrasing without an "audit" or "all" qualifier, which patterns
     # P1-P5 missed. Requires the captured number to be at least 10
@@ -119,7 +119,7 @@ PATTERNS: list[tuple[str, re.Pattern[str], str]] = [
     # P7: "<two-digit N> <single-word> gates" where the intervening
     # word is a short adjective (e.g. "<N> corpus gates";
     # "N audit gates" already covered by P2 but the broader shape
-    # needed explicit coverage). In the earlier repository, a
+    # needed explicit coverage). In the past, a
     # stale-count "<N> corpus gates" prose pattern appeared in both
     # .claude/skills/corpus-management/tools/run_all_audits.sh and .claude/skills/corpus-management/tools/check-changelog-on-pr.py; P6
     # missed both because a single word ("corpus") intervenes between
@@ -140,7 +140,7 @@ PATTERNS: list[tuple[str, re.Pattern[str], str]] = [
     # audits"); this idiom carries the gate count but uses "audits" as
     # the noun, so patterns P1-P7 (which all anchor on "gate(s)") miss
     # it. Added after a stale "the <N> automated audits" phrasing was
-    # found in the earlier repository's library-health report template
+    # found in the earlier library-health report template
     # that no P1-P7 pattern caught. Narrow by design: it requires the
     # exact "automated audits" phrasing (not a bare "N audits", which
     # would false-positive on audit-event counts), so it matches only
@@ -275,7 +275,7 @@ def scan_file(path: Path, counts: dict[str, int]) -> list[Finding]:
     # heading, and comment lines frequently carry gate-count idioms (a shell
     # ``# ... N gates ...`` banner, a module-docstring-adjacent comment). Treating
     # a ``#``-comment line as a heading made gate 39 BLIND to a stale count in it
-    # (in the earlier repository, it skipped a stale count idiom in a shell comment in
+    # (in the past, it skipped a stale count idiom in a shell comment in
     # .claude/skills/corpus-management/tools/quick-guard.sh line 9 as a "heading"). So
     # the heading / version-history logic is applied to MARKDOWN files only; in a
     # non-markdown file every line (comments included) is scanned, and the

@@ -2,8 +2,8 @@
 
 **Document Title:** Mobile Application Security Standard\
 **Document Type:** Standard\
-**Version:** 1.3.0\
-**Date:** 2026-12-30\
+**Version:** 1.4.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`dev-security/policy-secure-development-and-engineering.md`](policy-secure-development-and-engineering.md), [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-software-composition-analysis.md`](standard-software-composition-analysis.md), [`dev-security/standard-api-security.md`](standard-api-security.md), [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md), [`security/standard-authentication-and-password-management.md`](../security/standard-authentication-and-password-management.md), [`security/standard-data-classification-and-handling.md`](../security/standard-data-classification-and-handling.md), [`security/standard-endpoint-hardening.md`](../security/standard-endpoint-hardening.md), [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md), [`privacy/framework-childrens-data.md`](../privacy/framework-childrens-data.md), [`security/policy-byod.md`](../security/policy-byod.md)\
@@ -37,23 +37,25 @@ It does not cover the device-management posture for organizationally-issued devi
 
 ## 3. Platform alignment
 
-The standard aligns to the OWASP Mobile Application Security Verification Standard (MASVS) v2 conceptual verification levels.
+The standard aligns to the OWASP Mobile Application Security Verification Standard (MASVS) v2. MASVS v2 has control groups and no verification levels. The levels are the MAS Testing Profiles of the OWASP Mobile Application Security Testing Guide (MASTG) v2, which also holds the tests for each profile.
 
-| MASVS-L1 | Standard mobile application security |
+| MAS Testing Profile | Purpose |
 | --- | --- |
-| MASVS-L2 | Defence-in-depth |
-| MASVS-R | Resilience against reverse engineering |
+| MAS-L1 | Essential security; the baseline for every mobile application |
+| MAS-L2 | Advanced security; extends MAS-L1 |
+| MAS-R | Resilience against reverse engineering and tampering; comes on top of MAS-L1 or MAS-L2, never alone |
+| MAS-P | Baseline privacy; for every application that handles personal or other sensitive data of its users |
 
-Note on MASVS v2 structure: MASVS v2 reorganized the operational test groupings into MAS Testing Profiles in the Mobile Application Security Testing Guide (MASTG). The L1, L2, and R concepts remain as verification-level shorthand; this standard uses them as such while pointing implementers to MASTG for the concrete test catalogue.
+The sensitivity tier of an application determines the profiles applied. The tier follows from the function of the application and from the highest class of data that it handles, in the classes of the [Data Classification and Handling Standard](../security/standard-data-classification-and-handling.md). Where the two lead to different tiers, the stricter tier applies.
 
-Applications classified by sensitivity tier determine the verification level applied.
+| Sensitivity tier | Highest class of data | Testing profiles |
+| --- | --- | --- |
+| Tier 1: Critical (handles payment, regulated data, authentication, safety-critical functions) | Restricted | MAS-L2 plus MAS-R plus MAS-P |
+| Tier 2: High (handles personal data; significant business function) | Confidential | MAS-L2 plus MAS-P |
+| Tier 3: Standard (general consumer app) | Internal or Controlled | MAS-L1 |
+| Tier 4: Low (information-only, no sensitive data) | Public | MAS-L1 |
 
-| Sensitivity tier | Verification level |
-| --- | --- |
-| Tier 1: Critical (handles payment, regulated data, authentication, safety-critical functions) | MASVS-L2 plus MASVS-R |
-| Tier 2: High (handles personal data; significant business function) | MASVS-L2 |
-| Tier 3: Standard (general consumer app) | MASVS-L1 |
-| Tier 4: Low (information-only, no sensitive data) | MASVS-L1 |
+An application that handles personal data is therefore at least in Tier 2.
 
 ---
 
@@ -128,7 +130,20 @@ Applications classified by sensitivity tier determine the verification level app
 
 ---
 
-## 9. Code quality and reverse-engineering resistance (MASVS-R)
+## 9. Code quality and reverse-engineering resistance
+
+### 9.1 Code quality (MASVS-CODE)
+
+Required for an application of every tier.
+
+| Control area | Requirement |
+| --- | --- |
+| Platform version (MASVS-CODE-1) | The application requires an up-to-date version of the operating system; the minimum version is documented and is one for which the maker still supplies security patches |
+| Application updates (MASVS-CODE-2) | The application has a mechanism for enforcing its updates; section 11 sets when a Tier 1 application must use it |
+| Components (MASVS-CODE-3) | The application uses only software components without known vulnerabilities; the gates of the [Software Composition Analysis Standard](standard-software-composition-analysis.md) decide |
+| Input (MASVS-CODE-4) | All untrusted input is validated and sanitized, also input from the interface, other applications, files, the network, and the bridge of section 15 |
+
+### 9.2 Reverse-engineering resistance (MAS-R)
 
 Required for Tier 1 applications; recommended for Tier 2.
 
@@ -151,6 +166,7 @@ Resilience controls reduce ease of attack; they do not replace fundamental secur
 | Control area | Requirement |
 | --- | --- |
 | Inventory | All bundled SDKs inventoried with version, vendor, purpose, data accessed |
+| Composition analysis and SBOM | Every build is scanned, and an SBOM is generated for every production build, SDKs and transitive dependencies included, as section 4 of the [Software Composition Analysis Standard](standard-software-composition-analysis.md) sets; its gates decide on the release |
 | Supplier assessment | Per the supplier security and privacy assurance standard |
 | Permission scope | SDK requests only the permissions necessary; broader permissions removed or replaced |
 | Network behaviour | SDK network destinations monitored; unexpected destinations investigated |
@@ -165,7 +181,7 @@ Resilience controls reduce ease of attack; they do not replace fundamental secur
 | Control area | Requirement |
 | --- | --- |
 | App-store-specific posture | iOS App Store and Google Play policy compliance; per-store privacy labels accurate |
-| Build signing | Production signing keys held in the secrets management service or platform key vault; release signing privileged action |
+| Build signing | Production signing keys held in a hardware security module or a cloud key management service (section 5.3 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md)), never in a secrets store alone; release signing privileged action |
 | Enterprise distribution | Enterprise certificates managed with the same rigour as code-signing root keys |
 | Update mechanism | Updates delivered via the store; no side-channel updates that bypass store review, and none through a framework over-the-air channel. Where an approved exception allows such a channel, every safeguard in the row "Over-the-air update integrity" of section 15 still applies |
 | Forced upgrade | Tier 1 apps support forced upgrade for security-critical releases |
@@ -177,6 +193,10 @@ Resilience controls reduce ease of attack; they do not replace fundamental secur
 
 | Control area | Requirement |
 | --- | --- |
+| Data minimization (MASVS-PRIVACY-1) | The application asks only for the data, permissions, and resources that its function needs |
+| Identification (MASVS-PRIVACY-2) | The application avoids identifying the user where its function does not need it; data that must be linked to a person are pseudonymized where possible ([Pseudonymization and Anonymization Standard](../privacy/standard-pseudonymization-and-anonymization.md)) |
+| Transparency (MASVS-PRIVACY-3) | What the application collects, uses, and shares is told in the privacy notice and in the store labels, and both are true for every bundled SDK |
+| User control (MASVS-PRIVACY-4) | The user can manage and delete their data and withdraw consent, as easily as it was given ([Consent Management Framework](../privacy/framework-consent-management.md); [Data Subject Rights Management Procedure](../privacy/procedure-data-subject-rights-management.md)) |
 | Privacy notice | Per the privacy notice template |
 | Just-in-time consent | Per the consent management framework; permission prompts include rationale |
 | Children's data | Per the children's data framework; age gating and parental-consent flows where applicable |
@@ -191,9 +211,10 @@ Resilience controls reduce ease of attack; they do not replace fundamental secur
 
 | Control area | Requirement |
 | --- | --- |
-| SAST | Static analysis with mobile-specific rules in CI |
-| DAST and MAST | Mobile Application Security Testing on pre-release builds; per OWASP MASTG |
-| Penetration testing | Annual for Tier 1; per the penetration testing standard |
+| SAST | Static analysis with mobile-specific rules in CI, on every commit to a protected branch (section 9 of the [Developer Security Requirements](standard-developer-security-requirements.md)) |
+| SCA | On every commit and every build, and weekly on a schedule (the same section) |
+| DAST and MAST | Mobile Application Security Testing on the build of every release, urgent fixes included (statement 4.6.1 of the [Secure Development and Engineering Policy](policy-secure-development-and-engineering.md)); per OWASP MASTG |
+| Penetration testing | For an application of every tier: before the first production release, then annually, and for major releases (section 9 of the [Developer Security Requirements](standard-developer-security-requirements.md)); per the penetration testing standard |
 | Pre-release scanning | Store-pre-flight scanning; reproducible build verification where applicable |
 | Adversarial evaluation | For applications consuming AI features, AI-specific tests per the AI red team report template |
 
@@ -247,7 +268,7 @@ Application stores (Apple App Store, Google Play, Microsoft Store) issue receipt
 
 ## 17. Operating expectations
 
-1. New mobile applications target MASVS-L1 at minimum; tier classification determines whether L2 and R apply.
+1. New mobile applications target MAS-L1 at minimum; tier classification determines whether MAS-L2, MAS-R, and MAS-P apply.
 2. Annual review against the current MASVS and platform-store policy.
 3. Third-party SDK inventory refreshed at every release.
 4. Code-signing material treated as high-sensitivity per the cryptographic key lifecycle.
@@ -261,8 +282,8 @@ Application stores (Apple App Store, Google Play, Microsoft Store) issue receipt
 
 | Framework | Reference | Relevance |
 | --- | --- | --- |
-| OWASP MASVS v2 | L1, L2, R | Mobile verification standard |
-| OWASP MASTG | Mobile testing guide | Test methodology |
+| OWASP MASVS v2 | Control groups, among them MASVS-CODE and MASVS-PRIVACY | Mobile verification standard |
+| OWASP MASTG v2 | Testing profiles MAS-L1, MAS-L2, MAS-R, MAS-P | Test methodology |
 | OWASP Mobile Top 10 | Threat taxonomy | Threat coverage |
 | Apple Platform Security and App Store Review Guidelines | Apple | iOS platform |
 | Android Enterprise security model and Play Console policy | Android | Android platform |
@@ -276,7 +297,7 @@ Application stores (Apple App Store, Google Play, Microsoft Store) issue receipt
 
 ## 19. Limitations
 
-This standard is a CC BY-SA 4.0 baseline. Mobile platforms and store policies change frequently; the standard expresses requirements rather than vendor-specific implementations. Adopting organizations select the appropriate MASVS verification level per application tier and confirm current platform-store policy at each release.
+This standard is a CC BY-SA 4.0 baseline. Mobile platforms and store policies change frequently; the standard expresses requirements rather than vendor-specific implementations. Adopting organizations select the MAS testing profiles per application tier and confirm current platform-store policy at each release.
 
 ---
 

@@ -8,7 +8,7 @@ Do not edit by hand. Regenerate with `python3 .claude/skills/corpus-management/t
 **Document Title:** Adopter Portal\
 **Document Type:** Guide\
 **Version:** 1.3.2\
-**Date:** 2026-12-30\
+**Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](../README.md), [`.claude/skills/corpus-management/docs/adopter-guide.md`](../.claude/skills/corpus-management/docs/adopter-guide.md), [`governance/decision-tree.md`](decision-tree.md), [`governance/maturity-scorecard.md`](maturity-scorecard.md), [`governance/register-document-index-and-classification.md`](../governance/register-document-index-and-classification.md)\
@@ -68,7 +68,7 @@ The Chief Information Officer needs the enterprise picture: governance, risk, te
 - [Document Architecture and Interrelationship Framework](../governance/framework-document-architecture-and-interrelationship.md) (maturity: Mature)
 - [Governance Performance and Improvement Framework](../governance/framework-governance-performance-and-improvement.md) (maturity: Baseline)
 - [Governance Relationship and Flow Modelling Framework](../governance/framework-governance-relationship-and-flow-modelling.md) (maturity: Baseline)
-- [Human Capital and Ethical Conduct Framework](../governance/framework-human-capital-and-ethical-conduct.md) (maturity: Baseline)
+- [Human Capital and Ethical Conduct Framework](../governance/framework-human-capital-and-ethical-conduct.md) (maturity: Mature)
 - [IT Service Management Framework](../operations/framework-it-service-management.md) (maturity: Mature)
 - [Metrics, Monitoring and Performance Reporting Framework](../governance/framework-metrics-monitoring-and-performance-reporting.md) (maturity: Mature)
 - [Sustainability and Responsible Technology Framework](../governance/framework-sustainability-and-responsible-technology.md) (maturity: Mature)
@@ -181,12 +181,12 @@ The Chief Information Security Officer needs policies, standards, and procedures
 - [Capacity and Performance Management Standard](../operations/standard-capacity-and-performance-management.md) (maturity: Baseline)
 - [Certificate Authority Management Standard](../operations/standard-certificate-authority-management.md) (maturity: Mature)
 - [Cloud Security Configuration Baseline](../operations/standard-cloud-security-configuration-baseline.md) (maturity: Mature)
-- [Container and Image Security Standard](../dev-security/standard-container-and-image-security.md) (maturity: Baseline)
+- [Container and Image Security Standard](../dev-security/standard-container-and-image-security.md) (maturity: Mature)
 - [Crypto-Agility Standard](../security/standard-crypto-agility.md) (maturity: Draft)
 - [Cryptographic Inventory Standard](../security/standard-cryptographic-inventory.md) (maturity: Draft)
 - [Data Classification and Handling Standard](../security/standard-data-classification-and-handling.md) (maturity: Mature)
 - [Data Loss Prevention Standard](../security/standard-data-loss-prevention.md) (maturity: Mature)
-- [DevOps Security Requirements](../dev-security/standard-devops-security-requirements.md) (maturity: Baseline)
+- [DevOps Security Requirements](../dev-security/standard-devops-security-requirements.md) (maturity: Mature)
 - [Developer Security Requirements](../dev-security/standard-developer-security-requirements.md) (maturity: Mature)
 - [Email Security Standard](../security/standard-email-security.md) (maturity: Mature)
 - [Endpoint Hardening Standard](../security/standard-endpoint-hardening.md) (maturity: Mature)
@@ -200,7 +200,7 @@ The Chief Information Security Officer needs policies, standards, and procedures
 - [OT/ICS Security Standard](../operations/ot/standard-ot-ics-security.md) (maturity: Mature)
 - [Observability and Telemetry Standard](../operations/standard-observability-and-telemetry.md) (maturity: Draft)
 - [Penetration Testing and Red Team Standard](../security/standard-penetration-testing-and-red-team.md) (maturity: Mature)
-- [Personnel Security Screening Standard](../security/standard-personnel-security-screening.md) (maturity: Baseline)
+- [Personnel Security Screening Standard](../security/standard-personnel-security-screening.md) (maturity: Mature)
 - [Physical Security of IT Infrastructure Standard](../operations/standard-physical-security-of-it-infrastructure.md) (maturity: Mature)
 - [Privileged Access Management Standard](../security/standard-privileged-access-management.md) (maturity: Mature)
 - [Production Security Requirements](../operations/standard-production-security-requirements.md) (maturity: Mature)
@@ -259,14 +259,14 @@ The GRC programme leadership needs the controlled vocabulary, registers, matrice
 - [Document Architecture and Interrelationship Framework](../governance/framework-document-architecture-and-interrelationship.md) (maturity: Mature)
 - [Governance Performance and Improvement Framework](../governance/framework-governance-performance-and-improvement.md) (maturity: Baseline)
 - [Governance Relationship and Flow Modelling Framework](../governance/framework-governance-relationship-and-flow-modelling.md) (maturity: Baseline)
-- [Human Capital and Ethical Conduct Framework](../governance/framework-human-capital-and-ethical-conduct.md) (maturity: Baseline)
+- [Human Capital and Ethical Conduct Framework](../governance/framework-human-capital-and-ethical-conduct.md) (maturity: Mature)
 - [Metrics, Monitoring and Performance Reporting Framework](../governance/framework-metrics-monitoring-and-performance-reporting.md) (maturity: Mature)
 - [Sustainability and Responsible Technology Framework](../governance/framework-sustainability-and-responsible-technology.md) (maturity: Mature)
 
 ### Guide
 
 - [Adopter Decision Tree](../governance/decision-tree.md) (maturity: Mature)
-- [Worked Example: Converting a Draft into a CC BY-SA 4.0 Artefact](../governance/worked-example.md) (maturity: Baseline)
+- [Worked Example: Converting a Draft into a CC BY-SA 4.0 Artefact](../governance/worked-example.md) (maturity: Mature)
 
 ### Guideline
 
@@ -304,7 +304,7 @@ The GRC programme leadership needs the controlled vocabulary, registers, matrice
 - [GRC Programme Management and Annual Review Procedure](../governance/procedure-grc-programme-management-and-annual-review.md) (maturity: Mature)
 - [HIPAA Operational Compliance Procedure](../compliance/healthcare/procedure-hipaa-operational-compliance.md) (maturity: Draft)
 - [Library Quality and Review Cadence Procedure](../governance/procedure-library-quality-and-review-cadence.md) (maturity: Baseline)
-- [Mergers and Acquisitions Due Diligence Procedure](../compliance/procedure-mergers-acquisitions-due-diligence.md) (maturity: Baseline)
+- [Mergers and Acquisitions Due Diligence Procedure](../compliance/procedure-mergers-acquisitions-due-diligence.md) (maturity: Mature)
 - [Risk Acceptance Procedure](../risk/procedure-risk-acceptance.md) (maturity: Mature)
 - [Risk Assessment Methodology Procedure](../risk/procedure-risk-assessment-methodology.md) (maturity: Mature)
 - [Risk Register Procedure](../risk/procedure-risk-register.md) (maturity: Mature)
@@ -453,7 +453,7 @@ Security architects need the dev-security standards, the AI security guides, the
 - [AWS Cloud Hardening Baseline Standard](../dev-security/standard-cloud-hardening-baseline-aws.md) (maturity: Draft)
 - [Authentication and Password Management Standard](../security/standard-authentication-and-password-management.md) (maturity: Mature)
 - [Azure Cloud Hardening Baseline Standard](../dev-security/standard-cloud-hardening-baseline-azure.md) (maturity: Draft)
-- [Container and Image Security Standard](../dev-security/standard-container-and-image-security.md) (maturity: Baseline)
+- [Container and Image Security Standard](../dev-security/standard-container-and-image-security.md) (maturity: Mature)
 - [Crypto-Agility Standard](../security/standard-crypto-agility.md) (maturity: Draft)
 - [Crypto-Asset MiCA Regulatory Submission and Templated-Filing Standard](../crypto/standard-crypto-asset-regulatory-submission.md) (maturity: Draft)
 - [Crypto-Asset Reserve and Prudential Requirements Standard](../crypto/standard-crypto-asset-reserve-and-prudential-requirements.md) (maturity: Draft)
@@ -462,7 +462,7 @@ Security architects need the dev-security standards, the AI security guides, the
 - [Cryptographic Inventory Standard](../security/standard-cryptographic-inventory.md) (maturity: Draft)
 - [Data Classification and Handling Standard](../security/standard-data-classification-and-handling.md) (maturity: Mature)
 - [Data Loss Prevention Standard](../security/standard-data-loss-prevention.md) (maturity: Mature)
-- [DevOps Security Requirements](../dev-security/standard-devops-security-requirements.md) (maturity: Baseline)
+- [DevOps Security Requirements](../dev-security/standard-devops-security-requirements.md) (maturity: Mature)
 - [Developer Security Requirements](../dev-security/standard-developer-security-requirements.md) (maturity: Mature)
 - [Digital Asset Custody Standard](../crypto/standard-digital-asset-custody.md) (maturity: Draft)
 - [Email Security Standard](../security/standard-email-security.md) (maturity: Mature)
@@ -473,7 +473,7 @@ Security architects need the dev-security standards, the AI security guides, the
 - [Mobile Application Security Standard](../dev-security/standard-mobile-application-security.md) (maturity: Mature)
 - [Monitoring Integrity and Coverage Standard](../security/standard-monitoring-integrity-and-coverage.md) (maturity: Draft)
 - [Penetration Testing and Red Team Standard](../security/standard-penetration-testing-and-red-team.md) (maturity: Mature)
-- [Personnel Security Screening Standard](../security/standard-personnel-security-screening.md) (maturity: Baseline)
+- [Personnel Security Screening Standard](../security/standard-personnel-security-screening.md) (maturity: Mature)
 - [Privileged Access Management Standard](../security/standard-privileged-access-management.md) (maturity: Mature)
 - [Quality Assurance and Testing Standard](../dev-security/standard-quality-assurance-and-testing.md) (maturity: Baseline)
 - [Remote Working Security Standard](../security/standard-remote-working-security.md) (maturity: Mature)
@@ -507,7 +507,7 @@ The Data Protection Officer needs the privacy programme charter, policy, procedu
 - [Indonesia Privacy Regulatory Requirements](../privacy/jurisdictions/annex-privacy-indonesia.md) (maturity: Baseline)
 - [Japan Privacy Regulatory Requirements](../privacy/jurisdictions/annex-privacy-japan.md) (maturity: Mature)
 - [Kenya Privacy Regulatory Requirements](../privacy/jurisdictions/annex-privacy-kenya.md) (maturity: Mature)
-- [Latin America Privacy Regulatory Requirements](../privacy/jurisdictions/annex-privacy-latin-america.md) (maturity: Baseline)
+- [Latin America Privacy Regulatory Requirements](../privacy/jurisdictions/annex-privacy-latin-america.md) (maturity: Mature)
 - [Legitimate Interest Assessment for Employment Monitoring Annex](../privacy/annex-legitimate-interest-employment-monitoring.md) (maturity: Draft)
 - [Malaysia Privacy Regulatory Requirements](../privacy/jurisdictions/annex-privacy-malaysia.md) (maturity: Mature)
 - [Mexico Privacy Regulatory Requirements](../privacy/jurisdictions/annex-privacy-mexico.md) (maturity: Draft)
@@ -559,16 +559,16 @@ The Data Protection Officer needs the privacy programme charter, policy, procedu
 
 - [Network Telemetry and DPI Controls Standard](../privacy/standard-network-telemetry-and-dpi-controls.md) (maturity: Draft)
 - [Presence Inference Limitations Standard](../privacy/standard-presence-inference-limitations.md) (maturity: Draft)
-- [Pseudonymization and Anonymization Standard](../privacy/standard-pseudonymization-and-anonymization.md) (maturity: Baseline)
+- [Pseudonymization and Anonymization Standard](../privacy/standard-pseudonymization-and-anonymization.md) (maturity: Mature)
 
 ### Template
 
 - [Breach Notification Regulator Register Template](../privacy/template-breach-notification-regulator-register.md) (maturity: Mature)
-- [DPIA (Data Protection Impact Assessment) Template](../privacy/template-dpia.md) (maturity: Baseline)
+- [DPIA (Data Protection Impact Assessment) Template](../privacy/template-dpia.md) (maturity: Mature)
 - [Data Processing Agreement Template (GDPR Article 28)](../privacy/template-dpa-article-28.md) (maturity: Baseline)
 - [Data Subject Access Request Workflow Template](../privacy/template-dsar-workflow.md) (maturity: Mature)
 - [Employee Monitoring Notice Template](../privacy/template-employee-monitoring-notice.md) (maturity: Draft)
-- [Joint Controller Arrangement Template](../privacy/template-joint-controller-arrangement.md) (maturity: Baseline)
+- [Joint Controller Arrangement Template](../privacy/template-joint-controller-arrangement.md) (maturity: Mature)
 - [Legitimate Interest Assessment (LIA) Template](../privacy/template-legitimate-interest-assessment.md) (maturity: Baseline)
 - [Privacy Notice Template](../privacy/template-privacy-notice.md) (maturity: Mature)
 - [Record of Processing Activities Template](../privacy/template-record-of-processing-activities.md) (maturity: Mature)
@@ -637,7 +637,7 @@ The Chief Compliance Officer needs the compliance and audit policies, the regula
 - [Corrective and Preventive Action (CAPA) Procedure](../compliance/procedure-capa.md) (maturity: Mature)
 - [EU Data Act Requests Procedure](../compliance/procedure-eu-data-act-requests.md) (maturity: Draft)
 - [HIPAA Operational Compliance Procedure](../compliance/healthcare/procedure-hipaa-operational-compliance.md) (maturity: Draft)
-- [Mergers and Acquisitions Due Diligence Procedure](../compliance/procedure-mergers-acquisitions-due-diligence.md) (maturity: Baseline)
+- [Mergers and Acquisitions Due Diligence Procedure](../compliance/procedure-mergers-acquisitions-due-diligence.md) (maturity: Mature)
 - [UK AEO IT Self-Assessment Procedure](../compliance/logistics/procedure-aeo-united-kingdom-self-assessment.md) (maturity: Baseline)
 
 ### Register
@@ -777,8 +777,8 @@ Engineering leaders need the developer security standards, the DevOps and softwa
 - [API Security Standard](../dev-security/standard-api-security.md) (maturity: Draft)
 - [AWS Cloud Hardening Baseline Standard](../dev-security/standard-cloud-hardening-baseline-aws.md) (maturity: Draft)
 - [Azure Cloud Hardening Baseline Standard](../dev-security/standard-cloud-hardening-baseline-azure.md) (maturity: Draft)
-- [Container and Image Security Standard](../dev-security/standard-container-and-image-security.md) (maturity: Baseline)
-- [DevOps Security Requirements](../dev-security/standard-devops-security-requirements.md) (maturity: Baseline)
+- [Container and Image Security Standard](../dev-security/standard-container-and-image-security.md) (maturity: Mature)
+- [DevOps Security Requirements](../dev-security/standard-devops-security-requirements.md) (maturity: Mature)
 - [Developer Security Requirements](../dev-security/standard-developer-security-requirements.md) (maturity: Mature)
 - [Google Cloud Platform Hardening Baseline Standard](../dev-security/standard-cloud-hardening-baseline-gcp.md) (maturity: Draft)
 - [Jakarta EE Application Security Standard](../dev-security/standard-jakarta-ee-application-security.md) (maturity: Draft)

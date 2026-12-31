@@ -2,11 +2,11 @@
 
 **Document Title:** Network Security and Segmentation Standard\
 **Document Type:** Standard\
-**Version:** 2.1.0\
-**Date:** 2026-12-29\
+**Version:** 2.2.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`security/policy-information-security.md`](../security/policy-information-security.md), [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`operations/standard-cloud-security-configuration-baseline.md`](standard-cloud-security-configuration-baseline.md), [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md), [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`security/framework-zero-trust-architecture.md`](../security/framework-zero-trust-architecture.md), [`compliance/public-sector/annex-canada-public-sector-requirements.md`](../compliance/public-sector/annex-canada-public-sector-requirements.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md)\
+**Related Documents:** [`security/policy-information-security.md`](../security/policy-information-security.md), [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`operations/standard-cloud-security-configuration-baseline.md`](standard-cloud-security-configuration-baseline.md), [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md), [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`security/framework-zero-trust-architecture.md`](../security/framework-zero-trust-architecture.md), [`compliance/public-sector/annex-canada-public-sector-requirements.md`](../compliance/public-sector/annex-canada-public-sector-requirements.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md), [`security/standard-penetration-testing-and-red-team.md`](../security/standard-penetration-testing-and-red-team.md), [`operations/procedure-change-management-and-configuration-control.md`](procedure-change-management-and-configuration-control.md), [`operations/ot/standard-ot-ics-security.md`](ot/standard-ot-ics-security.md)\
 **Classification:** Public\
 **Category:** Operations\
 **Review Frequency:** Annual and upon material platform or regulatory change\
@@ -40,7 +40,7 @@ Sector-specific overlays (for example, BASC for trade and logistics operations) 
 
 | Role | Responsibility |
 |---|---|
-| Chief Information Security Officer (CISO) | Owns this standard; approves network architecture changes, zone boundary decisions, and all inter-zone access rules. |
+| Chief Information Security Officer (CISO) | Owns this standard; approves network architecture changes, zone boundary decisions, and all inter-zone access rules, for a change in production jointly with the CIO, because it is a High-risk change (section 1 of the [Change Management and Configuration Control Procedure](procedure-change-management-and-configuration-control.md)). In an emergency, the CIO or equivalent authorizes the change, and the CISO is notified within 1 hour (section 4 there). |
 | IT Operations / Network Team | Implements and maintains network segmentation; manages firewall rule sets; validates zone compliance. |
 | Infrastructure Programme Team | Designs new network architecture in accordance with this standard. |
 | Security Operations Centre (SOC) | Continuously monitors network traffic, intrusion alerts, and access logs; investigates security events per defined SLAs. |
@@ -61,7 +61,7 @@ All zone boundaries operate on a **default-deny** basis. Inter-zone communicatio
 | Test / Dev (TEST / DEV) | Non-production environments | No inbound from PROD; no outbound to PROD except via approved change-controlled deployment paths |
 | User (Corporate) | End-user endpoints | Access to approved services in PROD and internet via proxy |
 
-Sector-specific zone overlays (for example, dedicated zones for trade, customs, or operational technology systems) apply where the organization participates in a sector programme that requires them; see [`compliance/`](../compliance/) for sector-specific zone requirements.
+Sector-specific zone overlays (for example, dedicated zones for trade, customs, or operational technology systems) apply where the organization participates in a sector programme that requires them; see [`compliance/`](../compliance/) for sector-specific zone requirements. Zones and conduits of operational technology follow the [OT/ICS Security Standard](ot/standard-ot-ics-security.md), in every sector.
 
 ### 4.1 Key segmentation requirements
 
@@ -79,6 +79,7 @@ Sector-specific zone overlays (for example, dedicated zones for trade, customs, 
 - All perimeter gateways must enforce deny-by-default rules and allow only approved, documented traffic.
 - Firewalls must support stateful inspection, intrusion prevention, and content filtering.
 - Configuration changes must be approved through change-management workflows.
+- A network architecture diagram is kept up to date, within 30 days of any change (section 8 of the [Production Security Requirements](standard-production-security-requirements.md)).
 
 ### 5.2 Rule management
 
@@ -130,15 +131,17 @@ Sector programmes may require additional intrusion-detection coverage with speci
 - Direct internet breakout for cloud productivity platform traffic is permitted for performance optimization.
 - RDP and SSH to production systems via the public internet without VPN is prohibited.
 - Direct remote access to networks operating under a sector programme that requires elevated authorization (for example, customs, trade, or operational-technology networks) is prohibited unless authorized in writing by the CISO and the role designated by the relevant sector annex.
+- For operational-technology networks, no sector annex names that role: the CISO approves each vendor once a year in writing, the OT Security Lead and the affected Plant Manager approve each connection, and all conditions of section 7.4 of the [OT/ICS Security Standard](ot/standard-ot-ics-security.md) apply. Its item 7.4.4 allows one repair without the approval of that year.
 
 ### 8.2 Partner and supplier connectivity
 
 - Partner and supplier connections must be isolated using virtual network peering, firewalls, or secure APIs.
-- Partner connections must be reviewed at least annually and terminated when the business relationship ends.
+- Partner connections must be reviewed at least annually and terminated when the business relationship ends. Temporary access, for example of a vendor or for a project, has a start date and an end date and is reviewed before it is renewed (item 4.3.3 of the [Identity and Access Management Policy](../security/policy-identity-and-access-management.md)).
 
 ### 8.3 Wireless access
 
 - Wireless access points within sensitive operational facilities (for example, those covered by a sector programme) must use WPA3-Enterprise encryption and must maintain logs for all authenticated sessions per the relevant sector annex.
+- Wireless in zones of operational technology follows section 8.3 of the [OT/ICS Security Standard](ot/standard-ot-ics-security.md): it needs the approval of the CISO, and it is prohibited for systems that keep people safe (safety-instrumented systems).
 
 ---
 
@@ -154,7 +157,8 @@ Where the organization participates in a sector programme that mandates addition
 ## 10. Monitoring, testing, and continuous improvement
 
 - The SOC must continuously monitor network performance, intrusion alerts, and access logs.
-- Penetration tests and vulnerability scans must occur at least annually.
+- Penetration tests must occur at least annually. The internal test includes a check that the segmentation works (section 4 of the [Penetration Testing and Red Team Standard](../security/standard-penetration-testing-and-red-team.md)).
+- Vulnerability scans must occur as often as section 1.2 of the [Vulnerability Management Procedure](../security/procedure-vulnerability-management.md) sets: weekly for network devices. Scans of operational technology follow item 5 of the Scope of that procedure.
 - Quarterly reviews must validate ZTNA configuration effectiveness.
 - Lessons learned and audit findings must be recorded in the risk register and fed into the continual improvement cycle.
 

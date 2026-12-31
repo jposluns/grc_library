@@ -2,8 +2,8 @@
 
 **Document Title:** Glossary and Acronym Index\
 **Document Type:** Register\
-**Version:** 1.7.1\
-**Date:** 2026-12-30\
+**Version:** 1.8.0\
+**Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/register-document-index-and-classification.md`](register-document-index-and-classification.md), [`governance/charter-governance-library.md`](charter-governance-library.md), [`governance/register-key-terms-and-definitions.md`](register-key-terms-and-definitions.md), [`README.md`](../README.md)\
@@ -95,7 +95,7 @@ When in doubt: external term or acronym → this register. Internal governance c
 | **CEK** | (CSA CCM domain) Cryptography, Encryption & Key Management. |
 | **CIA** | Confidentiality, Integrity, Availability. The classic information-security triad. |
 | **CIAM** | Customer Identity and Access Management. |
-| **CIIO** | Critical Information Infrastructure Operator. Chinese-law category under the Cybersecurity Law of China, which leaves the specific scope of critical information infrastructure to the State Council (Cybersecurity Law Article 33, in the amended numbering in force 1 January 2026; English rendering of the Chinese text, which is authoritative) and does not say who identifies a particular operator as a CIIO; an adopter confirms its CIIO status directly. Triggers mandatory CAC Security Assessment for outbound personal information transfers under PIPL Article 38 and a domestic-storage default under PIPL Article 40. |
+| **CIIO** | Critical Information Infrastructure Operator. Chinese-law category under the Cybersecurity Law of China, which leaves the specific scope of critical information infrastructure to the State Council (Cybersecurity Law Article 33, in the amended numbering in force 1 January 2026; English rendering of the Chinese text, which is authoritative) and does not say who identifies a particular operator as a CIIO; an adopter confirms its CIIO status directly. PIPL Article 40 obliges a CIIO to store in China the personal information that it collects and produces there, and to pass a CAC Security Assessment before it sends such information abroad, whatever the volume, unless an exemption in Articles 3 to 6 of the CAC provisions of March 2024 applies (Step A of the [Privacy Impact and Cross-Border Transfer Procedure](../privacy/procedure-privacy-impact-and-cross-border-transfer.md)). |
 | **CIO** | Chief Information Officer. |
 | **CIP** | Critical Infrastructure Protection. NERC CIP is the canonical reference for North American electricity reliability. |
 | **CISO** | Chief Information Security Officer. |
@@ -383,11 +383,14 @@ Terms used by the library to classify its own artefacts.
 | --- | --- |
 | **Annex** | A doctype for sector-specific, jurisdiction-specific, or programme-specific extensions to the core library. Conditional content. |
 | **Charter** | A doctype establishing authority, mandate, and accountability for a function or body. |
+| **Checklist** | A doctype providing a structured verification list for a specific process or gate. |
 | **Framework** | A doctype describing the structural relationships between artefacts in a domain. |
+| **Guide** | A doctype providing technical reference material for adoption, such as patterns, examples, or implementation walkthroughs. |
 | **Guideline** | A doctype expressing recommended (non-mandatory) practice. Uses "should" rather than "must". |
 | **Matrix** | A doctype mapping artefacts to external frameworks or to each other. |
 | **Plan** | A doctype defining a sequence of activities, milestones, or recovery steps for a specific scenario. |
 | **Policy** | A doctype expressing organizational position. Mandatory. Uses "must". |
+| **Principle** | A doctype stating a foundational, cross-cutting principle that the frameworks, policies, and standards put into practice. |
 | **Procedure** | A doctype defining an operational sequence of activities. |
 | **Register** | A doctype maintaining a running record (inventory, list, index). |
 | **Roadmap** | A doctype defining time-sequenced milestones for a programme. |
@@ -395,6 +398,7 @@ Terms used by the library to classify its own artefacts.
 | **Specification** | A doctype defining requirements for an artefact or process. |
 | **Standard** | A doctype expressing required minimum requirements. Mandatory. Uses "must". |
 | **Template** | A doctype providing reusable structural patterns for documents the adopter will create. |
+| **Worklist** | A doctype for a working artefact made from a template for one batch or task, and typically retired when the work closes. |
 
 ---
 

@@ -3,8 +3,8 @@
 
 When a fix corrects a token (a count, a title, a spelling, a value), the recurring
 miss is the SIBLING carrier: the named occurrence is fixed while another carrier of
-the same token survives in the same file or a parallel surface. In the earlier
-repository the narrow-scan class recurred well past three occurrences (the point at
+the same token survives in the same file or a parallel surface. In the past
+the narrow-scan class recurred well past three occurrences (the point at
 which a repeated miss becomes tooling): bare-token misses were among them, and four
 fix-named-miss-sibling instances fell in a window of two pull requests alone. So the
 deterministic scan step is tooling, not a checklist line.

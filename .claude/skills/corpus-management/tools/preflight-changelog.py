@@ -57,7 +57,7 @@ This is a developer AID, not a new audit gate. The authoritative gates (D3, the
 link-coverage gate) remain and run: D3 in the pull-request CI job and
 ``run-pr-time-checks.sh``, the link-coverage gate in ``run_all_audits.sh``;
 this aid only moves their diagnosis earlier, to before the first commit,
-closing the commit-then-amend loop that recurred in the earlier repository. Run
+closing the commit-then-amend loop that recurred in the past. Run
 it in an ``&&`` chain: a ``;`` join commits whatever its exit status. Where
 ``.claude/skills/corpus-management/tools/install-git-hooks.sh`` has installed
 the git-native pre-commit hook, ``check-changelog-preflight-commit.py`` also
@@ -68,8 +68,8 @@ The check is scoped to the lines a PR ADDS (``git diff`` against HEAD), so
 historical entries that predate the conventions never false-alarm.
 
 Dash check. Gate 51, the working-prose hygiene gate, is retired with a tombstone and its tool
-(``lint-working-prose-hygiene.py``) does not ship, so this aid does not load it (in the earlier
-repository, loading it made every run exit 2, and the commit hook refused every CHANGELOG
+(``lint-working-prose-hygiene.py``) does not ship, so this aid does not load it (in the past,
+loading it made every run exit 2, and the commit hook refused every CHANGELOG
 commit). The dash check is this aid's own standard-library line model (:func:`dash_findings`).
 It reports every added line of either CHANGELOG file that holds U+2014 or U+2013 anywhere: no
 code span, fence, escape, autolink, raw HTML or link destination is exempt, so it refuses every
@@ -96,8 +96,8 @@ the authoritative link-coverage gate does (that gate skips path-shaped spans
 inside fenced blocks). A path-shaped span added inside a fenced block in a
 CHANGELOG entry would therefore make this aid exit 1 (over-block) where the
 gate exits 0. The divergence fails safe (it over-blocks the author's own
-commit; it never lets a defect through) and is latent (in the earlier
-repository, no CHANGELOG entry used a fenced block), so full fenced-block
+commit; it never lets a defect through) and is latent (in the past,
+no CHANGELOG entry used a fenced block), so full fenced-block
 tracking is left unimplemented; if a CHANGELOG entry ever needs a fenced
 path-span, run the commit without the aid and rely on the authoritative gate.
 
@@ -796,12 +796,12 @@ def unresolved_link_targets(
 # relative markdown link in the whole detailed mirror, reusing the identical
 # resolution + exclusion rules of unresolved_link_targets line-by-line. It
 # runs unconditionally; the tradeoff is that it re-reads the whole mirror
-# each run, negligible for a single file (in the earlier repository, the
+# each run, negligible for a single file (in the past, the
 # mirror was clean at 0 dangling of 142 links, so default-on added no noise).
 # Known limitation inherited from the per-line resolver: a link inside a
 # FENCED code block is not skipped (the resolver only strips single-backtick
-# code spans); the earlier repository's mirror held 0 fenced-block links, so
-# no false positive arose there. If a future fenced-block illustrative link
+# code spans); the earlier mirror held 0 fenced-block links, so
+# no false positive arose. If a future fenced-block illustrative link
 # appears, add ```-fence tracking here.
 DETAILED_MIRROR_REL = ".working/changelog-details/CHANGELOG-detailed.md"
 
@@ -850,14 +850,14 @@ def _refuse_linked_paths(repo: Path, paths: tuple[str, ...],
     """Raise ``ChangelogDiffUnreadable`` (``main()`` exits 2) when one of ``paths``, files named
     from ``repo``, or a directory above one of them under ``repo``, is a symbolic link or a
     gitlink in the index (``changelog_diff.refuse_links``, run with ``env``) or a symbolic link
-    in the work tree. git prints nothing for a path beyond a symbolic link, so, in the earlier
-    repository, before this check, a mirror under a symlinked ``.working`` passed with "0
+    in the work tree. git prints nothing for a path beyond a symbolic link, so, in the past,
+    before this check, a mirror under a symlinked ``.working`` passed with "0
     added"; and the diff shows a link's mode only when the link changes, so a
     .working/CHANGELOG.md already linked at HEAD passed too. The work tree is checked in both
     modes, since the link targets and the full-mirror scan read it. An absent path
     (``FileNotFoundError`` or ``NotADirectoryError``) is not a link; any other failure to stat a
-    path, such as a parent directory that cannot be searched, raises ``OSError`` (in the earlier
-    repository, ``Path.is_symlink()`` returned False there), and a git failure raises
+    path, such as a parent directory that cannot be searched, raises ``OSError`` (in the past,
+    ``Path.is_symlink()`` returned False there), and a git failure raises
     ``GitQueryFailed``."""
     names = sorted({"/".join(rel.split("/")[:depth])
                     for rel in paths for depth in range(1, rel.count("/") + 2)})
@@ -876,7 +876,7 @@ def _refuse_linked_paths(repo: Path, paths: tuple[str, ...],
 def _check_mirror_work_tree(private_root: Path, env: dict[str, str]) -> None:
     """Raise ``GitSelectsAnotherTree`` (``main()`` exits 2) unless the work tree that git selects
     for the external mirror's repository, run in ``private_root`` with ``env`` (no local variable
-    of the public repository), holds ``private_root``. In the earlier repository, before this
+    of the public repository), holds ``private_root``. In the past, before this
     check, the mirror's repository's own ``core.worktree`` naming an empty sibling made the
     working-tree diff read that directory, so a mirror addition passed with "0 added".
     ``private_root`` may be a subdirectory of that work tree (the companion folder's
@@ -892,7 +892,7 @@ def _check_mirror_tracked(private_root: Path, rel: str, env: dict[str, str]) -> 
     """Raise ``ChangelogDiffUnreadable`` (``main()`` exits 2) unless ``rel``, named from
     ``private_root``, is in the index or the HEAD tree of the repository that git selects there
     with ``env``. git reads a pathspec relative to ``private_root``'s place in the work tree, so,
-    in the earlier repository, before this check, a store whose own ``core.worktree`` named its
+    in the past, before this check, a store whose own ``core.worktree`` named its
     parent made every path read as ``<store>/<rel>``, which matched no entry, and a staged
     mirror addition passed with "0 added"; an untracked mirror passed the same way. The HEAD
     tree is read only when the index has no entry. A git failure (an unborn HEAD included)
@@ -911,11 +911,11 @@ def _mirror_in_index(private_root: Path, rel: str, env: dict[str, str]) -> bool:
     """True when the index of the repository that git selects in ``private_root`` with ``env``
     tracks or stages the mirror at its expected path: ``rel`` named from ``private_root``
     (git's prefix there, then ``rel``), or, when ``private_root`` holds its repository's
-    ``.git`` and git reads it under a prefix, ``rel`` named from the top of the index. In the
-    earlier repository, a version asked only for the first, so a repository whose
+    ``.git`` and git reads it under a prefix, ``rel`` named from the top of the index. In the past,
+    a version asked only for the first, so a repository whose
     ``core.worktree`` names a directory above it read every path under a wrong prefix, found no
     entry, and with the mirror file deleted was skipped ("OK: 0 added") before
-    :func:`_check_mirror_tracked` could refuse it. A later version there asked for ``**/<rel>``
+    :func:`_check_mirror_tracked` could refuse it. A later version asked for ``**/<rel>``
     at any depth, so a tracked copy elsewhere (an archived copy of the mirror in the companion
     folder) made the tracked check refuse every run; a copy at any other path is ignored.
     The names are read with ``--full-name``. A git failure (no repository, for example) raises
@@ -973,7 +973,7 @@ def _operational_store(root: Path) -> Path | None:
     when there is none. A store path that may exist but cannot be examined (a parent this account
     cannot search), a ``GRC_STORE`` path that is not a directory, a store directory this account
     cannot search or read, or a by-name store whose marker cannot be used raises
-    :class:`StoreInaccessible`: in the earlier repository, the default lookup read such a store as
+    :class:`StoreInaccessible`: in the past, the default lookup read such a store as
     absent, so a staged store-mirror addition passed with "OK: 0 added" before this strict lookup.
     A by-name entry that is not a folder, or a folder with no marker, is no store
     (:func:`_print_unused_entry` names the first)."""
@@ -1007,7 +1007,7 @@ def _private_sibling(root: Path) -> Path | None:
     ``resolve_sibling(strict=True)`` probes it). A sibling path that may exist but cannot be
     examined (a symbolic link into a directory this account cannot search, for example) or is
     not a directory, or a sibling directory this account cannot search or read, raises
-    :class:`SiblingInaccessible`: in the earlier repository, ``Path.is_dir()`` read a sibling
+    :class:`SiblingInaccessible`: in the past, ``Path.is_dir()`` read a sibling
     linked into a directory this account cannot search as absent on Python 3.14, so a staged
     sibling-mirror addition passed with "OK: 0 added"."""
     sibling = root.parent / _SIBLING_REPO_DIRS["private"]
@@ -1036,12 +1036,12 @@ def _added_lines_from_repo(
     :func:`_foreign_repo_env`.
 
     The diff is ``changelog_diff.added_line_diff`` (shared with the D3 and D7 delta gates), whose
-    docstring lists the settings its flags override: in the earlier repository, before those
+    docstring lists the settings its flags override: in the past, before those
     overrides, an external diff driver, a ``textconv`` filter, a ``-diff`` attribute, colour and
     the ``+++ b/`` prefix each left no ``+`` line, so the aid reported 0 added lines and passed.
-    It also pins the context, since in the earlier repository a blank context line printed as an
+    It also pins the context, since in the past a blank context line printed as an
     empty line ended the hunk early and lost the added lines in the rest of that hunk. It also
-    pins the file pairing: in the earlier repository, before that pin, a new
+    pins the file pairing: in the past, before that pin, a new
     .working/CHANGELOG.md that git paired as a rename or copy of the in-repo detailed mirror
     showed no added line. git runs in ``repo``, so the pathspecs name files at that root
     whatever this process's working directory, provided git selects that root as its work tree
@@ -1052,7 +1052,7 @@ def _added_lines_from_repo(
     rather than yielding fewer added lines.
 
     A git failure raises ``CalledProcessError`` carrying git's ``stderr``, and ``main()`` exits 2:
-    an unread diff is not zero added lines. In the earlier repository, the aid failed open instead:
+    an unread diff is not zero added lines. In the past, the aid failed open instead:
     it returned [] for any git failure (a sibling that is not a git repository included), so a
     failed diff printed "OK: 0 added CHANGELOG line(s)" and exited 0.
 
@@ -1161,7 +1161,7 @@ def added_lines(staged: bool, root: Path = REPO_ROOT,
     when its repository's work tree holds the mirror (:func:`_check_mirror_work_tree`) and
     that repository tracks the mirror at its expected path (:func:`_check_mirror_tracked`);
     each diff's paths are first checked for links (:func:`_refuse_linked_paths`). The
-    in-repo mirror is always in the public diff: in the earlier repository, a version
+    in-repo mirror is always in the public diff: in the past, a version
     added it only when ``is_file()`` found it in the work tree, so a staged mirror
     gitlink or dangling symlink, or a staged mirror whose working-tree file was
     deleted, passed with "0 added". For the same reason each external mirror is
@@ -1169,7 +1169,7 @@ def added_lines(staged: bool, root: Path = REPO_ROOT,
     store's mirror (``<store>/changelog-details/...``, found by :func:`_operational_store`)
     and the companion folder's (``.working/changelog-details/...`` in the companion folder,
     whenever that directory exists) are EACH diffed when ``git ls-files`` there holds
-    the mirror, or its working-tree file exists. In the earlier repository, a version
+    the mirror, or its working-tree file exists. In the past, a version
     diffed the store alone whenever it existed, so a staged sibling-mirror addition
     was never read once the store's mirror file was gone, and without a store the
     sibling was found by its working-tree file, so a staged sibling addition whose
@@ -1308,7 +1308,7 @@ def main(argv: list[str]) -> int:
                 )
             )
         # That scan reads only the mirror resolve_working finds first, the store's whenever
-        # it exists, so, in the earlier repository, before this loop, a dangling link added to
+        # it exists, so, in the past, before this loop, a dangling link added to
         # the companion folder's mirror went unchecked. Every other external mirror whose diff
         # added a line is scanned too, from its own file.
         for label, mirror in diffed:

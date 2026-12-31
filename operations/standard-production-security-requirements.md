@@ -2,8 +2,8 @@
 
 **Document Title:** Production Security Requirements\
 **Document Type:** Standard\
-**Version:** 2.2.0\
-**Date:** 2026-12-30\
+**Version:** 2.3.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`dev-security/standard-devops-security-requirements.md`](../dev-security/standard-devops-security-requirements.md), [`dev-security/standard-security-quick-reference.md`](../dev-security/standard-security-quick-reference.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md)\
@@ -24,7 +24,7 @@ This standard defines security requirements for production infrastructure and op
 
 ## 2. Network security operations
 
-**VLAN and ACL compliance:** The current infrastructure Low Level Design is the authoritative network baseline. No ACL or firewall changes are permitted without a documented change request reviewed by the network and security teams; an Emergency change is authorized by the CIO or equivalent before implementation, with the change request created retrospectively and reviewed per the change management procedure, and its permanent follow-up submitted as a High-risk change. For cutting a system off the network in an attack, and only for that, the SOC lead's decision under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) takes the place of that authorization. All rule changes are logged with business justification, approver, and effective date.
+**VLAN and ACL compliance:** The current infrastructure Low Level Design is the authoritative network baseline. No ACL or firewall changes are permitted without a documented change request reviewed by the network and security teams; an Emergency change is authorized by the CIO or equivalent before implementation, with the change request created retrospectively and reviewed per the change management procedure, and its permanent follow-up submitted as a High-risk change. For cutting a system off the network in an attack, and only for that, the SOC lead's decision under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) takes the place of that authorization. All rule changes are logged with business justification, approver, and effective date. Each firewall and ACL rule has a named owner and a date for its next review, and all rules are reviewed at least annually; a rule without a current owner or justification is disabled pending review (section 5.2 of the [Network Security and Segmentation Standard](standard-network-security-and-segmentation.md)).
 
 **DNS security:** Internal DNS must have query logging enabled and forwarded to the SIEM.
 
@@ -81,12 +81,13 @@ The following must be evidenced before any system promotes to production. These 
 6. **Backup immutability:** Deletion blocked; restore test successful.
 7. **SIEM:** Critical event categories visible with correct alert routing.
 8. **Break-glass:** Emergency accounts functional; alerts fire on use.
+9. **Endpoint protection:** Agent deployed and reporting; alerts reach the SIEM (section 4 of the [Endpoint Management and Device Compliance Procedure](procedure-endpoint-management-and-device-compliance.md)).
 
 **Framework:** CSA CCM LOG-01 through LOG-07, LOG-09 through LOG-14, SEF-01 through SEF-10
 
 ### 4.3 Incident response obligations
 
-In an attack, the SOC lead on duty may cut a system off the network at once under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md); Case B in that section protects systems that are part of safety or care. Otherwise, do not isolate or reimage systems without direction from the role that holds this authority under that section. Evidence preservation takes priority over service recovery in the first hour. Escalate immediately to the CIO and security leadership. The IR partner (where contracted) is notified by the security leadership for P1 incidents: current partner details are maintained in the operational state register. All IR actions must be logged with timestamps.
+In an attack, the SOC lead on duty may cut a system off the network at once under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md); Case B in that section protects systems that are part of safety or care. Otherwise, do not isolate or reimage systems without direction from the role that holds this authority under that section. Evidence preservation takes priority over service recovery in the first hour. Report to the SOC immediately. Escalate to the CIO and security leadership by the level of the incident, in the times of section 3.1 of that procedure and of the [Incident Escalation Matrix](../security/sop-incident-escalation-matrix.md): for a P1, the Incident Commander, the CISO, and the CIO at once; for a P2, the CISO within 1 hour and the CIO within 2 hours. A personal data breach follows section 2.1 of that procedure. The CISO engages the IR partner (where contracted) for P1 incidents: current partner details are maintained in the operational state register. All IR actions must be logged with timestamps.
 
 ---
 
@@ -94,7 +95,7 @@ In an attack, the SOC lead on duty may cut a system off the network at once unde
 
 Vulnerability-remediation SLAs by severity, including the Critical exploitation-status grading (actively exploited, publicly disclosed, otherwise), are governed by [`../security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md) section 2, the single source of truth; that procedure governs on any discrepancy.
 
-Authenticated vulnerability scans must run at minimum weekly, except for OT assets: see item 5 of the Scope of the [Vulnerability Management Procedure](../security/procedure-vulnerability-management.md). Results must be reviewed within 48 hours, but a finding under active exploitation is confirmed and assigned within 24 elapsed hours (section 3.1 of that procedure). Critical findings trigger immediate alert. No EOL OS, middleware, database, or runtime versions are permitted in production without the approved exception and compensating controls that section 11 describes. Upgrade plans must be initiated at minimum 180 days before any EOL date.
+Authenticated vulnerability scans must run at minimum weekly, except for OT assets: see item 5 of the Scope of the [Vulnerability Management Procedure](../security/procedure-vulnerability-management.md). Results must be reviewed within 48 hours, but a finding under active exploitation is confirmed and assigned within 24 elapsed hours (section 3.1 of that procedure), and any other Critical finding within 48 elapsed hours after it has reached the organization; otherwise its remediation time starts by itself at the end of these hours (section 2 of that procedure). Critical findings trigger immediate alert. No EOL OS, middleware, database, or runtime versions are permitted in production without the approved exception and compensating controls that section 11 describes. Upgrade plans must be initiated at minimum 180 days before any EOL date; the upgrade is in active execution at 90 days, in emergency remediation at 30 days, and at the EOL date the system is escalated to the CIO immediately (the milestones in section 5 of that procedure).
 
 **Framework:** CSA CCM TVM-03 through TVM-12
 
@@ -109,7 +110,7 @@ Authenticated vulnerability scans must run at minimum weekly, except for OT asse
 | Emergency | CIO or equivalent | Retrospective within 5 business days |
 | High-risk (identity, PAM, PKI, production network, firewall rule bases, security monitoring) | CISO and CIO (joint approval) | Yes |
 
-All production changes must be executed through the approved IaC pipeline. Direct manual production changes are prohibited except in declared incidents and must be codified within 24 hours. Every CAB-reviewed change must include a tested rollback plan, unless deferral is not operationally feasible, the rollback plan cannot be fully tested before the change window, and the CAB approves documented compensating controls under the change management procedure.
+All production changes must be executed through the approved IaC pipeline. Direct manual production changes are prohibited except in declared incidents and must be codified within 24 hours. A change to a critical detection rule of the SIEM, its threshold included, counts as a change to security monitoring (section 9.1 of the [Security Monitoring and Alert Management Procedure](procedure-security-monitoring-and-alert-management.md)), and a change to a rule between network zones counts as a change to a firewall rule base: both are High-risk, and in an emergency both follow the Emergency row, with the permanent follow-up submitted as High-risk. Every CAB-reviewed change must include a tested rollback plan, unless deferral is not operationally feasible, the rollback plan cannot be fully tested before the change window, and the CAB approves documented compensating controls under the change management procedure.
 
 **Framework:** CSA CCM CCC-01 through CCC-04, CCC-06 through CCC-09
 
@@ -152,11 +153,11 @@ The following must be maintained as living artefacts:
 
 **Conditional Access:** All Conditional Access policies are defined and enforced centrally by the enterprise identity platform. Application and infrastructure teams must not design around Conditional Access.
 
-**RBAC:** Custom roles are preferred over built-in where built-in roles grant excess permissions. Owner/Contributor at subscription level must be minimized. All assignments must use Privileged Identity Management (PIM) eligible (just-in-time) assignments; apart from the monitored break-glass accounts, standing assignment is permitted only where just-in-time activation is genuinely unavailable, through the formal exception process in [`policy-exception-and-risk-acceptance-management.md`](../governance/policy-exception-and-risk-acceptance-management.md) (the Section 4.2.2 risk-tier approver, with CISO co-approval, or in an area of the CISO that of the CISO's superior, for security-related exceptions), and is time-bound with a mandatory quarterly review.
+**RBAC:** Custom roles are preferred over built-in where built-in roles grant excess permissions. Owner/Contributor at subscription level must be minimized. All assignments must use Privileged Identity Management (PIM) eligible (just-in-time) assignments; apart from the monitored break-glass accounts, standing assignment is permitted only where just-in-time activation is genuinely unavailable, through the formal exception process in [`policy-exception-and-risk-acceptance-management.md`](../governance/policy-exception-and-risk-acceptance-management.md) (the Section 4.2.2 risk-tier approver, with CISO co-approval, or in an area of the CISO that of the CISO's superior, for security-related exceptions), and is time-bound with a mandatory quarterly review. That exception is not open for tenant administrator, privileged role administrator, and cloud resource Owner roles: for them, standing assignment is prohibited, except for the monitored break-glass accounts (section 4.3 of the [Cloud Security Configuration Baseline](standard-cloud-security-configuration-baseline.md)).
 
 **Secrets management:** Every application has its own secrets vault. No cross-application sharing for Confidential or Restricted secrets. Soft delete and purge protection must be enabled. Diagnostic logs must be forwarded to the SIEM. Firewall rules must restrict network access.
 
-**Endpoint protection and SIEM:** Enterprise endpoint protection must be deployed on all servers. Hybrid server management is required for all on-premises servers enrolled in cloud management. All endpoint protection alerts must be forwarded to the SIEM. SIEM workspace deletion is restricted to break-glass roles.
+**Endpoint protection and SIEM:** Enterprise endpoint protection must be deployed on all servers. For hosts of operational technology, section 9.3 of the [OT/ICS Security Standard](ot/standard-ot-ics-security.md) applies instead: protection where it does not disturb safety or control, and otherwise detection at the zone boundary and control of removable media. Hybrid server management is required for all on-premises servers enrolled in cloud management. All endpoint protection alerts must be forwarded to the SIEM. SIEM workspace deletion is restricted to break-glass roles.
 
 **Framework:** CSA CCM I&S-01 through I&S-05, I&S-07 through I&S-09, LOG-01 through LOG-07, LOG-09 through LOG-14
 
@@ -205,7 +206,7 @@ When migrating from on-premises middleware to cloud integration platforms:
 The EOL classification policy and remediation SLAs are defined in the Security Baseline Standard. Production and infrastructure obligations:
 
 - The infrastructure lead maintains the runtime EOL tracking register for all on-premises and production systems, reviewed at each quarterly security review.
-- SIEM analytics rules must fire at 180 days, 90 days, and 30 days before any runtime reaches EOL.
+- SIEM analytics rules must fire at 180 days, 90 days, and 30 days before any runtime reaches EOL. Each milestone has its required action, and so has the EOL date itself: section 5 of the [Vulnerability Management Procedure](../security/procedure-vulnerability-management.md).
 - For on-premises systems (database servers, OS, middleware): upgrade plans must be initiated at the 180-day pre-EOL milestone. Runtimes graded Class 1 (Critical) under the baseline EOL risk-severity classification (more than 12 months past EOL with a CVSS 7.0-or-above CVE since EOL) must be on emergency remediation with monthly status reported to the CIO.
 - No EOL OS, middleware, database, or runtime versions are permitted in production without a documented exception approved through the formal exception process in [`policy-exception-and-risk-acceptance-management.md`](../governance/policy-exception-and-risk-acceptance-management.md) (the Section 4.2.2 risk-tier approver, with CISO co-approval, or in an area of the CISO that of the CISO's superior, for security-related exceptions) and compensating controls.
 - An exception permitting an EOL operating system, middleware, database, or runtime in production is rated at least High risk (running unsupported software is a high-severity exposure), so the Section 4.2.2 risk-tier pathway routes its approval to the Executive Committee or Board Risk Committee. This matches the EOL risk-rating floor in the governing Security Baseline Standard (its section 11.2), and is a risk-rating floor for EOL-in-production, not a per-document approver override.

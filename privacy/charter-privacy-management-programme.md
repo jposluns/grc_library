@@ -2,8 +2,8 @@
 
 **Document Title:** Privacy Management Programme Charter\
 **Document Type:** Charter\
-**Version:** 1.6.0\
-**Date:** 2026-12-30\
+**Version:** 1.7.0\
+**Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](procedure-privacy-impact-and-cross-border-transfer.md), [`compliance/register-global-regulatory-applicability.md`](../compliance/register-global-regulatory-applicability.md)\
@@ -40,17 +40,18 @@ The following roles hold defined accountability within the Privacy Management Pr
 
 | Role | Accountability |
 |---|---|
-| **Chief Information Officer (CIO)** | Executive accountability for the privacy programme. Signs off on material privacy risk decisions. |
-| **Data Protection Officer (DPO)** | Operational ownership of the privacy programme. Manages regulatory obligations, data subject requests, PIA oversight, and cross-border transfer assessment. |
+| **Executive Committee** | Accountable for the privacy programme and for compliance with privacy laws. |
+| **Chief Information Officer (CIO)** | Carries out the privacy programme. The CIO's team keeps the registers of data subject requests and of breaches, and prepares the privacy impact and transfer assessments. Approves in writing a transfer to a jurisdiction that lacks adequate protection. Signs off on material privacy risk decisions, except those that go to the Executive Committee: a residual risk that remains high or critical, and a data use that the Data Protection Officer advises against (Step 5.1 of the [Privacy Impact and Cross-Border Transfer Procedure](procedure-privacy-impact-and-cross-border-transfer.md)). |
+| **Data Protection Officer (DPO)** | Advises on the privacy programme and checks it, including the registers and the assessments that the CIO's team keeps and prepares. Manages regulatory obligations, coordinates the answers to data subject requests, signs off on every refusal, and sends the breach notices, as "Data breach response" below says. Represents the organization before privacy authorities and is their contact point (section 3.1 of the [Privacy and Data Governance Policy](policy-privacy-and-data-governance.md); GDPR Article 39(1)(d) and (e)). |
 | **Chief Information Security Officer (CISO)** | Accountable for information security controls that protect personal data. Joint responsibility with the Data Protection Officer for data breach response. |
-| **Legal Counsel** | Decides on breach notices, as "Data breach response" below says. Advises on other regulatory notification obligations; manages regulatory relationships; reviews Data Processing Agreement (DPA) documentation. |
+| **Legal Counsel** | Decides on breach notices, as "Data breach response" below says. Advises on other regulatory notification obligations and on dealings with authorities; reviews Data Processing Agreement (DPA) documentation. |
 | **Human Resources** | Manages employee personal data; ensures that HR data processing complies with applicable employment privacy law. |
 
 > **Adopter note:** This library's model keeps the CIO and DPO roles separate. Where an adopter has not yet designated a formal DPO and an executive (commonly the CIO) holds the responsibilities in the interim, see the DPO independence and conflict-of-interest section below for the constraints such an arrangement creates and the mitigations the adopter must apply.
 
 ### DPO independence and conflict of interest (GDPR Articles 38(3) and 38(6))
 
-GDPR Article 38 imposes two structural protections on the DPO role that adopters must preserve regardless of the formal-or-interim designation status:
+GDPR Articles 37 to 39 set the duties around the DPO role. Two of them protect its independence, and adopters must preserve these regardless of the formal-or-interim designation status. The table "Other duties of Articles 37 to 39" below lists the rest.
 
 **Article 38(3) independence requirements.** The controller and processor must ensure that the DPO:
 
@@ -60,7 +61,7 @@ GDPR Article 38 imposes two structural protections on the DPO role that adopters
 | Cannot be dismissed or penalized for performing DPO tasks | Article 38(3) sentence 2 | Dismissal, demotion, salary reduction, or denial of training cannot be linked to DPO advice the management disliked |
 | Reports directly to the highest management level | Article 38(3) sentence 3 | The DPO must have an unfiltered escalation path; intermediary management layers cannot gate DPO communications to the board or executive |
 
-**Article 38(6) conflict-of-interest constraint.** The DPO may fulfil other tasks and duties, but the controller / processor must ensure that any such tasks and duties do not result in a conflict of interests. The Article 29 Working Party Guidelines on DPOs (WP243 rev.01) and the EDPB's subsequent guidance identify the following positions as **typically incompatible** with the DPO role:
+**Article 38(6) conflict-of-interest constraint.** The DPO may fulfil other tasks and duties, but the controller / processor must ensure that any such tasks and duties do not result in a conflict of interests. This library treats the following positions as **typically incompatible** with the DPO role. The list starts from the Article 29 Working Party Guidelines on DPOs (WP243 rev.01), but it is the library's own list and can go further than they do; read the guidelines before you cite them for a single position:
 
 - Chief Executive Officer
 - Chief Operating Officer
@@ -74,6 +75,17 @@ GDPR Article 38 imposes two structural protections on the DPO role that adopters
 - Any role that audits or sanctions the DPO
 
 This list is not exhaustive; the test is whether the secondary role results in the DPO determining (in whole or part) the purposes and means of the processing the DPO is supposed to oversee.
+
+**Other duties of Articles 37 to 39.** Where the GDPR requires a DPO or the organization designates one, these duties apply too:
+
+| Duty | Source |
+|---|---|
+| Publish the contact details of the DPO, and communicate them to the supervisory authority | Article 37(7) |
+| Involve the DPO, properly and in a timely manner, in all issues which relate to the protection of personal data | Article 38(1) |
+| Give the DPO the resources to carry out the tasks, access to personal data and processing operations, and the means to maintain expert knowledge | Article 38(2) |
+| Let data subjects contact the DPO on all issues about the processing of their data and the exercise of their rights | Article 38(4) |
+| The DPO is bound by secrecy or confidentiality concerning the tasks, in accordance with Union or Member State law | Article 38(5) |
+| The DPO informs and advises, monitors compliance, advises on impact assessments where requested and monitors them, cooperates with the supervisory authority, and is its contact point | Article 39(1) |
 
 **Interim executive-as-DPO arrangements: known conflict (adopter guidance).** Where an adopter operates an interim arrangement in which an executive who determines the purposes and means of processing (commonly the CIO) also holds the DPO responsibilities, an Article 38(6) conflict arises: the same officer determines purposes and means of IT processing AND advises on its privacy compliance. The library's own model keeps the roles separate; an adopter operating such an interim arrangement must either:
 
@@ -89,7 +101,7 @@ This list is not exhaustive; the test is whether the secondary role results in t
 | Documented separation of "acting in operations capacity" vs "acting in the DPO capacity" in meeting minutes, sign-offs, and supervisory-authority communications | Mitigates Article 38(6) role-blending risk |
 | External privacy counsel retained on standing brief for any matter where the executive's operations interest and DPO advice would diverge | Provides arms-length advice channel |
 | Annual independent review of the interim arrangement's effectiveness, with a documented decision to renew or replace the arrangement | Maintains discipline against indefinite reliance on the interim arrangement |
-| Public statement in the privacy notice and the Article 30 ROPA that the interim arrangement is in place and time-bounded | Transparency to data subjects and supervisory authorities |
+| Public statement in the privacy notice that the interim arrangement is in place and time-bounded; the ROPA, which is not public, notes it beside the contact details of the DPO | Transparency to data subjects and supervisory authorities |
 
 **Cross-regime independence equivalents.**
 
@@ -119,7 +131,7 @@ Where the organization is not established in the European Union but is subject t
 | Excludes Article 9 / Article 10 special categories | No large-scale processing of special-category (Article 9) or criminal-conviction (Article 10) data |
 | Unlikely to result in a risk to rights and freedoms | Risk assessment documents this conclusion |
 
-The DPO documents the Article 27(2) exemption analysis in the organization's Article 30 ROPA.
+The DPO documents the Article 27(2) exemption analysis with the organization's Article 30 ROPA, in the field "EU representative or exemption" of [`privacy/template-record-of-processing-activities.md`](template-record-of-processing-activities.md).
 
 **Representative criteria.** The EU representative must:
 
@@ -128,18 +140,18 @@ The DPO documents the Article 27(2) exemption analysis in the organization's Art
 | Be established in one of the Member States where the data subjects whose data is processed (in relation to the offering of goods/services or monitoring of behaviour) are located | Article 27(3) |
 | Be designated in writing | Article 27(1) |
 | Be mandated to be addressed in addition to or instead of the controller/processor by supervisory authorities and data subjects on all issues related to processing | Article 27(4) |
-| Have sufficient knowledge of GDPR and the controller's processing activities to act as point of contact | EDPB Guidelines 3/2018 on the territorial scope of GDPR |
+| Have sufficient knowledge of GDPR and the controller's processing activities to act as point of contact | This library's own criterion |
 | Make the controller's or processor's Article 30 records available to the supervisory authority on request | Article 30(4) |
 
 **Designation process.**
 
 1. The DPO assesses Article 3(2) applicability and the Article 27(2) exemption analysis annually and on material change to processing.
 2. Where the obligation applies, the DPO identifies a candidate representative in a Member State where the affected data subjects are located.
-3. Legal Counsel drafts and executes a written mandate between the organization and the representative covering the Article 27(4) scope (responding to supervisory authorities, responding to data subjects, maintaining the ROPA copy where requested).
+3. Legal Counsel drafts and executes a written mandate between the organization and the representative covering the Article 27(4) scope (responding to supervisory authorities, responding to data subjects, maintaining the record of processing activities under Article 30(1) or (2), and making it available to the supervisory authority on request under Article 30(4)).
 4. The CIO signs the designation; the representative countersigns acceptance.
 5. The DPO publishes the representative's contact details in the organization's privacy notices (Article 13(1)(a) and Article 14(1)(a)) using [`privacy/template-privacy-notice.md`](template-privacy-notice.md).
 6. The representative's contact details are also recorded in the Article 30 ROPA using [`privacy/template-record-of-processing-activities.md`](template-record-of-processing-activities.md).
-7. The designation is filed with the lead supervisory authority where required by national implementing law (some Member States require notification; some do not).
+7. The GDPR itself asks for no filing of this designation with an authority (Article 27). Legal Counsel checks whether the national law of the Member State concerned asks for one, and the DPO files it where it does.
 
 **Maintenance.** The designation is reviewed:
 
@@ -155,7 +167,7 @@ The DPO documents the Article 27(2) exemption analysis in the organization's Art
 |---|---|---|
 | **UK GDPR** (UK) | UK representative (UK GDPR Article 27) | Required where the controller / processor is outside the UK but subject to UK GDPR; the Information Commission is the supervisory authority |
 | **LGPD** (Brazil) | Encarregado / data protection officer (Article 5(VIII)); no dedicated foreign-representative mandate | LGPD requires the controller to appoint an encarregado as the communication channel among the controller, data subjects, and the ANPD; the 2018 statute imposes no GDPR-Article-27-style local-representative obligation on non-Brazilian controllers; ANPD is the supervisory authority |
-| **PIPL** (China, Article 53) | Designated organization or appointed agent in China | Required for non-Chinese personal-information handlers; must be filed with the Cyberspace Administration of China (CAC) |
+| **PIPL** (China, Article 53) | Designated organization or appointed agent in China | Required for a handler outside China that processes personal information of natural persons in China to offer them goods or services or to analyze their behaviour (Article 3); its name and contact method are reported to the departments fulfilling personal information protection duties (see the [China annex](jurisdictions/annex-privacy-china.md)) |
 | **India DPDP Act 2023** | India-based Data Protection Officer for Significant Data Fiduciaries (no general local-representative requirement) | A Significant Data Fiduciary must appoint a DPO based in India (s. 10(2)(a)); the DPDPA imposes no general local-representative obligation; the Data Protection Board of India is the supervisory authority |
 | **Saudi Arabia PDPL** | No dedicated foreign-representative mandate; the Implementing Regulations set when a controller appoints a data protection officer | The PDPL applies extraterritorially to parties outside the Kingdom processing residents' personal data; its Implementing Regulations identify the situations requiring a data protection officer, not a GDPR-Article-27-style foreign representative; SDAIA is the supervisory authority |
 
@@ -168,9 +180,13 @@ For multi-regime non-EU controllers, the organization may need to designate mult
 Privacy considerations must be incorporated into any new system, process, or data collection activity from the design stage. Privacy Impact Assessments (PIAs) are mandatory before any of the following:
 
 - Any new personal data collection activity.
-- Any new or changed system processing personal data at scale.
-- Any cross-border data transfer.
+- Any new system or product that processes personal data, whatever the scale.
+- Any major change to such a system, or to the processing, its purpose, or the categories of data; for processing at scale, any change to the system.
+- Any introduction of AI or machine learning components, and any training of an AI model on personal data.
+- Any cross-border data transfer, and any expansion of processing to a new jurisdiction.
 - Any material change to data retention practices.
+
+This list takes in the trigger events of Step 1 of the [Privacy Impact and Cross-Border Transfer Procedure](procedure-privacy-impact-and-cross-border-transfer.md) and section 4.5 of the [Privacy and Data Governance Policy](policy-privacy-and-data-governance.md).
 
 ---
 
@@ -180,8 +196,9 @@ Privacy considerations must be incorporated into any new system, process, or dat
 
 | Jurisdiction | Instrument | Key Obligations |
 |---|---|---|
+| **European Union** | GDPR: Regulation (EU) 2016/679 | Lawful basis (Article 6); rights of data subjects (Chapter III); records (Article 30); breach notification to the supervisory authority without undue delay and, where feasible, within 72 hours of becoming aware, unless a risk is unlikely (Article 33), and to the people concerned where a high risk is likely (Article 34); impact assessments (Article 35); transfers (Chapter V). See [`privacy/jurisdictions/annex-privacy-european-union.md`](jurisdictions/annex-privacy-european-union.md). |
 | **Canada (Federal)** | PIPEDA: Personal Information Protection and Electronic Documents Act | Consent, purpose limitation, accountability. Breach of security safeguards (s. 10.1): report to the Privacy Commissioner of Canada where it is reasonable in the circumstances to believe the breach creates a real risk of significant harm to an individual. Unless otherwise prohibited by law, also notify each affected individual for whom that belief holds. See [`privacy/jurisdictions/annex-privacy-canada.md`](jurisdictions/annex-privacy-canada.md) for timing, content, and record-keeping. |
-| **Quebec (Provincial)** | Act respecting the protection of personal information in the private sector (CQLR c. P-39.1), as amended by Law 25 (S.Q. 2021, c. 25) | Person in charge of the protection of personal information mandatory (s. 3.1); privacy impact assessments; prompt breach notification to the Commission d'accès à l'information (CAI); data subject rights. |
+| **Quebec (Provincial)** | Act respecting the protection of personal information in the private sector (CQLR c. P-39.1), as amended by Law 25 (S.Q. 2021, c. 25) | Person in charge of the protection of personal information mandatory (s. 3.1); privacy impact assessments; prompt breach notification to the Commission d'accès à l'information (CAI) where an incident presents a risk of serious injury, and notice to the persons concerned (s. 3.5; the exception is in section 6.1 of the [Security Incident Response Procedure](../security/procedure-security-incident-response.md)); a register of confidentiality incidents (s. 3.8); data subject rights. |
 | **United States** | Applicable state breach notification and sector-specific laws | Breach notification timelines vary by state. Refer to the Global Regulatory Applicability Register for current state-level obligations. |
 | **United Kingdom** | UK GDPR / Data Protection Act 2018 | Lawful basis for processing; data subject rights; breach notification to the Information Commission without undue delay and, where feasible, within 72 hours of becoming aware; international transfer mechanisms. |
 | **Latin America** | National privacy laws by jurisdiction (including Brazil LGPD and others) | Jurisdiction-specific requirements apply. Refer to the Global Regulatory Applicability Register and Regional Annexes. |
@@ -190,7 +207,7 @@ Privacy considerations must be incorporated into any new system, process, or dat
 
 ## Data breach response
 
-Privacy breaches involving personal data are managed under the Data Protection and Privacy Breach Response Procedure, which includes regulatory notification assessment. The CISO and Data Protection Officer are jointly responsible for initiating breach response. Legal Counsel determines notification obligations by jurisdiction in accordance with the applicable law table above. Legal Counsel also decides whether an authority is notified and whether the people concerned are told, after the written advice of the Data Protection Officer. The Data Protection Officer sends the notices. Section 2.3 of the [Data Protection and Privacy Breach Response Procedure](procedure-data-protection-and-privacy-breach-response.md) holds the full rule, also for the case that nobody decides in time.
+Privacy breaches involving personal data are managed under the Data Protection and Privacy Breach Response Procedure, which includes regulatory notification assessment. The CISO and Data Protection Officer are jointly responsible for initiating breach response. Legal Counsel determines notification obligations by jurisdiction in accordance with section 6.2 of the [Data Protection and Privacy Breach Response Procedure](procedure-data-protection-and-privacy-breach-response.md) and the organization's register of authorities ([template](template-breach-notification-regulator-register.md)), not with the worked examples in the table above. Legal Counsel also decides whether an authority is notified and whether the people concerned are told, after the written advice of the Data Protection Officer. The Data Protection Officer sends the notices. Section 2.3 of that procedure holds the full rule, also for the case that nobody decides in time.
 
 ---
 
@@ -204,7 +221,7 @@ The Privacy Management Programme is reviewed annually by the Data Protection Off
 - Cross-border transfer mechanism currency.
 - Programme gaps identified through audits or incidents.
 
-Results are reported to the CIO and included in the annual GRC programme report to the Enterprise Risk Committee (ERC).
+The Data Protection Officer reports the results directly to the highest management level (GDPR Article 38(3)) and informs the CIO. The results are also included in the annual GRC programme report to the Enterprise Risk Committee (ERC).
 
 ---
 
@@ -212,6 +229,7 @@ Results are reported to the CIO and included in the annual GRC programme report 
 
 | Framework | Relevance |
 |---|---|
+| GDPR | Regulation (EU) 2016/679, among others Articles 27, 30, and 37 to 39 |
 | ISO/IEC 27701:2025 | Privacy Information Management System (PIMS), standalone |
 | PIPEDA | Personal Information Protection and Electronic Documents Act (Canada) |
 | Quebec CQLR c. P-39.1, as amended by Law 25 (S.Q. 2021, c. 25) | Act respecting the protection of personal information in the private sector |

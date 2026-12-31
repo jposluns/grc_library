@@ -2,8 +2,8 @@
 
 **Document Title:** Integrated AI and Privacy Assessment Procedure\
 **Document Type:** Procedure\
-**Version:** 0.2.1\
-**Date:** 2026-12-30\
+**Version:** 0.3.0\
+**Date:** 2026-12-31\
 **Owner:** AI Risk Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`ai/procedure-ai-system-impact-assessment.md`](procedure-ai-system-impact-assessment.md), [`ai/checklist-ai-algorithmic-compliance.md`](checklist-ai-algorithmic-compliance.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`privacy/register-automated-decision-making.md`](../privacy/register-automated-decision-making.md), [`privacy/template-dpia.md`](../privacy/template-dpia.md), [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md)\
@@ -67,7 +67,7 @@ Identify which of the trigger events above are present. The determination is per
 
 - **One limb each.** The DPIA owns the data-protection limb, the AI System Impact Assessment owns the AI-specific limb, and the FRIA owns the fundamental-rights limb. This limb split follows the DPIA template's existing statement that, for an AI system, "the DPIA addresses the data protection limb and the AI System Impact Assessment addresses the AI-specific limb" ([`privacy/template-dpia.md`](../privacy/template-dpia.md)).
 - **Shared evidence and mutual reference.** The assessments share evidence and reference each other, rather than re-collecting the same facts. The DPIA template already states this for the DPIA and the AI System Impact Assessment; this procedure extends the same rule to the FRIA.
-- **The FRIA works alongside the DPIA; it does not substitute for it.** Where an Article 27 obligation is already met through the GDPR Article 35 DPIA, the EU AI Act (Article 27(4), as amended by Regulation (EU) 2026/1744) allows the deployer to cross-reference the relevant sections of, or incorporate relevant parts of, that data protection impact assessment in the fundamental rights impact assessment. A FRIA is therefore never a replacement for a required DPIA, and a DPIA is never a replacement for a required FRIA; where both are triggered, both are performed, with the FRIA building on the DPIA's shared evidence.
+- **The FRIA works alongside the DPIA; it does not substitute for it.** Where an Article 27 obligation is already met through the GDPR Article 35 DPIA, the EU AI Act (Article 27(4), as replaced by Regulation (EU) 2026/1744) allows the deployer to cross-reference the relevant sections of, or incorporate relevant parts of, that data protection impact assessment in the fundamental rights impact assessment. A FRIA is therefore never a replacement for a required DPIA, and a DPIA is never a replacement for a required FRIA; where both are triggered, both are performed, with the FRIA building on the DPIA's shared evidence.
 
 ### Step 5: Confirm applicability and timing
 
@@ -83,7 +83,8 @@ Identify which of the trigger events above are present. The determination is per
 | Role | Responsibility |
 | --- | --- |
 | AI System Inventory Keeper | Maintains the AI System Register entry and its cross-reference to the ADM register |
-| Data Protection Officer | Owns the DPIA and the ADM register entry; confirms the data-protection limb |
+| CIO's team | Prepares the DPIA |
+| Data Protection Officer | Checks the DPIA; owns the ADM register entry; confirms the data-protection limb |
 | AI Risk Maintainer | Owns the AI System Impact Assessment; confirms the AI-specific limb |
 | Deployer accountable owner | Owns the FRIA where the Article 27 test is met; confirms the fundamental-rights limb complements, and does not replace, the DPIA |
 | Jurisdiction limb owner | Owns the Algorithmic Impact Assessment where the Canada Treasury Board Directive applies, and the NIST Privacy Framework privacy risk assessment in a United States privacy-risk context; confirms each jurisdiction limb complements, and does not substitute for, the others |

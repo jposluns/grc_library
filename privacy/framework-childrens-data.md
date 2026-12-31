@@ -2,8 +2,8 @@
 
 **Document Title:** Children's Data Framework\
 **Document Type:** Framework\
-**Version:** 2.0.1\
-**Date:** 2026-12-30\
+**Version:** 2.1.0\
+**Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/framework-consent-management.md`](framework-consent-management.md), [`privacy/template-privacy-notice.md`](template-privacy-notice.md), [`privacy/register-automated-decision-making.md`](register-automated-decision-making.md), [`privacy/annex-privacy-jurisdiction-index.md`](annex-privacy-jurisdiction-index.md), [`ai/framework-ai-governance-and-risk.md`](../ai/framework-ai-governance-and-risk.md), [`security/standard-data-classification-and-handling.md`](../security/standard-data-classification-and-handling.md)\
@@ -30,7 +30,7 @@ This framework defines the safeguards that apply when the organization processes
 
 This framework applies wherever the organization knowingly processes personal data of children, where there is reason to believe the user base includes children, or where a product is directed to children. It applies across all channels and product surfaces.
 
-The framework deliberately uses "child" rather than a single age threshold because the threshold varies by jurisdiction. Adopting organizations take the threshold for each jurisdiction from the table below, and from the page of that jurisdiction, which the [Privacy Jurisdiction Index](annex-privacy-jurisdiction-index.md) links.
+In this framework, a child is anybody under 18, unless local law says otherwise. The ages for consent are a separate matter and stay as they are: adopting organizations take the threshold for each jurisdiction from the table below, and from the page of that jurisdiction, which the [Privacy Jurisdiction Index](annex-privacy-jurisdiction-index.md) links.
 
 ---
 
@@ -41,7 +41,7 @@ The framework deliberately uses "child" rather than a single age threshold becau
 | EU member states | Under 13 to under 16, depending on the Member State (GDPR Article 8) | Applies where consent is the lawful basis for an information society service offered directly to a child. The national law decides whether its age follows the main establishment of the controller or the residence of the child, so a cross-border service checks the law of each Member State in which it offers the service (EDPB Guidelines 05/2020, paragraph 131). See [`privacy/jurisdictions/annex-privacy-european-union.md`](jurisdictions/annex-privacy-european-union.md) "GDPR Article 8 child-consent age thresholds per Member State" for the per-state table covering all 27 EU Member States plus the three EEA countries (Iceland, Liechtenstein, Norway). |
 | United Kingdom | 13 (UK GDPR Article 8) | Age Appropriate Design Code applies to a broader age range up to 17 |
 | United States: COPPA | Under 13 | Verifiable parental consent required |
-| United States: California (CCPA, AB 1394) | Specific opt-in for sale or sharing for under 16; under 13 requires parental opt-in | California-specific |
+| United States: California (CCPA) | Specific opt-in for sale or sharing for under 16; under 13 requires parental opt-in | California-specific: Cal. Civ. Code s. 1798.120(c) and 11 CCR ss. 7070 to 7072; for the duties, see item 7 under "Parental or guardian consent". AB 1394 is a separate law on social media platforms (see "Framework alignment") |
 | Canada (federal): PIPEDA | No fixed numeric age but heightened obligations where the data subject is a child | Office of the Privacy Commissioner guidance applies |
 | Canada (Quebec): Law 25 | Under 14: parental or tutor consent (s. 14); information may not be collected from the minor without that consent unless clearly for the minor's benefit (s. 4.1) | Quebec-specific |
 | Brazil: LGPD | No numeric age in the LGPD; children's data needs specific, prominent consent from at least one parent or the legal guardian (Art 14 §1), except in the limited Art 14 §3 cases (collection necessary to contact a parent or the legal guardian, used once and not stored, or for the child's protection), and data so collected is never passed to a third party without §1 consent; §1 names children, not adolescents | Best-interest principle for children and adolescents (Art 14) |
@@ -59,7 +59,7 @@ Adopting organizations validate these against the page of each jurisdiction, whi
 Children's data is treated with elevated protection across the organization:
 
 1. The default privacy posture is the most protective default available, irrespective of jurisdictional minimum.
-2. The data classification is at minimum the same level as adult special-category personal data.
+2. The data classification is Confidential at least, the level in which the [Data Classification and Handling Standard](../security/standard-data-classification-and-handling.md) places sensitive personal data, and Restricted where the risk assessment asks for it.
 3. Access is restricted to roles with a documented operational need; access reviews occur quarterly rather than annually.
 4. Logging on access to children's data records is enhanced and retained for a longer period.
 5. Retention is the minimum required for the operational purpose; default retention is shorter than equivalent adult data.
@@ -120,6 +120,7 @@ Age assurance is risk-proportionate. The framework does not require document-bas
 4. The parent or guardian can withdraw consent at any time, under the "Withdrawal" section of [`privacy/framework-consent-management.md`](framework-consent-management.md). On withdrawal, processing under that consent stops and dependent data is deleted, unless the applicable law expressly allows or requires it to be kept. The hold check in section 8 of [`governance/standard-records-retention-and-destruction.md`](../governance/standard-records-retention-and-destruction.md) comes before any deletion under this section.
 5. Where COPPA applies, the organization also meets the operator duties of 16 CFR Part 312: direct notice to the parent before collection, and an online notice (312.4); new consent for a material change, and separate consent for disclosure to third parties unless it is integral to the service (312.5(a)); parental review, refusal and deletion (312.6); no condition that a child disclose more data than is reasonably necessary to take part in an activity (312.7); a written information security programme, and written assurances from recipients (312.8); and a written retention policy with a timeframe for deletion, given in the online notice (312.10).
 6. Where the PIPL applies to the data of a child under 14, which is sensitive personal information (Article 28), the organization gives the notices of Articles 17 and 30, obtains the consent of the parent or other guardian as a separate consent (Articles 29 and 31), and sets specialized handling rules (Article 31). Before the handling starts, it carries out a personal information protection impact assessment and records the handling. It keeps the assessment report and the record for at least three years (Articles 55 and 56).
+7. Where the CCPA applies and the business has actual knowledge that a consumer is under 16 (wilful disregard of the age counts as actual knowledge), it sells or shares the consumer's data only after affirmative authorization, by the consumer from the age of 13 and by the parent or guardian before that age (Cal. Civ. Code s. 1798.120(c)). The parent's authorization is needed in addition to any parental consent that COPPA requires (11 CCR s. 7070(a)(1)). The business documents and follows a reasonable process for this, which for a child under 13 checks that the person is the parent or guardian; it tells the person who authorizes of the right to opt out and how to use it, and describes the process in its privacy policy (11 CCR ss. 7070(a) and (b), 7071, and 7072(a)). After a refusal, it waits at least 12 months, or until the consumer is 16, before it asks again (Cal. Civ. Code s. 1798.135(c)(5)). See the [United States annex](jurisdictions/annex-privacy-united-states.md).
 
 ---
 

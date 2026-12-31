@@ -2,8 +2,8 @@
 
 **Document Title:** Security Monitoring and Alert Management Procedure\
 **Document Type:** Procedure\
-**Version:** 2.0.0\
-**Date:** 2026-12-29\
+**Version:** 2.1.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`security/standard-monitoring-integrity-and-coverage.md`](../security/standard-monitoring-integrity-and-coverage.md)\
@@ -55,7 +55,7 @@ Sector-conditional roles (for example, a BASC Regional Compliance Officer who re
 
 All log sources must forward events to the SIEM within 60 seconds of generation where technically feasible, as required by the Logging and Monitoring Standard §4.3.1. Logs must be transmitted over encrypted channels using TLS 1.3 or higher.
 
-IT Operations monitors the log ingestion pipeline daily. Any log source that ceases forwarding logs for more than 10 minutes during business hours triggers an automated alert to both IT Operations and the SOC. Failure of a critical log source (identity infrastructure, endpoint protection, firewall, backup) to forward for more than 30 minutes is treated as a P2 incident.
+IT Operations monitors the log ingestion pipeline daily. Any log source that ceases forwarding logs for more than 10 minutes triggers an automated alert to both IT Operations and the SOC: during business hours for every source, and at any hour for a critical one. Failure of a critical log source (identity infrastructure, endpoint protection, firewall, backup) to forward for more than 30 minutes is treated as a P2 incident. A gap of more than 4 hours at a critical source is escalated to the CISO, as section 6.3 of [`operations/procedure-threat-intelligence-and-siem-operations.md`](procedure-threat-intelligence-and-siem-operations.md) requires, at any hour.
 
 ### 3.2 Time synchronization
 
@@ -74,11 +74,11 @@ The SIEM normalizes all ingested logs to a common event schema to enable consist
 - Resolves IP addresses to hostnames and tags events with network zone designations.
 - Tags events from BASC-certified environments with a BASC scope indicator for targeted rule application.
 
-Normalization rule coverage is reviewed monthly by Security Engineering. Sources with persistent normalization failures are flagged for pipeline remediation.
+Normalization rule coverage is reviewed monthly by Security Engineering; whether normalization still works is checked every week (section 8.3). Sources with persistent normalization failures are flagged for pipeline remediation.
 
 ### 3.5 Log source inventory
 
-Security Engineering maintains a SIEM log source inventory that records, for each source: source name and type; connection method; log format and volume; last successful ingestion timestamp; and normalization pipeline version. The inventory is reconciled against the asset register quarterly. Any production asset not present in the log source inventory is raised as a compliance finding.
+Security Engineering maintains a SIEM log source inventory that records, for each source: source name and type; connection method; log format and volume; last successful ingestion timestamp; and normalization pipeline version; and, as section 4 of the [Monitoring Integrity and Coverage Standard](../security/standard-monitoring-integrity-and-coverage.md) requires, its named owner, its criticality rating, its expected signals, its health service-level objective, and the independent escalation path used when the source itself fails. A gap in coverage that is known is recorded as a declared blind spot, with the fields of section 7 of that standard, before anyone relies on it. The inventory is reconciled against the asset register quarterly. Any production asset not present in the log source inventory is raised as a compliance finding.
 
 ---
 
@@ -160,12 +160,14 @@ All Critical severity alerts must generate an automated incident ticket in the I
 
 - Assign the ticket to the on-duty SOC analyst queue.
 - Populate the ticket with: alert name, severity, timestamp, affected asset(s), alert rule identifier, and a direct link to the SIEM alert detail.
-- Set the ticket priority to P1 for Critical alerts and P2 for High alerts.
+- Set the ticket priority to P1 for Critical alerts and P2 for High alerts. This is the place of the ticket in the queue, not the severity of an incident: that is set at triage under section 3.1 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md).
 - Trigger the on-call paging workflow for Critical alerts.
 
 The automated ticket creation pipeline is tested weekly by Security Engineering. Any failure in the automated pipeline for Critical alerts is treated as a P2 incident.
 
-High severity alerts generate automated tickets with P2 priority. Medium and Low severity alerts are aggregated into daily review queues in the ITSM platform for SOC analyst review.
+The health of the SIEM and of this pipeline is also watched by checks that do not share a failure mode with them, for example a dead-man alert that fires when an expected signal is missing and reaches the SOC by a path outside the SIEM (sections 4 and 9 of the [Monitoring Integrity and Coverage Standard](../security/standard-monitoring-integrity-and-coverage.md)).
+
+High severity alerts generate automated tickets with P2 queue priority. Medium and Low severity alerts are aggregated into daily review queues in the ITSM platform for SOC analyst review.
 
 ---
 
@@ -180,11 +182,11 @@ Any alert triaged as a confirmed true positive indicating active compromise, dat
 3. Preserves SIEM alert context, timeline, and associated log evidence before any containment action is taken. In an attack, a cut under section 2.2 of the [Security Incident Response Procedure](../security/procedure-security-incident-response.md) does not wait for this; where safety or care depends on the system, or may depend on it, Case B in that section comes first.
 4. Maintains the SIEM alert open and linked to the incident ticket for the duration of the incident.
 
-The CISO is notified immediately for any P1 incident declaration arising from a SIEM alert.
+The CISO is notified immediately for any P1 incident declaration, however the case came in.
 
 ### 7.2 P1 escalation decision
 
-The P1 criteria in [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) §3.1 govern P1 incident declaration: any case arising from a SIEM alert that meets any of those criteria is declared P1. Each of the following indicators also triggers P1 declaration; the list does not limit those criteria:
+The P1 criteria in [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) §3.1 govern P1 incident declaration: any case that meets any of those criteria is declared P1, whatever the intake path that surfaced it (for example a SIEM alert, an EDR detection, a user report, or a third-party notification). Each of the following indicators also triggers P1 declaration; the list does not limit those criteria:
 
 - Confirmed malware or ransomware execution on a production server.
 - Evidence of lateral movement involving a Tier 0 or Tier 1 asset.
@@ -239,6 +241,7 @@ Security Engineering conducts a weekly review of correlation rule performance. T
 - Rules that have not fired in the past 30 days (potential dead rules or ingestion gaps).
 - New threat intelligence or MITRE ATT&CK technique coverage gaps.
 - Rule changes required to address feedback from the week's alert triage.
+- Whether correlation rules, thresholds, and data normalization remain effective, as section 4.8.2 of [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md) requires every week.
 
 Outcomes of the weekly review are documented and tracked. Approved rule changes are implemented via the change management process.
 
@@ -297,7 +300,7 @@ All automated AI-generated decisions, including anomaly scores, risk scores, and
 
 ### 10.4 Audit logging of automated decisions
 
-All AI-generated detections, model decisions, and automated enrichment actions are logged with their model version, confidence score, and decision output. Where input data or model content is retained in the log, secrets and personal data are redacted and raw full prompts are not logged in production, the one exception being an explicitly authorized purpose such as testing or security analysis (with secrets and personal data still redacted), so the audit trail otherwise records each decision and its metadata without persisting sensitive content. These logs are retained as part of the SIEM audit trail for a minimum of 7 years, the organization's canonical AI-audit-log retention period: ISO/IEC 42001:2023 requires retention and disposition control for documented information without prescribing a period, and the EU AI Act's own log-keeping minimum is shorter, so the 7-year figure is the organization's choice (a longer retention than the general SIEM event tier in [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), justified by AI-decision accountability). AI model version changes that affect detection behaviour require Security Engineering review and documentation before deployment.
+All AI-generated detections, model decisions, and automated enrichment actions are logged with their model version, confidence score, and decision output. Where input data or model content is retained in the log, secrets and personal data are redacted and raw full prompts are not logged in production, the one exception being an explicitly authorized purpose such as testing or security analysis (with secrets and personal data still redacted), so the audit trail otherwise records each decision and its metadata without persisting sensitive content. These logs are retained as part of the SIEM audit trail for 7 years, or 5 years after the associated system's decommission, whichever is longer (row "AI decision and detection logs" of the retention schedule), the organization's canonical AI-audit-log retention period: ISO/IEC 42001:2023 requires retention and disposition control for documented information without prescribing a period, and the EU AI Act's own log-keeping minimum is shorter, so the 7-year figure is the organization's choice (a longer retention than the general SIEM event tier in [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), justified by AI-decision accountability). AI model version changes that affect detection behaviour require Security Engineering review and documentation before deployment.
 
 ### 10.5 Model performance review
 
@@ -318,7 +321,7 @@ The following metrics are tracked by the SOC, reported to the CISO monthly, and 
 | False positive rate per rule (30-day rolling) | < 5% per rule |
 | Log source uptime (sources forwarding within SLA) | ≥ 99.5% |
 | Automated ticket creation success rate for Critical alerts | 100% |
-| MITRE ATT&CK coverage (% of high-relevance techniques with active rule) | Reviewed quarterly; improvement trend required |
+| MITRE ATT&CK coverage (% of high-relevance techniques with active rule) | Reviewed quarterly; improvement trend required; for a SOC of Tier C and above, at least 70% of relevant techniques ([`security/standard-soc-operating-model.md`](../security/standard-soc-operating-model.md) section 11) |
 | Mean time to detect (MTTD): confirmed incidents | Reviewed; quarter-on-quarter improvement target; the targets are those of [`security/standard-soc-operating-model.md`](../security/standard-soc-operating-model.md) section 11 |
 | AI anomaly detection false positive rate | < 10%; reviewed monthly |
 | Sector-programme environment alerts escalated to the relevant sector-conditional role within annex SLA (where the organization participates in a covered programme) | 100% |

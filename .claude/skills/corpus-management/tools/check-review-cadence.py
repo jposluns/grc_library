@@ -216,7 +216,7 @@ def main(argv: list[str]) -> int:
     rows: list[tuple[str, str, dt.date, int | None, dt.date | None, str, int, str]] = []
     skipped: list[tuple[str, str]] = []
 
-    # In the earlier repository, a missing or out-of-tree explicit path was dropped silently
+    # In the past, a missing or out-of-tree explicit path was dropped silently
     # (zero documents, an OK verdict); refuse it (exit 2). Residue: an existing in-tree path
     # can still yield no scan through this tool's own domain and exemption filters.
     scan_paths = [Path(p) for p in guard_explicit_paths(args.paths)] if args.paths else None

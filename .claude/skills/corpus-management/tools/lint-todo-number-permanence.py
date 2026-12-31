@@ -10,7 +10,7 @@ renumbered when the file is reorganized (so a number maps to exactly one
 item across the file's whole history and lookups by number stay
 unambiguous)."
 
-Nothing enforced it, and in the earlier repository it was broken twice:
+Nothing enforced it, and in the past it was broken twice:
 one change created an item heading whose number had already been retired
 to ``.working/DONE.md``, and left a section counter at a number whose
 heading was still live; a pre-push verifier caught both. A class-width
@@ -62,8 +62,8 @@ false-negative cost:
      re-homed to §N.K-§N.J): ...`` retires N.M, not N.K through N.J).
 
      FALSE-NEGATIVE RISK, and it is large: a ``DONE.md`` entry with no
-     ``§N.M`` in its heading is invisible to this gate. In the earlier
-     repository, 539 ``DONE.md`` headings carried 140 distinct ids, so
+     ``§N.M`` in its heading is invisible to this gate. In the past,
+     539 ``DONE.md`` headings carried 140 distinct ids, so
      most entries stated no id. The gate therefore catches recycling of a
      number whose retirement was RECORDED, and cannot catch recycling of a
      number whose retirement was not. Closing that gap needs a ``DONE.md``
@@ -107,8 +107,8 @@ false-negative cost:
      (YYYY-MM-DD)``, ``... (3bN, 3bM) (YYYY-MM-DD)``). A queue id anywhere
      else in a heading is a MENTION and retires nothing, however it is
      worded. Scanning the whole heading with guard lists for partial-close
-     words and source or destination verbs is unsound: in the earlier
-     repository any such list proved to be a sample (``blocks 3bN``,
+     words and source or destination verbs is unsound: in the past
+     any such list proved to be a sample (``blocks 3bN``,
      ``closure of 3bN``, ``routed to 3bM, 3bN``), so the pass reads
      positions instead of words. In the lead position the item stays open
      when any parenthetical follows the ids, with or without a space or a
@@ -119,15 +119,15 @@ false-negative cost:
      split``); a compound token yields nothing (``3bN-ii``, ``3bNb2e1``,
      ``3bN.1``). Other partial wording in the lead position retires the id:
      that failure is loud (the gate goes red on a live item) and an EXEMPT
-     row clears it, as for the other series. Measured at adoption in the
-     earlier repository: the same 71 retired queue ids as the whole-heading
+     row clears it, as for the other series. Measured at adoption:
+     the same 71 retired queue ids as the whole-heading
      scan, none live. The queue series has no counter and no public floor,
      so only checks A and C apply to it.
      FALSE-NEGATIVE RISK (silent, unlike a false retirement, which is loud by
      construction because it only matters when the id is live): a closure is
      not read when it is written only as a mention (``closure of 3bN``), with
      a lead parenthetical (``3bN (closed)``), in a heading that omits the id
-     (several 2026-09 closures in the earlier repository), or in a shape
+     (several 2026-09 closures in the past), or in a shape
      outside the two positions: a multi-PR prefix (``PR #N + #M:``), an
      id-first heading (``### 3bN closed:``), ``PR #N QA:``, a lead list joined
      by ``and``, ``+`` or ``&``, a backticked or bold lead id, a tail joined
@@ -158,8 +158,8 @@ false-negative cost:
      the number is alive, not retired. Exempting stubs would be wrong,
      because a number that is simultaneously stub-alive in
      ``.working/TODO.md`` and retired in ``DONE.md`` is a genuine
-     inconsistency the gate should report. In the earlier repository no stub
-     collided, so this cost nothing there, and it keeps the check honest if
+     inconsistency the gate should report. In the past no stub
+     collided, so this cost nothing, and it keeps the check honest if
      the convention is applied loosely later.
 
   3. NON-``N.M`` SERIES. The ``TF-`` series has its own
@@ -183,8 +183,8 @@ false-negative cost:
      ``(id, distinctive_heading_substring)`` with the entry's date (a row
      keyed by a private backlog id goes in the companion folder's
      ``todo-number-exempt.json`` instead, read into ``PRIVATE_EXEMPT``), so an
-     exemption cannot silently widen to a different entry. In the earlier
-     repository, a line-number key was tried first and REJECTED on
+     exemption cannot silently widen to a different entry. In the past,
+     a line-number key was tried first and REJECTED on
      measurement: one unrelated PR shifted both entries by 4 lines and both
      exemptions lapsed, which would make the gate re-fire on ordinary edits.
      A substring survives line drift while still binding to one entry.
@@ -194,8 +194,8 @@ false-negative cost:
      is a number this gate checks. Index rows and ``### <id>`` headings are
      read through ``.claude/skills/corpus-management/tools/todo_index_rows.py``
      (``index_rows``, ``item_headings``), in ``.working/TODO.md`` and the
-     private list alike, and bullets through the audit tool's parser. In the
-     earlier repository, a version of this gate read rows through
+     private list alike, and bullets through the audit tool's parser. In the past,
+     a version of this gate read rows through
      ``lint_common.parse_todo_index`` and headings through its own regex, in
      the private list only. What that changes:
 
@@ -216,7 +216,7 @@ false-negative cost:
        heading keeps only its first three parts. Headings are read in ``.working/TODO.md`` too.
      - A heading outside the shared grammar is not live here, as in the
        tool and the hook: a ``§`` marker (``### §N.M``), or a tab or a
-       second space after ``###``. In the earlier repository, the previous
+       second space after ``###``. In the past, the previous
        regex took these, though neither list used them (the live lists
        held none when the shared grammar was adopted); the audit tool
        lists such a heading among its ITEM-LIKE lines when its lead word
@@ -285,7 +285,7 @@ PEXEMPT_REL = "todo-number-exempt.json"
 
 # Live index rows and '### <id>' headings are read through .claude/skills/corpus-management/tools/todo_index_rows.py (index_rows, item_headings),
 # the grammar the audit tool and the decision-log hook count with (design note 5). The gate keeps no
-# heading regex or lint_common.parse_todo_index row reader of its own: in the earlier repository, those
+# heading regex or lint_common.parse_todo_index row reader of its own: in the past, those
 # read an unreadable row, a header-less row and a '### RB-N. title' heading differently from the tool.
 
 # A retired id inside a DONE.md heading, always section-marked. Rejects a
@@ -306,7 +306,7 @@ P_RETIRED_RE = re.compile(r"\bP-\d+(?:\.\d+){1,2}[a-z]?(?!\.\d)(?![-\w])")
 # A P-id immediately preceded by a destination/relocation cue names a LIVE id
 # pointed AT ('absorbed into P-N.M', 're-homed to P-N.M', '-> P-N.M'); one
 # immediately followed by a creation participle names a LIVE id being opened
-# ('P-N.M created'). Measured in the earlier repository: zero
+# ('P-N.M created'). Measured: zero
 # activations across the ledger (real destination mentions sat inside
 # parentheses, already stripped), so both guards are prophylactic at zero
 # measured false-negative cost.
@@ -360,7 +360,7 @@ THREEB_LEAD_PARTIAL_RE = re.compile(
 # partial close recorded against a still-open umbrella item; both classes are
 # described below. Keyed by a heading SUBSTRING, not
 # by line number: a line key looked tighter but re-fired on any unrelated edit
-# that shifted DONE.md (measured in the earlier repository: one PR moved two
+# that shifted DONE.md (measured: one PR moved two
 # entries by 4 lines and both exemptions lapsed), which would make the gate
 # unusable per-commit. Each § substring below was checked to match exactly ONE of
 # DONE.md's entry headings, so an exemption cannot widen to another entry. The
@@ -379,7 +379,7 @@ THREEB_LEAD_PARTIAL_RE = re.compile(
 # umbrella must add a row in the same PR that records the close, unless a family
 # row for that id already matches its heading.
 #
-# Two classes, both audited in the earlier repository:
+# Two classes, both audited in the past:
 #   PRE-RULE GRANDFATHER: the number was reassigned to different work BEFORE the
 #     permanent-id rule (stated in .working/TODO.md) took effect. Closed set: it
 #     cannot grow, because a reassignment after the rule is the violation this gate
@@ -471,7 +471,7 @@ def parse_live(text: str) -> dict[str, list[int]]:
     return live
 
 
-# Bullet-item grammar. In the earlier repository, gate 78 loaded these from the
+# Bullet-item grammar. In the past, gate 78 loaded these from the
 # maintainer's audit-backlog-actionability.py, which does not ship; they are carried here
 # unchanged (TOP_BULLET_ITEM_RE, the fence and line-starting comment mask, unclosed_blocks
 # and the block-containment walk of its parse_items), so the gate reads bullets exactly as
@@ -599,8 +599,8 @@ def parse_live_bullets(text: str) -> dict[str, list[int]]:
 def parse_live_list(text: str) -> dict[str, list[int]]:
     """One backlog file's live ids -> their line numbers, in order: its index rows and ``### <id>`` headings
     (.claude/skills/corpus-management/tools/todo_index_rows.py) and its bullet items (the carried bullet grammar above). These are the items the audit tool
-    counts, read the same way in ``.working/TODO.md`` and the private list (design note 5); in the earlier
-    repository, a version of this gate read ``.working/TODO.md`` for rows and bullets only, so a public
+    counts, read the same way in ``.working/TODO.md`` and the private list (design note 5); in the past,
+    a version of this gate read ``.working/TODO.md`` for rows and bullets only, so a public
     ``### RB-N`` heading was not live."""
     live: dict[str, list[int]] = {}
     for part in (parse_live_index(text), parse_live(text), parse_live_bullets(text)):
@@ -634,8 +634,8 @@ def parse_retired(text: str) -> dict[str, list[int]]:
         # Parentheticals are stripped in BOTH branches: a bracketed aside names
         # a DESTINATION or a provenance note, never the retired id. Without
         # this, '### TODO §N.M (... re-homed to §N.K-§N.J): ...' reads as
-        # retiring N.K through N.J, which was a measured false positive in
-        # the earlier repository.
+        # retiring N.K through N.J, which was a measured
+        # false positive in the past.
         scope = PAREN_RE.sub(" ", scope)
         for m in RETIRED_ID_RE.finditer(scope):
             retired.setdefault(m.group(1), []).append(lineno)
@@ -652,7 +652,7 @@ def parse_retired(text: str) -> dict[str, list[int]]:
             retired.setdefault(m.group(0), []).append(lineno)
         # Retirement-cue pass: an explicit 'closes/closed/retires/retired P-x.y'
         # names a RETIRED id even inside a parenthetical, which the P-pass strips
-        # for FP-safety (in the earlier repository, the ledger held a single real
+        # for FP-safety (in the past, the ledger held a single real
         # case). Scans the RAW head; a live destination like 'advances P-x.z' is
         # not a cue and stays untouched.
         for m in RETIRE_CUE_PID_RE.finditer(head):

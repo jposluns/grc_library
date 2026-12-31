@@ -6,7 +6,7 @@
 # THE PROBLEM IT CLOSES. Piping a verification command into a truncating
 # filter (`guard | tail`, `run_all_audits.sh | head`) masks the command's
 # exit code: the pipeline reports the FILTER's exit, so a failing gate can
-# chain into a push as if green. In the earlier repository, six incidents
+# chain into a push as if green. In the past, six incidents
 # traced to this shape.
 #
 # WHAT IT DOES. Runs the wrapped command UNPIPED with its stdout+stderr
@@ -29,8 +29,8 @@
 # The PreToolUse hook at .claude/hooks/block-verification-pipes.py points
 # rejected pipe invocations here. Self-test is inline (--self-test) rather
 # than a .claude/skills/corpus-management/tests/ fixture so the gate-36
-# regression runner does not adopt a non-linter tool (in the earlier
-# repository, audit-matrix-semantic-fit.py kept its self-test inline for
+# regression runner does not adopt a non-linter tool (in the past,
+# audit-matrix-semantic-fit.py kept its self-test inline for
 # the same reason).
 
 set -u

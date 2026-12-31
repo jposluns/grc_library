@@ -5604,7 +5604,7 @@ CROSSWALK_ALIASES = {
     "ISO/IEC 42001:2023 A.8.4 (Communication of incidents)": "iso-iec-42001",
     "ISO/IEC 42001:2023 §7.5.3": "iso-iec-42001",
     "ISO/IEC 42001:2023 §9.2.1-9.2.2": "iso-iec-42001",
-    "ISO/IEC 42001:2023 §9.3.1-9.3.3": "iso-iec-42001",
+    "ISO/IEC 42001:2023 §9.3.2": "iso-iec-42001",
     "NIST CSF 2.0": "nist-csf",
     "NIST CSF 2.0 DE.AE-02, DE.AE-03, DE.AE-07": "nist-csf",
     "NIST CSF 2.0 DE.CM-01, DE.CM-09": "nist-csf",
@@ -5656,6 +5656,8 @@ CROSSWALK_ALIASES = {
     "EU AI Act 2024": "eu-ai-act",
     "EU AI Act (Regulation (EU) 2024/1689)": "eu-ai-act",
     "EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) "
+    "2026/1744)": "eu-ai-act",
+    "EU AI Act (Regulation (EU) 2024/1689, as amended by Regulation (EU) "
     "2026/1744)": "eu-ai-act",
     "EU AI Act Annex IV": "eu-ai-act",
     "EU AI Act Chapter IX": "eu-ai-act",

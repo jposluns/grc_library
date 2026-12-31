@@ -2,8 +2,8 @@
 
 **Document Title:** Privileged Access Management Standard\
 **Document Type:** Standard\
-**Version:** 3.1.0\
-**Date:** 2026-12-30\
+**Version:** 3.2.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-identity-and-access-management.md`](policy-identity-and-access-management.md), [`security/policy-information-security.md`](policy-information-security.md), [`security/standard-authentication-and-password-management.md`](standard-authentication-and-password-management.md), [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md)\
@@ -58,12 +58,12 @@ Third-party PAM solutions remain available for extended use cases including on-p
 | --- | --- |
 | Just-in-Time Access | Privileged roles must be activated on demand for defined time periods. Permanent standing privilege is prohibited for all accounts where JIT activation is available, except for the emergency (break-glass) accounts in this table. |
 | Approval Workflows | High-risk role activations require approval from a designated approver before access is granted. |
-| Multi-Factor Authentication | MFA is required for all privileged role activations without exception. |
+| Multi-Factor Authentication | MFA is required for all privileged role activations. There is one exception: administrators may work without it at an old plant machine that cannot do MFA, on site only, in a locked room, logged, with an approved exception that has an end date, and never from a distance (section 7.2.2 of the [OT/ICS Security Standard](../operations/ot/standard-ot-ics-security.md)). |
 | Time-Bound Activation | Role activations are time-limited. The default maximum duration of a single privileged-role activation is 1 hour (this Standard is the single authoritative source for this value); extended periods require justification and approval. |
 | Least Privilege | Privileged access is scoped to the minimum permissions required for the task. Broad administrative roles are not assigned where narrower roles are available. |
 | Separation of Duties | Accounts used for standard day-to-day work are separate from privileged administrative accounts. |
 | Service Account Controls | Service accounts must use managed identities or dedicated non-interactive accounts. Service account passwords must meet the requirements of the [Authentication and Password Management Standard](standard-authentication-and-password-management.md) and must be rotated at least annually, upon a change of any person who knows the password (staff, contractor, or supplier personnel), and immediately upon suspected compromise, except where section 6 has something else come first. |
-| Emergency / Break-Glass Accounts | Emergency access accounts must be documented, credentials securely stored, and usage subject to immediate notification and post-access review. These accounts may hold standing privilege and must be monitored. |
+| Emergency / Break-Glass Accounts | Emergency access accounts must be documented, credentials securely stored, and usage subject to immediate notification and to an independent review within 5 business days after the access ends (section 4.7 of the [Emergency Authority Standard](../governance/standard-emergency-authority.md)). These accounts may hold standing privilege and must be monitored. |
 
 ---
 

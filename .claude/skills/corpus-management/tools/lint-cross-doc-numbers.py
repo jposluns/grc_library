@@ -23,7 +23,7 @@ inside fenced blocks because the guardrail renders its normative timeout
 row in a code fence.
 
 The dormant P1/P2/P3 acknowledgement scaffold patterns (added narrow
-per a false-positive analysis in the earlier repository, where they
+per a false-positive analysis in the past, where they
 matched 0 documents and were kept as forward scaffolding) were
 RETIRED: they matched none of that corpus, so they added no protection
 while implying coverage the gate did not provide. The empirical
@@ -33,8 +33,8 @@ legitimately carries different per-Pn values across the corpus), so no
 replacement pattern is introduced; the gate stays active on the
 GDPR-breach-notification term below.
 
-The GDPR-breach-notification pattern was added after the earlier
-repository's corpus showed that 8+ documents referenced the statutory
+The GDPR-breach-notification pattern was added after the earlier corpus showed
+that 8+ documents referenced the statutory
 72-hour deadline and all agreed on the value. The regex requires GDPR
 (or UK GDPR) to appear before an N-hours fragment on the same line,
 capturing the number. Any divergent value introduced by a future edit

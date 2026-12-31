@@ -10,7 +10,7 @@ ordering sentence. Gate 35 checks the inventory table's parity with the
 three runtime surfaces and with the section-5 category lists, and gate 39
 only counts the table's rows; neither verifies the per-gate detailed
 prose's presence, so a shipped gate whose prose pair was never written
-recurs silently (in the earlier repository, gate 57's pair was absent for
+recurs silently (in the past, gate 57's pair was absent for
 several PRs until a sweep found it; gate 55's description initially landed
 in section 5 instead; gates 43 and 44 carried no detailed prose at all
 until the backfill that shipped with this gate).
@@ -18,7 +18,7 @@ until the backfill that shipped with this gate).
 This linter closes that seam with a PRESENCE-AND-PLACEMENT check
 (deliberately not semantic: whether the prose accurately describes the
 gate remains sweep-and-review territory). Placement (added after a
-recurrence of the gate-55 class in the earlier repository) requires each
+recurrence of the gate-55 class in the past) requires each
 required NUMERIC-gate sentence (description and appended-order) to fall
 INSIDE the section-6 region (delta-gate narratives stay body-wide
 presence), so a description spliced into the section-5 category list
@@ -189,7 +189,7 @@ def section_6_span(text: str) -> tuple[int, int]:
     """Character-offset span [start, end) of the section-6 region.
 
     The placement half: presence alone let a gate's description sit INSIDE
-    the section-5 category list (in the earlier repository, gate 55 once,
+    the section-5 category list (in the past, gate 55 once,
     then the gates-79-89 block), invisible to a body-wide substring check.
     The span lets the checks require each description to fall inside
     section 6, where the convention places it. Returns (-1, -1) when no

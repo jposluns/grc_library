@@ -2,8 +2,8 @@
 
 **Document Title:** Network Communications Security Policy\
 **Document Type:** Policy\
-**Version:** 1.3.0\
-**Date:** 2026-12-29\
+**Version:** 1.4.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/standard-logging-and-monitoring.md`](standard-logging-and-monitoring.md), [`security/policy-encryption-and-key-management.md`](policy-encryption-and-key-management.md), [`operations/procedure-change-management-and-configuration-control.md`](../operations/procedure-change-management-and-configuration-control.md), [`resilience/procedure-security-incident-reporting-and-escalation.md`](../resilience/procedure-security-incident-reporting-and-escalation.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](../supply-chain/framework-supplier-and-cloud-governance.md), [`security/roadmap-post-quantum-cryptography.md`](roadmap-post-quantum-cryptography.md)\
@@ -92,9 +92,9 @@ Sector-conditional roles (for example, a sector-conditional compliance role that
 
 ## 7. Secure connectivity and remote access
 
-7.1 All remote connections must use VPN or Zero-Trust Network Access (ZTNA) solutions enforcing device health, MFA, and continuous session validation.
+7.1 All remote connections must use VPN or Zero-Trust Network Access (ZTNA) solutions enforcing device health, MFA, and continuous session validation. There is one exception: without them, staff may open Public, Controlled, and Internal data in the organization's cloud services, from a network that is neither public nor untrusted, on a compliant managed device or, from a personal device, as section 8 of the [Remote Working Security Standard](standard-remote-working-security.md) and the [BYOD Policy](policy-byod.md) allow. Confidential and Restricted data, on-premises systems, sensitive databases, and administrative access always need VPN or ZTNA (sections 5.1, 5.2, and 7.1 of that standard).
 
-7.2 Direct remote access to networks operating under a sector programme, where the organization applies elevated authorization (for example, BASC trade or customs networks where the organization participates in BASC), is prohibited unless authorized in writing by the CISO and the sector-conditional role defined by the relevant sector annex; see [`compliance/`](../compliance/).
+7.2 Direct remote access to networks operating under a sector programme, where the organization applies elevated authorization (for example, BASC trade or customs networks where the organization participates in BASC), is prohibited unless authorized in writing by the CISO and the sector-conditional role defined by the relevant sector annex; see [`compliance/`](../compliance/). For a vendor in an operational-technology network, section 8.1 of the [Network Security and Segmentation Standard](../operations/standard-network-security-and-segmentation.md) says who approves.
 
 7.3 Partner and supplier connections must be isolated using virtual network peering, firewalls, or secure APIs.
 

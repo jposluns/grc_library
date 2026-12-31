@@ -2,8 +2,8 @@
 
 **Document Title:** Mergers and Acquisitions Due Diligence Procedure\
 **Document Type:** Procedure\
-**Version:** 1.0.5\
-**Date:** 2026-10-16\
+**Version:** 1.1.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/procedure-grc-programme-management-and-annual-review.md`](../governance/procedure-grc-programme-management-and-annual-review.md), [`compliance/standard-internal-audit.md`](standard-internal-audit.md), [`supply-chain/procedure-supplier-due-diligence.md`](../supply-chain/procedure-supplier-due-diligence.md), [`privacy/template-transfer-impact-assessment.md`](../privacy/template-transfer-impact-assessment.md), [`risk/procedure-risk-register.md`](../risk/procedure-risk-register.md), [`governance/standard-records-retention-and-destruction.md`](../governance/standard-records-retention-and-destruction.md), [`governance/register-role-authority.md`](../governance/register-role-authority.md)\
@@ -38,7 +38,7 @@ Deal-approval authority thresholds, materiality thresholds, due-diligence timeli
 | Chief Compliance Officer | Owns this procedure and the compliance dimension of due diligence; chairs the GRC due-diligence review. |
 | GRC Programme Manager | Coordinates the multi-domain due-diligence review and the post-close hand-off into the triggered-review machinery. |
 | Chief Information Security Officer | Owns the security-posture and incident-history assessment. |
-| Data Protection Officer | Owns the privacy, data-protection, and data-transfer-inheritance assessment. |
+| Data Protection Officer | Checks the privacy, data-protection, and data-transfer-inheritance assessment, which the CIO's team prepares. |
 | Chief Risk Officer | Owns the consolidated risk view and the red-flag and deal-breaker register; ensures that findings reach the risk register. |
 | Legal Counsel | Owns the legal-entity, contracts, litigation, IP, and regulatory-clearance assessment. |
 | Enterprise Risk Committee (ERC) | Reviews material findings and deal-breakers; advises the approving authority. |

@@ -2,11 +2,11 @@
 
 **Document Title:** AI Evaluation Procedure\
 **Document Type:** Procedure\
-**Version:** 1.1.0\
-**Date:** 2026-12-29\
+**Version:** 1.2.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
-**Related Documents:** [`ai/charter-ai-governance-council.md`](charter-ai-governance-council.md), [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md), [`ai/framework-ai-model-documentation-and-transparency.md`](framework-ai-model-documentation-and-transparency.md), [`ai/procedure-ai-model-lifecycle-management.md`](procedure-ai-model-lifecycle-management.md), [`security/policy-acceptance-into-service.md`](../security/policy-acceptance-into-service.md)\
+**Related Documents:** [`ai/charter-ai-governance-council.md`](charter-ai-governance-council.md), [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md), [`ai/framework-ai-model-documentation-and-transparency.md`](framework-ai-model-documentation-and-transparency.md), [`ai/procedure-ai-model-lifecycle-management.md`](procedure-ai-model-lifecycle-management.md), [`security/policy-acceptance-into-service.md`](../security/policy-acceptance-into-service.md), [`ai/procedure-foundation-model-lifecycle.md`](procedure-foundation-model-lifecycle.md), [`ai/framework-ai-assurance-evidence.md`](framework-ai-assurance-evidence.md), [`ai/procedure-ai-system-impact-assessment.md`](procedure-ai-system-impact-assessment.md), [`ai/policy-ai-compliance.md`](policy-ai-compliance.md)\
 **Classification:** Public\
 **Category:** AI Governance\
 **Review Frequency:** Annual and upon material AI framework or regulatory change\
@@ -38,7 +38,8 @@ Applies to all AI systems under consideration for deployment, as well as deploye
 | --- | --- |
 | **AI Governance Council (AIGC)** | Reviews evaluation outcomes; approves or rejects High-risk AI deployments. |
 | **AI System Owner** | Commissions evaluation; provides system access and documentation. |
-| **AI Development / Data Science Teams** | Execute technical evaluation activities. |
+| **AI Development / Data Science Teams** | Execute technical evaluation activities, except the security tests of a High-risk system. |
+| **Independent security tester** | Produces the security evidence for a High-risk system, with technical skills relevant to it (section 5, item 4, of the [AI Assurance Evidence Framework](framework-ai-assurance-evidence.md)). |
 | **CISO** | Reviews security evaluation outcomes. |
 | **Data Protection Officer (DPO)** | Reviews privacy evaluation outcomes. |
 
@@ -51,7 +52,8 @@ An AI evaluation is required when:
 | Trigger | Evaluation Scope |
 | --- | --- |
 | New AI system proposed for deployment | Full evaluation |
-| Major model retraining (>20% of training data changed) | Full evaluation |
+| Any model retraining, whatever the share of changed data (section 5.2 of the [AI Model Lifecycle Management Procedure](procedure-ai-model-lifecycle-management.md) asks for the same testing as before deployment) | Full evaluation |
+| New version of the model from its provider | Evaluation of the new version, compared with the current one over the same items, before it is used (Step 6 of the [Foundation Model Lifecycle Procedure](procedure-foundation-model-lifecycle.md)) |
 | Deployment scope expansion (new use case or affected population) | Full evaluation |
 | AI incident with material impact | Targeted evaluation of affected capability |
 | Scheduled annual review | Abbreviated evaluation (performance and bias checks) |
@@ -68,7 +70,7 @@ An AI evaluation is required when:
 - Evaluate performance consistency across input subgroups.
 - Document performance degradation conditions and edge cases.
 - Apply the AI quality-evaluation methods of ISO/IEC TS 25058:2024 §6.2 (metamorphic testing, benchmarking, scenario and simulated-environment testing, field trials, and a back-testing phase on a held-out dataset); a residual error rate is expected and may trade off against robustness and performance efficiency (ISO/IEC 25059:2023 §5.4).
-- Report each quantitative result with the Section 5.6 reporting elements of [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md) required for the system's risk tier: the uncertainty statement (sample size, an uncertainty measure at the organization-set confidence level recorded before the evaluation runs, and the derivation method), run counts for non-deterministic systems, the contamination record, and evaluator agreement where applicable.
+- Report each quantitative result with the Section 5.6 reporting elements of [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md) required for the system's risk tier: the uncertainty statement (sample size, an uncertainty measure at the organization-set confidence level recorded before the evaluation runs, and the derivation method), the number of items for each subgroup (a subgroup that is too small is recorded as not measured, not as passed), run counts for non-deterministic systems, a paired comparison over the same items for any claim that one version is better or no worse than another, the contamination record, evaluator agreement where applicable, and the external validity statement, which says how the test conditions differ from the use in practice.
 
 ### 2.2 Fairness and bias
 
@@ -123,7 +125,7 @@ An AI evaluation is required when:
 
 Report includes:
 - Executive summary.
-- Scores for each evaluation dimension, each carrying the Section 5.6 reporting elements of the testing standard required for the system's risk tier, including the uncertainty statement (sample size, uncertainty measure, derivation method) where the tier requires it.
+- Scores for each evaluation dimension, each carrying the Section 5.6 reporting elements of the testing standard required for the system's risk tier, including the uncertainty statement (sample size, uncertainty measure, derivation method), the subgroup sizes, any paired comparison, and the external validity statement where the tier requires them.
 - Pass, fail, or inconclusive status against defined thresholds; a result whose uncertainty range straddles its threshold is inconclusive and must not be reported as a pass (testing standard Section 5.7).
 - Identified risks and recommended mitigations.
 - Overall recommendation: Deploy / Deploy with conditions / Do not deploy.

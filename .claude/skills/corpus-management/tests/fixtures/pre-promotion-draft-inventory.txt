@@ -1,15 +1,15 @@
 # The pre-promotion /draft/ output inventory, pinned as literals.
 # Every dist-relative output path of the draft tree rendered by the last
-# main of the earlier repository before the draft site was promoted (a
-# commit not in this repository's history; the list entered this
-# repository with its first commit, on 2026-11-09), one per line, listed
+# main before the draft site was promoted (its commit is not in the
+# history here; the list was added on 2026-11-09), one per
+# line, listed
 # from that commit's own .web/build.py render. The promoted-route splat test resolves every path here
 # against the promoted outputs, so a page dropped at or after the promotion
 # fails the test instead of silently shrinking a derived list.
 # The 14 old
 # routes under draft/documents/docs/ (12) and
 # draft/documents/governance/specification-* (2) whose documents moved in
-# the new repository layout are retired without redirects and are no
+# the new layout are retired without redirects and are no
 # longer listed; the test pins them as retired literals.
 # By maintainer decision (2026-11-15 22:39Z), the baseline asset
 # draft/assets/baseline/fonts/dancing-script-latin-wght-normal.woff2 is no

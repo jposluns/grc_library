@@ -281,7 +281,7 @@ def extract_purpose(text: str) -> str:
 def extract_sections(text: str) -> list[str]:
     """Return the ordered ``## `` section headings (the outline that proves the
     document's depth without dumping its body). Skips fenced code blocks via the
-    shared ``is_fence_line`` toggle (in the earlier repository, a local copy here
+    shared ``is_fence_line`` toggle (in the past, a local copy here
     was backtick-only and accepted any indentation; the shared predicate also
     toggles on tilde fences and ignores a marker indented four or more columns)."""
     out: list[str] = []

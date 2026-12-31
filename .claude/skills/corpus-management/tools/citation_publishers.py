@@ -5,7 +5,7 @@ is exactly ``json citation-publishers``. It is the source of record for the publ
 ``.claude/skills/corpus-management/tools/build-citation-publishers.py`` renders the human-readable table from it between the
 ``BEGIN-GENERATED citation-publishers`` sentinels (gate 102 runs its ``--check``), and
 ``.claude/skills/corpus-management/tools/lint-allowlist-spec-parity.py`` (gate 101) compares the external-link ALLOW_LIST with the
-domains it declares. No code parses a Markdown table: in the earlier repository, hand-parsing a
+domains it declares. No code parses a Markdown table: in the past, hand-parsing a
 GFM table for a gate proved to be an open-ended class.
 
 Schema: a JSON array in render order; each entry is exactly

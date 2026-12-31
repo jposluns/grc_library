@@ -9,7 +9,7 @@ ships: one ``### <id> <title>`` block per item, under the same bands). The two
 surfaces are joined by the stable id, and the format's whole contract is that
 they stay in one-to-one correspondence.
 
-Nothing else enforces that correspondence: in the earlier repository, adding
+Nothing else enforces that correspondence: in the past, adding
 an index row with no detail block (or the reverse, or drifting a title, band,
 or the row order between the two files) was shown to leave the full audit
 programme green. This gate closes that gap. It fails, fail-loud, when the
@@ -57,8 +57,8 @@ raises PermissionError on EACCES) fails with exit 2 naming the path, never a
 traceback. Every link test in the gate uses ``lstat`` and reads an entry it
 cannot examine as not a link, so none raises either. When the default lookup
 does resolve the sibling but it holds neither private backlog file (the index
-``PTODO_INDEX_REL`` or the detail file ``PTODO_REFERENCE_REL``), in the earlier
-repository the gate passed with no notice, so a mis-resolved or emptied store
+``PTODO_INDEX_REL`` or the detail file ``PTODO_REFERENCE_REL``), in the past
+the gate passed with no notice, so a mis-resolved or emptied store
 read as checked. The sibling is now classified by what it holds: an empty
 directory fails with exit 2 naming it, as likely stray, and says to remove it
 or pass ``--private-root``; one holding ``TODO-REFERENCE.md`` but no private
@@ -69,7 +69,7 @@ so it passes with an ``OK:`` line naming it and saying private parity was not
 checked, and the message never advises renaming it (the tools reading that
 store would break). That pass rests on the store's records tree ``.working/``,
 so the tree is walked first, following links that stay inside the store, and
-must be readable throughout: in the earlier repository, an unreadable tree read
+must be readable throughout: in the past, an unreadable tree read
 as an absent backlog. Only a ``.working`` with no entry at all (``lstat``
 reports ENOENT) is absent. Each of these fails with exit 2 naming the path: a
 ``.working`` that is present but not a directory (a regular file, a FIFO, a
@@ -85,7 +85,7 @@ tree: a directory that cannot be listed (a mode-000 directory, or a link to
 one), a link that resolves but cannot be reached (its target lies under a
 directory without search permission), a regular file that cannot be opened and
 read, and an I/O error. A resolved sibling is the private store, whoever's
-checkout it is, so no other signal is consulted (in the earlier repository, the
+checkout it is, so no other signal is consulted (in the past, the
 repository origin was consulted and then dropped as unsound). A recognized
 legacy ``PTODO_INDEX_REL`` alone is the accepted pre-split layout: it passes
 with an ``OK:`` line saying private parity was not checked. CI and most
@@ -308,7 +308,7 @@ def find_malformed_index_rows(todo_text: str) -> list[str]:
     rather than being flagged, the mirror of the terminal-pipe direction this
     catches; and the exact-three-cell rule would flag a future row carrying an
     unescaped ``|`` inside a cell, which ``split_row``/``parse`` tolerate via
-    ``cells[:3]``. Neither occurred on the live tree of the earlier repository
+    ``cells[:3]``. Neither occurred on the live tree of an earlier version
     (0 findings); both remain recorded residue to close.
 
     INDEX-side only: reference-side ``### `` headings are too varied to flag
@@ -378,7 +378,7 @@ def _check_one(todo_text: str, reference_text: str,
 def _absent(path: Path) -> bool:
     """True only when ``lstat`` reports ENOENT for ``path`` (``strict_kind``).
 
-    In the earlier repository, a preliminary DEGRADED line used ``Path.is_file()``, so a
+    In the past, a preliminary DEGRADED line used ``Path.is_file()``, so a
     present dangling, unreachable or wrong-kind file was first called skipped before the
     gate failed on it. An entry that cannot be examined is present, so it is not absent."""
     try:
@@ -390,7 +390,7 @@ def _absent(path: Path) -> bool:
 def _is_link(path: Path) -> bool:
     """True only when ``lstat`` reports a symbolic link at ``path``; any OSError reads as False.
 
-    In the earlier repository, ``_probe_records``' error handler called ``Path.is_symlink()``,
+    In the past, ``_probe_records``' error handler called ``Path.is_symlink()``,
     which Python 3.11 (CI) raises PermissionError from on EACCES, so an entry under a
     ``.working/sub`` of mode 0600 (listable, not searchable) ended in a traceback, not exit 2.
     Every link test in the gate is this one, so the gate calls no pathlib kind or existence
@@ -415,7 +415,7 @@ def _probe_default_sibling(path: Path, lookup_found_none: bool = True) -> str | 
     """None when nothing is at the default companion folder path, else an error naming it.
 
     The non-strict ``resolve_sibling`` returns None for anything at the sibling path that
-    ``Path.is_dir()`` rejects, so in the earlier repository a present but unusable store read as
+    ``Path.is_dir()`` rejects, so in the past a present but unusable store read as
     no store and the gate passed DEGRADED. Only ENOENT from ``lstat`` (``strict_kind``) is absent.
     Each other case fails with exit 2 naming the path: an entry that is not a directory (a regular
     file, a FIFO, a socket, a device), named with its kind; a link whose target does not exist, or
@@ -444,7 +444,7 @@ def _probe_default_sibling(path: Path, lookup_found_none: bool = True) -> str | 
 def _read_strict(path: Path) -> tuple[str | None, str | None]:
     """``(text, None)`` for a file read once and decoded as strict UTF-8, else ``(None, reason)``.
 
-    In the earlier repository, invalid UTF-8 ended in a UnicodeDecodeError
+    In the past, invalid UTF-8 ended in a UnicodeDecodeError
     traceback (exit 1); it is now a reason naming the path, refused with exit
     2 like an unreadable file. Every consumer splits with ``str.splitlines``,
     so reading bytes (no newline translation) parses as ``read_text`` did."""
@@ -478,7 +478,7 @@ def _kind_name(path: Path) -> str:
 def _probe_file(path: Path) -> tuple[str | None, str | None]:
     """``(text, None)`` for a readable regular file, ``(None, None)`` when ABSENT, else ``(None, reason)``.
 
-    In the earlier repository, ``Path.is_file()`` read a present but unreadable, dangling or
+    In the past, ``Path.is_file()`` read a present but unreadable, dangling or
     wrong-kind file as absent. Only ENOENT from ``lstat`` (``strict_kind``) is absent; a link
     that does not resolve, any other failure to examine the entry, an entry that is not a
     regular file (named with its kind, and never opened) and one that cannot be read or decoded
@@ -500,7 +500,7 @@ def _probe_private(private_dir: Path) -> tuple[dict[str, str | None], list[str]]
     """The private candidate files' text, telling ABSENT from UNREADABLE.
 
     ``Path.is_file()`` returns False for a file in a directory without search
-    permission, so in the earlier repository a mode-000 ``--private-root``
+    permission, so in the past a mode-000 ``--private-root``
     read as a directory with no private pair and passed. The directory is
     listed and each candidate probed with ``strict_kind`` (only ENOENT is
     absent) and read, so any other OSError, or bytes that are not UTF-8, is an
@@ -525,7 +525,7 @@ def _probe_private(private_dir: Path) -> tuple[dict[str, str | None], list[str]]
 def _probe_records(private_dir: Path) -> str | None:
     """None when the store's ``.working/`` records tree is absent or fully readable, else an error.
 
-    In the earlier repository, the store-without-a-backlog pass rested on the records tree without
+    In the past, the store-without-a-backlog pass rested on the records tree without
     examining it, so a mode-000 ``.working``, or a link to one, passed and an unreadable tree read
     as an absent backlog. The tree is walked, following links that stay inside the store (each
     directory once), and every entry probed with ``strict_kind``: only ENOENT from ``lstat`` on
@@ -594,7 +594,7 @@ def _probe_records(private_dir: Path) -> str | None:
 def _classify_ptodo(path: Path, text: str) -> tuple[str | None, str | None]:
     """``("index" | "legacy", None)`` for a ``PTODO_INDEX_REL`` the gate recognizes, else ``(None, reason)``.
 
-    In the earlier repository, any ``PTODO_INDEX_REL`` without an index
+    In the past, any ``PTODO_INDEX_REL`` without an index
     header counted as legacy, so a file holding only ``garbage`` passed as a
     legacy ### -block backlog. The form is now established positively: an
     index header (``has_todo_index_header``) or at least one
@@ -697,10 +697,10 @@ def run(root: Path, private_dir: Path | None = None, private_flag: str | None = 
             print(f"ERROR: {e}", file=sys.stderr)
         return 2
     if private_dir is not None and not any(p[2] == PTODO_INDEX_REL for p in pairs):
-        # In the earlier repository, a resolved sibling with no private pair passed with no
+        # In the past, a resolved sibling with no private pair passed with no
         # notice on the default lookup. A resolved sibling is the private store, so one holding
-        # neither private backlog file fails (exit 2, as --private-root does); in the earlier
-        # repository the repository origin was read to excuse adopters, an unsound signal
+        # neither private backlog file fails (exit 2, as --private-root does); in the past
+        # the repository origin was read to excuse adopters, an unsound signal
         # this gate does not read. CI and most adopters have no sibling, so they take the
         # DEGRADED path in main instead. A sibling holding other content and no backlog file is
         # the README's transitional fallback store for .working/ records, which other tools
@@ -800,8 +800,8 @@ def main(argv: list[str]) -> int:
                 print(f"ERROR: {flag} given more than once.", file=sys.stderr)
                 return 2
             seen.add(flag)
-            # A flag with no value, or with a value that is not a directory, is refused (in
-            # the earlier repository, a trailing flag was skipped and a --flag=value form
+            # A flag with no value, or with a value that is not a directory, is refused (in the past,
+            # a trailing flag was skipped and a --flag=value form
             # ignored).
             if eq:
                 value, step = inline, 1
@@ -817,8 +817,8 @@ def main(argv: list[str]) -> int:
                 have_private_override = True
             i += step
         else:
-            # An unknown argument (a typo such as --roott) is refused; in the earlier
-            # repository it was skipped, so the gate scanned the default roots and exited 0.
+            # An unknown argument (a typo such as --roott) is refused; in the past
+            # it was skipped, so the gate scanned the default roots and exited 0.
             print(f"ERROR: unrecognized argument {args[i]!r} "
                   f"(usage: [--root DIR] [--private-root DIR]).", file=sys.stderr)
             return 2

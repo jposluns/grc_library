@@ -580,7 +580,7 @@ def parse_historical_exceptions(text, entries):
     The rows live in a TOML data file (historical_citation_register.load applies the structural
     checks: strict TOML, exact keys, exact types, single-line printable ASCII strings); this
     function applies the policy checks to each row. The Markdown register page is a generated
-    view and is never parsed for policy (in the earlier repository, Markdown register shapes
+    view and is never parsed for policy (in the past, Markdown register shapes
     rendered differently from what a parser read)."""
     engine, out, seen = _engine(), [], set()
     today = datetime.now(timezone.utc).date()

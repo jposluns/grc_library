@@ -7,17 +7,17 @@ cited in a sentence or a `*CCM: X / AICM: Y*` annotation). When a PR corrects a 
 in the table but leaves the paired body cite pointing at the OLD code, the body cite
 is STRANDED: still a well-formed, in-catalogue citation, so no existence gate
 (48/49/54/58/61, lint-document-control-codes, lint-ccm-aicm-citations) can see it.
-It is a silent accuracy defect. In the earlier repository it was observed thrice
+It is a silent accuracy defect. In the past it was observed thrice
 in one session: twice caught before merge, each in its own pull request, and once
 surviving on main until this check's own retroactive replay found it and it was fixed.
 
 WHY DIFF-SCOPED, NOT A CORPUS-STATE LINT. Table and body are legitimately
 inconsistent in steady state (a table enumerates the full mapping; prose cites a
-few). A scan of 344 corpus docs in the earlier repository found 27 of 29
+few). A scan of 344 corpus docs in the past found 27 of 29
 dual-surface docs mismatched, almost all legitimately. So a whole-doc set check is
 unusable noise. This gate fires ONLY on the DELTA: a code REMOVED from a table in
-THIS PR that still appears on a body line at HEAD. Measured in the earlier
-repository, the FP rate was 0 over its last 80 commits with the guards below (base
+THIS PR that still appears on a body line at HEAD. Measured in the past,
+the FP rate was 0 over its last 80 commits with the guards below (base
 trigger ~16 qualifying events / 80 commits). A document git reads as renamed
 (similarity 50% or more) is diffed against its old path, so a table edit made in
 the same change as the rename still counts as a removal.
@@ -260,7 +260,7 @@ def in_scope(rel: str) -> bool:
 def opt_out_present(base: str, head: str) -> bool:
     """True if any commit in base..head carries a non-empty `StrandedCode:` trailer.
     A bare `StrandedCode:` must NOT disable the gate (a costless bypass is no guard)."""
-    # A failed read PROPAGATES: in the earlier repository, returning False here
+    # A failed read PROPAGATES: in the past, returning False here
     # made a git error print the FAIL that tells the author to add the trailer
     # they may already have; the caller refuses with exit 2 instead.
     log = git("log", f"{base}..{head}", "--format=%B")
@@ -272,7 +272,7 @@ def opt_out_present(base: str, head: str) -> bool:
 
 
 def changed_corpus_files(merge_base: str, head: str) -> list[str]:
-    # A failed diff PROPAGATES: in the earlier repository, returning [] here
+    # A failed diff PROPAGATES: in the past, returning [] here
     # made a git error print the clean "D13 OK: no corpus document changed" (a
     # false clean); the caller refuses with exit 2 instead.
     # -z keeps a non-ASCII name unquoted; quoted, it does not end in .md.
@@ -302,8 +302,8 @@ def run(base: str | None, head: str) -> int:
     if refusal:
         print(f"ERROR: {refusal} (head={head}).", file=sys.stderr)
         return 2
-    # Only git's own no-merge-base result is the documented fail-open skip; in
-    # the earlier repository, git refusing to run at all (dubious ownership, no
+    # Only git's own no-merge-base result is the documented fail-open skip; in the past,
+    # git refusing to run at all (dubious ownership, no
     # repository, a bad object) read as that skip and passed with exit 0, so it
     # refuses instead.
     try:
@@ -320,7 +320,7 @@ def run(base: str | None, head: str) -> int:
               f"{exc}", file=sys.stderr)
         return 2
     except UnicodeDecodeError as exc:
-        # In the earlier repository, git output that is not valid UTF-8 (git's
+        # In the past, git output that is not valid UTF-8 (git's
         # message echoing a base or head that holds such a byte) exited 1 with
         # a traceback too; it refuses, naming the decoding error.
         print(f"ERROR: git's output could not be decoded finding the merge base "
@@ -346,7 +346,7 @@ def run(base: str | None, head: str) -> int:
         toplevel = os.fsdecode(subprocess.check_output(
             ["git", "-C", str(REPO_ROOT), "rev-parse", "--show-toplevel"])).strip()
     except OSError as exc:
-        # In the earlier repository, git that cannot be started degraded to a
+        # In the past, git that cannot be started degraded to a
         # placeholder that skipped the comparison below, so a core.worktree
         # naming another directory passed with exit 0, the one case that
         # comparison refuses; it refuses too, naming the error.
@@ -410,7 +410,7 @@ def run(base: str | None, head: str) -> int:
     for rel in files:
         if rel in deleted:
             continue
-        # A failed read PROPAGATES: in the earlier repository, skipping the
+        # A failed read PROPAGATES: in the past, skipping the
         # document here made a git error print the clean "D13 OK: N corpus
         # doc(s) changed".
         try:

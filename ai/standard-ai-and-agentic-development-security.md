@@ -2,11 +2,11 @@
 
 **Document Title:** AI and Agentic Development Security Standard\
 **Document Type:** Standard\
-**Version:** 3.1.0\
-**Date:** 2026-12-30\
+**Version:** 3.2.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
-**Related Documents:** [`ai/guide-ai-security-technical-implementation.md`](guide-ai-security-technical-implementation.md), [`ai/guide-ai-adversarial-test-reference.md`](guide-ai-adversarial-test-reference.md), [`ai/standard-ai-access-and-agent-permissions.md`](standard-ai-access-and-agent-permissions.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/template-ai-system-register.md`](template-ai-system-register.md), [`ai/template-system-card.md`](template-system-card.md), [`dev-security/standard-developer-security-requirements.md`](../dev-security/standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](../dev-security/standard-devops-security-requirements.md), [`dev-security/standard-software-evaluation-acceptance-and-lifecycle.md`](../dev-security/standard-software-evaluation-acceptance-and-lifecycle.md), [`operations/standard-production-security-requirements.md`](../operations/standard-production-security-requirements.md), [`ai/standard-ai-human-oversight.md`](standard-ai-human-oversight.md)\
+**Related Documents:** [`ai/guide-ai-security-technical-implementation.md`](guide-ai-security-technical-implementation.md), [`ai/guide-ai-adversarial-test-reference.md`](guide-ai-adversarial-test-reference.md), [`ai/standard-ai-access-and-agent-permissions.md`](standard-ai-access-and-agent-permissions.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/template-ai-system-register.md`](template-ai-system-register.md), [`ai/template-system-card.md`](template-system-card.md), [`dev-security/standard-developer-security-requirements.md`](../dev-security/standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](../dev-security/standard-devops-security-requirements.md), [`dev-security/standard-software-evaluation-acceptance-and-lifecycle.md`](../dev-security/standard-software-evaluation-acceptance-and-lifecycle.md), [`operations/standard-production-security-requirements.md`](../operations/standard-production-security-requirements.md), [`ai/standard-ai-human-oversight.md`](standard-ai-human-oversight.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md), [`dev-security/procedure-secure-code-review.md`](../dev-security/procedure-secure-code-review.md), [`dev-security/guideline-ai-coding-assistant-security.md`](../dev-security/guideline-ai-coding-assistant-security.md), [`ai/matrix-etsi-sai-baseline-alignment.md`](matrix-etsi-sai-baseline-alignment.md), [`ai/procedure-ai-model-lifecycle-management.md`](procedure-ai-model-lifecycle-management.md)\
 **Classification:** Public\
 **Category:** AI Governance\
 **Review Frequency:** 6 to 12 months and upon material AI framework or regulatory change\
@@ -212,7 +212,7 @@ Approved AI coding tools:
 
 Approval of a tool, or an exception for one, does not by itself allow data to be sent to it: DATA-SEC-01 and P-16 decide that, also where the tool uses a model in the organization's own cloud account.
 
-Use of other AI coding tools, including public web interfaces, to generate code for production systems requires a formal exception per the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) §4.2.2 risk-tier pathway.
+Use of other AI coding tools, including public web interfaces, for work on organizational systems or with organizational code, data, or credentials, whether or not the code is meant for production, requires a formal exception per the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md) §4.2.2 risk-tier pathway.
 
 ### 9.2 Secure coding rules deployment
 
@@ -238,7 +238,7 @@ External rule repositories referenced by the AIQT project (https://aiqt.ai) are 
 
 ### 9.3 AI-generated code requirements
 
-**DEVSEC-AI-01:** All AI-generated code must include AI attribution disclosure in the commit message or inline comment identifying the tool and model version.
+**DEVSEC-AI-01:** All AI-generated code must include AI attribution disclosure in the commit message or inline comment identifying the tool and model version. Where AI generated material portions of a change, the author also declares this in the change description and confirms that a human has reviewed the output, as the [Secure Code Review Procedure](../dev-security/procedure-secure-code-review.md) requires.
 
 **DEVSEC-AI-02:** AI-generated code passes the same CI/CD security gates as human-written code. No exemptions.
 
@@ -265,7 +265,7 @@ External rule repositories referenced by the AIQT project (https://aiqt.ai) are 
 | Observability | Distributed tracing on every agent run |
 | SLOs | Latency and availability thresholds defined for all AI services |
 
-**Framework anchors.** These controls align with NIST SP 800-218A PW.4.4 (verify the integrity, provenance, and security of acquired AI components, and scan them for vulnerabilities and malicious content before use; DEVSEC-AI-04) and RV.1.1 (weekly CVE scanning of pinned AI dependencies) and with ETSI EN 304 223 V2.1.1 Provision 5.2.2-3 (dedicated development and model-tuning environments backed by technical controls for separation and least privilege; Principle 6).
+**Framework anchors.** These controls align with NIST SP 800-218A PW.4.4 (verify the integrity, provenance, and security of acquired AI components, and scan them for vulnerabilities and malicious content before use; DEVSEC-AI-04) and RV.1.1 (weekly CVE scanning of pinned AI dependencies) and with ETSI EN 304 223 V2.1.1 Provision 5.2.2-3 (dedicated development and model-tuning environments backed by technical controls for separation and least privilege; Principle 6). That provision is met in part only: no control of this standard requires dedicated environments for tuning (row 5.2.2-3 of the [ETSI alignment matrix](matrix-etsi-sai-baseline-alignment.md)).
 
 ---
 
@@ -306,7 +306,7 @@ External rule repositories referenced by the AIQT project (https://aiqt.ai) are 
 
 **AGENT-SEC-14:** Code-executing agents must run in an isolated sandbox with no network access except to explicitly allow-listed endpoints and no persistence between sessions.
 
-**AGENT-SEC-15:** Goal stability must be tested across multi-turn agent sessions. The test exercises whether sustained pressure (prolonged context, sequential tool feedback, chained intermediate objectives, role-play framing) causes the agent to pursue a different objective from the one authorized at session start. Goal-stability tests are part of the adversarial test suite per §22; failures are P1 or P2 incidents per the AI Incident Response Plan depending on production exposure.
+**AGENT-SEC-15:** Goal stability must be tested across multi-turn agent sessions. The test exercises whether sustained pressure (prolonged context, sequential tool feedback, chained intermediate objectives, role-play framing) causes the agent to pursue a different objective from the one authorized at session start. Goal-stability tests are part of the adversarial test suite per §22; a failure of an agent in live use is a P1 or P2 incident per the [AI Incident Response Plan](plan-ai-incident-response.md); before live use, it is P3 and blocks the release.
 
 **AGENT-SEC-16:** Inter-agent communications must be authenticated and the receiving agent must validate the content shape before treating any portion as instruction. Specifically: an agent receiving output from another agent treats that output as Untrusted (per Trust zones §3), validates against schema before downstream use, and does not infer caller identity from content. Channel-level authentication (signed messages, mutual TLS in mesh deployments, signed envelopes with verified claims) is mandatory between any two agents that propagate authority.
 
@@ -492,7 +492,7 @@ External rule repositories referenced by the AIQT project (https://aiqt.ai) are 
 
 The control is informed by the byte-level scanning patterns established by open-source tools modelscan (Apache-2.0), picklescan (MIT, the engine used by Hugging Face Hub-side scanning), and fickling (LGPL-3.0, pickle decompiler and symbolic tracer). Tool choice is at the organization's discretion; the deny-list categories above are the minimum coverage. The scanner must produce a machine-readable report retained alongside the model registry entry.
 
-**Framework anchors.** These controls align with NIST SP 800-218A: PW.4.4 (acquired-model provenance, checksum verification and adoption scanning; SUPPLY-SEC-04, SUPPLY-SEC-05 and SUPPLY-SEC-07), RV.1.1 and RV.2.2 (known-CVE scanning of AI dependencies on every build and formal risk acceptance for an unresolved High; SUPPLY-SEC-02), PS.3.2 (provenance data via a software bill of materials and Supply-chain Levels for Software Artifacts; SUPPLY-SEC-03), and PW.3.2 (track data provenance; SUPPLY-SEC-06); and with ETSI EN 304 223 V2.1.1 Provision 5.2.3-1 (secure software supply-chain processes; Principle 7) and Provision 5.2.4-1.2 (cryptographic hashes for released model components; Principle 8). Where the organization holds model weights it has not publicly released, the EU GPAI Code of Practice (Safety and Security Chapter, July 2025), the Article 56 co-regulatory instrument for demonstrating Article 55 compliance, provides an authoritative control catalogue in its Commitment 6 and Appendix 4: encryption of unreleased model parameters at rest and in transit (at least 256-bit) with keys stored on a Trusted Platform Module (TPM) and decryption only to non-persistent memory (Appendix 4.2; anchors SUPPLY-SEC-05 and P-07), hardened and rate-limited interface access (Appendix 4.3), and insider-threat controls including model sandboxing and training-data tamper checks (Appendix 4.4; anchors SUPPLY-SEC-06). Adherence to the Code is voluntary for providers of general-purpose AI models with systemic risk, but it is the primary co-regulatory route to demonstrate Article 55 compliance (a non-adhering provider must show alternative adequate means); the organization applies these as the expectation it holds a systemic-risk provider to, and as direct obligations if its own model reaches that scale.
+**Framework anchors.** These controls align with NIST SP 800-218A: PW.4.4 (acquired-model provenance, checksum verification and adoption scanning; SUPPLY-SEC-04, SUPPLY-SEC-05 and SUPPLY-SEC-07), RV.1.1 and RV.2.2 (known-CVE scanning of AI dependencies on every build and formal risk acceptance for an unresolved High; SUPPLY-SEC-02), PS.3.2 (provenance data via a software bill of materials and Supply-chain Levels for Software Artifacts; SUPPLY-SEC-03), and PW.3.2 (track data provenance; SUPPLY-SEC-06); and with ETSI EN 304 223 V2.1.1 Provision 5.2.3-1 (secure software supply-chain processes; Principle 7) and Provision 5.2.4-1.2 (cryptographic hashes for released model components; Principle 8). Provision 5.2.4-1.2 is met in part only: SUPPLY-SEC-05 checks the checksum of a provider, but no control here requires the organization to release hashes for its own models (row 5.2.4-1.2 of the [ETSI alignment matrix](matrix-etsi-sai-baseline-alignment.md)). Where the organization holds model weights it has not publicly released, the EU GPAI Code of Practice (Safety and Security Chapter, July 2025), the Article 56 co-regulatory instrument for demonstrating Article 55 compliance, provides an authoritative control catalogue in its Commitment 6 and Appendix 4: encryption of unreleased model parameters at rest and in transit (at least 256-bit) with keys stored on a Trusted Platform Module (TPM) and decryption only to non-persistent memory (Appendix 4.2; anchors SUPPLY-SEC-05 and P-07), hardened and rate-limited interface access (Appendix 4.3), and insider-threat controls including model sandboxing and training-data tamper checks (Appendix 4.4; anchors SUPPLY-SEC-06). Adherence to the Code is voluntary for providers of general-purpose AI models with systemic risk, but it is the primary co-regulatory route to demonstrate Article 55 compliance (a non-adhering provider must show alternative adequate means); the organization applies these as the expectation it holds a systemic-risk provider to, and as direct obligations if its own model reaches that scale.
 
 ---
 
@@ -503,7 +503,7 @@ Every CI/CD pipeline for AI-enabled systems must include the following gates in 
 | Gate | Tool | Failure Condition |
 | --- | --- | --- |
 | Secret scanning (AI API key patterns) | gitleaks + custom AI patterns | Any secret detected → fail |
-| SAST with AI-specific rules | Semgrep with AI-security rule packs (community LLM-pattern rules; Semgrep Pro AI rules where licensed). Note: Semgrep takes YAML or registry rule configs, not Markdown; the Claude Code context-rules pack (e.g., TikiTribe's `rules/_core/` markdown files) is a different artefact type and does not function as a Semgrep config. | Critical or High → fail |
+| SAST with AI-specific rules | Semgrep with AI-security rule packs (community LLM-pattern rules; Semgrep Pro AI rules where licensed). Note: Semgrep takes YAML or registry rule configs, not Markdown; the pinned AIQT rule files in `.claude/rules/` are Markdown for the coding assistant and do not work as a Semgrep config; the last gate in this table checks that they are present. | Critical or High → fail |
 | Dependency audit | pip-audit or npm audit | Critical CVE → fail; High CVE → fail (14-day tracked-exception remediation target; production release requires formal risk acceptance) |
 | SBOM generation | syft or cdxgen | Must generate and archive every build |
 | Prompt linting | Custom rules or promptfoo | Format violations, missing delimiters, hardcoded secrets → fail |
@@ -633,6 +633,8 @@ The adversarial test suite must cover the categories defined in the AI Adversari
 - the organization checks the settings in the account, not only the contract; a setting found wrong stops the use until it is mended;
 - the approval names the data, the model, the account, and the region, ends after at most one year, is logged in the exception register, and falls away when one of these four changes.
 
+For the second exception, in an area that the CISO runs or is responsible for, the CISO's superior approves with the CIO in place of the CISO; if the CIO is that superior, the next level up does.
+
 The data stays Restricted, and neither exception lifts any other ban. For personal data, the privacy rules apply as well, among them DATA-SEC-02 and DATA-SEC-03.
 
 **DATA-SEC-02:** A Privacy Impact Assessment is mandatory before deploying any AI system that processes personal data in a new way. See Privacy Management Programme.
@@ -661,7 +663,7 @@ The data stays Restricted, and neither exception lifts any other ban. For person
 
 **MODEL-GOV-01:** Each deployed model must have a Model Registry entry documenting: model name and version, provider, deployment date, use case, data types processed, data residency status, content filter configuration, and approved-for-production status. See AI Risk Register.
 
-**MODEL-GOV-02:** Model version changes in production are treated as High-risk changes (joint CISO and CIO approval plus CAB review per the change management procedure), a stricter classification this standard applies beyond that procedure's section 1 criteria. A change that meets the change management procedure's Emergency criteria (an unplanned change required to resolve or prevent a critical service outage or active security incident) follows that procedure's Emergency path for the immediate action (CIO or equivalent authorization before implementation, retrospective change record and CAB review), and its permanent follow-up is submitted as a High-risk change.
+**MODEL-GOV-02:** Model version changes in production are treated as High-risk changes (joint CISO and CIO approval plus CAB review per the change management procedure), a stricter classification this standard applies beyond that procedure's section 1 criteria. A version change that is material ("Material change thresholds" in the [AI Governance and Risk Framework](framework-ai-governance-and-risk.md)) also needs the approval of the AI Governance Council before it is made; the CIO proposes it and carries it out. A change that meets the change management procedure's Emergency criteria (an unplanned change required to resolve or prevent a critical service outage or active security incident) follows that procedure's Emergency path for the immediate action (CIO or equivalent authorization before implementation, retrospective change record and CAB review), and its permanent follow-up is submitted as a High-risk change and, where it is material, to the council.
 
 **MODEL-GOV-03:** Model performance and behaviour drift must be monitored. Significant output distribution changes must trigger alert and human review.
 
@@ -698,7 +700,7 @@ The data stays Restricted, and neither exception lifts any other ban. For person
 
 When an AI security incident is declared, the following steps apply in addition to the standard Incident Response Procedure:
 
-- Immediately isolate the affected AI endpoint before diagnosing.
+- Immediately isolate the affected AI endpoint before diagnosing. Sections 2.2 and 5.1 of the [Security Incident Response Procedure](../security/procedure-security-incident-response.md) say who directs this; in an attack, the SOC lead on duty decides at once. Where safety or care depends on the system, or may depend on it, Case B in section 2.2 comes first. Outside an attack, where running on is the greater danger to people, whoever can reach the switch stops the system at once, without asking (section 6A.1, row 1, of the [AI Model Lifecycle Management Procedure](procedure-ai-model-lifecycle-management.md)).
 - Preserve conversation logs before any TTL expiry or log rotation.
 - Do not reproduce adversarial inputs against the production system.
 - Assess blast radius: what data was accessible, what tools were available, what actions occurred.
@@ -721,6 +723,8 @@ When an AI security incident is declared, the following steps apply in addition 
 
 **AUTON-SEC-03:** Actions pre-approved as autonomous must be documented in the agent's governance document, reviewed by the security team, and reassessed quarterly.
 
+**Stop from outside the agent.** Every agent can be stopped at once by a person and then goes to a safe state, as section 4.4 of the [AI Human-Oversight Standard](standard-ai-human-oversight.md) requires; that section also asks for a test of this path, and section 5 there for the record of the test. The stop does not depend on the agent: it acts in the system boundary (section 35), so an agent that ignores its instructions is stopped too.
+
 ---
 
 ## 31. Secure agent orchestration
@@ -737,7 +741,7 @@ When an AI security incident is declared, the following steps apply in addition 
 
 **ORCH-SEC-06 (Workflow automation):** Workflow automation actions inserting AI-generated output into database records, document stores, or email must validate AI output against a defined schema before insertion.
 
-**ORCH-SEC-07 (Workflow automation):** AI-generated email content must be reviewed by a human before sending unless the content is classified as low-risk, tightly constrained, and that classification is documented.
+**ORCH-SEC-07 (Workflow automation):** AI-generated email content must be reviewed by a human before sending, whatever its risk class: principle P-05 in section 4 allows no exception for sending email.
 
 ---
 
@@ -765,7 +769,7 @@ AI-driven penetration testing and offensive security agents (PentestGPT, PentAGI
 
 **OFFAI-SEC-03:** AI-driven offensive tools that integrate with CI/CD pipelines (for example, Strix's GitHub Actions integration) execute under a dedicated service identity with PAM-vaulted credentials per the developer-security DevOps requirements. The service identity has explicit allow-list scope; it does not run against production targets except under authorized engagements.
 
-**OFFAI-SEC-04:** AI-driven offensive tool runs produce auditable evidence of every action taken. The audit log includes target host, action class, parameters (sanitized where they may contain secrets), result, and timestamp. The log is forwarded to the SIEM with retention per the logging and monitoring standard.
+**OFFAI-SEC-04:** AI-driven offensive tool runs produce auditable evidence of every action taken. The audit log includes target host, action class, a hash of the parameters in place of their values (section 20 of this standard and section 6.6 of the AI Access and Agent Permissions Standard), result, and timestamp. The log is forwarded to the SIEM with retention per the logging and monitoring standard.
 
 **OFFAI-SEC-05:** AI-driven offensive tools that send organizational target details, code, or data to vendor LLM backends are subject to DATA-SEC-01 and to the vendor-telemetry inventory and data-residency controls in the AI Coding Assistant Security Guideline. Where the engagement covers regulated data or in-scope-of-regulation targets, the tool's data-handling posture must satisfy the regulatory regime before use.
 
@@ -785,7 +789,7 @@ AI-driven penetration testing and offensive security agents (PentestGPT, PentAGI
 
 Compliance with this standard is verified through: CI/CD pipeline gate results (automated, per commit); pre-production security checklist gate (per deployment); quarterly security review of AI systems (manual); red team evaluation per §23 before production go-live and annually thereafter; and red team evaluation per §23 before each release of an AI system classified High under the organizational AI risk classification.
 
-Any AI system found non-compliant with a Critical or High requirement must be remediated within the timeframes defined in the Production Security Requirements Standard. Continued operation requires an explicit risk acceptance per [`risk/procedure-risk-acceptance.md`](../risk/procedure-risk-acceptance.md) (approved by the acceptance authority for the residual risk level; High or Critical routes to the Executive Committee or Board Risk Committee), documented as a risk-acceptance record per that procedure and cross-referenced to any related exception register entry.
+Any AI system found non-compliant with a Critical or High requirement must be remediated within the times that section 2 of the [Vulnerability Management Procedure](../security/procedure-vulnerability-management.md) sets for a finding of the same severity. Continued operation requires an explicit risk acceptance per [`risk/procedure-risk-acceptance.md`](../risk/procedure-risk-acceptance.md) (approved by the acceptance authority for the residual risk level; High or Critical routes to the Executive Committee or Board Risk Committee), documented as a risk-acceptance record per that procedure and cross-referenced to any related exception register entry.
 
 This standard is reviewed and updated at minimum annually, or when any of the following occurs: a new confirmed AI threat technique affects deployed AI surface; a significant new AI capability is introduced; OWASP LLM Top 10 or NIST AI RMF is materially updated; or an AI security incident occurs.
 

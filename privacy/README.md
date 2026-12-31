@@ -2,8 +2,8 @@
 
 **Document Title:** Privacy Domain README\
 **Document Type:** Register\
-**Version:** 1.2.21\
-**Date:** 2026-10-28\
+**Version:** 1.2.22\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](../README.md), [`governance/register-document-index-and-classification.md`](../governance/register-document-index-and-classification.md), [`security/policy-information-security.md`](../security/policy-information-security.md)\
@@ -101,7 +101,7 @@ This directory contains privacy governance artefacts covering data protection po
 
 The privacy domain covers:
 
-- **Privacy governance**: programme charter, Data Protection Officer accountability, privacy-by-design requirements, regulatory obligations by jurisdiction.
+- **Privacy governance**: programme charter, accountability of the Executive Committee, advice and checks of the Data Protection Officer, privacy-by-design requirements, regulatory obligations by jurisdiction.
 - **Data governance**: data quality, lineage, classification, and lifecycle management.
 - **Privacy impact assessment**: PIA/AI-IA process, cross-border transfer assessment, children's data safeguards.
 - **Data subject rights**: access, correction, deletion, portability, objection, and restriction request handling.

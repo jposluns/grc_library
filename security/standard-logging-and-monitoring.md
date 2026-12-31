@@ -2,8 +2,8 @@
 
 **Document Title:** Logging and Monitoring Standard\
 **Document Type:** Standard\
-**Version:** 1.5.0\
-**Date:** 2026-12-29\
+**Version:** 1.6.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md), [`governance/register-digital-trust-and-assurance-metrics.md`](../governance/register-digital-trust-and-assurance-metrics.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md), [`security/standard-monitoring-integrity-and-coverage.md`](standard-monitoring-integrity-and-coverage.md)\
@@ -71,6 +71,8 @@ Sector-conditional roles (for example, a BASC Regional Compliance Officer who ov
 - Source and destination identifiers (IP, hostname, process ID, or user ID).
 - Result or status code.
 - Identity of the initiating user or system component.
+
+Exception: a field that would reveal special-category data about a person, such as which clinic's page they opened, is masked, suppressed, or left out, as section 5.2 of the [Network Telemetry and Deep Packet Inspection Privacy Controls Standard](../privacy/standard-network-telemetry-and-dpi-controls.md) sets. The exception covers exactly these fields, and each use of it is recorded.
 
 4.1.3 Logs for cloud or AI systems must include provider identifiers, API actions, and model inference events.
 

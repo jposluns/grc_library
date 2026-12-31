@@ -3,8 +3,8 @@
 generated output) while the staged .claude/skills/corpus-management/data/taxonomy.yml, governance/portal.md or governance/maturity-scorecard.md is out of sync.
 
 Why a git hook. Gate 33 (.claude/skills/corpus-management/tools/build-taxonomy.py --check and .claude/skills/corpus-management/tools/build-portal.py --check) finds a stale
-generated output only when the audit suite runs, after the commit: twice on 2026-10-03, in the
-earlier repository, a Version or Date change was committed without the regenerated outputs.
+generated output only when the audit suite runs, after the commit: twice on 2026-10-03,
+a Version or Date change was committed without the regenerated outputs.
 git runs pre-commit inside every commit, in the committing worktree, with the index being
 committed, however the command was spelled.
 

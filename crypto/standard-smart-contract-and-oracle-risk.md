@@ -2,8 +2,8 @@
 
 **Document Title:** Smart-Contract and Oracle Risk Standard\
 **Document Type:** Standard\
-**Version:** 0.0.3\
-**Date:** 2026-09-29\
+**Version:** 0.1.0\
+**Date:** 2026-12-31\
 **Owner:** Crypto-Asset Governance Approver\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`crypto/README.md`](README.md), [`crypto/framework-crypto-asset-governance.md`](framework-crypto-asset-governance.md), [`crypto/register-crypto-asset-inventory.md`](register-crypto-asset-inventory.md), [`crypto/standard-crypto-asset-service-provider-vetting.md`](standard-crypto-asset-service-provider-vetting.md), [`crypto/standard-digital-asset-custody.md`](standard-digital-asset-custody.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md), [`dev-security/policy-secure-development-and-engineering.md`](../dev-security/policy-secure-development-and-engineering.md), [`security/standard-threat-modelling.md`](../security/standard-threat-modelling.md)\
@@ -36,7 +36,7 @@ The deployment decision explicitly accounts for the append-only nature of a dist
 
 ### 3.3 Upgrade and change governance
 
-Any upgrade, migration, proxy-pattern change, parameter change, or pause or termination of a deployed contract has a named change authority, an approval, and a record, and is treated as an organizational control the domain exercises over the contracts it deploys. A contract that exposes an upgrade or administrative mechanism records who holds that authority and how its use is controlled; a contract that is genuinely immutable records that it has no such mechanism.
+Any upgrade, migration, proxy-pattern change, parameter change, or pause or termination of a deployed contract has a named change authority, an approval, and a record, and is treated as an organizational control the domain exercises over the contracts it deploys. A contract that exposes an upgrade or administrative mechanism records who holds that authority and how its use is controlled; a contract that is genuinely immutable records that it has no such mechanism. Where a contract exposes such a mechanism, at least two people sign each change, the change takes effect only after a delay, and an emergency stop works at once.
 
 ### 3.4 Oracle and external-data-feed dependency
 

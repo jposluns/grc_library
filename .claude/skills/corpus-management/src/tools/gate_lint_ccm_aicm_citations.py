@@ -316,8 +316,8 @@ def scan_file(path: Path) -> list[Finding]:
                 # where each row names its framework in a cell (e.g.
                 # "| CSA CCM v4.1 | IAM-15: <title> |"), the code+title sit in the
                 # cell AFTER the framework-label cell, so Check 2's ROW_RE (code in
-                # the FIRST cell) never sees them. This catches a class found in the
-                # earlier repository: a code whose cited title shares NO content word
+                # the FIRST cell) never sees them. This catches a class found in the past:
+                # a code whose cited title shares NO content word
                 # with the catalogue control title (GRC-01 "Governance Program" cited
                 # as "Risk Management Framework"). EXEMPTION (domain-name-as-title):
                 # a title that renders the code's DOMAIN name rather than the control

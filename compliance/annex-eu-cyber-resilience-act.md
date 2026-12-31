@@ -2,8 +2,8 @@
 
 **Document Title:** EU Cyber Resilience Act Annex\
 **Document Type:** Annex\
-**Version:** 0.2.0\
-**Date:** 2026-12-30\
+**Version:** 0.3.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/README.md`](README.md), [`compliance/annex-nis-2-implementation.md`](annex-nis-2-implementation.md), [`dev-security/standard-software-composition-analysis.md`](../dev-security/standard-software-composition-analysis.md)\
@@ -80,7 +80,7 @@ The hours run from awareness: reasonable certainty after an immediate first chec
 3. without an EU establishment: that of your representative, importer, or distributor, in that order (the one with most products);
 4. where most users are.
 
-**Who:** in this library, the Chief Information Security Officer or a deputy named in advance. The Security Operations Centre tells the Chief Information Security Officer at once of an actively exploited vulnerability in your product. Without Legal Counsel's approval 12 hours before a time limit ends, the Chief Information Security Officer sends the report without it (sections 6.1 and 6.2 of the [Security Incident Response Procedure](../security/procedure-security-incident-response.md)).
+**Who:** in this library, the Chief Information Security Officer or a deputy named in advance. The Security Operations Centre tells both at once, at night and on weekends too, of an actively exploited vulnerability in your product. Without Legal Counsel's approval 12 hours before a time limit ends, the Chief Information Security Officer or the deputy sends the report without it, at night and on weekends too (sections 6.1 and 6.2 of the [Security Incident Response Procedure](../security/procedure-security-incident-response.md)).
 
 **Sensitive reports:** if you ask, the CSIRT may exceptionally delay passing your report to other countries, for example when a fix is due within 72 hours (Article 16(2); Delegated Regulation (EU) 2026/881, Article 3(a)).
 

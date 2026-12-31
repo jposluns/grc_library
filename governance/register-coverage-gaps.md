@@ -2,8 +2,8 @@
 
 **Document Title:** Coverage Gap Analysis Register\
 **Document Type:** Register\
-**Version:** 1.3.0\
-**Date:** 2026-12-30\
+**Version:** 1.4.0\
+**Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/register-document-index-and-classification.md`](register-document-index-and-classification.md), [`governance/register-canonical-citations.md`](register-canonical-citations.md), [`governance/register-glossary.md`](register-glossary.md), [`README.md`](../README.md), [`.working/TODO.md`](../.working/TODO.md)\
@@ -132,7 +132,7 @@ The library currently covers four trusted-trader programmes: BASC, US CTPAT, UK 
 
 | Jurisdiction / regulation | Coverage | Status | Planned target | Notes |
 | --- | --- | --- | --- | --- |
-| US HIPAA + HITECH | Substantive | In library | n/a | Dedicated US operational overlay [`compliance/healthcare/annex-healthcare-united-states.md`](../compliance/healthcare/annex-healthcare-united-states.md) (Security/Privacy/Breach/Enforcement rule-by-rule, pointing to the NIST SP 800-66r2 crosswalk without its tables), the [HIPAA operational procedure](../compliance/healthcare/procedure-hipaa-operational-compliance.md), and the sector annex overview. Not yet covered: the final Privacy Rule of 19 November 2026 (91 FR 74848; effective 19 January 2027, compliance by 19 July 2027), which, among other changes, cuts the time to act on an access request from 30 to 15 calendar days; see the US HIPAA row of the [canonical citations register](register-canonical-citations.md) |
+| US HIPAA + HITECH | Substantive | In library | n/a | Dedicated US operational overlay [`compliance/healthcare/annex-healthcare-united-states.md`](../compliance/healthcare/annex-healthcare-united-states.md) (Security/Privacy/Breach/Enforcement rule-by-rule, pointing to the NIST SP 800-66r2 crosswalk without its tables), the [HIPAA operational procedure](../compliance/healthcare/procedure-hipaa-operational-compliance.md), and the sector annex overview. Both the operational overlay and the procedure cover the final Privacy Rule of 19 November 2026 (91 FR 74848; effective 19 January 2027, compliance by 19 July 2027), which, among other changes, cuts the time to act on an access request from 30 to 15 calendar days; see the US HIPAA row of the [canonical citations register](register-canonical-citations.md) |
 | EU MDR / IVDR | Referenced | Planned | TODO backlog: healthcare country regulator overlays |  |
 | UK NHS DSPT | Partial | Planned | TODO backlog: healthcare country regulator overlays | Healthcare-annex regime row plus a dedicated NHS DSPT mapping section (the 10 National Data Guardian standards mapped to library documents); the dedicated overlay remains the gap |
 | Canada PHIPA and provincial frameworks | Referenced | Planned | TODO backlog: healthcare country regulator overlays | Healthcare-annex Canada regime rows name PHIPA and the provincial frameworks (Alberta PIPA and HIA, Manitoba and Nova Scotia PHIA); no operational mapping yet |

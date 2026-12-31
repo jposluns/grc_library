@@ -2,11 +2,11 @@
 
 **Document Title:** AI Audit Procedure\
 **Document Type:** Procedure\
-**Version:** 1.3.1\
-**Date:** 2026-12-30\
+**Version:** 1.4.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
-**Related Documents:** [`ai/charter-ai-governance-council.md`](charter-ai-governance-council.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md), [`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md), [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md)\
+**Related Documents:** [`ai/charter-ai-governance-council.md`](charter-ai-governance-council.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md), [`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md), [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md), [`ai/policy-ai-compliance.md`](policy-ai-compliance.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md)\
 **Classification:** Public\
 **Category:** AI Governance\
 **Review Frequency:** Annual and upon material AI framework or regulatory change\
@@ -24,7 +24,7 @@ This procedure defines the process for planning, executing, reporting, and follo
 
 ## Scope
 
-Applies to all AI systems in the AI System Inventory, including production AI models, automated decision-making systems, and generative AI tools. AI audits may be conducted internally by Internal Audit or the AIGC (the AIGC never audits a system that it approved), or externally by approved third-party auditors. High-risk AI systems are audited by an independent third party at least annually ([`ai/policy-ai-compliance.md`](policy-ai-compliance.md) Section 8.2). Where an external audit takes the form of a third-party ISO/IEC 42001:2023 AIMS certification, the external certification body operates under ISO/IEC 42006:2025 (impartiality and no consulting, auditor competence and qualification, audit time, and the two-stage certification audit); those requirements bind the certification body, not the organization's internal auditors.
+Applies to all AI systems in the AI System Inventory, including production AI models, automated decision-making systems, and generative AI tools. AI audits are conducted internally by Internal Audit, or externally by approved third-party auditors. The AIGC can order audits ("Scope of authority" in its [charter](charter-ai-governance-council.md)), but makes none itself. High-risk AI systems are audited by an independent third party at least annually ([`ai/policy-ai-compliance.md`](policy-ai-compliance.md) Section 8.2). Where an external audit takes the form of a third-party ISO/IEC 42001:2023 AIMS certification, the external certification body operates under ISO/IEC 42006:2025 (impartiality and no consulting, auditor competence and qualification, audit time, and the two-stage certification audit); those requirements bind the certification body, not the organization's internal auditors.
 
 In an internal audit, an auditor (including an external auditor or peer reviewer engaged to supplement the internal audit function) must not audit any area, process, or control for which they hold direct operational responsibility, as [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 2.3 a states, and an auditor who identifies a potential conflict of interest must disclose it to the CAE/GRC Programme Manager before fieldwork commences, as [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 2.3 c states. As [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md) Section 4.3.2 states, auditors must not audit activities where they hold operational responsibility. The CAE/GRC Programme Manager reassigns the engagement if a material conflict exists, as that standard's Section 2.3 c states, and confirms each assigned auditor's independence before each internal audit engagement, as [`compliance/procedure-audit-planning.md`](../compliance/procedure-audit-planning.md) Section 2.3 states. The auditor also meets the independence that [`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md) Section 2.3 sets for the system under review, including that section's provision on a notified-body assessment, and, for an Audit Tier 1 system, the full technical audit by independent auditor that the framework's Section 3 sets.
 
@@ -54,7 +54,7 @@ In an internal audit, an auditor (including an external auditor or peer reviewer
 - Material changes since last audit.
 - Regulatory requirements.
 
-1.3 The annual AI audit plan is approved by the AIGC and reported to the ERC.
+1.3 The annual AI audit plan is approved by the AIGC and reported to the ERC. Its internal audits are also part of the Annual Audit Plan that the Board Audit Committee approves ([`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 4.1).
 
 ---
 
@@ -73,7 +73,7 @@ In an internal audit, an auditor (including an external auditor or peer reviewer
 
 ## 3. Evidence collection
 
-3.1 Auditors collect the evidence that [`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md) Section 4 catalogues for the system's audit tier and, where they apply, also the following items, together with any further evidence needed for the evidence to be sufficient, appropriate, and relevant to support audit conclusions, as [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 8.1 requires:
+3.1 Gaps that the pre-audit documentation review finds in the evidence are recorded as preliminary findings and closed before the audit goes on, unless the auditor finds that a compensating assessment is adequate ([`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md) Sections 4 and 5.2, with 10 business days for the AI System Owner). Auditors collect the evidence that [`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md) Section 4 catalogues for the system's audit tier and, where they apply, also the following items, together with any further evidence needed for the evidence to be sufficient, appropriate, and relevant to support audit conclusions, as [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 8.1 requires:
 - Model documentation (Model Card, AI Impact Assessment, Training Data Record).
 - Validation reports and test results.
 - Bias and fairness testing outputs.
@@ -110,7 +110,7 @@ In an internal audit, an auditor (including an external auditor or peer reviewer
 
 5.3 The lead auditor prepares the final AI Audit Report and the CAE/GRC Programme Manager reviews and approves it, as [`compliance/procedure-audit-planning.md`](../compliance/procedure-audit-planning.md) Section 8.3 states. The lead auditor issues the final AI Audit Report within 10 business days of fieldwork completion, which the CAE/GRC Programme Manager may extend to 15 business days with documented rationale where the management-response window makes the 10-business-day target infeasible, per [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 6.8. The final report is submitted to the AIGC and distributed to the auditee and domain owner (per [`compliance/procedure-audit-planning.md`](../compliance/procedure-audit-planning.md) Section 8.3), the CAE/GRC Programme Manager, the CISO (for security and privacy audits), and the ERC, per that Section 6.8. The final report of an external AI audit is also submitted to the AIGC, which reviews audit findings, as [`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md) Section 2.1 states.
 
-5.4 Reports are retained for a minimum of 7 years from the date of the final report, or 5 years after the associated system's decommission, whichever is longer, in the compliance document repository, per the audit-records floor in [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md) Section 4.7.1 and the AI audit reports row of the retention schedule ([`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md)). Audit working papers, evidence artefacts, draft findings, and management responses are retained for a minimum of 7 years from the date of the final report, per [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 8.3.
+5.4 Reports are retained for a minimum of 7 years from the date of the final report, or 5 years after the associated system's decommission, whichever is longer, in the compliance document repository, per the audit-records floor in [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md) Section 4.7.1 and the AI audit reports row of the retention schedule ([`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md)). Audit working papers, evidence artefacts, draft findings, and management responses are retained for a minimum of 7 years from the date of the final report, per [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 8.3, or for 5 years after the associated system's decommission, whichever is longer, per the AI Systems row in Section 5.1 of [`governance/standard-records-retention-and-destruction.md`](../governance/standard-records-retention-and-destruction.md). CAPA records are kept for 7 years after closure, per their row of the retention schedule.
 
 **Report contents** (including the final-report contents of [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 6.8):
 - Audit identification details (scope, dates, audit team, auditee).
@@ -140,7 +140,7 @@ In an internal audit, an auditor (including an external auditor or peer reviewer
 
 6.5 Internal Audit confirms with objective evidence that the repair is done and effective. The GRC Programme Manager then closes the CAPA or, where that manager also heads Internal Audit, the person that [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md) Section 2.1 names does ([`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 7.2). A finding whose risk is accepted is not closed: Section 7.4 there says how it stays open and when it counts as overdue.
 
-6.6 Persistent or unresolved major nonconformities are escalated to the ERC.
+6.6 Persistent or unresolved major nonconformities are escalated to the ERC. The AIGC escalates unresolved material findings to the Board or the appropriate Board committee ([`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md) Section 2.1). Overdue corrective actions follow [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 9.1. A material compliance breach goes to the Chief Compliance Officer and the Audit Committee within two business days ([`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md) Section 4.6.2).
 
 ---
 
