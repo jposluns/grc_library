@@ -2,7 +2,7 @@
 
 **Document Title:** Incident Escalation Matrix\
 **Document Type:** SOP\
-**Version:** 2.2.1\
+**Version:** 2.3.0\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
@@ -82,7 +82,7 @@ Actual contact details (names, numbers, emails) are maintained in the confidenti
 
 **Cutting affected systems off the network:**
 
-- **Who decides:** in an attack, the SOC lead on duty, at once, under [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md) section 2.2. The Incident Commander, the CISO, and the CIO are told at the same time, at any severity; the cut does not wait for them. The same section covers disabling a stolen administrator or service account. Any other isolation needs the direction of the role that holds this authority under that section.
+- **Who decides:** in an attack, the SOC lead on duty, at once, under [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md) section 2.2. The Incident Commander, the CISO, and the CIO are told at the same time, at any severity; the cut does not wait for them. The same section covers disabling a stolen administrator or service account, and says when a security tool may cut a device off by itself and who ends such a cut. Once a week, the SOC lead looks through all laptops and PCs that are still cut off by a tool. Once a month, the CISO looks at all cuts by tools together. Any other isolation needs the direction of the role that holds this authority under that section.
 - **Safety and care:** Case B in that section binds every role that decides. For a system that is part of safety or care, or that may be, the milder cut around it comes first, at once. The system itself is cut off only when a compensating control keeps people from harm and the place has said yes.
 - **Evidence:** it is captured before any containment action that could alter system state, as section 5.1 of that procedure requires. Cutting a system off under section 2.2 does not wait for capture.
 - **OT incident:** [`operations/ot/procedure-ot-incident-response.md`](../operations/ot/procedure-ot-incident-response.md) also governs: safety first (section 3.1), the joint containment decision (section 7.1), the Process Safety Engineer's approval for safety-instrumented systems (section 7.2), evidence during containment (section 7.4), and the plant list (section 7.5).

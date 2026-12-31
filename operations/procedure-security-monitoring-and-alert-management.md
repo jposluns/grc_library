@@ -2,7 +2,7 @@
 
 **Document Title:** Security Monitoring and Alert Management Procedure\
 **Document Type:** Procedure\
-**Version:** 2.1.0\
+**Version:** 2.2.0\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -39,7 +39,7 @@ Effective security monitoring reduces mean time to detect (MTTD) threats, ensure
 
 | Role | Responsibility |
 | --- | --- |
-| **CISO** | Accountable for the security monitoring programme; approves the alert rule catalogue; receives monthly metrics; authorizes changes to critical detection rules. |
+| **CISO** | Accountable for the security monitoring programme; approves the alert rule catalogue; receives monthly metrics; authorizes changes to critical detection rules; approves in advance each trigger on which a security tool may cut an ordinary staff laptop or PC off the network by itself, and once a month looks at all cuts by tools together (section 2.2 of the [Security Incident Response Procedure](../security/procedure-security-incident-response.md)). |
 | **Security Operations Centre (SOC)** | Operates the SIEM; triages and manages alerts; escalates confirmed incidents; maintains dashboards; performs weekly rule tuning; documents all alert dispositions. |
 | **Security Engineering** | Designs and maintains correlation rules and detection logic; maps rules to MITRE ATT&CK; implements SIEM integrations for new log sources; manages AI detection configurations. |
 | **IT Operations** | Ensures that log source connectivity and agent health are maintained; resolves log ingestion failures within defined SLAs; assists with infrastructure-level investigation of alerts. |
@@ -179,7 +179,7 @@ Any alert triaged as a confirmed true positive indicating active compromise, dat
 
 1. Notifies the Incident Commander per the Incident Response Procedure notification chain.
 2. Sets the ITSM ticket to "Escalated: Incident Response."
-3. Preserves SIEM alert context, timeline, and associated log evidence before any containment action is taken. In an attack, a cut under section 2.2 of the [Security Incident Response Procedure](../security/procedure-security-incident-response.md) does not wait for this; where safety or care depends on the system, or may depend on it, Case B in that section comes first.
+3. Preserves SIEM alert context, timeline, and associated log evidence before any containment action is taken. A cut under section 2.2 of the [Security Incident Response Procedure](../security/procedure-security-incident-response.md) does not wait for this; where safety or care depends on the system, or may depend on it, Case B in that section comes first.
 4. Maintains the SIEM alert open and linked to the incident ticket for the duration of the incident.
 
 The CISO is notified immediately for any P1 incident declaration, however the case came in.

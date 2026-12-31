@@ -2,8 +2,8 @@
 
 **Document Title:** Continuous Assurance and Improvement Framework\
 **Document Type:** Framework\
-**Version:** 1.1.10\
-**Date:** 2026-09-25\
+**Version:** 1.1.11\
+**Date:** 2026-12-31\
 **Owner:** GRC Programme Manager\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/procedure-grc-programme-management-and-annual-review.md`](procedure-grc-programme-management-and-annual-review.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md), [`compliance/standard-internal-audit.md`](../compliance/standard-internal-audit.md), [`compliance/procedure-audit-planning.md`](../compliance/procedure-audit-planning.md), [`supply-chain/procedure-supplier-audit.md`](../supply-chain/procedure-supplier-audit.md), [`ai/framework-ai-governance-and-risk.md`](../ai/framework-ai-governance-and-risk.md)\
@@ -178,7 +178,7 @@ Performance data from all assurance activities feed into the Governance Performa
 
 | Framework | Reference | Relevance |
 | --- | --- | --- |
-| ISO 9001:2015 | §10.3: Continual Improvement | Improvement cycle structure |
+| ISO 9001:2026 | §10.1: Continual Improvement | Improvement cycle structure |
 | ISO/IEC 42001:2023 | §9.1: Monitoring, measurement, analysis and evaluation | AI governance maturity KPIs |
 | ISO/IEC 27001:2022 | §10.1: Continual Improvement | Security assurance integration |
 | COBIT 2019 | MEA01: Managed Performance and Conformance Monitoring | Performance governance, digital trust |

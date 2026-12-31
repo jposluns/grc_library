@@ -2,8 +2,8 @@
 
 **Document Title:** Maturity Assessment Methodology Standard\
 **Document Type:** Standard\
-**Version:** 1.1.5\
-**Date:** 2026-10-13\
+**Version:** 1.1.6\
+**Date:** 2026-12-31\
 **Owner:** GRC Programme Manager\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/framework-governance-performance-and-improvement.md`](framework-governance-performance-and-improvement.md), [`governance/template-maturity-self-assessment.md`](template-maturity-self-assessment.md), [`governance/register-digital-trust-and-assurance-metrics.md`](register-digital-trust-and-assurance-metrics.md), [`governance/framework-continuous-assurance-and-improvement.md`](framework-continuous-assurance-and-improvement.md), [`governance/maturity-scorecard.md`](maturity-scorecard.md)\
@@ -190,7 +190,7 @@ This standard is reviewed annually, or on material change to the maturity model 
 | CMMI | Maturity-level model | Lineage of the five-tier maturity ladder |
 | COBIT 2019 | MEA01: Managed Performance and Conformance Monitoring | Governance maturity and performance monitoring |
 | ISO/IEC 42001:2023 | §9.1: Monitoring, measurement, analysis and evaluation | AI governance maturity indicators feed the AI-domain tier |
-| ISO 9001:2015 | §9 to 10: Performance Evaluation and Improvement | Performance evaluation and continual-improvement basis |
+| ISO 9001:2026 | §9 to 10: Performance Evaluation and Improvement | Performance evaluation and continual-improvement basis |
 
 ---
 

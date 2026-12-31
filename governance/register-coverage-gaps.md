@@ -2,7 +2,7 @@
 
 **Document Title:** Coverage Gap Analysis Register\
 **Document Type:** Register\
-**Version:** 1.4.1\
+**Version:** 1.4.2\
 **Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -167,7 +167,7 @@ Regulations and frameworks named in the library but without dedicated operationa
 
 | Instrument | Coverage | Status | Planned target | Notes |
 | --- | --- | --- | --- | --- |
-| ISO 9001 (quality management) | Referenced | Out of scope | n/a | Quality management is outside the library's information-security/GRC scope. The CAPA procedure operationalizes ISO 9001 clauses 10.2 and 10.3 as its primary source, and the library-quality cadence procedure plus further governance documents cite it in framework tables; arguably Partial on the CAPA evidence (the ITIL 4 row's shape), kept at the conservative grade since only two clauses of the QMS are operationalized; dedicated treatment stays out of scope |
+| ISO 9001 (quality management) | Referenced | Out of scope | n/a | Quality management is outside the library's information-security/GRC scope. The CAPA procedure operationalizes ISO 9001 clauses 10.1 and 10.2 as its primary source, and the library-quality cadence procedure plus further governance documents cite it in framework tables; arguably Partial on the CAPA evidence (the ITIL 4 row's shape), kept at the conservative grade since only two clauses of the QMS are operationalized; dedicated treatment stays out of scope |
 | ISO 22301:2019 (business continuity) | Substantive | In library | n/a | Throughout resilience domain |
 | ISO 31000:2018 (risk management) | Substantive | In library | n/a | Throughout risk domain |
 | ISO 14001 (environmental management) | Referenced | Out of scope | n/a | ESG content references it (e.g. the IT-financial-management standard's sustainability crosswalk); not in scope for dedicated treatment |

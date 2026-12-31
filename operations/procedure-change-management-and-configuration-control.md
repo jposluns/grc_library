@@ -2,7 +2,7 @@
 
 **Document Title:** Change Management and Configuration Control Procedure\
 **Document Type:** Procedure\
-**Version:** 2.1.1\
+**Version:** 2.2.0\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -56,7 +56,7 @@ All changes must be classified before submission to the change process.
 | --- | --- | --- | --- |
 | **Standard** | Pre-approved, low-risk, repeatable changes following a documented procedure (e.g., OS patch from approved list, password reset, user provisioning via standard role). | Team Lead | No |
 | **Normal** | Any change not pre-approved that does not meet Emergency or High-risk criteria. | Delegated authority (typically IT Operations Manager) | Yes |
-| **Emergency** | Unplanned change required to resolve or prevent a critical service outage or active security incident. | CIO or equivalent; for cutting a system off the network or disabling a stolen administrator or service account in an attack, the SOC lead on duty under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), wherever this procedure asks for this approval | Retrospective within 5 business days |
+| **Emergency** | Unplanned change required to resolve or prevent a critical service outage or active security incident. | CIO or equivalent; for cutting a system off the network or disabling a stolen administrator or service account in an attack, the SOC lead on duty under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), wherever this procedure asks for this approval; for a cut that a security tool makes by itself under that section, the CISO's approval of the trigger in advance; such a cut needs no change request, no notice under section 4, no review under section 2.6, and no CAB review | Retrospective within 5 business days |
 | **High-risk** | Changes to identity systems, PAM, PKI, production network topology, firewall rule bases, or security monitoring infrastructure. | CISO and CIO (joint approval) | Yes |
 
 **Security monitoring:** a change to a critical detection rule, its threshold included, is High-risk. In an emergency it follows section 4, and no role in the SOC approves it alone (section 9.1 of the [Security Monitoring and Alert Management Procedure](procedure-security-monitoring-and-alert-management.md)).
@@ -90,7 +90,7 @@ The Change Manager reviews the CR for completeness and correct classification. S
 | --- | --- |
 | Standard | Team Lead approves from the standard change catalogue; no CAB required. |
 | Normal | Change Manager confirms completeness; CAB votes at weekly CAB meeting. |
-| Emergency | CIO or equivalent (for cutting a system off or disabling a stolen account in an attack, the SOC lead on duty, see section 1) approves verbally or by written authorization; retrospective CAB held within 5 business days. |
+| Emergency | CIO or equivalent (for cutting a system off or disabling a stolen account in an attack, the SOC lead on duty, and for a security tool's own cut, the CISO in advance, see section 1) approves verbally or by written authorization; retrospective CAB held within 5 business days, but not for a security tool's own cut. |
 | High-risk | CISO and CIO provide written approval; CAB reviews and confirms. |
 
 ### 2.4 Scheduling
@@ -140,7 +140,7 @@ A majority vote approves the change. The CISO holds a veto for changes with unre
 
 ## 4. Emergency change process
 
-Emergency changes follow an accelerated path:
+Emergency changes follow an accelerated path. This section does not apply to a cut that a security tool makes by itself (section 1).
 
 1. CIO or equivalent authorizes the change verbally or in writing.
 2. The change is implemented with all actions logged in real time.

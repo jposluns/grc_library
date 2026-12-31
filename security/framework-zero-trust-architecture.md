@@ -2,8 +2,8 @@
 
 **Document Title:** Zero Trust Architecture Framework\
 **Document Type:** Framework\
-**Version:** 0.1.0\
-**Date:** 2026-12-29\
+**Version:** 0.1.1\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/policy-identity-and-access-management.md`](policy-identity-and-access-management.md), [`security/policy-network-communications-security.md`](policy-network-communications-security.md), [`security/standard-authentication-and-password-management.md`](standard-authentication-and-password-management.md), [`security/standard-privileged-access-management.md`](standard-privileged-access-management.md), [`security/standard-logging-and-monitoring.md`](standard-logging-and-monitoring.md), [`operations/standard-network-security-and-segmentation.md`](../operations/standard-network-security-and-segmentation.md), [`operations/standard-cloud-security-configuration-baseline.md`](../operations/standard-cloud-security-configuration-baseline.md), [`operations/procedure-endpoint-management-and-device-compliance.md`](../operations/procedure-endpoint-management-and-device-compliance.md), [`ai/standard-ai-access-and-agent-permissions.md`](../ai/standard-ai-access-and-agent-permissions.md), [`security/policy-byod.md`](policy-byod.md)\
@@ -114,7 +114,7 @@ The framework adopts a seven-pillar structure, mirroring the DoD Zero Trust Refe
 | Capability | Maturity expectation |
 | --- | --- |
 | Policy as code | Access policy expressed and version-controlled |
-| Automated response | Containment actions automated for defined triggers; gated with human approval where impact is material |
+| Automated response | Containment actions automated for defined triggers; gated with human approval where impact is material; a tool takes a device off the network by itself only as section 2.2 of the [Security Incident Response Procedure](procedure-security-incident-response.md) allows; before any other containment, a person reviews an AI-assisted alert, whatever the impact (section 6.4 of the [Threat Intelligence and SIEM Operations Procedure](../operations/procedure-threat-intelligence-and-siem-operations.md)) |
 | Identity lifecycle automation | Provisioning and deprovisioning automated from the authoritative source |
 | Certificate and secret rotation | Automated; lifecycle integrated with the cryptographic key lifecycle framework |
 | Posture remediation | Automated remediation for common non-compliance patterns |

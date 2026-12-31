@@ -2,8 +2,8 @@
 
 **Document Title:** Google Cloud Platform Hardening Baseline Standard\
 **Document Type:** Standard\
-**Version:** 0.2.0\
-**Date:** 2026-12-30\
+**Version:** 0.2.2\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`dev-security/policy-secure-development-and-engineering.md`](policy-secure-development-and-engineering.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`dev-security/standard-container-and-image-security.md`](standard-container-and-image-security.md), [`dev-security/standard-api-security.md`](standard-api-security.md), [`security/policy-information-security.md`](../security/policy-information-security.md), [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md), [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`security/standard-privileged-access-management.md`](../security/standard-privileged-access-management.md), [`security/framework-zero-trust-architecture.md`](../security/framework-zero-trust-architecture.md)\
@@ -165,7 +165,7 @@ The standard aligns to the CIS Google Cloud Platform Foundations Benchmark and t
 | Threat detection | Security Command Center Premium or Enterprise tier with Threat Detection, Container Threat Detection, and Event Threat Detection enabled |
 | SIEM integration | Findings exported to the organization's SIEM via Pub/Sub or direct sink |
 | Alerting | Critical findings route to the SOC ticketing scheme; on-call paged where required |
-| Response automation | Pre-approved playbooks; automation accountability separated from response decision |
+| Response automation | Pre-approved playbooks; automation accountability separated from response decision; no playbook takes a server or any other cloud resource off the network by itself (section 2.2 of the [Security Incident Response Procedure](../security/procedure-security-incident-response.md)) |
 | Forensic readiness | Snapshot and isolation capabilities tested; chain-of-custody documented per the incident response procedure |
 
 ---

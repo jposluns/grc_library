@@ -2,8 +2,8 @@
 
 **Document Title:** Corrective and Preventive Action (CAPA) Procedure\
 **Document Type:** Procedure\
-**Version:** 1.2.1\
-**Date:** 2026-12-30\
+**Version:** 1.2.2\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/standard-internal-audit.md`](standard-internal-audit.md), [`compliance/procedure-audit-planning.md`](procedure-audit-planning.md), [`compliance/policy-compliance-and-audit-management.md`](policy-compliance-and-audit-management.md)\
@@ -475,7 +475,7 @@ Records are stored in the designated secure GRC document repository. Access is r
 
 | Framework / Standard | Relevant Clause or Section | Mapping |
 |----------------------|---------------------------|---------|
-| ISO 9001:2015 | §10.2 Nonconformity and corrective action; §10.3 Continual improvement | Primary source for corrective and preventive action requirements; this procedure operationalizes these clauses |
+| ISO 9001:2026 | §10.1 Continual improvement; §10.2 Nonconformity and corrective action | Primary source for corrective and preventive action requirements; this procedure operationalizes these clauses |
 | ISO/IEC 27001:2022 | §10.1 Continual improvement; §10.2 Nonconformity and corrective action | ISMS-specific requirements for nonconformity treatment and improvement |
 | ISO 37301:2021 | §10.1 Continual improvement; §10.2 Nonconformity and corrective action | Compliance-management-system requirements to react to nonconformity, determine its causes and whether similar nonconformities exist, implement action, and review corrective-action effectiveness (§3, §4, §6, §7.1, §7.2, §7.5, §9.2, §10, §11) |
 | ISO 19011:2026 | §6.7 Conducting the audit follow-up | Verification of the completion and effectiveness of corrective actions arising from audit findings, including verification as part of a subsequent audit (§5.1 follow-up audit; §7.2 verification; §7.3 re-audit; §7.4 closure of audit-linked CAPAs; §7.5 effectiveness validation) |
