@@ -2,8 +2,8 @@
 
 **Document Title:** What the governing body should ask about the organization's privacy, data protection, cross-border transfers, and breach response\
 **Document Type:** Executive Narrative\
-**Version:** 0.0.3\
-**Date:** 2026-11-12\
+**Version:** 0.1.0\
+**Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](../../privacy/policy-privacy-and-data-governance.md), [`privacy/charter-privacy-management-programme.md`](../../privacy/charter-privacy-management-programme.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](../../privacy/procedure-privacy-impact-and-cross-border-transfer.md), [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../../privacy/procedure-data-protection-and-privacy-breach-response.md)\
@@ -37,7 +37,7 @@ The questions are entity-neutral. They presume nothing about whether the asking 
 
 **Theme: governance and independence. Who oversees privacy, and are they structurally protected?**
 
-- *Who holds the operational ownership of the privacy programme, and how is their independence protected from IT and operations?* A strong answer produces the role designation and reports the conflict-of-interest mitigations or formal exemption. The [privacy management programme charter](../../privacy/charter-privacy-management-programme.md) defines the independence requirements and conflict-of-interest constraints for the role it names (its DPO independence and conflict of interest section), which a strong answer is measured against.
+- *Who is accountable for the privacy programme, who carries it out, and how is the independence of the role that advises on it and checks it protected from IT and operations?* A strong answer produces the role designation and reports the conflict-of-interest mitigations or formal exemption. The [privacy management programme charter](../../privacy/charter-privacy-management-programme.md) defines the independence requirements and conflict-of-interest constraints for the role it names (its DPO independence and conflict of interest section), which a strong answer is measured against.
 - *Where we process personal data from jurisdictions requiring local representation, who holds those mandates?* A strong answer produces the written mandate for each regional representative. The [privacy management programme charter](../../privacy/charter-privacy-management-programme.md) sets the trigger criteria and the designation process for these roles (its EU representative section).
 
 **A weak answer in this theme:** an IT operations executive holding the privacy leadership role without documented mitigation controls or formal exemption analysis, blending operations interest with privacy oversight.
