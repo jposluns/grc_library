@@ -2,8 +2,8 @@
 
 **Document Title:** Workforce Network Monitoring Policy\
 **Document Type:** Policy\
-**Version:** 0.2.0\
-**Date:** 2026-12-29\
+**Version:** 0.2.1\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-acceptable-use.md`](policy-acceptable-use.md), [`security/framework-insider-risk-programme.md`](framework-insider-risk-programme.md), [`security/standard-logging-and-monitoring.md`](standard-logging-and-monitoring.md), [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md), [`governance/framework-human-capital-and-ethical-conduct.md`](../governance/framework-human-capital-and-ethical-conduct.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), [`security/policy-byod.md`](policy-byod.md)\
@@ -103,7 +103,7 @@ The following uses of workforce monitoring signals are prohibited.
 
 ## 8. Retention and minimization
 
-1. Monitoring and telemetry data is retained only for as long as necessary for its stated purpose, then destroyed or de-identified, consistent with the principles in the [Data Retention Schedule](../governance/register-data-retention-schedule.md) and the [Privacy and Data Governance Policy](../privacy/policy-privacy-and-data-governance.md).
+1. Monitoring and telemetry data is retained only for as long as necessary for its stated purpose, then destroyed, or made anonymous where section 8 of the [Records Retention and Destruction Standard](../governance/standard-records-retention-and-destruction.md) allows it, consistent with the principles in the [Data Retention Schedule](../governance/register-data-retention-schedule.md) and the [Privacy and Data Governance Policy](../privacy/policy-privacy-and-data-governance.md).
 2. Retention periods are organization-defined and recorded in the [Data Retention Schedule](../governance/register-data-retention-schedule.md); they are not prescribed by this policy or attributed to any external standard. The register is the authority for the applicable period of each data category.
 3. Data retained for an active investigation is kept for the period necessary for that investigation plus any documented limitation period, per the insider-risk framework's retention safeguard, and is then destroyed unless a legal hold applies.
 4. Legal holds override retention schedules until lifted. Nothing is destroyed under this section before the hold check in section 8 of the [Records Retention and Destruction Standard](../governance/standard-records-retention-and-destruction.md) is complete.

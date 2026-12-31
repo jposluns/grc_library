@@ -50,7 +50,7 @@ import aiqt_bootstrap  # noqa: E402,F401  # single shim: verifies the vendored A
 from lint_common import DEFAULT_EXEMPT_DIRS, REPO_ROOT, guard_explicit_paths_cwd, is_fence_line, iter_markdown_targets, positional_args, read_text_safe, refuse_vanished, scan_listed  # noqa: E402  # grc-config/store, stays local
 
 try:
-    from ccm_aicm_reference import (  # noqa: E402  # grc reference catalogue (fair-use citation index)
+    from ccm_aicm_reference import (  # noqa: E402  # grc reference catalogue (citation index)
         AICM_V11,
         ALL_TITLES,
         CCM_DOMAINS,

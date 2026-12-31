@@ -2,7 +2,7 @@
 
 **Document Title:** Network Telemetry and DPI Controls Standard\
 **Document Type:** Standard\
-**Version:** 0.4.0\
+**Version:** 0.4.1\
 **Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -110,7 +110,7 @@ Where telemetry is used in aggregate form, the following configurable technical 
 
 ### 5.5 Retention and minimization
 
-Network flow and DPI telemetry is retained only for as long as necessary for its stated purpose and is then destroyed or de-identified, consistent with the parent policy (Section 8) and the [Data Retention Schedule](../governance/register-data-retention-schedule.md). Retention periods are organization-defined and recorded in the retention schedule; they are not prescribed by this standard or attributed to any external standard. DPI content telemetry, being the more intrusive class, is retained for the shortest period consistent with its exceptional, time-bound justification. The same periods hold for copies in the SIEM, as "Workforce monitoring records in the SIEM" in section 3 of the retention schedule sets out.
+Network flow and DPI telemetry is retained only for as long as necessary for its stated purpose and is then destroyed, or made anonymous where section 8 of the [Records Retention and Destruction Standard](../governance/standard-records-retention-and-destruction.md) allows it, consistent with the parent policy (Section 8) and the [Data Retention Schedule](../governance/register-data-retention-schedule.md). Retention periods are organization-defined and recorded in the retention schedule; they are not prescribed by this standard or attributed to any external standard. DPI content telemetry, being the more intrusive class, is retained for the shortest period consistent with its exceptional, time-bound justification. The same periods hold for copies in the SIEM, as "Workforce monitoring records in the SIEM" in section 3 of the retention schedule sets out.
 
 ---
 

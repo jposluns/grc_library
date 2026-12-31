@@ -2,8 +2,8 @@
 
 **Document Title:** South Korea Privacy Regulatory Requirements\
 **Document Type:** Annex\
-**Version:** 1.2.0\
-**Date:** 2026-12-30\
+**Version:** 1.2.1\
+**Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/annex-privacy-jurisdiction-index.md`](../annex-privacy-jurisdiction-index.md), [`privacy/policy-privacy-and-data-governance.md`](../policy-privacy-and-data-governance.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](../procedure-privacy-impact-and-cross-border-transfer.md), [`compliance/register-global-regulatory-applicability.md`](../../compliance/register-global-regulatory-applicability.md), [`ai/jurisdictions/annex-ai-south-korea.md`](../../ai/jurisdictions/annex-ai-south-korea.md)\
@@ -32,7 +32,7 @@ This annex defines privacy and AI regulatory requirements applicable to the proc
 - **Breach deadlines:** the Act requires action without delay, and the decree sets 72 hours for each of three duties: telling data subjects of a breach (Act Article 34(1), Decree Article 39(1)); telling the people who may be affected when a breach is only possible (Act Article 34(2), Decree Article 39-3(1)); and reporting to the Protection Commission (PIPC) or the Korea Internet and Security Agency in the cases that Decree Article 40(1) lists (Act Article 34(4)). The conditions and exceptions are set out below.
 - **Regulatory authority:** Personal Information Protection Commission (PIPC).
 
-Act Article 34 and Decree Articles 39 to 40 are paraphrased here with pinpoint citations from the held KLRI English translations (Act No. 21445 and Presidential Decree No. 36671). These translations are not a government publication and the publisher's terms are not held, so they are not quoted. The Korean text is the law; where this annex found a difference, it follows the Korean text and says so. In this section, "breach" means the loss, theft, divulgence, forgery, alteration, or damage of personal information (Article 23(2)). In this annex, "in writing or by similar means" stands for writing, e-mail, fax, telephone, text message, or an equivalent means (Decree Article 17(5)).
+Act Article 34 and Decree Articles 39 to 40 are paraphrased here with pinpoint citations from the held KLRI English translations (Act No. 21445 and Presidential Decree No. 36671). These translations are not a government publication and the publisher's terms are not held, so this annex paraphrases them. The Korean text is the law; where this annex found a difference, it follows the Korean text and says so. In this section, "breach" means the loss, theft, divulgence, forgery, alteration, or damage of personal information (Article 23(2)). In this annex, "in writing or by similar means" stands for writing, e-mail, fax, telephone, text message, or an equivalent means (Decree Article 17(5)).
 
 - **Article 34(1) (notification):** once a personal information controller learns of a breach, it must tell the data subjects the matters that paragraph (1) lists, without delay. Since 11 September 2026 these include their legal rights, among them damages (Article 39), statutory damages (Article 39-2), and dispute mediation (Article 43). Where the controller does not know a data subject's contact details, or there is other good cause, it may instead take an alternative measure that Presidential Decree prescribes.
 - **Decree Article 39 (72 hours to tell data subjects):**
@@ -118,7 +118,7 @@ The Personal Information Protection Act (PIPA) imposes the following core obliga
 
 ## Cross-border transfer mechanisms
 
-Article 28-8, paraphrased with pinpoint citations from the held KLRI English translation (Act No. 21445), which is not quoted for the reason given above:
+Article 28-8, paraphrased with pinpoint citations from the held KLRI English translation (Act No. 21445), for the reason given above:
 
 - **Article 28-8(1) (transfer grounds):** a personal information controller must not transfer personal information across borders (provision, including access by inquiry, entrusted processing, or storage) unless one of these grounds applies:
   1. the data subject has given separate consent;
@@ -139,7 +139,7 @@ Article 28-8, paraphrased with pinpoint citations from the held KLRI English tra
 
 ## Enforcement and fines
 
-Figures below are taken, and provisions paraphrased, from the held KLRI English translations (Act No. 21445 and Presidential Decree No. 36671), which are not quoted for the reason given above.
+Figures below are taken, and provisions paraphrased for the reason given above, from the held KLRI English translations (Act No. 21445 and Presidential Decree No. 36671).
 
 - **Penalty surcharge, first tier (Article 64-2(1)):** the PIPC may levy on the controller a penalty surcharge of no more than 3/100 of total sales; in cases that Presidential Decree prescribes where the controller has made no sales or its sales cannot practicably be calculated, the ceiling is two billion won instead (Article 64-2(1) proviso). Any of nine events can lead to a surcharge (Article 64-2(1)1 to 9): processing contrary to Articles 15(1), 17(1), 18(1), 18(2), or 19; processing the personal information of a child younger than 14 without the consent of the child's legal representative, contrary to Article 22-2(1); processing sensitive information without the data subject's consent, contrary to Article 23(1)1; processing unique identifiers or resident registration numbers contrary to Articles 24(1) and 24-2(1); a failure by the controller to carry out the education, management, or supervision that Article 26(4) requires, as a result of which the person entrusted breaches the Act; processing information with the aim of identifying a particular individual, contrary to Article 28-5(1); transferring personal information across borders contrary to Article 28-8(1); not complying with an order under Article 28-9(1) to suspend a cross-border transfer; and personal information that the controller processes being stolen, lost, divulged, altered, forged, or damaged, unless the controller had taken all the measures needed under Article 29 to keep the information safe from such events.
 - **Penalty surcharge, second tier (Article 64-2(2), since 11 September 2026):** the ceiling rises to 10/100 of total sales, or, in cases that Presidential Decree prescribes where there are no sales or they are difficult to calculate, to five billion won (Article 64-2(2) proviso). This tier applies in three cases:

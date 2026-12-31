@@ -2,7 +2,7 @@
 
 **Document Title:** Privileged Access Management Standard\
 **Document Type:** Standard\
-**Version:** 3.3.0\
+**Version:** 3.3.1\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -63,13 +63,13 @@ Third-party PAM solutions remain available for extended use cases including on-p
 | Least Privilege | Privileged access is scoped to the minimum permissions required for the task. Broad administrative roles are not assigned where narrower roles are available. |
 | Separation of Duties | Accounts used for standard day-to-day work are separate from privileged administrative accounts. No person holds two privileged roles that must be kept apart, for example the one that grants access and the one that reviews it, or the one that runs a system and the one that controls its logs (item 4.3.2 of the [Identity and Access Management Policy](policy-identity-and-access-management.md)). |
 | Service Account Controls | Service accounts must use managed identities or dedicated non-interactive accounts. Service account passwords must meet the requirements of the [Authentication and Password Management Standard](standard-authentication-and-password-management.md) and must be rotated at least annually, upon a change of any person who knows the password (staff, contractor, or supplier personnel), and immediately upon suspected compromise, except where section 6 has something else come first. |
-| Emergency / Break-Glass Accounts | Emergency access accounts must be documented, and their credentials securely stored. Each use needs a grant from somebody other than the user. The grant ends by itself after at most 24 hours, unless the independent person named in advance extends it (sections 4.2 to 4.5 of the [Emergency Authority Standard](../governance/standard-emergency-authority.md)); the access is then disabled automatically or, where the system cannot do that, the password is changed at once. Usage is subject to immediate notification and to an independent review within 5 business days after the access ends (section 4.7 of the [Emergency Authority Standard](../governance/standard-emergency-authority.md)). These accounts may hold standing privilege and must be monitored. |
+| Emergency / Break-Glass Accounts | Emergency access accounts must be documented, and their credentials securely stored. Each use needs a grant from somebody other than the user. The grant ends with the emergency, and by itself after at most 24 hours, unless the independent person named in advance or, from the third extension on, the Executive Committee extends it (sections 4.2 to 4.5 of the [Emergency Authority Standard](../governance/standard-emergency-authority.md)); the access is then disabled automatically or, where the system cannot do that, the password is changed at once. Usage is subject to immediate notification of somebody independent (section 4.1 of that standard) and to an independent review within 5 business days after the access ends (section 4.7 of the [Emergency Authority Standard](../governance/standard-emergency-authority.md)). These accounts may hold standing privilege and must be monitored. |
 
 ---
 
 ## 5. Privileged account lifecycle
 
-**Provisioning:** All privileged account requests must be approved by the account owner's manager and the CISO or delegate. Requests must include business justification and expected duration. Accounts are created following the principle of least privilege.
+**Provisioning:** All privileged account requests must be approved by the account owner's manager and the CISO or delegate. Requests must include business justification and expected duration. Accounts are created following the principle of least privilege. In an emergency, section 1.4 of the [Access Control Procedure](procedure-access-control.md) says who approves.
 
 **Access Reviews:** All privileged accounts, privileged service accounts included, undergo access review at minimum quarterly. Reviews are conducted by System Owners and validated by the IAM Team. Accounts that cannot be justified are revoked immediately.
 

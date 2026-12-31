@@ -121,12 +121,18 @@ yse_forms = [
     "analyser",
     "analysers",
 ]
+# Words of other publishers, quoted so that the check leaves them as they are.
+# The first entry is from Article 25(1) of the GDPR; the others are names and a
+# title.
 allowed_commonwealth_spans = [
     "implement appropriate technical and organisational measures, such as pseudonymisation, which are designed to implement data-protection principles, such as data minimisation, in an effective manner",
     "Organisation for Economic Co-operation and Development",
     "Opinion 05/2014 on Anonymisation Techniques",
     "Authorised Economic Operator",
 ]
+# Words of other publishers, in this order: ISACA (COBIT 2019), the United
+# Kingdom Information Commissioner's Office, and the Treasury Board of Canada
+# (Policy on Privacy Protection).
 verbatim_ensure_titles = [
     "Ensure the implementation of corrective actions",
     "How do we ensure accuracy?",

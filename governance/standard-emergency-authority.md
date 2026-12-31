@@ -2,7 +2,7 @@
 
 **Document Title:** Emergency Authority Standard\
 **Document Type:** Standard\
-**Version:** 0.2.0\
+**Version:** 0.3.0\
 **Date:** 2026-12-31\
 **Owner:** GRC Programme Manager\
 **Approving Authority:** Governance Library Maintainer\
@@ -40,6 +40,8 @@ An emergency grant is a recorded instrument, created at declaration or (for a pr
 
 **Verbal grants.** Where the domain procedure allows a verbal grant, it is valid from the moment it is given, and the record follows within the time that this procedure sets: for emergency access, a ticket within 24 hours of the grant, or the access is revoked (sections 1.4.1 and 1.4.2 of the [Access Control Procedure](../security/procedure-access-control.md)); for an emergency change, a change request within 4 hours of the implementation (section 4 of the [Change Management Procedure](../operations/procedure-change-management-and-configuration-control.md)). Where a domain procedure sets no such time, the grant is recorded when it is given.
 
+**Alert at the start.** When an emergency grant starts, an alert goes at once, also at night, to a person named in advance who did not declare the emergency and neither gives nor uses the authority. This can be the person who decides on renewals (section 4.5). Whoever gets the alert looks for misuse at once and can have the grant revoked (section 4.6). A later notice that a domain procedure sets does not replace this alert.
+
 ### 4.2 Grantor standing, grantee identity, scope, and separation of duties
 
 The authority to declare the emergency and the authority to confer the specific power need not rest in one role, and several domain procedures deliberately split them (an incident is opened and classified by one role, and the emergency access or change is approved by another). An emergency grant is valid only if the declaration is made by a role with standing to declare the emergency, the specific power is conferred by a role with standing to confer it, the authority is one that may be granted under emergency, and the grant is no broader than the emergency requires. Nobody gives emergency authority to themselves: the person who confers it is never the one who receives it. Separation of duties is preserved: the subject that declares the emergency is not, by that act alone, the independent reviewer of its renewal or the sole judge of its proportionality afterwards.
@@ -50,11 +52,11 @@ Emergency authority is exercised through the least-harmful action that is effect
 
 ### 4.4 Duration, automatic expiry, and return to ordinary authority
 
-An emergency grant is time-bounded and expires automatically at a defined point, at the latest 24 hours after it was conferred, or on the resolution of the emergency, whichever is first; it does not persist by inertia. It lasts longer than 24 hours only if the independent person named in advance extends it before then, each time by 24 hours at most (section 4.5). On expiry, the subject returns to its ordinary authority, and any capability opened for the emergency (an unsealed account, a widened rule, a suspended control) is closed or restored. A permanent change made under emergency authority is converted to the ordinary change path rather than left standing on the emergency grant. A cut under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) does not reconnect by itself at expiry; that section says who then decides.
+An emergency grant is time-bounded and expires automatically at a defined point, at the latest 24 hours after it was conferred, or on the resolution of the emergency, whichever is first; it does not persist by inertia. It lasts longer than 24 hours only if it is extended before then, each time by 24 hours at most: the first two times by the independent person named in advance, and from the third time on by the Executive Committee (section 4.5). On expiry, the subject returns to its ordinary authority, and any capability opened for the emergency (an unsealed account, a widened rule, a suspended control) is closed or restored. A permanent change made under emergency authority is converted to the ordinary change path rather than left standing on the emergency grant. A cut under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) does not reconnect by itself at expiry; that section says who then decides.
 
 ### 4.5 Renewal and the independent review it triggers
 
-Continuing an emergency grant beyond its expiry is a renewal, not a continuation, and a renewal triggers a review independent of the original grantor before the authority continues. The organization names in advance the person who does this review and decides on the renewal, also at night. Each renewal lasts 24 hours at most. The review confirms the emergency still holds, the authority is still the minimum needed, and the least-harmful-action rule is still being met. A later renewal warrants higher governance review than an earlier one, as the exception policy requires for its renewals. An emergency grant that is not renewed through this review lapses at expiry. For a cut under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), the check that section sets before the cut ends is this review.
+Continuing an emergency grant beyond its expiry is a renewal, not a continuation, and a renewal triggers a review independent of the original grantor before the authority continues. The organization names in advance the person who does this review and decides on the first two renewals, also at night. From the third renewal on, the Executive Committee does the review and decides. Whoever asks for a third or later renewal asks the Committee early enough that it can decide before the grant ends; without a decision, the grant lapses at expiry. Each renewal lasts 24 hours at most. The review confirms the emergency still holds, the authority is still the minimum needed, and the least-harmful-action rule is still being met. A later renewal thus gets a higher review than an earlier one, as the exception policy also requires for its renewals. An emergency grant that is not renewed through this review lapses at expiry. For a cut under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), the check that section sets before the cut ends is this review for the first two renewals; from the third on, the Executive Committee decides here too.
 
 ### 4.6 Revocation, hand-back, and propagation
 
@@ -75,6 +77,7 @@ An AI agent can hold emergency authority only under the rules above, tightened a
 - The emergency-authority instrument for each grant (the fields in 4.1, including identifier and lineage), retained under the `Governance authorization and delegation records` category in the Data Retention Schedule ([`governance/register-data-retention-schedule.md`](register-data-retention-schedule.md)): 7 years after expiry or revocation. This also holds where a change request or an access ticket serves as the instrument, even if its own procedure keeps such records for a shorter time.
 - Evidence that the declaring role held the standing to declare the emergency, and that the conferring role held the standing to confer the specific authority (recorded separately where 4.2 splits them).
 - The expiry and the record of return to ordinary authority, including closure or restoration of any capability opened.
+- The alert at the start of each grant: when it was sent, and to whom.
 - The independent-review record for each renewal.
 - Revocation records, including the propagation confirmation that downstream credentials, entitlements, sessions, and onward grants were closed.
 - The retrospective proportionality review for each exercise of emergency authority.

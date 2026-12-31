@@ -298,6 +298,9 @@ the manifest version was re-baselined from 0.6.0 to 0.6.80 under such a waiver,
 covering 79 earlier pack changes that had shipped without a bump, plus that change.
 
 ## Release history
+- **0.26.1:** words only. The license-consistency clause says that a tool file may hold titles,
+  identifiers or single sentences of another publisher, and no full paragraph. What gate 15 finds
+  does not change.
 - **0.26.0:** gate 15 (`tools/gate_lint_license_consistency.py`) also checks the licence map, the file
   that gives the licence of each file. The engine adds `parse_map`, `area_of`, `file_findings`,
   `map_findings`, `decode_text`, `text_findings` and their constants, and `scan` does not change. A

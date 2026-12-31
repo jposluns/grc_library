@@ -2,7 +2,7 @@
 
 **Document Title:** Developer Security Requirements\
 **Document Type:** Standard\
-**Version:** 3.2.0\
+**Version:** 3.2.1\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
@@ -274,7 +274,7 @@ Reference adversarial test frameworks include OWASP LLM Top 10 and MITRE ATLAS.
 - Data minimization is required everywhere; in many places the law asks for it too, for example PIPEDA and Quebec Law 25 where they apply.
 - Production data must not be copied to Test or Dev. Documented data masking or synthetic data generation is required.
 - Log files must not contain unmasked personal data.
-- Data retention periods must be implemented in application logic. Delete or anonymize at end of retention period. For training data, making them anonymous counts as deletion only on the condition in section 9 of the [Records Retention and Destruction Standard](../governance/standard-records-retention-and-destruction.md). Refer to the data retention schedule register.
+- Data retention periods must be implemented in application logic. Delete or anonymize at end of retention period. Making data anonymous counts as deletion only where Legal Counsel confirms this for the country concerned (section 8 of the [Records Retention and Destruction Standard](../governance/standard-records-retention-and-destruction.md)). Refer to the data retention schedule register.
 
 *CCM: DSP-15, DSP-16*
 

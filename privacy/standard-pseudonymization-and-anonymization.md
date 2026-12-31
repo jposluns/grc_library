@@ -2,7 +2,7 @@
 
 **Document Title:** Pseudonymization and Anonymization Standard\
 **Document Type:** Standard\
-**Version:** 1.1.0\
+**Version:** 1.2.0\
 **Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -126,7 +126,11 @@ Hashing without a secret key (plain SHA-256 of an identifier) is not pseudonymiz
 | High | Re-identification likely under plausible attacker capability; quantitative risk above 5% | Treat as personal data; pseudonymization only; no external release |
 | Unacceptable | Re-identification likely under low attacker capability | Reject the transformation as anonymization; apply additional minimization or do not release |
 
-The percentages above are default thresholds. Adopting organizations may tighten these thresholds; loosening requires Data Protection Officer and CISO joint approval.
+The percentages above are default thresholds. Adopting organizations may tighten these thresholds; loosening needs the approval of both whoever is responsible for the data use and the CISO. The Data Protection Officer advises, and this advice is recorded; if the two disagree, the Data Protection Officer decides. If it is urgent, the Data Protection Officer, the CISO, and one more person, preferably a lawyer, may decide together instead. This rule is only for loosening these thresholds.
+
+Where the GDPR or the UK GDPR applies, the Data Protection Officer only advises, and if the two approvers disagree, the Executive Committee decides. Only if it is urgent and the Executive Committee cannot decide in time may the Data Protection Officer vote, together with the CISO and one more person, preferably a lawyer. The Executive Committee confirms this vote afterwards, at its next meeting at the latest; if it does not, the earlier thresholds hold again at once.
+
+Both rules are our own. The conflict-of-interest test of the [Privacy Management Programme Charter](charter-privacy-management-programme.md) (Article 38(6)) still holds.
 
 ---
 

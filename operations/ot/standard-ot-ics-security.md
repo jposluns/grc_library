@@ -2,7 +2,7 @@
 
 **Document Title:** OT/ICS Security Standard\
 **Document Type:** Standard\
-**Version:** 1.3.0\
+**Version:** 1.4.0\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -238,7 +238,7 @@ Terms used in this standard are defined in the library glossary ([`governance/re
 
 7.4.3 Vendor access reviews are conducted at least quarterly to confirm continued business justification.
 
-7.4.4 **One repair without this year's approval.** If a machine stands still and the vendor who can repair it has no approval of the CISO for this year, the OT Security Lead and the affected Plant Manager can together let the vendor in for this one repair. The access is watched and logged. The CISO decides on the next working day. All other safeguards of this standard stay.
+7.4.4 **One repair without this year's approval.** If a machine stands still and the vendor who can repair it has no approval of the CISO for this year, the OT Security Lead and the affected Plant Manager can together let the vendor in for this one repair. A person whom the OT Security Lead names watches the access the whole time and can cut the connection. The access is logged. The CISO decides on the next working day. If the CISO says no, or does not answer, the access ends when that working day ends or, if ending it then would not be safe for people or the machine, as soon as it is safe. All other safeguards of this standard stay.
 
 ---
 

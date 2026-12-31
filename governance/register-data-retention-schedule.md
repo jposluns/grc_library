@@ -2,7 +2,7 @@
 
 **Document Title:** Data Retention Schedule\
 **Document Type:** Register\
-**Version:** 1.5.0\
+**Version:** 1.5.1\
 **Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Chief Information Officer\
@@ -93,7 +93,7 @@ This register defines the mandatory retention periods for each category of organ
 | Consent records | Duration of processing + 3 years | Organization retention baseline (GDPR Article 7 sets consent conditions and demonstrability, not a retention term) |
 | Privacy breach notifications | 7 years | The organization's canonical breach-record retention floor (PIPEDA's breach-of-security-safeguards regulations set a 24-month minimum, not 7 years; GDPR prescribes no fixed period); matches the breach-evidence minimum in [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md) Section 9.2 |
 | Workforce presence and availability records (derived from network connection or system sign-in for the monitoring purpose) | 90 days | Data-minimization baseline; presence is connection, not proof of work, per the [Presence Inference Limitations Standard](../privacy/standard-presence-inference-limitations.md); kept only as long as the monitoring purpose needs. The 90 days also hold for the copies in the SIEM; see "Workforce monitoring records in the SIEM" in section 3. |
-| Device-to-person mapping records (linking a device or identifier to an individual) | Duration of the device assignment, plus an organization-defined wind-down of up to 90 days | Personal data linking a device or network identifier to an individual. The retention beyond the device assignment is an organization-defined, minimized period per the data-minimization baseline the [Workforce Network Monitoring Policy](../security/policy-workforce-network-monitoring.md) (Section 8) requires (no external standard prescribes it); the mapping is kept only while operationally required and is then destroyed or de-identified. |
+| Device-to-person mapping records (linking a device or identifier to an individual) | Duration of the device assignment, plus an organization-defined wind-down of up to 90 days | Personal data linking a device or network identifier to an individual. The retention beyond the device assignment is an organization-defined, minimized period per the data-minimization baseline the [Workforce Network Monitoring Policy](../security/policy-workforce-network-monitoring.md) (Section 8) requires (no external standard prescribes it); the mapping is kept only while operationally required and is then destroyed, or made anonymous where section 8 of the [Records Retention and Destruction Standard](standard-records-retention-and-destruction.md) allows it. |
 | Processing records (Article 30 ROPA) | Active + 5 years | Organization retention baseline (GDPR Article 30 defines the ROPA's content and availability, not a retention term) |
 
 ### 5. Audit and compliance records

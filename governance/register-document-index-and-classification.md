@@ -2,7 +2,7 @@
 
 **Document Title:** Document Index and Classification Register\
 **Document Type:** Register\
-**Version:** 1.33.1\
+**Version:** 1.33.2\
 **Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -451,7 +451,7 @@ No document family is reserved in this index for addition; every document listed
 4. Every document must be checked for organization-specific and person-specific identifiers before publication.
 5. Documents informed by external sources must comply with [`NOTICE.md`](../NOTICE.md).
 6. Regulatory alignment must not be interpreted as compliance or legal advice.
-7. Framework alignment must not reproduce restricted third-party source text.
+7. Framework alignment must not reproduce restricted third-party source text beyond the short, attributed quotation that [`NOTICE.md`](../NOTICE.md) allows or its transition clause keeps.
 8. Archived or superseded source documents may inform structure but must not be treated as authoritative current content.
 9. Every active document must carry an Adoption Disposition (`library-internal`, `template`, or `reference`) in the index, assigned by its primary content per the Adoption disposition model above; `template` is the default for any document that is not library machinery or external-standard reference.
 

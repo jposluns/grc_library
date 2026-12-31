@@ -2,7 +2,7 @@
 
 **Document Title:** Software Composition Analysis Standard\
 **Document Type:** Standard\
-**Version:** 1.4.0\
+**Version:** 1.5.0\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -182,7 +182,7 @@ Not all CVEs require immediate remediation. Developers must triage each finding 
 | **Attack surface** | Is the vulnerable component exposed to untrusted input? (e.g., parsing user-supplied data vs. internal tooling) |
 | **Compensating controls** | Do network controls, WAF rules, or input validation already mitigate the attack vector? |
 
-Findings assessed as not exploitable in context must be documented using a **VEX (Vulnerability Exploitability eXchange)** statement in the SBOM, specifying the justification status (`not_affected`; `in_triage`; `affected`; `fixed`) and rationale.
+Findings assessed as not exploitable in context must be documented using a **VEX (Vulnerability Exploitability eXchange)** statement in the SBOM, specifying the justification status (`not_affected`; `in_triage`; `affected`; `fixed`) and rationale. Such a statement closes a finding only after somebody from security, outside the team that owns the system, has checked and signed it; it is looked at again when the product changes (section 4 of the [Vulnerability Management Procedure](../security/procedure-vulnerability-management.md)).
 
 Formal exceptions to SLA timelines are approved through the §4.2.2 risk-tier pathway of the [Exception and Risk Acceptance Management Policy](../governance/policy-exception-and-risk-acceptance-management.md), with CISO co-approval, or in an area of the CISO that of the CISO's superior, as security-related exceptions in addition to, not in place of, the risk-tier approver, and documented in the exception register.
 

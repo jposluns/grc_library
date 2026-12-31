@@ -14773,15 +14773,13 @@ class DraftSiteRenderTests(unittest.TestCase):
         r"|foundation\w*|recogni[sz]ed within|aligned|aligns"
         r"|align(?:ment)? with|implementation of (?:the )?"
         r"(?:World Customs Organization|WCO|SAFE))\b")
-    # What held lines 4532 to 4534 support: "provides baseline technical
-    # guidance for the / implementation of AEO programmes at the global
-    # level between WCO Members and the international trade / community.
-    # It is designed to serve as a starting point for national AEO
-    # programme implementation".
+    # What held lines 4532 to 4534 support, given as one sentence: baseline
+    # guidance at the global level, and, in the library's own words, a base
+    # for the national programmes.
     _WCO_HELD_GUIDANCE = (
         "baseline technical guidance for the implementation of AEO "
-        "programmes at the global level and is designed to serve as a "
-        "starting point for national AEO programme implementation")
+        "programmes at the global level and gives countries a base for "
+        "their own programmes")
 
     def test_wco_safe_derivation_claims_follow_the_held_text(self):
         """In the past, the supply chain programme matrix said
@@ -14789,8 +14787,8 @@ class DraftSiteRenderTests(unittest.TestCase):
         and "All national programmes derive from WCO SAFE standards", with
         the Framework underpinning them all, while held lines 4532 to 4534
         give it "baseline technical guidance for the implementation of AEO
-        programmes at the global level" and say "It is designed to serve as
-        a starting point for national AEO programme implementation". Its
+        programmes at the global level" and call it a starting point for the
+        national programmes. Its
         programme summary row now says that. The glossary called the
         Framework "The international standard underlying national AEO
         programmes", which the first version of the matcher did not read;
@@ -14858,8 +14856,8 @@ class DraftSiteRenderTests(unittest.TestCase):
         # programme-pair table.
         self.assertTrue(rows[0].endswith(
             "| Baseline technical guidance for the implementation of AEO "
-            "programmes at the global level; designed to serve as a "
-            "starting point for national AEO programme implementation | "
+            "programmes at the global level; gives countries a base for "
+            "their own programmes | "
             f"{self._WCO_SUMMARY_MUTUAL_RECOGNITION} |"), rows[0])
         self.assertNotIn("| Designed to serve", rows[0])
 
@@ -14932,15 +14930,17 @@ class DraftSiteRenderTests(unittest.TestCase):
         "Members without separate or additional MRAs (Section VII, 2.1); "
         "see the note after the programme-pair table under [Mutual "
         "recognition arrangements](#mutual-recognition-arrangements)")
-    # Held Section VII, 2.1 (Regional Customs union AEO programmes), lines
-    # 3595 to 3604 and 3605 to 3607, as the note after the programme-pair
-    # table quotes them.
+    # Held Section VII, 2.1 (Regional Customs union AEO programmes): the note
+    # after the programme-pair table quotes lines 3595 to 3604, and gives the
+    # next sentence, lines 3605 to 3607, in the library's own words, because
+    # NOTICE.md allows no quotation of sentences that follow each other.
     _WCO_HELD_CUSTOMS_UNION = (
         "it is presumed that AEO status granted by the Customs "
         "administration of one Member is recognized by the Customs "
-        "administrations of the other Members within the Customs union",
-        "could benefit from AEO status across the whole region without the "
-        "need for separate or additional MRAs")
+        "administrations of the other Members within the Customs union")
+    _WCO_CUSTOMS_UNION_EFFECT = (
+        "so one AEO status can serve a business across the region, with no "
+        "further MRA")
     # What the note after the programme-pair table says the table
     # establishes: mutual recognition only, for the programmes without a
     # listed pair, and whether AEO (Mexico) is NEEC's pair. The held
@@ -15585,8 +15585,9 @@ class DraftSiteRenderTests(unittest.TestCase):
         within a regional Customs union AEO programme without separate or
         additional MRAs. The summary row (_WCO_SUMMARY_MUTUAL_RECOGNITION)
         and the note name both routes, the note quoting the held Customs
-        union text (_WCO_HELD_CUSTOMS_UNION), and the note no longer speaks
-        of a mutual-recognition basis for evidence reuse."""
+        union text (_WCO_HELD_CUSTOMS_UNION) and giving the next held sentence
+        in the library's words (_WCO_CUSTOMS_UNION_EFFECT), and the note no
+        longer speaks of a mutual-recognition basis for evidence reuse."""
         text = (REPO_ROOT / "supply-chain/matrix-supply-chain-security-"
                 "programme-alignment.md").read_text(encoding="utf-8")
         for wording in ("runs through mutual recognition",
@@ -15605,8 +15606,9 @@ class DraftSiteRenderTests(unittest.TestCase):
             "through mutual recognition arrangements or agreements (MRAs). "
             "MRAs are not the only route: its Section VII, 2.1, on regional "
             "Customs union AEO programmes, says that under that concept "
-            f"\"{self._WCO_HELD_CUSTOMS_UNION[0]}\", so businesses "
-            f"\"{self._WCO_HELD_CUSTOMS_UNION[1]}\".", note)
+            f"\"{self._WCO_HELD_CUSTOMS_UNION}\", "
+            f"{self._WCO_CUSTOMS_UNION_EFFECT}.", note)
+        self.assertNotIn("could benefit from AEO status", note)
 
     # The glossary's AEO entry: held lines 3701 to 3703, Annex I
     # Definitions, define the AEO as the approved operator.
@@ -23833,9 +23835,10 @@ class ProgrammeClaimsTests(unittest.TestCase):
         Business Continuity) rests on, with its held quotation (F b, M b, L a,
         saying that L (a)'s "where advisable or necessary" limits only the
         coordination with the authorities), and names C (a) for Financial
-        Solvency, quoting held lines 4670 and 4673 and, after the ratio
-        measurements of held line 4672, saying that the programme reference
-        covers that assessment process, not the requirement. The test works
+        Solvency, quoting held line 4670 and, after the ratio measurements of
+        held line 4672, giving held line 4673 in the library's own words and
+        saying that the programme reference covers that assessment process,
+        not the requirement. The test works
         sentence by sentence: each domain, its element letter and that letter's
         quotation share one sentence, so the H (d) statement on Incident
         Reporting to Authority is checked where it is made; in a sentence that
@@ -23855,10 +23858,9 @@ class ProgrammeClaimsTests(unittest.TestCase):
         moves a WCO SAFE mark to ~, and other conditions such as K (a)'s "if
         necessary" (line 5052) and I (a)'s "as appropriate and based on risk"
         (line 4959) do not. For C (a) the key no longer says the element states
-        the requirement plainly, because lines 4670 to 4671 continue
-        "considering the specific characteristics of its business model and
-        activity" and line 4674 adds "and should be considered in the totality
-        of the situation for each operator"; it says the element states the
+        the requirement plainly, because lines 4670 to 4671 take the operator's
+        business into account and line 4674 asks for a view of its whole
+        situation; it says the element states the
         requirement without a programme reference. The test additionally guards
         these reasoning statements: the opening rule; the ~ sentence says
         marked ~ and gives the qualifier reason; the ✓ rule says marked ✓
@@ -23923,11 +23925,10 @@ class ProgrammeClaimsTests(unittest.TestCase):
         line, indented or not, another bullet marker such as * or +, a numbered
         item or a paragraph) fails. The Access Controls: Physical item, whose I
         (a) quotation already ran to the end of its sentence ("in the supply
-        chain", line 4957), now also quotes the sentence after it, word for
-        word: it continues "If access control is not possible, increased
-        precautions in other security aspects may be needed" (lines 4957 to
-        4958), paired with the domain like its other quotations, so that item's
-        allowlist is now "If access control is not possible". The
+        chain", line 4957), now also gives the sentence after it (lines 4957
+        to 4958) in the library's own words, because the library does not
+        quote two sentences in a row; the test pins those words, which hold no
+        negation word, so that item's allowlist is empty. The
         other-conditions sentence names element I (a) once, before its two
         conditions, so neither reads as K (a)'s: the test checks that the
         sentence names I (a) exactly once and that each I (a) condition is
@@ -23953,7 +23954,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         means the order of the conditions among themselves. The
         other-conditions sentence now also names "If access control is not
         possible" (lines 4957 to 4958) among the I (a) conditions, word for
-        word, so the key names each I (a) condition the map quotes; the tie
+        word, so the key names each I (a) condition the map gives; the tie
         check covers it like the other two, and the sentence's allowlist adds
         "If access control is not possible" beside "do not". The count sentence
         above names the sentence ends it counts, and the exact-ten and ✓ rule
@@ -24045,8 +24046,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         possible" in its I (a) quotation; the pointer, "is not named
         above"; the lead-in, "does not place"; the Personnel Security:
         Screening item, "not previously convicted" in its J (a) quotation;
-        the Access Controls: Physical item, "If access control is not
-        possible" in its I (a) quotation; every other guarded string, none.
+        every other guarded string, none.
         Each allowlist is a deliberate wording contract: the lead-in must say
         "does not place" exactly once, so an equally accurate rewording such
         as "has not placed" fails until the test changes with it, and the same
@@ -24165,10 +24165,6 @@ class ProgrammeClaimsTests(unittest.TestCase):
              "conveyances, loading docks and cargo areas that may reasonably "
              "affect the security of its areas of responsibility in the "
              "supply chain"),
-            # Held lines 4957 to 4958.
-            ("Access Controls: Physical", "I (a)",
-             "If access control is not possible, increased precautions in "
-             "other security aspects may be needed"),
             ("Personnel Security: Screening", "J (a)",
              "take all reasonable precautions when recruiting new staff to "
              "verify that they are not previously convicted of "
@@ -24228,10 +24224,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
             ("Business Continuity", "L (a)", "where advisable or necessary"),
             ("Financial Solvency", "C (a)",
              "is required to be in good financial standing which is "
-             "sufficient to fulfil its commitments"),
-            ("Financial Solvency", "C (a)",
-             "This process falls within the vetting and validation "
-             "procedures of Members’ AEO programmes"))
+             "sufficient to fulfil its commitments"))
 
         def paired(sentence):
             return [(domain, letter) for domain, letter, quote in pairs
@@ -24367,7 +24360,8 @@ class ProgrammeClaimsTests(unittest.TestCase):
         finance = said[0]
         self.assertRegex(finance, r"\bfinancial indicators\b[^;]*"
                                   r"\bratio measurements\b[^;]*"
-                                  r'"This process falls')
+                                  r"\binside the checks that the Members’ "
+                                  r"AEO programmes make\b")
         self.assertRegex(finance, r"\bprogramme reference covers that "
                                   r"assessment process "
                                   r"\(the ratio measurements\), "
@@ -24407,10 +24401,14 @@ class ProgrammeClaimsTests(unittest.TestCase):
         self.assertEqual(sorted(selected), sorted(key_strings), selected)
         polarity.append(("map lead-in", lead_in[0], ("does not place",)))
         item_allowed = {"Personnel Security: Screening":
-                            ("not previously convicted",),
-                        # Held line 4957.
-                        "Access Controls: Physical":
-                            ("If access control is not possible",)}
+                            ("not previously convicted",)}
+        # Held lines 4957 to 4958, in the library's own words.
+        self.assertEqual([item.partition(" rests on ")[0] for item in items
+                          if item.endswith(
+                              ", and adds that where access control is "
+                              "impossible, other parts of security may need "
+                              "more care.")],
+                         ["Access Controls: Physical"])
         for item in items:
             domain = item.partition(" rests on ")[0]
             self.assertIn(domain, [known for known, _, _ in pairs], item)
@@ -25629,16 +25627,11 @@ class ProgrammeClaimsTests(unittest.TestCase):
                           "programme"),
         (HELD_SAFE, 4670, "is required to be in good financial standing "
                           "which is sufficient to fulfil its commitments"),
-        (HELD_SAFE, 4671, "specific characteristics of its business model "
-                          "and activity."),
-        (HELD_SAFE, 4672, "can be utilized to establish ratio measurements "
-                          "which can help to identify the financial "
-                          "standing of the"),
-        (HELD_SAFE, 4673, "This process falls within the vetting and "
-                          "validation procedures of Members’ AEO "
-                          "programmes"),
-        (HELD_SAFE, 4674, "and should be considered in the totality of the "
-                          "situation for each operator."),
+        (HELD_SAFE, 4671, "specific characteristics"),
+        (HELD_SAFE, 4672, "ratio measurements"),
+        (HELD_SAFE, 4673, "vetting and validation"),
+        (HELD_SAFE, 4673, "procedures of Members’ AEO programmes"),
+        (HELD_SAFE, 4674, "in the totality"),
         (HELD_SAFE, 4740, "e. conduct specific training to assist employees "
                           "in maintaining cargo integrity"),
         (HELD_SAFE, 4796, "The AEO:"),
@@ -25700,8 +25693,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         (HELD_SAFE, 4957, "reasonably affect the security of its areas of "
                           "responsibility in the supply chain."),
         (HELD_SAFE, 4957, "If access control is not"),
-        (HELD_SAFE, 4958, "possible, increased precautions in other security "
-                          "aspects may be needed."),
+        (HELD_SAFE, 4958, "increased precautions"),
         (HELD_SAFE, 4959, "as appropriate and based on risk"),
         (HELD_SAFE, 5013, "take all reasonable precautions when recruiting "
                           "new staff to verify that they are not previously "
@@ -32590,8 +32582,9 @@ LICENCE_TOOLS_SECTION = (
     "<p>These are under the Apache License, Version 2.0: the library's "
     "own tools, which are its programs, scripts, hooks and tests, "
     "their settings, and the generator of this website. A few tool "
-    "files hold text or lists from other publishers and are not "
-    "included. <a "
+    "files hold titles, identifiers or single sentences from other "
+    "publishers: the licence covers the library's part, and the "
+    "publishers' words stay theirs. <a "
     'href="https://github.com/jposluns/grc_library/blob/main/LICENSES/licence-map.toml" '
     'target="_blank" rel="noopener noreferrer">The licence map<span '
     'class="vh"> (opens in a new tab)</span></a> gives the licence of '

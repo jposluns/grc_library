@@ -2,7 +2,7 @@
 
 **Document Title:** Employee Monitoring Notice Template\
 **Document Type:** Template\
-**Version:** 0.4.0\
+**Version:** 0.4.1\
 **Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -92,7 +92,7 @@ State the legal ground for the monitoring, separately from the purpose above, an
 ### 5. What data is collected, how long it is kept, and who can see it
 
 - **Data collected.** State the categories of data collected by the monitoring described in block 2 (connection and traffic metadata, session and sign-in telemetry, security signals, and presence and availability signals). Identify any narrow, separately approved content inspection distinctly.
-- **Retention.** State that monitoring data is kept only for as long as necessary for its stated purpose and is then destroyed or de-identified. Retention periods are set by the organization and recorded in the [Data Retention Schedule](../governance/register-data-retention-schedule.md), which is the source of truth for how long each category is kept; the periods are not fixed by this notice. Data kept for an active investigation is kept for the period that investigation needs plus any documented limitation period, and data under a legal hold is kept until the hold is lifted; otherwise monitoring data is kept no longer than its stated purpose requires. Nothing is destroyed before the hold check in section 8 of the [Records Retention and Destruction Standard](../governance/standard-records-retention-and-destruction.md) is complete.
+- **Retention.** State that monitoring data is kept only for as long as necessary for its stated purpose and is then deleted. Where a lawyer has confirmed that the law of your country accepts it, the data may be made anonymous instead: it is then no longer reasonably possible to tell whom the data is about. Retention periods are set by the organization and recorded in the [Data Retention Schedule](../governance/register-data-retention-schedule.md), which is the source of truth for how long each category is kept; the periods are not fixed by this notice. Data kept for an active investigation is kept for the period that investigation needs plus any documented limitation period, and data under a legal hold is kept until the hold is lifted; otherwise monitoring data is kept no longer than its stated purpose requires. Nothing is destroyed before the hold check in section 8 of the [Records Retention and Destruction Standard](../governance/standard-records-retention-and-destruction.md) is complete.
 - **Access.** State that access to monitoring data is restricted to the roles that need it for the stated purpose, that access is logged, and that access and use are reviewed. Line managers do not receive individual monitoring signals as a performance or presence measure.
 
 ### 6. What the organization will not do with monitoring data

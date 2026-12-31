@@ -2,7 +2,7 @@
 
 **Document Title:** Change Management and Configuration Control Procedure\
 **Document Type:** Procedure\
-**Version:** 2.1.0\
+**Version:** 2.1.1\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -150,7 +150,7 @@ Emergency changes follow an accelerated path:
 6. The log records how the change can be undone or, where it cannot, that it is irreversible, and why it was needed (section 4.3 of the [Emergency Authority Standard](../governance/standard-emergency-authority.md)).
 7. When the emergency ends, every access, session, and credential opened for it is closed, and the closing is confirmed, not assumed (section 4.6 of that standard).
 
-The CISO must be notified of all Emergency changes within 1 hour of initiation. An Emergency patch needs more: the approval of the CISO before it is deployed, and a notice to the CAB within 2 hours after it (section 3 of the [Patch Management Procedure](procedure-patch-management.md)).
+When an emergency change starts, an alert goes at once to somebody independent who is named in advance (section 4.1 of the [Emergency Authority Standard](../governance/standard-emergency-authority.md)). The CISO must be notified of all Emergency changes within 1 hour of initiation. An Emergency patch needs more: the approval of the CISO before it is deployed, and a notice to the CAB within 2 hours after it (section 3 of the [Patch Management Procedure](procedure-patch-management.md)).
 
 ---
 

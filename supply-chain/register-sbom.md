@@ -2,8 +2,8 @@
 
 **Document Title:** Software Bill of Materials Register\
 **Document Type:** Register\
-**Version:** 1.0.8\
-**Date:** 2026-10-27\
+**Version:** 1.0.9\
+**Date:** 2026-12-31\
 **Owner:** Supplier Risk Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`supply-chain/framework-supplier-and-cloud-governance.md`](framework-supplier-and-cloud-governance.md), [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](standard-supplier-security-and-privacy-assurance.md), [`supply-chain/procedure-fourth-party-and-nth-party-risk.md`](procedure-fourth-party-and-nth-party-risk.md), [`dev-security/standard-software-composition-analysis.md`](../dev-security/standard-software-composition-analysis.md), [`dev-security/standard-developer-security-requirements.md`](../dev-security/standard-developer-security-requirements.md), [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md)\
@@ -112,7 +112,7 @@ Each SBOM is continuously cross-referenced against published vulnerability data:
 
 1. **Daily refresh.** The SBOM-to-CVE matching is refreshed at least daily; new vulnerabilities against components in the SBOM are surfaced.
 2. **Severity routing.** Critical and High vulnerabilities route to the responsible owner (development team for internal; supplier and procurement for commercial; security operations for OS-level).
-3. **VEX integration.** VEX statements (from the supplier or from internal analysis) adjust applicability. A "not affected" VEX statement with rationale closes a CVE finding for the specific product.
+3. **VEX integration.** VEX statements (from the supplier or from internal analysis) adjust applicability. A "not affected" VEX statement with rationale closes a CVE finding for the specific product only after somebody from security, outside the team that owns the system, has checked and signed it (section 4 of the [Vulnerability Management Procedure](../security/procedure-vulnerability-management.md)).
 4. **Remediation SLA.** Per the SCA standard and the vulnerability management procedure.
 
 ---

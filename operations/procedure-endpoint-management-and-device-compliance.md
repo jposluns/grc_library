@@ -2,7 +2,7 @@
 
 **Document Title:** Endpoint Management and Device Compliance Procedure\
 **Document Type:** Procedure\
-**Version:** 2.3.0\
+**Version:** 2.4.0\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -226,7 +226,7 @@ Organization-issued mobile devices are enrolled in the endpoint management platf
 - Remote wipe capability enabled.
 - Encryption enabled (hardware-backed where supported). It counts as encryption at rest only under the conditions of "Phones and tablets" in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md).
 - Minimum passcode, a limit on failed attempts to unlock, and an automatic erase after the last allowed attempt, as that section sets. No organizational data may exist only on the device.
-- Screen lock enforced with a maximum 5-minute inactivity timeout.
+- Screen lock enforced with a maximum 2-minute inactivity timeout.
 - For a phone or tablet that operates or shows a machine in a plant, rule 9.1.4 of the [OT/ICS Security Standard](ot/standard-ot-ics-security.md) decides on the passcode, the screen lock, and the automatic erase instead.
 - Access to corporate resources governed by policy-based access controls.
 
@@ -239,7 +239,7 @@ Personally-owned devices using a full-device MDM or managed-work-profile route m
 | Requirement | Minimum Standard |
 | --- | --- |
 | OS version | Supported, non-EOL version |
-| Screen lock | Enabled, maximum 5-minute timeout |
+| Screen lock | Enabled, maximum 5-minute timeout; on a phone or tablet, maximum 2 minutes |
 | Passcode | On a phone or tablet: minimum passcode, limit on failed attempts to unlock, and automatic erase, as "Phones and tablets" in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets |
 | Device encryption | Enabled (full-device or work profile). On a phone or tablet, it counts as encryption at rest only where every condition of "Phones and tablets" in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) is met; otherwise, that section limits what the device may store |
 | Endpoint protection | Organization-approved app or OS-native security |

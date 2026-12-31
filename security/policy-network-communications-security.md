@@ -2,7 +2,7 @@
 
 **Document Title:** Network Communications Security Policy\
 **Document Type:** Policy\
-**Version:** 1.5.1\
+**Version:** 1.6.0\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -102,7 +102,7 @@ Sector-conditional roles (for example, a sector-conditional compliance role that
 
 7.3 Partner and supplier connections must be isolated using virtual network peering, firewalls, or secure APIs. Each connection is approved. It is reviewed at least once a year and ends with the business relationship; temporary access has a start date and an end date, and is reviewed before it is renewed (section 8.2 of the [Network Security and Segmentation Standard](../operations/standard-network-security-and-segmentation.md)).
 
-7.4 Wireless access points within sensitive operational facilities (for example, those covered by a sector programme such as BASC logistics or customs facilities) must use WPA3-Enterprise encryption and maintain logs for all authenticated sessions per the relevant sector annex; see [`compliance/`](../compliance/).
+7.4 Every office, also an ordinary one, must have at least this: the wireless network for staff uses WPA3-Enterprise encryption, and each person signs in personally, not with a shared password. Guests use a separate network that reaches nothing of the organization's. Wireless access points within sensitive operational facilities (for example, those covered by a sector programme such as BASC logistics or customs facilities) must use WPA3-Enterprise encryption and maintain logs for all authenticated sessions per the relevant sector annex; see [`compliance/`](../compliance/).
 
 7.5 For each network service, of the organization or of a provider, its owner documents the security requirements and the service levels. IT Operations monitors both. For a provider, they stand in the contract.
 

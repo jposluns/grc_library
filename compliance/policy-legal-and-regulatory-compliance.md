@@ -2,7 +2,7 @@
 
 **Document Title:** Legal and Regulatory Compliance Policy\
 **Document Type:** Policy\
-**Version:** 2.1.1\
+**Version:** 2.1.2\
 **Date:** 2026-12-31\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -103,7 +103,7 @@ Sector-conditional roles (for example, a BASC Regional Compliance Officer for tr
 
 ## 8. Reporting and notification obligations
 
-8.1 Regulatory notifications triggered by a security incident must follow the [Security Incident Reporting and Escalation Procedure](../resilience/procedure-security-incident-reporting-and-escalation.md). Sections 2.1 and 2.3 of the [Data Protection and Privacy Breach Response Procedure](../privacy/procedure-data-protection-and-privacy-breach-response.md) set who decides on and sends personal data breach notifications, and Legal Counsel owns every other regulatory notification unless the applicable domain procedure assigns it elsewhere, per the [Whistleblower and Incident Reporting Procedure](../governance/procedure-whistleblower-and-incident-reporting.md) (section 5).
+8.1 Regulatory notifications triggered by a security incident must follow the [Security Incident Reporting and Escalation Procedure](../resilience/procedure-security-incident-reporting-and-escalation.md). Sections 2.1 and 2.3 of the [Data Protection and Privacy Breach Response Procedure](../privacy/procedure-data-protection-and-privacy-breach-response.md) set who decides on and sends personal data breach notifications, and Legal Counsel owns every other regulatory notification unless the applicable domain procedure assigns it elsewhere, per the [Whistleblower and Incident Reporting Procedure](../governance/procedure-whistleblower-and-incident-reporting.md) (section 5). Where a law sets a limit in hours for a report, a lawyer must be on call day and night, and the limit must be kept in every case (section 6.2, step 2 of the [Security Incident Response Procedure](../security/procedure-security-incident-response.md)).
 
 8.2 Sector-programme incidents (for example, BASC and customs incidents where the organization participates in BASC) must be reported to the sector-conditional role defined by the relevant sector annex within the annex's stated timeframe, with onward notifications to the sector body following the annex's escalation path; see the [BASC Programme Overview Annex](logistics/annex-basc-programme-overview.md). Where no sector annex defines that role, timeframe, or escalation path, the CCO must define them and record them in the Compliance Obligations Register, without displacing any timeframe or notification that another procedure sets, such as the immediate notification of the Regional BASC Compliance Officer for a BASC trade data breach in section 5.2 of the [Data Protection and Privacy Breach Response Procedure](../privacy/procedure-data-protection-and-privacy-breach-response.md).
 

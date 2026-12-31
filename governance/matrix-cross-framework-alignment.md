@@ -2,7 +2,7 @@
 
 **Document Title:** Cross-Framework Alignment Matrix\
 **Document Type:** Matrix\
-**Version:** 1.1.29\
+**Version:** 1.1.30\
 **Date:** 2026-12-31\
 **Owner:** Control Framework Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -25,7 +25,7 @@ This matrix provides an original, non-verbatim alignment structure for mapping r
 ## Mapping principles
 
 1. Use framework families and control domains only where source licence terms restrict reproduction.
-2. Do not copy third-party control text, questionnaire text, guidance text, or metrics text.
+2. Do not copy third-party control text, questionnaire text, guidance text, or metrics text beyond the short, attributed quotation that [`NOTICE.md`](../NOTICE.md) allows or its transition clause keeps.
 3. Distinguish legal obligation from industry practice and architectural recommendation.
 4. Map repository artefacts to evidence classes that adopting organizations can implement internally.
 5. State limitations where framework coverage requires organization-specific validation.

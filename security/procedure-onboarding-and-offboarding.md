@@ -2,7 +2,7 @@
 
 **Document Title:** IT Onboarding and Offboarding Procedure\
 **Document Type:** Procedure\
-**Version:** 2.1.0\
+**Version:** 2.1.1\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -112,7 +112,7 @@ This procedure supports the Information Security Policy and aligns to ISO/IEC 27
 
 5.4.1 Access is provisioned in accordance with the pre-approved role access profile. Access beyond the standard profile is not activated until line manager written approval is confirmed.
 
-5.4.2 Privileged access (administrator accounts, service accounts) is subject to the Privileged Access Management Standard and must not be provisioned as part of first-day standard onboarding without CISO notification.
+5.4.2 Privileged access (administrator accounts, service accounts) is subject to the Privileged Access Management Standard and must not be provisioned as part of first-day standard onboarding without CISO notification. For somebody who already works here, section 6, item 5 of the [Personnel Security Screening Standard](standard-personnel-security-screening.md) comes first; that item also says what holds in an emergency.
 
 5.4.3 Access to the collaboration platform, cloud productivity platform, collaboration and file storage platform, and other standard productivity tools will be activated on day one as part of the standard role profile.
 
