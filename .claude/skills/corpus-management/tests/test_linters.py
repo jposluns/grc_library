@@ -94202,7 +94202,7 @@ class BaselinePinLinterTests(LinterTestCase):
     # labels exactly 1.15.2, and no other pair is. No 1.16.1 was released:
     # the stylesheet label reads 1.17.0 from 1.17.0 and the builder label
     # 1.18.0 from 1.18.0 (CHANGELOG.md), so with the repository's pin at
-    # 1.18.0 the exception no longer applies to the repository; the table
+    # 1.20.1 the exception no longer applies to the repository; the table
     # keeps it as the 1.16.0 record. This is not a less-or-equal rule.
     PIN_LABEL_EXCEPTIONS = frozenset({
         # (pin version, builder VERSION label, baseline.css line-1 label)
@@ -94234,7 +94234,7 @@ class BaselinePinLinterTests(LinterTestCase):
             encoding="utf-8")
         release = re.findall(r'^const VERSION = "(\d+\.\d+\.\d+)";$', builder,
                              re.M)
-        self.assertEqual(release, ["1.18.0"], "the pinned builder's release")
+        self.assertEqual(release, ["1.20.1"], "the pinned builder's release")
         line_one = (REPO_ROOT / ".web" / "baseline" / "baseline.css").read_text(
             encoding="utf-8").split("\n", 1)[0]
         sheet = re.findall(r"^/\* baseline\.css (\d+\.\d+\.\d+): ", line_one)

@@ -82,7 +82,11 @@ register (``compliance/matrix-grc-compliance-alignment.md``,
 loud on schema change; and (maintainer decision 2026-11-03) the
 top-level ``.claude/skills/corpus-management/docs/*.md`` adopter documents,
 each read for its own canonical metadata block, purpose paragraph, and
-section outline. Its draft-only file checks read no file content: the adopter
+section outline; and every document that has a page, corpus and adopter, for
+its full text (``render_document_bodies``: exactly the paths of the taxonomy
+and of the adopter directory, rendered by ``.web/md_render.py``, which
+escapes everything and stops the build at a construct it does not know).
+Its draft-only file checks read no file content: the adopter
 Related Documents check's one ``git ls-files`` call returns tracked paths and
 its targets are checked for presence and resolution only, and the Browse
 adventure's artefact links check only that each named file exists. The
@@ -126,6 +130,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import functools
 import hashlib
 import importlib.util
 import json
@@ -375,8 +380,10 @@ _ROOT_HREF_RE = re.compile(r'(?i)href' + r'\s*=\s*["\']?/')
 # On the frozen v1/v2 trees, per-domain pages link each document out to its
 # GitHub source; on v3 they link corpus documents to their on-site pages (PR-C),
 # while root specifications, which have no on-site page, still open on GitHub.
-# Pages carry a canonical URL for SEO. Both are the public repository / site, no secret.
+# Pages carry a canonical URL for SEO. Both are public addresses (the repository, the site), no secret.
 GITHUB_BLOB_BASE = "https://github.com/jposluns/grc_library/blob/main/"
+# A folder's address on GitHub (a blob address names a file).
+GITHUB_TREE_BASE = "https://github.com/jposluns/grc_library/tree/main/"
 
 # The manifest's llms.txt rows are parsed back from the RENDERED llms.txt
 # Markdown itself (_llms_markdown_rows), the same way its
@@ -389,7 +396,7 @@ GITHUB_BLOB_BASE = "https://github.com/jposluns/grc_library/blob/main/"
 SITE_BASE = "https://grclibrary.ai"
 
 # The shared-baseline CSP, copied byte for byte from the shared policy in
-# baseline 1.18.0 SPECIFICATION.md section 9 (unchanged since 1.3.1; section 9
+# baseline 1.20.1 SPECIFICATION.md section 9 (unchanged since 1.3.1; section 9
 # states that the light and dark switch of 1.6.0 needs no CSP change): the
 # same policy on every family site, and on every page here since the
 # promotion executed the recorded owner decision that ``/*`` takes this
@@ -2092,14 +2099,12 @@ def render_page(template_name, figures, variant, template_dir, partials, extra=N
     values = {**partials, **figure_values(figures, variant)}
     if extra:
         values.update(extra)
-    # The footer's site bar marks this site among the 7 family sites with
-    # aria-current="page" on every page, the base behaviour (baseline.css
-    # styles only the "page" form on .family .card, so an earlier
-    # aria-current="true" off the home page dropped the visual current-site
-    # marker there). Semantically the card marks the current
-    # SITE of the set, not the current page; a template request asks the
-    # baseline owner to style aria-current="true" so grc can switch later.
-    values["FOOTER_HOME_CURRENT"] = ' aria-current="page"'
+    # The footer's site bar marks this site among the 7 project sites: the
+    # current page on the home page, the current site on every other page
+    # (baseline 1.20.1, whose baseline.css styles both forms alike).
+    values["FOOTER_HOME_CURRENT"] = (
+        ' aria-current="page"' if out_rel == "index.html"
+        else ' aria-current="true"')
     used = set()
 
     def sub(match):
@@ -2266,7 +2271,7 @@ def render_llms_txt(figures, variant):
 # existed, 48 distinct targets were linked by the site and covered by no
 # gate. A regex extraction kept missing delimiter edge cases (a quoted value
 # cut at a closing parenthesis, angle bracket, backslash or single quote;
-# sibling and spelling variants at the repository-name boundary), so link
+# longer names and spelling variants at the repository-name boundary), so link
 # URLs are collected by PARSING the HTML output (html.parser) and classified with
 # urllib.parse, never by a pattern over the raw text.
 
@@ -2321,9 +2326,11 @@ class _OutputLinkParser(HTMLParser):
             self._anchor_parts.append(data)
 
 
+@functools.lru_cache(maxsize=2048)
 def _html_attribute_values(content):
     """Every [tag, attribute name, value, anchor text or None] of an HTML
-    output, by parsing, not patterns."""
+    output, by parsing, not patterns. Read once per text (a pure reading;
+    callers only iterate it)."""
     parser = _OutputLinkParser()
     parser.feed(content)
     parser.close()
@@ -2340,7 +2347,7 @@ def _manifest_target(url):
     (case-insensitive, no userinfo, no port or port 443) and its path is
     /jposluns/grc_library/blob/main/<target> exactly (owner and repository
     case-insensitive, the repository segment exactly grc_library, so no
-    grc_library-prefixed sibling ever matches), with the target
+    longer name ever matches), with the target
     percent-decoded and taken whole up to the query or fragment. The bare
     blob base links no corpus target. A target segment that is a dot
     segment (``.``, ``..``, or any
@@ -2653,7 +2660,7 @@ def _staging_prefixes():
 # Ledger entry kinds: a counted corpus blob link (a manifest row), the bare
 # repository root link, and any other deliberate owner-token emission (the
 # footer profile and LinkedIn links, the search page's code-search URL, a
-# sibling-repository link such as <owner>/<repository>, a pinned copied asset).
+# link to another project such as <owner>/<repository>, a pinned copied asset).
 _LEDGER_COUNTED = "counted"
 _LEDGER_ROOT = "root"
 _LEDGER_OTHER = "other"
@@ -2700,26 +2707,6 @@ def _attach_repo_emissions(ledger, out_rel, entries=()):
     if _PENDING_REPO_EMISSIONS:
         bucket.extend(_PENDING_REPO_EMISSIONS)
         _PENDING_REPO_EMISSIONS.clear()
-
-
-def _retract_repo_emission(emitted, kind, target=None):
-    """Withdraw ONE pending recorded emission that a later rewrite removed
-    from the output before the output was known (the draft narrative body
-    relinks a corpus citation from its GitHub blob URL to the on-site
-    document page, after render_narrative_body recorded
-    that blob URL). Exactly one pending entry equal to ``(emitted, kind,
-    target)`` is removed, so the ledger records only what reaches the
-    output; with no such entry the build fails. A retraction can only
-    remove an allowance: retracting an emission that does reach the output
-    leaves that destination unledgered, which the guard refuses."""
-    for i, entry in enumerate(_PENDING_REPO_EMISSIONS):
-        if entry[:3] == (emitted, kind, target):
-            del _PENDING_REPO_EMISSIONS[i]
-            return
-    raise BuildError(
-        "retraction of a repository emission that was never recorded: "
-        f"{emitted!r}"
-    )
 
 
 def _ledger_copied_output(ledger, out_rel, data):
@@ -2853,7 +2840,12 @@ def _match_view_lower(view):
     length-preserving (str.lower expands U+0130 to two
     characters, drifting every later offset off the boundary map and off
     the view itself); a character whose lowercase form is not one character
-    is kept as it is, which cannot hide the ASCII owner token."""
+    is kept as it is, which cannot hide the ASCII owner token. No lowercase
+    form is shorter than its character, so an equal length means that none
+    was longer and the whole string can be lowered at once."""
+    whole = view.lower()
+    if len(whole) == len(view):
+        return whole
     return "".join(
         lowered if len(lowered) == 1 else ch
         for ch in view
@@ -2877,6 +2869,15 @@ def _owner_token_occurrences(view, removed_before):
             hits.append(pos)
         pos = low.find(_OWNER_TOKEN, pos + 1)
     return hits
+
+
+@functools.lru_cache(maxsize=2048)
+def _owner_token_scan(text):
+    """The decoded view of one output and the offsets of the owner token in
+    it, read once per text: the guard reads the same pages again and again
+    in the tests."""
+    view, removed_before = _decoded_token_view(text)
+    return view, tuple(_owner_token_occurrences(view, removed_before))
 
 
 def _owner_token_count(text):
@@ -3553,6 +3554,7 @@ _CSS_URL_RE = re.compile(
 )
 
 
+@functools.lru_cache(maxsize=2048)
 def _output_destinations(rel, text):
     """Every destination of one output, each from the output's OWN parser
     and with its position: ``("url", where, cleaned value)`` for
@@ -3566,7 +3568,8 @@ def _output_destinations(rel, text):
     read by its own allow-list grammar (``_output_grammar``; residual
     (4) above), which takes a destination only from the shape that carries one
     and refuses any other shape by line and column; an output no grammar
-    reads is refused here."""
+    reads is refused here. Read once per output text (a pure reading;
+    callers only iterate it, and a refusal is never cached)."""
     destinations = []
     grammar = _output_grammar(rel)
     if grammar == "html":
@@ -3657,8 +3660,7 @@ def _verify_repo_token_allowlist(variant, pages, ledger):
         text = (content.decode("utf-8", "replace")
                 if isinstance(content, bytes) else content)
         entries = ledger.get(rel, ())
-        view, removed_before = _decoded_token_view(text)
-        occurrences = _owner_token_occurrences(view, removed_before)
+        view, occurrences = _owner_token_scan(text)
         grammar = _output_grammar(rel)
         if not entries and not occurrences and grammar == "css":
             # An HTML output is always parsed, so a
@@ -3978,7 +3980,7 @@ def _doc_page_url(base, path):
 
 # ---------------------------------------------------------------------------
 # The /draft tree (PR 2b): the grclibrary.ai rebuild on the shared family site
-# template (baseline 1.18.0, pinned under .web/baseline/ by PR 2a). The tree is
+# template (baseline 1.20.1, pinned under .web/baseline/ by PR 2a). The tree is
 # VARIANT-SCOPED by Variant.draft_rules, renders from its own templates under
 # .web/templates-draft/, and is self-contained: every internal link and asset
 # is {{BASE}}-prefixed and the pinned baseline runtime files are copied to
@@ -5003,11 +5005,6 @@ def draft_concern_join(figures, docs_by_path):
     return joined
 
 
-# The example document linked by the last domain page's Next. Validated
-# against the taxonomy on every draft render, so a rename fails the build
-# instead of publishing a dead link.
-DRAFT_EXAMPLE_DOC = "governance/policy-exception-and-risk-acceptance-management.md"
-
 # The browse page's "By need" entries (approved mockup copy, with the Find a
 # solution and Write a policy lines changed by maintainer directive
 # 2026-11-03 17:55Z; the mockup's placeholder targets, two Browse anchors,
@@ -5143,6 +5140,8 @@ DRAFT_RECORD_FIELDS = (
     ("Classification", "classification"),
     ("Confidentiality", "confidentiality"), ("Category", "category"),
     ("Review frequency", "review_frequency"),
+    # Its own text only: a quotation in it keeps the terms of its source.
+    ("Licence of its own text", "license"),
 )
 
 _DRAFT_NEW_TAB = '<span class="vh"> (opens in a new tab)</span>'
@@ -5221,7 +5220,7 @@ _DRAFT_NARR_TABLE_RE = re.compile(r"<table>(.*?)</table>", re.S)
 
 # ---------------------------------------------------------------------------
 # The /draft/crosswalk/ pages (design C section 3.7 Version A, upgraded to
-# 3.8; on baseline 1.18.0, whose matrix.js arrived in 1.5.0, spec 7.30 to 7.32
+# 3.8; on baseline 1.20.1, whose matrix.js arrived in 1.5.0, spec 7.30 to 7.32
 # keep their 1.5.1 contract for a page without the opt-in column toggles
 # and column highlight that 1.7.0 adds, neither of which these pages use
 # since no page loads matrix.js, and every view's table takes the spec 7.34
@@ -6196,7 +6195,7 @@ def load_baseline_assets(baseline_dir=None, pin_path=None):
     return assets
 
 
-# The palette gate (baseline 1.18.0 SPECIFICATION.md section 4 items 2 and 3):
+# The palette gate (baseline 1.20.1 SPECIFICATION.md section 4 items 2 and 3):
 # the package's tools/check_palette.py, copied to .web/site-card/check_palette.py
 # and pinned in .web/site-card/pin.toml beside the served copies, never served.
 # Every draft build runs it on the served palettes.css (the pin-verified
@@ -6482,7 +6481,6 @@ def draft_browse_values(figures, adopter_docs, xw):
         f"<small>{_esc(inst.group)}</small></li>"
         for inst in CROSSWALK_INSTRUMENTS
     )
-    first_domain, _ = figures["domains"][0]
     # The executive path block (design D section 3): the hub link plus one
     # chip per narrative kind, each count generated from the registry, the
     # decide hub's kinds branch in Browse form.
@@ -6511,8 +6509,6 @@ def draft_browse_values(figures, adopter_docs, xw):
         ),
         "XW_TOTAL_INSTRUMENT_COUNT": str(len(CROSSWALK_INSTRUMENTS)),
         "XW_INSTRUMENT_PLAN": instruments,
-        "NEXT_DOMAIN_URL": "{{BASE}}/" + first_domain + "/",
-        "NEXT_DOMAIN_LABEL": _esc(draft_domain_label(first_domain)),
     }
 
 
@@ -6749,8 +6745,7 @@ def draft_documents_values(full_docs):
     }
 
 
-def draft_domain_values(dp, docs_by_path, next_url, next_label,
-                        leadership=False):
+def draft_domain_values(dp, docs_by_path, leadership=False):
     label = draft_domain_label(dp["domain"])
     by_type = {}
     for d in dp["docs"]:
@@ -6820,8 +6815,6 @@ def draft_domain_values(dp, docs_by_path, next_url, next_label,
         "DOMAIN_LEAD": _esc(dp["purpose"]),
         "DOMAIN_RAIL_ITEMS": rail_items,
         "DOMAIN_SECTIONS": "\n".join(sections),
-        "NEXT_URL": next_url,
-        "NEXT_LABEL": next_label,
     }
 
 
@@ -6894,7 +6887,7 @@ def draft_doc_purpose(doc):
     return purpose
 
 
-def draft_type_values(tp, docs_by_path, next_url, next_label, adopter_docs=()):
+def draft_type_values(tp, docs_by_path, adopter_docs=()):
     # One row per document of the type, in the shared type-page order (area,
     # then title), each with its area and purpose. The library specifications
     # in governance/ that the taxonomy marks with the domain "root" have no
@@ -6948,8 +6941,9 @@ def draft_type_values(tp, docs_by_path, next_url, next_label, adopter_docs=()):
                 "Adopter documents area and "
                 "outside the corpus taxonomy; its entry is read from the "
                 "leading metadata block of its file at build time. Its title "
-                "opens the document's page, which holds the record and, where "
-                "the document has them, its outline and related documents."
+                "opens the document's page, which holds the record, the full "
+                "text and, where the document has them, its outline and "
+                "related documents."
             )
         else:
             intro = (
@@ -6957,8 +6951,9 @@ def draft_type_values(tp, docs_by_path, next_url, next_label, adopter_docs=()):
                 "Adopter documents area and "
                 "outside the corpus taxonomy; each entry is read from the "
                 "leading metadata block of its file at build time. Each title "
-                "opens the document's page, which holds the record and, where "
-                "the document has them, its outline and related documents."
+                "opens the document's page, which holds the record, the full "
+                "text and, where the document has them, its outline and "
+                "related documents."
             )
         adopter_block = (
             f'<p class="lbl blk">'
@@ -7024,12 +7019,219 @@ def draft_type_values(tp, docs_by_path, next_url, next_label, adopter_docs=()):
         "TYPE_ROWS": "\n".join(rows),
         "TYPE_ROW_COUNT": str(total),
         "TYPE_ADOPTER_BLOCK": adopter_block,
-        "NEXT_URL": next_url,
-        "NEXT_LABEL": next_label,
     }
 
 
-def draft_document_values(doc, docs_by_path):
+# The stylesheet of the rendered document text and of the "(origin document)"
+# link, copied from .web/static/ and linked by document.html and narrative.html.
+DOC_BODY_STYLESHEET = "doc-body.css"
+
+# The fields of a document's metadata block. The page shows each of them: the
+# title as its h1, the path in the "Origin document" row, the related
+# documents in their own section and the others as rows of the record. The
+# text below leaves the block out, so a field outside this set fails the
+# build instead of vanishing with it.
+DOC_METADATA_FIELDS = (
+    "Document Title", "Document Type", "Version", "Date", "Owner",
+    "Approving Authority", "Related Documents", "Classification", "Category",
+    "Review Frequency", "Repository Path", "Confidentiality", "License",
+)
+_DOC_METADATA_RE = re.compile(r"\*\*([^*:]+):\*\* \S")
+_MD_RENDER = None
+
+
+def _load_markdown_renderer():
+    """Load .web/md_render.py once, by path: the build may run under
+    ``python3 -I``, where its own directory is not on sys.path."""
+    global _MD_RENDER
+    if _MD_RENDER is None:
+        spec = importlib.util.spec_from_file_location(
+            "grc_md_render", WEB_DIR / "md_render.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _MD_RENDER = module
+    return _MD_RENDER
+
+
+def document_body_start(text, doc):
+    """How many lines at the start of ``text`` the document page shows by
+    itself: the "# " title, the metadata block and the rule under it. The
+    shape is held exactly (the title on line 1, equal to the record's title
+    but for its capitals; then each DOC_METADATA_FIELDS field once, on
+    consecutive lines), so no other line can be left out with them."""
+    path = doc["path"]
+    lines = text.replace("\r\n", "\n").split("\n")  # as the renderer counts
+    if lines[0][:2] != "# " \
+            or lines[0][2:].strip().lower() != doc["title"].lower():
+        raise BuildError(
+            f"document page: {path}: line 1 is not '# ' and the document's "
+            f"title '{doc['title']}'"
+        )
+    at = 1
+    while at < len(lines) and not lines[at].strip():
+        at += 1
+    fields = []
+    while at < len(lines) and lines[at].strip():
+        field = _DOC_METADATA_RE.match(lines[at])
+        if field is None:
+            raise BuildError(
+                f"document page: {path}: line {at + 1} of the metadata block "
+                "is not a '**Field:** value' line"
+            )
+        fields.append(field.group(1))
+        at += 1
+    if sorted(fields) != sorted(DOC_METADATA_FIELDS):
+        raise BuildError(
+            f"document page: {path}: the metadata block holds other fields "
+            "than the page shows: "
+            + ", ".join(sorted(set(fields) ^ set(DOC_METADATA_FIELDS))
+                        or ["a repeated field"])
+        )
+    rule = at
+    while rule < len(lines) and not lines[rule].strip():
+        rule += 1
+    if rule < len(lines) and md_thematic_break(lines[rule]):
+        return rule + 1
+    return at
+
+
+def document_related_files(text, doc, tracked):
+    """The entries of the metadata block's Related Documents that the
+    taxonomy does not carry (it holds Markdown documents only, so a tool a
+    document names is not in it): the page lists them after the others.
+    Text beside the links, or a link to no tracked file, fails the build."""
+    value = re.search(r"^\*\*Related Documents:\*\* (.*?)\\?$", text,
+                      re.M).group(1)
+    extra = []
+    for _, href in _ADOPTER_LINK_RE.findall(value):
+        target = posixpath.normpath(
+            posixpath.join(posixpath.dirname(doc["path"]), href))
+        if target in doc.get("related_documents", ()) or target in extra:
+            continue
+        if target not in tracked:
+            raise BuildError(
+                f"document page: {doc['path']}: the Related Documents entry "
+                f"'{href}' is no tracked file"
+            )
+        extra.append(target)
+    left = _ADOPTER_LINK_RE.sub("", value).replace(",", "").strip()
+    if left:
+        raise BuildError(
+            f"document page: {doc['path']}: Related Documents holds text "
+            f"that is no link: '{left}'"
+        )
+    return extra
+
+
+def render_document_bodies(docs, pages_by_path):
+    """The full text of every document in ``docs``, by path: each a Rendered
+    of .web/md_render.py. A link to a document with a page leads to that page
+    and carries the address of the same document on GitHub for the second
+    link; a link to any other tracked file or folder leads to GitHub; a link
+    to anything else fails the build. When all are rendered, each link to a
+    part of a document must name a heading that exists on its page."""
+    md = _load_markdown_renderer()
+    tracked = _tracked_repo_files()
+    folders = {parent for path in tracked
+               for parent in _parent_folders(path)}
+    bodies = {}
+    for doc in docs:
+        path = doc["path"]
+
+        def resolve(target, fragment, own=path):
+            suffix = f"#{fragment}" if fragment else ""
+            page = pages_by_path.get(target)
+            if page is not None and page.get("domain") != ROOT_DOMAIN:
+                url = _doc_page_url("{{BASE}}", target)
+                if target == own:
+                    return md.LinkTarget(suffix or url, False)
+                return md.LinkTarget(url + suffix, False,
+                                     GITHUB_BLOB_BASE + target, page["title"])
+            if target in tracked:
+                return md.LinkTarget(GITHUB_BLOB_BASE + target + suffix, True)
+            if target in folders and not fragment:
+                return md.LinkTarget(f"{GITHUB_TREE_BASE}{target}/", True)
+            raise ValueError(f"no tracked file or folder '{target}'")
+
+        try:
+            text = (REPO_ROOT / path).read_text(encoding="utf-8")
+            bodies[path] = md.render_document(
+                text, source_rel=path, resolve_link=resolve,
+                skip_lines=document_body_start(text, doc),
+            )
+            doc["related_files"] = document_related_files(text, doc, tracked)
+        except (OSError, ValueError) as exc:
+            raise BuildError(
+                f"document page: {path} failed to render: {exc}"
+            ) from exc
+        if any(h.level == 1 for h in bodies[path].headings):
+            raise BuildError(
+                f"document page: {path}: a second '# ' heading (the page has "
+                "one h1, the document's title)"
+            )
+    for path, body in bodies.items():
+        for target, fragment, line in body.fragments:
+            if target in bodies and fragment not in {
+                    h.id for h in bodies[target].headings}:
+                raise BuildError(
+                    f"document page: {path}:{line}: the link to {target} "
+                    f"names no heading of it: #{fragment}"
+                )
+    return bodies
+
+
+def _parent_folders(path):
+    parts = path.split("/")[:-1]
+    return ["/".join(parts[:n]) for n in range(1, len(parts) + 1)]
+
+
+def _record_body_emissions(path, html):
+    """One ledger entry per repository address in the rendered text, read by
+    the destination reader the output guard uses: a counted entry for a file
+    of the library, an other entry for a folder, a bare address or prose that
+    names the repository."""
+    for kind, _, value in _output_destinations(f"{path}.html", html):
+        if not _dest_token_count(value):
+            continue
+        target = _manifest_target(value) if kind == "url" else None
+        record_repo_emission(
+            value, _LEDGER_OTHER if target is None else _LEDGER_COUNTED,
+            target)
+
+
+_DOC_BODY_HEADING_RE = re.compile(r"<h([2-6]) id=[^>]*>(.*?)</h\1>", re.S)
+_DOC_BODY_TABLE = '<div class="tablewrap">'
+
+
+def draft_document_body(path, body_html):
+    """The rendered text for the page: each table's box can be reached with
+    the keyboard and has a name, the heading above it (as on the leadership
+    pages, draft_narrative_body), because it scrolls by itself."""
+    headings = [
+        (m.start(), " ".join(re.sub(r"<[^>]+>", "", m.group(2)).split()))
+        for m in _DOC_BODY_HEADING_RE.finditer(body_html)
+    ]
+    starts = [m.start() for m in re.finditer(re.escape(_DOC_BODY_TABLE),
+                                             body_html)]
+    names = [_draft_table_heading(headings, start) or "Table"
+             for start in starts]
+    count, seen = Counter(names), Counter()
+    out, last = [], 0
+    for start, name in zip(starts, names):
+        seen[name] += 1
+        label = name if count[name] == 1 else f"{name}, table {seen[name]}"
+        out.append(body_html[last:start])
+        out.append('<div class="tablewrap" tabindex="0" role="region" '
+                   f'aria-label="{label}">')
+        last = start + len(_DOC_BODY_TABLE)
+    html = "".join(out) + body_html[last:]
+    _record_body_emissions(path, html)
+    return html
+
+
+def draft_document_values(doc, docs_by_path, body):
+    """The values of one document page. ``body`` is the document's Rendered
+    (render_document_bodies): its text, and the headings the outline links."""
     doc_type = doc.get("type", "")
     title = doc.get("title", doc["path"])
     purpose = draft_doc_purpose(doc)
@@ -7042,13 +7244,12 @@ def draft_document_values(doc, docs_by_path):
     # under its own heading (maintainer, 2026-11-03 12:16Z).
     rail = f'<div class="rail">{logo}</div>'
     outline_section = ""
-    sections = doc.get("sections", [])
+    sections = [h for h in body.headings if h.level == 2]
     if sections:
-        labels = [
-            _esc(re.sub(r"\*\*([^*]+)\*\*", r"\1", s.replace("`", "")))
-            for s in sections
-        ]
-        items = "\n".join(f"<li>{label}</li>" for label in labels)
+        labels = [h.text for h in sections]
+        items = "\n".join(
+            f'<li><a href="#{_esc(h.id)}">{_esc(h.text)}</a></li>'
+            for h in sections)
         # More than 15 single-word headings (the glossary's letter index) read
         # as one bullet per line down the page, so
         # such an outline takes the stylesheet's multi-column plan idiom; any
@@ -7079,6 +7280,11 @@ def draft_document_values(doc, docs_by_path):
                 ROOT_DOMAIN, ADOPTER_DOCS_AREA):
             value = f'<a href="{{{{BASE}}}}/{doc["domain"]}/">{value}</a>'
         record_rows.append(f"<dt>{_esc(field)}</dt><dd>{value}</dd>")
+    record_rows.append(
+        f'<dt>Origin document</dt><dd><a href="'
+        f'{_esc(repo_blob_url(doc["path"]))}" target="_blank" '
+        f'rel="noopener noreferrer">{_draft_wrapping_path(doc["path"])} on '
+        f"GitHub{_DRAFT_NEW_TAB}</a></dd>")
     record = "\n".join(record_rows)
     frameworks_section = ""
     if doc.get("frameworks"):
@@ -7120,14 +7326,20 @@ def draft_document_values(doc, docs_by_path):
             + "".join(chips) + "</ul>"
         )
     related_section = ""
-    if doc.get("related_documents"):
+    related = [*doc.get("related_documents", ()),
+               *doc.get("related_files", ())]
+    if related:
         rows = []
-        for rp in doc["related_documents"]:
+        for rp in related:
             rd = docs_by_path.get(rp)
             if rd and rd.get("domain") != ROOT_DOMAIN:
+                rtitle = rd.get("title", rp)
+                origin = _load_markdown_renderer().origin_link(
+                    repo_blob_url(rp), rtitle)
                 rows.append(
-                    f'<li><a href="{_esc(_doc_page_url("{{BASE}}", rp))}">'
-                    f'{_esc(rd.get("title", rp))}</a>'
+                    f'<li><span><a href="'
+                    f'{_esc(_doc_page_url("{{BASE}}", rp))}">'
+                    f"{_esc(rtitle)}</a>{origin}</span>"
                     f'<span class="n">{_esc(rd.get("domain", ""))}</span></li>'
                 )
             else:
@@ -7144,6 +7356,12 @@ def draft_document_values(doc, docs_by_path):
         )
     return {
         **_draft_nav("documents"),
+        # The page one level up: Browse lists the adopter documents, which
+        # have no row on All Documents.
+        "DOC_UP": (
+            '<a href="{{BASE}}/browse/#adopter-documents">Adopter documents</a>'
+            if _doc_route_rel(doc["path"]).startswith("documents/adopter/")
+            else '<a href="{{BASE}}/documents/">All Documents</a>'),
         "DOC_TITLE": _esc(title),
         "DOC_HEADING": _draft_breakable_title(title),
         "DOC_TYPE": _esc(doc_type),
@@ -7151,7 +7369,7 @@ def draft_document_values(doc, docs_by_path):
         "DOC_OUTLINE_SECTION": outline_section,
         "DOC_LEAD": _esc(purpose),
         "DOC_RECORD": record,
-        "DOC_GITHUB_URL": _esc(repo_blob_url(doc["path"])),
+        "DOC_BODY": draft_document_body(doc["path"], body.html),
         "DOC_FRAMEWORKS_SECTION": frameworks_section,
         "DOC_RELATED_SECTION": related_section,
     }
@@ -7177,11 +7395,13 @@ def draft_narrative_body(body_html, source_rel, pages_by_path=None):
     hint or a table that widens the page. A body citation whose GitHub blob
     target is a page in ``pages_by_path`` (the merged taxonomy-plus-adopter
     lookup) outside the root domain lands on its on-site document page
-    instead: the briefs cited every governing document as raw Markdown on
-    GitHub although the site renders a page for each. The
-    page's own "Read the source on GitHub" link keeps the explicit GitHub
-    route, and a target with no page (a README, a root specification, a
-    sibling narrative source) keeps its blob link in the external form."""
+    instead, followed by the second link "(origin document)" to that blob,
+    as in the text of a document (origin_link): the briefs cited every
+    governing document as raw Markdown on GitHub although the site renders a
+    page for each. The page's own "Read the source on GitHub" link keeps the
+    explicit GitHub route, and a target with no page (a README, a root
+    specification, a sibling narrative source) keeps its blob link in the
+    external form."""
     body, moved = _DRAFT_NARR_SECTION_RE.subn(
         lambda m: f'<section class="narr">\n    <div id="{m.group(1)}">',
         body_html,
@@ -7193,19 +7413,17 @@ def draft_narrative_body(body_html, source_rel, pages_by_path=None):
         )
 
     def relink(m):
-        # The attribute value unescaped ONCE: the recorded emission and its
-        # target are both read from this one value, so the retraction key
-        # never mixes the escaped and the unescaped forms.
+        # The attribute value unescaped ONCE: the target and the second link
+        # are both read from this one value, the address that
+        # render_narrative_body recorded in the emission ledger.
         blob = html_unescape(m.group(1)[len('<a href="'):-1])
         target = _manifest_target(blob) if pages_by_path else None
         doc = pages_by_path.get(target) if target else None
         if doc is not None and doc.get("domain") != ROOT_DOMAIN:
-            # The blob URL render_narrative_body recorded never reaches the
-            # output, so its ledger entry is withdrawn here, where the URL
-            # is dropped; the on-site page URL carries no owner token.
-            _retract_repo_emission(blob, _LEDGER_COUNTED, target)
             url = _doc_page_url("{{BASE}}", target)
-            return f'<a href="{_esc(url)}">{m.group(2)}</a>'
+            origin = _load_markdown_renderer().origin_link(
+                blob, doc["title"])
+            return f'<a href="{_esc(url)}">{m.group(2)}</a>{origin}'
         return (f'{m.group(1)} target="_blank" rel="noopener noreferrer">'
                 f"{m.group(2)}{_DRAFT_NEW_TAB}</a>")
 
@@ -7269,6 +7487,8 @@ def draft_narrative_values(page, body_html, toc, pages_by_path=None):
     )
     return {
         **_draft_nav("decisions"),
+        "NARRATIVE_UP_URL": _draft_subtype_url(page["narrative_type"]),
+        "NARRATIVE_UP_LABEL": _esc("All " + label.lower()),
         "NARRATIVE_TYPE": _esc(page["narrative_type"]),
         "NARRATIVE_H1": _esc(page["title"]),
         # The page's meta description, fed to the injected og:description by
@@ -7285,8 +7505,6 @@ def draft_narrative_values(page, body_html, toc, pages_by_path=None):
         # Brace-escaped as on v2 and v3 (narrative_page_values).
         "NARRATIVE_SOURCE_URL": _esc(narrative_source_blob_url(page)).replace("{", "&#123;"),
         "NARRATIVE_DOMAIN_CHIPS": chips,
-        "NARRATIVE_INDEX_URL": _draft_subtype_url(page["narrative_type"]),
-        "NARRATIVE_INDEX_LABEL": _esc(label.lower()),
     }
 
 
@@ -9208,8 +9426,6 @@ def draft_crosswalk_values(xw, preset=None):
             "and the taxonomy."
         )
         below = ""
-        next_url = "{{BASE}}/browse/"
-        next_label = "Browse by need, domain, or type"
     else:
         # The view's columns in the full table's order, so every view
         # agrees with the full table (never reordered).
@@ -9237,11 +9453,11 @@ def draft_crosswalk_values(xw, preset=None):
                     for key in preset.related
                 ) + "</ul>"
             )
-        next_url = "{{BASE}}/crosswalk/"
-        next_label = "Open the full crosswalk"
     full = preset is None
     return {
         **_draft_nav("crosswalk"),
+        "XW_UP": "" if full else (
+            '<p><a href="{{BASE}}/crosswalk/">The full crosswalk</a></p>\n'),
         "XW_TITLE": _esc(title),
         "XW_HEADING": _esc(heading),
         "XW_META": meta,
@@ -9253,8 +9469,6 @@ def draft_crosswalk_values(xw, preset=None):
         "XW_TABLE": render_crosswalk_table(xw, keys, full),
         "XW_BELOW": below,
         "XW_CAVEATS": render_crosswalk_caveats(xw, keys),
-        "XW_NEXT_URL": next_url,
-        "XW_NEXT_LABEL": next_label,
     }
 
 
@@ -9665,11 +9879,6 @@ def render_draft_variant(figures, variant, ledger=None):
     partials = load_partials(template_dir)
     full_docs = parse_taxonomy_full(TAXONOMY.read_text(encoding="utf-8"))
     docs_by_path = {d["path"]: d for d in full_docs}
-    if DRAFT_EXAMPLE_DOC not in docs_by_path:
-        raise BuildError(
-            f"draft: example document {DRAFT_EXAMPLE_DOC} is not in the "
-            "taxonomy (renamed or removed?)"
-        )
     # Browse and the documents index call every root document a library
     # specification ("plus N library specifications"), so a root document of
     # any other type fails the build instead of publishing a false sentence.
@@ -9701,6 +9910,9 @@ def render_draft_variant(figures, variant, ledger=None):
             )
     pages_by_path = {**docs_by_path,
                      **{g["path"]: g for g in adopter_docs}}
+    paged_docs = [d for d in full_docs
+                  if d.get("domain") != ROOT_DOMAIN] + adopter_docs
+    bodies = render_document_bodies(paged_docs, pages_by_path)
     crosswalk = build_crosswalk(full_docs)
     # The adventure's need pages, the decide hub and the Browse executive
     # block share one validated concern join and one subtype table, resolved
@@ -9791,59 +10003,30 @@ def render_draft_variant(figures, variant, ledger=None):
             continue
         emit(template_name, out_rel, fixed_extras[template_name]())
 
-    # The domain pages' Next chain is the site tour: Browse opens the first
-    # domain, each domain the next, and the last the example document.
-    # domain.html labels each link "Next on the tour" (the last jump, to a
-    # document, read as unrelated without the label).
-    domain_seq = figures["domain_pages"]
-    for idx, dp in enumerate(domain_seq):
-        if idx + 1 < len(domain_seq):
-            nxt = domain_seq[idx + 1]["domain"]
-            next_url = "{{BASE}}/" + nxt + "/"
-            next_label = "Open a domain: " + _esc(draft_domain_label(nxt))
-        else:
-            next_url = _doc_page_url("{{BASE}}", DRAFT_EXAMPLE_DOC)
-            next_label = "Open a document: " + _esc(
-                docs_by_path[DRAFT_EXAMPLE_DOC].get("title", DRAFT_EXAMPLE_DOC)
-            )
+    # The domain pages and the type pages are pages to look something up in, so
+    # none carries a Next block (baseline 1.20.1 spec 7.15).
+    for dp in figures["domain_pages"]:
         emit(
             "domain.html", f"{dp['domain']}/index.html",
-            draft_domain_values(dp, docs_by_path, next_url, next_label,
+            draft_domain_values(dp, docs_by_path,
                                 leadership=variant.narrative_routes),
         )
 
     # One page per document type (/types/<slug>/, the route the other
-    # variants' type pages use), chained by Next like the domain pages; the
-    # Browse "By type" entries link here, and each page links its type's
-    # facet address on All Documents.
-    type_seq = figures["type_pages"]
-    for idx, tp in enumerate(type_seq):
-        if idx + 1 < len(type_seq):
-            nxt = type_seq[idx + 1]
-            next_url = "{{BASE}}/types/" + nxt["slug"] + "/"
-            next_label = "Open a type: " + _esc(draft_type_plural(nxt["type"]))
-        else:
-            next_url = "{{BASE}}/browse/"
-            next_label = "Browse by need, domain, or type"
+    # variants' type pages use); the Browse "By type" entries link here, and
+    # each page links its type's facet address on All Documents.
+    for tp in figures["type_pages"]:
         emit(
             "type.html", f"types/{tp['slug']}/index.html",
-            draft_type_values(tp, docs_by_path, next_url, next_label,
+            draft_type_values(tp, docs_by_path,
                               [g for g in adopter_docs
                                if g["type"] == tp["type"]]),
         )
 
-    for d in full_docs:
-        if d.get("domain") == ROOT_DOMAIN:
-            continue
+    for d in paged_docs:
         emit(
             "document.html", _doc_route_rel(d["path"]),
-            draft_document_values(d, pages_by_path),
-        )
-
-    for g in adopter_docs:
-        emit(
-            "document.html", _doc_route_rel(g["path"]),
-            draft_document_values(g, pages_by_path),
+            draft_document_values(d, pages_by_path, bodies[d["path"]]),
         )
 
     # The executive layer (design D items D1 and D3, sections 4.1 and 5),
@@ -9939,6 +10122,13 @@ def render_draft_variant(figures, variant, ledger=None):
         data = source.read_bytes()
         pages.append((asset_rel, data))
         _ledger_copied_output(ledger, output_rel_for(variant, asset_rel), data)
+    asset_rel = f"assets/{DOC_BODY_STYLESHEET}"
+    source = WEB_DIR / "static" / DOC_BODY_STYLESHEET
+    if not source.is_file():
+        raise BuildError(f"document stylesheet missing: {source}")
+    data = source.read_bytes()
+    pages.append((asset_rel, data))
+    _ledger_copied_output(ledger, output_rel_for(variant, asset_rel), data)
     # The link-preview card: its hash-verified raw bytes, never re-encoded,
     # published beside the baseline assets. A non-.html output never lands in
     # the sitemap (render_site lists rendered pages alone).

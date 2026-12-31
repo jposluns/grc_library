@@ -17,6 +17,9 @@
 # fonts/dancing-script-wght-normal.ttf, so the promoted site no longer serves
 # the old file and its old draft address stops resolving; the test pins it as
 # a retired asset literal.
+# With site template 1.20.1, draft/assets/baseline/select.js is no longer
+# listed: no page loads it, so the site no longer serves it, and the test pins
+# it as a retired asset literal.
 draft/404.html
 draft/ai/index.html
 draft/architecture/index.html
@@ -55,7 +58,6 @@ draft/assets/baseline/palettes.css
 draft/assets/baseline/rail.js
 draft/assets/baseline/scheme.js
 draft/assets/baseline/search.js
-draft/assets/baseline/select.js
 draft/browse/index.html
 draft/compliance/index.html
 draft/comply/index.html
