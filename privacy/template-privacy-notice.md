@@ -2,8 +2,8 @@
 
 **Document Title:** Privacy Notice Template\
 **Document Type:** Template\
-**Version:** 1.1.5\
-**Date:** 2026-10-20\
+**Version:** 1.2.0\
+**Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/procedure-data-subject-rights-management.md`](procedure-data-subject-rights-management.md), [`privacy/annex-privacy-jurisdiction-index.md`](annex-privacy-jurisdiction-index.md), [`privacy/template-record-of-processing-activities.md`](template-record-of-processing-activities.md), [`privacy/framework-consent-management.md`](framework-consent-management.md)\
@@ -135,6 +135,19 @@ Where the CCPA / CPRA applies, a Notice at Collection is provided at or before t
 
 Where the business processes the collected information using ADMT to make a significant decision, the Notice at Collection may also carry the ADMT Pre-use Notice (11 CCR s. 7220); Section 9 addresses the related automated-decision disclosure, though the full s. 7220 pre-use content (including the opt-out and the plain-language logic/outcome explanation) is broader than Section 9's GDPR-oriented statement.
 
+### 14. Further items under ISO/IEC 29184:2020
+
+Where the organization follows ISO/IEC 29184:2020 for its online notices, the notice also has the items below. Otherwise this block may be left out.
+
+| Field | Required content |
+| --- | --- |
+| Collection method | How the data is collected: given by the person, received from others, observed, or inferred; and any risk of that method (5.3.6) |
+| Time and place of collection | When and where the data is collected in general, unless this is plain from what the person does, for example when the person submits it (5.3.7) |
+| Place of storage and processing | The places, for example the countries, where the data is stored and processed, and the jurisdiction that governs it, also without a transfer abroad (5.3.9) |
+| Risks of a transfer to a third party | The negative effects on the person that the transfer can have, or the risk of them; not for a transfer to a processor (5.3.10) |
+| Record of choices | Where and how people can see the choices they made on consent, later changes and withdrawal included, with the dates (5.3.14) |
+| Risks | Plausible risks to the person that stay high after mitigation, or that the rest of the notice does not show (5.3.16, a recommendation) |
+
 ---
 
 ## Plain-language drafting requirements
@@ -173,7 +186,7 @@ For just-in-time notices delivered at the point of collection (form submission, 
 | PIPEDA / CPPA (CPPA lapsed, not in force) | Principle 8 / Sec 62 to 65 (lapsed with Bill C-27) | Openness; transparency |
 | PIPL | Articles 17 to 21 | Notification to individuals |
 | CCPA / CPRA | Notice at Collection and Privacy Policy (Cal. Civ. Code s. 1798.100(a); 11 CCR ss. 7011-7012) | Category-specific pre-collection disclosure (see Section 13) plus the comprehensive privacy policy |
-| ISO/IEC 29184:2020 | Online notice and consent | Notice structure; the standard is not held in the reference base, so an adopter confirms its current edition and content directly <!-- ref-absence: 29184 --> |
+| ISO/IEC 29184:2020 | Online privacy notices and consent (5.3) | Notice structure; section 14 has the items that the other blocks do not ask for |
 | NIST Privacy Framework | CM.PO-P1, CM.AW-P1, CT.PO-P1 to P3 | Transparency and control |
 
 ---

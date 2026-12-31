@@ -2,7 +2,7 @@
 
 **Document Title:** Identity Management Procedure\
 **Document Type:** Procedure\
-**Version:** 2.2.0\
+**Version:** 2.3.0\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
@@ -123,7 +123,7 @@ Applies to all user identities, service accounts, and machine identities across 
 
 5.3 Certification is conducted by the account owner's manager and the system owner. For a privileged account, the System Owner conducts it and the IAM Team validates it (item 3.2).
 
-5.4 Uncertified access is suspended pending confirmation and permanently revoked if not certified within 10 business days.
+5.4 Uncertified access is suspended pending confirmation and permanently revoked if not certified within 10 business days. Access that a review flags is removed sooner, and a privileged account that cannot be justified is revoked at once; item 4.5.2 of the [Identity and Access Management Policy](policy-identity-and-access-management.md) sets both.
 
 ---
 

@@ -535,7 +535,7 @@ The Data Protection Officer needs the privacy programme charter, policy, procedu
 ### Framework
 
 - [Children's Data Framework](../privacy/framework-childrens-data.md) (maturity: Mature)
-- [Consent Management Framework](../privacy/framework-consent-management.md) (maturity: Baseline)
+- [Consent Management Framework](../privacy/framework-consent-management.md) (maturity: Mature)
 - [Privacy by Design Framework](../privacy/framework-privacy-by-design.md) (maturity: Baseline)
 
 ### Policy

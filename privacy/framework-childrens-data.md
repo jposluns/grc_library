@@ -2,7 +2,7 @@
 
 **Document Title:** Children's Data Framework\
 **Document Type:** Framework\
-**Version:** 2.1.0\
+**Version:** 2.2.0\
 **Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -72,7 +72,7 @@ Age assurance is the set of measures used to determine whether a subject is a ch
 
 | Approach | Description | Use case |
 | --- | --- | --- |
-| Self-declared age | Subject states their date of birth | Acceptable for services not specifically directed to children and not likely to attract significant child usage. Not enough on its own for a conversational AI service in Colorado (see below the table) |
+| Self-declared age | Subject states their date of birth. The question is neutral: no age is filled in beforehand, and nothing hints at the age that opens the service | Acceptable for services not specifically directed to children and not likely to attract significant child usage. Not enough on its own for a conversational AI service in Colorado (see below the table) |
 | Self-declared with confirmation | Subject re-confirms or is asked again at intervals | Adds friction to age misrepresentation |
 | Age estimation | Biometric or other document-free estimation. Behaviour is used only under "Estimation from behaviour" below the table. Biometric estimation is used only where applicable law allows the collection. | Where self-declared is insufficient and an explicit identity check would be disproportionate |
 | Hard age verification | Document or strong-identity check | Where required by law (gambling, alcohol, certain financial services) |
@@ -114,11 +114,11 @@ Age assurance is risk-proportionate. The framework does not require document-bas
 
 ## Parental or guardian consent
 
-1. Where parental consent is the lawful basis (or the consent vehicle to meet GDPR Article 8), the consent capture and verification produces an evidentiary record stored against the child's account.
+1. Where parental consent is the lawful basis (or the consent vehicle to meet GDPR Article 8), the consent capture and verification produces an evidentiary record stored against the child's account. A separate consent for disclosure to third parties has its own record.
 2. The verification mechanism is risk-proportionate. Acceptable mechanisms include: parent's government-issued identifier verification, parent's payment-card holder verification, parent's video or photo identification, parent's confirmation via an authenticated parent account that the controller already holds. Where COPPA or the CCPA Regulations on sale or sharing apply, the mechanism also meets 16 CFR 312.5(b) or 11 CCR 7070(a)(2). The parent's identification and any images are then deleted promptly after the check, and the record under item 1 keeps the mechanism, the date and the result, not the identification or images. A payment card counts only in connection with a transaction that is notified to the account holder. Any other mechanism must be reasonably calculated to ensure that the person is the parent or guardian. Consent to sale or sharing is in addition to any consent that COPPA requires (11 CCR 7070(a)(1)).
 3. The parent or guardian retains rights on behalf of the child: access, correction, restriction, deletion. Before it acts on such a request, the organization checks with a mechanism under item 2 that the person is a parent or guardian of that child (see 16 CFR 312.6(a)(3)(i) and 11 CCR 7070(c)). The child's own evolving capacity is recognized; the framework supports the child exercising rights directly where appropriate and lawful.
 4. The parent or guardian can withdraw consent at any time, under the "Withdrawal" section of [`privacy/framework-consent-management.md`](framework-consent-management.md). On withdrawal, processing under that consent stops and dependent data is deleted, unless the applicable law expressly allows or requires it to be kept. The hold check in section 8 of [`governance/standard-records-retention-and-destruction.md`](../governance/standard-records-retention-and-destruction.md) comes before any deletion under this section.
-5. Where COPPA applies, the organization also meets the operator duties of 16 CFR Part 312: direct notice to the parent before collection, and an online notice (312.4); new consent for a material change, and separate consent for disclosure to third parties unless it is integral to the service (312.5(a)); parental review, refusal and deletion (312.6); no condition that a child disclose more data than is reasonably necessary to take part in an activity (312.7); a written information security programme, and written assurances from recipients (312.8); and a written retention policy with a timeframe for deletion, given in the online notice (312.10).
+5. Where COPPA applies, the organization also meets the operator duties of 16 CFR Part 312: direct notice to the parent before collection, and an online notice (312.4); new consent for a material change, and separate consent for disclosure to third parties unless it is integral to the service (312.5(a)), with the reason why it is integral written down before the disclosure (the library's own rule); parental review, refusal and deletion (312.6); no condition that a child disclose more data than is reasonably necessary to take part in an activity (312.7); a written information security programme, and written assurances from recipients (312.8); and a written retention policy with a timeframe for deletion, given in the online notice (312.10).
 6. Where the PIPL applies to the data of a child under 14, which is sensitive personal information (Article 28), the organization gives the notices of Articles 17 and 30, obtains the consent of the parent or other guardian as a separate consent (Articles 29 and 31), and sets specialized handling rules (Article 31). Before the handling starts, it carries out a personal information protection impact assessment and records the handling. It keeps the assessment report and the record for at least three years (Articles 55 and 56).
 7. Where the CCPA applies and the business has actual knowledge that a consumer is under 16 (wilful disregard of the age counts as actual knowledge), it sells or shares the consumer's data only after affirmative authorization, by the consumer from the age of 13 and by the parent or guardian before that age (Cal. Civ. Code s. 1798.120(c)). The parent's authorization is needed in addition to any parental consent that COPPA requires (11 CCR s. 7070(a)(1)). The business documents and follows a reasonable process for this, which for a child under 13 checks that the person is the parent or guardian; it tells the person who authorizes of the right to opt out and how to use it, and describes the process in its privacy policy (11 CCR ss. 7070(a) and (b), 7071, and 7072(a)). After a refusal, it waits at least 12 months, or until the consumer is 16, before it asks again (Cal. Civ. Code s. 1798.135(c)(5)). See the [United States annex](jurisdictions/annex-privacy-united-states.md).
 
@@ -137,6 +137,7 @@ These defaults apply by design wherever the product or feature is likely to be a
 | Connected toys and devices | Equivalent protections; data collection minimized; deactivation control accessible |
 | Nudge techniques | Not used to encourage children to weaken their privacy settings or to share more data |
 | Default sharing | Off by default; opt-in only |
+| Taking part | A child can take part in a game, a prize, or another activity without giving more data than the activity strictly needs |
 | Reporting and complaint route | Visible, child-friendly, and effective |
 | Detrimental algorithmic content amplification | Off by default in algorithmic feeds where children are present |
 
@@ -180,7 +181,7 @@ These defaults apply by design wherever the product or feature is likely to be a
 | UK ICO Age Appropriate Design Code | 15 standards | Design defaults and best interests |
 | COPPA | 16 CFR 312 | Children under 13 in the US |
 | California AB 2273 (Age-Appropriate Design Code Act, 2022) | Multiple sections | Design-defaults and best-interests obligations for online services likely accessed by minors. Note: AB 2273 has been partially enjoined by the Ninth Circuit in 2024; adopters should monitor injunction status. |
-| California AB 1394 (Social Media Platform Duty to Children, 2023) | Health and Safety Code Div. 110 | Distinct from AB 2273; addresses social-media-platform duties regarding child sexual abuse material (CSAM) and known minor users |
+| California AB 1394 (Social Media Platform Duty to Children, 2023) | Its place in the code is not verified: the text is not held in the reference base <!-- ref-absence: California AB 1394 --> | Distinct from AB 2273; addresses social-media-platform duties regarding child sexual abuse material (CSAM) and known minor users |
 | CCPA / CPRA minor provisions | CCPA Regs 11 CCR ss. 7070-7072 | Opt-in/opt-out mechanics for the sale or sharing of minors' personal information: affirmative opt-in for consumers at least 13 and under 16 (s. 7071), parental consent for consumers under 13 (s. 7070), and the notices to consumers under 16 (s. 7072) |
 | LGPD | Article 14 | Child consent and best interest |
 | PIPL | Article 31 | Children under 14 |

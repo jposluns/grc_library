@@ -2,7 +2,7 @@
 
 **Document Title:** Employee Monitoring Notice Template\
 **Document Type:** Template\
-**Version:** 0.3.0\
+**Version:** 0.4.0\
 **Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -42,7 +42,7 @@ The notice is written to be read by the workforce, not by lawyers. It is accurat
 
 ## Required content blocks
 
-Each employee monitoring notice instantiated from this template must contain the following blocks. The order may be adjusted for readability, but no block may be omitted unless the omission is documented and justified with the Data Protection Officer. For staff in New York, Connecticut, or Delaware, the law asks for more: also use the [optional blocks](#optional-blocks-for-new-york-connecticut-and-delaware) below.
+Each employee monitoring notice instantiated from this template must contain the following blocks. The order may be adjusted for readability, but no block may be omitted unless the omission is documented and justified with the Data Protection Officer. For staff in New York, Connecticut, or Delaware, the law asks for more: also use the [optional blocks](#optional-blocks-for-new-york-connecticut-and-delaware) below. For staff in any other country, this template has no block of its own: add what the privacy annex of that country asks for.
 
 ### 1. Who monitors, and who to contact
 

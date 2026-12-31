@@ -434,7 +434,7 @@
 # (git config --local grc.passedRunProgram <path>; there is no default),
 # itself ("result RUN" and "verdict RUN", within
 # PASSED_RUN_TIMEOUT seconds together) and reads only the part "== summary.txt"
-# and the DETAIL and RUNQ-VERDICT lines, never the log after "== suite.log",
+# and the lines of the verdict, never the log after "== suite.log",
 # which the tested code writes. select_passed_run (PASSED_RUN_PY) accepts only
 # when all of this holds, each field being there exactly once:
 #   - "result" ends with status 0, and "verdict" with 0 and outcome=pass in its
@@ -447,6 +447,11 @@
 #     summary line at once. In the new one, the summary line also ends with
 #     run_user= and run_euid=, and the line "RUN started=yes" stands between it
 #     and "== suite.log". A mix of the two, or another line there, is refused;
+#   - "verdict" has the form that goes with it. With the old result it is the
+#     lines LAST-LINE, DETAIL and RUNQ-VERDICT and no other. With the new one,
+#     the line "RUN started=yes" stands once between LAST-LINE and DETAIL, and
+#     the status is 11, the only one seen with that line. One new and one old
+#     answer, or another line, is refused;
 #   - summary: profile grc, exit 0, the full command of the parallel runner with
 #     nothing added, and "All N audit gates passed." with N the number of gates
 #     in this checkout's own roster;
@@ -2333,7 +2338,8 @@ TEXT = "\"([^\"]*)\""
 SUMMARY = (("orch", WORD), ("profile", WORD), ("repo", "([^\"=]+)"), ("sha", OID), ("origin_main", OID),
            ("command", TEXT), ("start", TEXT), ("end", TEXT), ("wall_s", "([0-9]+)"), ("exit", "([0-9]+)"),
            ("result", TEXT), ("host", WORD), ("via", WORD))
-# The new form of the result: this line follows the summary, which ends with these fields.
+# The new form of the two answers: this line follows the summary, which ends with these fields,
+# and in the verdict it follows LAST-LINE.
 STARTED = "RUN started=yes"
 STARTED_SUMMARY = SUMMARY + (("run_user", WORD), ("run_euid", "([0-9]+)"))
 DETAIL = {"state": "done", "log": "complete", "failed": "-", "missing": "-", "infra": "no", "class": "merge"}
@@ -2416,6 +2422,11 @@ sha = summary["sha"]
 need("the start of the tested sha", sha[:12], run.split("-")[1])
 
 lines = call([program, "verdict", run], "the program (verdict)", legacy=True)
+if form is STARTED_SUMMARY:
+    if lines[1:2] != [STARTED]:
+        refuse("the verdict has another form")
+    need("the status of a verdict with the line " + STARTED, status, LEGACY_STATUS)
+    del lines[1]
 if len(lines) != 4 or lines[3] or not lines[0].startswith("LAST-LINE ") \
         or not lines[1].startswith("DETAIL ") or not lines[2].startswith("RUNQ-VERDICT v1 "):
     refuse("the verdict has another form")

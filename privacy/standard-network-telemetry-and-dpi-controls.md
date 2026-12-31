@@ -2,7 +2,7 @@
 
 **Document Title:** Network Telemetry and DPI Controls Standard\
 **Document Type:** Standard\
-**Version:** 0.3.0\
+**Version:** 0.4.0\
 **Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -81,6 +81,7 @@ These telemetry classes overlap the network-traffic-metadata and security-signal
 2. Flow metadata is preferred over content telemetry wherever the aim can be met with metadata. DPI content inspection is exceptional, individually justified, time-bound, and narrowly scoped, and is approved under the parent policy's exceptional-content-inspection path (Section 4, item 6, requiring advance approval by the Chief Information Security Officer and Legal Counsel with the Data Protection Officer's independent advice, and never applied to legally privileged or protected communications).
 3. Telemetry fields, their retention, and the aim they serve are recorded for each capability as part of its monitoring inventory entry under the parent policy (Section 6, item 1). Field selection is reviewed at each material change.
 4. Where a field is collected only to support correlation or investigation, it is minimized to aggregate or de-identified form as early as the purpose allows, consistent with the parent policy (Section 8, item 6) and the [Pseudonymization and Anonymization Standard](standard-pseudonymization-and-anonymization.md).
+5. Where a tool decrypts traffic or reads its content, private webmail, online banking, and health sites are left out. The tool stores log data only when they signal an incident, and then as little as possible; this does not mean the connection records of a firewall or proxy that does neither, which follow section 2.1 of the [Logging and Monitoring Standard](../security/standard-logging-and-monitoring.md). Personnel are told which traffic is inspected.
 
 ### 5.2 Special-category exclusion at or before ingestion
 

@@ -2,8 +2,8 @@
 
 **Document Title:** Chile Privacy Regulatory Requirements\
 **Document Type:** Annex\
-**Version:** 0.2.0\
-**Date:** 2026-12-30\
+**Version:** 0.3.0\
+**Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/annex-privacy-jurisdiction-index.md`](../annex-privacy-jurisdiction-index.md), [`privacy/policy-privacy-and-data-governance.md`](../policy-privacy-and-data-governance.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](../procedure-privacy-impact-and-cross-border-transfer.md), [`privacy/jurisdictions/annex-privacy-latin-america.md`](annex-privacy-latin-america.md), [`compliance/register-global-regulatory-applicability.md`](../../compliance/register-global-regulatory-applicability.md)\
@@ -132,7 +132,7 @@ The fines address controllers; a processor meets them when it answers as one [Ar
 
 ## Employment and workforce monitoring
 
-The law has no separate regime; the [Workforce Network Monitoring Policy](../../security/policy-workforce-network-monitoring.md) applies with the rules above. Inform workers with the [Employee Monitoring Notice Template](../template-employee-monitoring-notice.md); whether they must also be consulted is settled in the [Works Council and Employee Representative Consultation Procedure](../procedure-works-council-and-employee-representative-consultation.md). Rely on a legal duty, the contract, or legitimate interests; on consent at work see the [Employment Monitoring Annex](../annex-legitimate-interest-employment-monitoring.md). A fingerprint or face clock needs express consent or an Art. 16 bis case, and health data collected at work may not be used or passed on, unless a law expressly allows it in one of the cases of Art. 16 bis.
+The law has no separate regime; the [Workforce Network Monitoring Policy](../../security/policy-workforce-network-monitoring.md) applies with the rules above. Inform workers with the [Employee Monitoring Notice Template](../template-employee-monitoring-notice.md), completed with the content that this annex asks for, since the template has no block for Chile; whether they must also be consulted is settled in the [Works Council and Employee Representative Consultation Procedure](../procedure-works-council-and-employee-representative-consultation.md). Rely on a legal duty, the contract, or legitimate interests; on consent at work see the [Employment Monitoring Annex](../annex-legitimate-interest-employment-monitoring.md). A fingerprint or face clock needs express consent or an Art. 16 bis case, and health data collected at work may not be used or passed on, unless a law expressly allows it in one of the cases of Art. 16 bis.
 
 ---
 

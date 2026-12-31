@@ -2,7 +2,7 @@
 
 **Document Title:** Information Security Policy\
 **Document Type:** Policy\
-**Version:** 2.2.0\
+**Version:** 2.2.1\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -154,8 +154,6 @@ In an attack, or at any sign of one, section 2.2 of the [Security Incident Respo
 Note: ISO/IEC 27002:2022 reorganized the previous 2013 edition's 14 control clauses (5-18) into four themes covering 93 controls (clause 5 Organizational, 6 People, 7 Physical, 8 Technological). Citations elsewhere in the corpus that use 2013-style chapter numbers (9 to 18) refer to the superseded edition.
 
 **Additional alignments:** ISO 28000:2022; PIPEDA; the Treasury Board Directive on Automated Decision-Making (AIDA lapsed). Sector-specific overlays including BASC International Standard (v6 2022) and WCO SAFE Framework (2025 edition) apply where the organization participates in those programmes; see [`compliance/`](../compliance/).
-
-ISO 28000:2022 is not held in the reference base; confirm its requirements against the standard before treating an ISO 28000 attribution here as verified. <!-- ref-absence: ISO 28000:2022 -->
 
 **Canadian federal public sector.** For a federal department or other entity to which the Treasury Board Policy on Government Security applies (Policy 6.1), section 3 also aligns with the following held Treasury Board instruments, paraphrased with their pinpoints. The Policy on Government Security (the held text, which records that it took effect on 1 July 2019 and was amended effective 6 January 2025) has the deputy head designate a chief security officer to lead and oversee departmental security management (4.1.1), set up the department's security governance, including who holds security risk management decisions (4.1.2), approve a three-year departmental security plan that is reviewed every year (4.1.5), and review any residual security risk that exceeds the established decision authorities (4.1.6). The Directive on Security Management (the held text, which records that it took effect on 1 July 2019) has senior officials see that the security practices and controls in its Appendices A to H are defined, documented, implemented, monitored and maintained for their area of responsibility (4.2.6); the held text's note to reader records that the Directive on Security Screening, which took effect on 6 January 2025, replaces Appendix A. The Policy places the chief security officer designation with the deputy head (4.1.1), so the CISO in section 3 holds that role only on the deputy head's designation. The force and applicability of these instruments, and the other federal security sources, are set out in the federal security and cyber baseline under domain cluster 3 of the [Canada public-sector annex](../compliance/public-sector/annex-canada-public-sector-requirements.md#federal-security-and-cyber-baseline). This shows alignment, not that meeting this policy meets the federal instruments.
 

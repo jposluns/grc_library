@@ -2,8 +2,8 @@
 
 **Document Title:** Healthcare Sector GRC Requirements Annex\
 **Document Type:** Annex\
-**Version:** 1.2.0\
-**Date:** 2026-12-29\
+**Version:** 1.2.1\
+**Date:** 2026-12-31\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/healthcare/procedure-hipaa-operational-compliance.md`](procedure-hipaa-operational-compliance.md), [`compliance/README.md`](../README.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../policy-legal-and-regulatory-compliance.md), [`compliance/register-global-regulatory-applicability.md`](../register-global-regulatory-applicability.md), [`compliance/matrix-grc-compliance-alignment.md`](../matrix-grc-compliance-alignment.md), [`compliance/register-compliance-obligations-template.md`](../register-compliance-obligations-template.md), [`privacy/policy-privacy-and-data-governance.md`](../../privacy/policy-privacy-and-data-governance.md), [`privacy/annex-privacy-jurisdiction-index.md`](../../privacy/annex-privacy-jurisdiction-index.md), [`risk/standard-enterprise-risk-management.md`](../../risk/standard-enterprise-risk-management.md), [`security/policy-information-security.md`](../../security/policy-information-security.md), [`resilience/standard-business-continuity-and-disaster-recovery.md`](../../resilience/standard-business-continuity-and-disaster-recovery.md)\
@@ -75,7 +75,7 @@ This annex applies where an organization:
 | **Medical Device Regulation (MDR) 2017/745** | European Commission / national authorities | Medical device manufacturers and importers in EU |
 | **In Vitro Diagnostic Regulation (IVDR) 2017/746** | European Commission / national authorities | In vitro diagnostic device manufacturers |
 | **EU NIS 2 Directive** | National competent authorities | Healthcare entities in scope; essential or important depending on Article 3 classification |
-| **European Health Data Space (EHDS)** | European Commission / national authorities | Health data holders and processors: adopted as Regulation (EU) 2025/327, which is not held in the reference base, so an adopter confirms its application dates and obligations directly <!-- ref-absence: 2025/327 --> |
+| **European Health Data Space (EHDS)** | European Commission / national authorities | Health data holders, health data users, manufacturers of electronic health record (EHR) systems, manufacturers of wellness applications that are claimed to be interoperable with EHR systems (Article 1(2)(b)), and healthcare providers (Regulation (EU) 2025/327). It applies from 26 March 2027 (Article 105). Main later dates: 26 March 2029 for most of Chapter IV (secondary use) and, for patient summaries, electronic prescriptions, and electronic dispensations, for the rules on primary use and EHR systems that Article 105 lists; 26 March 2031 for the same rules on medical images, test results, and discharge reports |
 
 ### Global
 
@@ -243,7 +243,7 @@ Governance processes should document how each Caldicott Principle is applied to 
 | Caldicott principle compliance documentation | Caldicott / NDG | Document Caldicott principle application to each processing activity |
 | Medical device SBOM and cybersecurity plan | FDA premarket cybersecurity guidance (2026); MDR/IVDR | Supplement SCA standard with device-specific SBOM and patch management obligations |
 | Clinical research data governance | Research ethics frameworks; ICH GCP | Create research data governance procedure |
-| ICD / SNOMED / HL7 FHIR data standards compliance | 21st Century Cures; EHDS | Supplement data architecture standards with health data interoperability requirements |
+| ICD / SNOMED / HL7 FHIR data standards compliance | 21st Century Cures; for the EHDS, the European electronic health record exchange format (Regulation (EU) 2025/327, Article 15), as the regulation itself names none of these standards | Supplement data architecture standards with health data interoperability requirements |
 | AI in healthcare high-risk classification | EU AI Act Article 6(1) with Annex I points 11-12 (a medical device or IVD requiring third-party conformity assessment; AI used solely for non-safety-related aspects is not a safety component (Article 6(1a)), though AI whose failure or malfunctioning would endanger health and safety is (Article 6(1b)), inserted by Regulation (EU) 2026/1744) and Annex III point 5(d) (emergency call-evaluation, dispatch, and patient triage, where a qualifying system may still be assessed as non-high-risk under Article 6(3) but is always high-risk where it profiles); FDA SaMD guidance | Supplement AI risk methodology with healthcare-specific AI risk considerations |
 
 ---

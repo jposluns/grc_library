@@ -2,7 +2,7 @@
 
 **Document Title:** Encryption and Key Management Policy\
 **Document Type:** Policy\
-**Version:** 3.2.0\
+**Version:** 3.3.1\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -27,7 +27,7 @@ Defines mandatory encryption and cryptographic key management requirements. Ensu
 1. Applies to all digital and physical information assets including: databases, file systems, and backups; cloud-hosted systems, SaaS platforms, and endpoint devices; AI datasets, model artifacts, and inference logs; trade and customs data governed by sector programme obligations where the organization participates in such a programme (for example, BASC for Latin American operations).
 2. Covers encryption during all states: at rest, in transit, in use.
 3. Applies to all employees, contractors, vendors, and service providers with system access.
-4. Encompasses key generation, storage, distribution, rotation, and destruction.
+4. Encompasses key generation, storage, distribution, activation, rotation, revocation, and destruction. For activation, deactivation, and revocation, sections 4 and 6 of the [Cryptographic Key Operations Procedure](procedure-cryptographic-key-operations.md) hold; for certificates, also the [Certificate Authority Management Standard](../operations/standard-certificate-authority-management.md).
 
 ---
 
@@ -105,13 +105,23 @@ Symmetric keys distributed via channels encrypted with a protocol that the In Tr
 
 Keys stored in dedicated Hardware Security Modules (HSMs) or a cloud key management service (KMS); for the encryption built into a managed phone, tablet, or computer, its recovery keys included, for an application on a private phone or tablet that nobody manages, and for the shared key of an old tunnel, the paragraphs before section 5.1 set the place. Keys must never be stored in plaintext or embedded in source code. These prohibitions are absolute and are not subject to the Section 11 exception process. A lost key follows section 8 of the [Key Escrow and Recovery Procedure](procedure-key-escrow-and-recovery.md).
 
+A dedicated HSM is a must for every root and master key (section 2 of the [Cryptographic Key Lifecycle Management Framework](framework-cryptographic-key-lifecycle.md)) and for the encryption keys of AI data and models (section 9.2). For any other key, a cloud KMS is also allowed.
+
+**Payment keys.** For a key that protects stored payment account data, PCI DSS v4.0.1 also applies:
+
+- A key that encrypts other keys is at least as strong as the keys that it protects, and is stored apart from them (PCI DSS v4.0.1, 3.6.1.2).
+- The key has the fewest custodians (PCI DSS v4.0.1, 3.6.1.3) and is kept in the fewest places possible (PCI DSS v4.0.1, 3.6.1.4).
+- Where people handle the key by hand in cleartext, split knowledge and dual control are required (3.7.6).
+- Nobody can put another key in its place without authorization (3.7.7).
+- Each custodian acknowledges the duties of a custodian in writing or electronically (3.7.8).
+
 ### 5.4 Key rotation
 
-Encryption keys rotated at least every 90 days for Restricted data and annually for other categories. Immediate rotation required after personnel changes or suspected compromise. In an attack, or at any sign of one, the change of a key on which people's safety or care depends, or may depend, waits until people are protected, as Case B in section 2.2 of the [Security Incident Response Procedure](procedure-security-incident-response.md) sets. This classification baseline and the key-type cadence in the Cryptographic Key Lifecycle Management Framework are independent axes; where both apply to a key, use the shorter applicable interval. NIST SP 800-57 Part 1 (section 5.3.6) derives a key's cryptoperiod from its type, usage environment, and data characteristics jointly, as rough guidance rather than a fixed one-to-one mapping.
+Encryption keys rotated at least every 90 days for Restricted data and annually for other categories. Immediate rotation required after personnel changes or suspected compromise. In an attack, or at any sign of one, the change of a key on which people's safety or care depends, or may depend, waits until people are protected, as Case B in section 2.2 of the [Security Incident Response Procedure](procedure-security-incident-response.md) sets. This classification baseline and the key-type cadence in the [Cryptographic Key Lifecycle Management Framework](framework-cryptographic-key-lifecycle.md) are independent axes; where both apply to a key, use the shorter applicable interval. NIST SP 800-57 Part 1 (section 5.3.6) derives a key's cryptoperiod from its type, usage environment, and data characteristics jointly, as rough guidance rather than a fixed one-to-one mapping.
 
 ### 5.5 Key destruction
 
-Retired or expired secret (symmetric) and private keys are destroyed, including every copy (NIST SP 800-57 Part 1 Rev. 5, section 8.3.4), by zeroization where the storage supports it (the key sanitization technique recommended by NIST SP 800-88 Rev. 2, section 3.2.3, for the target cryptographic keys of a cryptographic erase), otherwise by another method, in either case removing all traces of the key so that it cannot be recovered by physical or electronic means (as NIST SP 800-57 Part 1 Rev. 5, section 8.3.4, requires for secret and private keys), subject to the following retention requirements. Retain a data-encryption key until the data it protects has been re-encrypted under a new key or destroyed. Retain a key-wrapping key while any key it protects is still needed (NIST SP 800-57 Part 1 Rev. 5, section 5.3.6). Before destruction, confirm whether a legal hold or investigation covers data the key protects, directly or through a key it wraps. The check follows rule 2's two-part confirmation, as set out in the [Cryptographic Key Operations Procedure](procedure-cryptographic-key-operations.md), section 7.1. Recorded hold status alone does not complete the check. Legal Counsel or the Incident Commander or, for security P3 and P4 where no Incident Commander is assigned, the SOC lead, or, for security P1 and P2 before an Incident Commander is assigned, the interim technical authority (Security Incident Response Procedure §2.2) confirms whether an investigation under the [Security Incident Response Procedure](procedure-security-incident-response.md) treats that data or the key as evidence. Only Legal Counsel confirms whether an investigation by an external authority does so, and whether a hold is required but not yet recorded. Retain the key if a hold or investigation applies, or either part of the check is incomplete. The key stays retained until Legal Counsel, in writing, releases the hold or narrows it so that it no longer covers that data. For an investigation without a legal hold, it stays retained until Legal Counsel confirms in writing that the investigation no longer treats that data or the key as evidence. A retired or expired public key or public-key certificate is not subject to the all-traces destruction requirement (NIST SP 800-57 Part 1 Rev. 5, section 8.3.4). As an organizational rule, it is removed from active use and distribution so that it is not used to apply new cryptographic protection. It is retained or archived for as long as needed to verify information signed with the corresponding private key (section B.3.1.2); otherwise it may be retained or destroyed (section 8.3.4), subject to the legal hold and investigation check above. For a public key, data the key protects includes information signed with the corresponding private key. Destruction events are logged in the Key Lifecycle Register and retained for seven years.
+Retired or expired secret (symmetric) and private keys are destroyed, including every copy (NIST SP 800-57 Part 1 Rev. 5, section 8.3.4), by zeroization where the storage supports it (the key sanitization technique recommended by NIST SP 800-88 Rev. 2, section 3.2.3, for the target cryptographic keys of a cryptographic erase), otherwise by another method, in either case removing all traces of the key so that it cannot be recovered by physical or electronic means (as NIST SP 800-57 Part 1 Rev. 5, section 8.3.4, requires for secret and private keys), subject to the following retention requirements. Retain a data-encryption key until the data it protects has been re-encrypted under a new key or destroyed. Retain a key-wrapping key while any key it protects is still needed (NIST SP 800-57 Part 1 Rev. 5, section 5.3.6). Before destruction, confirm whether a legal hold or investigation covers data the key protects, directly or through a key it wraps. The check follows rule 2's two-part confirmation, as set out in the [Cryptographic Key Operations Procedure](procedure-cryptographic-key-operations.md), section 7.1. Recorded hold status alone does not complete the check. Legal Counsel or the Incident Commander or, for security P3 and P4 where no Incident Commander is assigned, the SOC lead, or, for security P1 and P2 before an Incident Commander is assigned, the interim technical authority (Security Incident Response Procedure §2.2) confirms whether an investigation under the [Security Incident Response Procedure](procedure-security-incident-response.md) treats that data or the key as evidence. Only Legal Counsel confirms whether an investigation by an external authority does so, and whether a hold is required but not yet recorded. Retain the key if a hold or investigation applies, or either part of the check is incomplete. The key stays retained until Legal Counsel, in writing, releases the hold or narrows it so that it no longer covers that data. For an investigation without a legal hold, it stays retained until Legal Counsel confirms in writing that the investigation no longer treats that data or the key as evidence. A retired or expired public key or public-key certificate is not subject to the all-traces destruction requirement (NIST SP 800-57 Part 1 Rev. 5, section 8.3.4). As an organizational rule, it is removed from active use and distribution so that it is not used to apply new cryptographic protection. It is retained or archived for as long as needed to verify information signed with the corresponding private key (section B.3.1.2); otherwise it may be retained or destroyed (section 8.3.4), subject to the legal hold and investigation check above. For a public key, data the key protects includes information signed with the corresponding private key. Destruction events are logged in the Key Lifecycle Register and retained for seven years. This section, not the 10 years for Restricted records, sets how long a key is kept, as the [Records Retention and Destruction Standard](../governance/standard-records-retention-and-destruction.md) says.
 
 ---
 
@@ -157,7 +167,7 @@ Cloud productivity platform, collaboration platform, and file storage must use s
 
 ### 7.3 Data loss prevention
 
-DLP enforcement must block or encrypt Restricted and Confidential data shared externally.
+When Confidential or Restricted data is shared externally, DLP must take the action that section 5.2 of the [Data Loss Prevention Standard](standard-data-loss-prevention.md) sets for its level.
 
 ---
 
@@ -165,11 +175,9 @@ DLP enforcement must block or encrypt Restricted and Confidential data shared ex
 
 ### 8.1 Encryption requirements
 
-ISO 28000:2022 is not held in the reference base; confirm its requirements against the standard before treating an ISO 28000 attribution here as verified. <!-- ref-absence: ISO 28000:2022 -->
-
 Where the organization participates in a sector programme for trade and customs data (for example, BASC-certified operations), all trade, customs, and cargo data that the programme covers must:
 
-- Be encrypted at rest and in transit under the organization's trade-data protection controls and, where the organization operates an ISO 28000:2022 supply-chain security management system, consistent with that system (see the ISO 28000:2022 note above).
+- Be encrypted at rest and in transit under the organization's trade-data protection controls and, where the organization operates an ISO 28000:2022 security management system, consistent with that system (the standard does not name encryption; it asks for the protection of documented information, 7.5.1 and 7.5.3).
 - Utilize PKI authentication for customs and government system integration.
 - Maintain tamper-proof audit logs of encryption and decryption events.
 
@@ -275,7 +283,7 @@ Lessons learned from incidents or audits feed into the continual improvement cyc
 | ETSI EN 304 223 V2.1.1 (2025-12) | Provision 5.2.1-4: protection of sensitive data, such as training or test data, against unauthorized access; informative implementation guidance ETSI TR 104 128 V1.1.1 (2025-05) 6.5.5 (Provision 5.2.1-4, written against the predecessor ETSI TS 104 223), example measures: encryption at rest and in transit, including model artifacts and training data |
 | BASC International Security Standard 6.0.2/6.0.3 (2022) | Trade and Customs Data Security (example sector programme; applies where the organization participates in BASC) |
 | WCO SAFE Framework (2025 edition) | Annex IV element F (Information Exchange, Access and Confidentiality) |
-| ISO 28000:2022 | Supply-Chain Security and Resilience. ISO 28000:2022 is not held in the reference base; confirm its requirements against the standard before treating this alignment as verified. <!-- ref-absence: ISO 28000:2022 --> |
+| ISO 28000:2022 | 7.5.1 and 7.5.3: protection of documented information (example, like the BASC row; applies where the organization operates such a system) |
 
 The WCO SAFE Framework row, like the BASC row, is an example sector programme and applies only where the organization participates in a programme under it.
 

@@ -2,8 +2,8 @@
 
 **Document Title:** AI Data Quality and Readiness Validation Standard\
 **Document Type:** Standard\
-**Version:** 0.0.5\
-**Date:** 2026-11-14\
+**Version:** 0.0.6\
+**Date:** 2026-12-31\
 **Owner:** AI Data Steward\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`ai/procedure-training-data-governance.md`](procedure-training-data-governance.md), [`ai/template-dataset-datasheet.md`](template-dataset-datasheet.md), [`ai/template-ai-system-register.md`](template-ai-system-register.md), [`ai/procedure-ai-system-impact-assessment.md`](procedure-ai-system-impact-assessment.md), [`ai/standard-ai-testing-validation-and-documentation.md`](standard-ai-testing-validation-and-documentation.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md)\
@@ -46,7 +46,7 @@ Apply the verification and validation quality gates of ISO/IEC 5259-3:2024 Claus
 
 ### 3.5 Set acceptance criteria and control labelling quality
 
-Set the acceptance criteria for the dataset from Section 3.2's targets. Where the dataset is labelled, control the labelling quality per ISO/IEC 5259-4:2024 Clause 8.4: inspect labelled data against the acceptance criteria, return failing samples to the annotator, and set the inspection proportion and method (for example, reviewing a sample proportion of the labelled data for a lower-risk task, or full inspection for a higher-risk one), with stricter inspection for outsourced or crowdsourced labelling. Where a statistical acceptance-sampling scheme is used, ISO/IEC 5259-4:2024 references the acceptance-quality-limit sampling scheme of ISO 2859-1 for selecting sample sizes; adopt that scheme by reference where lot-by-lot inspection is appropriate.
+Set the acceptance criteria for the dataset from Section 3.2's targets. Where the dataset is labelled, control the labelling quality per ISO/IEC 5259-4:2024 Clause 8.4: inspect labelled data against the acceptance criteria, return failing samples to the annotator, and set the inspection proportion and method (for example, reviewing a sample proportion of the labelled data for a lower-risk task, or full inspection for a higher-risk one), with stricter inspection for outsourced or crowdsourced labelling. Where a statistical acceptance-sampling scheme is used, ISO/IEC 5259-4:2024 references the acceptance-quality-limit sampling scheme of ISO 2859-1 for selecting sample sizes; adopt that scheme by reference where lot-by-lot inspection is appropriate. It is made for a continuing series of lots, long enough for its switching rules (ISO 2859-1:2026, 1.1). One labelled dataset is often a single lot; for that case, use a plan for isolated lots, such as those of ISO 2859-2.
 
 ### 3.6 Assure supply-chain data quality
 
@@ -80,13 +80,13 @@ When a dataset is retired, decommission it per ISO/IEC 8183:2023 Clause 6.10 and
 | ISO/IEC 5259-4:2024 | Clause 6 (process loop and data-use approval); Clause 8.4 (labelling quality control) | Process loop, readiness sign-off, and labelling QA (Sections 3.3, 3.5, 3.7) |
 | ISO/IEC 8183:2023 | Clause 5 (data life cycle stages); Clause 6.10 (data decommissioning) | Life-cycle alignment and decommissioning (Sections 3.4, 3.8) |
 | ISO/IEC 42005:2025 | Clause 6.4.3 (data-quality documentation and approved use) | Readiness sign-off and impact-assessment hook (Section 3.7) |
-| ISO 2859-1 | Acceptance-quality-limit sampling scheme (referenced by ISO/IEC 5259-4:2024) | Acceptance sampling for labelling inspection (Section 3.5) |
+| ISO 2859-1:2026 | Acceptance-quality-limit sampling scheme (referenced by ISO/IEC 5259-4:2024) | Acceptance sampling for labelling inspection (Section 3.5) |
 | EU AI Act (2024) | Article 10: data and data governance (as amended by Regulation (EU) 2026/1744, which deleted Article 10(5) and inserted Article 4a on processing special categories of personal data for bias detection and correction) | Training, validation, and testing data-quality obligations for high-risk AI |
 | ISO/IEC 42001:2023 | Clause 8.1 | Operational data controls in the AI management system |
 
 ## 6. Limitations
 
-This standard is original library content. It does not reproduce the text of the ISO/IEC standards it cites; adopters consult the source standards for the full requirements. The acceptance-quality-limit sampling detail is defined by ISO 2859-1, which this library does not hold; where an adopter needs the specific sampling schemes, consult ISO 2859-1 directly. The data-quality characteristics and their measures are selected per context; this standard sets the process, not a fixed universal target, because acceptance targets are properly a function of the dataset's use and the system's impact level.
+This standard is original library content. It does not reproduce the text of the ISO/IEC standards it cites; adopters consult the source standards for the full requirements. The acceptance-quality-limit sampling detail is defined by ISO 2859-1:2026; an adopter that needs the specific sampling schemes consults that standard. The data-quality characteristics and their measures are selected per context; this standard sets the process, not a fixed universal target, because acceptance targets are properly a function of the dataset's use and the system's impact level.
 
 ---
 

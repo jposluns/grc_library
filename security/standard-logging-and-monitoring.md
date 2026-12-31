@@ -2,7 +2,7 @@
 
 **Document Title:** Logging and Monitoring Standard\
 **Document Type:** Standard\
-**Version:** 1.6.0\
+**Version:** 1.7.1\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -39,6 +39,7 @@ This standard governs security-relevant logging, monitoring, and SIEM operations
 | Authentication, authorization, privilege changes, secret access, security-policy outcomes | SIEM (per this standard) |
 | Data access, data export, classification-tagged operations | SIEM (per this standard) |
 | Incident and threat-detection signals, anti-malware, EDR, DLP | SIEM (per this standard) |
+| Network traffic between zones and across the perimeter: connection and flow records, firewall and proxy logs, not content | SIEM (per this standard), except the logs of a tool that decrypts traffic or reads its content, a proxy included, which are stored only as section 5.1, item 5, of the standard named next sets. Records that belong to workforce monitoring follow the [Network Telemetry and Deep Packet Inspection Privacy Controls Standard](../privacy/standard-network-telemetry-and-dpi-controls.md) and are kept 90 days (4.4.1) |
 | Service availability, latency, throughput, error rate, request traces | Observability platform (per the observability standard) |
 | Capacity, saturation, resource utilization | Observability platform |
 | Customer-experience signals (real-user monitoring, synthetic checks) | Observability platform |
@@ -88,13 +89,14 @@ Exception: a field that would reveal special-category data about a person, such 
 4.3.1 All logs must be forwarded to the enterprise SIEM within 60 seconds of generation where technically feasible, except workforce monitoring records that the SIEM cannot delete on their own (4.4.1).
 4.3.2 Transmission must occur over encrypted channels (TLS 1.3 or better).
 4.3.3 Logs from critical systems must be collected in near-real-time and verified for integrity through cryptographic hashing (SHA-512 or BLAKE2b-512, per the Encryption and Key Management Policy).
+4.3.4 The SOC must be alerted at once when a log source falls silent, or when logging or the SIEM fails. The watch over this is independent of the systems that it watches (sections 5, 6, and 9 of the [Monitoring Integrity and Coverage Standard](standard-monitoring-integrity-and-coverage.md)).
 
 ### 4.4 Retention and protection
 
 4.4.1 Security and audit logs must be retained per the tiered retention periods in [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), which is authoritative and sets retention by log class (for example: access logs 1 year, privileged-access session logs 2 years, SIEM event logs 1 year hot plus 2 years cold, workforce monitoring records 90 days, also for their copies in the SIEM except those that belong to a security incident, security incident records 7 years, AI decision and detection logs 7 years or 5 years after system decommission, whichever is longer). "Workforce monitoring records in the SIEM" in section 3 of that register says who sorts these copies out and what happens where a system cannot do it. Sector-mandated logs are retained longer where legally required, including trade and customs logs from BASC-certified operations where a legal or contractual retention requirement applies (the held BASC sources set retention by legal requirement and risk rather than prescribing a fixed period).
 4.4.2 Log archives must be stored in write-once, read-many (WORM) or tamper-evident repositories. Copies of workforce monitoring records must not go into an archive that cannot be changed; those that belong to a security incident go to the incident file (4.4.1). In addition, trade-data logs from BASC-certified operations are held in secure, access-controlled facilities or validated cloud regions.
-4.4.3 Access to logs must be limited to authorized personnel with MFA and role-based access controls.
-4.4.4 Logs containing personal, regulated, or customs data must be protected in accordance with GDPR, PIPEDA, PIPL, and BASC data-protection requirements.
+4.4.3 Access to logs must be limited to authorized personnel with MFA and role-based access controls. This access is itself logged and reviewed. Nobody, administrators included, can delete, change, or switch off the logs of their own acts.
+4.4.4 Logs containing personal, regulated, or customs data must be protected in accordance with the requirements that apply to the organization: for example GDPR, PIPL, BASC, and, in Canada, PIPEDA for the private sector and the Privacy Act for federal institutions. Logs never contain passwords, keys, or tokens in readable form, and hold personal data only as far as their purpose needs it.
 
 ### 4.5 Monitoring and alerting
 
@@ -112,7 +114,7 @@ Exception: a field that would reveal special-category data about a person, such 
 ### 4.7 Cloud and third-party logging
 
 4.7.1 Service providers must deliver audit logs meeting enterprise requirements as part of contractual agreements.
-4.7.2 Cloud-native logging (AWS CloudTrail, GCP Audit Logs, and cloud monitoring services) must be ingested into the enterprise SIEM via secure APIs.
+4.7.2 Cloud-native logging (for example AWS CloudTrail, GCP Audit Logs, and cloud monitoring services) must be ingested into the enterprise SIEM via secure APIs.
 4.7.3 Vendor log retention must be validated annually as part of the third-party assurance process.
 
 ### 4.8 Log review and use
@@ -136,17 +138,15 @@ Exception: a field that would reveal special-category data about a person, such 
 
 ## 5. Framework alignment
 
-ISO 28000:2022 is not held in the reference base; confirm its requirements against the standard before treating an ISO 28000 attribution here as verified. <!-- ref-absence: ISO 28000:2022 -->
-
 | Control Area | ISO/IEC 27002:2022 | NIST | COBIT 2019 | CSA CCM v4.1 | Legal |
 | --- | --- | --- | --- | --- | --- |
-| Log management | §8.15 | SP 800-92 | DSS01.03 | LOG-01 | GDPR Art. 32, PIPEDA |
+| Log management | §8.15 | SP 800-92 | DSS01.03 | LOG-01 | GDPR Art. 32; in Canada, PIPEDA (private sector) or the Privacy Act (federal institutions) |
 | Time synchronization | §8.17 | SP 800-92 | DSS01.03 | LOG-06 | SOX |
 | Central collection and retention | §8.15 | DE.AE-03, PR.PS-04 | DSS01.03 | LOG-02, LOG-09 | NIS 2 Directive |
 | Access and protection | §8.15 | SP 800-53 Rev. 5 AC-6 | DSS05.04 | LOG-04 | Privacy laws |
 | AI system traceability | N/A | AI RMF 1.0 | DSS01.03 | LOG-09 | EU AI Act Art. 12, 19, 26(6) |
 | Monitoring and alerting | §8.16 | CSF 2.0 Detect (DE.CM, DE.AE) | DSS05.07 | LOG-03 | Incident reporting laws |
-| Trade-security monitoring and review | N/A | N/A | N/A | N/A | BASC International Security Standard 5.2(n),(t); WCO SAFE; ISO 28000:2022 |
+| Trade-security monitoring and review | N/A | N/A | N/A | N/A | BASC International Security Standard 5.2(n),(t); WCO SAFE; ISO 28000:2022, 9.1 |
 
 **Canadian federal public sector.** Where the adopter is a Government of Canada (GC) organization (see [`compliance/public-sector/annex-canada-public-sector-requirements.md`](../compliance/public-sector/annex-canada-public-sector-requirements.md)), the following held Treasury Board texts bear on this standard. Each is cited at the edition held, and its currency is to be confirmed upstream before reliance.
 

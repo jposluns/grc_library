@@ -2,7 +2,7 @@
 
 **Document Title:** Data Subject Rights Management Procedure\
 **Document Type:** Procedure\
-**Version:** 3.1.0\
+**Version:** 3.2.0\
 **Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -144,6 +144,7 @@ Each group applies only where the named law applies.
 - Access or correction within 21 days of receipt; where this is not possible, within the 21 days a written notice with reasons and whatever can already be done, and the rest at most 14 days later (ss. 31 and 35). A refusal with reasons is always due within the 21 days; where another data user controls the processing, it names that data user and its address (ss. 33 and 37(1)). See the [Malaysia annex](jurisdictions/annex-privacy-malaysia.md).
 - A disputed expression of opinion that is not corrected gets a note of what the person disputes, which everyone who uses the data sees; a copy goes with the refusal (s. 37(2)). A correction request that another data user is in a better position to answer is passed on immediately, and the person is told (s. 35(5)).
 - A written notice to stop, or not to begin, processing that causes or is likely to cause unwarranted substantial damage or distress is answered in writing within 21 days of receipt, with reasons as far as it is not followed (s. 42(1) and (3); exceptions in s. 42(2)). On written notice, direct marketing stops by the end of a reasonable period (s. 43(1)).
+- A person can withdraw consent by written notice. On receipt, the processing that rests on this consent stops (s. 38).
 
 **United States, health information (HIPAA)**
 

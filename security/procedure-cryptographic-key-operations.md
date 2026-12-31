@@ -2,8 +2,8 @@
 
 **Document Title:** Cryptographic Key Operations Procedure\
 **Document Type:** Procedure\
-**Version:** 1.12.0\
-**Date:** 2026-12-29\
+**Version:** 1.13.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`security/framework-cryptographic-key-lifecycle.md`](framework-cryptographic-key-lifecycle.md), [`security/roadmap-post-quantum-cryptography.md`](roadmap-post-quantum-cryptography.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`security/register-approved-key-agreement-protocols.md`](register-approved-key-agreement-protocols.md), [`operations/register-asset-inventory.md`](../operations/register-asset-inventory.md)\
@@ -160,7 +160,7 @@ Where section 5.4 of the [Encryption and Key Management Policy](policy-encryptio
 
 ## 8. Key compromise response
 
-8.1 Any suspected key compromise is treated as a security incident and reported to the CISO immediately.
+8.1 Any suspected key compromise is treated as a security incident and reported to the SOC and the CISO immediately. Where the key protects personal data, the [Data Protection and Privacy Breach Response Procedure](../privacy/procedure-data-protection-and-privacy-breach-response.md) applies too.
 
 8.2 Keys are revoked under 6.2 immediately on suspected or confirmed compromise (6.1), and in all cases within 1 hour of confirmed compromise, except where Case B comes first (6.1).
 

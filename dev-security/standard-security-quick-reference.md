@@ -2,7 +2,7 @@
 
 **Document Title:** Security Quick Reference\
 **Document Type:** Standard\
-**Version:** 3.2.0\
+**Version:** 3.3.0\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
@@ -187,7 +187,7 @@ These are mandatory SLAs, not targets. Critical findings trigger immediate alert
 | Hashing for integrity | SHA-512, BLAKE2b-512 (an externally mandated digest format keeps its own algorithm for interoperability only, per the Encryption and Key Management Policy) | MD5, SHA-1 |
 | Hashing passwords | Argon2id (preferred), scrypt or PBKDF2-HMAC (SHA-512 or SHA-256), each only under the conditions and minimum parameters in the Password-based encryption row of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md), section 6 | bcrypt in new systems, and in existing systems after the deadline in that row; PBKDF2 with SHA-1; MD5, SHA-1, SHA-256 or any other general-purpose hash used alone, salted or not; plain text |
 | Asymmetric encryption | New keys and certificates: RSA-4096, EC P-384 or stronger. RSA-2048 and EC P-256 already in use stay until they are retired, as section 6 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets | New keys and certificates below RSA-4096 or EC P-384 |
-| Key exchange | ECDHE, DHE (DH group ≥ 3072 bits, private exponent ≥ 256 bits) (approved protocols: [Approved Key-Agreement Protocols Register](../security/register-approved-key-agreement-protocols.md)) | Static RSA key exchange, DH < 3072 |
+| Key exchange | ECDHE (approved protocols: [Approved Key-Agreement Protocols Register](../security/register-approved-key-agreement-protocols.md)) | Static RSA key exchange; finite-field Diffie-Hellman (DH, DHE) |
 | Signing certificates | SHA-256 RSA or ECDSA | SHA-1 |
 
 ---

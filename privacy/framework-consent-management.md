@@ -2,8 +2,8 @@
 
 **Document Title:** Consent Management Framework\
 **Document Type:** Framework\
-**Version:** 1.0.17\
-**Date:** 2026-10-16\
+**Version:** 1.1.0\
+**Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/template-privacy-notice.md`](template-privacy-notice.md), [`privacy/register-cookie-and-tracker.md`](register-cookie-and-tracker.md), [`privacy/template-record-of-processing-activities.md`](template-record-of-processing-activities.md), [`privacy/procedure-data-subject-rights-management.md`](procedure-data-subject-rights-management.md), [`privacy/framework-childrens-data.md`](framework-childrens-data.md), [`privacy/annex-privacy-jurisdiction-index.md`](annex-privacy-jurisdiction-index.md)\
@@ -120,6 +120,8 @@ Consent does not automatically expire under most regimes, but stale consent is a
 | Material change to privacy notice that affects this purpose | Refresh consent rather than rely on tacit acceptance of the new notice |
 | Lapse of a defined refresh interval where the regime requires periodic re-consent (e.g. certain marketing regimes, special-category processing) | Refresh per the interval |
 | Subject moves to a jurisdiction with stricter requirements | Refresh under the stricter regime |
+| A suitable interval has passed, also where no regime sets one | Where the organization follows ISO/IEC 29184:2020: confirm the consent or ask for it again. Choose the interval by the possible harm to the subject, and do not ask so often that people agree without reading. New consent is typically needed only when the conditions have changed (5.4.7) |
+| No answer to a request to renew consent | Where the organization follows ISO/IEC 29184:2020: treat the consent as withdrawn (5.5.3, a recommendation) |
 
 ---
 
@@ -175,7 +177,7 @@ For EU consent under the GDPR and ePrivacy rules, pre-ticked boxes, scroll-to-co
 | Canada PIPEDA (OPC Fair Information Principles) | Fair Information Principle 3 (Consent) | Meaningful consent: valid only where the individual can reasonably understand the nature, purpose and consequences; form of consent scaled to information sensitivity (express consent where information is sensitive, falls outside the individual's reasonable expectations, or creates a meaningful residual risk of significant harm); renewed consent for significant practice changes; withdrawal at any time, subject to legal or contractual restrictions and reasonable notice |
 | CPPA (lapsed, not in force) | Section 15(5)-(6) (lapsed with Bill C-27) | Express versus implied consent |
 | CCPA / CPRA | Cal. Civ. Code ss. 1798.120-1798.121; CCPA Regs 11 CCR s. 7004 | Opt-out of sale/sharing (1798.120) and right to limit use and disclosure of sensitive personal information (1798.121); consent-method requirements (symmetry in choice, no dark patterns) |
-| ISO/IEC 29184:2020 | Online notice and consent | Consent capture structure; the standard is not held in the reference base, so an adopter confirms its current edition and content directly <!-- ref-absence: 29184 --> |
+| ISO/IEC 29184:2020 | Online privacy notices and consent (5.4.7, 5.5.3) | Consent capture structure; confirming and renewing consent |
 
 ---
 

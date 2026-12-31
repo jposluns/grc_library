@@ -156,7 +156,7 @@ COBIT_MD = (
 ISO31000_MD = "standards/ISO/ISO-31000-2018--Risk-management-guidelines--full-text.md"
 ISO27001_MD = "standards/ISO/ISO-IEC-27001-2022--ISMS-requirements--full-text.md"
 TSC_MD = ("frameworks/AICPA/"
-          "AICPA-TSP-100-2017-Trust-Services-Criteria-revised-POF-2022-clean--full-text.md")
+          "AICPA-TSP-100-2017-Trust-Services-Criteria-with-revised-points-of-focus-2022--full-text.md")
 TSC_LINE_RE = re.compile(r"(?m)^[ \t]*((?:CC|PI|A|C|P)[1-9]\.[0-9])\b")
 
 CONTROL_ID_RE = re.compile(r"^[A-Z&]{2,4}-[0-9]{2}$")
@@ -515,8 +515,8 @@ def tsc_drift(path: Path) -> list[str]:
 
     RESIDUE (stated at the point of use): the binding is line-START, not standalone-line,
     because four criteria (CC6.3, CC6.7, CC6.8, CC7.5) begin a line with their text
-    appended; so a line-initial prose mention (the extract has one, "CC6.4 usually would
-    be interpreted") also counts. A fabricated module ID that appears only line-initially
+    appended; so a line-initial prose mention would also count (the held 2022 extract
+    has none). A fabricated module ID that appears only line-initially
     in prose would pass; the literal module list's per-line provenance comments are the
     control for that residue."""
     found = set(TSC_LINE_RE.findall(path.read_text(encoding="utf-8")))

@@ -2,7 +2,7 @@
 
 **Document Title:** Network Communications Security Policy\
 **Document Type:** Policy\
-**Version:** 1.4.0\
+**Version:** 1.5.1\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -60,15 +60,19 @@ Sector-conditional roles (for example, a sector-conditional compliance role that
 - Corporate systems.
 - AI and analytics environments.
 - Public-facing services and DMZ.
+- Production systems.
+- Administration of the network and systems, reached only from administrator workstations.
 - Sector-programme systems (where the organization participates in a covered programme, per the relevant sector annex).
 
 4.3 Inter-zone communication must be restricted and logged, requiring explicit access rules approved by the CISO.
+
+4.4 The zones, and who may enter them, follow section 4 of the [Network Security and Segmentation Standard](../operations/standard-network-security-and-segmentation.md). Network devices are configured to the CIS Benchmark for the device or, where there is none, to the secure settings of the vendor. The zones are reviewed at least once a year, after a large change of the network, and after an incident in which somebody moved between zones or could have done so.
 
 ---
 
 ## 5. Firewall and perimeter security
 
-5.1 All perimeter gateways must enforce deny-by-default rules and allow only approved, documented traffic.
+5.1 All perimeter gateways must enforce deny-by-default rules and allow only approved, documented traffic. Each rule has a business reason, a named owner, and a review at least once a year (section 5.2 of the [Network Security and Segmentation Standard](../operations/standard-network-security-and-segmentation.md)).
 
 5.2 Firewalls must support stateful inspection, intrusion prevention, and content filtering.
 
@@ -96,9 +100,11 @@ Sector-conditional roles (for example, a sector-conditional compliance role that
 
 7.2 Direct remote access to networks operating under a sector programme, where the organization applies elevated authorization (for example, BASC trade or customs networks where the organization participates in BASC), is prohibited unless authorized in writing by the CISO and the sector-conditional role defined by the relevant sector annex; see [`compliance/`](../compliance/). For a vendor in an operational-technology network, section 8.1 of the [Network Security and Segmentation Standard](../operations/standard-network-security-and-segmentation.md) says who approves.
 
-7.3 Partner and supplier connections must be isolated using virtual network peering, firewalls, or secure APIs.
+7.3 Partner and supplier connections must be isolated using virtual network peering, firewalls, or secure APIs. Each connection is approved. It is reviewed at least once a year and ends with the business relationship; temporary access has a start date and an end date, and is reviewed before it is renewed (section 8.2 of the [Network Security and Segmentation Standard](../operations/standard-network-security-and-segmentation.md)).
 
 7.4 Wireless access points within sensitive operational facilities (for example, those covered by a sector programme such as BASC logistics or customs facilities) must use WPA3-Enterprise encryption and maintain logs for all authenticated sessions per the relevant sector annex; see [`compliance/`](../compliance/).
+
+7.5 For each network service, of the organization or of a provider, its owner documents the security requirements and the service levels. IT Operations monitors both. For a provider, they stand in the contract.
 
 ---
 
@@ -118,7 +124,7 @@ Sector-conditional roles (for example, a sector-conditional compliance role that
 
 9.2 AI tools must produce explainable results for all autonomous actions and integrate with SOC dashboards.
 
-9.3 AI-driven alerts involving sector-programme networks (for example, BASC trade or customs networks where the organization participates in BASC) must be labelled according to the sector annex's classification scheme and escalated to the sector-conditional role defined by the annex for verification; see [`compliance/`](../compliance/).
+9.3 AI-driven alerts involving sector-programme networks (for example, BASC trade or customs networks where the organization participates in BASC) must be labelled according to the sector annex's classification scheme and, once the triage of the SOC (rule 6.2) has confirmed them, escalated to the sector-conditional role defined by the annex for verification; see [`compliance/`](../compliance/).
 
 ---
 
@@ -132,7 +138,7 @@ Where the organization participates in a sector programme that imposes additiona
 
 11.1 The SOC must continuously monitor performance, intrusion alerts, and access logs.
 
-11.2 Penetration tests and vulnerability scans must occur at least annually; sector-programme inspections occur at the cadence stated in the relevant sector annex.
+11.2 Penetration tests must occur at least annually, and vulnerability scans as often as section 1.2 of the [Vulnerability Management Procedure](procedure-vulnerability-management.md) sets; sector-programme inspections occur at the cadence stated in the relevant sector annex. The internal penetration test also checks that the zones hold.
 
 11.3 Quarterly reviews must validate ZTNA configuration effectiveness.
 
@@ -151,11 +157,9 @@ Where the organization participates in a sector programme that imposes additiona
 | NIST SP 800-207 | Zero Trust Architecture | ZTNA principles, continuous validation |
 | NIST SP 800-215 | Guide to a Secure Enterprise Network Landscape (§4.4, §§5.1-5.2) | Device-aware access, microsegmentation, and software-defined perimeter |
 | CSA CCM v4.1 | I&S-03: Network Security; I&S-09: Network Defense | Monitoring, encryption, and restriction of communications between environments |
-| EU NIS 2 Directive (Directive (EU) 2022/2555) | Critical Network Security Requirements | Critical infrastructure network obligations |
+| EU NIS 2 Directive (Directive (EU) 2022/2555) | Article 21(2), points (h) and (j) | Cryptography and, where appropriate, encryption; multi-factor or continuous authentication and secured communications: measures of essential and important entities |
 
 Sector-specific framework alignments (for example, the applicable BASC International Security Standard (6.0.2 or 6.0.3, section 5), WCO SAFE Framework (2025 edition), and ISO 28000:2022 supply-chain security management for trade and customs contexts) apply where the organization participates in a covered sector programme; see [`compliance/`](../compliance/).
-
-ISO 28000:2022 is not held in the reference base; confirm its requirements against the standard before treating an ISO 28000 attribution here as verified. <!-- ref-absence: ISO 28000:2022 -->
 
 ---
 
