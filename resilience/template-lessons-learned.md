@@ -2,8 +2,8 @@
 
 **Document Title:** Lessons Learned Template\
 **Document Type:** Template\
-**Version:** 1.0.8\
-**Date:** 2026-10-12\
+**Version:** 1.0.9\
+**Date:** 2026-12-31\
 **Owner:** Resilience Owner\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`resilience/framework-business-continuity-and-resilience.md`](framework-business-continuity-and-resilience.md), [`resilience/procedure-cross-domain-incident-coordination.md`](procedure-cross-domain-incident-coordination.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md), [`governance/procedure-continuous-improvement-register.md`](../governance/procedure-continuous-improvement-register.md), [`resilience/template-tabletop-exercise.md`](template-tabletop-exercise.md)\
@@ -190,7 +190,7 @@ The Resilience Owner and Executive Sponsor sign the report. Where the event invo
 | NIST SP 800-61 Rev. 3 | Post-incident review and improvement activities (Rev. 3 reorganizes around NIST CSF 2.0 functions; post-incident activities map to the Identify Function (Improvement Category)) | Lessons learned activity |
 | DORA | Article 13 Learning and evolving | Financial-sector learning |
 | NIS 2 | Article 21(2)(f) Effectiveness assessment | Effectiveness review |
-| ISO 9001:2015 | §10.2 Nonconformity and corrective action | Quality management |
+| ISO 9001:2026 | §10.2 Nonconformity and corrective action | Quality management |
 
 ---
 

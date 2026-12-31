@@ -2,7 +2,7 @@
 
 **Document Title:** Threat Intelligence and SIEM Operations Procedure\
 **Document Type:** Procedure\
-**Version:** 1.4.0\
+**Version:** 1.5.0\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -99,7 +99,7 @@ All threat intelligence indicators pass through a five-stage lifecycle before op
 | **1. Ingest** | Raw indicators received from all configured sources (OSINT, vendor, ISAC, government, internal). Ingested into the Threat Intelligence Platform (TIP) with source, confidence, and timestamp metadata. | Threat Intelligence Lead / SOC Analyst | Raw indicator record in TIP |
 | **2. Validate** | De-duplicate against existing indicators. Verify indicator is not a known false positive (e.g., CDN ranges, internal IP ranges). Cross-reference against at least one additional source where possible. Assign confidence level (High / Medium / Low). | Threat Intelligence Lead | Validated indicator record with confidence score |
 | **3. Enrich** | Augment with context: associated adversary group, MITRE ATT&CK tactic and technique, affected sectors, geolocation, associated malware family, and any known TTPs. AI-driven anomaly detection tools may be applied to identify correlated indicators suggesting compromised accounts or insider activity. | SOC Analyst (Tier 2 to 3) / Detection Engineer | Enriched indicator with ATT&CK mapping and contextual metadata |
-| **4. Operationalize** | High- and medium-confidence indicators are pushed to the SIEM as watchlist entries, detection rules, or automated block rules (subject to change control). Low-confidence indicators are retained for hunting reference only. | Detection Engineer | Active detection rule or watchlist entry in SIEM |
+| **4. Operationalize** | High- and medium-confidence indicators are pushed to the SIEM as watchlist entries, detection rules, or automated block rules (subject to change control); where safety or care depends on a system, or may depend on it, blocking an address that others share or may share follows section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md). Low-confidence indicators are retained for hunting reference only. | Detection Engineer | Active detection rule or watchlist entry in SIEM |
 | **5. Expire / Retire** | Indicators are aged out based on defined TTL (Time-to-Live) values by indicator type. Expired indicators are archived in the TIP and removed from active SIEM detection unless re-validated. | Threat Intelligence Lead | Archived indicator; SIEM rule deactivated or updated |
 
 ### 4.2 Indicator time-to-live (TTL) values
@@ -207,7 +207,7 @@ Predictive analytics and AI-assisted monitoring tools may be used to improve det
 - Automated alert enrichment with contextual threat intelligence.
 - Behavioural scoring of user and entity activity to surface high-risk sessions for analyst review.
 
-All AI-assisted detections must be reviewed by a human analyst before any containment or remediation action is initiated. For a cut in an attack under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), the SOC lead on duty, a person, looks at the detection when deciding, at once; the cut waits for no second review, and Case B in that section still comes first where safety or care may depend on the system. Automated decisions must be explainable and logged for audit review, consistent with [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md) §4.9.
+All AI-assisted detections must be reviewed by a human analyst before any containment or remediation action is initiated. There is one exception: a security tool may cut an ordinary staff laptop or PC off the network by itself under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), on a trigger that the CISO approved in advance. For any other cut in an attack under that section, the SOC lead on duty, a person, looks at the detection when deciding, at once; the cut waits for no second review, and Case B in that section still comes first where safety or care may depend on the system. Automated decisions must be explainable and logged for audit review, consistent with [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md) §4.9.
 
 ---
 

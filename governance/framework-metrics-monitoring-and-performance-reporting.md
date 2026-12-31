@@ -2,7 +2,7 @@
 
 **Document Title:** Metrics, Monitoring and Performance Reporting Framework\
 **Document Type:** Framework\
-**Version:** 1.1.15\
+**Version:** 1.1.16\
 **Date:** 2026-12-31\
 **Owner:** GRC Programme Manager\
 **Approving Authority:** Governance Library Maintainer\
@@ -76,7 +76,7 @@ Poorly defined metrics without these fields must not be published in governance 
 
 | Framework | Reference | Relevance |
 | --- | --- | --- |
-| ISO 9001:2015 | §9: Performance Evaluation | KPI measurement and management review |
+| ISO 9001:2026 | §9: Performance Evaluation | KPI measurement and management review |
 | ISO/IEC 27004:2016 | Information security management: Monitoring, measurement, analysis and evaluation | Security metric design and reporting |
 | NIST SP 800-55 Vol. 1 | Measurement Guide for Information Security: Identifying and Selecting Measures | Security measure identification and selection |
 | NIST SP 800-55 Vol. 2 | Measurement Guide for Information Security: Developing an Information Security Measurement Program | Security measurement programme design |

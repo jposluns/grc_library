@@ -2,8 +2,8 @@
 
 **Document Title:** Quality Assurance and Testing Standard\
 **Document Type:** Standard\
-**Version:** 1.0.8\
-**Date:** 2026-12-30\
+**Version:** 1.0.9\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`dev-security/policy-secure-development-and-engineering.md`](policy-secure-development-and-engineering.md), [`dev-security/standard-software-evaluation-acceptance-and-lifecycle.md`](standard-software-evaluation-acceptance-and-lifecycle.md), [`security/policy-acceptance-into-service.md`](../security/policy-acceptance-into-service.md), [`ai/framework-ai-governance-and-risk.md`](../ai/framework-ai-governance-and-risk.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md)\
@@ -122,7 +122,7 @@ AI model testing is governed by the AI Testing, Validation and Documentation Sta
 
 | Framework | Reference | Relevance |
 | --- | --- | --- |
-| ISO 9001:2015 | §8.6: Release of Products and Services | Quality gate and release requirements |
+| ISO 9001:2026 | §8.6: Release of Products and Services | Quality gate and release requirements |
 | ISO/IEC 27001:2022 | Annex A.8.29 | Security testing in development |
 | COBIT 2019 | BAI03: Managed Solutions Identification and Build | Solution quality assurance |
 | CSA CCM v4.1 | CCC-02: Quality Testing | Cloud software testing controls |

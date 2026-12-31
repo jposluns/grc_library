@@ -2,8 +2,8 @@
 
 **Document Title:** Library Health Report Template\
 **Document Type:** Template\
-**Version:** 1.0.12\
-**Date:** 2026-12-30\
+**Version:** 1.0.13\
+**Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/procedure-library-quality-and-review-cadence.md`](procedure-library-quality-and-review-cadence.md), [`governance/template-document-review-record.md`](template-document-review-record.md), [`governance/register-document-index-and-classification.md`](register-document-index-and-classification.md)\
@@ -204,7 +204,7 @@ A full report would include the per-audit table, per-document review status, per
 
 | Framework | Reference | Relevance |
 | --- | --- | --- |
-| ISO 9001:2015 | §9 Performance evaluation | Quality management |
+| ISO 9001:2026 | §9 Performance evaluation | Quality management |
 | ISO/IEC 27001:2022 | §9.3 Management review | Information security management review |
 | ISO/IEC 42001:2023 | §9.3 Management review | AI management system review |
 | COBIT 2019 | MEA01 Managed Performance and Conformance Monitoring | Governance of enterprise IT |

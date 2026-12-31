@@ -2,7 +2,7 @@
 
 **Document Title:** API Security Standard\
 **Document Type:** Standard\
-**Version:** 0.3.0\
+**Version:** 0.3.1\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -125,7 +125,7 @@ For routine changes within an existing API contract, the security controls in th
 | Quotas | Per-client daily and monthly quotas where appropriate |
 | Bot and abuse detection | Behavioural detection where the API faces public traffic |
 | Cost-bound operations | AI-backed or expensive operations have a cost ceiling per session enforced |
-| Auto-mitigation | Sustained abuse triggers automated mitigation: IP block, token revocation, account isolation; mitigation logged and reviewed |
+| Auto-mitigation | Sustained abuse triggers automated mitigation: IP block, token revocation, account isolation; mitigation logged and reviewed; where safety or care depends on a system, or may depend on it, blocking an address that others share or may share follows section 2.2 of the [Security Incident Response Procedure](../security/procedure-security-incident-response.md) |
 | Distributed-denial-of-service protection | Edge protection in place for public APIs |
 
 ---

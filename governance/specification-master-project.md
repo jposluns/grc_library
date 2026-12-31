@@ -2,7 +2,7 @@
 
 **Document Title:** Master Project Specification\
 **Document Type:** Specification\
-**Version:** 1.8.0\
+**Version:** 1.8.1\
 **Date:** 2026-12-31\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Chief Risk Officer\
@@ -350,7 +350,7 @@ When referencing standards and frameworks, the AI must only reference publicly r
 - ISO/IEC 23894:2023: AI risk management guidance
 - ISO 22301:2019: Business continuity management
 - ISO 31000:2018: Risk management
-- ISO 9001:2015: Quality management
+- ISO 9001:2026: Quality management
 - NIST CSF 2.0: Cybersecurity Framework
 - NIST SP 800-53 Rev. 5: Security and privacy controls
 - NIST SP 800-37 Rev. 2: Risk Management Framework

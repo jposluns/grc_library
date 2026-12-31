@@ -2,8 +2,8 @@
 
 **Document Title:** Document Review Schedule Register\
 **Document Type:** Register\
-**Version:** 1.0.7\
-**Date:** 2026-12-30\
+**Version:** 1.0.8\
+**Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/procedure-library-quality-and-review-cadence.md`](../../../../governance/procedure-library-quality-and-review-cadence.md), [`governance/template-document-review-record.md`](../../../../governance/template-document-review-record.md), [`governance/register-document-index-and-classification.md`](../../../../governance/register-document-index-and-classification.md), [`governance/framework-continuous-assurance-and-improvement.md`](../../../../governance/framework-continuous-assurance-and-improvement.md), [`governance/procedure-continuous-improvement-register.md`](../../../../governance/procedure-continuous-improvement-register.md)\
@@ -175,7 +175,7 @@ The fragment above is illustrative; the actual schedule is produced by tooling.
 
 | Framework | Reference | Relevance |
 | --- | --- | --- |
-| ISO 9001:2015 | §7.5.2 Creating and updating; §7.5.3 Control of documented information | Quality management |
+| ISO 9001:2026 | §7.5.2 Creating and updating documented information; §7.5.3 Control of documented information | Quality management |
 | ISO/IEC 27001:2022 | A.5.36 Compliance with policies; A.5.37 Documented operating procedures | Information security cross-walk |
 | COBIT 2019 | APO01 Managed I&T Management Framework | Governance of enterprise IT |
 | ITIL 4 | Continual improvement | Service management |

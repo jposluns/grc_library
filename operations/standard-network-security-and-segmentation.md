@@ -2,7 +2,7 @@
 
 **Document Title:** Network Security and Segmentation Standard\
 **Document Type:** Standard\
-**Version:** 2.3.0\
+**Version:** 2.3.1\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -85,7 +85,7 @@ Sector-specific zone overlays (for example, dedicated zones for trade, customs, 
 
 - All firewall rules must have a documented business justification, named owner, and scheduled review date.
 - Rules are reviewed at least annually. Any rule without a current owner or justification must be disabled pending review.
-- Emergency rule additions follow the emergency change process in [`procedure-change-management-and-configuration-control.md`](procedure-change-management-and-configuration-control.md) section 4; a firewall rule change is High-risk, so its permanent follow-up carries joint CISO and CIO approval. For cutting a system off the network in an attack, section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) says who decides.
+- Emergency rule additions follow the emergency change process in [`procedure-change-management-and-configuration-control.md`](procedure-change-management-and-configuration-control.md) section 4; a firewall rule change is High-risk, so its permanent follow-up carries joint CISO and CIO approval. For cutting a system off the network in an attack, section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) says who decides. The same section says when a security tool may cut a device off by itself; such a cut needs no change request.
 
 ### 5.3 Sector-specific channel overlays
 

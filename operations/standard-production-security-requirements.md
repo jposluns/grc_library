@@ -2,7 +2,7 @@
 
 **Document Title:** Production Security Requirements\
 **Document Type:** Standard\
-**Version:** 2.3.1\
+**Version:** 2.4.0\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -24,7 +24,7 @@ This standard defines security requirements for production infrastructure and op
 
 ## 2. Network security operations
 
-**VLAN and ACL compliance:** The current infrastructure Low Level Design is the authoritative network baseline. No ACL or firewall changes are permitted without a documented change request reviewed by the network and security teams; an Emergency change is authorized by the CIO or equivalent before implementation, with the change request created retrospectively and reviewed per the change management procedure, and its permanent follow-up submitted as a High-risk change. For cutting a system off the network in an attack, and only for that, the SOC lead's decision under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) takes the place of that authorization. All rule changes are logged with business justification, approver, and effective date. Each firewall and ACL rule has a named owner and a date for its next review, and all rules are reviewed at least annually; a rule without a current owner or justification is disabled pending review (section 5.2 of the [Network Security and Segmentation Standard](standard-network-security-and-segmentation.md)).
+**VLAN and ACL compliance:** The current infrastructure Low Level Design is the authoritative network baseline. No ACL or firewall changes are permitted without a documented change request reviewed by the network and security teams; an Emergency change is authorized by the CIO or equivalent before implementation, with the change request created retrospectively and reviewed per the change management procedure, and its permanent follow-up submitted as a High-risk change. For cutting a system off the network in an attack, and for no other change, the SOC lead's decision under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) takes the place of that authorization; for a cut that a security tool makes by itself, the CISO's approval of the trigger under the same section does, and the cut needs no change request. All rule changes are logged with business justification, approver, and effective date. Each firewall and ACL rule has a named owner and a date for its next review, and all rules are reviewed at least annually; a rule without a current owner or justification is disabled pending review (section 5.2 of the [Network Security and Segmentation Standard](standard-network-security-and-segmentation.md)).
 
 **DNS security:** Internal DNS must have query logging enabled and forwarded to the SIEM.
 
@@ -87,7 +87,7 @@ The following must be evidenced before any system promotes to production. These 
 
 ### 4.3 Incident response obligations
 
-In an attack, the SOC lead on duty may cut a system off the network at once under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md); Case B in that section protects systems that are part of safety or care. Otherwise, do not isolate or reimage systems without direction from the role that holds this authority under that section. Evidence preservation takes priority over service recovery in the first hour. Report to the SOC immediately. Escalate to the CIO and security leadership by the level of the incident, in the times of section 3.1 of that procedure and of the [Incident Escalation Matrix](../security/sop-incident-escalation-matrix.md): for a P1, the Incident Commander, the CISO, and the CIO at once; for a P2, the CISO within 1 hour and the CIO within 2 hours. A personal data breach follows section 2.1 of that procedure. The CISO engages the IR partner (where contracted) for P1 incidents: current partner details are maintained in the operational state register. All IR actions must be logged with timestamps.
+In an attack, the SOC lead on duty may cut a system off the network at once under section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md); Case B in that section protects systems that are part of safety or care. A security tool may cut a device off by itself only as that section allows. Otherwise, do not isolate or reimage systems without direction from the role that holds this authority under that section. Evidence preservation takes priority over service recovery in the first hour. Report to the SOC immediately. Escalate to the CIO and security leadership by the level of the incident, in the times of section 3.1 of that procedure and of the [Incident Escalation Matrix](../security/sop-incident-escalation-matrix.md): for a P1, the Incident Commander, the CISO, and the CIO at once; for a P2, the CISO within 1 hour and the CIO within 2 hours. A personal data breach follows section 2.1 of that procedure. The CISO engages the IR partner (where contracted) for P1 incidents: current partner details are maintained in the operational state register. All IR actions must be logged with timestamps.
 
 ---
 

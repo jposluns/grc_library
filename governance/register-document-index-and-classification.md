@@ -2,7 +2,7 @@
 
 **Document Title:** Document Index and Classification Register\
 **Document Type:** Register\
-**Version:** 1.33.2\
+**Version:** 1.33.3\
 **Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -288,7 +288,7 @@ Documents are classified by their **primary** disposition. The small number that
 | Governance | Framework | Sustainability and Responsible Technology Framework | [`governance/framework-sustainability-and-responsible-technology.md`](framework-sustainability-and-responsible-technology.md) | Chief Information Officer | Annual | ISO 50001, ISO 26000, OECD Digital Security Framework, UN SDGs, CSA AICM v1.1 | template |
 | Governance | Policy | Digital Twin and Simulation Governance Policy | [`governance/policy-digital-twin-and-simulation-governance.md`](policy-digital-twin-and-simulation-governance.md) | Chief Information Officer | Annual | ISO/IEC 42001:2023 §8, ISO/IEC 27001:2022, ISO 23247, NIST SP 800-82r3 | template |
 | Governance | Register | Data Retention Schedule | [`governance/register-data-retention-schedule.md`](register-data-retention-schedule.md) | Data Protection Officer | Annual | GDPR Arts 5/17/30, PIPEDA, ISO/IEC 27001:2022 Annex A.5.33, BASC v6 | template |
-| Governance | Procedure | Continuous Improvement Register Procedure | [`governance/procedure-continuous-improvement-register.md`](procedure-continuous-improvement-register.md) | GRC Programme Manager | Annual | ISO 9001 §10.3, ISO/IEC 27001:2022 §10.1, ISO/IEC 42001:2023 §10, COBIT 2019 MEA01/APO11 | template |
+| Governance | Procedure | Continuous Improvement Register Procedure | [`governance/procedure-continuous-improvement-register.md`](procedure-continuous-improvement-register.md) | GRC Programme Manager | Annual | ISO 9001 §10.1, ISO/IEC 27001:2022 §10.1, ISO/IEC 42001:2023 §10, COBIT 2019 MEA01/APO11 | template |
 | Governance | Procedure | Whistleblower and Incident Reporting Procedure | [`governance/procedure-whistleblower-and-incident-reporting.md`](procedure-whistleblower-and-incident-reporting.md) | Chief Compliance Officer | Annual | ISO 37001:2025 §8.9, ISO 37301:2021 §8.3, EU Whistleblowing Directive 2019/1937, GDPR Art 33 | template |
 | Governance | Guideline | ESG and AI Ethics Disclosure Guideline | [`governance/guideline-esg-and-ai-ethics-disclosure.md`](guideline-esg-and-ai-ethics-disclosure.md) | Chief Information Officer | Annual | GRI Standards, TCFD, OECD AI Principles, ISO/IEC 42001:2023 §9, EU AI Act Arts 13/50 | template |
 | Governance | Guideline | Minimum Viable Governance Structure Guideline | [`governance/guideline-minimum-viable-governance-structure.md`](../governance/guideline-minimum-viable-governance-structure.md) | Governance Library Maintainer | Annual | ISO 37000:2021, ISO/IEC 27001:2022 Annex A.5.2, ISO/IEC 42001:2023 §5, COBIT 2019 EDM, OECD G20 Corporate Governance, IIA Three Lines Model | template |

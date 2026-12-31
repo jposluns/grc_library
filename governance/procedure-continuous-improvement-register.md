@@ -2,8 +2,8 @@
 
 **Document Title:** Continuous Improvement Register Procedure\
 **Document Type:** Procedure\
-**Version:** 1.0.4\
-**Date:** 2026-08-13\
+**Version:** 1.0.5\
+**Date:** 2026-12-31\
 **Owner:** GRC Programme Manager\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`governance/framework-continuous-assurance-and-improvement.md`](framework-continuous-assurance-and-improvement.md), [`governance/framework-governance-performance-and-improvement.md`](framework-governance-performance-and-improvement.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md), [`governance/procedure-grc-programme-management-and-annual-review.md`](procedure-grc-programme-management-and-annual-review.md)\
@@ -135,7 +135,7 @@ Improvement actions arising from audit observations (non-nonconformity) are reco
 
 | Framework | Reference | Relevance |
 | --- | --- | --- |
-| ISO 9001:2015 | §10.3: Continual Improvement | Improvement register and PDCA |
+| ISO 9001:2026 | §10.1: Continual Improvement | Improvement register and PDCA |
 | ISO/IEC 27001:2022 | §10.1: Continual Improvement | Security management improvement |
 | ISO/IEC 42001:2023 | §10: Improvement | AI governance improvement |
 | COBIT 2019 | MEA01: Managed Performance and Conformance Monitoring | Performance governance improvement |

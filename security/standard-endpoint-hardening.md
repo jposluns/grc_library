@@ -2,7 +2,7 @@
 
 **Document Title:** Endpoint Hardening Standard\
 **Document Type:** Standard\
-**Version:** 1.3.1\
+**Version:** 1.3.2\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -88,7 +88,7 @@ It does not cover servers, network appliances, IoT or OT devices, or container h
 | EDR agent | Installed and healthy on every managed endpoint; tamper protection enabled |
 | EDR telemetry | Forwarded to the SIEM per the logging standard |
 | Behavioural detection | Enabled with vendor-recommended detection content plus organization-specific custom content |
-| Response capability | Containment actions (isolate, quarantine file, kill process) available to the SOC per the SOC standard |
+| Response capability | Containment actions (isolate, quarantine file, kill process) available to the SOC per the SOC standard; the EDR tool isolates a device by itself only as section 2.2 of the [Security Incident Response Procedure](procedure-security-incident-response.md) allows |
 | Coverage validation | Quarterly verification that every managed endpoint has a healthy EDR agent |
 | Tamper response | EDR agent tampering or stop attempts route as a high-severity alert |
 
