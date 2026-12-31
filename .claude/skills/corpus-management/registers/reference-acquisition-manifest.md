@@ -45,7 +45,7 @@ from `catalogue.yml` of the reference base; regenerate on any reference-base cha
 generator is never a CI gate, so a clone of this library works
 without the reference base).
 
-## Standards (552: 197 free, 355 licensed)
+## Standards (559: 197 free, 362 licensed)
 
 | Title | Version / edition | Issuer | Upstream URL | Acquisition |
 | --- | --- | --- | --- | --- |
@@ -59,11 +59,13 @@ without the reference base).
 | ETSI EN 304 223 V2.1.1, Baseline Cyber Security Requirements for AI Models and Systems |  | ETSI |  | FREE |
 | ETSI EN 319 401 V3.1.1, General Policy Requirements for Trust Service Providers |  | ETSI |  | FREE |
 | ETSI TS 103 744 V1.2.1, CYBER; Quantum-Safe Cryptography (QSC); Quantum-safe Hybrid Key Establishment | V1.2.1 (2025-03) | ETSI |  | FREE |
+| GB/T 22239-2019, Information security technology, Baseline for classified protection of cybersecurity | 2019-05-10, in force 2019-12-01 | SAC (China) |  | LICENSED |
 | GRI 101: Biodiversity 2024 | 2024, effective 1 January 2026 | GRI (GSSB) |  | LICENSED |
 | GRI 102: Climate Change 2025 | 2025, effective 1 January 2027 | GRI (GSSB) |  | LICENSED |
 | GRI 103: Energy 2025 | 2025, effective 1 January 2027 | GRI (GSSB) |  | LICENSED |
 | GRI 11: Oil and Gas Sector 2021 V1.1 | 2021 V1.1, effective 1 January 2023 | GRI (GSSB) |  | LICENSED |
 | GRI 12: Coal Sector 2022 V1.1 | 2022 V1.1, effective 1 January 2024 | GRI (GSSB) |  | LICENSED |
+| GRI 13: Agriculture Aquaculture and Fishing Sectors 2022 V1.1 | 2022 V1.1, effective 1 January 2024 | GRI (GSSB) |  | LICENSED |
 | GRI 14: Mining Sector 2024 V1.1 | 2024 V1.1, effective 1 January 2026 | GRI (GSSB) |  | LICENSED |
 | GRI 1: Foundation 2021 | 2021, effective 1 January 2023 | GRI (GSSB) |  | LICENSED |
 | GRI 201: Economic Performance 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
@@ -102,6 +104,8 @@ without the reference base).
 | IEC 31010:2019, Risk management, Risk assessment techniques |  | IEC/ISO |  | LICENSED |
 | IEEE Std 2883-2022, IEEE Standard for Sanitizing Storage |  | IEEE |  | LICENSED |
 | IEEE Std 7000-2021, IEEE Standard Model Process for Addressing Ethical Concerns during System Design | IEEE Std 7000-2021 (Active; also issued as IEEE/ISO/IEC 24748-7000:2022) | IEEE |  | LICENSED |
+| ISO 10005:2018, Quality management, Guidelines for quality plans | Third edition, 2018-06 | ISO |  | LICENSED |
+| ISO 12944-2:2017, Paints and varnishes, Corrosion protection of steel structures by protective paint systems, Part 2: Classification of environments | Second edition, 2017-11 | ISO |  | LICENSED |
 | ISO 14001:2026, Environmental management systems, Requirements with guidance for use | Fourth edition, 2026-04 | ISO |  | LICENSED |
 | ISO 14341:2020, Welding consumables, Wire electrodes and weld deposits for gas shielded metal arc welding of non alloy and fine grain steels, Classification | Third edition, 2020-08 | ISO |  | LICENSED |
 | ISO 15489-1:2016, Information and documentation, Records management, Part 1: Concepts and principles | Second edition 2016-04-15 | ISO |  | LICENSED |
@@ -134,6 +138,7 @@ without the reference base).
 | ISO 80000-3:2006, Quantities and units, Part 3: Space and time (WITHDRAWN, replaced by ISO 80000-3:2019) | First edition, 2006-03-01 | ISO |  | LICENSED |
 | ISO 8601-1:2019, Date and time, Representations for information interchange, Part 1: Basic rules | First edition, 2019-02 | ISO |  | LICENSED |
 | ISO 8601-2:2019, Date and time, Representations for information interchange, Part 2: Extensions | First edition, 2019-02 | ISO |  | LICENSED |
+| ISO 9001:2026, Quality management systems, Requirements | Sixth edition 2026-09 | ISO |  | LICENSED |
 | ISO/DIS 28018, Security and resilience, Security management systems, Guidelines for the application and implementation of ISO 28000 in the supply chain (DRAFT) | Draft International Standard (DIS) | ISO |  | LICENSED |
 | ISO/IEC 10118-3:2018, IT Security techniques, Hash-functions, Part 3: Dedicated hash-functions | Fourth edition, 2018-10 | ISO/IEC |  | LICENSED |
 | ISO/IEC 11179-1:2004, Information technology, Metadata registries (MDR), Part 1: Framework (WITHDRAWN, replaced by ISO/IEC 11179-1:2023) | Second edition, 2004-09-15 | ISO/IEC |  | LICENSED |
@@ -293,6 +298,8 @@ without the reference base).
 | ISO/IEC 29361:2008, Information technology, Web Services Interoperability, WS-I Basic Profile Version 1.1 | First edition, 2008-06-15 | ISO/IEC |  | LICENSED |
 | ISO/IEC 29362:2008, Information technology, Web Services Interoperability, WS-I Attachments Profile Version 1.0 | First edition, 2008-06-15, corrected version 2008-10-01 | ISO/IEC |  | LICENSED |
 | ISO/IEC 29363:2008, Information technology, Web Services Interoperability, WS-I Simple SOAP Binding Profile Version 1.0 | First edition, 2008-06-15, corrected version 2008-10-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC 29500-1:2016, Information technology, Document description and processing languages, Office Open XML File Formats, Part 1: Fundamentals and Markup Language Reference | Fourth edition, 2016-11-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC 29500-2:2021, Document description and processing languages, Office Open XML file formats, Part 2: Open packaging conventions | Fourth edition, 2021-08 | ISO/IEC |  | LICENSED |
 | ISO/IEC 29500-3:2015, Information technology, Document description and processing languages, Office Open XML File Formats, Part 3: Markup Compatibility and Extensibility | Fourth edition, 2015-07-01 | ISO/IEC |  | LICENSED |
 | ISO/IEC 29500-4:2016, Information technology, Document description and processing languages, Office Open XML File Formats, Part 4: Transitional Migration Features (WITHDRAWN, replaced by ISO/IEC 29500-4:2026) | Fourth edition, 2016-11-01 | ISO/IEC |  | LICENSED |
 | ISO/IEC 30107-1:2016, Information technology, Biometric presentation attack detection, Part 1: Framework (WITHDRAWN, replaced by ISO/IEC 30107-1:2023) | First edition, 2016-01-15 | ISO/IEC |  | LICENSED |
@@ -602,7 +609,7 @@ without the reference base).
 | TOGAF Standard, 10th Edition, Enterprise Architecture Capability and Governance | 10th Edition (C220) | The Open Group |  | LICENSED |
 | TOGAF Standard, 10th Edition, Introduction and Core Concepts | 10th Edition (C220) | The Open Group |  | LICENSED |
 
-## Frameworks (458: 419 free, 39 licensed)
+## Frameworks (461: 422 free, 39 licensed)
 
 | Title | Version / edition | Issuer | Upstream URL | Acquisition |
 | --- | --- | --- | --- | --- |
@@ -617,6 +624,7 @@ without the reference base).
 | Article 29 Working Party Opinion 2/2017 on data processing at work (WP 249, adopted 8 June 2017) | WP 249, adopted 8 June 2017 | Article 29 Working Party |  | FREE |
 | Artificial Intelligence Cybersecurity Risk Management Tailoring Guide | Version 2, 14 July 2025 | US DoD |  | FREE |
 | At a Glance: PCI DSS v4.0 |  | PCI SSC |  | FREE |
+| ATO 101: RMF information sheet for small business | undated | US DoD |  | FREE |
 | Australia APRA Prudential Standard CPS 230: Operational Risk Management (July 2023, effective 1 July 2025) |  | APRA |  | FREE |
 | Australia APRA Prudential Standard CPS 234: Information Security (July 2019) |  | APRA |  | FREE |
 | Australia ASD Essential Eight Maturity Model (November 2023) | November 2023 | Australia ASD |  | FREE |
@@ -742,6 +750,7 @@ without the reference base).
 | DevSecOps Continuous Authorization Implementation Guide | Version 1.0, March 2024 | US DoD |  | FREE |
 | DevSecOps Playbook | Version 2.1, September 2021 | US DoD |  | FREE |
 | DoD CIO Identity, Credential, and Access Management (placemat) | undated | US DoD |  | FREE |
+| DoD CISO Special Session Town Hall | February 2022 | US DoD |  | FREE |
 | DoD Cyber Workforce Strategy Implementation Plan 2023-2027 | redacted 3/6/2025 | US DoD |  | FREE |
 | DoD Directive 5144.02, DoD Chief Information Officer (DoD CIO) | November 21, 2014, Change 1, September 19, 2017 | US DoD |  | FREE |
 | DoD Directive 8000.01, Management of the Department of Defense Information Enterprise (DoD IE) | March 17, 2016, Change 1, July 27, 2017 | US DoD |  | FREE |
@@ -1010,6 +1019,7 @@ without the reference base).
 | SPDX v3.0.1: Specification | SPDX Specification 3.0.1 (published 2024-12-17; tag 3.0.1) | SPDX project (The Linux Foundation) |  | FREE |
 | SPDX v3.0.1: Symbols | SPDX Specification 3.0.1 (published 2024-12-17; tag 3.0.1) | SPDX project (The Linux Foundation) |  | FREE |
 | SPDX v3.0.1: Terms and definitions | SPDX Specification 3.0.1 (published 2024-12-17; tag 3.0.1) | SPDX project (The Linux Foundation) |  | FREE |
+| Standards Guide for Foreign Partners 2023: Policies, standards, best practices, trainings, resources | 2023, cleared February 7, 2024 | US DoD |  | FREE |
 | Strategies for System Modernization | September 2026 (DM26-0982) | SEI |  | FREE |
 | Summary of Changes from PCI DSS Version 4.0 to 4.0.1 |  | PCI SSC |  | FREE |
 | SWFT RFI Combined Summary | undated in the read part | US DoD |  | FREE |
@@ -1509,5 +1519,5 @@ without the reference base).
 | WCO Compendium of Authorized Economic Operator Programmes (2020 edition) |  | World Customs Organization |  | FREE |
 | WCO SAFE Framework of Standards (2025 edition) | 2025 edition (dated June 2025, published September 2025); current upstream, confirmed 2026-07-11; 2021 edition retired to .superseded/ | World Customs Organization | https://www.wcoomd.org/-/media/wco/public/global/pdf/topics/facilitation/instruments-and-tools/tools/safe-package/safe-framework-2025_en.pdf | FREE |
 
-**Total: 1444 sources (1049 free, 395 licensed).**
+**Total: 1454 sources (1052 free, 402 licensed).**
 
