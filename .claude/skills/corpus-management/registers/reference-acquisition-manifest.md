@@ -8,7 +8,7 @@ Do not edit by hand. Regenerate with `python3 .claude/skills/corpus-management/t
 **Document Title:** Reference-Acquisition Manifest\
 **Document Type:** Guide\
 **Version:** 1.0.1\
-**Date:** 2026-12-14\
+**Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](../../../../README.md), [`governance/portal.md`](../../../../governance/portal.md)\
@@ -45,65 +45,226 @@ from `catalogue.yml` of the reference base; regenerate on any reference-base cha
 generator is never a CI gate, so a clone of this library works
 without the reference base).
 
-## Standards (297: 196 free, 101 licensed)
+## Standards (552: 197 free, 355 licensed)
 
 | Title | Version / edition | Issuer | Upstream URL | Acquisition |
 | --- | --- | --- | --- | --- |
+| BS EN ISO 8502-9:2020, Preparation of steel substrates before application of paints and related products, Tests for the assessment of surface cleanliness, Part 9: Field method for the conductometric determination of water-soluble salts | BS EN ISO 8502-9:2020 (September 2020) | BSI |  | LICENSED |
 | CA/Browser Forum Baseline Requirements for the Issuance and Management of Publicly-Trusted Code Signing Certificates, v3.11.0 | v3.11.0 | CA/Browser Forum |  | FREE |
 | CA/Browser Forum Baseline Requirements for the Issuance and Management of Publicly-Trusted S/MIME Certificates, Version 1.0.15 (30 July 2026) | Version 1.0.15, July 30, 2026 (SBR.md in the Forum repository github.com/cabforum/smime) | CA/Browser Forum |  | FREE |
 | CAN/DGSI 101:2025, Ethical Design and Use of Artificial Intelligence by Small and Medium Organizations (2nd edition) | Edition 2, 2025 (DGSI catalogue: Second edition, published 2025) | CAN/DGSI |  | LICENSED |
+| CAN/DGSI 104:2021 / Rev 2:2026, Baseline cyber security controls for small and medium organizations | Edition 1.2 (Revised 2026-07) | DGSI |  | LICENSED |
+| CAN/DGSI 104:2021 / Rév 2:2026, Contrôles de cybersécurité de base des petites et moyennes organisations | Version 1.2 (Révisée 2026-07) | DGSI |  | LICENSED |
 | ETSI EN 303 645 V3.1.3, Cyber Security for Consumer Internet of Things: Baseline Requirements |  | ETSI |  | FREE |
 | ETSI EN 304 223 V2.1.1, Baseline Cyber Security Requirements for AI Models and Systems |  | ETSI |  | FREE |
 | ETSI EN 319 401 V3.1.1, General Policy Requirements for Trust Service Providers |  | ETSI |  | FREE |
-| ETSI TS 103 744 V1.2.1, Quantum-Safe Cryptography (QSC); Quantum-safe Hybrid Key Establishment | V1.2.1 (2025-03) | ETSI |  | FREE |
+| ETSI TS 103 744 V1.2.1, CYBER; Quantum-Safe Cryptography (QSC); Quantum-safe Hybrid Key Establishment | V1.2.1 (2025-03) | ETSI |  | FREE |
+| GRI 101: Biodiversity 2024 | 2024, effective 1 January 2026 | GRI (GSSB) |  | LICENSED |
+| GRI 102: Climate Change 2025 | 2025, effective 1 January 2027 | GRI (GSSB) |  | LICENSED |
+| GRI 103: Energy 2025 | 2025, effective 1 January 2027 | GRI (GSSB) |  | LICENSED |
+| GRI 11: Oil and Gas Sector 2021 V1.1 | 2021 V1.1, effective 1 January 2023 | GRI (GSSB) |  | LICENSED |
+| GRI 12: Coal Sector 2022 V1.1 | 2022 V1.1, effective 1 January 2024 | GRI (GSSB) |  | LICENSED |
+| GRI 14: Mining Sector 2024 V1.1 | 2024 V1.1, effective 1 January 2026 | GRI (GSSB) |  | LICENSED |
+| GRI 1: Foundation 2021 | 2021, effective 1 January 2023 | GRI (GSSB) |  | LICENSED |
+| GRI 201: Economic Performance 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 202: Market Presence 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 203: Indirect Economic Impacts 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 204: Procurement Practices 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 205: Anti-corruption 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 206: Anti-competitive Behavior 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 207: Tax 2019 | 2019, effective 1 January 2021 | GRI (GSSB) |  | LICENSED |
+| GRI 2: General Disclosures 2021 | 2021, effective 1 January 2023 | GRI (GSSB) |  | LICENSED |
+| GRI 301: Materials 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 303: Water and Effluents 2018 | 2018, effective 1 January 2021 | GRI (GSSB) |  | LICENSED |
+| GRI 305: Emissions 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 306: Effluents and Waste 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 306: Waste 2020 | 2020, effective 1 January 2022 | GRI (GSSB) |  | LICENSED |
+| GRI 308: Supplier Environmental Assessment 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 3: Material Topics 2021 | 2021, effective 1 January 2023 | GRI (GSSB) |  | LICENSED |
+| GRI 401: Employment 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 402: Labor/Management Relations 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 403: Occupational Health and Safety 2018 | 2018, effective 1 January 2021 | GRI (GSSB) |  | LICENSED |
+| GRI 404: Training and Education 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 405: Diversity and Equal Opportunity 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 406: Non-discrimination 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 407: Freedom of Association and Collective Bargaining 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 408: Child Labor 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 409: Forced or Compulsory Labor 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 410: Security Practices 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 411: Rights of Indigenous Peoples 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 413: Local Communities 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 414: Supplier Social Assessment 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 415: Public Policy 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 416: Customer Health and Safety 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 417: Marketing and Labeling 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI 418: Customer Privacy 2016 | 2016, effective 1 July 2018 | GRI (GSSB) |  | LICENSED |
+| GRI Standards Glossary 2025 | 2025 | GRI (GSSB) |  | LICENSED |
 | IEC 31010:2019, Risk management, Risk assessment techniques |  | IEC/ISO |  | LICENSED |
 | IEEE Std 2883-2022, IEEE Standard for Sanitizing Storage |  | IEEE |  | LICENSED |
 | IEEE Std 7000-2021, IEEE Standard Model Process for Addressing Ethical Concerns during System Design | IEEE Std 7000-2021 (Active; also issued as IEEE/ISO/IEC 24748-7000:2022) | IEEE |  | LICENSED |
+| ISO 14001:2026, Environmental management systems, Requirements with guidance for use | Fourth edition, 2026-04 | ISO |  | LICENSED |
+| ISO 14341:2020, Welding consumables, Wire electrodes and weld deposits for gas shielded metal arc welding of non alloy and fine grain steels, Classification | Third edition, 2020-08 | ISO |  | LICENSED |
+| ISO 15489-1:2016, Information and documentation, Records management, Part 1: Concepts and principles | Second edition 2016-04-15 | ISO |  | LICENSED |
+| ISO 16484-1:2024, Building automation and control systems (BACS), Part 1: Project specification and implementation | Second edition 2024-01 | ISO |  | LICENSED |
 | ISO 19011:2026, Guidelines for auditing management systems | Fourth edition, 2026-05 | ISO |  | LICENSED |
+| ISO 20858:2007, Ships and marine technology, Maritime port facility security assessments and security plan development | First edition, 2007-10-15 | ISO |  | LICENSED |
+| ISO 22301:2019, Security and resilience, Business continuity management systems, Requirements | Second edition 2019-10 | ISO |  | LICENSED |
+| ISO 22301:2019/Amd 1:2024, Security and resilience, Business continuity management systems, Requirements, Amendment 1: Climate action changes | Amendment 1, 2024-02 (to the second edition, 2019) | ISO |  | LICENSED |
+| ISO 22313:2020, Security and resilience, Business continuity management systems, Guidance on the use of ISO 22301 | Second edition 2020-02 | ISO |  | LICENSED |
+| ISO 22320:2018, Security and resilience, Emergency management, Guidelines for incident management | Second edition 2018-11 | ISO |  | LICENSED |
+| ISO 22342:2023, Security and resilience, Protective security, Guidelines for the development of a security plan for an organization | First edition 2023-04 | ISO |  | LICENSED |
+| ISO 22739:2024, Blockchain and distributed ledger technologies, Vocabulary | Second edition 2024-01 | ISO |  | LICENSED |
+| ISO 23257:2022, Blockchain and distributed ledger technologies, Reference architecture | First edition 2022-02 | ISO |  | LICENSED |
+| ISO 28000:2022, Security and resilience, Security management systems, Requirements | Second edition 2022-03 | ISO |  | LICENSED |
+| ISO 28001:2007, Security management systems for the supply chain, Best practices for implementing supply chain security, assessments and plans, Requirements and guidance | First edition, 2007-10-15 | ISO |  | LICENSED |
+| ISO 28003:2007, Security management systems for the supply chain, Requirements for bodies providing audit and certification of supply chain security management systems | First edition, 2007-08-01 | ISO |  | LICENSED |
+| ISO 28004:2007, Security management systems for the supply chain, Guidelines for the implementation of ISO 28000 | First edition, 2007-10-15 | ISO |  | LICENSED |
+| ISO 2859-1:2026, Sampling procedures for inspection by attributes, Part 1: Sampling schemes indexed by acceptance quality limit (AQL) for lot-by-lot inspection | Third edition 2026-01 | ISO |  | LICENSED |
+| ISO 30301:2019, Information and documentation, Management systems for records, Requirements | Second edition 2019-02 | ISO |  | LICENSED |
+| ISO 30302:2022, Information and documentation, Management systems for records, Guidelines for implementation | Second edition 2022-05 | ISO |  | LICENSED |
 | ISO 31000:2018, Risk management, Guidelines |  | ISO |  | LICENSED |
+| ISO 37000:2021, Governance of organizations, Guidance | First edition 2021-09 | ISO |  | LICENSED |
+| ISO 37004:2023, Governance of organizations, Governance maturity model, Guidance | First edition 2023-11 | ISO |  | LICENSED |
 | ISO 37301:2021, Compliance management systems, Requirements with guidance for use | First edition, 2021-04 | ISO |  | LICENSED |
 | ISO 37301:2021/Amd.1:2024, Compliance management systems, Amendment 1: Climate action | Amendment 1, 2024-02 | ISO |  | LICENSED |
+| ISO 3834-1:2021, Quality requirements for fusion welding of metallic materials, Part 1: Criteria for the selection of the appropriate level of quality requirements | Third edition, 2021-09 | ISO |  | LICENSED |
+| ISO 50001:2018, Energy management systems, Requirements with guidance for use | Second edition 2018-08 | ISO |  | LICENSED |
+| ISO 50001:2018/Amd 1:2024, Energy management systems, Requirements with guidance for use AMENDMENT 1: Climate action changes | Amendment 1, 2024, to the edition of 2018 | ISO |  | LICENSED |
+| ISO 8000-8:2015, Data quality, Part 8: Information and data quality: Concepts and measuring | First edition 2015-11-15 | ISO |  | LICENSED |
+| ISO 80000-3:2006, Quantities and units, Part 3: Space and time (WITHDRAWN, replaced by ISO 80000-3:2019) | First edition, 2006-03-01 | ISO |  | LICENSED |
+| ISO 8601-1:2019, Date and time, Representations for information interchange, Part 1: Basic rules | First edition, 2019-02 | ISO |  | LICENSED |
+| ISO 8601-2:2019, Date and time, Representations for information interchange, Part 2: Extensions | First edition, 2019-02 | ISO |  | LICENSED |
+| ISO/DIS 28018, Security and resilience, Security management systems, Guidelines for the application and implementation of ISO 28000 in the supply chain (DRAFT) | Draft International Standard (DIS) | ISO |  | LICENSED |
 | ISO/IEC 10118-3:2018, IT Security techniques, Hash-functions, Part 3: Dedicated hash-functions | Fourth edition, 2018-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 11179-1:2004, Information technology, Metadata registries (MDR), Part 1: Framework (WITHDRAWN, replaced by ISO/IEC 11179-1:2023) | Second edition, 2004-09-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 11179-2:2005, Information technology, Metadata registries (MDR), Part 2: Classification (WITHDRAWN, replaced by ISO/IEC TR 11179-2:2019) | Second edition, 2005-11-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 11179-3:2013, Information technology, Metadata registries (MDR), Part 3: Registry metamodel and basic attributes (WITHDRAWN, replaced by ISO/IEC 11179-3:2023) | Third edition, 2013-02-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 11179-4:2004, Information technology, Metadata registries (MDR), Part 4: Formulation of data definitions | Second edition, 2004-07-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 11179-5:2005, Information technology, Metadata registries (MDR), Part 5: Naming and identification principles (WITHDRAWN, replaced by ISO/IEC 11179-5:2015) | Second edition, 2005-09-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC 11179-6:2005, Information technology, Metadata registries (MDR), Part 6: Registration (WITHDRAWN, replaced by ISO/IEC 11179-6:2023) | Second edition, 2005-01-15 | ISO/IEC |  | LICENSED |
 | ISO/IEC 11770-1:2010, Information technology, Security techniques, Key management, Part 1: Framework | Second edition, 2010-12-01 (reviewed and confirmed in 2016) | ISO/IEC |  | LICENSED |
 | ISO/IEC 11770-2:2018, IT Security techniques, Key management, Part 2: Mechanisms using symmetric techniques | Third edition, 2018-10 | ISO/IEC |  | LICENSED |
 | ISO/IEC 11770-3:2021, Information security, Key management, Part 3: Mechanisms using asymmetric techniques | Fourth edition, 2021-10 | ISO/IEC |  | LICENSED |
 | ISO/IEC 11770-5:2020, Information security, Key management, Part 5: Group key management | Second edition, 2020-11 | ISO/IEC |  | LICENSED |
 | ISO/IEC 11770-6:2016, Information technology, Security techniques, Key management, Part 6: Key derivation | First edition, 2016-10-01 | ISO/IEC |  | LICENSED |
 | ISO/IEC 11770-7:2021, Information security, Key management, Part 7: Cross-domain password-based authenticated key exchange | First edition, 2021-07 | ISO/IEC |  | LICENSED |
+| ISO/IEC 12785-1:2009, Information technology, Learning, education, and training, Content packaging, Part 1: Information model | First edition, 2009-12-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 12785-2:2011, Information technology, Learning, education, and training, Content packaging, Part 2: XML binding | First edition, 2011-11-15 | ISO/IEC |  | LICENSED |
 | ISO/IEC 12792:2025, Information technology, Artificial intelligence (AI), Transparency taxonomy of AI systems |  | ISO/IEC |  | LICENSED |
+| ISO/IEC 13157-1:2014, Information technology, Telecommunications and information exchange between systems, NFC Security, Part 1: NFC-SEC NFCIP-1 security services and protocol | Second edition, 2014-08-15, corrected version 2014-11-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 13157-2:2016, Information technology, Telecommunications and information exchange between systems, NFC Security, Part 2: NFC-SEC cryptography standard using ECDH and AES | Second edition, 2016-04-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC 13157-3:2016, Information technology, Telecommunications and information exchange between systems, NFC Security, Part 3: NFC-SEC cryptography standard using ECDH-256 and AES-GCM | First edition, 2016-04-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC 13157-4:2016, Information technology, Telecommunications and information exchange between systems, NFC Security, Part 4: NFC-SEC entity authentication and key agreement using asymmetric cryptography | First edition, 2016-06-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 13157-5:2016, Information technology, Telecommunications and information exchange between systems, NFC Security, Part 5: NFC-SEC entity authentication and key agreement using symmetric cryptography | First edition, 2016-06-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 14888-1:2008, Information technology, Security techniques, Digital signatures with appendix, Part 1: General | Second edition 2008-04-15 | ISO/IEC |  | LICENSED |
 | ISO/IEC 14888-2:2008, Information technology, Security techniques, Digital signatures with appendix, Part 2: Integer factorization based mechanisms | Second edition, 2008-04-15 | ISO/IEC |  | LICENSED |
 | ISO/IEC 14888-2:2008/Cor 1:2015, Information technology, Security techniques, Digital signatures with appendix, Part 2: Integer factorization based mechanisms, Technical Corrigendum 1 | Technical Corrigendum 1, published 2015-10-01 | ISO/IEC |  | LICENSED |
 | ISO/IEC 14888-3:2018, IT Security techniques, Digital signatures with appendix, Part 3: Discrete logarithm based mechanisms | Fourth edition, 2018-11 | ISO/IEC |  | LICENSED |
 | ISO/IEC 14888-4:2024, Information security, Digital signatures with appendix, Part 4: Stateful hash-based mechanisms | First edition, 2024-06 | ISO/IEC |  | LICENSED |
+| ISO/IEC 1539-1:2004/Cor 1:2006, Information technology, Programming languages, Fortran, Part 1: Base language, Technical Corrigendum 1 (WITHDRAWN, replaced by ISO/IEC 1539-1:2023) | Technical Corrigendum 1, 2006-02-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 15944-8:2012, Information technology, Business Operational View, Part 8: Identification of privacy protection requirements as external constraints on business transactions (WITHDRAWN, replaced by ISO/IEC 15944-8:2026) | First edition, 2012-04-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC 17021-1:2015, Conformity assessment, Requirements for bodies providing audit and certification of management systems, Part 1: Requirements | First edition 2015-06-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 17021:2006, Conformity assessment, Requirements for bodies providing audit and certification of management systems (WITHDRAWN, replaced by ISO/IEC 17021-1:2015) | First edition, 2006-09-15 | ISO/IEC |  | LICENSED |
 | ISO/IEC 18031:2025, Information technology, Security techniques, Random bit generation | Third edition, 2025-02 | ISO/IEC |  | LICENSED |
+| ISO/IEC 18032:2020, Information security, Prime number generation | Second edition 2020-12 | ISO/IEC |  | LICENSED |
 | ISO/IEC 18033-2:2006/Amd 2:2026, Information technology, Security techniques, Encryption algorithms, Part 2: Asymmetric ciphers, Amendment 2 | Amendment 2, 2026-06 (to ISO/IEC 18033-2:2006, First edition, 2006-05-01) | ISO/IEC |  | LICENSED |
+| ISO/IEC 18367:2016, Information technology, Security techniques, Cryptographic algorithms and security mechanisms conformance testing | First edition 2016-12-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 18370-1:2016, Information technology, Security techniques, Blind digital signatures, Part 1: General | First edition 2016-11-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 19086-1:2016, Information technology, Cloud computing, Service level agreement (SLA) framework, Part 1: Overview and concepts | First edition, 2016-09-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 19086-2:2018, Cloud computing, Service level agreement (SLA) framework, Part 2: Metric model | First edition, 2018-12 | ISO/IEC |  | LICENSED |
+| ISO/IEC 19510:2013, Information technology, Object Management Group Business Process Model and Notation | First edition, 2013-07-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC 19513:2017, Information technology, Object Management Group Unified Profile for DoDAF and MODAF (UPDM), 2.1.1 | First edition, 2017-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 19514:2017, Information technology, Object management group systems modeling language (OMG SysML) | First edition, 2017-03 | ISO/IEC |  | LICENSED |
+| ISO/IEC 19515:2019, Information technology, Object Management Group Automated Function Points (AFP), 1.0 | First edition, 2019-05 | ISO/IEC |  | LICENSED |
+| ISO/IEC 19678:2015, Information Technology, BIOS Protection Guidelines | First edition, 2015-05-01 | ISO/IEC |  | LICENSED |
 | ISO/IEC 19772:2020, Information security, Authenticated encryption | Second edition, 2020-11 | ISO/IEC |  | LICENSED |
+| ISO/IEC 19778-1:2008, Information technology, Learning, education and training, Collaborative technology, Collaborative workplace, Part 1: Collaborative workplace data model (WITHDRAWN, replaced by ISO/IEC 19778-1:2015) | First edition, 2008-05-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC 19788-1:2011, Information technology, Learning, education and training, Metadata for learning resources, Part 1: Framework (WITHDRAWN, replaced by ISO/IEC 19788-1:2024) | First edition, 2011-01-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 19790:2025, Information security, cybersecurity and privacy protection, Security requirements for cryptographic modules | Third edition 2025-02 | ISO/IEC |  | LICENSED |
+| ISO/IEC 19896-2:2026, Information security, cybersecurity and privacy protection, Requirements for the competence of IT security conformance assessment body personnel, Part 2: Knowledge and skills requirements for testers and validators according to ISO/IEC 19790 and ISO/IEC 24759 | Second edition 2026-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC 19941:2017, Information technology, Cloud computing, Interoperability and portability (WITHDRAWN, replaced by ISO/IEC 19941-1:2026) | First edition, 2017-12 | ISO/IEC |  | LICENSED |
+| ISO/IEC 19944-1:2020, Cloud computing and distributed platforms, Data flow, data categories and data use, Part 1: Fundamentals | First edition, 2020-10 | ISO/IEC |  | LICENSED |
 | ISO/IEC 20000, Information technology, Service management, A practical guide (Advice from ISO/IEC JTC 1/SC 40) | First edition, 2019 | ISO/IEC |  | LICENSED |
 | ISO/IEC 20000-10:2018, Information technology, Service management, Part 10: Concepts and vocabulary |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 20000-1:2018, Information technology, Service management, Part 1: Service management system requirements | Third edition, 2018-09 | ISO/IEC |  | LICENSED |
 | ISO/IEC 20000-2:2019, Information technology, Service management, Part 2: Guidance on the application of service management systems | Third edition, 2019-08 | ISO/IEC |  | LICENSED |
 | ISO/IEC 20000-3:2019, Information technology, Service management, Part 3: Guidance on scope definition and applicability of ISO/IEC 20000-1 | Second edition, 2019-08 | ISO/IEC |  | LICENSED |
 | ISO/IEC 20000-6:2017, Information technology, Service management, Part 6: Requirements for bodies providing audit and certification of service management systems | First edition, 2017-06 | ISO/IEC |  | LICENSED |
+| ISO/IEC 20016-1:2014, Information technology for learning, education and training, Language accessibility and human interface equivalencies (HIEs) in e-learning applications, Part 1: Framework and reference model for semantic interoperability | First edition, 2014-02-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 20543:2019, Information technology, Security techniques, Test and analysis methods for random bit generators within ISO/IEC 19790 and ISO/IEC 15408 | First edition 2019-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 20889:2018, Privacy enhancing data de-identification terminology and classification of techniques | First edition 2018-11 | ISO/IEC |  | LICENSED |
+| ISO/IEC 21778:2017, Information technology, The JSON data interchange syntax | First edition, 2017-11 | ISO/IEC |  | LICENSED |
+| ISO/IEC 21827:2008, Information technology, Security techniques, Systems Security Engineering, Capability Maturity Model (SSE-CMM) | Second edition, 2008-10-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 21838-1:2021, Information technology, Top-level ontologies (TLO), Part 1: Requirements | First edition, 2021-08 | ISO/IEC |  | LICENSED |
+| ISO/IEC 21838-2:2021, Information technology, Top-level ontologies (TLO), Part 2: Basic Formal Ontology (BFO) | First edition, 2021-11 | ISO/IEC |  | LICENSED |
+| ISO/IEC 22123-1:2023, Information technology, Cloud computing, Part 1: Vocabulary | Second edition, 2023-02 | ISO/IEC |  | LICENSED |
+| ISO/IEC 22123-2:2023, Information technology, Cloud computing, Part 2: Concepts | First edition, 2023-09 | ISO/IEC |  | LICENSED |
+| ISO/IEC 22123-3:2023, Information technology, Cloud computing, Part 3: Reference architecture | First edition, 2023-09 | ISO/IEC |  | LICENSED |
+| ISO/IEC 22624:2020, Information technology, Cloud computing, Taxonomy based data handling for cloud services | First edition, 2020-02 | ISO/IEC |  | LICENSED |
 | ISO/IEC 22989:2022, Information technology, Artificial intelligence, Artificial intelligence concepts and terminology |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 23053:2022, Framework for Artificial Intelligence (AI) Systems Using Machine Learning (ML) |  | ISO/IEC |  | LICENSED |
+| ISO/IEC 23264-2:2024, Information security, Redaction of authentic data, Part 2: Redactable signature schemes based on asymmetric mechanisms | First edition 2024-08 | ISO/IEC |  | LICENSED |
+| ISO/IEC 23360-1-1:2021, Linux Standard Base (LSB), Part 1-1: Common definitions | First edition, 2021-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 23360-1-2:2021, Linux Standard Base (LSB), Part 1-2: Core specification generic part | First edition, 2021-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 23360-1-3:2021, Linux Standard Base (LSB), Part 1-3: Desktop specification generic part | First edition, 2021-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 23360-1-4:2021, Linux Standard Base (LSB), Part 1-4: Languages specification | First edition, 2021-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 23360-1-5:2021, Linux Standard Base (LSB), Part 1-5: Imaging specification | First edition, 2021-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 23360-2-2:2021, Linux Standard Base (LSB), Part 2-2: Core specification for X86-32 architecture | First edition, 2021-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 23360-2-3:2021, Linux Standard Base (LSB), Part 2-3: Desktop specification for X86-32 architecture | First edition, 2021-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 23360-3-2:2021, Linux Standard Base (LSB), Part 3-2: Core specification for IA64 (Itanium) architecture | First edition, 2021-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 23360-3-3:2021, Linux Standard Base (LSB), Part 3-3: Desktop specification for IA64 (Itanium) architecture | First edition, 2021-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 23360-4-2:2021, Linux Standard Base (LSB), Part 4-2: Core specification for AMD64 (X86-64) architecture | First edition, 2021-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 23360-4-3:2021, Linux Standard Base (LSB), Part 4-3: Desktop specification for AMD64 (X86-64) architecture | First edition, 2021-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 23360-5-2:2021, Linux Standard Base (LSB), Part 5-2: Core specification for PowerPC 32 architecture | First edition, 2021-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 23360-5-3:2021, Linux Standard Base (LSB), Part 5-3: Desktop specification for PowerPC 32 architecture | First edition, 2021-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 23360-6-2:2021, Linux Standard Base (LSB), Part 6-2: Core specification for PowerPC 64 architecture | First edition, 2021-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 23360-6-3:2021, Linux Standard Base (LSB), Part 6-3: Desktop specification for PowerPC 64 architecture | First edition, 2021-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 23360-7-2:2021, Linux Standard Base (LSB), Part 7-2: Core specification for S390 architecture | First edition, 2021-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 23360-7-3:2021, Linux Standard Base (LSB), Part 7-3: Desktop specification for S390 architecture | First edition, 2021-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 23360-8-2:2021, Linux Standard Base (LSB), Part 8-2: Core specification for S390X architecture | First edition, 2021-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 23360-8-3:2021, Linux Standard Base (LSB), Part 8-3: Desktop specification for S390X architecture | First edition, 2021-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 23681:2019, Information technology, Self-contained Information Retention Format (SIRF) Specification | First edition, 2019-05 | ISO/IEC |  | LICENSED |
+| ISO/IEC 2382-37:2022, Information technology, Vocabulary, Part 37: Biometrics | Third edition, 2022-03 | ISO/IEC |  | LICENSED |
+| ISO/IEC 2382:2015, Information technology, Vocabulary | First edition, 2015-05-01, corrected version 2022-10 | ISO/IEC |  | LICENSED |
 | ISO/IEC 23894:2023, Information technology, Artificial intelligence, Guidance on risk management | ISO/IEC 23894:2023 (Ed.1, 2023-02), current | ISO/IEC | https://www.iso.org/standard/77304.html | LICENSED |
 | ISO/IEC 24029-2:2023, Artificial intelligence (AI), Assessment of the robustness of neural networks, Part 2: Methodology for the use of formal methods |  | ISO/IEC |  | LICENSED |
+| ISO/IEC 24751-1:2008, Information technology, Individualized adaptability and accessibility in e-learning, education and training, Part 1: Framework and reference model | First edition, 2008-10-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC 24751-2:2008, Information technology, Individualized adaptability and accessibility in e-learning, education and training, Part 2: "Access for all" personal needs and preferences for digital delivery | First edition, 2008-10-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC 24751-3:2008, Information technology, Individualized adaptability and accessibility in e-learning, education and training, Part 3: "Access for all" digital resource description | First edition, 2008-10-01 | ISO/IEC |  | LICENSED |
 | ISO/IEC 24759:2025, Information security, cybersecurity and privacy protection, Test requirements for cryptographic modules | Fourth edition, 2025-02 | ISO/IEC |  | LICENSED |
 | ISO/IEC 24760-1:2025, Information security, cybersecurity and privacy protection, A framework for identity management, Part 1: Core concepts and terminology |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 24760-2:2025, Information security, cybersecurity and privacy protection, A framework for identity management, Part 2: Reference architecture and requirements |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 24760-3:2025, Information security, cybersecurity and privacy protection, A framework for identity management, Part 3: Practice |  | ISO/IEC |  | LICENSED |
+| ISO/IEC 25010:2023, Systems and software engineering, Systems and software Quality Requirements and Evaluation (SQuaRE), Product quality model | Second edition 2023-11 | ISO/IEC |  | LICENSED |
 | ISO/IEC 25059:2023, Software engineering, Systems and software Quality Requirements and Evaluation (SQuaRE), Quality model for AI systems |  | ISO/IEC |  | LICENSED |
+| ISO/IEC 25437:2012, Information technology, Telecommunications and information exchange between systems, WS-Session, Web services for application session services | Third edition, 2012-11-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 27000:2026, Information security, cybersecurity and privacy protection, Information security management systems, Overview | Sixth edition, 2026-07 | ISO/IEC |  | LICENSED |
 | ISO/IEC 27001:2022, Information security, cybersecurity and privacy protection, Information security management systems, Requirements |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 27001:2022/Amd 1:2024, Information security management systems, Requirements, Amendment 1: Climate action changes |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 27002:2022, Information security, cybersecurity and privacy protection, Information security controls |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 27003:2017, Information technology, Security techniques, Information security management systems, Guidance |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 27004:2016, Information technology, Security techniques, Information security management, Monitoring, measurement, analysis and evaluation |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 27005:2022, Information security, cybersecurity and privacy protection, Guidance on managing information security risks |  | ISO/IEC |  | LICENSED |
+| ISO/IEC 27014:2020, Information security, cybersecurity and privacy protection, Governance of information security | Second edition 2020-12, corrected version 2022-04 | ISO/IEC |  | LICENSED |
 | ISO/IEC 27017:2026, Information security, cybersecurity and privacy protection, Information security controls based on ISO/IEC 27002 for cloud services | Second edition, 2026-07 | ISO/IEC |  | LICENSED |
 | ISO/IEC 27018:2025, Information security, cybersecurity and privacy protection, Code of practice for protection of personally identifiable information (PII) in public clouds acting as PII processors |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 27019:2024, Information security, cybersecurity and privacy protection, Information security controls for the energy utility industry |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 27031:2025, Information and communication technology readiness for business continuity |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 27032:2023, Cybersecurity, Guidelines for Internet security |  | ISO/IEC |  | LICENSED |
+| ISO/IEC 27033-1:2015, Information technology, Security techniques, Network security, Part 1: Overview and concepts | Second edition 2015-08-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 27033-2:2012, Information technology, Security techniques, Network security Part 2: Guidelines for the design and implementation of network security | First edition 2012-08-01, corrected version 2012-08-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 27033-3:2010, Information technology, Security techniques, Network security, Part 3: Reference networking scenarios, Threats, design techniques and control issues | First edition 2010-12-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 27033-4:2014, Information technology, Security techniques, Network security, Part 4: Securing communications between networks using security gateways | First edition 2014-03-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC 27033-5:2013, Information technology, Security techniques, Network security, Part 5: Securing communications across networks using Virtual Private Networks (VPNs) | First edition 2013-08-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC 27033-6:2016, Information technology, Security techniques, Network security, Part 6: Securing wireless IP network access | First edition 2016-06-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC 27033-7:2023, Information technology, Network security, Part 7: Guidelines for network virtualization security | First edition 2023-11 | ISO/IEC |  | LICENSED |
+| ISO/IEC 27034-1:2011, Information technology, Security techniques, Application security, Part 1: Overview and concepts | First edition, 2011-11-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 27034-1:2011/Cor 1:2014, Information technology, Security techniques, Application security, Part 1: Overview and concepts, Technical Corrigendum 1 | Corrigendum 1, 2014, to the edition of 2011 | ISO/IEC |  | LICENSED |
+| ISO/IEC 27034-2:2015, Information technology, Security techniques, Application security, Part 2: Organization normative framework | First edition 2015-08-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 27034-3:2018, Information technology, Application security, Part 3: Application security management process | First edition 2018-05 | ISO/IEC |  | LICENSED |
+| ISO/IEC 27034-5:2017, Information technology, Security techniques, Application security, Part 5: Protocols and application security controls data structure | First edition, 2017-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 27034-6:2016, Information technology, Security techniques, Application security, Part 6: Case studies | First edition 2016-10-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC 27034-7:2018, Information technology, Application security, Part 7: Assurance prediction framework | First edition 2018-05 | ISO/IEC |  | LICENSED |
 | ISO/IEC 27035-1:2023, Information security incident management, Part 1: Principles and process |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 27035-2:2023, Information security incident management, Part 2: Guidelines to plan and prepare for incident response |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 27035-3:2020, Information security incident management, Part 3: Guidelines for ICT incident response operations |  | ISO/IEC |  | LICENSED |
@@ -113,19 +274,38 @@ without the reference base).
 | ISO/IEC 27036-4:2016, Information security, Supplier relationships, Part 4: Guidelines for security of cloud services |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 27037:2012, Information technology, Security techniques, Guidelines for identification, collection, acquisition and preservation of digital evidence |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 27040:2024, Information technology, Security techniques, Storage security |  | ISO/IEC |  | LICENSED |
+| ISO/IEC 27400:2022, Cybersecurity, IoT security and privacy, Guidelines | First edition, 2022-06 | ISO/IEC |  | LICENSED |
+| ISO/IEC 27556:2022, Information security, cybersecurity and privacy protection, User-centric privacy preferences management framework | First edition, 2022-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC 27559:2022, Information security, cybersecurity and privacy protection, Privacy enhancing data de-identification framework | First edition, 2022-11 | ISO/IEC |  | LICENSED |
 | ISO/IEC 27701:2025, Privacy information management systems (PIMS), Requirements and guidance |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 29100:2024, Information technology, Security techniques, Privacy framework |  | ISO/IEC |  | LICENSED |
+| ISO/IEC 29101:2018, Information technology, Security techniques, Privacy architecture framework | Second edition, 2018-11 | ISO/IEC |  | LICENSED |
 | ISO/IEC 29134:2023, Information technology, Security techniques, Guidelines for privacy impact assessment |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 29146:2024, Information technology, Security techniques, A framework for access management |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 29147:2018, Information technology, Security techniques, Vulnerability disclosure | ISO/IEC 29147:2018, Second edition (2018-10); confirmed the current published edition on iso.org (standard 72311, ed-2) 2026-07-12 | ISO/IEC |  | LICENSED |
-| ISO/IEC 29151:2017, Information technology, Security techniques, Code of practice for personally identifiable information protection |  | ISO/IEC |  | LICENSED |
+| ISO/IEC 29150:2011, Information technology, Security techniques, Signcryption | First edition 2011-12-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 29150:2011/Cor 1:2014, Information technology, Security techniques, Signcryption, Technical Corrigendum 1 | Corrigendum 1, 2014, to the edition of 2011 | ISO/IEC |  | LICENSED |
+| ISO/IEC 29151:2017, Information technology, Security techniques, Code of practice for personally identifiable information protection (WITHDRAWN, replaced by ISO/IEC 29151:2026) |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 29151:2026, Information security, cybersecurity and privacy protection, Controls, requirements, and guidance for personally identifiable information protection | Second edition, 2026 | ISO/IEC |  | LICENSED |
+| ISO/IEC 29184:2020, Information technology, Online privacy notices and consent | First edition 2020-06 | ISO/IEC |  | LICENSED |
+| ISO/IEC 29187-1:2013, Information technology, Identification of privacy protection requirements pertaining to learning, education and training (LET), Part 1: Framework and reference model | First edition, 2013-02-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 29192-8:2022, Information security, Lightweight cryptography, Part 8: Authenticated encryption | First edition 2022-09 | ISO/IEC |  | LICENSED |
+| ISO/IEC 29361:2008, Information technology, Web Services Interoperability, WS-I Basic Profile Version 1.1 | First edition, 2008-06-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 29362:2008, Information technology, Web Services Interoperability, WS-I Attachments Profile Version 1.0 | First edition, 2008-06-15, corrected version 2008-10-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC 29363:2008, Information technology, Web Services Interoperability, WS-I Simple SOAP Binding Profile Version 1.0 | First edition, 2008-06-15, corrected version 2008-10-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC 29500-3:2015, Information technology, Document description and processing languages, Office Open XML File Formats, Part 3: Markup Compatibility and Extensibility | Fourth edition, 2015-07-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC 29500-4:2016, Information technology, Document description and processing languages, Office Open XML File Formats, Part 4: Transitional Migration Features (WITHDRAWN, replaced by ISO/IEC 29500-4:2026) | Fourth edition, 2016-11-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC 30107-1:2016, Information technology, Biometric presentation attack detection, Part 1: Framework (WITHDRAWN, replaced by ISO/IEC 30107-1:2023) | First edition, 2016-01-15 | ISO/IEC |  | LICENSED |
 | ISO/IEC 30111:2019, Information technology, Security techniques, Vulnerability handling processes |  | ISO/IEC |  | LICENSED |
+| ISO/IEC 30134-2:2026, Information technology, Data centres key performance indicators, Part 2: Power usage effectiveness (PUE) | Second edition 2026-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC 33071:2016, Information technology, Process assessment, An integrated process capability assessment model for Enterprise processes | First edition, 2016-10-15 | ISO/IEC |  | LICENSED |
 | ISO/IEC 38500:2024, Information technology, Governance of IT for the organization |  | ISO/IEC |  | LICENSED |
+| ISO/IEC 38505-1:2026, Information technology, Governance of data, Part 1: Application of ISO/IEC 38500 to the governance of data | Second edition 2026-08 | ISO/IEC |  | LICENSED |
 | ISO/IEC 38507:2022, Information technology, Governance of IT, Governance implications of the use of AI by organizations |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 42001:2023, Information technology, Artificial intelligence, Management system | ISO/IEC 42001:2023 (Ed.1, 2023-12), current | ISO/IEC | https://www.iso.org/standard/42001 | LICENSED |
 | ISO/IEC 42005:2025, Information technology, Artificial intelligence, AI system impact assessment | ISO/IEC 42005:2025 (Ed.1, 2025-05), current | ISO/IEC | https://www.iso.org/standard/42005 | LICENSED |
 | ISO/IEC 42006:2025, Artificial intelligence, Requirements for bodies providing audit and certification of AI management systems | ISO/IEC 42006:2025 (published 2025-07-07; now published, not draft), current | ISO/IEC | https://www.iso.org/standard/42006 | LICENSED |
+| ISO/IEC 5055:2021, Information technology, Software measurement, Software quality measurement, Automated source code quality measures | First edition, 2021-03 | ISO/IEC |  | LICENSED |
 | ISO/IEC 5259-1:2024, Artificial intelligence, Data quality for analytics and machine learning (ML), Part 1: Overview, terminology, and examples |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 5259-2:2024, Artificial intelligence, Data quality for analytics and machine learning (ML), Part 2: Data quality measures |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 5259-3:2024, Artificial intelligence, Data quality for analytics and machine learning (ML), Part 3: Data quality management requirements and guidelines |  | ISO/IEC |  | LICENSED |
@@ -133,15 +313,41 @@ without the reference base).
 | ISO/IEC 5259-5:2025, Artificial intelligence, Data quality for analytics and machine learning (ML), Part 5: Data quality governance framework |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 5338:2023, Information technology, Artificial intelligence, AI system life cycle processes |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 5339:2024, Information technology, Artificial intelligence, Guidance for AI applications |  | ISO/IEC |  | LICENSED |
+| ISO/IEC 5962:2021, Information technology, SPDX Specification V2.2.1 (WITHDRAWN, replaced by ISO/IEC 5962:2026) | First edition, 2021-08 | ISO/IEC |  | LICENSED |
+| ISO/IEC 7498-1:1994, Information technology, Open Systems Interconnection, Basic Reference Model: The Basic Model | Second edition, 1994-11-15, corrected and reprinted 1996-06-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 7498-3:1997, Information technology, Open Systems Interconnection, Basic Reference Model: Naming and addressing | Second edition, 1997-04-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 7498-4:1989, Information processing systems, Open Systems Interconnection, Basic Reference Model, Part 4: Management framework | First edition, 1989-11-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC 7812-1:2017, Identification cards, Identification of issuers, Part 1: Numbering system | Fifth edition, 2017-01 | ISO/IEC |  | LICENSED |
 | ISO/IEC 8183:2023, Information technology, Artificial intelligence, Data life cycle framework |  | ISO/IEC |  | LICENSED |
 | ISO/IEC 9594-11:2025, Information technology, Open systems interconnection directory, Part 11: Protocol specifications for secure operations | Second edition, 2025-08 | ISO/IEC |  | LICENSED |
 | ISO/IEC 9594-12:2025, Information technology, Open systems interconnection, Part 12: The Directory: Key management and public-key infrastructure establishment and maintenance | First edition, 2025-05 | ISO/IEC |  | LICENSED |
+| ISO/IEC 9796-3:2006, Information technology, Security techniques, Digital signature schemes giving message recovery, Part 3: Discrete logarithm based mechanisms | Second edition 2006-09-15, corrected version 2013-09-15 | ISO/IEC |  | LICENSED |
 | ISO/IEC DIS 11770-4, Information security, Key management, Part 4: Mechanisms based on weak secrets (DRAFT INTERNATIONAL STANDARD, ballot 2025-12-04 to 2026-02-26) -- draft as published | Draft International Standard (DIS), ballot 2025-12-04 to 2026-02-26 | ISO/IEC |  | LICENSED |
+| ISO/IEC DIS 22678, Information technology, Cloud computing, Guidance for policy development (DRAFT) | Draft International Standard (DIS) | ISO/IEC |  | LICENSED |
+| ISO/IEC DIS 27003, Information security, cybersecurity and privacy protection, Information security management systems, Guidance for the application of ISO/IEC 27001:2022 (DRAFT) | Draft International Standard (DIS) | ISO/IEC |  | LICENSED |
+| ISO/IEC DIS 27007, Information security, cybersecurity and privacy protection, Guidelines for information security management systems auditing (DRAFT) | Draft International Standard (DIS) | ISO/IEC |  | LICENSED |
+| ISO/IEC FDIS 18028-2:2005, Information technology, Security techniques, IT network security, Part 2: Network security architecture (SUPERSEDED DRAFT, replaced by ISO/IEC 27033-2:2012) | Final Draft International Standard, ballot 2005-09-23 to 2005-11-23 | ISO/IEC |  | LICENSED |
+| ISO/IEC FDIS 9126-1:2000, Information technology, Software product quality, Part 1: Quality model (SUPERSEDED DRAFT, replaced by ISO/IEC 25010:2023) | Final Draft International Standard, ballot 2000-01-20 to 2000-03-20 | ISO/IEC |  | LICENSED |
+| ISO/IEC TR 10000-1:1998, Information technology, Framework and taxonomy of International Standardized Profiles, Part 1: General principles and documentation framework | Fourth edition, 1998-11-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC TR 10000-2:1998, Information technology, Framework and taxonomy of International Standardized Profiles, Part 2: Principles and Taxonomy for OSI Profiles | Fifth edition, 1998-11-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC TR 10000-3:1998, Information technology, Framework and taxonomy of International Standardized Profiles, Part 3: Principles and Taxonomy for Open System Environment Profiles | Second edition, 1998-11-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC TR 10032:2003, Information technology, Reference Model of Data Management | First edition, 2003-11-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC TR 12785-3:2012, Information technology, Learning, education, and training, Content packaging, Part 3: Best practice and implementation guide | First edition, 2012-05-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC TR 20000-12:2016, Information technology, Service management, Part 12: Guidance on the relationship between ISO/IEC 20000-1:2011 and service management frameworks: CMMI-SVC (WITHDRAWN, no successor) | First edition, 2016-10-01 | ISO/IEC |  | LICENSED |
 | ISO/IEC TR 20000-17:2024, Information technology, Service management, Part 17: Scenarios for the practical application of service management systems based on ISO/IEC 20000-1:2018 | First edition, 2024-10 | ISO/IEC |  | LICENSED |
+| ISO/IEC TR 23951:2025, Information technology, Cloud computing, Best practices for using the cloud service level agreement (SLA) metric model | Second edition, 2025-04 | ISO/IEC |  | LICENSED |
 | ISO/IEC TR 24027:2021, Information technology, Artificial intelligence (AI), Bias in AI systems and AI aided decision making |  | ISO/IEC |  | LICENSED |
 | ISO/IEC TR 24028:2020, Information technology, Artificial intelligence, Overview of trustworthiness in artificial intelligence |  | ISO/IEC |  | LICENSED |
 | ISO/IEC TR 24029-1:2021, Artificial Intelligence (AI), Assessment of the robustness of neural networks, Part 1: Overview |  | ISO/IEC |  | LICENSED |
+| ISO/IEC TR 24714-1:2008, Information technology, Biometrics, Jurisdictional and societal considerations for commercial applications, Part 1: General guidance (WITHDRAWN, replaced by ISO/IEC 24714:2023) | First edition, 2008-12-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC TR 24772:2013, Information technology, Programming languages, Guidance to avoiding vulnerabilities in programming languages through language selection and use (WITHDRAWN, replaced by ISO/IEC 24772-1:2024, ISO/IEC TR 24772-2:2020 and ISO/IEC TR 24772-3:2020) | Second edition, 2013-03-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC TR 26927:2011, Information technology, Telecommunications and information exchange between systems, Corporate telecommunication networks, Mobility for enterprise communications | Second edition, 2011-09-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC TR 27016:2014, Information technology, Security techniques, Information security management, Organizational economics | First edition, 2014-03-01 | ISO/IEC |  | LICENSED |
 | ISO/IEC TR 27563:2023, Security and privacy in artificial intelligence use cases, Best practices |  | ISO/IEC |  | LICENSED |
+| ISO/IEC TR 29110-1:2011, Software engineering, Lifecycle profiles for Very Small Entities (VSEs), Part 1: Overview (WITHDRAWN, replaced by ISO/IEC 29110-1-1:2024 and ISO/IEC 29110-1-2:2024) | First edition, 2011-09-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC TR 29110-3-1:2020, Systems and software engineering, Lifecycle profiles for Very Small Entities (VSEs), Part 3-1: Process assessment guidelines | Second edition, 2020-04 | ISO/IEC |  | LICENSED |
+| ISO/IEC TR 29138-1:2009, Information technology, Accessibility considerations for people with disabilities, Part 1: User needs summary (WITHDRAWN, replaced by ISO/IEC 29138-1:2018) | First edition, 2009-06-15 | ISO/IEC |  | LICENSED |
+| ISO/IEC TR 38505-2:2018, Information technology, Governance of IT, Governance of data, Part 2: Implications of ISO/IEC 38505-1 for data management | First edition 2018-06 | ISO/IEC |  | LICENSED |
 | ISO/IEC TR 5259-6:2026, Artificial intelligence, Data quality for analytics and machine learning (ML), Part 6: Visualization framework for data quality |  | ISO/IEC |  | LICENSED |
 | ISO/IEC TR 5469:2024, Artificial intelligence, Functional safety and AI systems |  | ISO/IEC |  | LICENSED |
 | ISO/IEC TS 20000-11:2021, Information technology, Service management, Part 11: Guidance on the relationship between ISO/IEC 20000-1 and service management frameworks: ITIL | First edition, 2021-08 | ISO/IEC |  | LICENSED |
@@ -149,13 +355,25 @@ without the reference base).
 | ISO/IEC TS 20000-15:2024, Information technology, Service management, Part 15: Guidance on the application of Agile and DevOps principles in a service management system | First edition, 2024-05 | ISO/IEC |  | LICENSED |
 | ISO/IEC TS 20000-16:2025, Information technology, Service management, Part 16: Guidance on sustainability within a service management system based on ISO/IEC 20000-1 | First edition, 2025-02 | ISO/IEC |  | LICENSED |
 | ISO/IEC TS 20000-5:2022, Information technology, Service management, Part 5: Implementation guidance for ISO/IEC 20000-1 | First edition, 2022-01 | ISO/IEC |  | LICENSED |
+| ISO/IEC TS 20540:2025, Information security, cybersecurity and privacy protection, Testing cryptographic modules in their field | Second edition 2025-05 | ISO/IEC |  | LICENSED |
+| ISO/IEC TS 23360-1-6:2021, Linux Standard Base (LSB), Part 1-6: Graphics and Gtk3 specification | First edition, 2021-10 | ISO/IEC |  | LICENSED |
 | ISO/IEC TS 25058:2024, Systems and software Quality Requirements and Evaluation (SQuaRE), Guidance for quality evaluation of artificial intelligence (AI) systems |  | ISO/IEC |  | LICENSED |
+| ISO/IEC TS 27034-5-1:2018, Information technology, Application security, Part 5-1: Protocols and application security controls data structure, XML schemas | First edition 2018-04 | ISO/IEC |  | LICENSED |
+| ISO/IEC TS 27560:2023, Privacy technologies, Consent record information structure | First edition 2023-08 | ISO/IEC |  | LICENSED |
+| ISO/IEC TS 38505-3:2021, Information technology, Governance of data, Part 3: Guidelines for data classification | First edition 2021-12 | ISO/IEC |  | LICENSED |
 | ISO/IEC/IEEE 12207:2026, Systems and software engineering, Software life cycle processes |  | ISO/IEC/IEEE |  | LICENSED |
 | ISO/IEC/IEEE 15026-1:2025, Systems and software engineering, Systems and software assurance, Part 1: Vocabulary and concepts |  | ISO/IEC/IEEE |  | LICENSED |
 | ISO/IEC/IEEE 15026-2:2022, Systems and software engineering, Systems and software assurance, Part 2: Assurance case |  | ISO/IEC/IEEE |  | LICENSED |
 | ISO/IEC/IEEE 15026-3:2023, Systems and software engineering, Systems and software assurance, Part 3: System integrity levels |  | ISO/IEC/IEEE |  | LICENSED |
 | ISO/IEC/IEEE 15026-4:2021, Systems and software engineering, Systems and software assurance, Part 4: Assurance in the life cycle |  | ISO/IEC/IEEE |  | LICENSED |
+| ISO/IEC/IEEE 24765:2017, Systems and software engineering, Vocabulary | Second edition, 2017-09 | ISO/IEC/IEEE |  | LICENSED |
+| ISO/IEC/IEEE 26511:2018, Systems and software engineering, Requirements for managers of information for users of systems, software, and services | Second edition, 2018-12 | ISO/IEC/IEEE |  | LICENSED |
+| ISO/IEC/IEEE 29119-1:2022, Software and systems engineering, Software testing, Part 1: General concepts | Second edition, 2022-01 | ISO/IEC/IEEE |  | LICENSED |
+| ISO/IEC/IEEE 42010:2022, Software, systems and enterprise, Architecture description | Second edition 2022-11 | ISO/IEC/IEEE |  | LICENSED |
+| ISO/TR 17944:2002, Banking, Security and other financial services, Framework for security in financial systems (WITHDRAWN, no successor) | First edition, 2002-08-01 | ISO |  | LICENSED |
+| ISO/TR 5895:2022, Cybersecurity, Multi-party coordinated vulnerability disclosure and handling | First edition, 2022-06-17 | ISO |  | LICENSED |
 | ISO/TS 14742:2025, Financial services, Recommendations and requirements on cryptographic algorithms and their use | First edition, 2025-11 | ISO |  | LICENSED |
+| IT4IT normative content as a model file | not stated in the file | The Open Group |  | LICENSED |
 | NERC CIP Implementation Guidance (cip-004-7-r6-and-cip-011-3-r1---cloud-solutions-for-bcsi-rstc) |  | NERC |  | FREE |
 | NERC CIP Implementation Guidance (cip-013-using-independent-assessments-of-vendors-natf-1) |  | NERC |  | FREE |
 | NERC CIP Implementation Plan (2016-02-virtualization-implementation-plan_clean_04032024) |  | NERC |  | FREE |
@@ -209,6 +427,7 @@ without the reference base).
 | NERC Reliability Standard CIP-013-3: Supply Chain Risk Management |  | NERC |  | FREE |
 | NERC Reliability Standard CIP-014-4: Physical Security |  | NERC |  | FREE |
 | NERC Reliability Standard CIP-015-2: Internal Network Security Monitoring (INSM) (NERC Board of Trustees adopted 2026-06-17; FERC order issued 2026-08-10 in Docket No. RD26-6-000; the February 2026 posted draft implementation plan provides a phased implementation and retires CIP-015-1 immediately prior to the CIP-015-2 effective date, but the final approved implementation plan and the in-force status of CIP-015-2 were not confirmed; predecessor CIP-015-1 was approved by FERC Order No. 907, rule effective 2025-09-02, which is the effective date of the Order No. 907 rule and not an in-force date for CIP-015-1, whose own effective date follows its 36-month implementation plan) | CIP-015-2, NERC Board of Trustees adopted 2026-06-17; NERC petition filed 2026-06-18 in Docket No. RD26-6-000 (filing notice 91 FR 38413, 2026-06-25); FERC order issued 2026-08-10 in Docket No. RD26-6-000 (order cited in FERC-725B information-collection notice 91 FR 64921, 2026-10-13); per the February 2026 posted draft implementation plan a phased implementation applies and CIP-015-1 is retired immediately prior to the CIP-015-2 effective date; the final approved implementation plan and the in-force status were not confirmed | NERC |  | FREE |
+| NERC Reliability Standard EOP-004-4: Event Reporting | EOP-004-4 (Number field of the standard) | NERC |  | FREE |
 | NIST AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0) |  | NIST |  | FREE |
 | NIST AI 100-2e2025, Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations |  | NIST |  | FREE |
 | NIST AI 100-4, Reducing Risks Posed by Synthetic Content: An Overview of Technical Approaches to Digital Content Transparency | AI 100-4 (Final, November 2024) | NIST |  | FREE |
@@ -346,19 +565,57 @@ without the reference base).
 | NIST SP 800-92, Guide to Computer Security Log Management |  | NIST |  | FREE |
 | NIST SP 800-94, Guide to Intrusion Detection and Prevention Systems (IDPS) |  | NIST |  | FREE |
 | NIST SP 800-95, Guide to Secure Web Services | SP 800-95 (August 2007) | NIST |  | FREE |
+| The Open Group IT4IT Standard, Version 3.0.1: A Reference Architecture for Managing Digital | Version 3.0.1 | The Open Group |  | LICENSED |
+| The Open Group Standard: Risk Analysis (O-RA) | Version 2.1, 2025 (C250) | The Open Group |  | LICENSED |
+| The Open Group Standard: Risk Taxonomy (O-RT) | Version 3.1, 2025 (C251) | The Open Group |  | LICENSED |
+| TOGAF Series Guide G152, Integrating Risk and Security within a TOGAF Enterprise Architecture | G152 | The Open Group |  | LICENSED |
+| TOGAF Series Guide G176, Business Scenarios | G176 | The Open Group |  | LICENSED |
+| TOGAF Series Guide G178, Value Streams | G178 | The Open Group |  | LICENSED |
+| TOGAF Series Guide G184, The TOGAF Leader's Guide to Establishing and Evolving an EA Capability | G184 | The Open Group |  | LICENSED |
+| TOGAF Series Guide G186, A Practitioners' Approach to Developing Enterprise Architecture Following the TOGAF ADM | G186 | The Open Group |  | LICENSED |
+| TOGAF Series Guide G188, Architecture Project Management | G188 | The Open Group |  | LICENSED |
+| TOGAF Series Guide G18A, Business Models | G18A | The Open Group |  | LICENSED |
+| TOGAF Series Guide G190, Information Mapping | G190 | The Open Group |  | LICENSED |
+| TOGAF Series Guide G198, Architecture Skills Framework | G198 | The Open Group |  | LICENSED |
+| TOGAF Series Guide G203, Architecture Maturity Models | G203 | The Open Group |  | LICENSED |
+| TOGAF Series Guide G206, Organization Mapping | G206 | The Open Group |  | LICENSED |
+| TOGAF Series Guide G20F, Enabling Enterprise Agility | G20F | The Open Group |  | LICENSED |
+| TOGAF Series Guide G210, Applying the TOGAF ADM using Agile Sprints | G210 | The Open Group |  | LICENSED |
+| TOGAF Series Guide G211, Business Capabilities, Version 2 | G211 | The Open Group |  | LICENSED |
+| TOGAF Series Guide G212, Digital Technology Adoption, A Guide to Readiness Assessment and Roadmap Development | G212 | The Open Group |  | LICENSED |
+| TOGAF Series Guide G217, Using the TOGAF Standard in the Digital Enterprise | G217 | The Open Group |  | LICENSED |
+| TOGAF Series Guide G21B, Information Architecture, Customer Master Data Management (C-MDM) | G21B | The Open Group |  | LICENSED |
+| TOGAF Series Guide G21D, Government Reference Model (GRM) | G21D | The Open Group |  | LICENSED |
+| TOGAF Series Guide G21H, TOGAF Digital Business Reference Model (DBRM) | G21H | The Open Group |  | LICENSED |
+| TOGAF Series Guide G21I, Microservices Architecture (MSA) | G21I | The Open Group |  | LICENSED |
+| TOGAF Series Guide G233, Business Capability Planning | G233 | The Open Group |  | LICENSED |
+| TOGAF Series Guide G234, Information Architecture, Metadata Management | G234 | The Open Group |  | LICENSED |
+| TOGAF Series Guide G238, Information Architecture, Business Intelligence & Analytics | G238 | The Open Group |  | LICENSED |
+| TOGAF Series Guide G242, Environmentally Sustainable Information Systems | G242 | The Open Group |  | LICENSED |
+| TOGAF Series Guide G248, An Approach to Selecting Building Blocks | G248 | The Open Group |  | LICENSED |
+| TOGAF Series Guide G249, Architecture Roles and Skills | G249 | The Open Group |  | LICENSED |
+| TOGAF Series Guide G26C, Business Intelligence & Analytics | G26C | The Open Group |  | LICENSED |
+| TOGAF Standard, 10th Edition, ADM Techniques | 10th Edition (C220) | The Open Group |  | LICENSED |
+| TOGAF Standard, 10th Edition, Applying the ADM | 10th Edition (C220) | The Open Group |  | LICENSED |
+| TOGAF Standard, 10th Edition, Architecture Content | 10th Edition (C220) | The Open Group |  | LICENSED |
+| TOGAF Standard, 10th Edition, Architecture Development Method | 10th Edition (C220) | The Open Group |  | LICENSED |
+| TOGAF Standard, 10th Edition, Enterprise Architecture Capability and Governance | 10th Edition (C220) | The Open Group |  | LICENSED |
+| TOGAF Standard, 10th Edition, Introduction and Core Concepts | 10th Edition (C220) | The Open Group |  | LICENSED |
 
-## Frameworks (344: 306 free, 38 licensed)
+## Frameworks (458: 419 free, 39 licensed)
 
 | Title | Version / edition | Issuer | Upstream URL | Acquisition |
 | --- | --- | --- | --- | --- |
 | A Coordinated Implementation Roadmap for the Transition to Post-Quantum Cryptography, Part 1, Version 1.1 (NIS Cooperation Group, EU PQC Workstream) | Part 1, Version 1.1 (2025-06-11) | EU NIS Cooperation Group |  | FREE |
+| A DoD Enterprise DevSecOps Reference Design: DevSecOps with DoD Cloud IaC, Microsoft Azure, and GitHub | v0.01, 26 September 2022 | US DoD |  | FREE |
+| Acquisition of Services Pathway Integration with the Risk Management Framework | undated | US DoD |  | FREE |
 | African Union Continental Artificial Intelligence Strategy (July 2024) | Continental AI Strategy, endorsed July 2024 | African Union |  | FREE |
 | AICPA AU-C Section 9402 (auditing interpretations of AU-C Section 402, audit considerations relating to an entity using a service organization; SOC 1) | AICPA AU-C Section 9402, Auditing Interpretations, 2022 | AICPA (Auditing Standards Board) |  | LICENSED |
 | AICPA SOC 2 Description Criteria (DC Section 200, 2018, with revised implementation guidance 2022) | AICPA DC Section 200, 2018 Description Criteria for a Description of a Service Organization's System in a SOC 2 Report, with revised implementation guidance 2022 | AICPA (Assurance Services Executive Committee) |  | LICENSED |
 | AICPA SOC 2 Guide: Reporting on an Examination of Controls at a Service Organization Relevant to Security, Availability, Processing Integrity, Confidentiality, or Privacy (2022) | AICPA Guide, Reporting on an Examination of Controls at a Service Organization (SOC 2), October 15, 2022 | AICPA |  | LICENSED |
 | AICPA SOC for Service Organizations (overview brochure) | AICPA SOC for Service Organizations brochure (System and Organization Controls suite overview) | AICPA |  | LICENSED |
-| AICPA Trust Services Criteria (TSP Section 100, 2017), for Security, Availability, Processing Integrity, Confidentiality, and Privacy | AICPA TSP Section 100, 2017 Trust Services Criteria; held copy includes the March 2020 updates | AICPA (Assurance Services Executive Committee) |  | LICENSED |
 | Article 29 Working Party Opinion 2/2017 on data processing at work (WP 249, adopted 8 June 2017) | WP 249, adopted 8 June 2017 | Article 29 Working Party |  | FREE |
+| Artificial Intelligence Cybersecurity Risk Management Tailoring Guide | Version 2, 14 July 2025 | US DoD |  | FREE |
 | At a Glance: PCI DSS v4.0 |  | PCI SSC |  | FREE |
 | Australia APRA Prudential Standard CPS 230: Operational Risk Management (July 2023, effective 1 July 2025) |  | APRA |  | FREE |
 | Australia APRA Prudential Standard CPS 234: Information Security (July 2019) |  | APRA |  | FREE |
@@ -379,6 +636,7 @@ without the reference base).
 | Basel Framework SCO, Scope and definitions (includes SCO60 Cryptoasset exposures), generated 27 September 2026 from the BIS Basel Framework data | BIS-generated standard PDF, 27/09/2026, 67 pages; SCO60 Cryptoasset exposures at page contents entry 60 | Basel Committee on Banking Supervision |  | FREE |
 | Brazil ANPD Guia orientativo: Cookies e protecao de dados pessoais (Versao 1.0, October 2022) | Guia orientativo Cookies e protecao de dados pessoais, Versao 1.0, publicacao digital outubro/2022 (ANPD) | Autoridade Nacional de Protecao de Dados (ANPD), Brazil |  | FREE |
 | Broker Cybersecurity Incident Procedures | March 12, 2024, CBP Publication No. 3609-0324 | US Customs and Border Protection |  | FREE |
+| Business System Rationalization Playbook | Version 1.0, March 2026 | US DoD |  | FREE |
 | Canada CCCS Baseline Cyber Security Controls for Small and Medium Organizations (V1.2) | V1.2, February 2020 (third release) | Canadian Centre for Cyber Security |  | FREE |
 | Canada CCCS Baseline Security Requirements for Network Security Zones (ITSP.80.022) | version 2.0, effective 2021-01-12 (confirmed current upstream 2026-07-15) | Canadian Centre for Cyber Security |  | FREE |
 | Canada CCCS Developing Your Incident Response Plan (ITSAP.40.003) | ITSAP.40.003, 2026-01 | Canadian Centre for Cyber Security |  | FREE |
@@ -439,8 +697,14 @@ without the reference base).
 | CIS Critical Security Controls v8.1.2 (controls workbook, Controls v8.1.2 sheet) | Version 8.1 (March 2025) | CIS | https://www.cisecurity.org/controls/v8-1/ | FREE |
 | CIS Critical Security Controls v8.1.2 (full text) | Version 8.1 (March 2025) | CIS | https://www.cisecurity.org/controls/v8-1/ | FREE |
 | CISA BOD 26-04: Implementation Guidance for Prioritizing Security Updates Based on Risk | Issued June 10, 2026; updated August 25, 2026 | CISA | https://www.cisa.gov/news-events/directives/bod-26-04-implementation-guidance-prioritizing-security-updates-based-risk | FREE |
+| CISA Minimum Requirements for Vulnerability Exploitability eXchange (VEX) (April 2023) | Publication date April 2023 (page 1); VEX data element requirements version 1.0.0 (page 3) | CISA | https://www.cisa.gov/resources-tools/resources/minimum-requirements-vulnerability-exploitability-exchange-vex | FREE |
+| CISA Vulnerability Exploitability eXchange (VEX) - Use Cases (April 2022) | Publication date April 2022 (page 1); no version printed | CISA | https://www.cisa.gov/resources-tools/resources/vulnerability-exploitability-exchange-vex-use-case-document-april-2022 | FREE |
+| CISA When to Issue VEX Information (November 2023) | Publication date November 2023 (page 1); no version printed | CISA | https://www.cisa.gov/resources-tools/resources/when-issue-vex-information | FREE |
 | CISA Zero Trust Maturity Model Version 2.0 (April 2023) | Version 2.0, April 2023 | CISA |  | FREE |
 | Cloud Security Alliance AI Model Risk Management Framework (2024) |  | CSA |  | FREE |
+| Cloud Security Playbook, Volume 1 | Version 1.0, February 11, 2025 | US DoD |  | FREE |
+| Cloud Security Playbook, Volume 2 | Version 1.0, February 11, 2025 | US DoD |  | FREE |
+| Cloud Security Playbook, Volumes 1 and 2: overview | undated | US DoD |  | FREE |
 | CMMI Adoption Guidance | V3.0 (2024 adoption guidance) | ISACA |  | LICENSED |
 | CMMI V3.0 Model Quick Reference Guide: an overview of the Capability Maturity Model Integration (CMMI) Model | V3.0 | ISACA |  | LICENSED |
 | CNCF Software Supply Chain Best Practices v2 (CNCF TAG Security) | Software Supply Chain Best Practices v2 | CNCF |  | FREE |
@@ -457,13 +721,67 @@ without the reference base).
 | COBIT 5: Enabling Processes |  | ISACA |  | LICENSED |
 | COBIT for DevOps Audit Program (Internal Control Questionnaire) |  | ISACA |  | LICENSED |
 | COBIT for DevOps Audit Program (work program) |  | ISACA |  | LICENSED |
+| Commission guidance on the application of Regulation (EU) 2024/2847 (Cyber Resilience Act), C/2026/6013 (17 November 2026) | Communication from the Commission C/2026/6013, Official Journal (C series) of 17 November 2026 | European Commission | https://publications.europa.eu/resource/celex/52026XC06013 | FREE |
+| Commission guidance on vehicle data, accompanying Regulation (EU) 2023/2854 (Data Act), C/2025/5026 (15 September 2025) | Communication from the Commission C/2025/5026, Official Journal (C series) of 15 September 2025 | European Commission | https://publications.europa.eu/resource/celex/52025XC05026 | FREE |
 | CommonMark Spec, Version 0.31.2 (2024-01-28) | CommonMark Spec version 0.31.2, dated 2024-01-28 (spec.txt at tag 0.31.2 of github.com/commonmark/commonmark-spec) | CommonMark project (John MacFarlane) |  | FREE |
 | Configuration Management Using COBIT 5 |  | ISACA |  | LICENSED |
+| Continuous Authorization to Operate (cATO) Evaluation Criteria: DevSecOps Use Case | 29 May 2024 | US DoD |  | FREE |
 | Council of Europe Recommendation CM/Rec(2015)5 on the processing of personal data in the context of employment (adopted 1 April 2015) | CM/Rec(2015)5, adopted 1 April 2015 | Council of Europe Committee of Ministers |  | FREE |
 | CSA AI Controls Matrix (AICM) v1.1.0 |  | CSA |  | FREE |
 | CSA AI-CAIQ v1.1.0 |  | CSA |  | FREE |
 | CSA CAIQ v4.1.0 |  | CSA |  | FREE |
 | CSA Cloud Controls Matrix (CCM) v4.1.0 |  | CSA |  | FREE |
+| Defense Business Systems Pathway Integration with Risk Management Framework | undated | US DoD |  | FREE |
+| Department of Defense (DoD) Cloud Native Access Point (CNAP) Reference Design (RD) | Version 1.0, 29 July 2021 | US DoD |  | FREE |
+| Department of Defense (DoD) Cybersecurity Reference Architecture | Version 5.0, January 30, 2023 | US DoD |  | FREE |
+| Department of Defense Cloud Financial Operations (FinOps) Strategy | September 24, 2024 | US DoD |  | FREE |
+| Department of Defense Identity, Credential, and Access Management (ICAM) Strategy | March 30, 2020 | US DoD |  | FREE |
+| Department of Defense Software Modernization Strategy (with memorandum) | February 1, 2022 | US DoD |  | FREE |
+| Department of War Post Quantum Cryptography Strategy | April 2026 | US DoD |  | FREE |
+| DevSecOps Activities and Tools (tables, spreadsheet) | Version 2.2 | US DoD |  | FREE |
+| DevSecOps Continuous Authorization Implementation Guide | Version 1.0, March 2024 | US DoD |  | FREE |
+| DevSecOps Playbook | Version 2.1, September 2021 | US DoD |  | FREE |
+| DoD CIO Identity, Credential, and Access Management (placemat) | undated | US DoD |  | FREE |
+| DoD Cyber Workforce Strategy Implementation Plan 2023-2027 | redacted 3/6/2025 | US DoD |  | FREE |
+| DoD Directive 5144.02, DoD Chief Information Officer (DoD CIO) | November 21, 2014, Change 1, September 19, 2017 | US DoD |  | FREE |
+| DoD Directive 8000.01, Management of the Department of Defense Information Enterprise (DoD IE) | March 17, 2016, Change 1, July 27, 2017 | US DoD |  | FREE |
+| DoD Directive 8100.02, Use of Commercial Wireless Devices, Services, and Technologies in the Department of Defense (DoD) Global Information Grid (GIG) | April 14, 2004, certified current as of April 23, 2007 | US DoD |  | FREE |
+| DoD Directive 8140.01, Cyberspace Workforce Management | October 5, 2020 | US DoD |  | FREE |
+| DoD Enterprise DevSecOps Activities & Tools Guidebook | Version 2.5, April 2025 | US DoD |  | FREE |
+| DoD Enterprise DevSecOps Fundamentals | Version 2.5, October 2024 | US DoD |  | FREE |
+| DoD Enterprise DevSecOps Pathway to a Reference Design | Document Set Version 2.1, September 2021 | US DoD |  | FREE |
+| DoD Enterprise DevSecOps Reference Design: AWS Managed Services | Version 0.2 DRAFT, September 2021 | US DoD |  | FREE |
+| DoD Enterprise DevSecOps Reference Design: CNCF Kubernetes | Version 2.1, September 2021 | US DoD |  | FREE |
+| DoD Enterprise DevSecOps Reference Design: CNCF Multi-Cluster Kubernetes | Version 1.0, July 2022 | US DoD |  | FREE |
+| DoD Enterprise Identity, Credential, and Access Management (ICAM) Reference Design | Version 1.0, June 2020 | US DoD |  | FREE |
+| DoD Identity, Credential, and Access Management (ICAM) Federation Framework | November 26, 2024 | US DoD |  | FREE |
+| DoD Instruction 3222.03, DoD Electromagnetic Environmental Effects (E3) Program | August 25, 2014, Change 2, October 10, 2017 | US DoD |  | FREE |
+| DoD Instruction 4650.01, Policy and Procedures for Management and Use of the Electromagnetic Spectrum | January 9, 2009, Change 1, October 17, 2017 | US DoD |  | FREE |
+| DoD Instruction 5000.82, Requirements for the Acquisition of Digital Capabilities | June 1, 2023 | US DoD |  | FREE |
+| DoD Instruction 5205.13, Defense Industrial Base (DIB) Cybersecurity (CS) Activities | January 29, 2010, Change 2, August 21, 2019 | US DoD |  | FREE |
+| DoD Instruction 8010.01, Department of Defense Information Network (DODIN) Transport | September 10, 2018 | US DoD |  | FREE |
+| DoD Instruction 8110.01, Mission Partner Environment Information Sharing Capability Implementation for the DoD | June 30, 2021 | US DoD |  | FREE |
+| DoD Instruction 8140.02, Identification, Tracking, and Reporting of Cyberspace Workforce Requirements | December 21, 2021 | US DoD |  | FREE |
+| DoD Instruction 8170.01, Online Information Management and Electronic Messaging | January 2, 2019, Change 2, March 12, 2025 | US DoD |  | FREE |
+| DoD Instruction 8310.01, Information Technology Standards in the DoD | April 7, 2023 | US DoD |  | FREE |
+| DoD Instruction 8320.05, Electromagnetic Spectrum Data Sharing | August 18, 2011, Change 1, November 22, 2017 | US DoD |  | FREE |
+| DoD Instruction 8330.01, Interoperability of Information Technology, Including National Security Systems | September 27, 2022 | US DoD |  | FREE |
+| DoD Instruction 8410.01, Internet Domain Name and Internet Protocol Address Space Use and Approval | December 4, 2015, Change 1, June 4, 2021 | US DoD |  | FREE |
+| DoD Instruction 8500.01, Cybersecurity | March 14, 2014, Change 1, October 7, 2019 | US DoD |  | FREE |
+| DoD Instruction 8510.01, Risk Management Framework for DoD Systems | July 19, 2022 | US DoD |  | FREE |
+| DoD Instruction 8520.02, Public Key Infrastructure and Public Key Enabling | May 18, 2023 | US DoD |  | FREE |
+| DoD Instruction 8520.03, Identity Authentication for Information Systems | May 19, 2023 | US DoD |  | FREE |
+| DoD Instruction 8520.04, Access Management for DoD Information Systems | September 3, 2024 | US DoD |  | FREE |
+| DoD Instruction 8530.01, Cybersecurity Activities Support to DoD Information Network Operations | March 7, 2016, Change 1, July 25, 2017 | US DoD |  | FREE |
+| DoD Instruction 8540.01, Cross Domain (CD) Policy | May 8, 2015, Change 1, August 28, 2017 | US DoD |  | FREE |
+| DoD Instruction 8551.01, Ports, Protocols, and Services Management | May 31, 2023 | US DoD |  | FREE |
+| DoD Instruction 8582.01, Security of Non-DoD Information Systems Processing Unclassified Nonpublic DoD Information | December 9, 2019 | US DoD |  | FREE |
+| DoD Manual 8140.03, Cyberspace Workforce Qualification and Management Program | February 15, 2023 | US DoD |  | FREE |
+| DoD Zero Trust Execution Roadmap (COAs 1-3): capabilities and activities | v1.1, 22 January 2025 | US DoD |  | FREE |
+| DoD Zero Trust strategy placemats | undated | US DoD |  | FREE |
+| DoW Business Enterprise Architecture Guidebook | Version 1.0, April 2026 | US DoD |  | FREE |
+| DoW ICAM Workflow Implementation Guide: Automated Account Provisioning and Access Governance | Version 2.0, August 14, 2026 | US DoD |  | FREE |
+| DoW Instruction 8430.01, Accelerated Mission Software | September 8, 2026 | US DoD |  | FREE |
 | EDPB Document, co-operation procedure for the approval of Binding Corporate Rules |  | European Data Protection Board |  | FREE |
 | EDPB Endorsement 1/2018 of the Article 29 Working Party GDPR guidelines |  | European Data Protection Board |  | FREE |
 | EDPB Guidelines 07/2020 on the concepts of controller and processor in the GDPR, Version 2.1 |  | European Data Protection Board |  | FREE |
@@ -471,7 +789,12 @@ without the reference base).
 | EDPB Guidelines 8/2022 on identifying a controller or processor's lead supervisory authority, Version 2.1 |  | European Data Protection Board |  | FREE |
 | EDPB Opinion 28/2024 on data protection aspects of processing personal data in AI models |  | European Data Protection Board |  | FREE |
 | EDPB Recommendations 1/2022 on Controller Binding Corporate Rules (Article 47 GDPR), Version 2.1 | Version 2.1, per the document's own version history: Version 2.0 adopted after public consultation (the title page reads 'Adopted on 20 June 2023'), and Version 2.1 the editorial correction of 3 July 2023 (Chair's name); later version not checked (upstream not fetched 2026-10-06) | European Data Protection Board |  | FREE |
+| Electromagnetic Spectrum Superiority Strategy | October 2020 | US DoD |  | FREE |
+| Emerging Mid-Band Radar Spectrum Sharing (EMBRSS) Feasibility Assessment Report | September 2023 (redacted) | US DoD |  | FREE |
+| Enterprise Satellite Communications Management and Control Implementation Plan | December 8, 2022 | US DoD |  | FREE |
+| Enterprise Security Architecture (SABSA White Paper W100) | undated in the read part | The SABSA Institute |  | LICENSED |
 | ESA Joint Guidelines on the estimation of aggregated annual costs and losses caused by major ICT-related incidents under DORA (JC/GL/2024/34) | Joint Committee Guidelines JC 2024 34 (Final Report containing the Joint Guidelines, ESAs, 2024) | European Supervisory Authorities (EBA, EIOPA, ESMA), Joint Committee |  | FREE |
+| Essential Eight explained | November 2023 | Australia ASD |  | FREE |
 | ETSI GR SAI 001 V1.1.1, Securing AI (SAI): AI Threat Ontology |  | ETSI |  | FREE |
 | ETSI GR SAI 002 V1.1.1, Securing AI (SAI): Data Supply Chain Security |  | ETSI |  | FREE |
 | ETSI GR SAI 005 V1.1.1, Securing AI (SAI): Mitigation Strategy Report |  | ETSI |  | FREE |
@@ -498,6 +821,7 @@ without the reference base).
 | EU General-Purpose AI Code of Practice, Transparency Chapter, Model Documentation Form (July 2025) | Model Documentation Form (DOCX) accompanying the GPAI Code of Practice Transparency Chapter, final 10 July 2025 | European Commission / EU AI Office |  | FREE |
 | EU Roadmap on PQC: Frequently Asked Questions (NIS Cooperation Group, 15 April 2026) | 2026-04-15 | EU NIS Cooperation Group |  | FREE |
 | European Commission Adequacy decisions web page: how the EU determines if a non-EU country has an adequate level of data protection (retrieved 2026-10-25) | commission.europa.eu page as retrieved 2026-10-25 (page metadata dateModified 2026-07-23; newest Documents entry dated 23 July 2026) | European Commission | https://commission.europa.eu/law/law-topic/data-protection/international-dimension-data-protection/adequacy-decisions_en | FREE |
+| European Commission questions and answers on the guidelines on obligations for General-Purpose AI providers (web page, last update 11 November 2025; the guidelines themselves are not held) | digital-strategy.ec.europa.eu page as retrieved 2026-12-27; last update 11 November 2025 | European Commission | https://digital-strategy.ec.europa.eu/en/faqs/guidelines-obligations-general-purpose-ai-providers | FREE |
 | FATF Updated Guidance for a Risk-Based Approach to Virtual Assets and Virtual Asset Service Providers (October 2021) | October 2021 | FATF |  | FREE |
 | FFIEC IT Examination Handbook: Architecture, Infrastructure, and Operations |  | FFIEC |  | FREE |
 | FFIEC IT Examination Handbook: Audit |  | FFIEC |  | FREE |
@@ -509,7 +833,9 @@ without the reference base).
 | FFIEC IT Examination Handbook: Retail Payment Systems |  | FFIEC |  | FREE |
 | FFIEC IT Examination Handbook: Supervision of Technology Service Providers |  | FFIEC |  | FREE |
 | FFIEC IT Examination Handbook: Wholesale Payment Systems |  | FFIEC |  | FREE |
+| FIRST Common Vulnerability Scoring System version 4.0 Specification Document (Document Version 1.2) | CVSS v4.0 Specification Document, Document Version 1.2 (title page); PDF title "CVSS v4.0 Specification - 2024-06-18" | FIRST |  | FREE |
 | Getting Started with Data Governance Using COBIT 5 |  | ISACA |  | LICENSED |
+| Goal Structuring Notation (GSN) Community Standard Version 3 (SCSC-141C) | SCSC-141C, Version 3, May 2021 (cover) | Safety-Critical Systems Club (SCSC), Assurance Case Working Group |  | FREE |
 | Google SAIF: Components of Generative AI Systems (SAIF 2.0) | SAIF 2.0 (saif.google), captured 2026-07-20 | Google |  | FREE |
 | Google SAIF: Security Controls for Generative AI Systems (SAIF 2.0) | SAIF 2.0 (saif.google), captured 2026-07-20 | Google |  | FREE |
 | Google SAIF: Top Risks of Generative AI Systems (SAIF 2.0) | SAIF 2.0 (saif.google), captured 2026-07-20 | Google |  | FREE |
@@ -539,7 +865,35 @@ without the reference base).
 | Jakarta Servlet 6.1 | 6.1, March 28, 2024 (final release; ballot concluded 2024-06-04) | Eclipse Foundation (Jakarta EE) |  | FREE |
 | Japan AI Safety Institute Guide to Red Teaming Methodology on AI Safety (Version 1.10, March 2025) | J-AISI Red Teaming Methodology v1.10 (March 2025) | Japan AISI |  | FREE |
 | Japan FSA Guidelines on Cybersecurity for the Financial Sector (provisional English translation, effective 4 October 2024) |  | Japan FSA |  | FREE |
+| Link 16 Electromagnetic Compatibility Features Certification Manual, Volume 1: Processes and Requirements | Version 2, March 27, 2026 | US DoD |  | FREE |
+| Link 16 Electromagnetic Compatibility Features Certification Manual, Volume 2: Certification and ATP Guidance | Version 2, March 27, 2026 | US DoD |  | FREE |
+| Major Capability Acquisition Pathway Integration with Risk Management Framework | undated | US DoD |  | FREE |
 | Malaysia National Guidelines on AI Governance and Ethics (AIGE) (MOSTI, launched September 2024; revised PDF 18 November 2024) | AIGE, launched 20 September 2024 (7 principles); revised PDF of 18 November 2024 (138 pages) as served by mosti.gov.my | Malaysia MOSTI |  | FREE |
+| Memorandum: Accelerating Adoption of Identity, Credential, and Access Management | November 26, 2024 | US DoD |  | FREE |
+| Memorandum: Accelerating Secure Software | April 24, 2025 | US DoD |  | FREE |
+| Memorandum: Combatant Command Network Optimization Execution Guidance | May 22, 2026 (OCR) | US DoD |  | FREE |
+| Memorandum: Continuous Authorization To Operate (cATO) | February 2022 (date from the file name) | US DoD |  | FREE |
+| Memorandum: Department of Defense Cybersecurity Activities Performed for Cloud Service Offerings | November 15, 2017 | US DoD |  | FREE |
+| Memorandum: Department of Defense Joint Warfighting Cloud Capability and Next Steps to Rationalize Cloud Use Across the Department of Defense | cleared August 2, 2023 | US DoD |  | FREE |
+| Memorandum: DoD Commercial-Off-the-Shelf (COTS) Information and Communications Technology Supply Chain Risk Management | June 2025 | US DoD |  | FREE |
+| Memorandum: DoD Mobile Public Key Infrastructure (PKI) Credentials | December 20, 2019 | US DoD |  | FREE |
+| Memorandum: DoD Principles on Mission Effectiveness and Spectrum Efficiency | May 3, 2018 (OCR) | US DoD |  | FREE |
+| Memorandum: DoD UNCLASSIFIED Wireless Mobile Services and Devices Spiral 4 | May 23, 2024 | US DoD |  | FREE |
+| Memorandum: Enterprise Architecture Requirements for the Department of Defense Emergency Mass Warning and Notification System | September 5, 2025 | US DoD |  | FREE |
+| Memorandum: Expanding Cybersecurity Workforce by Eliminating Educational Barriers and Leveraging Apprenticeship Programs | November 14, 2022 | US DoD |  | FREE |
+| Memorandum: Federal Risk and Authorization Management Program Moderate Equivalency for Cloud Service Provider's Cloud Service Offerings | December 21, 2023 (OCR of the day; cleared January 2, 2024) | US DoD |  | FREE |
+| Memorandum: Implementation of Enterprise Identity, Credential, and Access Management for the Department of Defense Secret Fabric | August 5, 2025 | US DoD |  | FREE |
+| Memorandum: Modernizing System Authorization Access Requests and Account Provisioning Through Identity, Credential, and Access Management Workflows | cleared December 22, 2025 | US DoD |  | FREE |
+| Memorandum: Modernizing the Common Access Card, Streamlining Identity and Improving Operational Interoperability | cleared February 1, 2019 (OCR) | US DoD |  | FREE |
+| Memorandum: Multi-Factor Authentication (MFA) for Unclassified & Secret DoD Networks | October 24, 2025 | US DoD |  | FREE |
+| Memorandum: Preparing for Migration to Post Quantum Cryptography | November 18, 2025 | US DoD |  | FREE |
+| Memorandum: Remediation of Information Technology-based Material Weaknesses Impacting Financial Auditability | July 23, 2025 | US DoD |  | FREE |
+| Memorandum: Resolving Risk Management Framework and Cybersecurity Reciprocity Issues | May 2, 2024 | US DoD |  | FREE |
+| Memorandum: Software Development and Open Source Software | January 24, 2022 | US DoD |  | FREE |
+| Memorandum: Use of Non-Government Owned Mobile Devices | August 10, 2022 | US DoD |  | FREE |
+| Memorandum: Use of Text Messaging on Mobile Devices and Records Management of Electronic Messages | September 27, year not readable | US DoD |  | FREE |
+| Memorandum: Use of Unclassified Mobile Applications in Department of Defense | October 6, 2023 | US DoD |  | FREE |
+| Middle Tier of Acquisition Pathway Integration with Risk Management Framework | undated | US DoD |  | FREE |
 | MITRE ATLAS v2026.07 (adversarial threat landscape for AI systems) |  | MITRE |  | FREE |
 | MITRE ATT&CK Enterprise v19.2 (distilled) |  | MITRE |  | FREE |
 | MITRE CAPEC v3.9 (Common Attack Pattern Enumeration and Classification, distilled) | CAPEC List Version 3.9 (confirmed current at capec.mitre.org/data 2026-07-07; latest diff report is 3.8 to 3.9). MITRE royalty-free licence with attribution (terms of use confirmed at capec.mitre.org 2026-07-07). | MITRE |  | FREE |
@@ -618,6 +972,7 @@ without the reference base).
 | Prioritized Approach Tool for PCI DSS v4.0.1 (Prioritized Approach Summary sheet) |  | PCI SSC |  | FREE |
 | Process Assessment Model (PAM): Using COBIT 5 |  | ISACA |  | LICENSED |
 | Relating the COSO Internal Control-Integrated Framework and COBIT (white paper) |  | ISACA |  | LICENSED |
+| Requirements for the Acquisition of Digital Capabilities Guidebook | February 2022 | US DoD |  | FREE |
 | SANS Critical AI Security Guidelines, v1.4 | v1.4, March 2026 (CC BY 4.0) | SANS Institute |  | FREE |
 | Singapore IMDA Model AI Governance Framework for Agentic AI, Version 1.5 (2026) |  | Singapore IMDA |  | FREE |
 | Singapore MAS Technology Risk Management Guidelines (18 January 2021) |  | MAS |  | FREE |
@@ -640,6 +995,8 @@ without the reference base).
 | SLSA v1.2: Verifying artifacts | SLSA v1.2 (Approved; released 2025-11-24; tag v1.2) | OpenSSF (SLSA project) |  | FREE |
 | SLSA v1.2: Verifying source | SLSA v1.2 (Approved; released 2025-11-24; tag v1.2) | OpenSSF (SLSA project) |  | FREE |
 | SLSA v1.2: What's new | SLSA v1.2 (Approved; released 2025-11-24; tag v1.2) | OpenSSF (SLSA project) |  | FREE |
+| Software Acquisition Pathway Integration with Risk Management Framework | undated | US DoD |  | FREE |
+| Software Modernization Implementation Plan FY25-26 | cleared April 30, 2025 | US DoD |  | FREE |
 | SPDX v3.0.1: Conformance | SPDX Specification 3.0.1 (published 2024-12-17; tag 3.0.1) | SPDX project (The Linux Foundation) |  | FREE |
 | SPDX v3.0.1: Copyright and licensing | SPDX Specification 3.0.1 (published 2024-12-17; tag 3.0.1) | SPDX project (The Linux Foundation) |  | FREE |
 | SPDX v3.0.1: Introduction | SPDX Specification 3.0.1 (published 2024-12-17; tag 3.0.1) | SPDX project (The Linux Foundation) |  | FREE |
@@ -653,11 +1010,18 @@ without the reference base).
 | SPDX v3.0.1: Specification | SPDX Specification 3.0.1 (published 2024-12-17; tag 3.0.1) | SPDX project (The Linux Foundation) |  | FREE |
 | SPDX v3.0.1: Symbols | SPDX Specification 3.0.1 (published 2024-12-17; tag 3.0.1) | SPDX project (The Linux Foundation) |  | FREE |
 | SPDX v3.0.1: Terms and definitions | SPDX Specification 3.0.1 (published 2024-12-17; tag 3.0.1) | SPDX project (The Linux Foundation) |  | FREE |
+| Strategies for System Modernization | September 2026 (DM26-0982) | SEI |  | FREE |
 | Summary of Changes from PCI DSS Version 4.0 to 4.0.1 |  | PCI SSC |  | FREE |
+| SWFT RFI Combined Summary | undated in the read part | US DoD |  | FREE |
+| Telework Do's and Don'ts | undated | US DoD |  | FREE |
 | The AI Adoption Maturity Model v1.0 (CMU SEI, with Accenture) | v1.0 | CMU SEI |  | FREE |
+| The Department of Defense Cybersecurity Reciprocity Playbook | Version 1.0, March 2024 | US DoD |  | FREE |
 | The FATF Recommendations: International Standards on Combating Money Laundering and the Financing of Terrorism and Proliferation (updated October 2025) | Updated October 2025 | FATF |  | FREE |
 | The Prioritized Approach to Pursue PCI DSS Compliance (v4.0.1) |  | PCI SSC |  | FREE |
+| The State of DevSecOps | March 2025 | US DoD |  | FREE |
 | TIBER-EU Framework: How to implement the European framework for Threat Intelligence-Based Ethical Red teaming (January 2025) | January 2025 (aligned with DORA TLPT) | European Central Bank |  | FREE |
+| Transitioning from the Urgent Capability Acquisition Pathway to another Pathway Program of Record | undated | US DoD |  | FREE |
+| TSP Section 100, 2017 Trust Services Criteria for Security, Availability, Processing Integrity, Confidentiality, and Privacy (with Revised Points of Focus, 2022) | 2017, revised points of focus 2022 | AICPA |  | LICENSED |
 | UK AI Regulation White Paper: A pro-innovation approach to AI regulation (CP 815, March 2023) |  | UK Government |  | FREE |
 | UK AI Regulation: A pro-innovation approach to AI regulation, government response to consultation (CP 1019, February 2024) | CP 1019, February 2024 (amended web-ready version as published on gov.uk) | UK Government |  | FREE |
 | UK FCA Policy Statement PS21/3: Building operational resilience (March 2021) |  | UK FCA |  | FREE |
@@ -681,6 +1045,7 @@ without the reference base).
 | United States OMB Memorandum M-25-21, Accelerating Federal Use of AI through Innovation, Governance, and Public Trust (3 April 2025) | OMB M-25-21 (3 April 2025) | US OMB |  | FREE |
 | United States OMB Memorandum M-25-22, Driving Efficient Acquisition of Artificial Intelligence in Government (3 April 2025) | OMB M-25-22 (3 April 2025) | US OMB |  | FREE |
 | United States OMB Memorandum M-26-04, Increasing Public Trust in Artificial Intelligence Through Unbiased AI Principles (11 December 2025) | OMB M-26-04 (11 December 2025) | US OMB |  | FREE |
+| Urgent Capability Acquisition Pathway Integration with Risk Management Framework | undated | US DoD |  | FREE |
 | US DoD CMMC Assessment Guide Level 1 Version 2.13 (September 2024) | Version 2.13, September 2024 (DoD-CIO-00002, ZRIN 0790-ZA18); later version not checked upstream: status-200 Internet Archive captures of the suffixed DoD CIO URL hold this build's payload digest from 20241102061349 to 20260816205011, the latest status-200 capture in the CDX index read 2026-10-22, but captures do not show whether a later version was published at another URL, and the live site was not fetched | US DoD |  | FREE |
 | US DoD CMMC Assessment Guide Level 2 Version 2.13 (September 2024) | Version 2.13, September 2024 (DoD-CIO-00003, ZRIN 0790-ZA19); later version not checked upstream: status-200 Internet Archive captures of the suffixed DoD CIO URL hold this build's payload digest from 20241104210657 to 20261004080510, the latest status-200 capture in the CDX index read 2026-10-22, but captures do not show whether a later version was published at another URL, and the live site was not fetched | US DoD |  | FREE |
 | US DoD CMMC Assessment Guide Level 3 Version 2.13 (September 2024) | Version 2.13, September 2024 (DoD-CIO-00004, ZRIN 0790-ZA20); later version not checked upstream: status-200 Internet Archive captures of the suffixed DoD CIO URL hold this build's payload digest from 20241104210702 to 20260316225536, the latest status-200 capture in the CDX index read 2026-10-22, but captures do not show whether a later version was published at another URL, and the live site was not fetched | US DoD |  | FREE |
@@ -692,11 +1057,15 @@ without the reference base).
 | US FINRA Report on Selected Cybersecurity Practices (2018) |  | FINRA |  | FREE |
 | US FINRA: Core Cybersecurity Threats and Effective Controls for Small Firms |  | FINRA |  | FREE |
 | US Interagency Paper: Sound Practices to Strengthen Operational Resilience (OCC / FRB / FDIC, 2020) |  | US OCC/FRB/FDIC |  | FREE |
+| US SR 26-2: Revised Guidance on Model Risk Management (OCC / FRB / FDIC, 17 April 2026) | SR 26-2, April 17, 2026, with its attachment of the same date | US OCC/FRB/FDIC | https://www.federalreserve.gov/supervisionreg/srletters/sr2602.htm | FREE |
 | VDA Information Security Assessment (ISA) catalogue 6.0.3 (English) | Version 6.0.3, 2023-04-12 (Cover sheet); ENX posted 2024-04-25 | VDA |  | FREE |
 | VDA Information Security Assessment (ISA) catalogue ISA2027.1 (English) | Version 2027.1, 2026-09-30 (Cover sheet) | VDA |  | FREE |
 | Vulnerability Scans and Approved Scanning Vendors (ASV): A PCI SSC Resource Guide |  | PCI SSC |  | FREE |
+| Zero Trust Execution Roadmap | v1.1, 22 November 2024 | US DoD |  | FREE |
+| Zero Trust for Operational Technology: Activities and Outcomes | v2 (file name), cleared November 18, 2025 | US DoD |  | FREE |
+| Zero Trust PfMO Newsletter | November 2024 | US DoD |  | FREE |
 
-## Legislation (257: 257 free, 0 licensed)
+## Legislation (368: 368 free, 0 licensed)
 
 | Title | Version / edition | Issuer | Upstream URL | Acquisition |
 | --- | --- | --- | --- | --- |
@@ -706,9 +1075,14 @@ without the reference base).
 | Alberta Access to Information Act (SA 2024, c. A-1.4; in force 2025-06-11) | SA 2024 c. A-1.4, in force 2025-06-11 | Canada (Alberta) |  | FREE |
 | Alberta Protection of Privacy Act (SA 2024, c. P-28.5; in force 2025-06-11) | SA 2024 c. P-28.5, in force 2025-06-11 | Canada (Alberta) |  | FREE |
 | American Recovery and Reinvestment Act of 2009 (Pub. L. 111-5), including the HITECH Act (Title XIII) |  | US |  | FREE |
+| Annex 1 to the circular on Cyber Security Framework in Banks: Baseline Cyber Security and Resilience Requirements | Annex to RBI/2015-16/418 | India |  | FREE |
+| Annex 2 to the circular on Cyber Security Framework in Banks: Cyber Security Operation Centre (C-SOC) | Annex to RBI/2015-16/418 | India |  | FREE |
+| Annex 3 to the circular on Cyber Security Framework in Banks: Template for reporting Cyber Incidents | Annex to RBI/2015-16/418 | India |  | FREE |
 | Argentina Decreto 1558/2001 (reglamentario de la Ley 25.326 de Protección de los Datos Personales) | Decreto 1558/2001, enacted 29 November 2001 (B.O. 3 December 2001); Anexo I, arts. 1 to 32 reglamentados (arts. 33 to 46 sin reglamentar). Title, date, and implementing-decree status confirmed at argentina.gob.ar 2026-07-16 (texto original shown). | Argentina |  | FREE |
+| Argentina Decreto 1558/2001 (rules under Ley 25.326), updated text (texto actualizado) as shown on 25 December 2026 | texto actualizado of InfoLEG as shown on 25 December 2026 | Argentina | https://servicios.infoleg.gob.ar/infolegInternet/anexos/70000-74999/70368/texact.htm | FREE |
 | Argentina Ley 25.326 de Protección de los Datos Personales (Habeas Data) |  | Argentina |  | FREE |
-| Australia Privacy Act 1988 (current compilation C2026C00227) | Compilation No. 104, 4 June 2026; includes Act No. 75, 2025; C2026C00227 | Australia |  | FREE |
+| Argentina Ley 25.326 de Protección de los Datos Personales, updated text (texto actualizado) as shown on 25 December 2026 | texto actualizado of InfoLEG as shown on 25 December 2026 | Argentina | https://servicios.infoleg.gob.ar/infolegInternet/anexos/60000-64999/64790/texact.htm | FREE |
+| Australia Privacy Act 1988 (current compilation C2026C00555) | Compilation No. 105, 10 December 2026; includes Act No. 128, 2024; C2026C00555 registered 17/12/2026 | Australia | https://www.legislation.gov.au/C2004A03712/latest | FREE |
 | Bahrain Personal Data Protection Law No. 30 of 2018, English translation | Law No. 30 of 2018 (in force 1 Aug 2019) | Bahrain |  | FREE |
 | Bank Act (S.C. 1991, c. 46), Part XII.2 (Financial Consumer Protection Framework) extract | S.C. 1991, c. 46 (consolidated to 2026-06-17; Part XII.2 extract) | Canada |  | FREE |
 | Bill C-27, the Digital Charter Implementation Act, 2022 (enacting the Consumer Privacy Protection Act, the Personal Information and Data Protection Tribunal Act, and the Artificial Intelligence and Data Act), 44-1 first reading (DIED on the Order Paper January 2025; never enacted; historical reference only) | Bill C-27, 44-1, first reading 2022-06-16 (never enacted; died January 2025) | Canada |  | FREE |
@@ -719,7 +1093,8 @@ without the reference base).
 | Brazil ANPD Resolução CD/ANPD nº 19/2024 (Regulamento de Transferência Internacional de Dados; International Data Transfer Regulation) | Resolução CD/ANPD nº 19, de 23 de agosto de 2024 (DOU 26/08/2024); consolidated text per the 2025 retificação, gov.br 'Modificado em 18/08/2025' (confirmed current at gov.br 2026-07-16). Includes Anexo I (Regulamento) and Anexo II (cláusulas-padrão contratuais). The standalone retificação text is on the egress-blocked in.gov.br; the gov.br-served consolidated text folds it in. | Brazil |  | FREE |
 | Brazil ANPD Resolução CD/ANPD nº 2/2022 (aplicação da LGPD para agentes de tratamento de pequeno porte; Small Processing Agents) | Resolução CD/ANPD nº 2, de 27 de janeiro de 2022 (DOU 28/01/2022); gov.br-served text (host confirmed reachable 2026-07-16; acquired 2026-07-16). | Brazil |  | FREE |
 | Brazil ANPD Resolução CD/ANPD nº 4, de 24 de fevereiro de 2023 (Regulamento de Dosimetria e Aplicação de Sanções Administrativas / administrative sanctions dosimetry) | Resolução CD/ANPD nº 4/2023, published DOU 27/02/2023 (Edição 39, Seção 1, p. 59); in force since publication; current | Brazil |  | FREE |
-| Brazil Lei Geral de Proteção de Dados Pessoais (LGPD), Lei nº 13.709/2018 | Lei 13.709/2018, in force since 2020-09-18; law text unchanged, current | Brazil | https://www.gov.br/anpd/pt-br/centrais-de-conteudo/outros-documentos-e-publicacoes-institucionais/lgpd-en-lei-no-13-709-capa.pdf | FREE |
+| Brazil ANPD, Enunciado CD/ANPD No. 1 of 22 May 2023, legal bases for personal data of children and adolescents (Portuguese) | DOU 24 May 2023, edition 98, section 1, page 129 | Brazil | https://www.in.gov.br/web/dou/-/enunciado-cd/anpd-n-1-de-22-de-maio-de-2023-485306934 | FREE |
+| Brazil Lei Geral de Proteção de Dados Pessoais (LGPD), Lei nº 13.709/2018 | Planalto Texto compilado as served on 2026-11-25; latest amendment annotations cite Lei nº 15.352, de 2026 (Art. 55-A wording "Redação dada pela Lei nº 15.352, de 2026") | Brazil |  | FREE |
 | Brazil Marco Civil da Internet, Lei nº 12.965/2014 | Lei nº 12.965, de 23 de abril de 2014 (Marco Civil da Internet); Câmara dos Deputados consolidated text (norma atualizada), retrieved 2026-10-30. Latest amendment note carried: Art. 7 X and Art. 16 II, redação dada pela Lei nº 13.709, de 14/8/2018 (DOU 15/8/2018), em vigor 24 meses após a publicação, nos termos da Lei nº 13.853, de 8/7/2019. Planalto compiled text unreachable 2026-10-30, so currency is not confirmed upstream. | Brazil |  | FREE |
 | Brazil Resolucao BCB No. 85 (8 April 2021), politica de seguranca cibernetica for payment institutions (Portuguese, current version) | BCB normativos version 4.0, not revoked (includes the Resolucao BCB 368/2024 amendments) | Brazil |  | FREE |
 | Brazil Resolucao CMN No. 4.893 (26 February 2021), politica de seguranca cibernetica (Portuguese, current version) | BCB normativos version 3.0, not revoked (includes the Resolucao CMN 5.117/2024 amendments) | Brazil |  | FREE |
@@ -727,9 +1102,13 @@ without the reference base).
 | British Columbia Freedom of Information and Protection of Privacy Act (RSBC 1996, c. 165) | RSBC 1996 c. 165, consolidated: current to 2026-09-15 (BC Laws) | Canada (British Columbia) |  | FREE |
 | British Columbia Personal Information Protection Act (PIPA), S.B.C. 2003, c. 63 |  | Canada |  | FREE |
 | California Consumer Privacy Act / CPRA, Cal. Civ. Code § 1798.100 et seq. | CCPA/CPRA, Cal. Civ. Code Title 1.81.5, current consolidated text; 2025 CCPA amendments per held statute: AB 137 (eff. 2025-06-30), AB 1170 (ss1798.130/140/185, eff. 2026-01-01), AB 566 (Opt Me Out Act, eff. 2026-01-01, operative 2027-01-01) | US | https://leginfo.legislature.ca.gov/faces/codes_displayText.xhtml?lawCode=CIV&division=3.&title=1.81.5.&part=4.&chapter=&article= | FREE |
+| California Consumer Privacy Act of 2018, Cal. Civ. Code § 1798.100 et seq., text effective January 1, 2027 (SB 923 update) | effective 01/01/2027, SB 923 update; posted by the agency in December 2026 | US | https://cppa.ca.gov/regulations/pdf/20270101_ccpa_statute.pdf | FREE |
 | California Consumer Privacy Act Regulations (CCPA updates, cybersecurity audits, risk assessments, ADMT, and insurance), 11 CCR Division 6 Chapter 1 (CPPA, final text effective January 1, 2026) | CPPA CCPA Regulations, final consolidated text effective January 1, 2026 (Title 11, Division 6, Chapter 1, sections 7000 to 7304; approved by the Office of Administrative Law 2025-09-22); 103 pages | US | https://cppa.ca.gov/regulations/pdf/ccpa_statute_eff_20260101.pdf | FREE |
 | California Data Broker Registration and Accessible Deletion Mechanism (DROP) Regulations, 11 CCR Division 6 Chapter 3 (CPPA, effective January 1, 2026) | CPPA Text of Regulations, Data Broker Registration and Accessible Deletion Mechanism, effective January 1, 2026 (Title 11, Division 6, Chapter 3, sections 7600 to 7622; Articles 1 to 4); 16 pages | US | https://cppa.ca.gov/regulations/pdf/data_broker_drop_reg.pdf | FREE |
+| California Data Broker Registration and Accessible Deletion Mechanism (DROP) Regulations, 11 CCR Division 6 Chapter 3, text effective January 1, 2027 | effective 1/1/2027; posted by the agency in December 2026 | US | https://cppa.ca.gov/regulations/pdf/data_broker_drop_reg_eff_20270101.pdf | FREE |
 | California Delete Act / Data Broker Registration law, Cal. Civ. Code § 1798.99.80 et seq. (effective January 1, 2026, SB 361 update) | CPPA-published consolidated statute, Data Broker Registry / Delete Act, effective January 1, 2026 (SB 361 update); Cal. Civ. Code sections 1798.99.80 to 1798.99.89; posted cppa.ca.gov December 2025 | US | https://cppa.ca.gov/regulations/pdf/data_broker_reg_delete_act_statute_eff_20260101.pdf | FREE |
+| California Delete Act / Data Broker Registration law, Cal. Civ. Code § 1798.99.80 et seq., text effective January 1, 2027 (AB 883 update) | effective 01/01/2027, AB 883 update; posted by the agency in December 2026 | US | https://cppa.ca.gov/regulations/pdf/data_broker_reg_delete_act_statute_eff_20270101.pdf | FREE |
+| California Employment Regulations Regarding Automated-Decision Systems, 2 CCR 11008 to 11079 (the 21 sections of the change; Civil Rights Council, approved June 27, 2025, effective October 1, 2025) | OAL Matter Number 2025-0515-01: approved and filed June 27, 2025, effective October 1, 2025; later amendments were not checked | US | https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2025/06/Final-Text-regulations-automated-employment-decision-systems.pdf | FREE |
 | Canada Bill C-36, Protecting Privacy and Consumer Data Act (PPCDA), 45-1 first reading 2026 (PROPOSED, not in force) |  | Canada |  | FREE |
 | Canada Bill C-8, An Act respecting cyber security, S.C. 2026, c. 9 | S.C. 2026, c. 9 as enacted (Bill C-8, 45-1, Royal Assent 2026-06-15); Justice Laws lists the Critical Cyber Systems Protection Act (s. 11) as not in force, current to 2026-09-21 | Canada |  | FREE |
 | Canada Breach of Security Safeguards Regulations, SOR/2018-64 (under PIPEDA) | SOR/2018-64, Justice Laws consolidation current to 2026-05-26, last amended 2018-11-01; in force since 2018-11-01 | Canada |  | FREE |
@@ -745,6 +1124,7 @@ without the reference base).
 | China CAC Provisions on Promoting and Regulating Cross-Border Data Flows (CAC Order No. 16, 22 March 2024), Chinese original | CAC Order No. 16, published and effective 22 March 2024 | China |  | FREE |
 | China Cybersecurity Law of the People's Republic of China (adopted 7 November 2016, amended 28 October 2025), CAC consolidated Chinese text | CAC consolidated Chinese text as amended by the NPC Standing Committee decision of 28 October 2025 (page published 29 December 2025) | China | https://www.cac.gov.cn/2025-12/29/c_1768735112911946.htm | FREE |
 | China Data Security Law (2021), English translation (UNOFFICIAL) |  | China |  | FREE |
+| China Measures for the Administration of National Cybersecurity Incident Reporting (国家网络安全事件报告管理办法; CAC, dated 11 September 2025, in force 1 November 2025), with the annex on incident grading, CAC Chinese text | Measures dated 11 September 2025, published by the CAC on 15 September 2025, in force 1 November 2025 (Article 14) | China | https://www.cac.gov.cn/2025-09/15/c_1759583017717009.htm | FREE |
 | China NPC Standing Committee Decision on Amending the Cybersecurity Law of the People's Republic of China (adopted 28 October 2025, in force 1 January 2026), State Council portal Chinese text | Decision as adopted at the 18th session of the 14th NPC Standing Committee, 28 October 2025 (Xinhua release on the State Council portal, published 29 October 2025) | China | https://www.gov.cn/yaowen/liebiao/202510/content_7046194.htm | FREE |
 | China Personal Information Protection Law (PIPL, 2021), Chinese text (UNOFFICIAL, Wikisource transcription) | PIPL (adopted 20 Aug 2021, effective 1 Nov 2021) | China |  | FREE |
 | China Personal Information Protection Law (PIPL, 2021), English translation (UNOFFICIAL) |  | China |  | FREE |
@@ -756,44 +1136,75 @@ without the reference base).
 | Colombia Decreto Unico Reglamentario 1074 de 2015 (Sector Comercio, Industria y Turismo), Libro 2 Parte 2 Titulo 2 Capitulo 25 - Proteccion de datos personales (reglamentario de la Ley 1581 de 2012, texto que compila el Decreto 1377 de 2013) | DUR 1074 de 2015, compiled text (EVA Gestor Normativo); Capitulo 25 = Decreto 1377 de 2013 compiled | Colombia |  | FREE |
 | Colombia Ley 1581 de 2012 (Protección de Datos Personales) |  | Colombia |  | FREE |
 | Colombia Ley Estatutaria 1581 de 2012, proteccion de datos personales |  | Colombia |  | FREE |
+| Colorado 4 CCR 904-6, Automated Decision-Making Technology and Conversational Artificial Intelligence Service Rules, as adopted (tracking number 2026-00360) | Adopted rules, tracking number 2026-00360; adopted 19 November 2026 and effective 14 January 2027 according to the eDocket page of the Secretary of State (neither date stands in the text) | US |  | FREE |
 | Colorado Artificial Intelligence Act, C.R.S. 6-1-1701 et seq. (SB24-205) |  | US |  | FREE |
 | Colorado Automated Decision-Making Technology in Consequential Decisions, C.R.S. 6-1-1701 et seq. (reenacted SB26-189, successor to the Colorado AI Act SB24-205) |  | US |  | FREE |
+| Colorado HB 26-1263, Conversational Artificial Intelligence Services, Session Laws of Colorado 2026, Chapter 208 | Session Laws of Colorado 2026, Chapter 208, pages 1197 to 1203 | US | https://leg.colorado.gov/laws/session-laws/HB26-1263/208/download | FREE |
 | Colorado Privacy Act (CPA), C.R.S. 6-1-1301 et seq. (SB21-190) |  | US |  | FREE |
+| Colorado Revised Statutes 2026, Title 6, Consumer and Commercial Affairs (whole title; with the Colorado Privacy Act, part 13, and part 17 on artificial intelligence and automated decisions, both of article 1) | Colorado Revised Statutes 2026: current with the changes by the Seventy-fifth General Assembly at its Second Regular Session in 2026 | US | https://olls.info/crs/crs2026-title-06.pdf | FREE |
+| Colorado SB25B-004, Measures Effective No Later Than June 30, 2026, to Increase Transparency for Algorithmic Systems (moves the dates of SB24-205), Session Laws of Colorado 2025 Extraordinary Session, Chapter 3 | Session Laws, Chapter 3, approved August 28, 2025 | US | https://leg.colorado.gov/laws/session-laws/SB25B-004/3/download | FREE |
 | Commission Delegated Regulation (EU) 2024/1502 (DORA RTS: criteria for designating critical ICT third-party service providers), 22 February 2024 | Delegated Reg (EU) 2024/1502 (OJ 30 May 2024) | EU |  | FREE |
 | Commission Delegated Regulation (EU) 2024/1505 (DORA: oversight fees for critical ICT third-party service providers), 22 February 2024 | Delegated Reg (EU) 2024/1505 (OJ 30 May 2024) | EU |  | FREE |
 | Commission Delegated Regulation (EU) 2024/1772 (DORA RTS: incident classification criteria and materiality thresholds), 13 March 2024 | Delegated Reg (EU) 2024/1772 (OJ 25 June 2024) | EU |  | FREE |
 | Commission Delegated Regulation (EU) 2024/1773 (DORA RTS: policy on contractual arrangements for ICT services supporting critical or important functions), 13 March 2024 | Delegated Reg (EU) 2024/1773 (OJ 25 June 2024) | EU |  | FREE |
 | Commission Delegated Regulation (EU) 2024/1774 (DORA RTS: ICT risk management framework tools, methods, processes and the simplified framework), 13 March 2024 | Delegated Reg (EU) 2024/1774 (OJ 25 June 2024) | EU |  | FREE |
 | Commission Delegated Regulation (EU) 2025/1190 (DORA RTS: threat-led penetration testing), 13 February 2025 | Delegated Reg (EU) 2025/1190 (OJ 18 June 2025) | EU |  | FREE |
+| Commission Delegated Regulation (EU) 2025/1535 (CRA: exclusion of products within the scope of Regulation (EU) No 168/2013, two- or three-wheel vehicles and quadricycles), 29 July 2025 | Commission Delegated Regulation (EU) 2025/1535 of 29 July 2025, Official Journal of 29 October 2025 | EU | https://publications.europa.eu/resource/celex/32025R1535 | FREE |
 | Commission Delegated Regulation (EU) 2025/295 (DORA RTS: harmonisation of conditions for conducting oversight activities), 24 October 2024 | Delegated Reg (EU) 2025/295 (OJ 13 February 2025) | EU |  | FREE |
 | Commission Delegated Regulation (EU) 2025/301 (DORA RTS: content and time limits of major-incident reports), 23 October 2024 | Delegated Reg (EU) 2025/301 (OJ 20 February 2025) | EU |  | FREE |
 | Commission Delegated Regulation (EU) 2025/420 (DORA RTS: composition of the joint examination team), 16 December 2024 | Delegated Reg (EU) 2025/420 (OJ 24 March 2025) | EU |  | FREE |
 | Commission Delegated Regulation (EU) 2025/532 (DORA RTS: elements to assess when subcontracting ICT services supporting critical or important functions), 24 March 2025 | Delegated Reg (EU) 2025/532 (OJ 2 July 2025) | EU |  | FREE |
+| Commission Delegated Regulation (EU) 2026/881 (CRA: terms and conditions for delaying the dissemination of notifications on cybersecurity-related grounds), 11 December 2025 | Commission Delegated Regulation (EU) 2026/881 of 11 December 2025, Official Journal of 20 April 2026 | EU | https://publications.europa.eu/resource/celex/32026R0881 | FREE |
 | Commission Implementing Regulation (EU) 2024/2956 (DORA ITS: standard templates for the register of information), 29 November 2024 | Implementing Reg (EU) 2024/2956 (OJ 2 December 2024) | EU |  | FREE |
+| Commission Implementing Regulation (EU) 2025/2392 (CRA: technical description of the categories of important and critical products with digital elements), 28 November 2025 | Commission Implementing Regulation (EU) 2025/2392 of 28 November 2025, Official Journal of 1 December 2025 | EU | https://publications.europa.eu/resource/celex/32025R2392 | FREE |
 | Commission Implementing Regulation (EU) 2025/302 (DORA ITS: standard forms and templates for incident reporting), 23 October 2024 | Implementing Reg (EU) 2025/302 (OJ 20 February 2025) | EU |  | FREE |
+| Commission Recommendation (EU) 2026/2394 of 29 October 2026 on non-binding model contractual terms on data access and use and non-binding standard contractual clauses for cloud computing contracts (Data Act) | Commission Recommendation (EU) 2026/2394 of 29 October 2026, Official Journal of 6 November 2026 | EU | https://publications.europa.eu/resource/celex/32026H2394 | FREE |
 | Commission Recommendation 2003/361/EC of 6 May 2003 concerning the definition of micro, small and medium-sized enterprises (OJ L 124, 20.5.2003) | OJ L 124, 20.5.2003, p. 36 (Publications Office Cellar PDF for CELEX 32003H0361) | EU |  | FREE |
+| Commission Regulation (EU) No 611/2013 on the notification of personal data breaches under Directive 2002/58/EC | OJ L 173, 26.6.2013 | EU | https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32013R0611 | FREE |
+| Connecticut General Statutes, Chapter 557, Employment Regulation (section 31-48d, electronic monitoring) | online edition read on 2026-12-25; section 31-48d is not in the 2026 Supplement (revised to January 1, 2026) | US | https://www.cga.ct.gov/current/pub/chap_557.htm | FREE |
 | COPPA Rule, 16 CFR Part 312, Children's Online Privacy Protection |  | US |  | FREE |
+| Corrigendum of 15 May 2025 to Commission Delegated Regulation (EU) 2024/1774 (DORA RTS: ICT risk management framework) | Corrigendum 2025/90420, Official Journal of 15 May 2025 | EU | http://publications.europa.eu/resource/celex/32024R1774R%2802%29 | FREE |
+| Corrigendum of 17 October 2025 to Regulation (EU) 2024/2847 (Cyber Resilience Act) | Corrigendum 2025/90828, Official Journal of 17 October 2025 | EU | https://publications.europa.eu/resource/celex/32024R2847R%2804%29 | FREE |
+| Corrigendum of 19 September 2025 to Commission Implementing Regulation (EU) 2024/2956 (DORA ITS: standard templates for the register of information) | Corrigendum 2025/90725, Official Journal of 19 September 2025 | EU | http://publications.europa.eu/resource/celex/32024R2956R%2801%29 | FREE |
+| Corrigendum of 2 July 2025 to Regulation (EU) 2024/2847 (Cyber Resilience Act) | Corrigendum 2025/90555, Official Journal of 2 July 2025 | EU | https://publications.europa.eu/resource/celex/32024R2847R%2802%29 | FREE |
+| Corrigendum of 22 December 2023 to Directive (EU) 2022/2555 (NIS2) | Corrigendum, Official Journal of 22 December 2023 | EU | http://publications.europa.eu/resource/celex/32022L2555R%2804%29 | FREE |
+| Corrigendum of 26 November 2026 to Commission Delegated Regulation (EU) 2025/1190 (DORA RTS: threat-led penetration testing) | Corrigendum 2026/91002, Official Journal of 26 November 2026 | EU | http://publications.europa.eu/resource/celex/32025R1190R%2802%29 | FREE |
+| Corrigendum of 5 December 2024 to Regulation (EU) 2024/2847 (Cyber Resilience Act) | Corrigendum 2024/90780, Official Journal of 5 December 2024 | EU | https://publications.europa.eu/resource/celex/32024R2847R%2801%29 | FREE |
+| Corrigendum of 9 December 2024 to Regulation (EU) 2023/2854 (Data Act) | Corrigendum 2024/90790, Official Journal of 9 December 2024 | EU | https://publications.europa.eu/resource/celex/32023R2854R%2801%29 | FREE |
 | Council of Europe Framework Convention on Artificial Intelligence and Human Rights, Democracy and the Rule of Law (CETS No. 225) | CETS No. 225, adopted 17 May 2024, opened for signature 5 September 2024 | Council of Europe |  | FREE |
 | Cyber Incident Reporting for Critical Infrastructure Act (CIRCIA), 6 U.S.C. § 681 et seq. |  | US |  | FREE |
+| Data Protection Regulations 2021 | Consolidated version August 2025 | United Arab Emirates (ADGM) |  | FREE |
+| Delaware Code, Title 19, Chapter 7 (Employment Practices), Subchapter I (General Provisions; section 705, notice of monitoring) | online edition read on 2026-12-25 | US | https://delcode.delaware.gov/title19/c007/sc01/index.html | FREE |
 | Digital Operational Resilience Act (DORA), Regulation (EU) 2022/2554 |  | EU |  | FREE |
+| Directive (EU) 2024/1640 on mechanisms to prevent money laundering and terrorist financing | OJ L, 2024/1640, 19.6.2024 | EU | https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024L1640 | FREE |
+| Directive (EU) 2025/794 amending Directives (EU) 2022/2464 and (EU) 2024/1760 as regards dates of application | OJ L, 2025/794, 16.4.2025 | EU | https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32025L0794 | FREE |
+| Directive (EU) 2026/470 amending Directives 2006/43/EC, 2013/34/EU, (EU) 2022/2464 and (EU) 2024/1760 | OJ L, 2026/470, 26.2.2026 | EU | https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32026L0470 | FREE |
 | DR Congo Code du numerique, Ordonnance-loi 23/010 du 13 mars 2023 (FR) |  | DRC |  | FREE |
 | Ecuador Ley Organica de Proteccion de Datos Personales (Registro Oficial Quinto Suplemento No. 459, 26 May 2021), Spanish original | Registro Oficial Quinto Suplemento No. 459, 26 May 2021 (as published) | Ecuador |  | FREE |
 | Ecuador Ley Organica para el Fortalecimiento de la Ciberseguridad (2026-05-22) |  | Ecuador |  | FREE |
 | Ecuador Reglamento General a la Ley Organica de Proteccion de Datos Personales (Decreto Ejecutivo 904, Registro Oficial Suplemento 435, 13 November 2023), Spanish | Decreto Ejecutivo 904, Registro Oficial Suplemento 435, 2023-11-13; LEXIS compilation marked Vigente | Ecuador |  | FREE |
 | Egypt Personal Data Protection Law No. 151 of 2020 (English translation, Matouk Bassiouny & Hennawy) | Law No. 151 of 2020 (English translation) | Egypt |  | FREE |
 | Egypt Personal Data Protection Law No. 151 of 2020 with its Executive Regulation (Minister of Communications and IT Decree No. 816 of 2025), English translation (Andersen) | Law No. 151 of 2020 | Egypt |  | FREE |
+| ePrivacy Directive 2002/58/EC, consolidated text of 19 December 2009 | consolidated version 02002L0058-20091219 | EU | https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02002L0058-20091219 | FREE |
+| EU Accounting Directive, Directive 2013/34/EU, consolidated text of 18 March 2026 | consolidated version 02013L0034-20260318 | EU | https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02013L0034-20260318 | FREE |
+| EU Anti-Money-Laundering Directive, Directive (EU) 2015/849, consolidated text of 30 December 2024 | consolidated version 02015L0849-20241230 | EU | https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02015L0849-20241230 | FREE |
+| EU Anti-Money-Laundering Regulation, Regulation (EU) 2024/1624 | OJ L, 2024/1624, 19.6.2024 | EU | https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1624 | FREE |
 | EU Artificial Intelligence Act, Regulation (EU) 2024/1689 |  | EU |  | FREE |
 | EU CER Commission Delegated Regulation (EU) 2023/2450 (list of essential services) | Commission Delegated Regulation (EU) 2023/2450 of 25 July 2023 | EU |  | FREE |
 | EU Commission Implementing Regulation (EU) 2025/454 (AI Act scientific panel of independent experts), 7 March 2025 | Implementing Reg (EU) 2025/454 (7 March 2025) | EU |  | FREE |
 | EU Corporate Sustainability Reporting Directive (CSRD), Directive (EU) 2022/2464 (IN FORCE) |  | EU |  | FREE |
 | EU Critical Entities Resilience Directive (CER), Directive (EU) 2022/2557 |  | EU |  | FREE |
+| EU CSRD, Directive (EU) 2022/2464, consolidated text of 18 March 2026 | consolidated version 02022L2464-20260318 | EU | https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02022L2464-20260318 | FREE |
 | EU Cyber Resilience Act (CRA), Regulation (EU) 2024/2847 |  | EU |  | FREE |
 | EU Data Act, Regulation (EU) 2023/2854 |  | EU |  | FREE |
 | EU Data Governance Act (DGA), Regulation (EU) 2022/868 |  | EU |  | FREE |
 | EU Digital Markets Act (DMA), Regulation (EU) 2022/1925 |  | EU |  | FREE |
+| EU Digital Omnibus (digital legislative framework): Proposal COM(2025) 837 amending Regulations (EU) 2016/679, 2018/1724, 2018/1725 and 2023/2854 and Directives 2002/58/EC, 2022/2555 and 2022/2557 (PROPOSAL, not law) | COM(2025) 837 final, 2025/0360 (COD), Brussels, 19.11.2025 (cover page) | EU |  | FREE |
 | EU Digital Omnibus on AI: Proposal COM(2025) 836 to amend Regulations (EU) 2024/1689 and (EU) 2018/1139 (SUPERSEDED, enacted as Regulation (EU) 2026/1744) |  | EU |  | FREE |
 | EU Digital Omnibus on AI: Regulation (EU) 2026/1744 amending Regulations (EU) 2024/1689, (EU) 2018/1139 and (EU) 2023/1230 (IN FORCE) |  | EU |  | FREE |
 | EU Digital Services Act (DSA), Regulation (EU) 2022/2065 |  | EU |  | FREE |
+| EU Directive (EU) 2023/2661 amending Directive 2010/40/EU on the framework for the deployment of Intelligent Transport Systems | Directive (EU) 2023/2661 of 22 November 2023, OJ L series 2023/2661 of 30.11.2023 (as published) | EU |  | FREE |
+| EU Directive 2011/93/EU on combating the sexual abuse and sexual exploitation of children and child pornography (consolidated text to 17 December 2011) | EUR-Lex consolidated version 2011L0093-20111217 (000.001), incorporating the corrigendum OJ L 18, 21.1.2012, p. 7; a documentation tool with no legal effect | EU |  | FREE |
 | EU DMA Commission Implementing Regulation (EU) 2023/814 (detailed arrangements for the conduct of certain proceedings) | Commission Implementing Regulation (EU) 2023/814 of 14 April 2023 | EU |  | FREE |
 | EU DSA Commission Delegated Regulation (EU) 2023/1127 (supervisory fees on very large online platforms and search engines) | Commission Delegated Regulation (EU) 2023/1127 of 2 March 2023 | EU |  | FREE |
 | EU DSA Commission Delegated Regulation (EU) 2024/436 (independent audits of very large online platforms and search engines) | Commission Delegated Regulation (EU) 2024/436 of 20 October 2023 | EU |  | FREE |
@@ -801,26 +1212,44 @@ without the reference base).
 | EU DSA Commission Implementing Regulation (EU) 2023/1201 (detailed arrangements for the conduct of certain proceedings) | Commission Implementing Regulation (EU) 2023/1201 of 21 June 2023 | EU |  | FREE |
 | EU DSA Commission Implementing Regulation (EU) 2024/2835 (transparency reporting templates) | Commission Implementing Regulation (EU) 2024/2835 of 4 November 2024 | EU |  | FREE |
 | EU DSA Commission Implementing Regulation (EU) 2024/607 (information sharing system arrangements) | Commission Implementing Regulation (EU) 2024/607 of 15 February 2024 | EU |  | FREE |
+| EU eIDAS Commission Implementing Regulation (EU) 2015/1502 (assurance levels for electronic identification means), consolidated text of 11 July 2022 | consolidated text 02015R1502-20220711 | EU | http://publications.europa.eu/resource/celex/02015R1502-20220711 | FREE |
+| EU eIDAS Commission Implementing Regulation (EU) 2015/1502 of 8 September 2015 (assurance levels for electronic identification means) | Commission Implementing Regulation (EU) 2015/1502 of 8 September 2015, Official Journal L 235 of 9 September 2015 | EU | http://publications.europa.eu/resource/celex/32015R1502 | FREE |
+| EU eIDAS, Regulation (EU) No 910/2014, consolidated text of 18 October 2024 | consolidated version 02014R0910-20241018 | EU | https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02014R0910-20241018 | FREE |
+| EU eIDAS, Regulation (EU) No 910/2014, original text | OJ L 257, 28.8.2014 | EU | https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32014R0910 | FREE |
 | EU eIDAS2 Commission Implementing Regulation (EU) 2024/2977 (person identification data and electronic attestations of attributes for EUDI Wallets) | Commission Implementing Regulation (EU) 2024/2977 of 28 November 2024 | EU |  | FREE |
+| EU eIDAS2 Commission Implementing Regulation (EU) 2024/2977 (person identification data and electronic attestations of attributes for EUDI Wallets), consolidated text of 11 August 2026 | consolidated text 02024R2977-20260811 | EU | http://publications.europa.eu/resource/celex/02024R2977-20260811 | FREE |
 | EU eIDAS2 Commission Implementing Regulation (EU) 2024/2979 (integrity and core functionalities of EUDI Wallets) | Commission Implementing Regulation (EU) 2024/2979 of 28 November 2024 | EU |  | FREE |
+| EU eIDAS2 Commission Implementing Regulation (EU) 2024/2979 (integrity and core functionalities of EUDI Wallets), consolidated text of 11 August 2026 | consolidated text 02024R2979-20260811 | EU | http://publications.europa.eu/resource/celex/02024R2979-20260811 | FREE |
 | EU eIDAS2 Commission Implementing Regulation (EU) 2024/2980 (notifications concerning the EUDI Wallet ecosystem) | Commission Implementing Regulation (EU) 2024/2980 of 28 November 2024 | EU |  | FREE |
+| EU eIDAS2 Commission Implementing Regulation (EU) 2024/2980 (notifications concerning the EUDI Wallet ecosystem), consolidated text of 11 August 2026 | consolidated text 02024R2980-20260811 | EU | http://publications.europa.eu/resource/celex/02024R2980-20260811 | FREE |
 | EU eIDAS2 Commission Implementing Regulation (EU) 2024/2981 (certification of EUDI Wallets) | Commission Implementing Regulation (EU) 2024/2981 of 28 November 2024 | EU |  | FREE |
 | EU eIDAS2 Commission Implementing Regulation (EU) 2024/2982 (protocols and interfaces for the EUDI Framework) | Commission Implementing Regulation (EU) 2024/2982 of 28 November 2024 | EU |  | FREE |
+| EU eIDAS2 Commission Implementing Regulation (EU) 2024/2982 (protocols and interfaces for the EUDI Framework), consolidated text of 11 August 2026 | consolidated text 02024R2982-20260811 | EU | http://publications.europa.eu/resource/celex/02024R2982-20260811 | FREE |
 | EU eIDAS2 Commission Implementing Regulation (EU) 2025/1569 (qualified electronic attestations of attributes) | Commission Implementing Regulation (EU) 2025/1569 of 29 July 2025 | EU |  | FREE |
+| EU eIDAS2 Commission Implementing Regulation (EU) 2025/1569 (qualified electronic attestations of attributes), consolidated text of 1 January 2027 | consolidated text 02025R1569-20270101 | EU | http://publications.europa.eu/resource/celex/02025R1569-20270101 | FREE |
+| EU eIDAS2 Commission Implementing Regulation (EU) 2025/1569 (qualified electronic attestations of attributes), consolidated text of 11 August 2026 | consolidated text 02025R1569-20260811 | EU | http://publications.europa.eu/resource/celex/02025R1569-20260811 | FREE |
 | EU eIDAS2 Commission Implementing Regulation (EU) 2025/846 (cross-border identity matching of natural persons) | Commission Implementing Regulation (EU) 2025/846 of 6 May 2025 | EU |  | FREE |
 | EU eIDAS2 Commission Implementing Regulation (EU) 2025/847 (reactions to security breaches of EUDI Wallets) | Commission Implementing Regulation (EU) 2025/847 of 6 May 2025 | EU |  | FREE |
 | EU eIDAS2 Commission Implementing Regulation (EU) 2025/848 (registration of wallet-relying parties) | Commission Implementing Regulation (EU) 2025/848 of 6 May 2025 | EU |  | FREE |
+| EU eIDAS2 Commission Implementing Regulation (EU) 2025/848 (registration of wallet-relying parties), consolidated text of 11 August 2026 | consolidated text 02025R0848-20260811 | EU | http://publications.europa.eu/resource/celex/02025R0848-20260811 | FREE |
 | EU eIDAS2 Commission Implementing Regulation (EU) 2025/849 (list of certified EUDI Wallets) | Commission Implementing Regulation (EU) 2025/849 of 6 May 2025 | EU |  | FREE |
+| EU eIDAS2 Commission Implementing Regulation (EU) 2026/1730 of 15 July 2026 (amending Implementing Regulation (EU) 2025/848) | Commission Implementing Regulation (EU) 2026/1730 of 15 July 2026, Official Journal of 22 July 2026 | EU | https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32026R1730 | FREE |
+| EU eIDAS2 Commission Implementing Regulation (EU) 2026/1731 of 15 July 2026 (amending Implementing Regulations (EU) 2024/2977, 2024/2979, 2024/2980 and 2024/2982) | Commission Implementing Regulation (EU) 2026/1731 of 15 July 2026, Official Journal of 22 July 2026 | EU | https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32026R1731 | FREE |
+| EU eIDAS2 Commission Implementing Regulation (EU) 2026/1735 of 15 July 2026 (amending Implementing Regulation (EU) 2025/1569) | Commission Implementing Regulation (EU) 2026/1735 of 15 July 2026, Official Journal of 22 July 2026 | EU | https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32026R1735 | FREE |
 | EU eIDAS2 Commission Implementing Regulation (EU) 2026/798 (remote onboarding to EUDI Wallets) | Commission Implementing Regulation (EU) 2026/798 of 7 April 2026 | EU |  | FREE |
 | EU eIDAS2, Regulation (EU) 2024/1183 (amending Regulation (EU) 910/2014) |  | EU |  | FREE |
 | EU ePrivacy Directive, Directive 2002/58/EC |  | EU |  | FREE |
+| EU European Health Data Space Regulation (EHDS), Regulation (EU) 2025/327 | Regulation (EU) 2025/327 of 11 February 2025, OJ L series 2025/327 of 5.3.2025 (as published) | EU |  | FREE |
 | EU European Sustainability Reporting Standards (ESRS), Commission Delegated Regulation (EU) 2023/2772 (IN FORCE) |  | EU |  | FREE |
 | EU GDPR Commission Implementing Decision (EU) 2021/914 (standard contractual clauses for the transfer of personal data to third countries) | Commission Implementing Decision (EU) 2021/914 of 4 June 2021, OJ L 199, 7.6.2021 | EU |  | FREE |
 | EU GDPR Commission Implementing Decision (EU) 2021/915 (standard contractual clauses between controllers and processors under Article 28(7) GDPR) | Commission Implementing Decision (EU) 2021/915 of 4 June 2021, OJ L 199, 7.6.2021 | EU |  | FREE |
 | EU GDPR Commission Implementing Decision (EU) 2023/1795 (adequacy of the EU-US Data Privacy Framework) | Commission Implementing Decision (EU) 2023/1795 of 10 July 2023 (notified under document C(2023)4745); adequacy under Article 45(3) GDPR | EU |  | FREE |
 | EU In Vitro Diagnostic Medical Devices Regulation (IVDR), Regulation (EU) 2017/746 |  | EU |  | FREE |
+| EU Intelligent Transport Systems Directive, Directive 2010/40/EU (consolidated text to 20 December 2023) | EUR-Lex consolidated version 02010L0040-20231220 (002.001), as amended by Directive (EU) 2023/2661; a documentation tool with no legal effect | EU |  | FREE |
 | EU Law Enforcement Directive, Directive (EU) 2016/680 |  | EU |  | FREE |
+| EU Market Surveillance Regulation, Regulation (EU) 2019/1020 | OJ L 169, 25.6.2019 | EU | https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32019R1020 | FREE |
 | EU Markets in Crypto-Assets Regulation (MiCA), Regulation (EU) 2023/1114 |  | EU |  | FREE |
+| EU Markets in Crypto-Assets Regulation (MiCA), Regulation (EU) 2023/1114, consolidated text of 9 January 2024 | consolidated text 02023R1114-20240109 | EU | https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02023R1114-20240109 | FREE |
 | EU Medical Devices Regulation (MDR), Regulation (EU) 2017/745 |  | EU |  | FREE |
 | EU MiCA Commission Delegated Regulation (EU) 2025/1125 (RTS: information in an application for authorisation to offer asset-referenced tokens) | Commission Delegated Regulation (EU) 2025/1125 of 5 June 2025 | EU |  | FREE |
 | EU MiCA Commission Delegated Regulation (EU) 2025/1140 (RTS: records to be kept of all crypto-asset services, activities, orders and transactions) | Commission Delegated Regulation (EU) 2025/1140 of 27 February 2025 | EU |  | FREE |
@@ -843,15 +1272,18 @@ without the reference base).
 | EU MiCA Commission Implementing Regulation (EU) 2025/304 (ITS: standard forms, templates and procedures for notification by certain financial entities intending to provide crypto-asset services) | Commission Implementing Regulation (EU) 2025/304 of 31 October 2024 | EU |  | FREE |
 | EU MiCA Commission Implementing Regulation (EU) 2025/306 (ITS: standard forms, templates and procedures for authorisation as a crypto-asset service provider) | Commission Implementing Regulation (EU) 2025/306 of 31 October 2024 | EU |  | FREE |
 | EU NIS2 Commission Implementing Regulation (EU) 2024/2690 (cybersecurity risk-management measures and significant-incident specification) | Commission Implementing Regulation (EU) 2024/2690 of 17 October 2024 | EU |  | FREE |
+| EU Transparency Directive, Directive 2004/109/EC, consolidated text of 9 January 2024 | consolidated version 02004L0109-20240109 | EU | https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02004L0109-20240109 | FREE |
 | EU Whistleblower Directive, Directive (EU) 2019/1937 (consolidated text to 30 December 2024) | EUR-Lex consolidated text of 30 December 2024 (CELEX 02019L1937-20241230) | EU | https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02019L1937-20241230 | FREE |
 | European Electronic Communications Code (EECC), Directive (EU) 2018/1972 |  | EU |  | FREE |
 | Fair Credit Reporting Act (FCRA), 15 U.S.C. Ch. 41 Subch. III (§ 1681 et seq.) |  | US |  | FREE |
 | Federal Information Security Modernization Act (FISMA), 44 U.S.C. Ch. 35 Subch. II (§ 3551 et seq.) |  | US |  | FREE |
 | FERPA Regulations, 34 CFR Part 99, Family Educational Rights and Privacy |  | US |  | FREE |
-| General Data Protection Regulation (GDPR), Regulation (EU) 2016/679 |  | EU |  | FREE |
+| General Data Protection Regulation (GDPR), Regulation (EU) 2016/679 (first print of 4 May 2016, without the corrigendum of 23 May 2018; the corrected consolidated text is the one to use) |  | EU |  | FREE |
+| General Data Protection Regulation (GDPR), Regulation (EU) 2016/679, consolidated text of 4 May 2016 with the corrigendum of 23 May 2018 | consolidated text 02016R0679-20160504 | EU | https://publications.europa.eu/resource/celex/02016R0679-20160504 | FREE |
 | Ghana Data Protection Act, 2012 (Act 843) |  | Ghana |  | FREE |
 | GLBA Safeguards Rule, 16 CFR Part 314, Standards for Safeguarding Customer Information |  | US |  | FREE |
 | Gramm-Leach-Bliley Act (GLBA) Privacy provisions, 15 U.S.C. Ch. 94 Subch. I (§ 6801 et seq.) |  | US |  | FREE |
+| HIPAA Privacy Rule: Changes To Support Coordinated Care and Individual Engagement and Reduce Regulatory Burdens, Final Rule, 91 FR 74848 (2026) | 91 FR 74848, 19 November 2026, document 2026-23429; effective 2027-01-19, compliance by 2027-07-19; no correction listed on federalregister.gov on 2026-12-25 | US | https://www.federalregister.gov/documents/full_text/xml/2026/11/19/2026-23429.xml | FREE |
 | HIPAA, 45 CFR Part 160, General Administrative Requirements |  | US |  | FREE |
 | HIPAA, 45 CFR Part 162, Administrative Requirements (Transactions and Code Sets) |  | US |  | FREE |
 | HIPAA, 45 CFR Part 164, Security and Privacy | 45 CFR Part 164 in effect; Security Rule strengthening NPRM (published 2025-01-06) not finalized as of 2026-07 | US | https://www.hhs.gov/hipaa/for-professionals/security/hipaa-security-rule-nprm/index.html | FREE |
@@ -859,6 +1291,7 @@ without the reference base).
 | Illinois Biometric Information Privacy Act (BIPA), 740 ILCS 14 | As amended through P.A. 103-769 (eff. 2024-08-02) | US |  | FREE |
 | India Digital Personal Data Protection Act, 2023 (Act 22 of 2023) |  | India |  | FREE |
 | India Digital Personal Data Protection Rules, 2025 (G.S.R. 846(E)) |  | India |  | FREE |
+| India RBI circular Cyber Security Framework in Banks (RBI/2015-16/418, DBS.CO/CSITE/BC.11/33.01.001/2015-16, June 2, 2016), circular body without Annexes 1 to 3 | RBI/2015-16/418, DBS.CO/CSITE/BC.11/33.01.001/2015-16, June 2, 2016 (circular page) | India |  | FREE |
 | India RBI Master Direction on IT Governance, Risk, Controls and Assurance Practices, 2023 |  | India |  | FREE |
 | Indonesia Law No. 27 of 2022 on Personal Data Protection (UU PDP), Indonesian original | Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi, enacted 2022-10-17; official BPK JDIH text (peraturan.bpk.go.id); Indonesian original | Indonesia |  | FREE |
 | Israel Privacy Protection Law 5741-1981 (as amended by Amendment 13), English translation (UNOFFICIAL, Or-Hof Law) | Privacy Protection Law 5741-1981 as amended by Amendment 13 (in force 14 Aug 2025) | Israel |  | FREE |
@@ -866,9 +1299,11 @@ without the reference base).
 | Israel Protection of Privacy Law 5741-1981, English translation (UNOFFICIAL, base pre-Amendment 13) |  | Israel |  | FREE |
 | Japan Act on the Protection of Personal Information (APPI), Act No. 57 of 2003, English translation, consolidated text as of April 1, 2023 | Act No. 57 of May 30, 2003, consolidated text as of April 1, 2023 (PPC listing: all the amended Acts entered into full force); Japanese Law Translation PDF, 100 pages | Japan |  | FREE |
 | Japan Amendment to the Cabinet Order to Enforce the Act on the Protection of Personal Information (PPC tentative English translation, Ver.1 December 2016; effective 30 May 2017) | Ver.1 December 2016, PPC tentative English translation, effective 30 May 2017 (2015-amendment implementation); SUPERSEDED upstream by the 2021 Cabinet Order for the amended APPI (in force 1 April 2022) | Japan |  | FREE |
-| Japan APPI Enforcement Rules of the Personal Information Protection Commission (PPC tentative English translation, Ver.1 December 2016; effective 30 May 2017) | Ver.1 December 2016, PPC tentative English translation, effective 30 May 2017 (2015-amendment implementation); SUPERSEDED upstream by the 2021 PPC Enforcement Rules for the amended APPI (in force 1 April 2022) | Japan |  | FREE |
+| Japan Rules for Enforcement of the Act on the Protection of Personal Information (PPC Rules No. 3 of 2016), English translation (Japanese Law Translation), last version PPC Rules No. 5 of 2024 | Last Version: Rules of the Personal Information Protection Commission No. 5 of 2024, per the Japanese Law Translation page (law id 5226) and the file name r6R5; the PDF itself does not state its amendment version | Japan |  | FREE |
 | Jordan Personal Data Protection Law No. 24 of 2023 |  | Jordan |  | FREE |
+| Kenya Data Protection (General) Regulations, 2021 (Legal Notice No. 263 of 2021) | Kenya Gazette Supplement No. 236 of 31 December 2021 (Legislative Supplement No. 106); made on 7 December 2021 | Kenya | https://www.odpc.go.ke/wp-content/uploads/2024/03/THE-DATA-PROTECTION-GENERAL-REGULATIONS-2021-1.pdf | FREE |
 | Kenya Data Protection Act, No. 24 of 2019 (consolidated) |  | Kenya |  | FREE |
+| Maine Revised Statutes, Title 10, Chapter 241, Communications with Consumers via Artificial Intelligence (sections 1500-DD and 1500-EE) | Maine Revised Statutes, Title 10, chapter 241, generated 5 October 2026, current through 1 October 2026 (Second Regular Session of the 132nd Maine Legislature) | US | https://legislature.maine.gov/statutes/10/title10ch241.pdf | FREE |
 | Malaysia Personal Data Protection (Amendment) Act 2024, Act A1727 |  | Malaysia |  | FREE |
 | Malaysia Personal Data Protection Act 2010, Act 709 (principal Act, bilingual) |  | Malaysia |  | FREE |
 | Manitoba Freedom of Information and Protection of Privacy Act (CCSM c. F175) | CCSM c. F175, consolidated | Canada (Manitoba) |  | FREE |
@@ -883,24 +1318,46 @@ without the reference base).
 | New Brunswick Personal Health Information Privacy and Access Act (SNB 2009, c. P-7.05) | SNB 2009 c. P-7.05, consolidated | Canada (New Brunswick) |  | FREE |
 | New Brunswick Right to Information and Protection of Privacy Act (RSNB c. R-10.6) | RSNB c. R-10.6, consolidated | Canada (New Brunswick) |  | FREE |
 | New York City Local Law 144 (2021), automated employment decision tools: DCWP final rule (6 RCNY 5-300 to 5-304) |  | US |  | FREE |
+| New York City Local Law 144 of 2021, Automated Employment Decision Tools (Administrative Code 20-870 to 20-874) | Local Law 144 of 2021, as certified by the City Clerk; in effect since 1 January 2023 | US | https://legistar.council.nyc.gov/View.ashx?M=F&ID=10399761&GUID=F99584B7-57C8-469E-9637-46A0E780690E | FREE |
+| New York Civil Rights Law section 52-c, Employers engaged in electronic monitoring; prior notice required (bill A.430, chapter 583 of 2021) | Chapter 583 of 2021, signed 8 November 2021 | US | https://nyassembly.gov/leg/?default_fld=&leg_video=&bn=A00430&term=2021&Summary=Y&Actions=Y&Text=Y | FREE |
 | New Zealand Privacy Act 2020 (2020 No 31, version 205, as at 2026-05-01) |  | New-Zealand |  | FREE |
 | Newfoundland and Labrador Access to Information and Protection of Privacy Act, 2015 (SNL 2015, c. A-1.2) | SNL 2015 c. A-1.2, consolidated | Canada (Newfoundland and Labrador) |  | FREE |
 | Newfoundland and Labrador Personal Health Information Act (SNL 2008, c. P-7.01) | SNL 2008 c. P-7.01, consolidated | Canada (Newfoundland and Labrador) |  | FREE |
+| Nigeria Data Protection Act, 2023 (Act No. 37) | Federal Republic of Nigeria Official Gazette No. 119, Vol. 110, Lagos, 1st July 2023, Act No. 37 (page 1) | Nigeria |  | FREE |
 | NIS2 Directive, Directive (EU) 2022/2555 |  | EU |  | FREE |
 | Northwest Territories Access to Information and Protection of Privacy Act (SNWT 1994, c. 20) | SNWT 1994 c. 20, consolidated | Canada (Northwest Territories) |  | FREE |
 | Nova Scotia Freedom of Information and Protection of Privacy Act (SNS 1993, c. 5) | SNS 1993 c. 5, consolidated | Canada (Nova Scotia) |  | FREE |
 | Nova Scotia Personal Health Information Act (SNS 2010, c. 41) | SNS 2010 c. 41, consolidated | Canada (Nova Scotia) |  | FREE |
 | Nunavut Access to Information and Protection of Privacy Act (C.S.Nu., c. A-20), official consolidation | Official consolidation date May 31, 2024 (listed as current consolidated law) | Canada |  | FREE |
 | Oman Personal Data Protection Law, Royal Decree 6/2022 (EN) |  | Oman |  | FREE |
+| Ontario Employment Standards Act, 2000 (S.O. 2000, c. 41), consolidation | e-Laws consolidation period from December 10, 2026; last amendment 2026, c. 13, Sched. 1 | Canada | https://ontario.ca/laws/statute/00e41 | FREE |
 | Ontario Enhancing Digital Security and Trust Act, 2024 (Schedule 1 to Bill 194, the Strengthening Cyber Security and Building Trust in the Public Sector Act, 2024; Bill 194 is S.O. 2024, c. 24) |  | Canada |  | FREE |
 | Ontario Freedom of Information and Protection of Privacy Act (R.S.O. 1990, c. F.31), consolidation | e-Laws consolidation period from September 15, 2026; last amendment 2026, c. 2, Sched. 7 | Canada |  | FREE |
+| Ontario Legislation Act, 2006 (S.O. 2006, c. 21, Sched. F), consolidation | e-Laws consolidation period from December 11, 2025; last amendment 2025, c. 27, Sched. 3 | Canada |  | FREE |
 | Ontario Municipal Freedom of Information and Protection of Privacy Act (R.S.O. 1990, c. M.56), consolidation | e-Laws consolidation period from July 1, 2026; last amendment 2026, c. 2, Sched. 11 | Canada |  | FREE |
+| Ontario O. Reg. 476/24 (Rules and Exemptions re Job Postings) under the Employment Standards Act, 2000, consolidation | e-Laws consolidation period from January 1, 2026; no amendments | Canada | https://ontario.ca/laws/regulation/240476 | FREE |
 | Ontario Order in Council 361/2025 (commencement of the Enhancing Digital Security and Trust Act, 2024) | O.C. 361/2025, approved and ordered 2025-01-28 | Canada |  | FREE |
 | Ontario Personal Health Information Protection Act, 2004, S.O. 2004, c. 3, Sch. A (PHIPA) |  | Canada |  | FREE |
+| Ontario R.R.O. 1990, Regulation 460 (General) under the Freedom of Information and Protection of Privacy Act, consolidation | e-Laws consolidation period from March 13, 2026; last amendment 38/26 | Canada |  | FREE |
+| Oregon Senate Bill 1546 (2026 Regular Session), Artificial Intelligence Companions, as enrolled | Enrolled Senate Bill 1546 (SB 1546-B), 83rd Oregon Legislative Assembly, 2026 Regular Session | US |  | FREE |
 | Personal Information Protection Act (PIPA), S.A. 2003, c. P-6.5 (Alberta, consolidated) | S.A. 2003, c. P-6.5 (consolidated, current as of September 1, 2025) | Canada |  | FREE |
 | Peru Decreto Supremo 016-2024-JUS, Reglamento de la Ley 29733 (2024) |  | Peru |  | FREE |
 | Peru Ley 29733 de Proteccion de Datos Personales + Reglamento (updated bundle, 30/11/2024) |  | Peru |  | FREE |
 | Philippines Data Privacy Act of 2012 (Republic Act No. 10173) | Republic Act No. 10173, approved 2012-08-15 (finally passed 2012-06-06); official National Privacy Commission text (privacy.gov.ph), public domain | Philippines |  | FREE |
+| Philippines Implementing Rules and Regulations of the Data Privacy Act of 2012 (Republic Act No. 10173), as promulgated 24 August 2016 | promulgated 24 August 2016; PDF of the National Privacy Commission of August 2016 | Philippines | https://privacy.gov.ph/wp-content/uploads/2016/08/10173-IRR-25-Aug-2016.pdf | FREE |
+| Philippines NPC Advisory No. 2017-01, Designation of Data Protection Officers (14 March 2017) | 14 March 2017 | Philippines | https://privacy.gov.ph/wp-content/uploads/2022/01/NPC-Advisory-2017-01-sgd.pdf | FREE |
+| Philippines NPC Advisory No. 2021-01, Data Subject Rights (29 January 2021) | 29 January 2021 | Philippines | https://privacy.gov.ph/wp-content/uploads/2026/05/SGD-Advisory-DS-Rights-29-Jan-2021.pdf | FREE |
+| Philippines NPC Advisory No. 2024-01, Model Contractual Clauses for Cross-Border Transfers of Personal Data (30 May 2024) | 30 May 2024 | Philippines | https://privacy.gov.ph/wp-content/uploads/2024/06/Published-NPC-Advisory-No.-2024-01-Contractual-Clauses-for-Cross-Border-Transfers_30May24.pdf | FREE |
+| Philippines NPC Advisory No. 2024-04, Guidelines on the Application of Republic Act No. 10173 or the Data Privacy Act of 2012 (DPA), its Implementing Rules and Regulations, and the Issuances of the Commission to Artificial Intelligence Systems Processing Personal Data (19 December 2024) | 19 December 2024 | Philippines | https://privacy.gov.ph/wp-content/uploads/2025/02/Advisory-2024.12.19-Guidelines-on-Artificial-Intelligence-w-SGD.pdf | FREE |
+| Philippines NPC Advisory No. 2025-01, Clarification on Certain Provisions of NPC Circular No. 2020-03 on Data Sharing Agreements (26 June 2025) | 26 June 2025 | Philippines | https://privacy.gov.ph/wp-content/uploads/2025/07/SGD-2025-01-DSA-Clarification.pdf | FREE |
+| Philippines NPC Circular 16-03, Personal Data Breach Management (15 December 2016) | 15 December 2016 | Philippines | https://privacy.gov.ph/wp-content/uploads/2022/01/sgd-npc-circular-16-03-personal-data-breach-management.pdf | FREE |
+| Philippines NPC Circular No. 2020-03, Data Sharing Agreements (23 December 2020) | 23 December 2020 | Philippines | https://privacy.gov.ph/wp-content/uploads/2021/01/Circular-Data-Sharing-Agreement-amending-16-02-21-Dec-2020-clean-copy-FINAL-LYA-and-JDN-signed-minor-edit.pdf | FREE |
+| Philippines NPC Circular No. 2022-01, Guidelines on Administrative Fines (8 August 2022) | 8 August 2022 | Philippines | https://privacy.gov.ph/wp-content/uploads/2022/08/NPC-CIRCULAR-NO.-2022-01-GUIDELINES-ON-ADMINISTRATIVE-FINES-dated-08-AUGUST-2022-w-SGD.pdf | FREE |
+| Philippines NPC Circular No. 2022-04, Annex 1, Sworn Declaration and Undertaking for Exemption from Registration | annex to the circular of 5 December 2022 | Philippines | https://privacy.gov.ph/wp-content/uploads/2023/05/Circular-2022-04-Annex-1-1.pdf | FREE |
+| Philippines NPC Circular No. 2022-04, Registration of Personal Data Processing System, Notification Regarding Automated Decision-Making or Profiling, Designation of Data Protection Officer, and the National Privacy Commission Seal of Registration (5 December 2022) | 5 December 2022 | Philippines | https://privacy.gov.ph/wp-content/uploads/2023/05/Circular-2022-04-2.pdf | FREE |
+| Philippines NPC Circular No. 2023-04, Guidelines on Consent (7 November 2023) | 7 November 2023 | Philippines | https://privacy.gov.ph/wp-content/uploads/2023/11/NPC-Circular-No.-2023-04_Guidelines-on-Consent_07Nov2023.pdf | FREE |
+| Philippines NPC Circular No. 2023-06, Security of Personal Data in the Government and the Private Sector (1 December 2023) | 1 December 2023 | Philippines | https://privacy.gov.ph/wp-content/uploads/2024/03/NPC-Circular-Repeal-16-01-Signed.pdf | FREE |
+| Philippines NPC Circular No. 2026-01, Updated Guidelines on the Conduct of Privacy Impact Assessment (24 November 2026) | 24 November 2026 | Philippines | https://privacy.gov.ph/wp-content/uploads/2026/11/24-Nov-2026-Circular-Updated-Guidelines-on-the-Conduct-of-PIA-newspaper-pub.pdf | FREE |
 | Prince Edward Island Freedom of Information and Protection of Privacy Act (RSPEI 1988, c. F-15.01) | RSPEI 1988 c. F-15.01, consolidated | Canada (Prince Edward Island) |  | FREE |
 | Prince Edward Island Health Information Act (RSPEI 1988, c. H-1.41) | RSPEI 1988 c. H-1.41, consolidated | Canada (Prince Edward Island) |  | FREE |
 | Privacy Act, R.S.C. 1985, c. P-21 (Canada, federal public-sector privacy) | Held consolidation current to 2026-05-26, last amended on 2025-06-02; the official consolidation checked 2026-09-25 is current to 2026-09-03 with the same last-amended date, so the held text is unchanged | Canada |  | FREE |
@@ -908,8 +1365,10 @@ without the reference base).
 | Proceeds of Crime (Money Laundering) and Terrorist Financing Act (PCMLTFA), S.C. 2000, c. 17 (Parts 1-2 extract) | S.C. 2000, c. 17 (consolidated, current to 2026-06-17, last amended 2026-03-26; Parts 1-2 extract) | Canada |  | FREE |
 | Quebec Act respecting access to documents held by public bodies and the protection of personal information (CQLR c. A-2.1) | CQLR c. A-2.1, consolidated | Canada (Quebec) |  | FREE |
 | Quebec Act respecting health and social services information (CQLR c. R-22.1) | CQLR c. R-22.1, consolidated | Canada (Quebec) |  | FREE |
-| Quebec Act respecting the protection of personal information in the private sector, CQLR c. P-39.1 (as amended by Law 25) | P-39.1 as amended by Law 25; all provisions in force (final phase 2024-09-22); LegisQuebec consolidation updated to 2026-04-01 (PDF page footers) | Canada | https://www.legisquebec.gouv.qc.ca/fr/document/lc/p-39.1 | FREE |
+| Quebec Act respecting the protection of personal information in the private sector, CQLR c. P-39.1 (as amended by Law 25) | P-39.1 as amended by Law 25; LegisQuebec consolidation updated to October 15, 2026; "This document has official status" (page 1) | Canada |  | FREE |
+| Quebec Act to establish a legal framework for information technology, CQLR c. C-1.1 | LegisQuebec consolidation updated to October 15, 2026; "This document has official status" (page 1) | Canada |  | FREE |
 | Quebec Règlement sur l'anonymisation des renseignements personnels (A-2.1, r. 0.1) | Règlement sur l'anonymisation des renseignements personnels (A-2.1, r. 0.1), sections I to III, arts. 1 to 10; in force 30 May 2024 (D. 783-2024, 2024 G.O. 2, 2847); consolidation à jour au 2026-03-01 per the acquisition. A re-fetch attempt was blocked (legisquebec.gouv.qc.ca JS-gated, HTTP 403 on 2026-07-16); acquired and recorded 2026-07-16. | Canada |  | FREE |
+| Regulation 31-103 respecting Registration Requirements, Exemptions and Ongoing Registrant Obligations | Last amendment in force on July 4, 2026 | Canada (Quebec) |  | FREE |
 | Saskatchewan Freedom of Information and Protection of Privacy Act (SS 1990-91, c F-22.01), consolidation | Publications Saskatchewan consolidation, amendments through 2024, c 4 | Canada |  | FREE |
 | Saskatchewan Health Information Protection Act (SS 1999, c H-0.021), consolidation | Publications Saskatchewan consolidation, amendments through 2024, c 4 | Canada |  | FREE |
 | Saskatchewan Local Authority Freedom of Information and Protection of Privacy Act (SS 1990-91, c L-27.1), consolidation | Publications Saskatchewan consolidation, amendments through 2024, c 4 | Canada |  | FREE |
@@ -919,11 +1378,20 @@ without the reference base).
 | Saudi Arabia Personal Data Protection Law (Royal Decree M/19 of 2021, as amended by M/148 of 2023), English translation (SDAIA) | Royal Decree M/19 (2021) as amended by M/148 (27 Mar 2023) | Saudi Arabia |  | FREE |
 | Singapore Personal Data Protection Act 2012 (2020 Revised Edition) |  | Singapore |  | FREE |
 | South Africa Protection of Personal Information Act 4 of 2013 (POPIA) |  | South-Africa |  | FREE |
-| South Korea Framework Act on AI Development and Establishment of Trust (AI Basic Act, 2025) (English translation) | AI Basic Act, effective 22 Jan 2026 (CSET English translation) | South Korea |  | FREE |
-| South Korea Personal Information Protection Act, English translation (KLRI), as amended by Act No. 19234 (Mar. 14, 2023) | KLRI English service, text including Act No. 19234 (Mar. 14, 2023) and provisions with enforcement dates to Mar. 15, 2024 | South Korea |  | FREE |
+| South Korea Enforcement Decree of the Framework Act on AI Development and Establishment of Trust (AI Basic Act), Korean text (law.go.kr), Presidential Decree No. 36580 (Aug. 18, 2026), enforcement date 2026-08-20 | [시행 2026. 8. 20.] [대통령령 제36580호, 2026. 8. 18., 타법개정] (page header) | South Korea | https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=288781&efYd=20260820&chrClsCd=010202&urlMode=lsInfoP&viewCls=lsInfoR&ancYnChk=0 | FREE |
+| South Korea Enforcement Decree of the Framework Act on AI Development and Establishment of Trust (AI Basic Act), Table 1, Criteria and Procedure for Recognizing Measures as Taken (Article 27(5)), Korean text (law.go.kr), Presidential Decree No. 36580 | [별표 1] 이행조치 인정 기준 및 절차(제27조제5항 관련); table to [시행 2026. 8. 20.] [대통령령 제36580호, 2026. 8. 18., 타법개정] | South Korea | https://www.law.go.kr/LSW/flDownload.do?gubun=&flSeq=168105389&bylClsCd=110201 | FREE |
+| South Korea Enforcement Decree of the Framework Act on AI Development and Establishment of Trust (AI Basic Act), Table 2, Criteria for Imposing Administrative Fines (Article 32), Korean text (law.go.kr), Presidential Decree No. 36580 | [별표 2] 과태료의 부과기준(제32조 관련); table to [시행 2026. 8. 20.] [대통령령 제36580호, 2026. 8. 18., 타법개정] | South Korea | https://www.law.go.kr/LSW/flDownload.do?gubun=&flSeq=168105401&bylClsCd=110201 | FREE |
+| South Korea Enforcement Decree of the Personal Information Protection Act, English translation (KLRI), Presidential Decree No. 36671 (Sep. 10, 2026) | [Enforcement Date 11. Sep, 2026.] [Presidential Decree No.36671, 10. Sep, 2026., Partial Amendment] (page header) | South Korea |  | FREE |
+| South Korea Enforcement Decree of the Personal Information Protection Act, Korean text (law.go.kr), Presidential Decree No. 36804 (Nov. 10, 2026) | [시행 2026. 11. 10.] [대통령령 제36804호, 2026. 11. 10., 타법개정] (page header) | South Korea |  | FREE |
+| South Korea Framework Act on AI Development and Establishment of Trust (AI Basic Act), Korean text (law.go.kr), Act No. 21311 (Jan. 20, 2026), enforcement date 2026-07-21 | [시행 2026. 7. 21.] [법률 제21311호, 2026. 1. 20., 일부개정] (page header) | South Korea | https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=282791&efYd=20260721&chrClsCd=010202&urlMode=lsInfoP&viewCls=lsInfoR&ancYnChk=0 | FREE |
+| South Korea Framework Act on AI Development and Establishment of Trust (AI Basic Act, 2025) (English translation of the first version, Act No. 20676; SUPERSEDED, the text in force is Act No. 21311) | AI Basic Act, effective 22 Jan 2026 (CSET English translation) | South Korea |  | FREE |
+| South Korea Personal Information Protection Act, English translation (KLRI), as amended by Act No. 21445 (Mar. 10, 2026) | [Enforcement Date 11. Sep, 2026.] [Act No.21445, 10. Mar, 2026., Partial Amendment] (page header) | South Korea |  | FREE |
+| South Korea Personal Information Protection Act, Korean text (law.go.kr), Act No. 21445 (Mar. 10, 2026), enforcement date 2026-09-11 | [시행 2026. 9. 11.] [법률 제21445호, 2026. 3. 10., 일부개정] (page header) | South Korea |  | FREE |
+| South Korea Personal Information Protection Act, Korean text (law.go.kr), Act No. 21910 (Sep. 8, 2026), enforcement date 2027-03-09 (NOT YET IN FORCE) | [시행 2027. 3. 9.] [법률 제21910호, 2026. 9. 8., 일부개정] (page header) | South Korea |  | FREE |
 | Switzerland Data Protection Ordinance (DPO/OPDo), SR 235.11 (status 1 April 2025) |  | Switzerland |  | FREE |
 | Switzerland Federal Act on Data Protection (FADP/nDSG), SR 235.1 (status 1 September 2023) |  | Switzerland |  | FREE |
 | Switzerland FINMA Circular 2023/1, Operational risks and resilience, banks |  | Switzerland |  | FREE |
+| Tennessee Senate Bill 1580 / House Bill 1470 (114th General Assembly, 2026), Artificial Intelligence Systems Represented as Qualified Mental Health Professionals, as filed (enacted as Public Chapter 647) | Senate Bill 1580 / House Bill 1470 as filed, 114th General Assembly; by the bill page no amendments, Public Chapter 647, effective 1 July 2026 | US | https://www.capitol.tn.gov/Bills/114/Bill/SB1580.pdf | FREE |
 | Thailand Personal Data Protection Act B.E. 2562 (2019), English translation (UNOFFICIAL) |  | Thailand |  | FREE |
 | Tunisia Loi organique 2004-63 relative a la protection des donnees a caractere personnel (FR) |  | Tunisia |  | FREE |
 | Turkey KVKK administrative fine amounts under Law No. 6698 Article 18, revalued for 2017 to 2026 (Turkish) | KVKK announcement published 31 December 2025; table with 2017 to 2026 columns | Turkey |  | FREE |
@@ -935,8 +1403,10 @@ without the reference base).
 | United Kingdom Data (Use and Access) Act 2025 (Commencement No. 6 and Transitional and Saving Provisions) Regulations 2026 (S.I. 2026/82) | Made 29 January 2026 | UK | https://www.legislation.gov.uk/uksi/2026/82/contents | FREE |
 | United Kingdom Data (Use and Access) Act 2025 (Commencement No. 9 and Transitional and Saving Provisions) Regulations 2026 (S.I. 2026/1015) | Made 10 September 2026 | UK |  | FREE |
 | United Kingdom Data Protection Act 2018 (c. 12) |  | UK |  | FREE |
+| United Kingdom Data Protection Act 2018 (c. 12), revised text, version of 30 September 2026 | legislation.gov.uk revised version, latest amendment point 30 September 2026; the page says that it is up to date with all changes known to be in force on or before 25 December 2026 | UK | https://www.legislation.gov.uk/ukpga/2018/12/data.htm?wrap=true | FREE |
+| United Kingdom General Data Protection Regulation (UK GDPR; Regulation (EU) 2016/679 as it applies in the United Kingdom), revised text, version of 30 September 2026 | legislation.gov.uk revised version, latest amendment point 30 September 2026 | UK | https://www.legislation.gov.uk/eur/2016/679 | FREE |
 | United Kingdom General Data Protection Regulation (UK GDPR; retained Regulation (EU) 2016/679), consolidated text | consolidated on legislation.gov.uk as retrieved 2026-09-29, including Data (Use and Access) Act 2025 amendments (for example Articles 12A and 22A-22D, in force 5 February 2026) | UK | https://www.legislation.gov.uk/eur/2016/679/contents | FREE |
-| United Kingdom Privacy and Electronic Communications (EC Directive) Regulations 2003 (S.I. 2003/2426) | As made (2003) | UK |  | FREE |
+| United Kingdom Privacy and Electronic Communications (EC Directive) Regulations 2003 (S.I. 2003/2426) | legislation.gov.uk revised version, point in time 2026-09-30 (dct:valid; DocumentStatus revised; dc:modified 2026-10-01) | UK |  | FREE |
 | United States Illinois HB 3773 (Public Act 103-0804), artificial intelligence in employment | PA 103-0804, effective 1 Jan 2026 | US |  | FREE |
 | United States National Artificial Intelligence Initiative Act of 2020 (codified at 15 U.S.C. Chapter 119) | 15 U.S.C. Chapter 119 (2023 codification) | US |  | FREE |
 | United States TAKE IT DOWN Act, Pub. L. 119-12 (2025) | Pub. L. 119-12, enacted 19 May 2025 | US |  | FREE |
@@ -944,6 +1414,9 @@ without the reference base).
 | Uruguay Decreto N° 414/009 (Reglamentación de la Ley 18.331, protección de datos personales) | Decreto 414/009 (31 August 2009), IMPO consolidated (Documento Actualizado) text; arts. 7 and 8 repealed by Decreto 64/020 (21 February 2020) | Uruguay |  | FREE |
 | Uruguay Ley N° 18.331 de Protección de Datos Personales y Acción de Habeas Data |  | Uruguay |  | FREE |
 | US 32 CFR Part 170, Cybersecurity Maturity Model Certification (CMMC) Program |  | US |  | FREE |
+| US DOJ rule on access to U.S. sensitive personal data and government-related data by countries of concern or covered persons, 28 CFR Part 202 | 28 CFR Part 202, eCFR state of 22 December 2026 | US | https://www.ecfr.gov/api/versioner/v1/full/2026-12-22/ | FREE |
+| US FTC adjustment of civil monetary penalty amounts, 16 CFR 1.98 | 16 CFR 1.98, eCFR state of 22 December 2026 (amounts for penalties assessed after January 17, 2025) | US | https://www.ecfr.gov/api/versioner/v1/full/2026-12-22/ | FREE |
+| US HHS penalty adjustment and table of civil monetary penalties, 45 CFR 102.3 | 45 CFR 102.3, eCFR state of 22 December 2026 (last amendment 91 FR 3666, Jan. 28, 2026) | US | https://www.ecfr.gov/api/versioner/v1/full/2026-12-22/ | FREE |
 | US NYDFS 3 NYCRR Part 504 - Banking Division Transaction Monitoring and Filtering Program Requirements and Certifications (BSA/AML/OFAC) | 3 NYCRR Part 504, unofficial (Westlaw NY-CRR), current through February 15, 2022; effective January 1, 2017 | United States (New York) | https://www.law.cornell.edu/regulations/new-york/3-NYCRR-504.3 | FREE |
 | US NYDFS Cybersecurity Requirements for Financial Services Companies, 23 NYCRR Part 500 (Second Amendment, effective 1 November 2023) |  | US |  | FREE |
 | US Sarbanes-Oxley Act of 2002, Public Law 107-204 |  | US |  | FREE |
@@ -953,9 +1426,16 @@ without the reference base).
 | US TSA Security Directive 1582-21-01E: Enhancing Public Transportation and Passenger Railroad Cybersecurity | SD 1582-21-01E; effective January 16, 2026 through January 15, 2027; cancels and supersedes SD 1582-21-01D; with TSA transmittal memo dated January 9, 2026 | US | https://www.tsa.gov/sd-and-ea | FREE |
 | US TSA Security Directive Pipeline-2021-01G: Enhancing Pipeline Cybersecurity | SD Pipeline-2021-01G; effective January 16, 2026 through January 15, 2027; cancels and supersedes SD Pipeline-2021-01F; with TSA transmittal memo dated January 9, 2026 | US | https://www.tsa.gov/sd-and-ea | FREE |
 | US TSA Security Directive Pipeline-2021-02G: Pipeline Cybersecurity Mitigation Actions, Contingency Planning, and Testing | SD Pipeline-2021-02G; effective May 3, 2026 through May 2, 2027; cancels and supersedes SD Pipeline-2021-02F; with TSA transmittal memo dated May 1, 2026 | US | https://www.tsa.gov/sd-and-ea | FREE |
+| Utah Code, Title 13, Chapter 72a, Artificial Intelligence Applications Relating to Mental Health | Utah Code, chapter 13-72a, effective 7 May 2025, with the amendments of Chapter 95, 2026 General Session | US | https://le.utah.gov/xcode/Title13/Chapter72A/C13-72a_2025050720250507.pdf | FREE |
+| Utah Code, Title 13, Chapter 72b, Digital Voyeurism Prevention Act | Utah Code, chapter 13-72b, effective 1 January 2027, enacted by Chapter 352, 2026 General Session | US |  | FREE |
+| Utah Code, Title 13, Chapter 72c, Digital Content Provenance Standards Act | Utah Code, chapter 13-72c, effective 1 January 2027, enacted by Chapter 352, 2026 General Session | US |  | FREE |
+| Utah Code, Title 13, Chapter 77, Generative Artificial Intelligence, Consumer Disclosures and Enforcement | Utah Code, chapter 13-77, effective 7 May 2025, with the amendments of Chapter 95, 2026 General Session | US |  | FREE |
 | Vietnam Decree No. 356/2025/ND-CP on Personal Data Protection (unofficial English translation) | Decree 356/2025/ND-CP, dated 2025-12-31, in force 2026-01-01 (Art 42(1)); implements PDPL 91/2025; unofficial English translation by THU VIEN PHAP LUAT, per the document's last page (recorded as QTSC until 2026-10-06); Vietnamese original authoritative | Vietnam |  | FREE |
 | Vietnam Law on Personal Data Protection No. 91/2025/QH15 (unofficial English translation) | Law 91/2025/QH15, passed 2025-06-26, in force 2026-01-01 (Art 38(1)); unofficial English translation (DPO-India); Vietnamese original authoritative | Vietnam |  | FREE |
 | Virginia Consumer Data Protection Act (VCDPA), Code of Virginia Title 59.1 Chapter 53 |  | US |  | FREE |
+| Virginia Consumer Data Protection Act, Code of Virginia Title 59.1 Chapter 53, text as shown on 25 December 2026 | Code of Virginia as shown on 25 December 2026; includes Acts 2026, c. 820 (59.1-578(A)(6), precise geolocation data) | US | https://law.lis.virginia.gov/vacodefull/title59.1/chapter53/ | FREE |
+| Washington Engrossed Substitute House Bill 2225, Artificial Intelligence Companion Chatbots, Chapter 168, Laws of 2026 | Chapter 168, Laws of 2026 (certificate of enrollment), 69th Legislature, 2026 Regular Session | US | https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Session%20Laws/House/2225-S.SL.pdf | FREE |
+| Washington My Health My Data Act, chapter 19.373 RCW | chapter 19.373 RCW as published on 2026-12-25 (2023 c 191; no later amendment shown) | US | https://app.leg.wa.gov/RCW/default.aspx?cite=19.373&full=true | FREE |
 | Yukon Access to Information and Protection of Privacy Act (SY 2018, c. 9) | SY 2018 c. 9, consolidated | Canada (Yukon) |  | FREE |
 
 ## Programs (66: 65 free, 1 licensed)
@@ -1029,5 +1509,5 @@ without the reference base).
 | WCO Compendium of Authorized Economic Operator Programmes (2020 edition) |  | World Customs Organization |  | FREE |
 | WCO SAFE Framework of Standards (2025 edition) | 2025 edition (dated June 2025, published September 2025); current upstream, confirmed 2026-07-11; 2021 edition retired to .superseded/ | World Customs Organization | https://www.wcoomd.org/-/media/wco/public/global/pdf/topics/facilitation/instruments-and-tools/tools/safe-package/safe-framework-2025_en.pdf | FREE |
 
-**Total: 964 sources (824 free, 140 licensed).**
+**Total: 1444 sources (1049 free, 395 licensed).**
 

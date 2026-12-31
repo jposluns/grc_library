@@ -32465,7 +32465,7 @@ class GateCountConsistencyTests(LinterTestCase):
         # .py/.sh file as a markdown heading and skipped it, so a stale count
         # idiom in a shell comment escaped. The fix scopes the heading /
         # version-history skip to .md files, so a ``.sh`` comment is now
-        # scanned. "0 audit gates" (P2) can never match the canonical count.
+        # scanned. "0 audit gates" can never match the canonical count.
         fixture = self.make_fixture(
             "bad-gate-count-comment.sh",
             "#!/usr/bin/env bash\n"
@@ -49629,7 +49629,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         matrix_code_parse.py PASSIVE F 191fd290f2b3c45e1dacaf979aafb0856c384cdd6f5e2357f502a63b80ca70e5
         measure-regression-timings.py WRITE F 1fca503f14f0629108324b120394fbb6cd21fc8f00e1db21bf3fde01241297be
         nist_csf_reference.py PASSIVE F 4ba36a9172b5e3c4cd873dc1ae2db7425db94310b801c8f343de55b59ee078c7
-        pre-push-guard.sh FIXED F 55651c864f74f8c793c2ee2766266d2120551b690cc1a7961bbf25a146adbb71
+        pre-push-guard.sh FIXED F d63d374bc7c16707aee6625135efdba1c470772357b84e00c825e07ff25c17d8
         pre-push-hook.py TRANSPORT F eb8396b1b42fb5d4f2f4e2d2b36ec54879dabad6a7816619ee7a93317fb3fba0
         preflight-changelog.py NO_FS F 7e3bc54b9e0cd6431e816a5f82abdfdec5250a3608515979f1a6bf9586b8a566
         preflight-version-date.py NO_FS F 31cfe7d03173f406ba0d5b2ff2dfd0fcdf59686c94150aba3a597b3a714e0879
@@ -49646,15 +49646,15 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         safe_fs.py PASSIVE F 13c29f1625ffc04ba289a42a2ba241e2d68a77c9420b114f2a96e58c4b5ad35a
         scan-publication-instruction-content.py OWN F f152776887b7a267a4d75fdae8fdb843ab7ab8a4157aa5dcabceea080d39c514
         skill-verdict-fields.json DATA F 3a9c5b89ed3acc1a7bdbda02b5630379c1ef016fc58b34e4338a485ad3fd4cb8
-        standards-currency-unpinned-baseline.json DATA F 4a970f8ca3047987d039f96b24a05b885db5517928123f34a9bc7f4121b04096
+        standards-currency-unpinned-baseline.json DATA F 90fcf05ace7f2d3bce48dd5d0bb0d57850304f07d82746870a0a599eae6d5e07
         suggest-listing-surfaces.py SKIP F 96527c70ac8dedfbda5a8970c938cb72881f13be9748f0aa3385915d436e3608
         sweep-preflight-exemptions.json DATA F 2c11643eb1082a34c9d2cafed9cf04c6481c3e8322a44f426aa0f55729ad75df
         sweep-preflight-scanner.py NO_FS F 22a025bad915a751523243a6a0dad85e47e97e242368f8ed9b7d8a3a36b6f580
         tail-safe.sh COMMAND F b68f430585a98d3df3febedb6fd044f95d4eb6cd919cbbf2019c645905889700
         todo-number-floor.json DATA F 04d57f011e4db00befe75a085b2b9d46b8dda72fa93c1969b6b193c5d167b7cf
         todo_index_rows.py PASSIVE F 07cb3be1460f59d840df5903065c19888e356db7a3ef2484567142d38bcfb0e4
-        tsc_reference.py PASSIVE F 055179920d91c1e9a4e977ce5d6d3c4d3a72c612243c5774ae7db26a7ab424fb
-        verify-reference-modules.py OWN F 02adbfa6535a15452171a9929678dea441eac6085c491b09a4c643c945cd0e84
+        tsc_reference.py PASSIVE F 4a45f30d6173033dcae68ad3d32d6aa317b54a2f2ada28c6a5e6ae9d1256f01b
+        verify-reference-modules.py OWN F dbaa48160d337b3f966f1ab3a4295e24cd497d724e117b262101d3b8b081457c
     """
 
     # Repository-relative argument-handling dependencies outside .claude/skills/corpus-management/tools/.
@@ -104603,11 +104603,13 @@ class PrePushGuardPassedRunTests(unittest.TestCase):
         head, n = self.changed()
         users = " run_user=test-runner run_euid=1001"
 
+        started = "\nRUN started=yes"
+
         def result(line, added=users):
             return self.answer(head, n, edit_summary=lambda s: s + added,
-                               edit_result=lambda s: s.replace("\n== suite", line + "\n== suite"))
+                               edit_result=lambda s: s.replace("\n== suite", line + "\n== suite"),
+                               edit_verdict=lambda s: s.replace("\nDETAIL", (started if line else "") + "\nDETAIL"))
 
-        started = "\nRUN started=yes"
         with self.subTest("old form"):
             self.assert_accepted(result("", ""))
         with self.subTest("new form"):
@@ -104629,6 +104631,56 @@ class PrePushGuardPassedRunTests(unittest.TestCase):
         self.assert_refused("the summary has another form", self.answer(
             head, n, edit_summary=lambda s: s + users,
             edit_result=lambda s: s.replace("== suite.log\n", "== suite.log\nRUN started=yes\n")))
+
+    def test_two_forms_of_the_verdict_are_accepted_and_no_third(self) -> None:
+        head, n = self.changed()
+        started, form = "RUN started=yes\n", "the verdict has another form"
+
+        def verdict(edit, new=True, **fields):
+            options = {"edit_summary": lambda s: s + " run_user=test-runner run_euid=1001",
+                       "edit_result": lambda s: s.replace("== suite", started + "== suite")} if new else {}
+            return self.answer(head, n, edit_verdict=edit, **options, **fields)
+
+        def placed(line):
+            return lambda s: s.replace("DETAIL", line + "DETAIL")
+
+        with self.subTest("old form"):
+            self.assert_accepted(verdict(None, new=False))
+        with self.subTest("new form"):
+            self.assert_accepted(verdict(placed(started)))
+        # Each answer has the form of the other; one new and one old answer is a third form.
+        with self.subTest("new result, old verdict"):
+            self.assert_refused(form, verdict(None))
+        with self.subTest("old result, new verdict"):
+            self.assert_refused(form, verdict(placed(started), new=False))
+        for line in ("RUN started=no\n", "RUN started=\n", "RUN started=yes \n", " RUN started=yes\n",
+                     "RUN started=yes\r\n", "RUN started=yes x=1\n", "RUN started=yes\r", "x=1\n", "\n",
+                     started + started, started + "RUN started=no\n", "RUN started=no\n" + started,
+                     started + "x=1\n", "x=1\n" + started, started + "\n"):
+            for new in (True, False):
+                with self.subTest(third=line, new=new):
+                    self.assert_refused(form, verdict(placed(line), new))
+        for label, edit in (
+                ("first", lambda s: started + s),
+                ("after DETAIL", lambda s: s.replace("RUNQ", started + "RUNQ")),
+                ("in its place and after DETAIL", lambda s: placed(started)(s).replace("RUNQ", started + "RUNQ")),
+                ("instead of LAST-LINE", lambda s: started + s.split("\n", 1)[1]),
+                ("instead of DETAIL", lambda s: re.sub("DETAIL .*\n", started, s)),
+                ("in the log's last line", lambda s: s.replace("passed.\n", "passed. RUN started=yes\n"))):
+            with self.subTest(place=label):
+                self.assert_refused(form, verdict(edit))
+        # After the status 11 the last line must be the verdict's, so a line behind it is refused before.
+        self.assert_refused("the program (verdict) exited 11)", verdict(lambda s: placed(started)(s) + started))
+        # The other conditions hold for the new form too, and it was seen with the status 11 only.
+        self.assert_refused("the verdict field failed is '36', not '-'", verdict(placed(started), d_failed="36"))
+        self.assert_refused("the verdict field state is 'cancelled', not 'done'",
+                            verdict(placed(started), d_state="cancelled"))
+        self.assert_refused("the run the verdict names is", verdict(
+            lambda s: placed(started)(s).replace("-da08 ", "-da09 ")))
+        self.assert_refused("the status of a verdict with the line RUN started=yes is 0, not 11", verdict(
+            lambda s: placed(started)(s).replace("outcome=noresult reason=legacy-run", "outcome=pass reason=other"),
+            status=0))
+        self.assert_refused("the program (verdict) exited 12)", verdict(placed(started), status=12))
 
     def test_another_tree_or_a_moved_main_is_refused(self) -> None:
         head, n = self.changed()

@@ -2,8 +2,8 @@
 
 **Document Title:** Compliance, Audit, and CAPA Management Policy\
 **Document Type:** Policy\
-**Version:** 1.2.0\
-**Date:** 2026-12-29\
+**Version:** 1.2.1\
+**Date:** 2026-12-31\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/standard-internal-audit.md`](standard-internal-audit.md), [`compliance/procedure-capa.md`](procedure-capa.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), [`compliance/register-global-regulatory-applicability.md`](register-global-regulatory-applicability.md)\
@@ -56,7 +56,7 @@ The policy aligns with **ISO 37301:2021** (Compliance Management Systems), **ISO
 ### 3.5 AI and trade compliance oversight
 3.5.1 The AI Governance Council oversees compliance with AI-related laws, standards, and ethical principles.
 3.5.2 Documentation and audit trails must demonstrate conformity to frameworks such as the EU AI Act (including Article 26 for deployers of high-risk systems) and the OECD AI Principles, and, for Canadian operations, the current Canadian AI instruments, among them the Treasury Board Directive on Automated Decision-Making (binding on federal institutions subject to the Policy on Service and Digital and on agents of Parliament, Directive sections 8.1 and 8.3, for systems in use, developed or procured after 1 April 2020, that make administrative decisions or related assessments about clients, or help to make them, sections 1.2 and 5 and Appendix A; a benchmark for others; for older systems, and for a supplier that delivers automated decisions for such an institution, see section 7.2 of the [AI Compliance Policy](../ai/policy-ai-compliance.md)), the voluntary federal Code of Conduct on Generative AI, and, where it applies, section 8.4 of the Ontario Employment Standards Act, 2000, with O. Reg. 476/24 (disclosure, in public postings for jobs to be performed in Ontario, or partly outside it where that part continues the work in Ontario, that AI is used to screen, assess, or select applicants; employers with 25 or more employees on the day of the posting, as a rule counted together with associated or related businesses under section 4 of that act; for conditions and exceptions, such as employment under federal jurisdiction, see section 3 of that act and the [Canada annex](../ai/jurisdictions/annex-ai-canada.md)). AIDA lapsed and is not in force. For the dates of the EU AI Act, see the [EU annex](../ai/jurisdictions/annex-ai-european-union.md); for U.S. state and municipal laws on AI, see section 7.5 of the [AI Compliance Policy](../ai/policy-ai-compliance.md).\
-3.5.3 Regional trade compliance officers coordinate with the CCO and Internal Audit to ensure that adherence to recognized global supply-chain programs, including **WCO SAFE**, **ISO 28000:2022**, **BASC**, **PIP (Canada)**, **CTPAT (United States)**, **AEO (European Union)**, and equivalent frameworks, is maintained. ISO 28000:2022 is not held in the reference base; confirm its requirements against the standard before treating this attribution as verified. <!-- ref-absence: ISO 28000:2022 -->
+3.5.3 Regional trade compliance officers coordinate with the CCO and Internal Audit to ensure that adherence to recognized global supply-chain programs, including **WCO SAFE**, **ISO 28000:2022**, **BASC**, **PIP (Canada)**, **CTPAT (United States)**, **AEO (European Union)**, and equivalent frameworks, is maintained.
 3.5.4 Audit scope for trade compliance includes verification of cargo integrity, personnel screening, and customs documentation accuracy.
 3.5.5 Findings related to trade compliance are reported quarterly to the **Enterprise Risk Committee** and **Board Audit and Risk Committee**.
 
@@ -118,7 +118,7 @@ The policy aligns with **ISO 37301:2021** (Compliance Management Systems), **ISO
 - **Canada AI governance:** among others, the Treasury Board Directive on Automated Decision-Making (for whom it binds, see 3.5.2), the federal Voluntary Code of Conduct on Generative AI, and section 8.4 of the Ontario Employment Standards Act, 2000, with O. Reg. 476/24 (disclosure, in public postings for jobs to be performed in Ontario, or partly outside it where that part continues the work in Ontario, that AI is used to screen, assess, or select applicants; employers with 25 or more employees on the day of the posting, as a rule counted together with associated or related businesses under section 4 of that act; for conditions and exceptions, such as employment under federal jurisdiction, see section 3 of that act and the [Canada annex](../ai/jurisdictions/annex-ai-canada.md)) (AIDA lapsed at the January 2025 prorogation; not in force)
 - **U.S. state and municipal AI laws:** see section 7.5 of the [AI Compliance Policy](../ai/policy-ai-compliance.md)
 - **U.S. AI executive action:** Executive Order 14110 (Safe, Secure, and Trustworthy AI) was rescinded on 20 January 2025 and superseded by "Removing Barriers to American Leadership in Artificial Intelligence"; retained as historical context, not a current alignment target
-- **Trade and Supply Chain Programs:** WCO SAFE, ISO 28000:2022, BASC, PIP (Canada), CTPAT (U.S.), AEO (EU), and equivalents. ISO 28000:2022 is not held in the reference base; confirm its requirements against the standard before treating this alignment as verified. <!-- ref-absence: ISO 28000:2022 -->
+- **Trade and Supply Chain Programs:** WCO SAFE, ISO 28000:2022, BASC, PIP (Canada), CTPAT (U.S.), AEO (EU), and equivalents.
 
 
 
@@ -126,7 +126,7 @@ The policy aligns with **ISO 37301:2021** (Compliance Management Systems), **ISO
 
 | Control Area | ISO 37301:2021 | ISO 19011:2026 | COBIT 2019 | CSA | NIST | Legal / Regulatory | Trade and Supply Chain Programs |
 |---------------|------------|------------|-------------|------|-------|--------------------|--------------------------------|
-| Compliance governance | Clauses 5 to 6 Leadership | Clause 5 Managing an audit programme | EDM01 Ensured Governance Framework Setting and Maintenance | GRC 01 to 03 | NIST CSF 2.0 Govern | GDPR, PIPEDA | WCO SAFE, ISO 28000:2022, BASC, PIP, CTPAT, AEO. ISO 28000:2022 is not held in the reference base; confirm its requirements against the standard before treating this attribution as verified. <!-- ref-absence: ISO 28000:2022 --> |
+| Compliance governance | Clauses 5 to 6 Leadership | Clause 5 Managing an audit programme | EDM01 Ensured Governance Framework Setting and Maintenance | GRC 01 to 03 | NIST CSF 2.0 Govern | GDPR, PIPEDA | WCO SAFE, ISO 28000:2022, BASC, PIP, CTPAT, AEO |
 | Compliance risk and obligations register | Clauses 6 to 7 Planning | N/A | APO12 linkage | GRC 07 | NIST RMF Prepare | Multi-jurisdiction | WCO SAFE equivalence |
 | Audit planning and execution | Clauses 8 to 9 Operation | Clauses 5 to 6 (audit programme; conducting an audit) | MEA04 Managed Assurance | A&A 01 to 04 | NIST SP 800-53 Rev. 5 CA-2 | AI Act, sectoral laws | WCO SAFE equivalence |
 | Findings and CAPA | Clause 10 Improvement | §6.4 audit findings; §6.7 audit follow-up | MEA01.05 Ensure the implementation of corrective actions | A&A 05, A&A 06 | NIST SP 800-53 Rev. 5 CA-5, CA-7 | CAPA regulations | WCO SAFE equivalence |

@@ -2,7 +2,7 @@
 
 **Document Title:** Network Security and Segmentation Standard\
 **Document Type:** Standard\
-**Version:** 2.2.0\
+**Version:** 2.2.1\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -197,8 +197,6 @@ Sector-specific testing or inspection cadences (for example, sector-mandated tra
 - **Directive on Security Management, Appendix B.** Appendix B sets out mandatory procedures, written as imperatives without a modal verb. B.2.3.6.1 directs the definition and establishment of security zones that keep separation within physical and virtual IT environments, with protection commensurate with the threat, the sensitivity of the information, and the criticality of the services supported; B.2.3.6.2 restricts discrete external connections to departmental networks to the minimum necessary; and B.2.3.6.3 directs the use of encryption and network safeguards to protect the confidentiality of sensitive data sent across public, wireless, or other at-risk networks. These correspond to sections 4, 5, 8.2, and 9 of this standard.
 
 Sector-specific framework alignments (for example, the applicable BASC International Security Standard (6.0.2 or 6.0.3) for trade and customs network security; WCO SAFE Framework for supply chain security; ISO 28000:2022 for supply chain security management) apply where the organization participates in a covered programme; see [`compliance/`](../compliance/).
-
-ISO 28000:2022 is not held in the reference base; confirm its requirements against the standard before treating an ISO 28000 attribution here as verified. <!-- ref-absence: ISO 28000:2022 -->
 
 ---
 

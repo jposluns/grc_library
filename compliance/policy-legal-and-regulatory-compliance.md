@@ -2,8 +2,8 @@
 
 **Document Title:** Legal and Regulatory Compliance Policy\
 **Document Type:** Policy\
-**Version:** 2.1.0\
-**Date:** 2026-12-30\
+**Version:** 2.1.1\
+**Date:** 2026-12-31\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/policy-compliance-and-audit-management.md`](policy-compliance-and-audit-management.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`security/policy-information-security.md`](../security/policy-information-security.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](../supply-chain/framework-supplier-and-cloud-governance.md), [`supply-chain/procedure-supplier-audit.md`](../supply-chain/procedure-supplier-audit.md), [`resilience/procedure-security-incident-reporting-and-escalation.md`](../resilience/procedure-security-incident-reporting-and-escalation.md), [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../privacy/procedure-data-protection-and-privacy-breach-response.md), [`governance/procedure-whistleblower-and-incident-reporting.md`](../governance/procedure-whistleblower-and-incident-reporting.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), [`governance/standard-records-retention-and-destruction.md`](../governance/standard-records-retention-and-destruction.md)\
@@ -27,7 +27,7 @@ It ensures that legal, regulatory, and contractual requirements, including those
 ## 2. Scope
 
 1. **Jurisdictional Coverage**: Applies globally to all organizational entities, subsidiaries, and business operations, including BASC-certified logistics and customs operations.
-2. **Domains of Compliance**: Data protection and privacy; information security, cybersecurity, and business resilience; artificial intelligence, automation, and algorithmic transparency; trade, customs, and supply-chain security (BASC and ISO 28000:2022); sector-specific and contractual compliance. ISO 28000:2022 is not held in the reference base; confirm its requirements against the standard before treating an ISO 28000 attribution here as verified. <!-- ref-absence: ISO 28000:2022 -->
+2. **Domains of Compliance**: Data protection and privacy; information security, cybersecurity, and business resilience; artificial intelligence, automation, and algorithmic transparency; trade, customs, and supply-chain security (BASC and ISO 28000:2022); sector-specific and contractual compliance.
 3. **Applicability**: Applies to all employees, contractors, suppliers, and third parties handling organizational or trade data, including AI systems, logistics networks, customs systems, and cloud services supporting regulated processes.
 
 ---
@@ -159,7 +159,7 @@ For how sector-specific Union legal acts bear on these provisions, see NIS 2 Art
 | COBIT 2019 | MEA03, Managed Compliance With External Requirements; APO12, Managed Risk | Regulatory governance, compliance metrics |
 | CSA CCM v4.1 | GRC-01 to GRC-08: Compliance governance | Control mapping and compliance reporting |
 | ISO/IEC 27001:2022 | Annex A: Information security controls | Security compliance evidence |
-| ISO 28000:2022 | Supply-Chain Security and Resilience | Trade compliance controls; ISO 28000:2022 is not held in the reference base; confirm its requirements against the standard before treating an ISO 28000 attribution here as verified <!-- ref-absence: ISO 28000:2022 --> |
+| ISO 28000:2022 | Clause 4.2.2: Legal, regulatory and other requirements | Trade compliance controls |
 | BASC v6 (2022) | Trade and Customs Compliance | BASC obligations, Chapter reporting |
 | WCO SAFE Framework (2025 edition) | Annex IV (AEO Conditions, Requirements and Benefits), element A (Demonstrated Compliance with Customs Requirements) | Customs compliance and AEO obligations |
 | EU GDPR | Art 33, Data protection | Breach notification, DPA reporting |

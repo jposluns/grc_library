@@ -2,8 +2,8 @@
 
 **Document Title:** Data Classification and Handling Standard\
 **Document Type:** Standard\
-**Version:** 2.1.0\
-**Date:** 2026-12-29\
+**Version:** 2.1.1\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md), [`compliance/register-global-regulatory-applicability.md`](../compliance/register-global-regulatory-applicability.md), [`operations/standard-cloud-security-configuration-baseline.md`](../operations/standard-cloud-security-configuration-baseline.md), [`compliance/public-sector/annex-canada-public-sector-requirements.md`](../compliance/public-sector/annex-canada-public-sector-requirements.md), [`security/roadmap-post-quantum-cryptography.md`](roadmap-post-quantum-cryptography.md)\
@@ -91,7 +91,7 @@ Sector-conditional roles (for example, a sector-conditional compliance role that
 7.3 AI model weights, training scripts, and inference APIs classified as Restricted must reside in secure, access-controlled repositories.
 7.4 Model outputs with potential regulatory or ethical implications (e.g., automated decision logs) must be preserved per the Records Retention Standard.
 7.5 For AI systems supporting a sector programme such as BASC, or customs automation:
-- Training and operational data must comply with the confidentiality controls of the applicable sector programme (for example, BASC) and the organization's trade-data protection requirements and, where the organization operates an ISO 28000:2022 supply-chain security management system, consistent with that system. ISO 28000:2022 is not held in the reference base; confirm its requirements against the standard before treating this attribution as verified. <!-- ref-absence: ISO 28000:2022 -->
+- Training and operational data must comply with the confidentiality controls of the applicable sector programme (for example, BASC) and the organization's trade-data protection requirements and, where the organization operates an ISO 28000:2022 security management system, consistent with that system.
 - AI model audit logs must be tamper-proof and available for customs review.
 
 ---
@@ -147,7 +147,7 @@ Where the organization participates in a sector programme that imposes additiona
 | Encryption | §8.24 | DSS05.02, DSS05.03 | CEK-03, CEK-04, CEK-12 | N/A |
 | Retention and disposal | §8.10 | APO14.09 | DSP-02, DSP-16 | ISO/IEC 27701:2025 Annex A.1.4.8 to A.1.4.9, A.2.4.3 |
 | AI data handling | 5.34 (privacy and protection of PII); 8.11 (data masking) | APO14.08 | DSP-04, DSP-16, DSP-17, LOG-10 | AIDA (lapsed), PIPEDA |
-| Trade data (sector programmes, for example BASC) | N/A | N/A | N/A | Where the organization participates in the programme: BASC Security Standard 6.0.2/6.0.3, ISO 28000:2022. ISO 28000:2022 is not held in the reference base; confirm its requirements against the standard before treating this alignment as verified. <!-- ref-absence: ISO 28000:2022 --> |
+| Trade data (sector programmes, for example BASC) | N/A | N/A | N/A | Where the organization participates in the programme: BASC Security Standard 6.0.2/6.0.3, ISO 28000:2022 |
 
 This standard also aligns with ISO/IEC 27040:2024 (Storage security) for the secure storage, retention, and sanitization of classified data at rest.
 

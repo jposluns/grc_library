@@ -2,7 +2,7 @@
 
 **Document Title:** Latin America Privacy Regulatory Requirements\
 **Document Type:** Annex\
-**Version:** 1.1.0\
+**Version:** 1.2.0\
 **Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -26,7 +26,7 @@ This annex provides an overview of privacy regulatory requirements in key Latin 
 
 ### Argentina
 
-- **Personal Data Protection Act (Law No. 25.326/2000).** Argentina holds an EU adequacy decision. An updated privacy law aligned with GDPR standards is under legislative consideration.
+- **Personal Data Protection Act (Law No. 25.326/2000).** Argentina holds an EU adequacy decision. As a rule, processing needs the free, express, and informed consent of the data subject, in writing or in an equivalent form (Art. 5(1)); Art. 5(2) lists the exceptions, for example data that a contract with the data subject needs. Data files are lawful only when duly registered (Art. 3). This covers public files, and private files that go beyond exclusively personal use (Arts. 21 and 24; Decreto 1558/2001 Arts. 1 and 21). An updated privacy law aligned with GDPR standards is under legislative consideration.
 - **Regulatory authority:** Agencia de Acceso a la Información Pública (AAIP).
 
 ### Mexico
@@ -73,10 +73,10 @@ Most Latin American jurisdictions apply general data protection principles to AI
 
 Where the organization monitors the network and device activity of workers in the Latin American jurisdictions this annex covers (Argentina, Mexico, Colombia, Chile, Peru, and Ecuador), the processing of their personal data is governed by each jurisdiction's general data protection law and, operationally, by the Workforce Network Monitoring Policy ([`security/policy-workforce-network-monitoring.md`](../../security/policy-workforce-network-monitoring.md)) and its supporting suite. None of these laws carries a dedicated employee-monitoring regime; monitoring is subject to the general principles, and the position varies by country, so adopters verify per jurisdiction.
 
-- **The region varies; verify per country.** Each jurisdiction applies its own lawful-basis, notice, and data-subject-rights framework to workforce monitoring, and several are in transition. Argentina applies Law 25.326 (its AAIP guidance on automated processing is cited illustratively and is confirmed by adopters against current AAIP publications); Colombia applies Statutory Law 1581/2012, with authorization as the rule and the rights of its Article 8, enforced by the SIC; Chile's Law 19.628, as amended by Law 21.719 since 1 December 2026, has GDPR-style automated-decision and lawful-basis provisions that apply to monitoring; Peru applies Law 29733. Mexico's private-sector position is worked in the dedicated [`Mexico privacy annex`](annex-privacy-mexico.md), and Ecuador's in the dedicated [`Ecuador privacy annex`](annex-privacy-ecuador.md), which this overview defers to.
+- **The region varies; verify per country.** Each jurisdiction applies its own lawful-basis, notice, and data-subject-rights framework to workforce monitoring, and several are in transition. Argentina applies Law 25.326, with consent as the rule and the exceptions of its Article 5(2) (its AAIP guidance on automated processing is cited illustratively and is confirmed by adopters against current AAIP publications); Colombia applies Statutory Law 1581/2012, with authorization as the rule and the rights of its Article 8, enforced by the SIC; Chile's Law 19.628, as amended by Law 21.719 since 1 December 2026, has GDPR-style automated-decision and lawful-basis provisions that apply to monitoring; Peru applies Law 29733. Mexico's private-sector position is worked in the dedicated [`Mexico privacy annex`](annex-privacy-mexico.md), and Ecuador's in the dedicated [`Ecuador privacy annex`](annex-privacy-ecuador.md), which this overview defers to.
 - **Brazil's legitimate-interest position (cross-reference).** For workers in Brazil, the LGPD supplies ten lawful bases (Article 7), including legitimate interest, and a controller relying on legitimate interest for monitoring conducts a balancing test and may be required by the ANPD to provide a data protection impact assessment (Articles 10 and 38). The Brazil-specific analysis is in the [`Brazil privacy annex`](annex-privacy-brazil.md); this annex does not restate it.
 - **Purpose stated separately from basis; consent treated cautiously in employment.** Across the region, a legitimate security aim states the purpose the monitoring serves but does not by itself supply the lawful footing, and the corpus treats employment consent as presumptively not freely given; the necessity, proportionality, and balancing analysis is worked in the [Legitimate Interest Assessment for Employment Monitoring Annex](../annex-legitimate-interest-employment-monitoring.md), adapted to each jurisdiction's basis.
-- **Notice, consultation, telemetry, and presence.** Advance notice of the nature, purpose, and scope of monitoring is provided using the [Employee Monitoring Notice Template](../template-employee-monitoring-notice.md); where a representative-body or collective duty applies, it is determined through the [Works Council and Employee Representative Consultation Procedure](../procedure-works-council-and-employee-representative-consultation.md); connection metadata is governed by the [Network Telemetry and DPI Controls Standard](../standard-network-telemetry-and-dpi-controls.md) and presence signals by the [Presence Inference Limitations Standard](../standard-presence-inference-limitations.md). Monitoring signals do not drive automated employment decisions.
+- **Notice, consultation, telemetry, and presence.** Advance notice of the nature, purpose, and scope of monitoring is provided using the [Employee Monitoring Notice Template](../template-employee-monitoring-notice.md), completed with what the law of the country asks for, since the template has no block for these countries; where a representative-body or collective duty applies, it is determined through the [Works Council and Employee Representative Consultation Procedure](../procedure-works-council-and-employee-representative-consultation.md); connection metadata is governed by the [Network Telemetry and DPI Controls Standard](../standard-network-telemetry-and-dpi-controls.md) and presence signals by the [Presence Inference Limitations Standard](../standard-presence-inference-limitations.md). Monitoring signals do not drive automated employment decisions.
 
 ---
 
@@ -84,11 +84,11 @@ Where the organization monitors the network and device activity of workers in th
 
 | Jurisdiction | Transfer Mechanism |
 |---|---|
-| Argentina | Prohibited to countries without adequate protection, subject to the Ley 25.326 Art. 12 exceptions (international judicial cooperation; medical-data exchange; banking/securities transfers; international treaties; intelligence cooperation) |
+| Argentina | Prohibited to countries without adequate protection, subject to the Ley 25.326 Art. 12 exceptions (international judicial cooperation; medical-data exchange; banking/securities transfers; international treaties; intelligence cooperation), or with the express consent of the data subject to the transfer (Decreto 1558/2001 Art. 12) |
 | Mexico | LFPDPPP (2025) transfer provisions (Articles 35 and 36); privacy-notice disclosure and consent |
 | Colombia | Prohibited to countries without adequate protection (Ley 1581 Art. 26). Exceptions: the express and unequivocal authorization of the data subject, and the other cases of Article 26; for a case outside them, a declaration of conformity of the SIC; Binding Corporate Rules (Normas Corporativas Vinculantes, Decreto 1074/2015 art. 2.2.2.25.7) for intra-group transfers outside Colombia |
 | Chile | Law 19.628 as amended by Law 21.719, since 2026-12-01 (Arts. 27 and 28): adequate country; adequate safeguards, including Binding Corporate Rules approved by the Agencia; compliance model or certification; listed cases for a specific, non-habitual transfer; authorization by the Agencia for a particular case. No general transfer regime until 2026-11-30 |
-| Peru | Cross-border flow requires a sufficient (adequate) level of protection (Ley 29733 Art. 11); absent adequacy, the exporter guarantees compliance, subject to the Art. 15 exceptions (including consent), with the Reglamento's appropriate-guarantee/model-clause and registration requirements |
+| Peru | Cross-border flow requires a sufficient (adequate) level of protection (Ley 29733 Art. 11); absent adequacy, the exporter guarantees compliance, subject to the Art. 15 exceptions (including consent), with the appropriate-guarantee, model-clause, and registration requirements of the Reglamento (DS 016-2024-JUS Arts. 18 to 21) |
 | Ecuador | Adequacy resolution of the Autoridad de Protección de Datos Personales (LOPDP Art. 56); absent adequacy, adequate guarantees in a binding legal instrument that contains the statutory standards and those the Authority sets, including Authority-approved Binding Corporate Rules (Arts. 57 and 58); otherwise prior Authority authorization (Art. 59), subject to the Art. 60 exceptional cases (including explicit consent after the data subject is informed of the risks); prior registration in the Registro Nacional |
 
 ---
@@ -97,9 +97,9 @@ Where the organization monitors the network and device activity of workers in th
 
 | Jurisdiction | Regulator | Penalty Regime |
 |---|---|---|
-| Argentina | AAIP | Fines under Law 25.326; updated enforcement under anticipated new law |
+| Argentina | AAIP | Warning, suspension, fine, or closure or cancellation of the file (Law 25.326 Art. 31(1)). The law itself names fines of ARS 1,000 to 100,000; whether later rules set other amounts is not verified |
 | Mexico | Secretaría Anticorrupción y Buen Gobierno | Fines up to 320,000 UMA, up to twofold for sensitive-data infringements |
-| Colombia | SIC | Fines up to 2,000 monthly minimum legal wages (approx. USD 600,000) |
+| Colombia | SIC | Fines up to 2,000 monthly minimum legal wages; suspension of the processing for up to six months; temporary closure if the defects are not cured; immediate and final closure of an operation that involves sensitive data (Ley 1581 Art. 23) |
 | Chile | Agencia de Protección de Datos Personales (since 2026-12-01); civil courts (juez de letras en lo civil) for events up to 2026-11-30 | Administrative fines up to 5,000, 10,000, or 20,000 UTM by gravity, higher on repetition (Law 19.628 as amended, Art. 35); for events up to 2026-11-30, court-imposed fines of 1-10, 10-50, or 2-50 UTM (former Art. 16) |
 | Peru | DGTAIPD (MINJUS) | Fines up to 100 UIT for very serious violations (serious to 50 UIT); UIT is set annually, so convert to the current sol value |
 | Ecuador | Autoridad de Protección de Datos Personales | Fines on private-law entities and public companies of 0.1% to 0.7% (minor) and 0.7% to 1% (serious) of the prior financial year's business volume (LOPDP Arts. 71 and 72) |

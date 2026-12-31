@@ -6,12 +6,12 @@ redistributed. Imported by ``lint-matrix-control-codes.py`` (the central matrix'
 "AICPA TSC 2017" column, gate 49) and ``verify-reference-modules.py`` (the parity aid).
 
 Provenance: transcribed from the held copy
-``frameworks/AICPA/AICPA-TSP-100-2017-Trust-Services-Criteria-revised-POF-2022-clean--full-text.md``
-in the reference base (2017 criteria with the March 2020 updates); each series comment
-names the extract line where each criterion begins. The 2022 revision updated the
-points of focus, not the criteria (the held AICPA SOC 2 guide, AAG-SOP22E, states that the
-points-of-focus revisions do not alter the 2017 criteria), so the identifiers are
-unchanged by it. The privacy
+``frameworks/AICPA/AICPA-TSP-100-2017-Trust-Services-Criteria-with-revised-points-of-focus-2022--full-text.md``
+in the reference base (2017 criteria with revised points of focus, 2022); each series
+comment names the extract line where each criterion begins. The 2022 revision changed the
+points of focus, not the criteria (its Notice to Readers and the held AICPA SOC 2 guide,
+AAG-SOP22E, both say so), so the identifiers are those of the older version with the March
+2020 updates, which the reference base keeps as a superseded edition. The privacy
 group headings P1.0 to P8.0 name groups of criteria and are NOT criteria.
 
 61 criteria: CC 33 (common criteria, common to all five categories), A 3
@@ -31,30 +31,30 @@ TSC_CATEGORIES: dict[str, str] = {
 }
 
 TSC_CRITERIA: frozenset[str] = frozenset((
-    "CC1.1", "CC1.2", "CC1.3", "CC1.4", "CC1.5",             # 474, 520, 565, 622, 684
-    "CC2.1", "CC2.2", "CC2.3",                                # 732, 763, 858
-    "CC3.1", "CC3.2", "CC3.3", "CC3.4",                       # 962, 1071, 1144, 1194
-    "CC4.1", "CC4.2",                                         # 1246, 1307
-    "CC5.1", "CC5.2", "CC5.3",                                # 1335, 1379, 1420
-    "CC6.1", "CC6.2", "CC6.3", "CC6.4",                       # 1463, 1532, 1565, 1601
-    "CC6.5", "CC6.6", "CC6.7", "CC6.8",                       # 1627, 1650, 1687, 1718
-    "CC7.1", "CC7.2", "CC7.3", "CC7.4", "CC7.5",             # 1761, 1804, 1842, 1892, 1984
-    "CC8.1",                                                  # 2028
-    "CC9.1", "CC9.2",                                         # 2135, 2166
-    "A1.1", "A1.2", "A1.3",                                   # 2262, 2295, 2361
-    "C1.1", "C1.2",                                           # 2386, 2408
-    "PI1.1", "PI1.2", "PI1.3", "PI1.4", "PI1.5",             # 2438, 2502, 2526, 2563, 2593
-    "P1.1",                                                   # 2633
-    "P2.1",                                                   # 2686
-    "P3.1", "P3.2",                                           # 2744, 2776
-    "P4.1", "P4.2", "P4.3",                                   # 2805, 2823, 2844
-    "P5.1", "P5.2",                                           # 2878, 2918
-    "P6.1", "P6.2", "P6.3", "P6.4", "P6.5", "P6.6", "P6.7",   # 2953, 2994, 3011, 3029, 3060, 3085, 3107
-    "P7.1",                                                   # 3139
-    "P8.1",                                                   # 3161
+    "CC1.1", "CC1.2", "CC1.3", "CC1.4", "CC1.5",             # 576, 636, 684, 752, 816
+    "CC2.1", "CC2.2", "CC2.3",                                # 878, 959, 1066
+    "CC3.1", "CC3.2", "CC3.3", "CC3.4",                       # 1183, 1311, 1388, 1440
+    "CC4.1", "CC4.2",                                         # 1500, 1566
+    "CC5.1", "CC5.2", "CC5.3",                                # 1594, 1640, 1683
+    "CC6.1", "CC6.2", "CC6.3", "CC6.4",                       # 1732, 1848, 1878, 1917
+    "CC6.5", "CC6.6", "CC6.7", "CC6.8",                       # 1949, 1977, 2008, 2045
+    "CC7.1", "CC7.2", "CC7.3", "CC7.4", "CC7.5",             # 2091, 2129, 2173, 2245, 2348
+    "CC8.1",                                                  # 2399
+    "CC9.1", "CC9.2",                                         # 2539, 2571
+    "A1.1", "A1.2", "A1.3",                                   # 2688, 2716, 2797
+    "C1.1", "C1.2",                                           # 2824, 2850
+    "PI1.1", "PI1.2", "PI1.3", "PI1.4", "PI1.5",             # 2883, 2952, 2976, 3016, 3053
+    "P1.1",                                                   # 3105
+    "P2.1",                                                   # 3175
+    "P3.1", "P3.2",                                           # 3235, 3276
+    "P4.1", "P4.2", "P4.3",                                   # 3300, 3318, 3346
+    "P5.1", "P5.2",                                           # 3376, 3425
+    "P6.1", "P6.2", "P6.3", "P6.4", "P6.5", "P6.6", "P6.7",   # 3473, 3507, 3531, 3549, 3584, 3608, 3630
+    "P7.1",                                                   # 3670
+    "P8.1",                                                   # 3692
 ))
 
-# Privacy group headings (2631, 2684, 2742, 2803, 2876, 2951, 3137, 3159): not criteria.
+# Privacy group headings (3103, 3173, 3233, 3298, 3374, 3471, 3668, 3690): not criteria.
 TSC_GROUP_HEADINGS: frozenset[str] = frozenset(f"P{n}.0" for n in range(1, 9))
 
 

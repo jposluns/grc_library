@@ -2,7 +2,7 @@
 
 **Document Title:** Master Project Specification\
 **Document Type:** Specification\
-**Version:** 1.7.20\
+**Version:** 1.7.21\
 **Date:** 2026-12-31\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Chief Risk Officer\
@@ -389,7 +389,7 @@ When referencing standards and frameworks, the AI must only reference publicly r
 - NEEC: Nuevo Esquema de Empresas Certificadas (Mexico)
 - OEA: Operador Econômico Autorizado (Brazil)
 - WCO SAFE Framework of Standards
-- ISO 28000:2022: Supply chain security management systems
+- ISO 28000:2022: Security and resilience, Security management systems, Requirements
 
 ### Resilience and operational technology
 

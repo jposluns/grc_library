@@ -2,8 +2,8 @@
 
 **Document Title:** Approved Key-Agreement Protocols Register\
 **Document Type:** Register\
-**Version:** 0.2.1\
-**Date:** 2026-12-29\
+**Version:** 0.3.0\
+**Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Security Officer\
 **Related Documents:** [`security/procedure-cryptographic-key-operations.md`](procedure-cryptographic-key-operations.md), [`security/framework-cryptographic-key-lifecycle.md`](framework-cryptographic-key-lifecycle.md), [`security/policy-encryption-and-key-management.md`](policy-encryption-and-key-management.md), [`operations/register-asset-inventory.md`](../operations/register-asset-inventory.md), [`security/roadmap-post-quantum-cryptography.md`](roadmap-post-quantum-cryptography.md)\
@@ -24,7 +24,7 @@ This register lists the protocols that may be approved protocols, within which t
 
 ## Scope
 
-The register covers protocols in which peers agree keys through an ephemeral key agreement. Listing a protocol does not approve any algorithm, key length, or cipher suite; those remain governed by the [Encryption and Key Management Policy](policy-encryption-and-key-management.md) and the framework, section 2.
+The register covers protocols in which peers agree keys through an ephemeral key agreement. Listing a protocol does not approve any algorithm, key length, or cipher suite; those remain governed by the [Encryption and Key Management Policy](policy-encryption-and-key-management.md) and the framework, section 2. This also holds for finite-field Diffie-Hellman (DH, DHE), which the rows for TLS 1.3, SSH 2.0, and IPsec with IKEv2 name: no approval is recorded for it, and the Key exchange row in section 7 of the [Developer Security Requirements](../dev-security/standard-developer-security-requirements.md) does not allow it.
 
 ---
 

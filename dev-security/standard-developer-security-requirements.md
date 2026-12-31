@@ -2,7 +2,7 @@
 
 **Document Title:** Developer Security Requirements\
 **Document Type:** Standard\
-**Version:** 3.1.0\
+**Version:** 3.2.0\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
@@ -148,15 +148,13 @@ Secret rotation must work without a code deployment. Hard-coded secrets that req
 | --- | --- | --- |
 | Symmetric encryption | Only the algorithms, keys, and cryptographic modules that rule 4.7.2 of the [Information Security Policy](../security/policy-information-security.md) allows for the use may be used; that rule also governs exceptions. **Stored data:** AES-256-GCM or, within the limits of the At Rest row in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md), AES-256 in XTS mode for whole disks and volumes and AES-256 in KW or KWP mode for wrapping keys. For single files, XTS is allowed only in the encryption built into a managed phone or tablet, as "Phones and tablets" in that section sets. XTS alone is not enough for AI and model data, or for payment card numbers on non-removable media. **Memory encryption built into hardware:** as the In Use row of that section sets. **Everything else, data in transit included:** AES-256-GCM, or ChaCha20-Poly1305 or AES-128-GCM where section 6 of that policy permits it; a protocol that this library approves or requires uses only the authenticated suites that it defines, with approved algorithms. **GCM:** the same initialization vector must never be used twice with one key, and the limits of NIST SP 800-38D (2007) apply for the length of one encryption (section 5.2.1.1) and the number of encryptions with one key (section 8.3). A system bound by the Australian ISM (June 2025) uses only AES-256, in every case (rule 4.7.2) | Any other mode without authentication; a home-made combination of a cipher and a message authentication code; DES, 3DES, RC4, Blowfish |
 | Asymmetric encryption | New keys and certificates: RSA-4096, EC P-384 or stronger. RSA-2048 and EC P-256 keys and certificates already in use stay acceptable until they are retired, as the Asymmetric encryption row in section 6 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets | New keys and certificates below RSA-4096 or EC P-384; in existing systems, anything below RSA-2048 or EC P-256 |
-| Key exchange | ECDHE, DHE (DH group ≥ 3072 bits, private exponent ≥ 256 bits) (approved protocols: [Approved Key-Agreement Protocols Register](../security/register-approved-key-agreement-protocols.md)) | Static RSA, DH < 3072 |
+| Key exchange | ECDHE (approved protocols: [Approved Key-Agreement Protocols Register](../security/register-approved-key-agreement-protocols.md)) | Static RSA; finite-field Diffie-Hellman (DH, DHE) |
 | Hashing (integrity) | SHA-512, BLAKE2b-512 (an externally mandated digest format keeps its own algorithm for interoperability only, per the Encryption and Key Management Policy) | MD5, SHA-1 |
 | Message authentication | HMAC-SHA-512, HMAC-SHA-384, or KMAC256, with keys of at least 256 bits; another algorithm, such as HS256 for a JWT, only where an external interface mandates it, and only within that interface; existing HMAC-SHA-256 keys move to an approved algorithm at their next rotation (Message authentication row in section 6 of that policy) | A plain hash used in place of a message authentication code |
 | Post-quantum algorithms | ML-KEM, ML-DSA, and SLH-DSA, as the Post-quantum cryptography row in section 6 of that policy and the roadmap that it names set | A key combiner of one's own design |
 | Password hashing | Argon2id (preferred), scrypt or PBKDF2-HMAC (SHA-512 or SHA-256), each only under the conditions and minimum parameters in the Password-based encryption row of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md), section 6 | bcrypt in new systems, and in existing systems after the deadline in that row; PBKDF2 with SHA-1; MD5, SHA-1, SHA-256 or any other general-purpose hash used alone, salted or not; plain text |
 | Data in transit | TLS 1.3 (or stronger), SSH 2.0 (or stronger), or IPsec, as the In Transit row in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets | SSL, TLS 1.0, TLS 1.1, TLS 1.2 |
 | Certificate signing | SHA-256 RSA or ECDSA | SHA-1 |
-
-The DHE entry in the Key exchange row targets at least 128-bit security strength (NIST SP 800-57 Part 1 Rev. 5, Table 2: L = 3072, N = 256).
 
 The [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) holds the rules; where this table says less or something else, the policy decides. Two of its rules in section 5.1 bind every developer. Keys are generated only in a cryptographic module that the section accepts. A new implementation must not hard-code an algorithm or parameter set: the algorithm can be replaced by configuration, without a change of the code.
 
@@ -276,7 +274,7 @@ Reference adversarial test frameworks include OWASP LLM Top 10 and MITRE ATLAS.
 - Data minimization is required everywhere; in many places the law asks for it too, for example PIPEDA and Quebec Law 25 where they apply.
 - Production data must not be copied to Test or Dev. Documented data masking or synthetic data generation is required.
 - Log files must not contain unmasked personal data.
-- Data retention periods must be implemented in application logic. Delete or anonymize at end of retention period. Refer to the data retention schedule register.
+- Data retention periods must be implemented in application logic. Delete or anonymize at end of retention period. For training data, making them anonymous counts as deletion only on the condition in section 9 of the [Records Retention and Destruction Standard](../governance/standard-records-retention-and-destruction.md). Refer to the data retention schedule register.
 
 *CCM: DSP-15, DSP-16*
 

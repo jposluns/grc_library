@@ -2,7 +2,7 @@
 
 **Document Title:** Penetration Testing and Red Team Standard\
 **Document Type:** Standard\
-**Version:** 2.1.0\
+**Version:** 2.2.0\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -148,6 +148,7 @@ The same Regulation sets further rules for the testers and for each phase of the
 2. Year-over-year trend analysis (finding counts by severity, repeat findings, time-to-remediation) is presented to the CISO and CIO annually.
 3. Repeat findings, vulnerabilities identified in a prior engagement that remain unremediated or have recurred, are escalated to the CIO and treated as at least High, regardless of their CVSS score. A shorter deadline that already applies, for example for a Critical finding, stays.
 4. The CISO reviews the programme scope annually to ensure that emerging attack surfaces (new services, acquired systems, cloud workload growth) are incorporated.
+5. After each test, the testers and the SOC compare the techniques used with what the SOC saw. The SOC puts each gap into its detection rules. For a TLPT, this waits until section 8.1 allows it.
 
 ---
 

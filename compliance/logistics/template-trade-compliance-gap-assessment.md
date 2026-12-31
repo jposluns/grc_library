@@ -2,8 +2,8 @@
 
 **Document Title:** Trade Compliance Programme Gap Assessment Template\
 **Document Type:** Template\
-**Version:** 1.0.10\
-**Date:** 2026-11-14\
+**Version:** 1.0.11\
+**Date:** 2026-12-31\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/logistics/README.md`](README.md), [`compliance/logistics/annex-logistics-sector-requirements.md`](annex-logistics-sector-requirements.md), [`compliance/logistics/register-ctpat-united-states-it-controls.md`](register-ctpat-united-states-it-controls.md), [`compliance/logistics/register-pip-canada-controls.md`](register-pip-canada-controls.md), [`compliance/logistics/register-basc-it-responsibilities.md`](register-basc-it-responsibilities.md), [`compliance/logistics/annex-aeo-united-kingdom-cybersecurity.md`](annex-aeo-united-kingdom-cybersecurity.md), [`compliance/logistics/procedure-aeo-united-kingdom-self-assessment.md`](procedure-aeo-united-kingdom-self-assessment.md), [`compliance/policy-compliance-and-audit-management.md`](../policy-compliance-and-audit-management.md), [`compliance/procedure-capa.md`](../procedure-capa.md), [`supply-chain/matrix-supply-chain-security-programme-alignment.md`](../../supply-chain/matrix-supply-chain-security-programme-alignment.md)\
@@ -45,7 +45,7 @@ Complete the following fields for each gap assessment.
 | | ☐ BASC (Latin America) |
 | | ☐ NEEC (Mexico to SAT) |
 | | ☐ OEA (Brazil to RFB) |
-| | ☐ ISO 28000:2022 Supply Chain Security Management. ISO 28000:2022 is not held in the reference base; confirm its requirements against the standard before treating this attribution as verified. <!-- ref-absence: ISO 28000:2022 --> |
+| | ☐ ISO 28000:2022 Security Management Systems |
 | **Assessment Scope** | *(describe the supply chain segments, facilities, and operations included)* |
 | **Assessor(s)** | *(role titles)* |
 | **Review Date** | |
@@ -57,11 +57,11 @@ Complete the following fields for each gap assessment.
 
 | Requirement Area | Programme Source | Current Control or Evidence | Gap Description | Gap Severity | Remediation Action | Target Date | Owner |
 |---|---|---|---|---|---|---|---|
-| Written security policy covering supply chain operations | CTPAT; PIP; AEO-S; BASC | [`compliance/policy-compliance-and-audit-management.md`](../policy-compliance-and-audit-management.md) | | | | | |
-| Designated security management responsibility | CTPAT; PIP; AEO-S | Role defined in security policy | | | | | |
-| Internal security audit or self-assessment | AEO-S; CTPAT | [`compliance/logistics/procedure-aeo-united-kingdom-self-assessment.md`](procedure-aeo-united-kingdom-self-assessment.md) | | | | | |
+| Written security policy covering supply chain operations | CTPAT; PIP; AEO-S; BASC; ISO 28000:2022 (5.2) | [`compliance/policy-compliance-and-audit-management.md`](../policy-compliance-and-audit-management.md) | | | | | |
+| Designated security management responsibility | CTPAT; PIP; AEO-S; ISO 28000:2022 (5.3) | Role defined in security policy | | | | | |
+| Internal security audit or self-assessment | AEO-S; CTPAT; ISO 28000:2022 (9.2: internal audits at planned intervals) | [`compliance/logistics/procedure-aeo-united-kingdom-self-assessment.md`](procedure-aeo-united-kingdom-self-assessment.md) | | | | | |
 | Security governance committee or forum | AEO-S; BASC | | | | | | |
-| Annual management review of security programme | ISO 28000:2022; AEO-S. ISO 28000:2022 is not held in the reference base; confirm its requirements against the standard before treating this attribution as verified. <!-- ref-absence: ISO 28000:2022 --> | | | | | | |
+| Annual management review of security programme | ISO 28000:2022 (9.3: at planned intervals; once a year is the organization's own rule); AEO-S | | | | | | |
 
 ---
 
@@ -83,7 +83,7 @@ Complete the following fields for each gap assessment.
 | Requirement Area | Programme Source | Current Control or Evidence | Gap Description | Gap Severity | Remediation Action | Target Date | Owner |
 |---|---|---|---|---|---|---|---|
 | Pre-employment background screening | CTPAT; PIP; AEO-S; BASC | | | | | | |
-| Security awareness and training at hire | CTPAT; PIP; AEO-S; BASC | [`governance/framework-human-capital-and-ethical-conduct.md`](../../governance/framework-human-capital-and-ethical-conduct.md) | | | | | |
+| Security awareness and training at hire | CTPAT; PIP; AEO-S; BASC; ISO 28000:2022 (7.2 and 7.3: competence and awareness, not tied to the time of hire) | [`governance/framework-human-capital-and-ethical-conduct.md`](../../governance/framework-human-capital-and-ethical-conduct.md) | | | | | |
 | Annual security refresher training | CTPAT; AEO-S; BASC | | | | | | |
 | Procedures for termination and access revocation | CTPAT; PIP; AEO-S | [`security/procedure-access-control.md`](../../security/procedure-access-control.md) | | | | | |
 | Employee reporting mechanism for suspicious activity | CTPAT; PIP; AEO-S; BASC | | | | | | |
@@ -97,7 +97,7 @@ Complete the following fields for each gap assessment.
 | Cargo receiving and verification procedures | CTPAT; PIP; AEO-S; BASC | | | | | | |
 | Documentation accuracy: manifests, declarations, bills of lading | CTPAT; PIP; AEO-S (customs declarations only: HMRC Customs Technical Handbook (AEO), sections 8.1 and 8.7, which name neither manifests nor bills of lading; section 2.4 names a bill of lading only in describing a carrier); NEEC | | | | | | |
 | Outbound cargo inspection before loading | CTPAT; PIP; AEO-S | | | | | | |
-| Chain of custody documentation across handoffs | CTPAT; AEO-S; ISO 28000:2022. ISO 28000:2022 is not held in the reference base; confirm its requirements against the standard before treating this attribution as verified. <!-- ref-absence: ISO 28000:2022 --> | | | | | | |
+| Chain of custody documentation across handoffs | CTPAT; AEO-S; as guidance also ISO 28001:2007, Table A.1 (goods handed over to another organization; seals checked when custody changes) | | | | | | |
 | Procedures for detecting and reporting anomalies | CTPAT; PIP; BASC | | | | | | |
 
 ---

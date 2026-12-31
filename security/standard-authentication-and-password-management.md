@@ -2,7 +2,7 @@
 
 **Document Title:** Authentication and Password Management Standard\
 **Document Type:** Standard\
-**Version:** 2.3.0\
+**Version:** 2.4.0\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -46,9 +46,12 @@ To establish consistent, risk-proportionate authentication controls that reduce 
 
 | Parameter | Requirement |
 | --- | --- |
-| Minimum length | 14 characters for standard accounts; 20 characters for privileged accounts |
+| Minimum length | 14 characters for standard accounts; 20 characters for privileged accounts. The passcode of a phone or tablet follows "Phones and tablets" in section 4 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md). |
 | Complexity | Must include characters from at least 3 of: uppercase, lowercase, numerals, special characters. Passphrases are preferred over complex short passwords. **Adopter awareness:** NIST SP 800-63B Rev. 4 §3.1.1.2 prohibits verifiers from imposing character-composition rules and instead emphasizes sufficient length, screening the full password against a blocklist of common, expected, or compromised values, and forced change when compromise is evidenced. The 3-of-4 requirement above is therefore a deliberate organizational divergence from NIST guidance. |
 | Prohibited passwords | Banned via enterprise password protection service (common passwords, company name variants, sequential patterns). Dictionary words as sole content are prohibited. |
+| Hints and security questions | No password hint is shown to anybody who is not logged in. Security questions, such as the name of a first pet, are not used. |
+| Check | The whole password is asked for and checked, not only some of its characters. |
+| Help for users | Users get guidance on how to choose a strong password. Password managers and autofill must be allowed. |
 | Password reuse | The last 12 passwords must not be reused. |
 | Wrong passwords | An account must be locked after at most 10 wrong passwords in a row. |
 | Maximum age | No mandatory periodic expiry per NIST SP 800-63B Rev. 4 §3.1.1.2 rule 6 (the recommendation is not conditioned on MFA presence; Rev. 4 finalized 2025-07 reaffirms this and prohibits arbitrary rotation absent evidence of compromise). Passwords must be changed immediately upon suspected compromise; for an administrator account, section 7 says what comes first. The no-periodic-expiry rule applies to human (interactive) account passwords; service account passwords follow section 7. |

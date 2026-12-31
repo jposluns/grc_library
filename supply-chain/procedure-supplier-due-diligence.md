@@ -2,8 +2,8 @@
 
 **Document Title:** Supplier Due Diligence Procedure\
 **Document Type:** Procedure\
-**Version:** 1.1.17\
-**Date:** 2026-10-27\
+**Version:** 1.1.18\
+**Date:** 2026-12-31\
 **Owner:** Supplier Risk Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`supply-chain/framework-supplier-and-cloud-governance.md`](framework-supplier-and-cloud-governance.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md), [`supply-chain/procedure-supplier-audit.md`](procedure-supplier-audit.md), [`supply-chain/annex-trade-and-supply-chain-continuity-controls.md`](annex-trade-and-supply-chain-continuity-controls.md), [`risk/procedure-risk-register.md`](../risk/procedure-risk-register.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md)\
@@ -84,8 +84,6 @@ Each supplier must be assessed and assigned a risk tier based on business impact
 
 Assessments must be conducted across all applicable domains. Suppliers scoring below 70% of the maximum assessment score require remediation before engagement may proceed, with the gate conditioned on the supplier's tier and the deficiency severity: for a Tier 1 (Critical) supplier, or any critical-severity deficiency at any tier, the remediation must be completed and independently verified closed before engagement proceeds; for lower tiers with non-critical deficiencies, a documented remediation plan with a binding deadline and interim monitoring is sufficient for engagement to proceed. A Tier 1 supplier with an unremediated critical deficiency is not engaged on a plan alone.
 
-ISO 28000:2022 is not held in the reference base; confirm its requirements against the standard before treating an ISO 28000 attribution here as verified. <!-- ref-absence: ISO 28000:2022 -->
-
 | Domain | Assessment Focus | Applicable Standards |
 | --- | --- | --- |
 | Security Controls | Encryption, access control, incident response, vulnerability management. | ISO/IEC 27001:2022, SOC 2. |
@@ -161,7 +159,7 @@ A sector-supplier compliance log maintained by the appropriate sector-conditiona
 - COBIT 2019 APO10: Managed Vendors.
 - CSA Cloud Controls Matrix v4.1, STA-01: Supply Chain Risk Management Policies and Procedures.
 - WCO SAFE Framework of Standards 2025 edition: World Customs Organization.
-- ISO 28000:2022, Security and resilience, Security management systems for the supply chain.
+- ISO 28000:2022, Security and resilience, Security management systems, Requirements.
 
 Sector-specific references (for example, BASC International Standard v6 2022 for trade and logistics) apply where the organization participates in a covered programme; see [`compliance/`](../compliance/).
 

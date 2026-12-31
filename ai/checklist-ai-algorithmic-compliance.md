@@ -2,7 +2,7 @@
 
 **Document Title:** AI Algorithmic Compliance Checklist\
 **Document Type:** Checklist\
-**Version:** 2.2.0\
+**Version:** 2.3.0\
 **Date:** 2026-12-31\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -156,13 +156,14 @@ Where running on is the greater danger to people, for example wrong doses, whoev
    - The statement says when it ends. It then ends unless it is renewed; under points 4 and 5, it never goes beyond the 24 hours.
    - Legal sees it on the next working day; under point 2, it is told on the same day.
    - If that person cannot be reached, protecting people comes first. Until they are reached, the system runs on only if the staff there say that a stop could endanger people; otherwise, it stops. Under points 4 and 5, only the function that protects life or health runs on, and the 24 hours stay the limit.
-7. A step that was due before the start, such as the assessment in L1, is made up. From then on, the condition counts as a Yes. This does not undo the earlier breach: the Notes record both dates, when the step was due and when it was made up.
+7. A step that was due before the start, such as the assessment in L1 or L4, is made up. From then on, the condition counts as a Yes. This does not undo the earlier breach: the Notes record both dates, when the step was due and when it was made up.
 
 | # | Legal condition | Status (Yes / No / N/A) | Evidence | Owner | Notes |
 |---|---|---|---|---|---|
 | L1 | Where the TBS Directive on Automated Decision-Making binds (see E2): the Algorithmic Impact Assessment completed, approved, and published before production (its paragraph 6.1.1; agents of Parliament need not publish it, 8.3.4), and then reviewed, approved, and updated on a schedule and when the function or scope of the system changes (6.1.3) | | | | |
 | L2 | Where AI screens, assesses, or selects job applicants: the disclosure in place in the public posting (before it is published: in its draft) for a job to be performed in Ontario, or partly outside it where that part continues the work in Ontario, under section 8.4 of the Ontario Employment Standards Act, 2000, with O. Reg. 476/24 (in force since 1 January 2026; employers with 25 or more employees on the day of the posting, as a rule counted together with associated or related businesses under section 4 of that act; for conditions and exceptions, such as employment under federal jurisdiction, see section 3 of that act and the [Canada annex](jurisdictions/annex-ai-canada.md)) | | | | |
 | L3 | Where another AI law, such as the EU AI Act, or another duty of the Directive in L1 applies to the system: the duties that are already due are met (see section 7 of the [AI Compliance Policy](policy-ai-compliance.md)) | | | | |
+| L4 | Where GDPR Article 35 requires a DPIA (see B3): it is completed before the processing and, where it shows a high risk that the measures do not lower, the supervisory authority has been consulted before the processing (Article 36(1)) | | | | |
 
 ---
 
@@ -181,22 +182,21 @@ Before scoring:
 
 ### Scoring
 
-1. If the points above allow a score, count the total number of applicable items (excluding N/A and the legal conditions L1 to L3).
+1. If the points above allow a score, count the total number of applicable items (excluding N/A and the legal conditions L1 to L4).
 2. Count the number of these items with a status of **Yes**.
 3. Calculate the compliance score as: (Yes count / Applicable item count) × 100.
 
 | Score | Disposition |
 |---|---|
-| 95% or above | Compliant, if none of the legal conditions L1 to L3 is a No: proceed to deployment or confirm continued deployment. A system classified High is deployed only with the approval of the AIGC, whatever its score: see "Purpose and usage" above and the mandate in the [charter](charter-ai-governance-council.md) of the AIGC |
-| 80% to below 95% | Conditional, if none of the legal conditions L1 to L3 is a No: CAPA records must be raised for all No and Partial items before deployment is approved for systems classified High under the organizational AI risk classification; for systems in production, remediation plan required within 60 days |
-| Below 80% | **High finding**: system must not be deployed until score reaches at least 80%; systems already in production require a CAPA record within 2 business days of the score ([`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md) Section 9.1) and a formal remediation plan within 10 business days of CAPA opening, with a target of 60 days for full remediation ([`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 5.2; these periods do not apply to a No in the legal conditions L1 to L3: see there); the CISO approves the plan or, in an area of the CISO, the CISO's superior (Section 9.1 of the same framework); the AIGC sees each plan and can vote against it (its [charter](charter-ai-governance-council.md) says how, and what follows); CISO reports to AIGC at next scheduled meeting |
+| 95% or above | Compliant, if none of the legal conditions L1 to L4 is a No: proceed to deployment or confirm continued deployment. A system classified High is deployed only with the approval of the AIGC, whatever its score: see "Purpose and usage" above and the mandate in the [charter](charter-ai-governance-council.md) of the AIGC |
+| 80% to below 95% | Conditional, if none of the legal conditions L1 to L4 is a No: CAPA records must be raised for all No and Partial items before deployment is approved for systems classified High under the organizational AI risk classification; for systems in production, remediation plan required within 60 days |
+| Below 80% | **High finding**: system must not be deployed until score reaches at least 80%; systems already in production require a CAPA record within 2 business days of the score ([`ai/framework-ai-system-audit-certification.md`](framework-ai-system-audit-certification.md) Section 9.1) and a formal remediation plan within 10 business days of CAPA opening, with a target of 60 days for full remediation ([`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 5.2; these periods do not apply to a No in the legal conditions L1 to L4: see there); the CISO approves the plan or, in an area of the CISO, the CISO's superior (Section 9.1 of the same framework); the AIGC sees each plan and can vote against it (its [charter](charter-ai-governance-council.md) says how, and what follows); CISO reports to AIGC at next scheduled meeting |
 
 ### Mandatory CAPA requirements for high-risk systems
 
 For any AI system classified High under the organizational AI risk classification:
 
-- Any item in **Section A** with a status of **No** or **Partial** must generate a CAPA record before deployment is approved.
-- Any item in **Section C** with a status of **No** or **Partial** must generate a CAPA record before deployment is approved.
+- Any item in any of the Sections A to E with a status of **No** or **Partial** must generate a CAPA record before deployment is approved.
 - CAPAs raised as a condition of deployment must be completed, and verified by the person that [`compliance/procedure-capa.md`](../compliance/procedure-capa.md) Section 7.2 names, before the AI system goes live.
 
 CAPA records are managed per [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md).

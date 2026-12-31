@@ -2,8 +2,8 @@
 
 **Document Title:** Nigeria Privacy Regulatory Requirements\
 **Document Type:** Annex\
-**Version:** 1.0.9\
-**Date:** 2026-10-01\
+**Version:** 1.0.10\
+**Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/annex-privacy-jurisdiction-index.md`](../annex-privacy-jurisdiction-index.md), [`privacy/policy-privacy-and-data-governance.md`](../policy-privacy-and-data-governance.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](../procedure-privacy-impact-and-cross-border-transfer.md), [`compliance/register-global-regulatory-applicability.md`](../../compliance/register-global-regulatory-applicability.md)\
@@ -35,7 +35,7 @@ This annex defines privacy and AI regulatory requirements applicable to the proc
 ## AI and privacy obligations
 
 - A data subject has the right not to be subject to a decision based solely on automated processing, including profiling, that produces legal or similarly significant effects (s. 37(1)), subject to the exceptions and safeguards, including human intervention and the right to contest, in s. 37(2)-(3).
-- The NDPA is reported to require accountability and transparency for automated processing that significantly affects data subjects; the NDPA text is not held in the reference base, so an adopter confirms these provisions (including the automated-decision rights summarized above) directly. <!-- ref-absence: Nigeria Data Protection Act | NDPA 2023 -->
+- A data controller or data processor must process personal data in a fair, lawful and transparent manner (s. 24(1)(a)) and demonstrate accountability for the principles of the NDPA (s. 24(3)). Before it collects personal data directly from a data subject, a controller tells the data subject whether there is automated decision-making, including profiling, what it means and what consequences are envisaged, and that there is a right to object to and challenge it (s. 27(1)(g)). The same holds before it collects the data in another way, except where the data subject already has the information, or where giving it is impossible or would involve a disproportionate effort or expense (s. 27(2)).
 - NDPC guidance supplementing the NDPA (including on AI and automated processing) is not held in the reference base; an adopter confirms the current NDPC guidance directly. <!-- ref-absence: NDPC guidance | NDPC AI -->
 
 ---

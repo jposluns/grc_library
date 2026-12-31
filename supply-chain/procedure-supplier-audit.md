@@ -2,8 +2,8 @@
 
 **Document Title:** Supplier Audit Procedure\
 **Document Type:** Procedure\
-**Version:** 1.0.23\
-**Date:** 2026-10-30\
+**Version:** 1.0.24\
+**Date:** 2026-12-31\
 **Owner:** Supplier Risk Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`supply-chain/framework-supplier-and-cloud-governance.md`](framework-supplier-and-cloud-governance.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md), [`supply-chain/procedure-supplier-due-diligence.md`](procedure-supplier-due-diligence.md), [`supply-chain/annex-trade-and-supply-chain-continuity-controls.md`](annex-trade-and-supply-chain-continuity-controls.md), [`risk/procedure-risk-register.md`](../risk/procedure-risk-register.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md)\
@@ -131,13 +131,11 @@ Supplier Audit Reports and their supporting evidence are retained for a minimum 
 
 ### Step 5: Sector-programme trade-security compliance
 
-ISO 28000:2022 is not held in the reference base; confirm its requirements against the standard before treating an ISO 28000 attribution here as verified. <!-- ref-absence: ISO 28000:2022 -->
-
 For suppliers in scope of a sector programme (for example, BASC for Latin American logistics, customs brokerage, or cargo operations; CTPAT for US trade; AEO for EU trade), the audit must additionally confirm:
 
 - Validity of current sector certification (for example, BASC, CTPAT, AEO) and scheduled renewal date.
 - Compliance with the WCO SAFE Framework of Standards 2025 edition.
-- Compliance with ISO 28000:2022 supply chain security management requirements, once verified against the standard.
+- Where the supplier states that it conforms to ISO 28000:2022: conformity with the requirements of that standard for a security management system.
 - Adequacy of cargo inspection procedures, seal integrity controls, and tamper-evidence mechanisms.
 - Security of communication channels with customs authorities and regulatory systems.
 
@@ -180,7 +178,7 @@ Sector-programme compliance metrics must be reported to the sector-conditional r
 - BASC International Security Standard v6 (2022): Business Alliance for Secure Commerce.
 - BASC International Standards Implementation Guide V6-2022 (Business Partners): Business Alliance for Secure Commerce. Advisory guidance on risk-based business-partner selection, criticality criteria, security agreements, and second-party audits; the guide states it does not constitute mandatory requirements evidenced for conformity.
 - WCO SAFE Framework of Standards 2025 edition: World Customs Organization.
-- ISO 28000:2022, Security and resilience, Security management systems for the supply chain.
+- ISO 28000:2022, Security and resilience, Security management systems, Requirements.
 
 ---
 

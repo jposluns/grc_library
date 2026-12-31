@@ -14753,7 +14753,7 @@ class DraftSiteRenderTests(unittest.TestCase):
          "specific supply chain security requirements and aiming to align "
          "with WCO SAFE AEO criteria | The Guidelines say customs "
          "authorities should consider ISO 28001 compliance in an AEO "
-         "authorization; applicability to later editions is unverified |"),
+         "authorization |"),
         ("supply-chain/matrix-supply-chain-security-programme-alignment.md",
          "| ISO 28000:2022 certification | AEO-S: HMRC takes an ISO 28000 "
          "certificate and assessor report into account to the extent its "
@@ -14762,8 +14762,8 @@ class DraftSiteRenderTests(unittest.TestCase):
          "(TAXUD, Rev 6, §3.III.4.3 c) describe the 2007 edition of ISO "
          "28000 as having very general requirements and identify ISO "
          "28001:2007 as more specific and aiming to align with WCO SAFE AEO "
-         "criteria; applicability to ISO 28000:2022 remains unverified. "
-         "CTPAT and PIP acceptance remains unverified. |"),
+         "criteria; neither source speaks of the 2022 edition, so ask the "
+         "customs authority concerned. CTPAT and PIP acceptance remains unverified. |"),
     )))
     # Programme claim wording about WCO SAFE: derive, underpin, underlie,
     # basis, based on, foundation, recognized within, aligned, aligns,
@@ -15010,7 +15010,7 @@ class DraftSiteRenderTests(unittest.TestCase):
         ("builds on CTPAT controls",
          "| 5 | BASC | Latin American market access; the CTPAT controls are "
          "a candidate starting point, subject to that programme's "
-         "acceptance; claimed ISO 28000:2022 requirements unverified |"),
+         "acceptance |"),
     )
 
     def test_supply_chain_evidence_reuse_is_candidate_overlap(self):
@@ -23702,8 +23702,8 @@ class ProgrammeClaimsTests(unittest.TestCase):
             self._matrix_cell("| Notification to customs authority |", 3),
             "✓ (§12.4)")
         text = "\n".join(self._lines(self.SUPPLY_MATRIX))
-        self.assertIn("cannot be confirmed from the reference base. For "
-                      "AEO-S (UK), the held HMRC criteria", text)
+        self.assertIn("although the organization can still select such a "
+                      "measure. For AEO-S (UK), the held HMRC criteria", text)
         self.assertIn("and it records the organization's own scoping of "
                       "the HMRC criteria, not HMRC text, in the other rows: "
                       "no held section names multi-factor authentication, "
@@ -23798,7 +23798,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
             {header: marks for header, (marks, _) in keys.items()},
             {"| Security Domain | CTPAT | AEO-S (UK) | AEO (EU) | PIP | BASC "
              "| NEEC | OEA | ISO 28000:2022 | WCO SAFE |":
-                 ["✓", "~", "N/A", "Unverifiable"],
+                 ["✓", "~", "N/A"],
              "| IT Requirement | CTPAT | AEO-S (UK) | AEO (EU) | PIP | BASC |":
                  ["✓", "~", "N/A", "✓ (Org)", "~ (Org)"]})
         for header, (marks, cells) in keys.items():
