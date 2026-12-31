@@ -396,7 +396,7 @@ GITHUB_TREE_BASE = "https://github.com/jposluns/grc_library/tree/main/"
 SITE_BASE = "https://grclibrary.ai"
 
 # The shared-baseline CSP, copied byte for byte from the shared policy in
-# baseline 1.20.1 SPECIFICATION.md section 9 (unchanged since 1.3.1; section 9
+# baseline 1.22.0 SPECIFICATION.md section 9 (unchanged since 1.3.1; section 9
 # states that the light and dark switch of 1.6.0 needs no CSP change): the
 # same policy on every family site, and on every page here since the
 # promotion executed the recorded owner decision that ``/*`` takes this
@@ -2101,7 +2101,7 @@ def render_page(template_name, figures, variant, template_dir, partials, extra=N
         values.update(extra)
     # The footer's site bar marks this site among the 7 project sites: the
     # current page on the home page, the current site on every other page
-    # (baseline 1.20.1, whose baseline.css styles both forms alike).
+    # (baseline 1.22.0, whose baseline.css styles both forms alike).
     values["FOOTER_HOME_CURRENT"] = (
         ' aria-current="page"' if out_rel == "index.html"
         else ' aria-current="true"')
@@ -3980,7 +3980,7 @@ def _doc_page_url(base, path):
 
 # ---------------------------------------------------------------------------
 # The /draft tree (PR 2b): the grclibrary.ai rebuild on the shared family site
-# template (baseline 1.20.1, pinned under .web/baseline/ by PR 2a). The tree is
+# template (baseline 1.22.0, pinned under .web/baseline/ by PR 2a). The tree is
 # VARIANT-SCOPED by Variant.draft_rules, renders from its own templates under
 # .web/templates-draft/, and is self-contained: every internal link and asset
 # is {{BASE}}-prefixed and the pinned baseline runtime files are copied to
@@ -5220,7 +5220,7 @@ _DRAFT_NARR_TABLE_RE = re.compile(r"<table>(.*?)</table>", re.S)
 
 # ---------------------------------------------------------------------------
 # The /draft/crosswalk/ pages (design C section 3.7 Version A, upgraded to
-# 3.8; on baseline 1.20.1, whose matrix.js arrived in 1.5.0, spec 7.30 to 7.32
+# 3.8; on baseline 1.22.0, whose matrix.js arrived in 1.5.0, spec 7.30 to 7.32
 # keep their 1.5.1 contract for a page without the opt-in column toggles
 # and column highlight that 1.7.0 adds, neither of which these pages use
 # since no page loads matrix.js, and every view's table takes the spec 7.34
@@ -6197,7 +6197,7 @@ def load_baseline_assets(baseline_dir=None, pin_path=None):
     return assets
 
 
-# The palette gate (baseline 1.20.1 SPECIFICATION.md section 4 items 2 and 3):
+# The palette gate (baseline 1.22.0 SPECIFICATION.md section 4 items 2 and 3):
 # the package's tools/check_palette.py, copied to .web/site-card/check_palette.py
 # and pinned in .web/site-card/pin.toml beside the served copies, never served.
 # Every draft build runs it on the served palettes.css (the pin-verified
@@ -6209,7 +6209,10 @@ def load_baseline_assets(baseline_dir=None, pin_path=None):
 # and component tokens (the chip colours among them); the build names the
 # pinned served copy with --baseline (the 1.9.1 notice, step 4), so a
 # palettes.css elsewhere (the test fixtures) is still checked against the
-# pinned stylesheet, never against whatever file sits beside it.
+# pinned stylesheet, never against whatever file sits beside it. From the
+# 1.21.0 baseline the gate also reads a site's own stylesheet: it fails one
+# that sets a gold heading ink or holds an @import. It takes 1 file with
+# --site-css, so it runs once for each of SITE_STYLESHEETS.
 PALETTE_GATE_KEY = ".web/site-card/check_palette.py"
 # From the 1.8.0 baseline (SPECIFICATION.md section 4 item 3) the package's
 # tools/check_overflow.js is copied to .web/site-card/check_overflow.js and pinned
@@ -6235,12 +6238,16 @@ UNSERVED_PIN_KEYS = frozenset(
 PALETTE_SITE = "grclibrary"
 PALETTE_CSS = WEB_DIR / "baseline" / "palettes.css"
 PALETTE_BASELINE_CSS = WEB_DIR / "baseline" / "baseline.css"
+SITE_STYLESHEETS = tuple(
+    WEB_DIR / "static" / name for name in ("home-cards.css", "doc-body.css"))
 
 
-def run_palette_gate(palettes=None, gate=None, pin_path=None, baseline=None):
+def run_palette_gate(palettes=None, gate=None, pin_path=None, baseline=None,
+                     stylesheets=SITE_STYLESHEETS):
     """Verify the palette gate against the pin, then run it on ``palettes``
     (default ``PALETTE_CSS``) with ``baseline`` (default
-    ``PALETTE_BASELINE_CSS``) as its --baseline. BuildError when the pin has no entry for the
+    ``PALETTE_BASELINE_CSS``) as its --baseline, once for each of the site's
+    own ``stylesheets`` as its --site-css. BuildError when the pin has no entry for the
     gate, the gate is missing, is not a regular file by ``lstat`` (a symbolic
     link is refused, never followed) or differs from its pinned SHA-256, or
     the gate exits non-zero (a failing pairing, or input it cannot read).
@@ -6281,15 +6288,19 @@ def run_palette_gate(palettes=None, gate=None, pin_path=None, baseline=None):
     with tempfile.TemporaryDirectory(prefix="palette-gate-") as private:
         copy = Path(private) / gate.name
         copy.write_bytes(data)
-        try:
-            result = subprocess.run(
-                [sys.executable, "-I", str(copy), "--site", PALETTE_SITE,
-                 "--palettes", str(palettes), "--baseline", str(baseline)],
-                capture_output=True, text=True, timeout=120,
-            )
-        except (OSError, subprocess.TimeoutExpired) as e:
-            raise BuildError(
-                f"palette gate: could not run {gate}: {e}") from None
+        for stylesheet in stylesheets:
+            try:
+                result = subprocess.run(
+                    [sys.executable, "-I", str(copy), "--site", PALETTE_SITE,
+                     "--palettes", str(palettes), "--baseline", str(baseline),
+                     "--site-css", str(stylesheet)],
+                    capture_output=True, text=True, timeout=120,
+                )
+            except (OSError, subprocess.TimeoutExpired) as e:
+                raise BuildError(
+                    f"palette gate: could not run {gate}: {e}") from None
+            if result.returncode != 0:
+                break
     if result.returncode != 0:
         # The scheme headers, every failing row or check, and the verdict.
         failures = [
@@ -10006,7 +10017,7 @@ def render_draft_variant(figures, variant, ledger=None):
         emit(template_name, out_rel, fixed_extras[template_name]())
 
     # The domain pages and the type pages are pages to look something up in, so
-    # none carries a Next block (baseline 1.20.1 spec 7.15).
+    # none carries a Next block (baseline 1.22.0 spec 7.15).
     for dp in figures["domain_pages"]:
         emit(
             "domain.html", f"{dp['domain']}/index.html",
