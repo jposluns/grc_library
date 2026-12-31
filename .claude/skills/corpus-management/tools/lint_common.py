@@ -1254,7 +1254,7 @@ PROTECTED_EXEMPT_NAMES: frozenset[str] = (
     | DEFAULT_EXEMPT_DIRS                    # .git, node_modules, references, .ref, ...
     | NARRATIVE_DIRS                         # executive/
     | DEFAULT_EXEMPT_ROOTS                   # .claude/skills/corpus-management/src/
-    | frozenset({"tools", "guardrails", "docs", "tests", ".github", ".web", ".baseline", "vendor"})
+    | frozenset({"tools", "guardrails", "docs", "tests", ".github", ".web", ".baseline", "vendor", "LICENSES"})
     | frozenset({"", ".", "/"})             # repo-root markers
 )
 

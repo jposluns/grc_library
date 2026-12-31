@@ -2,8 +2,8 @@
 
 **Document Title:** Governance Library Charter\
 **Document Type:** Charter\
-**Version:** 1.2.7\
-**Date:** 2026-11-08\
+**Version:** 1.3.0\
+**Date:** 2026-12-31\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/register-document-index-and-classification.md`](register-document-index-and-classification.md), [`governance/framework-document-architecture-and-interrelationship.md`](framework-document-architecture-and-interrelationship.md), [`NOTICE.md`](../NOTICE.md), [`governance/framework-human-capital-and-ethical-conduct.md`](framework-human-capital-and-ethical-conduct.md), [`governance/policy-digital-twin-and-simulation-governance.md`](policy-digital-twin-and-simulation-governance.md)\
@@ -22,7 +22,7 @@ This charter establishes the authority model, document hierarchy, lifecycle, qua
 
 The library provides organization-neutral governance artefacts that can be adopted or adapted by any organization. It is not a record of one organization's internal governance programme and must not contain organization-specific names, evidence, systems, incidents, vendors, customers, or personal identifiers.
 
-The library also serves as a reference implementation for AI-assisted maintenance of a governed corpus. The audit toolchain under [`.claude/skills/corpus-management/tools/`](../.claude/skills/corpus-management/tools/) and the pinned AIQT rules (https://aiqt.ai) show how a CC BY-SA 4.0 GRC corpus can be maintained with Claude Code participating in PRs without losing internal consistency, metadata integrity, or audit-trail discipline. The AIQT rules are published by their own project (https://aiqt.ai) as a standalone Claude Code baseline usable on any project, with or without a GRC corpus, distilled from the disciplines this library required to maintain itself. This charter governs the corpus; the operational layer is an artefact of the corpus's own maintenance, not an additional authority claim.
+The library also serves as a reference implementation for AI-assisted maintenance of a governed corpus. The audit toolchain under [`.claude/skills/corpus-management/tools/`](../.claude/skills/corpus-management/tools/) and the pinned AIQT rules (https://aiqt.ai) show how a public GRC corpus can be maintained with Claude Code participating in PRs without losing internal consistency, metadata integrity, or audit-trail discipline. The AIQT rules are published by their own project (https://aiqt.ai) as a standalone Claude Code baseline usable on any project, with or without a GRC corpus, distilled from the disciplines this library required to maintain itself. This charter governs the corpus; the operational layer is an artefact of the corpus's own maintenance, not an additional authority claim.
 
 ---
 
@@ -46,7 +46,7 @@ It governs:
 
 1. **Organization neutrality:** Documents must be reusable without editing out company-specific or person-specific content.
 2. **Role-based accountability:** Owners and approving authorities must be generic roles, not named individuals.
-3. **Licence compatibility:** Original repository content is CC BY-SA 4.0. Restricted third-party material must not be copied into the repository.
+3. **Licence compatibility:** The library's own documents are CC BY-SA 4.0 and its own tools are Apache-2.0, as [`NOTICE.md`](../NOTICE.md) states. Restricted third-party material must not be copied into the repository.
 4. **Traceability:** Documents should identify parent artefacts, related artefacts, applicable domains, and evidence classes.
 5. **Applicability discipline:** Documents must distinguish legal obligation, regulatory interpretation, industry practice, architectural recommendation, and optional assurance evidence.
 6. **Data lifecycle focus:** AI, privacy, supplier, and resilience artefacts must address data collection, storage, processing, use, retention, deletion, and evidence handling.
@@ -116,7 +116,7 @@ Repository content is approved by role, not by named person. Suitable approving 
 - Licence Reviewer.
 - Technical Reviewer.
 
-No document may require approval by a real individual name in the public CC BY-SA 4.0 repository.
+No document may require approval by a real individual name in the public repository.
 
 ---
 

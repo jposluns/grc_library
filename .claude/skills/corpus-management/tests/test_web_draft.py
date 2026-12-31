@@ -4715,14 +4715,19 @@ class DraftSiteRenderTests(unittest.TestCase):
     def test_licence_page_pins_the_whole_page_and_checks_licence_identifiers(self):
         """Check licence identifiers and pin the complete rendered page."""
         page = self.draft_html["license/index.html"]
-        # Only the callout, held word for word, may name another licence.
+        # Only the callout and the tools section, each held word for word,
+        # may name another licence, and the section names Apache only.
         self.assertEqual(page.count(LICENCE_CALLOUT), 1,
                          "the callout of baseline 1.20.1 spec 7.16")
-        rest = page.replace(LICENCE_CALLOUT, "")
+        self.assertEqual(page.count(LICENCE_TOOLS_SECTION), 1)
+        rest = page.replace(LICENCE_CALLOUT, "").replace(
+            LICENCE_TOOLS_SECTION, "")
         for name, pattern, sample in self._OTHER_LICENCES:
             with self.subTest(licence=name):
                 self.assertRegex(sample, pattern, f"{name} pattern catches its sample")
                 self.assertNotRegex(rest, pattern, f"the licence page names {name}")
+                if name != "Apache":
+                    self.assertNotRegex(LICENCE_TOOLS_SECTION, pattern)
         self.assertNotIn("Parts under a different licence", page)
         # Site standard 1.3: plain words on what is under which licence.
         text = " ".join(unescape(re.sub(r"<[^>]+>", "", rest)).split())
@@ -4809,7 +4814,7 @@ class DraftSiteRenderTests(unittest.TestCase):
                 parser.doc_children,
                 [("p", set()), ("p", {"lbl", "first"}), ("h1", set()),
                  ("div", {"rail"}), ("div", {"callout"}),
-                 *section, *section, ("p", set())])
+                 *section, *section, *section, ("p", set())])
         with self.subTest(markup="Home first, closing line last"):
             self.assertIn('<div class="doc"><p><a href="/">Home</a></p>\n', page)
             self.assertIn("<p>The licence text governs; this page is not legal "
@@ -32571,10 +32576,31 @@ LICENCE_TEMPLATE_SENTENCE = (
 # is what LICENSE and NOTICE.md say.
 LICENCE_SCOPE_SENTENCES = (
     "These are under Creative Commons Attribution-ShareAlike 4.0 "
-    "International: the original content of the GRC Documentation Library, "
-    "and that of its site. These are under their own licences: the files from other projects, "
+    "International: the original content of the documents of the GRC "
+    "Documentation Library, the instructions for its tools, and the pages "
+    "of its site. These are under their own licences: the files from other projects, "
     "described under Other parts. "
     + LICENCE_TEMPLATE_SENTENCE)
+
+# The section of the licence page that names the licence of the tools, word for
+# word. It says what NOTICE.md and LICENSES/licence-map.toml say.
+LICENCE_TOOLS_SECTION = (
+    '<p class="lbl sec">The tools</p>\n'
+    '<h2 id="the-tools">Apache License, Version 2.0</h2>\n'
+    "<p>These are under the Apache License, Version 2.0: the library's "
+    "own tools, which are its programs, scripts, hooks and tests, "
+    "their settings, and the generator of this website. A few tool "
+    "files hold text or lists from other publishers and are not "
+    "included. <a "
+    'href="https://github.com/jposluns/grc_library/blob/main/LICENSES/licence-map.toml" '
+    'target="_blank" rel="noopener noreferrer">The licence map<span '
+    'class="vh"> (opens in a new tab)</span></a> gives the licence of '
+    "each file. Read <a "
+    'href="https://github.com/jposluns/grc_library/blob/main/LICENSES/Apache-2.0.txt" '
+    'target="_blank" rel="noopener noreferrer">the Apache licence '
+    'file<span class="vh"> (opens in a new tab)</span></a> in the '
+    "repository.</p>\n"
+)
 
 
 def _outside_licence_form(path, text):

@@ -161,6 +161,9 @@ def check_file(
         for required in ("Document Title", "License"):
             if required not in meta:
                 findings.append(f"domain README missing field: {required}")
+        readme_license = meta.get("License", "").strip()
+        if "License" in meta and readme_license != license_value:
+            findings.append(f"License is not {license_value!r}: {readme_license!r}")
         findings.extend(check_line_break_markers(text))
         return findings
 

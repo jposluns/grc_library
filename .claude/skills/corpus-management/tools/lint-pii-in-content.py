@@ -2,7 +2,7 @@
 """Detect personal identifiable information (PII) patterns in library content.
 
 The library is meant to be organization-neutral and individual-neutral.
-Personal data in openly-published (CC BY-SA 4.0) content is a privacy issue: anyone
+Personal data in openly-published content is a privacy issue: anyone
 adopting the library inherits whatever names, emails, phone numbers,
 or addresses appear in the source. This linter defends against
 sanitization gaps.
@@ -208,7 +208,7 @@ def main(argv: list[str]) -> int:
     print(f"\nFAIL: {total} suspected PII finding(s) across {len(grouped)} file(s).")
     print(
         "Personal data patterns detected in library content. Library is "
-        "openly published under CC BY-SA 4.0 and meant to be individual-neutral; replace any real PII with "
+        "openly published and meant to be individual-neutral; replace any real PII with "
         "documentation-example placeholders or move maintainer contact to "
         "AUTHORS.md / CITATION.cff."
     )

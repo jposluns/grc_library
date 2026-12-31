@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Detect accidentally-committed secrets in library content.
 
-An openly-published (CC BY-SA 4.0) library leaking real credentials would be a serious
+An openly-published library leaking real credentials would be a serious
 failure. This linter scans every tracked file for high-confidence secret
 patterns, whatever its ending or folder, and every line of it, inside a
 fenced code block or not. An adopter's ``extra_exempt_dirs`` overlay is read

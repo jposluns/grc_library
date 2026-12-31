@@ -2,8 +2,8 @@
 
 **Document Title:** Data Processing Agreement Template (GDPR Article 28)\
 **Document Type:** Template\
-**Version:** 1.0.4\
-**Date:** 2026-09-07\
+**Version:** 1.0.5\
+**Date:** 2026-12-31\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/template-record-of-processing-activities.md`](template-record-of-processing-activities.md), [`privacy/template-joint-controller-arrangement.md`](template-joint-controller-arrangement.md), [`privacy/procedure-data-subject-rights-management.md`](procedure-data-subject-rights-management.md), [`privacy/procedure-data-protection-and-privacy-breach-response.md`](procedure-data-protection-and-privacy-breach-response.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](procedure-privacy-impact-and-cross-border-transfer.md), [`supply-chain/register-subprocessor-template.md`](../supply-chain/register-subprocessor-template.md), [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](../supply-chain/standard-supplier-security-and-privacy-assurance.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md)\
@@ -24,7 +24,7 @@
 
 This template defines the structure of a **data processing agreement (DPA)** sufficient to satisfy the controller-to-processor contract that **GDPR Article 28(3)** requires whenever a controller engages a processor to process personal data on its behalf. It collects, into one populatable instrument, the eight mandatory processor obligations of Article 28(3)(a) to (h) plus the sub-processor conditions of Article 28(2) and (4) and the written-form requirement of Article 28(9). It also accommodates the equivalent processor-contract obligation under UK GDPR Article 28 and the analogous operator or processor obligations under LGPD (Brazil), PIPL (China), and PIPEDA (Canada, accountability for transfers to third parties for processing).
 
-A populated DPA is a binding contractual instrument between a controller and a processor. It must be in writing (including electronic form, per Article 28(9)), signed by authorized representatives of each party, and retained as a legal record per the organization's retention schedule. The populated agreement is sensitive contractual data and must not be published in this public CC BY-SA 4.0 repository; use this template structurally and store the executed instrument internally.
+A populated DPA is a binding contractual instrument between a controller and a processor. It must be in writing (including electronic form, per Article 28(9)), signed by authorized representatives of each party, and retained as a legal record per the organization's retention schedule. The populated agreement is sensitive contractual data and must not be published in this public repository; use this template structurally and store the executed instrument internally.
 
 Before this template existed, the controller-processor obligations were distributed across the privacy policy, the supplier-assurance standard, the sub-processor register, and several procedures (see Related Documents). This template consolidates the Article 28(3) clause set into a single instrument; the related documents remain the home of the surrounding programme controls (supplier due diligence, the sub-processor list, breach-response assistance, retention of the executed DPA).
 

@@ -298,6 +298,13 @@ the manifest version was re-baselined from 0.6.0 to 0.6.80 under such a waiver,
 covering 79 earlier pack changes that had shipped without a bump, plus that change.
 
 ## Release history
+- **0.26.0:** gate 15 (`tools/gate_lint_license_consistency.py`) also checks the licence map, the file
+  that gives the licence of each file. The engine adds `parse_map`, `area_of`, `file_findings`,
+  `map_findings`, `decode_text`, `text_findings` and their constants, and `scan` does not change. A
+  tracked file that the map does not name, or whose licence does not fit its kind, is a finding, and
+  so is an own text file that is not UTF-8. Gate 1
+  (`tools/gate_lint_metadata.py`) reads the License value of a domain README, where it read only
+  that the field was there.
 - **0.25.2:** words only. Comments, docstrings and this file tell earlier behaviour in shorter words;
   no engine, clause or finding changes.
 - **0.25.1:** the message of gate 57 (`tools/gate_lint_todo_marked_done.py`) says that the closure of an

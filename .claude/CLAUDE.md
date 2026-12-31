@@ -6,7 +6,7 @@ and keep the Boundaries section in force.
 
 ## Project
 
-GRC Library: a CC BY-SA 4.0 Markdown governance/risk/compliance corpus with Python audit
+GRC Library: a Markdown governance/risk/compliance corpus with Python audit
 tooling; no application runtime. Stdlib-only tooling except the sanctioned `idna` dependency
 for exact UTS-46 PII checking (`requirements.txt`).
 Domain directories: `ai/`, `architecture/`, `compliance/`, `crypto/`, `dev-security/`,

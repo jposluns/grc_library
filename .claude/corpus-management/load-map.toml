@@ -957,7 +957,7 @@ load = [
   # R-legacy->V (2 load(s)): old paths kept here as forwarders, naming maintainer-only files
   { source = ".claude/skills/corpus-management/tools/check-dirty-tree-push.py", target = ".claude/skills/corpus-management/tools/pre-push-guard.sh", route = "R-legacy->V" },
   { source = ".claude/skills/corpus-management/tools/pre-push-hook.py", target = ".claude/skills/corpus-management/tools/pre-push-guard.sh", route = "R-legacy->V" },
-  # D->P (223 load(s)): development tests and tools that exercise plugin files
+  # D->P (228 load(s)): development tests and tools that exercise plugin files
   { source = ".claude/skills/corpus-management/tests/README.md", target = ".claude/skills/corpus-management/tools/README.md", route = "D->P" },
   { source = ".claude/skills/corpus-management/tests/README.md", target = ".claude/skills/corpus-management/tools/build-portal.py", route = "D->P" },
   { source = ".claude/skills/corpus-management/tests/README.md", target = ".claude/skills/corpus-management/tools/lint-acronym-consistency.py", route = "D->P" },
@@ -1000,6 +1000,10 @@ load = [
   { source = ".claude/skills/corpus-management/tests/test_cm_release_delta.py", target = ".claude/skills/corpus-management/src/tools/corpus_mgmt_compiler.py", route = "D->P" },
   { source = ".claude/skills/corpus-management/tests/test_cm_release_delta.py", target = ".claude/skills/corpus-management/src/tools/pack_release_delta.py", route = "D->P" },
   { source = ".claude/skills/corpus-management/tests/test_commit_metadata.py", target = ".claude/skills/corpus-management/tools/check-version-date-commit.py", route = "D->P" },
+  { source = ".claude/skills/corpus-management/tests/test_licence_map.py", target = ".claude/hooks/block-bulk-git-add.py", route = "D->P" },
+  { source = ".claude/skills/corpus-management/tests/test_licence_map.py", target = ".claude/skills/corpus-management/tools/lint-external-link-domains.py", route = "D->P" },
+  { source = ".claude/skills/corpus-management/tests/test_licence_map.py", target = ".claude/skills/corpus-management/tools/lint-license-consistency.py", route = "D->P" },
+  { source = ".claude/skills/corpus-management/tests/test_licence_map.py", target = ".claude/skills/corpus-management/tools/lint-metadata.py", route = "D->P" },
   { source = ".claude/skills/corpus-management/tests/test_linters.py", target = ".claude/hooks/_hook_state.py", route = "D->P" },
   { source = ".claude/skills/corpus-management/tests/test_linters.py", target = ".claude/hooks/_hookutil.py", route = "D->P" },
   { source = ".claude/skills/corpus-management/tests/test_linters.py", target = ".claude/hooks/block-branch-to-main-edit.py", route = "D->P" },
@@ -1182,7 +1186,7 @@ load = [
   { source = ".claude/skills/corpus-management/tests/test_standards_currency_coverage.py", target = ".claude/skills/corpus-management/tools/lint-standards-currency.py", route = "D->P" },
   { source = ".claude/skills/corpus-management/tools/measure-regression-timings.py", target = ".claude/skills/corpus-management/tools/run-linter-regression.py", route = "D->P" },
   { source = ".claude/skills/corpus-management/tools/reconcile-regression-shards.py", target = ".claude/skills/corpus-management/tools/run-linter-regression.py", route = "D->P" },
-  # D->R (53 load(s)): development tests and tools that exercise project files
+  # D->R (58 load(s)): development tests and tools that exercise project files
   { source = ".claude/skills/corpus-management/tests/README.md", target = ".claude/skills/corpus-management/specs/specification-audit-programme.md", route = "D->R" },
   { source = ".claude/skills/corpus-management/tests/README.md", target = ".claude/skills/corpus-management/tests/test_hook_installation.py", route = "D->R" },
   { source = ".claude/skills/corpus-management/tests/README.md", target = ".claude/skills/corpus-management/tools/run_all_audits.sh", route = "D->R" },
@@ -1191,6 +1195,11 @@ load = [
   { source = ".claude/skills/corpus-management/tests/test_bash_hook_gaps.py", target = ".claude/skills/corpus-management/tools/run_all_audits.sh", route = "D->R" },
   { source = ".claude/skills/corpus-management/tests/test_commit_metadata.py", target = ".claude/skills/corpus-management/data/taxonomy.yml", route = "D->R" },
   { source = ".claude/skills/corpus-management/tests/test_commit_metadata.py", target = ".claude/skills/corpus-management/specs/specification-audit-programme.md", route = "D->R" },
+  { source = ".claude/skills/corpus-management/tests/test_licence_map.py", target = ".claude/CLAUDE.md", route = "D->R" },
+  { source = ".claude/skills/corpus-management/tests/test_licence_map.py", target = ".claude/aiqt/LICENSE", route = "D->R" },
+  { source = ".claude/skills/corpus-management/tests/test_licence_map.py", target = ".claude/rules/aiqt/00-project-integrity.md", route = "D->R" },
+  { source = ".claude/skills/corpus-management/tests/test_licence_map.py", target = ".claude/settings.json", route = "D->R" },
+  { source = ".claude/skills/corpus-management/tests/test_licence_map.py", target = ".claude/skills/cleanlanguage/SKILL.md", route = "D->R" },
   { source = ".claude/skills/corpus-management/tests/test_linters.py", target = ".claude/CLAUDE.md", route = "D->R" },
   { source = ".claude/skills/corpus-management/tests/test_linters.py", target = ".claude/aiqt/.aiqt/manifest.toml", route = "D->R" },
   { source = ".claude/skills/corpus-management/tests/test_linters.py", target = ".claude/aiqt/.aiqt/release/root.txt", route = "D->R" },
@@ -1764,6 +1773,15 @@ loads = [
 note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs); not declared (a partial list: the build-taxonomy.py and build-portal.py runs at lines 352 to 353, which run copies of those two repository tools, are further run-time loads left undeclared under the residual this note states): tests/__init__.py, which LinkedWorktreeSubprocessTests loads at run time: shutil.copytree at line 476 copies the skill tests directory into a linked worktree, a line that names tests/__init__.py (its package directory name, tests), and the child process whose arguments stand at lines 487 to 489 runs this module through unittest discovery, which imports tests/__init__.py; these run-time loads are left undeclared under the gate's stated residual: the run-time loads of test modules that copy or run repository tools are not fully declared in the load map"
 
 [[dynamic]]
+source = ".claude/skills/corpus-management/tests/test_licence_map.py"
+loads = [
+  { path = ".claude/skills/corpus-management/tools/lint-external-link-domains.py", line = 359, text = "gate = _load(\"licence_link_gate\", \"lint-external-link-domains.py\")" },
+  { path = ".claude/skills/corpus-management/tools/lint-license-consistency.py", line = 32, text = "GATE = _load(\"licence_gate\", \"lint-license-consistency.py\")" },
+  { path = ".claude/skills/corpus-management/tools/lint-metadata.py", line = 34, text = "METADATA = _load(\"licence_metadata_gate\", \"lint-metadata.py\")" },
+]
+note = "declared from reading the source: the three gates the tests load by path"
+
+[[dynamic]]
 source = ".claude/skills/corpus-management/tests/test_linters.py"
 loads = [
   { path = ".claude/skills/corpus-management/data/audit-gates.txt", line = 55, text = "AUDIT_ROSTER_REL = \".claude/skills/corpus-management/data/audit-gates.txt\"" },
@@ -2002,12 +2020,12 @@ note = "declared from reading the source: a search script listed the lines namin
 [[dynamic]]
 source = ".claude/skills/corpus-management/tests/test_web_draft.py"
 loads = [
-  { path = ".claude/skills/corpus-management/src/tools/gate_lint_metadata.py", line = 19873, text = "\".claude/skills/corpus-management/src/tools/gate_lint_metadata.py\"," },
-  { path = ".claude/skills/corpus-management/tools/build-portal.py", line = 5618, text = "portal = _load_module(\".claude/skills/corpus-management/tools/build-portal.py\"," },
-  { path = ".claude/skills/corpus-management/tools/build-reference-manifest.py", line = 25931, text = "build = _load_module(\".claude/skills/corpus-management/tools/build-reference-manifest.py\"," },
-  { path = ".claude/skills/corpus-management/tools/lint-baseline-pin.py", line = 19360, text = "REPO_ROOT / \".claude/skills/corpus-management/tools/lint-baseline-pin.py\"" },
-  { path = ".web/build.py", line = 1026, text = "\"web_build_draft_mod\", REPO_ROOT / \".web\" / \"build.py\"" },
-  { path = ".web/site-card/check_palette.py", line = 19472, text = "gate = self._root() / \"check_palette.py\"" },
+  { path = ".claude/skills/corpus-management/src/tools/gate_lint_metadata.py", line = 19909, text = "\".claude/skills/corpus-management/src/tools/gate_lint_metadata.py\"," },
+  { path = ".claude/skills/corpus-management/tools/build-portal.py", line = 5642, text = "portal = _load_module(\".claude/skills/corpus-management/tools/build-portal.py\"," },
+  { path = ".claude/skills/corpus-management/tools/build-reference-manifest.py", line = 25972, text = "build = _load_module(\".claude/skills/corpus-management/tools/build-reference-manifest.py\"," },
+  { path = ".claude/skills/corpus-management/tools/lint-baseline-pin.py", line = 19396, text = "REPO_ROOT / \".claude/skills/corpus-management/tools/lint-baseline-pin.py\"" },
+  { path = ".web/build.py", line = 1031, text = "\"web_build_draft_mod\", REPO_ROOT / \".web\" / \"build.py\"" },
+  { path = ".web/site-card/check_palette.py", line = 19508, text = "gate = self._root() / \"check_palette.py\"" },
 ]
 note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs)"
 
@@ -2437,7 +2455,7 @@ note = "declared from reading the source: a search script listed the lines namin
 [[dynamic]]
 source = ".claude/skills/corpus-management/tools/lint-external-link-domains.py"
 loads = [
-  { path = ".claude/skills/corpus-management/src/tools/gate_lint_external_link_domains.py", line = 205, text = "import gate_lint_external_link_domains" },
+  { path = ".claude/skills/corpus-management/src/tools/gate_lint_external_link_domains.py", line = 208, text = "import gate_lint_external_link_domains" },
   { path = ".claude/skills/corpus-management/tools/aiqt_bootstrap.py", line = 28, text = "import aiqt_bootstrap" },
   { path = ".claude/skills/corpus-management/tools/lint_common.py", line = 29, text = "from lint_common import guard_explicit_paths_cwd, REPO_ROOT, iter_targets" },
 ]
@@ -2601,9 +2619,9 @@ note = "declared from reading the source: a search script listed the lines namin
 [[dynamic]]
 source = ".claude/skills/corpus-management/tools/lint-license-consistency.py"
 loads = [
-  { path = ".claude/skills/corpus-management/src/tools/gate_lint_license_consistency.py", line = 58, text = "import gate_lint_license_consistency" },
-  { path = ".claude/skills/corpus-management/tools/aiqt_bootstrap.py", line = 36, text = "import aiqt_bootstrap" },
-  { path = ".claude/skills/corpus-management/tools/lint_common.py", line = 37, text = "from lint_common import guard_explicit_paths_cwd, REPO_ROOT, iter_markdown_targets" },
+  { path = ".claude/skills/corpus-management/src/tools/gate_lint_license_consistency.py", line = 73, text = "import gate_lint_license_consistency" },
+  { path = ".claude/skills/corpus-management/tools/aiqt_bootstrap.py", line = 51, text = "import aiqt_bootstrap" },
+  { path = ".claude/skills/corpus-management/tools/lint_common.py", line = 52, text = "from lint_common import" },
 ]
 note = "declared from reading the source: a search script listed the lines naming each file; the drafter read each cited line, and the code around it where the line alone did not show the load, and kept only loads the code makes (an import, a run, a compile, a read or a copy it runs)"
 
