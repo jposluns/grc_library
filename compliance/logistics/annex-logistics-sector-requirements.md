@@ -2,7 +2,7 @@
 
 **Document Title:** Logistics Sector GRC Requirements Annex\
 **Document Type:** Annex\
-**Version:** 1.0.38\
+**Version:** 1.0.39\
 **Date:** 2027-01-01\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -118,7 +118,7 @@ The held TSA Security Directives cover designated freight and passenger railroad
 | **Cybersecurity Implementation Plan** | SD 1580/82-2022-01E and SD Pipeline-2021-02G require a TSA-approved Cybersecurity Implementation Plan covering: (1) network segmentation; (2) access control measures; (3) continuous monitoring and detection; (4) reducing the risk of exploitation of unpatched systems | [`security/policy-information-security.md`](../../security/policy-information-security.md); [`security/procedure-access-control.md`](../../security/procedure-access-control.md); [`dev-security/standard-developer-security-requirements.md`](../../dev-security/standard-developer-security-requirements.md) |
 | **Cybersecurity Assessment Plan** | SD 1580/82-2022-01E and SD Pipeline-2021-02G require a Cybersecurity Assessment Plan, with an annual update submitted for approval and an annual report of the previous year's results | [`compliance/standard-internal-audit.md`](../standard-internal-audit.md) |
 
-**CISA Reporting Timeline:** Under CIRCIA (Cyber Incident Reporting for Critical Infrastructure Act), covered cyber incidents must be reported to CISA within 72 hours after the entity reasonably believes a covered incident has occurred, and ransom payments within 24 hours. These reporting duties take effect on the dates that the final rule of CISA sets (6 U.S.C. 681b(a)(7)). That rule was not yet published on 12 July 2026; check its current state.
+**CISA Reporting Timeline:** Under CIRCIA (Cyber Incident Reporting for Critical Infrastructure Act), covered cyber incidents must be reported to CISA within 72 hours after the entity reasonably believes a covered incident has occurred, and ransom payments within 24 hours. These reporting duties take effect on the dates that the final rule of CISA sets (6 U.S.C. 681b(a)(7)). On 1 January 2027, the Federal Register listed no final rule (6 CFR part 226). A law firm (Steptoe) reports that the rule went to the Office of Management and Budget on 1 October 2026; check its current state.
 
 ### EU NIS 2: transportation entities
 

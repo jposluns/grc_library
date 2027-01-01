@@ -52382,7 +52382,7 @@ class WebGeneratorStandardEditionTests(unittest.TestCase):
         "(Cth) No. 128, 2024 (Royal Assent 10 December 2024)"
     )
     AU_REGISTER_CURRENT = AU_AMENDMENT_NOTE + (
-        "; Compilation No. 105 of 10 December 2026; the automated-decision transparency obligation "
+        "; Compilation No. 106 of 1 January 2027; the automated-decision transparency obligation "
         "(Australian Privacy Principles 1.7 to 1.9, Schedule 1 Part 15 of the 2024 act) is in force "
         "since 10 December 2026, for decisions made after its commencement"
     )

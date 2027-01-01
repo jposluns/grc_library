@@ -2,7 +2,7 @@
 
 **Document Title:** Turkey Privacy Regulatory Requirements\
 **Document Type:** Annex\
-**Version:** 1.1.0\
+**Version:** 1.1.1\
 **Date:** 2027-01-01\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -118,13 +118,13 @@ The procedures and principles for applying Article 9 are set by regulation (Arti
 
 ## Enforcement and fines
 
-Article 18 of Law No. 6698, as amended by Article 35 of Law No. 7499, provides the following administrative-fine categories, with the revalued ranges that the Personal Data Protection Authority announced for 2026. Higher ranges apply from 1 January 2027 (see the rule below the list); they are not held in the reference base, so confirm them with the Authority. <!-- ref-absence: Turkey KVKK administrative fine amounts for 2027 --> The ranges for 2026:
+Article 18 of Law No. 6698, as amended by Article 35 of Law No. 7499, provides the following administrative-fine categories, with the revalued ranges for 2027. A consultancy (cottgroup.com) reports that the revaluation rate is 27.83 percent (General Communiqué No. 599 on the Tax Procedure Law, Official Gazette of 24 November 2026, No. 33440), and also reports the ranges; our own calculation from the 2026 amounts gives the same ranges. The table of the Authority for 2027 is not held in the reference base, so confirm the ranges with the Authority. <!-- ref-absence: Turkey KVKK administrative fine amounts for 2027 --> The ranges for 2027:
 
-- **Article 18(1)(a):** Failure to fulfil the obligation to inform under Article 10: TRY 85,437 to 1,709,200.
-- **Article 18(1)(b):** Failure to fulfil the data-security obligations under Article 12: TRY 256,357 to 17,092,242.
-- **Article 18(1)(c):** Failure to comply with Board decisions under Article 15: TRY 427,263 to 17,092,242.
-- **Article 18(1)(ç):** Failure to comply with registration and notification obligations for the Data Controllers' Registry under Article 16: TRY 341,809 to 17,092,242.
-- **Article 18(1)(d):** Failure to notify a standard contract under Article 9(5): TRY 90,308 to 1,806,177.
+- **Article 18(1)(a):** Failure to fulfil the obligation to inform under Article 10: TRY 109,214 to 2,184,870.
+- **Article 18(1)(b):** Failure to fulfil the data-security obligations under Article 12: TRY 327,701 to 21,849,012.
+- **Article 18(1)(c):** Failure to comply with Board decisions under Article 15: TRY 546,170 to 21,849,012.
+- **Article 18(1)(ç):** Failure to comply with registration and notification obligations for the Data Controllers' Registry under Article 16: TRY 436,934 to 21,849,012.
+- **Article 18(1)(d):** Failure to notify a standard contract under Article 9(5): TRY 115,440 to 2,308,836.
 
 Administrative fines are increased at the start of each calendar year by the revaluation rate determined and announced under Article 298 bis of Tax Procedure Law No. 213; fractions of one Turkish lira are disregarded; this rule does not apply to proportional administrative fines (Misdemeanours Law, Article 17(7)).
 
