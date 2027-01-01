@@ -2,7 +2,7 @@
 
 **Document Title:** Document Index and Classification Register\
 **Document Type:** Register\
-**Version:** 1.33.4\
+**Version:** 1.33.5\
 **Date:** 2027-01-01\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -243,7 +243,7 @@ Documents are classified by their **primary** disposition. The small number that
 | AI | Annex | Singapore Model AI Governance Framework for Generative AI | [`ai/jurisdictions/annex-ai-singapore.md`](../ai/jurisdictions/annex-ai-singapore.md) | Chief Information Security Officer | Annual | Singapore Model AI Governance Framework for Generative AI, NIST AI RMF 1.0, ISO/IEC 42001:2023 | template |
 | AI | Annex | Singapore IMDA Model AI Governance Framework for Agentic AI | [`ai/jurisdictions/annex-ai-singapore-agentic-ai.md`](../ai/jurisdictions/annex-ai-singapore-agentic-ai.md) | Chief Information Security Officer | Annual | Singapore IMDA Model AI Governance Framework for Agentic AI, NIST AI RMF 1.0, ISO/IEC 42001:2023 | template |
 | AI | Annex | Malaysia National Guidelines on AI Governance and Ethics (AIGE) | [`ai/jurisdictions/annex-ai-malaysia.md`](../ai/jurisdictions/annex-ai-malaysia.md) | Chief Information Security Officer | Annual | Malaysia AIGE, NIST AI RMF 1.0, ISO/IEC 42001:2023 | template |
-| AI | Annex | South Korea AI Regulatory Requirements | [`ai/jurisdictions/annex-ai-south-korea.md`](../ai/jurisdictions/annex-ai-south-korea.md) | Chief Information Security Officer | Annual | South Korea AI Basic Act (Framework Act on AI, Law No. 20676 of 2025, as amended by Law No. 21311 of 2026), NIST AI RMF 1.0, ISO/IEC 42001:2023 | template |
+| AI | Annex | South Korea AI Regulatory Requirements | [`ai/jurisdictions/annex-ai-south-korea.md`](../ai/jurisdictions/annex-ai-south-korea.md) | Chief Information Security Officer | Annual | South Korea AI Basic Act (Framework Act on AI, Law No. 20676 of 2025, as amended by Law No. 21065 of 2025 and Law No. 21311 of 2026), NIST AI RMF 1.0, ISO/IEC 42001:2023 | template |
 | AI | Annex | United Kingdom Pro-Innovation AI Regulation Framework (CP 815 and CP 1019) | [`ai/jurisdictions/annex-ai-united-kingdom.md`](../ai/jurisdictions/annex-ai-united-kingdom.md) | Chief Information Security Officer | Annual | UK AI regulation white paper (CP 815) and government response (CP 1019), NIST AI RMF 1.0, ISO/IEC 42001:2023 | template |
 | AI | Annex | California CCPA Automated Decision-Making Technology (ADMT) Regulatory Requirements | [`ai/jurisdictions/annex-ai-us-california.md`](../ai/jurisdictions/annex-ai-us-california.md) | Chief Information Security Officer | Annual | CCPA/CPRA (Cal. Civ. Code 1798.100 et seq.), CPPA CCPA Regulations 11 CCR Div 6 Ch 1 Art 11 (ADMT), NIST AI RMF 1.0, ISO/IEC 42001:2023 | template |
 | AI | Framework | AI System Audit and Certification Framework | [`ai/framework-ai-system-audit-certification.md`](../ai/framework-ai-system-audit-certification.md) | Chief Information Security Officer | 6 to 12 months | ISO/IEC 42001:2023, EU AI Act Chapter IX, NIST AI RMF 1.0, ISO/IEC 42006:2025, CSA AICM | template |

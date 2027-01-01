@@ -2,8 +2,8 @@
 
 **Document Title:** ESG and AI Ethics Disclosure Guideline\
 **Document Type:** Guideline\
-**Version:** 1.1.12\
-**Date:** 2026-10-27\
+**Version:** 1.1.13\
+**Date:** 2027-01-01\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`governance/framework-sustainability-and-responsible-technology.md`](framework-sustainability-and-responsible-technology.md), [`ai/framework-ai-governance-and-risk.md`](../ai/framework-ai-governance-and-risk.md), [`ai/guideline-ethical-ai-use.md`](../ai/guideline-ethical-ai-use.md), [`governance/framework-human-capital-and-ethical-conduct.md`](framework-human-capital-and-ethical-conduct.md)\
@@ -54,12 +54,14 @@ Disclosures use standardized frameworks (GRI, TCFD, SASB) to enable stakeholder 
 
 | Disclosure Item | Framework | Frequency |
 | --- | --- | --- |
-| Total energy consumption (MWh) | GRI 302 / ISO 50001 | Annual |
-| Scope 1 and Scope 2 GHG emissions | GRI 305 / TCFD | Annual |
-| Scope 3 GHG emissions (material categories) | GRI 305 / TCFD | Annual |
-| Renewable energy percentage | GRI 302 | Annual |
+| Total energy consumption (MWh) | GRI 103 / ISO 50001 | Annual |
+| Scope 1 and Scope 2 GHG emissions | GRI 102 / TCFD | Annual |
+| Scope 3 GHG emissions (material categories) | GRI 102 / TCFD | Annual |
+| Renewable energy percentage | GRI 103 | Annual |
 | Data centre PUE | ISO/IEC 30134 | Annual |
 | AI workload energy intensity | GPAI Model Governance Playbook | Annual |
+
+GRI 102 and GRI 103 apply to reports and other materials published on or after 1 January 2027. They replace GRI 302, Disclosure 201-2 in GRI 201, and, in GRI 305, Requirement 1.2 and Disclosures 305-1 to 305-5.
 
 ---
 

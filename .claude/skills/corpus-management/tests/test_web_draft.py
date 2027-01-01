@@ -21539,7 +21539,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "test_safe_basc_search_result_holds",
         "test_glossary_oea_row_names_every_compendium_oea_title",
         "test_cited_held_lines_carry_their_text",
-        "test_supply_matrix_wco_safe_incident_quotations_are_held",
+        "test_supply_matrix_wco_safe_incident_duties_are_held",
         "test_reference_manifest_set_aside_titles_are_catalogue_titles")
     # The tests that read neither a corpus file nor a held extract.
     _SELF_CHECKS = (
@@ -23884,20 +23884,20 @@ class ProgrammeClaimsTests(unittest.TestCase):
         4881) and H (d) (held line 4928), and that H (d) also bears on Incident
         Reporting to Authority. The test finds the key by its content (the line
         before the table that names WCO SAFE and Annex IV), checks each element
-        letter and the quoted held substring that follows it with no other
-        cited letter between, not the surrounding prose, and checks the whole
+        letter and the text that follows it (the duty in the library's own
+        words, or a short quotation of a qualifier) with no other cited letter
+        between, not the surrounding prose, and checks the whole
         WCO SAFE column: the ~ domains are exactly the three named and every
         other cell is ✓. The key names the element each of the three domains
         marked ✓ above (IT and Cybersecurity, Security Assessment / Audit and
-        Business Continuity) rests on, with its held quotation (F b, M b, L a,
-        saying that L (a)'s "where advisable or necessary" limits only the
-        coordination with the authorities), and names C (a) for Financial
-        Solvency, quoting held line 4670 and, after the ratio measurements of
-        held line 4672, giving held line 4673 in the library's own words and
-        saying that the programme reference covers that assessment process,
-        not the requirement. The test works
-        sentence by sentence: each domain, its element letter and that letter's
-        quotation share one sentence, so the H (d) statement on Incident
+        Business Continuity) rests on, with its duty in the library's own words
+        (F b, M b, L a, saying that L (a)'s "where advisable or necessary"
+        limits only the coordination with the authorities), and names C (a) for
+        Financial Solvency, giving held lines 4670 to 4673 in the library's own
+        words and saying that the programme reference covers that assessment
+        process, not the requirement. The test works sentence by sentence: each
+        domain, its element letter and that letter's
+        duty share one sentence, so the H (d) statement on Incident
         Reporting to Authority is checked where it is made; in a sentence that
         pairs a domain with an element, every domain of the column that the
         sentence names is a paired one, and the domains come in the order of
@@ -23907,8 +23907,9 @@ class ProgrammeClaimsTests(unittest.TestCase):
         and Conveyance Security must each be present. A short list after the
         table (the table must directly follow its key,
         test_supply_matrix_keys_define_only_marks_their_tables_use) names the
-        main element of the ✓ domains the key did not yet place, with a held
-        quotation: G (a), line 4838; I (a), lines 4955 and 4956; J (a), line
+        main element of the ✓ domains the key did not yet place, with its duty
+        in the library's own words: G (a), line 4838; I (a), lines 4955 and
+        4956; J (a), line
         5013; E (e), line 4740; G (m), line 4897; H (b), line 4917; G (d), line
         4847; F (a) in the list for the AEO alone, lines 4796 and 4801; K (a),
         line 5052. The key says that only the national AEO programme qualifier
@@ -23927,52 +23928,40 @@ class ProgrammeClaimsTests(unittest.TestCase):
         equals its cell; in the L (a) sentence the phrase limits only the
         coordination and the AEO and Customs (line 5064) are bound, not the
         reverse and not the AEO alone; in the C (a) sentence the programme
-        reference covers the assessment process (the ratio measurements), not
+        reference covers the assessment process (the ratios), not
         the requirement, and not the reverse. In the past the
         test accepted one negation after another (Not only, never moves, never
         limits, not without, does not bear, and neither does), so the test no
         longer lists reversals one by one but gives each guarded sentence a
-        polarity rule. Business Partner / Supplier Security now rests on K (b),
-        "review relevant commercial information relating to the other
-        contracting party before entering into contractual relations" (lines
-        5057 to 5058), because K (a) is conditional ("if necessary ...
+        polarity rule. Business Partner / Supplier Security now rests on K (b)
+        (lines 5057 to 5058), because K (a) is conditional ("if necessary ...
         encourage", line 5052) and the legend's ~ means partially or
         conditionally required; K (a) stays only as the example in the
-        other-conditions sentence. Three map quotations were also lengthened: G
-        (a) added "detailed guidelines on procedures to be followed to preserve
-        the integrity of cargo while in its custody" (lines 4839 to 4840), I
-        (a) kept its verb, "prohibit unauthorized access" (lines 4955 to 4956),
-        and F (a) said it binds "AEO carriers" (line 4800), before its manifest
-        quotation (line 4801); the I (a) and F (a) quotations still stopped
-        before their narrowing clauses. No word list for negation can be
+        other-conditions sentence. F (a) says it binds "AEO carriers" (line
+        4800). No word list for negation can be
         complete, so the list also holds none, nothing, nobody, nowhere and the
         U+02BC apostrophe, the lead-in line of the list after the table is
-        guarded, and the residual is stated exactly. Each map quotation now
-        runs through its narrowing clause: I (a) through "that may reasonably
-        affect the security of its areas of responsibility in the supply chain"
-        (lines 4956 to 4957), F (a) through "provided to the carrier by the
-        shipper or its agent, and is filed with Customs in a timely manner"
-        (lines 4801 to 4802), G (m) through "during transport and while loading
-        into or unloading from a transport conveyance" (lines 4897 to 4898), H
-        (b) through "to the extent and scope of its ability and responsibility,
-        when left unattended" (lines 4917 to 4918), and J (a) through "to the
-        extent permitted by national legislation" (line 5014). G (a) gives the
-        held verb in place of the gloss "scoped to": the manual "which contains
-        detailed guidelines on procedures to be followed to preserve the
-        integrity of cargo while in its custody" (lines 4838 to 4840). The
+        guarded, and the residual is stated exactly. Each map item gives its
+        duty in the library's own words, because NOTICE.md allows no quotation
+        of one list item after another, and keeps the duty's narrowing clause:
+        I (a) the part of the supply chain the AEO answers for (lines 4956 to
+        4957), F (a) the shipper's information and the filing with Customs
+        (lines 4801 to 4802), G (m) transit, loading and unloading (lines 4897
+        to 4898), H (b) the AEO's ability and responsibility (lines 4917 to
+        4918), J (a) what national law allows (line 5014) and G (a) cargo in
+        the AEO's custody (lines 4838 to 4840). The
         legend's ~ entry adds that for the WCO SAFE column the rule below
         governs, so the test checks that entry and reads the key from its own
-        opening sentence ("For the WCO SAFE column"). Element I (a) opens "in
-        accordance with its business model and risk analysis, implement
-        security measures and procedures to" (line 4954), and that condition
+        opening sentence ("For the WCO SAFE column"). Element I (a) opens with a
+        condition, the AEO's business model and risk analysis (line 4954), that
         governs everything the element then lists, so the three map items that
         rest on I (a) (Physical Security: Perimeter, Physical Security:
-        Facilities and Access Controls: Physical) each quote that opening word
-        for word before their own quotation, and each domain is paired with
-        both. The other-conditions sentence now names "in accordance with its
+        Facilities and Access Controls: Physical) each give that condition
+        beside their own duty, and each domain is paired with both. The
+        other-conditions sentence now names "in accordance with its
         business model and risk analysis" beside "as appropriate and based on
         risk" (line 4959) in element I (a), so the key accounts for the
-        condition the map quotes; neither moves the mark. The opening holds no
+        condition the map gives; neither moves the mark. The condition holds no
         negation word, so the three items' allowlists stay empty. The section
         after the table is now held to a structure. After the table, the first
         non-blank line must be the lead-in, the last non-blank line of the
@@ -23981,8 +23970,8 @@ class ProgrammeClaimsTests(unittest.TestCase):
         lead-in to that rule; any other non-blank line there (a continuation
         line, indented or not, another bullet marker such as * or +, a numbered
         item or a paragraph) fails. The Access Controls: Physical item, whose I
-        (a) quotation already ran to the end of its sentence ("in the supply
-        chain", line 4957), now also gives the sentence after it (lines 4957
+        (a) duty runs to the end of its sentence (line 4957), also gives the
+        sentence after it (lines 4957
         to 4958) in the library's own words, because the library does not
         quote two sentences in a row; the test pins those words, which hold no
         negation word, so that item's allowlist is empty. The
@@ -24055,14 +24044,12 @@ class ProgrammeClaimsTests(unittest.TestCase):
         letter, so in the held text a ✓ domain written in a list subject fails
         that check until the test changes with it. Incident Reporting to
         Authority mainly rests on element H (f) (held lines 4936 to 4938),
-        "notify Customs, or other relevant body, of any unusual, suspicious or
-        actual breach of transport conveyance security", which carries no
-        national AEO programme qualifier, so its WCO SAFE cell is now ✓. Its
+        which carries no national AEO programme qualifier, so its WCO SAFE cell
+        is now ✓. Its
         map item rests it on H (f) and names element G (d) (held lines 4847 to
-        4850) as a second plain reporting requirement, quoting "for recognizing
-        and reporting compromised seals, cargo and/or transport conveyances to
-        the Customs administration or the appropriate foreign authority". The ~
-        rule now names Customs Compliance Record and Risk Assessment only and
+        4850) as a second plain reporting requirement, both in the library's
+        own words. The ~ rule now names Customs Compliance Record and Risk
+        Assessment only and
         no longer cites element D (c and d); the H (d) statement is kept. The ~
         domains are now exactly those two: the ~ sentence must name both and no
         other domain of the table, the ~ cells must be exactly those two, and
@@ -24101,9 +24088,8 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "not the requirement" and "without a programme reference"; the
         other-conditions sentence, "do not" and "If access control is not
         possible" in its I (a) quotation; the pointer, "is not named
-        above"; the lead-in, "does not place"; the Personnel Security:
-        Screening item, "not previously convicted" in its J (a) quotation;
-        every other guarded string, none.
+        above"; the lead-in, "does not place"; every other guarded string,
+        none.
         Each allowlist is a deliberate wording contract: the lead-in must say
         "does not place" exactly once, so an equally accurate rewording such
         as "has not placed" fails until the test changes with it, and the same
@@ -24199,102 +24185,109 @@ class ProgrammeClaimsTests(unittest.TestCase):
                    "F (b)", "M (b)", "L (a)", "C (a)", "G (a)", "I (a)",
                    "J (a)", "E (e)", "G (m)", "H (b)", "G (d)", "F (a)",
                    "K (a)", "K (b)")
-        # The opening of element I (a), held line 4954, which governs all
-        # it then lists.
-        i_a_opening = ("in accordance with its business model and risk "
-                       "analysis, implement security measures and procedures "
-                       "to")
+        # The condition that opens element I (a), held line 4954, and governs
+        # all it then lists.
+        i_a_condition = ("by measures and procedures that fit its business "
+                         "model and risk analysis")
+        # (domain, element, text as the page gives it): the duty in the
+        # library's own words, or a short quotation of a qualifier in its
+        # quotation marks. A duty of several parts has a pair for each part,
+        # so dropping one part fails.
         pairs = (
             ("Security Policy and Governance", "G (a)",
-             "develop and maintain a security policy manual or other "
-             "tangible guidance"),
+             "write and keep up a security policy manual, or other tangible "
+             "guidance"),
             ("Security Policy and Governance", "G (a)",
-             "which contains detailed guidelines on procedures to be followed "
-             "to preserve the integrity of cargo while in its custody"),
-            ("Physical Security: Perimeter", "I (a)", i_a_opening),
+             "refers to the WCO's security guidelines"),
+            ("Security Policy and Governance", "G (a)",
+             "sets out in detail how cargo in its custody is kept intact"),
+            ("Physical Security: Perimeter", "I (a)", i_a_condition),
             ("Physical Security: Perimeter", "I (a)",
-             "monitor and control exterior and interior perimeters"),
-            ("Physical Security: Facilities", "I (a)", i_a_opening),
-            ("Physical Security: Facilities", "I (a)", "secure buildings"),
-            ("Access Controls: Physical", "I (a)", i_a_opening),
+             "watch over and control its outer and inner perimeters"),
+            ("Physical Security: Facilities", "I (a)", i_a_condition),
+            ("Physical Security: Facilities", "I (a)",
+             "make its buildings secure"),
+            ("Access Controls: Physical", "I (a)", i_a_condition),
             ("Access Controls: Physical", "I (a)",
-             "prohibit unauthorized access to facilities, transport "
-             "conveyances, loading docks and cargo areas that may reasonably "
-             "affect the security of its areas of responsibility in the "
-             "supply chain"),
+             "keep its facilities, conveyances, loading docks and cargo areas "
+             "closed to unauthorized access"),
+            ("Access Controls: Physical", "I (a)",
+             "wherever such access could reasonably affect the security of "
+             "the part of the supply chain it answers for"),
             ("Personnel Security: Screening", "J (a)",
-             "take all reasonable precautions when recruiting new staff to "
-             "verify that they are not previously convicted of "
-             "security-related, Customs or other criminal offences, to the "
-             "extent permitted by national legislation"),
+             "when it hires, take every reasonable care to check that new "
+             "staff are free of earlier convictions for security, Customs or "
+             "other crimes"),
+            ("Personnel Security: Screening", "J (a)",
+             "as far as national law allows"),
             ("Personnel Security: Training", "E (e)",
-             "conduct specific training to assist employees in maintaining "
-             "cargo integrity"),
+             "give employees specific training that helps them keep cargo "
+             "intact, recognize possible threats from inside and protect "
+             "access controls"),
             ("Cargo and Conveyance Security", "G (m)",
-             "establish procedures to manage, secure and control all cargo "
-             "in its custody during transport and while loading into or "
-             "unloading from a transport conveyance"),
+             "set up procedures that keep all cargo in its custody managed, "
+             "secure and under control in transit and during loading and "
+             "unloading"),
             ("Cargo and Conveyance Security", "H (b)",
-             "secure transport conveyances within its supply chain, to the "
-             "extent and scope of its ability and responsibility, when left "
-             "unattended"),
+             "secure every conveyance in its supply chain that is left alone, "
+             "as far as it is able and responsible"),
+            ("Cargo and Conveyance Security", "H (b)",
+             "check it for security breaches on return"),
             ("Seal Management", "G (d)",
-             "ensure that written procedures are developed and utilized that "
-             "stipulate how seals are to be controlled"),
-            ("Documentation and Manifest Accuracy", "F (a)", "AEO carriers"),
+             "have, and use, written procedures that say how seals are "
+             "controlled and how they are put on cargo and conveyances"),
             ("Documentation and Manifest Accuracy", "F (a)",
-             "the information in the carrier’s cargo manifest accurately "
-             "reflects the information provided to the carrier by the "
-             "shipper or its agent, and is filed with Customs in a timely "
-             "manner"),
+             '"AEO carriers"'),
+            ("Documentation and Manifest Accuracy", "F (a)",
+             "the cargo manifest matches what the shipper or its agent told "
+             "the carrier and reaches Customs on time"),
             ("Business Partner / Supplier Security", "K (b)",
-             "review relevant commercial information relating to the other "
-             "contracting party before entering into contractual "
-             "relations"),
+             "look at the relevant commercial information about the other "
+             "party before it enters into a contract"),
             ("Customs Compliance Record", "A (a)",
-             "determined by the national AEO programme"),
+             '"determined by the national AEO programme"'),
             # Held lines 4937 to 4938 (H f) and 4848 to 4850 (G d).
             ("Incident Reporting to Authority", "H (f)",
              self._SAFE_H_F),
             ("Incident Reporting to Authority", "G (d)",
              self._SAFE_G_D_REPORTING),
             ("Incident Reporting to Authority", "H (d)",
-             "require operators, as specifically detailed in national "
-             "AEO programmes, to report any actual or suspicious"),
+             '"as specifically detailed in national AEO programmes"'),
             ("Risk Assessment", "M (a)",
-             "as specifically outlined in the national AEO programme"),
+             '"as specifically outlined in the national AEO programme"'),
             ("Cargo and Conveyance Security", "G (g)",
-             "regularly examine, through particular mechanisms set "
-             "forth in the national AEO programme, its security"),
+             "check its security and control procedures regularly"),
+            ("Cargo and Conveyance Security", "G (g)",
+             '"through particular mechanisms set forth in the national AEO '
+             'programme"'),
             ("IT and Cybersecurity", "F (b)",
-             "have a documented information security policy and "
-             "procedures and/or security-related controls"),
-            ("IT and Cybersecurity", "F (b)",
-             "to protect the AEO’s electronic systems from unauthorized "
-             "access"),
+             "guard its electronic systems against unauthorized access by a "
+             "written information security policy and procedures, by "
+             "security controls, or by both"),
             ("Security Assessment / Audit", "M (b)",
-             "establish and conduct regular self-assessments of its "
-             "security management system"),
+             "set up its own assessments of its security management system "
+             "and carry them out regularly"),
             ("Business Continuity", "L (a)",
-             "contingency plans for emergency security situations and for "
-             "disaster or terrorist incident recovery"),
-            ("Business Continuity", "L (a)", "where advisable or necessary"),
+             "plans for security emergencies and for recovery after a "
+             "disaster or a terrorist incident"),
+            ("Business Continuity", "L (a)", '"where advisable or necessary"'),
             ("Financial Solvency", "C (a)",
-             "is required to be in good financial standing which is "
-             "sufficient to fulfil its commitments"))
+             "must be financially sound enough to meet what it has committed "
+             "to, in light of its business model and activity"))
 
         def paired(sentence):
             return [(domain, letter) for domain, letter, quote in pairs
                     if domain in sentence and letter in sentence
-                    and f'"{quote}"' in sentence]
+                    and quote in sentence]
 
         for domain, letter, quote in pairs:
             with self.subTest(domain=domain, letter=letter, quote=quote[:24]):
                 found = [sentence for sentence in sentences
-                         if (domain, letter) in paired(sentence)]
+                         if domain in sentence and letter in sentence
+                         and quote in sentence]
                 self.assertEqual(len(found), 1, (domain, letter))
                 at_letter = found[0].find(letter)
-                at_quote = found[0].find(f'"{quote}"')
+                at_quote = found[0].find(quote)
                 self.assertGreater(at_quote, at_letter)
                 between = found[0][at_letter + len(letter):at_quote]
                 self.assertFalse([other for other in letters
@@ -24354,10 +24347,10 @@ class ProgrammeClaimsTests(unittest.TestCase):
         self.assertEqual(h_d, [
             "Incident Reporting to Authority, a ✓ domain whose main element "
             "is listed after the table, also contains a qualified sub-item, "
-            'element H (d), under which the AEO is to "require operators, as '
-            "specifically detailed in national AEO programmes, to report any "
-            'actual or suspicious" incident to designated security department '
-            "staff of both the AEO and Customs."])
+            'element H (d), under which the AEO must, "as specifically '
+            'detailed in national AEO programmes", have its operators report '
+            "every incident, whether certain or only suspected, to the "
+            "security staff named for this at the AEO and at Customs."])
         only = [sentence for sentence in sentences
                 if re.search(r"\b(?:[Oo]nly the national AEO programme "
                              r"qualifier\b[^.]*|national AEO programme "
@@ -24369,7 +24362,7 @@ class ProgrammeClaimsTests(unittest.TestCase):
         self.assertEqual(len(others), 1, sentences)
         self.assertRegex(others[0], r"\b[Oo]ther conditions\b[^.]*\bdo not\b")
         self.assertRegex(others[0], r'"if necessary" in element K \(a\)')
-        # The key names the I (a) opening condition the map items quote, as
+        # The key names the I (a) opening condition the map items give, as
         # one that does not move the mark. I (a) is named once, and each of
         # its conditions is quoted after it, tied to it: no other cited
         # letter between I (a) and the quotation, nor between the quotation
@@ -24400,13 +24393,13 @@ class ProgrammeClaimsTests(unittest.TestCase):
             with self.subTest(list_for=letter):
                 self.assertRegex(" ".join(sentences),
                                  re.escape(letter)
-                                 + r' in the list for the AEO alone\b[^"]*"')
+                                 + r" in the list for the AEO alone\b")
         said = [sentence for sentence in sentences if "L (a)" in sentence]
         self.assertEqual(len(said), 1, sentences)
         said_plans = said[0]
         plans = said[0][said[0].index("L (a)"):]
-        self.assertRegex(plans, r"\bthe AEO and Customs are to develop and "
-                                r"document\b")
+        self.assertRegex(plans, r"\bthe AEO and Customs must draw up and "
+                                r"document plans\b")
         self.assertRegex(plans, r'"where advisable or necessary",[^.]*'
                                 r"\blimits only the coordination\b[^.]*"
                                 r"\bnot the requirement for the plans\b")
@@ -24415,13 +24408,13 @@ class ProgrammeClaimsTests(unittest.TestCase):
         said = [sentence for sentence in sentences if "C (a)" in sentence]
         self.assertEqual(len(said), 1, sentences)
         finance = said[0]
-        self.assertRegex(finance, r"\bfinancial indicators\b[^;]*"
-                                  r"\bratio measurements\b[^;]*"
+        self.assertRegex(finance, r"\bratios worked out from financial "
+                                  r"indicators\b[^;]*"
                                   r"\binside the checks that the Members’ "
                                   r"AEO programmes make\b")
         self.assertRegex(finance, r"\bprogramme reference covers that "
                                   r"assessment process "
-                                  r"\(the ratio measurements\), "
+                                  r"\(the ratios\), "
                                   r"not the requirement\b")
         self.assertRegex(finance, r"\bnot the requirement\b[^.]*"
                                   r"\bwithout a programme reference\b")
@@ -24457,20 +24450,17 @@ class ProgrammeClaimsTests(unittest.TestCase):
         self.assertEqual(len(set(selected)), 10, selected)
         self.assertEqual(sorted(selected), sorted(key_strings), selected)
         polarity.append(("map lead-in", lead_in[0], ("does not place",)))
-        item_allowed = {"Personnel Security: Screening":
-                            ("not previously convicted",)}
         # Held lines 4957 to 4958, in the library's own words.
         self.assertEqual([item.partition(" rests on ")[0] for item in items
                           if item.endswith(
-                              ", and adds that where access control is "
-                              "impossible, other parts of security may need "
+                              "; the element adds that where access control "
+                              "is impossible, other parts of security may need "
                               "more care.")],
                          ["Access Controls: Physical"])
         for item in items:
             domain = item.partition(" rests on ")[0]
             self.assertIn(domain, [known for known, _, _ in pairs], item)
-            polarity.append((f"item {domain}", item,
-                             item_allowed.get(domain, ())))
+            polarity.append((f"item {domain}", item, ()))
         for name, sentence, allowed in polarity:
             with self.subTest(polarity=name):
                 rest = sentence
@@ -24624,32 +24614,46 @@ class ProgrammeClaimsTests(unittest.TestCase):
                     key=sentence.find))
 
     # WCO SAFE Framework (2025 edition) Annex IV element H (Conveyance
-    # Security, held line 4908), item f (held lines 4936 to 4938), without
-    # the item's closing full stop; and element G (Cargo Security, held
-    # line 4831), item d (held lines 4847 to 4850), from "for recognizing"
-    # to the end of the item, without its semicolon. _HELD_CITATIONS holds
-    # each line these quotations span, and
-    # test_supply_matrix_wco_safe_incident_quotations_are_held checks each
-    # against its joined held lines.
-    _SAFE_H_F = ("notify Customs, or other relevant body, of any unusual, "
-                 "suspicious or actual breach of transport conveyance "
-                 "security")
-    _SAFE_G_D_REPORTING = ("for recognizing and reporting compromised "
-                           "seals, cargo and/or transport conveyances to the "
-                           "Customs administration or the appropriate "
-                           "foreign authority")
+    # Security, held line 4908), item f (held lines 4937 to 4938), and
+    # element G (Cargo Security, held line 4831), the reporting part of item
+    # d (held lines 4848 to 4850), each in the library's own words, because
+    # NOTICE.md allows no quotation of one list item after another.
+    _SAFE_H_F = ("under which the AEO must tell Customs, or another relevant "
+                 "body, of every breach of conveyance security, whether "
+                 "actual, suspected or merely out of the ordinary")
+    _SAFE_G_D_REPORTING = ("procedures to recognize seals, cargo or "
+                           "conveyances that have been compromised and to "
+                           "report them to Customs or the right foreign "
+                           "authority")
+    # Each part of the two duties: the library's word, and the held word it
+    # stands for. test_supply_matrix_wco_safe_incident_duties_are_held reads
+    # them: (element, library text, first and last held line, parts).
+    _SAFE_INCIDENT_DUTIES = (
+        ("H (f)", _SAFE_H_F, 4937, 4938, (
+            ("tell Customs", "notify Customs"),
+            ("another relevant body", "other relevant body"),
+            ("actual", "actual breach"),
+            ("suspected", "suspicious"),
+            ("out of the ordinary", "unusual"),
+            ("conveyance security", "conveyance security."))),
+        ("G (d)", _SAFE_G_D_REPORTING, 4848, 4850, (
+            ("procedures to recognize", "procedures for recognizing"),
+            ("to report them", "reporting"),
+            ("compromised", "compromised seals"),
+            ("seals, cargo or conveyances", "cargo and/or transport"),
+            ("to Customs", "Customs administration"),
+            ("foreign authority", "foreign authority;"))))
 
     def test_supply_matrix_wco_safe_incident_reporting_rests_on_h_f(self):
         """The WCO SAFE cell for Incident Reporting to Authority is ✓,
         because the element it mainly rests on, Annex IV H (f) (held lines
         4936 to 4938), states a plain requirement, with no national AEO
         programme qualifier. The map after the table holds exactly one
-        item for the domain; it rests the domain on element H (f), quoting
-        the whole item as held, and then names element G (d) (held lines
-        4847 to 4850) as a second plain reporting requirement, quoting it
-        as held, without a second rests phrase. The held quotations are
-        pinned here and their held lines in _HELD_CITATIONS; the WCO SAFE
-        key test holds the ~ set and the two-way rests rule."""
+        item for the domain; it rests the domain on element H (f), giving
+        the whole duty in the library's own words, and then names element G
+        (d) (held lines 4847 to 4850) as a second plain reporting
+        requirement, without a second rests phrase. The WCO SAFE key test
+        holds the ~ set and the two-way rests rule."""
         self.assertEqual(self._matrix_cell(
             "| **Incident Reporting to Authority** |", 10), "✓")
         section = self._section_lines(self.SUPPLY_MATRIX,
@@ -24658,16 +24662,12 @@ class ProgrammeClaimsTests(unittest.TestCase):
                  if line.startswith("- Incident Reporting to Authority ")]
         self.assertEqual(items, [
             "- Incident Reporting to Authority rests on element H (f), "
-            f'"{self._SAFE_H_F}", and element G (d) states a second plain '
-            f'reporting requirement, procedures "{self._SAFE_G_D_REPORTING}".'
+            f"{self._SAFE_H_F}, and element G (d) states a second plain "
+            f"reporting requirement: {self._SAFE_G_D_REPORTING}."
         ])
         item = items[0]
-        self.assertEqual(item.count(f'"{self._SAFE_H_F}"'), 1, item)
-        self.assertEqual(item.count(f'"{self._SAFE_G_D_REPORTING}"'), 1, item)
         self.assertEqual(len(re.findall(r"\brests? on elements?\b", item)), 1,
                          item)
-        self.assertLess(item.find("H (f)"), item.find(f'"{self._SAFE_H_F}"'))
-        self.assertLess(item.find(f'"{self._SAFE_H_F}"'), item.find("G (d)"))
         self.assertNotIn("national AEO programme", item)
 
     def test_gap_template_qualifies_aeo_s_attributions(self):
@@ -25595,7 +25595,8 @@ class ProgrammeClaimsTests(unittest.TestCase):
         self.assertNotIn("priority treatment at UK ports",
                          "\n".join(self._lines(self.SUPPLY_MATRIX)))
 
-    # Every held line this class cites by number, with text it carries, counted
+    # Every held line this class cites by number, with a few words it carries
+    # (enough to prove the line, not to stand in for the source), counted
     # on LF alone (in the past, a count with str.splitlines(),
     # which also breaks on the BASC Norm's 19 form feeds and on the
     # Compendium's other separators, read clause 1.1 e at 332, the WBO line at
@@ -25682,101 +25683,65 @@ class ProgrammeClaimsTests(unittest.TestCase):
         (HELD_SAFE, 4535, "Pillar II (Customs-to-Business Partnerships)"),
         (HELD_SAFE, 4631, "over a period determined by the national AEO "
                           "programme"),
-        (HELD_SAFE, 4670, "is required to be in good financial standing "
-                          "which is sufficient to fulfil its commitments"),
+        (HELD_SAFE, 4670, "good financial standing"),
         (HELD_SAFE, 4671, "specific characteristics"),
         (HELD_SAFE, 4672, "ratio measurements"),
         (HELD_SAFE, 4673, "vetting and validation"),
         (HELD_SAFE, 4673, "procedures of Members’ AEO programmes"),
         (HELD_SAFE, 4674, "in the totality"),
-        (HELD_SAFE, 4740, "e. conduct specific training to assist employees "
-                          "in maintaining cargo integrity"),
+        (HELD_SAFE, 4740, "e. conduct specific training"),
+        (HELD_SAFE, 4741, "protecting access controls;"),
         (HELD_SAFE, 4796, "The AEO:"),
-        (HELD_SAFE, 4800, "Similarly, that AEO carriers have procedures in"),
-        (HELD_SAFE, 4801, "the information in the carrier’s cargo manifest "
-                          "accurately reflects the information"),
-        (HELD_SAFE, 4802, "provided to the carrier by the shipper or its "
-                          "agent, and is filed with Customs in a timely "
-                          "manner;"),
-        (HELD_SAFE, 4808, "b. have a documented information security policy "
-                          "and procedures and/or security-related controls"),
-        (HELD_SAFE, 4809, "in place to protect the AEO’s electronic systems "
-                          "from unauthorized access;"),
+        (HELD_SAFE, 4800, "AEO carriers"),
+        (HELD_SAFE, 4801, "cargo manifest accurately reflects"),
+        (HELD_SAFE, 4802, "shipper or its agent, and is filed"),
+        (HELD_SAFE, 4808, "b. have a documented information security policy"),
+        (HELD_SAFE, 4809, "electronic systems from unauthorized access;"),
         (HELD_SAFE, 4831, "G. Cargo Security"),
-        (HELD_SAFE, 4838, "develop and maintain a security policy manual or "
-                          "other tangible guidance"),
-        (HELD_SAFE, 4839, "which contains detailed guidelines on procedures"),
-        (HELD_SAFE, 4840, "to be followed to preserve the integrity of cargo "
-                          "while in its custody;"),
-        (HELD_SAFE, 4847, "d. ensure that written procedures are developed "
-                          "and utilized that stipulate how seals are to be "
-                          "controlled"),
-        # The G (d) reporting quotation.
-        (HELD_SAFE, 4848, "to include procedures for recognizing and "
-                          "reporting"),
-        (HELD_SAFE, 4849, "compromised seals, cargo and/or transport "
-                          "conveyances to the Customs administration or the"),
+        (HELD_SAFE, 4838, "security policy manual or other tangible guidance"),
+        (HELD_SAFE, 4839, "guidelines issued by the WCO which contains"),
+        (HELD_SAFE, 4840, "integrity of cargo while in its custody;"),
+        (HELD_SAFE, 4847, "d. ensure that written procedures"),
+        # The G (d) reporting part.
+        (HELD_SAFE, 4848, "affixed to cargo"),
+        (HELD_SAFE, 4848, "procedures for recognizing"),
+        (HELD_SAFE, 4849, "compromised seals"),
         (HELD_SAFE, 4850, "appropriate foreign authority;"),
-        (HELD_SAFE, 4881, "regularly examine, through particular mechanisms "
-                          "set forth in the national AEO programme, its "
-                          "security"),
-        (HELD_SAFE, 4897, "m. establish procedures to manage, secure and "
-                          "control all cargo in its custody during transport "
-                          "and while"),
-        (HELD_SAFE, 4898, "loading into or unloading from a transport "
-                          "conveyance;"),
+        (HELD_SAFE, 4881, "through particular mechanisms set forth in the "
+                          "national AEO programme"),
+        (HELD_SAFE, 4897, "m. establish procedures"),
+        (HELD_SAFE, 4898, "loading into or unloading"),
         (HELD_SAFE, 4908, "H. Conveyance Security"),
-        (HELD_SAFE, 4917, "b. secure transport conveyances within its supply "
-                          "chain, to the extent and scope of its ability and"),
-        (HELD_SAFE, 4918, "responsibility, when left unattended,"),
-        (HELD_SAFE, 4928, "d. require operators, as specifically detailed in "
-                          "national AEO programmes, to report any actual or "
-                          "suspicious"),
+        (HELD_SAFE, 4917, "b. secure transport conveyances"),
+        (HELD_SAFE, 4918, "when left unattended, and check"),
+        (HELD_SAFE, 4928, "as specifically detailed in national AEO "
+                          "programmes"),
+        (HELD_SAFE, 4929, "security department staff"),
         # The whole H (f) item; its letter line, 4936, is pinned exactly by
-        # test_supply_matrix_wco_safe_incident_quotations_are_held, since
+        # test_supply_matrix_wco_safe_incident_duties_are_held, since
         # "f." alone is a substring of many lines.
-        (HELD_SAFE, 4937, "notify Customs, or other relevant body, of any "
-                          "unusual, suspicious or actual breach of transport"),
+        (HELD_SAFE, 4937, "notify Customs, or other relevant body"),
         (HELD_SAFE, 4938, "conveyance security."),
         (HELD_SAFE, 4954, "in accordance with its business model and risk "
-                          "analysis, implement security measures and "
-                          "procedures to"),
-        (HELD_SAFE, 4955, "secure buildings, as well as monitor and control "
-                          "exterior and interior perimeters"),
-        (HELD_SAFE, 4955, "interior perimeters and prohibit"),
-        (HELD_SAFE, 4956, "unauthorized access to facilities, transport "
-                          "conveyances, loading docks and cargo areas that "
-                          "may"),
-        (HELD_SAFE, 4957, "reasonably affect the security of its areas of "
-                          "responsibility in the supply chain."),
+                          "analysis"),
+        (HELD_SAFE, 4955, "secure buildings"),
+        (HELD_SAFE, 4955, "interior perimeters"),
+        (HELD_SAFE, 4956, "loading docks and cargo areas"),
+        (HELD_SAFE, 4957, "areas of responsibility"),
         (HELD_SAFE, 4957, "If access control is not"),
         (HELD_SAFE, 4958, "increased precautions"),
         (HELD_SAFE, 4959, "as appropriate and based on risk"),
-        (HELD_SAFE, 5013, "take all reasonable precautions when recruiting "
-                          "new staff to verify that they are not previously "
-                          "convicted"),
-        (HELD_SAFE, 5014, "of security-related, Customs or other criminal "
-                          "offences, to the extent permitted by national "
-                          "legislation;"),
-        (HELD_SAFE, 5052, "if necessary, when entering into negotiated "
-                          "contractual arrangements with a trading partner, "
-                          "encourage"),
-        (HELD_SAFE, 5057, "b. review relevant commercial information "
-                          "relating to the other contracting party before "
-                          "entering into"),
+        (HELD_SAFE, 5013, "when recruiting new staff"),
+        (HELD_SAFE, 5014, "permitted by national legislation;"),
+        (HELD_SAFE, 5052, "if necessary, when"),
+        (HELD_SAFE, 5057, "b. review relevant commercial information"),
         (HELD_SAFE, 5058, "contractual relations;"),
         (HELD_SAFE, 5064, "The AEO and Customs:"),
-        (HELD_SAFE, 5066, "develop and document, in conjunction with the "
-                          "appropriate authorities, where advisable or "
-                          "necessary,"),
-        (HELD_SAFE, 5067, "contingency plans for emergency security "
-                          "situations and for disaster or terrorist incident "
-                          "recovery;"),
-        (HELD_SAFE, 5083, "regularly undertake, as specifically outlined in "
-                          "the national AEO programme, assessments of the "
-                          "security"),
-        (HELD_SAFE, 5085, "b. establish and conduct regular self-assessments "
-                          "of its security management system;"),
+        (HELD_SAFE, 5066, "where advisable or necessary,"),
+        (HELD_SAFE, 5067, "contingency plans"),
+        (HELD_SAFE, 5083, "as specifically outlined in the national AEO "
+                          "programme"),
+        (HELD_SAFE, 5085, "regular self-assessments"),
         (BRAZIL_OEA, 7, "PROGRAMA BRASILEIRO DE OEA"),
         (BRAZIL_OEA, 97, "Programa Brasileiro de OEA"),
         (ANPD_COOKIES, 47, "Autoridade Nacional de Proteção de Dados"),
@@ -25864,33 +25829,23 @@ class ProgrammeClaimsTests(unittest.TestCase):
             with self.subTest(at=f"{rel.split('/')[-1][:30]}:{number}"):
                 self.assertIn(excerpt, extracts[rel][number - 1])
 
-    def test_supply_matrix_wco_safe_incident_quotations_are_held(self):
-        """In the past, the pinned quotations _SAFE_H_F and
-        _SAFE_G_D_REPORTING were not tied to the held text, so removing
-        "unusual," from both the matrix and _SAFE_H_F passed every test.
-        Each is now checked against the held lines it spans, joined and
-        whitespace-normalized: H (f), held lines 4937 to 4938, and G (d),
-        held lines 4848 to 4850. The H (f) item letter line, held line
-        4936, is compared exactly once stripped, since a _HELD_CITATIONS
-        entry only asks that its line contain the excerpt. A substring
-        check passed a quotation cut short at either end, so each check now
-        holds the contract stated at the constants. The H (f) lines must
-        equal _SAFE_H_F followed by the item's closing full stop, and the G
-        (d) lines must end with _SAFE_G_D_REPORTING followed by the item's
-        semicolon, the quotation starting at "for recognizing"."""
+    def test_supply_matrix_wco_safe_incident_duties_are_held(self):
+        """_SAFE_H_F and _SAFE_G_D_REPORTING give two held duties in the
+        library's own words. _SAFE_INCIDENT_DUTIES lists each part of a duty
+        beside the held word it stands for: the library's word must be in
+        the library's text and the held word in the held lines, joined and
+        whitespace-normalized. So dropping "out of the ordinary" from both
+        the matrix and _SAFE_H_F fails here. H (f) is held lines 4937 to
+        4938, and its letter line, 4936, is compared exactly once stripped;
+        the reporting part of G (d) is held lines 4848 to 4850."""
         lines = self._held_lines(self.HELD_SAFE)
         self.assertEqual(lines[4936 - 1].strip(), "f.")
-        for letter, quote, first, last in (
-                ("H (f)", self._SAFE_H_F, 4937, 4938),
-                ("G (d)", self._SAFE_G_D_REPORTING, 4848, 4850)):
-            with self.subTest(element=letter):
-                held = " ".join(" ".join(lines[first - 1:last]).split())
-                if letter == "H (f)":
-                    self.assertEqual(held, quote + ".")
-                else:
-                    self.assertTrue(quote.startswith("for recognizing"),
-                                    quote)
-                    self.assertTrue(held.endswith(quote + ";"), held)
+        for letter, text, first, last, parts in self._SAFE_INCIDENT_DUTIES:
+            held = " ".join(" ".join(lines[first - 1:last]).split())
+            for ours, theirs in parts:
+                with self.subTest(element=letter, part=ours):
+                    self.assertIn(ours, text)
+                    self.assertIn(theirs, held)
 
     def test_incident_citations_also_give_section_11_8(self):
         """In the past, the IT-5 and CYB-6 rows, the MSC
@@ -26588,8 +26543,9 @@ class MscRegisterClaimPinTests(unittest.TestCase):
     or permission an earlier text of the row dropped. The pins cover exactly
     these statements and nothing else. In the register: the Purpose's
     held-source sentence (CBP criteria text held only for U.S. Customs
-    Brokers; the job aid reflects only the cybersecurity criteria); CS-3; CS-6 (WCO SAFE Annex IV L item a,
-    with the appropriate authorities, where advisable or necessary); BP-5;
+    Brokers; the job aid reflects only the cybersecurity criteria); CS-3; CS-6
+    (WCO SAFE Annex IV L, items a and b, in the library's own words); BP-5 (in
+    the library's own words);
     the FCRA note (subparagraph (A), with for employment purposes, the
     cause-to-be-procured limb, the disclosure's content and by that person,
     with its antecedent a person, and the permission to make the
@@ -26608,7 +26564,10 @@ class MscRegisterClaimPinTests(unittest.TestCase):
     depending on the cargo unit used, the tractor unit). In the document
     index: the register row's Primary Alignment Families (frameworks) cell
     only. Each pin has two kinds of counterexample, and the pin rejects every
-    one: its row's earlier text in the past, pasted verbatim;
+    one: its row's earlier text in the past, pasted verbatim, or, where that
+    text
+    held a publisher's words (CS-6, BP-5 and CV-1 to CV-5), a short row in the
+    library's own words that lacks the same qualifiers;
     and deletions from the live row, the first removing the obligation (for
     the Purpose and the index cell, the statement) and the rest each a
     qualifier or permission. Two FCRA note deletions remove more than their
@@ -26656,12 +26615,13 @@ class MscRegisterClaimPinTests(unittest.TestCase):
             "AEO programme, assessments of the security risks in its "
             "operations")),
         "CS-6": ("| CS-6 |", (
-            "Contingency plans for emergency security situations and for "
-            "disaster or terrorist incident recovery",
-            "developed and documented in conjunction with the appropriate "
-            "authorities, where advisable or necessary",
-            "with periodic employee training and plan testing",
-            "Annex IV L (Crisis Management and Incident Recovery)")),
+            "Written plans for security emergencies and for recovery after a "
+            "disaster or a terrorist incident",
+            "drawn up together with the appropriate authorities where that is "
+            "advisable or necessary",
+            "employees are trained at intervals and the plans are tested",
+            "Annex IV L (Crisis Management and Incident Recovery), items a "
+            "and b")),
         "fcra-note": ("*PE-1 and PE-5 in the United States:", (
             "a person may not procure the report, or cause the report to be "
             "procured, unless a clear and conspicuous written disclosure, in "
@@ -26699,17 +26659,17 @@ class MscRegisterClaimPinTests(unittest.TestCase):
             "the stand-alone written disclosure and written authorization in "
             "subparagraph (A) apply")),
         "BP-5": ("| BP-5 |", (
-            "a documented procedure, in accordance with current legislation, "
-            "to prevent money laundering, financing of terrorism and other "
-            "crimes related to international trade",
-            "a person appointed as responsible for compliance with it",
-            "screening business partners by verifying the identity and legal "
-            "status of the company and its stakeholders",
-            "legal, criminal and financial background checks taking national "
-            "and international lists into account",
-            "timely notification of the relevant authority when suspicious "
-            "transactions are identified",
-            "verification of membership in business or trade associations")),
+            "against money laundering and terrorism financing: a written "
+            "procedure that follows the law in force guards against these "
+            "and other crimes of international trade",
+            "a named person answers for compliance with it",
+            "screens its partners, including who the company and its "
+            "stakeholders are and their legal standing",
+            "looks into their legal, criminal and financial background, with "
+            "national and international lists",
+            "tells the relevant authority in good time of any suspicious "
+            "transaction it identifies",
+            "confirms memberships in business or trade associations")),
         "rail-note": ("*IT-5 for rail carriers:", (
             "must also report to CISA Central",
             "the cybersecurity incidents that Section II.C of TSA Security "
@@ -26838,9 +26798,10 @@ class MscRegisterClaimPinTests(unittest.TestCase):
             ", as specifically outlined in the national AEO programme",
             " annually"),
         "CS-6": (
-            "Contingency plans for emergency security situations and for "
-            "disaster or terrorist incident recovery, ",
-            ", where advisable or necessary"),
+            "Written plans for security emergencies and for recovery after a "
+            "disaster or a terrorist incident, ",
+            " where that is advisable or necessary",
+            "employees are trained at intervals and "),
         "fcra-note": (
             "may not procure the report, or cause the report to be procured, "
             "unless ",
@@ -26866,9 +26827,10 @@ class MscRegisterClaimPinTests(unittest.TestCase):
             "The authorization may be made on the same document as the "
             "disclosure. "),
         "BP-5": (
-            "a documented procedure, ",
-            ", in accordance with current legislation",
-            " and its stakeholders"),
+            "a written procedure ",
+            "that follows the law in force ",
+            " and its stakeholders",
+            ", with national and international lists"),
         "rail-note": (
             "must also report to CISA Central ",
             "that Section II.C of TSA Security Directive 1580-21-01E covers, "
@@ -26932,8 +26894,10 @@ class MscRegisterClaimPinTests(unittest.TestCase):
             " only for U.S. Customs Brokers"),
     }
 
-    # The earlier rows, verbatim: each line as an earlier commit gave
-    # it when these tests were written (register
+    # The earlier rows: each line as an earlier commit gave it when these
+    # tests were written, except CS-6, BP-5 and CV-1 to CV-5, whose earlier
+    # text held a publisher's words and is replaced by a short row in the
+    # library's own words that lacks the same qualifiers (register
     # lines 21, 50, 53, 92, 119, 140, 150 to 154, 164, 167 and 171; index
     # line 375).
     _EARLIER_PURPOSE = (
@@ -26965,9 +26929,8 @@ class MscRegisterClaimPinTests(unittest.TestCase):
         "assessment record | Not assessed | |"
     )
     _EARLIER_CS6 = (
-        "| CS-6 | Contingency plans for emergency security situations and "
-        "for disaster or terrorist incident recovery, with periodic employee "
-        "training and plan testing (held source: WCO SAFE (2025), Annex IV L "
+        "| CS-6 | Plans for security emergencies and for recovery, with "
+        "training and tests (held source: WCO SAFE (2025), Annex IV L "
         "(Crisis Management and Incident Recovery); IT recovery stays under "
         "IT-9) | Not yet documented | Security contingency plan; training "
         "and test records | Not assessed | |"
@@ -26984,11 +26947,9 @@ class MscRegisterClaimPinTests(unittest.TestCase):
     )
     _EARLIER_BP5 = (
         "| BP-5 | Business partner screening against money laundering and "
-        "terrorism financing: verify partner identity and legal status, "
-        "conduct legal, criminal and financial background checks taking "
-        "national and international lists into account, and notify the "
-        "relevant authority in a timely manner when suspicious transactions "
-        "are identified (held source: BASC International Security Standard "
+        "terrorism financing: check who each partner is and its background, "
+        "and report suspicious transactions (held source: BASC International "
+        "Security Standard "
         "6.0.3 (2022), 1.2.1; the BASC International Norm (2022) says its "
         "Version 6 includes the C-TPAT criteria adopted in 2020, but no held "
         "CBP text confirms this as a CTPAT criterion) | Not yet documented | "
@@ -27005,37 +26966,29 @@ class MscRegisterClaimPinTests(unittest.TestCase):
         "these terms.*"
     )
     _EARLIER_CV1 = (
-        "| CV-1 | Transport conveyances used for cargo in the supply chain "
-        "are capable of being effectively secured (Annex IV H, item a) | Not "
+        "| CV-1 | Cargo conveyances can be secured (Annex IV H, item a) | Not "
         "yet documented | Conveyance security procedure | Not assessed | |"
     )
     _EARLIER_CV2 = (
-        "| CV-2 | Conveyances secured when left unattended and checked for "
-        "security breaches on return (Annex IV H, item b) | Not yet "
+        "| CV-2 | Parked conveyances are locked and looked over "
+        "(Annex IV H, item b) | Not yet "
         "documented | Conveyance security procedure; check records | Not "
         "assessed | |"
     )
     _EARLIER_CV3 = (
-        "| CV-3 | Conveyance operators trained to maintain the security of "
-        "the conveyance and the cargo at all times while in custody (Annex "
+        "| CV-3 | Drivers have had security training (Annex "
         "IV H, item c) | Not yet documented | Training records | Not "
         "assessed | |"
     )
     _EARLIER_CV4 = (
-        "| CV-4 | Inspection of the conveyance structure, including the "
-        "reliability of its access controls, using a seven-point inspection "
-        "(front wall, left side, right side, floor, ceiling or roof, inside "
-        "and outside doors, outside and undercarriage) where appropriate to "
-        "the conveyance type; regular inspection of potential places of "
-        "concealment, with records of the areas inspected (Annex IV G, item "
+        "| CV-4 | Conveyances are inspected, also for hiding places, and "
+        "the inspections are recorded (Annex IV G, item "
         "f; Annex IV H, item e) | Not yet documented | Inspection checklist; "
         "inspection records | Not assessed | |"
     )
     _EARLIER_CV5 = (
-        "| CV-5 | Operators report actual or suspicious incidents to the "
-        "organization's security staff and to Customs, with records kept; "
-        "any unusual, suspicious or actual breach of conveyance security "
-        "notified to Customs or another relevant body (Annex IV H, items d "
+        "| CV-5 | Operators report incidents, and Customs hears of "
+        "breaches (Annex IV H, items d "
         "and f) | Not yet documented | Incident reports; notification "
         "records | Not assessed | |"
     )
@@ -27139,14 +27092,9 @@ class MscRegisterClaimPinTests(unittest.TestCase):
                                              "Criteria - U.S. Customs "
                                              "Brokers"),
         ("CS-6", _SAFE, 5060, "L. Crisis Management and Incident Recovery"),
-        ("CS-6", _SAFE, 5066, "develop and document, in conjunction with the "
-                              "appropriate authorities, where advisable or "
-                              "necessary,"),
-        ("CS-6", _SAFE, 5067, "contingency plans for emergency security "
-                              "situations and for disaster or terrorist "
-                              "incident recovery;"),
-        ("CS-6", _SAFE, 5068, "include periodic training of employees and "
-                              "testing of emergency contingency plans."),
+        ("CS-6", _SAFE, 5066, "where advisable or necessary,"),
+        ("CS-6", _SAFE, 5067, "contingency plans"),
+        ("CS-6", _SAFE, 5068, "periodic training of employees and testing"),
         ("fcra-note", _FCRA, 423, "(B) Application by mail, telephone, "
                                   "computer, or other similar means"),
         ("fcra-note", _FCRA, 424, "at any time before a consumer report is "
@@ -27162,19 +27110,15 @@ class MscRegisterClaimPinTests(unittest.TestCase):
                                   "orally, in writing, or electronically to "
                                   "the procurement of the report by that "
                                   "person."),
-        ("BP-5", _BASC, 173, "legislation, to prevent money laundering, "
-                             "financing of terrorism and other crimes"),
+        ("BP-5", _BASC, 173, "legislation, to prevent money laundering"),
         ("BP-5", _BASC, 174, "related to international trade."),
-        ("BP-5", _BASC, 176, "a) Screening of its business partners to "
-                             "include verifying the identity and legal"),
+        ("BP-5", _BASC, 176, "a) Screening of its business partners"),
         ("rail-note", _TSA, 201, "practicable, but no later than 72 hours "
                                  "after the Owner/Operator identifies a"),
         ("CS-3", _SAFE, 5084, "risks in its operations"),
-        ("CV-3", _SAFE, 4921, "are trained to maintain the security of the "
-                              "transport conveyance and the"),
+        ("CV-3", _SAFE, 4921, "are trained to maintain"),
         ("CV-4", _SAFE, 4935, "inspected;"),
-        ("CV-5", _SAFE, 4930, "as well as to maintain records of these "
-                              "reports"),
+        ("CV-5", _SAFE, 4930, "records of these reports"),
         ("CV-5", _SAFE, 4938, "conveyance security."),
         ("aeo-corporate", _HMRC, 12, "11.1 General"),
         ("aeo-corporate", _HMRC, 22, "These controls and measures are in "
@@ -27267,57 +27211,37 @@ class MscRegisterClaimPinTests(unittest.TestCase):
                               "of the security"),
         ("CS-3", _SAFE, 5084, "take appropriate measures to mitigate those "
                               "risks"),
-        ("BP-5", _BASC, 172, "1.2.1 The company must establish a documented "
-                             "procedure, in accordance with current"),
-        ("BP-5", _BASC, 174, "The company must appoint a person responsible "
-                             "for"),
-        ("BP-5", _BASC, 177, "status of the company and its stakeholders."),
-        ("BP-5", _BASC, 178, "Conducting legal, criminal and financial "
-                             "background checks"),
-        ("BP-5", _BASC, 180, "Timely notifying the relevant authority when "
-                             "suspicious transactions are"),
-        ("BP-5", _BASC, 182, "Verifying membership in business or trade "
-                             "associations."),
+        ("BP-5", _BASC, 172, "1.2.1 The company must establish"),
+        ("BP-5", _BASC, 174, "appoint a person responsible"),
+        ("BP-5", _BASC, 177, "its stakeholders."),
+        ("BP-5", _BASC, 178, "legal, criminal and financial"),
+        ("BP-5", _BASC, 179, "national and international lists."),
+        ("BP-5", _BASC, 180, "Timely notifying the relevant authority"),
+        ("BP-5", _BASC, 182, "Verifying membership"),
         ("CV-1", _SAFE, 4908, "H. Conveyance Security"),
-        ("CV-1", _SAFE, 4915, "ensure, to the extent and scope of its "
-                              "authority and responsibility, that all "
-                              "transport conveyances used"),
+        ("CV-1", _SAFE, 4915, "authority and responsibility"),
         ("CV-1", _SAFE, 4916, "capable of being effectively secured"),
-        ("CV-1", _SAFE, 4916, "for the transportation of cargo within its "
-                              "supply chain"),
-        ("CV-2", _SAFE, 4917, "to the extent and scope of its ability and"),
-        ("CV-2", _SAFE, 4918, "responsibility, when left unattended, and "
-                              "check for security breaches upon return"),
-        ("CV-3", _SAFE, 4920, "ensure, to the extent and scope of its "
-                              "authority and responsibility, that all "
-                              "operators of conveyances used"),
-        ("CV-3", _SAFE, 4927, "cargo at all times while in its custody"),
-        ("CV-4", _SAFE, 4863, "have procedures for inspecting the structure "
-                              "of the transport conveyance including the "
-                              "reliability of the"),
-        ("CV-4", _SAFE, 4864, "When appropriate to the type of conveyance a "
-                              "seven-point inspection process is"),
+        ("CV-1", _SAFE, 4916, "within its supply chain"),
+        ("CV-2", _SAFE, 4917, "scope of its ability and"),
+        ("CV-2", _SAFE, 4918, "when left unattended"),
+        ("CV-2", _SAFE, 4918, "security breaches upon return"),
+        ("CV-3", _SAFE, 4920, "authority and responsibility"),
+        ("CV-3", _SAFE, 4927, "cargo at all times"),
+        ("CV-4", _SAFE, 4863, "procedures for inspecting the structure"),
+        ("CV-4", _SAFE, 4864, "access controls. When appropriate"),
+        ("CV-4", _SAFE, 4864, "seven-point inspection"),
         ("CV-4", _SAFE, 4865, "recommended:"),
-        ("CV-4", _SAFE, 4932, "consider potential places of concealment of "
-                              "illegal goods on transport conveyances"),
-        ("CV-4", _SAFE, 4933, "places are regularly inspected, and secure "
-                              "all internal and external compartments and "
-                              "panels, as"),
-        ("CV-4", _SAFE, 4934, "Records are to be made and maintained "
-                              "following such inspections, indicating the "
-                              "areas"),
-        ("CV-5", _SAFE, 4928, "require operators, as specifically detailed "
-                              "in national AEO programmes, to report any "
-                              "actual or suspicious"),
-        ("CV-5", _SAFE, 4929, "designated security department staff of both "
-                              "the AEO and Customs for further "
-                              "investigation"),
-        ("CV-5", _SAFE, 4930, "which should be available to Customs, as "
-                              "legal and"),
+        ("CV-4", _SAFE, 4932, "potential places of concealment"),
+        ("CV-4", _SAFE, 4933, "places are regularly inspected"),
+        ("CV-4", _SAFE, 4933, "compartments and panels, as"),
+        ("CV-4", _SAFE, 4934, "appropriate. Records are to be made"),
+        ("CV-5", _SAFE, 4928, "detailed in national AEO programmes"),
+        ("CV-5", _SAFE, 4928, "actual or suspicious"),
+        ("CV-5", _SAFE, 4929, "security department staff"),
+        ("CV-5", _SAFE, 4930, "available to Customs, as legal and"),
         ("CV-5", _SAFE, 4931, "necessary;"),
-        ("CV-5", _SAFE, 4937, "notify Customs, or other relevant body, of "
-                              "any unusual, suspicious or actual breach of "
-                              "transport"),
+        ("CV-5", _SAFE, 4937, "other relevant body"),
+        ("CV-5", _SAFE, 4937, "unusual, suspicious or actual"),
         ("personnel", _HMRC, 73, "A Regulated Agent or Known Consignor should "
                                  "have a 5-year employment history check."),
         ("personnel", _HMRC, 76, "Businesses are not required to screen "
@@ -27387,8 +27311,9 @@ class MscRegisterClaimPinTests(unittest.TestCase):
                     self._claim_gaps(claim, self._live_row(claim)), [])
 
     def test_counterexamples_keep_the_row_and_fail_the_pin(self):
-        """Each counterexample is its row's earlier text: it keeps the
-        row's locator and its pin finds it lacking."""
+        """Each counterexample is its row's earlier text, or a short row in
+        the library's own words where that text held a publisher's words: it
+        keeps the row's locator and its pin finds it lacking."""
         self.assertEqual(sorted(self._COUNTEREXAMPLES), sorted(self._CLAIMS))
         for claim, line in self._COUNTEREXAMPLES.items():
             with self.subTest(claim=claim):

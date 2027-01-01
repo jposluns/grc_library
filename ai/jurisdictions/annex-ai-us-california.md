@@ -2,8 +2,8 @@
 
 **Document Title:** California CCPA Automated Decision-Making Technology (ADMT) Regulatory Requirements\
 **Document Type:** Annex\
-**Version:** 0.1.0\
-**Date:** 2026-12-28\
+**Version:** 0.1.1\
+**Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`ai/policy-ai-compliance.md`](../policy-ai-compliance.md), [`ai/jurisdictions/annex-ai-us-colorado.md`](annex-ai-us-colorado.md), [`ai/jurisdictions/annex-ai-us-new-york-city.md`](annex-ai-us-new-york-city.md), [`privacy/jurisdictions/annex-privacy-united-states.md`](../../privacy/jurisdictions/annex-privacy-united-states.md), [`governance/register-canonical-citations.md`](../../governance/register-canonical-citations.md), [`compliance/register-global-regulatory-applicability.md`](../../compliance/register-global-regulatory-applicability.md)\
@@ -35,14 +35,14 @@ The present text of the regulations took effect on 1 January 2026. Some duties a
 | Risk assessment for new processing on the list in section 7150(b), which includes the use of ADMT for a significant decision | **Already**, since 1 January 2026: before the processing starts | 7150, 7155(a)(1) |
 | Risk assessment for processing on that list that began before 1 January 2026 and continues after that date | By 31 December 2027 | 7155(b) |
 | Help with a customer's risk assessment from its service providers and contractors, and facts from a business that makes ADMT, trained with personal information, available to another business for a significant decision | **Already**, since 1 January 2026 | 7050(h)(2), 7153 |
-| Pre-use notice, opt-out, and access for ADMT that makes a significant decision | **From 1 January 2027**. A business that uses such ADMT before that day must comply by that day | 7200(b), 7220 to 7222 |
+| Pre-use notice, opt-out, and access for ADMT that makes a significant decision | **Already**, since 1 January 2027, also for ADMT that was in use before that day | 7200(b), 7220 to 7222 |
 | Information to the Agency on the risk assessments of 2026 and 2027 | By 1 April 2028 | 7157(a) |
 | First cybersecurity audit report, for a business that meets section 7120 | By 1 April 2028, 2029, or 2030, depending on revenue. With more than USD 100 million for 2026, the first audit covers the time from 1 January 2027 | 7121(a) |
 | State rules on automated decisions in employment | **Already**, since 1 October 2025: see "Automated-decision systems in employment" below | 2 CCR 11008 to 11079 |
 
-The date of 1 January 2027 puts off Article 11 only. It does not put off the risk assessment. A business that began to use ADMT for a significant decision in 2026 had to finish the assessment before it began. If the assessment is missing, it is overdue.
+The date of 1 January 2027 put off Article 11 only. It did not put off the risk assessment. A business that began to use ADMT for a significant decision in 2026 had to finish the assessment before it began. If the assessment is missing, it is overdue.
 
-Section 7011 on the privacy policy names no later date of its own. If a business uses ADMT for a significant decision, its policy must name the ADMT rights: by 1 January 2027 at the latest, or from the start of the use if that is later. If you use such ADMT before that day, ask Legal Counsel whether the policy must name them earlier.
+Section 7011 on the privacy policy names no later date of its own. If a business uses ADMT for a significant decision, its policy must name the ADMT rights: since 1 January 2027, or from the start of the use if that is later. If you used such ADMT before that day, ask Legal Counsel whether the policy had to name them earlier.
 
 The regulations can change. Confirm the text in force and the dates with the Agency before you rely on them.
 
@@ -87,7 +87,7 @@ Article 10 applies already. It covers ADMT and other processing. The business mu
 
 ## Core obligations
 
-The pre-use notice, the opt-out, and access are due **from 1 January 2027** from a business that uses ADMT for a significant decision, at any time that it does so (section 7200(b)). A business that already uses such ADMT must have the notice, the opt-out or a valid exception, and the way to ask for access in place by that day. The rules on records, training, and very large businesses at the end of this section cover all CCPA requests and apply already.
+The pre-use notice, the opt-out, and access have been due **since 1 January 2027** from a business that uses ADMT for a significant decision, at any time that it does so (section 7200(b)). A business that uses such ADMT must have the notice, the opt-out or a valid exception, and the way to ask for access in place. The rules on records, training, and very large businesses at the end of this section cover all CCPA requests and applied before that day too.
 
 ### Pre-use notice (section 7220)
 
@@ -143,7 +143,7 @@ Where the opt-out is owed:
 
 ## Service providers and contractors
 
-These duties reach a supplier also where it is not itself a business. They apply already, except where they serve a customer's duties under Article 11.
+These duties reach a supplier also where it is not itself a business. They apply already; those that serve a customer's duties under Article 11 have applied since 1 January 2027.
 
 - **Use of the customer's information (section 7050(a)).** Only for the purposes that the section allows, and only as far as reasonably necessary and proportionate. A supplier may use the information to build or improve the services that it provides to that customer, but not to perform services for somebody else. This limit also binds a supplier that wants to train its own ADMT with the information.
 - **Risk assessment and audit (section 7050(h)).** For the personal information that it collected under the contract, it must cooperate in its customer's risk assessment and cybersecurity audit. It must give the customer all the facts necessary for the risk assessment that it holds, and misrepresent none.
@@ -169,7 +169,7 @@ Since 1 October 2025, California has rules on automated-decision systems in empl
 
 ## Consumer rights
 
-From 1 January 2027, a consumer has three rights where a business uses ADMT for a significant decision about them: to receive the pre-use notice, to opt out unless an exception applies, and to access information about the use. The conditions stand under "Core obligations" above. For the general CCPA rights, such as access, deletion, and correction, see the [United States privacy annex](../../privacy/jurisdictions/annex-privacy-united-states.md).
+Since 1 January 2027, a consumer has three rights where a business uses ADMT for a significant decision about them: to receive the pre-use notice, to opt out unless an exception applies, and to access information about the use. The conditions stand under "Core obligations" above. For the general CCPA rights, such as access, deletion, and correction, see the [United States privacy annex](../../privacy/jurisdictions/annex-privacy-united-states.md).
 
 A person who believes that somebody has violated the CCPA can file a sworn complaint with the Agency (section 7300). The rules on employment name another body, the Civil Rights Department: for claims about criminal history in hiring, a person can file a complaint there or get an immediate right-to-sue notice (2 CCR 11017.1(c)(4)(C) and (h)). For other claims, this page does not describe how to complain, because that is set in the Act, which was not read for it. Ask the Department or Legal Counsel. The CCPA's own right to sue covers certain data breaches only, not the duties on this page (section 1798.150(c)); rights under other law are not affected.
 

@@ -2,8 +2,8 @@
 
 **Document Title:** Children's Data Framework\
 **Document Type:** Framework\
-**Version:** 2.2.0\
-**Date:** 2026-12-31\
+**Version:** 2.2.1\
+**Date:** 2027-01-01\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/framework-consent-management.md`](framework-consent-management.md), [`privacy/template-privacy-notice.md`](template-privacy-notice.md), [`privacy/register-automated-decision-making.md`](register-automated-decision-making.md), [`privacy/annex-privacy-jurisdiction-index.md`](annex-privacy-jurisdiction-index.md), [`ai/framework-ai-governance-and-risk.md`](../ai/framework-ai-governance-and-risk.md), [`security/standard-data-classification-and-handling.md`](../security/standard-data-classification-and-handling.md)\
@@ -96,7 +96,7 @@ Age assurance is the set of measures used to determine whether a subject is a ch
 
 An organization that has users or an establishment in Colorado, but does not meet both points or cannot show that it does, is in Case B. For example, an organization established in Ontario is in Case B even if all its users are in Colorado. The Colorado duty to estimate age concerns only conversational AI services and users who are Colorado residents (Rule 2.2 of the rules below). For any other service or user, Case C applies, also to an organization that operates only in Colorado.
 
-**The act and the rules in Colorado.** HB 26-1263 (C.R.S. 6-1-1708(2), from 1 January 2027 6-1-1710(2)) orders an operator of a conversational AI service to estimate how old its account holders or users are, by methods that are commercially reasonable or generally accepted. The act names no method. If the estimate says that a user is a minor, the operator counts as knowing it, so the duties toward a known minor apply (see the [Colorado annex](../ai/jurisdictions/annex-ai-us-colorado.md)). The rules of the Attorney General (4 CCR 904-6) take effect on 14 January 2027 (see the [Canonical Citations Register](../governance/register-canonical-citations.md)) and do speak of methods:
+**The act and the rules in Colorado.** HB 26-1263 (C.R.S. 6-1-1710(2)) orders an operator of a conversational AI service to estimate how old its account holders or users are, by methods that are commercially reasonable or generally accepted. The act names no method. If the estimate says that a user is a minor, the operator counts as knowing it, so the duties toward a known minor apply (see the [Colorado annex](../ai/jurisdictions/annex-ai-us-colorado.md)). The rules of the Attorney General (4 CCR 904-6) take effect on 14 January 2027 (see the [Canonical Citations Register](../governance/register-canonical-citations.md)) and do speak of methods:
 
 - Age inference can be a generally accepted method, where it fits the purpose and meets the rule (Rule 10.2(D)). The rules do not define age inference.
 - Whether a method is commercially reasonable depends, among other things, on whether it collects only the data needed to estimate the age, and does not share them or use them for anything else unless the law requires it. The data should be deleted after the minimum time that compliance requires (Rule 10.2(B)(1)(a)).

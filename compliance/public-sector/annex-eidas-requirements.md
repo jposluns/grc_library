@@ -2,8 +2,8 @@
 
 **Document Title:** eIDAS Sector Requirements Annex\
 **Document Type:** Annex\
-**Version:** 0.1.0\
-**Date:** 2026-12-30\
+**Version:** 0.1.1\
+**Date:** 2027-01-01\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/README.md`](../README.md), [`compliance/public-sector/README.md`](README.md), [`compliance/public-sector/annex-public-sector-requirements.md`](annex-public-sector-requirements.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../policy-legal-and-regulatory-compliance.md), [`compliance/register-global-regulatory-applicability.md`](../register-global-regulatory-applicability.md), [`security/policy-identity-and-access-management.md`](../../security/policy-identity-and-access-management.md), [`security/standard-authentication-and-password-management.md`](../../security/standard-authentication-and-password-management.md), [`security/procedure-identity-management.md`](../../security/procedure-identity-management.md), [`compliance/annex-nis-2-implementation.md`](../annex-nis-2-implementation.md)\
@@ -118,7 +118,7 @@ Obligations the adopter meets outside the library:
 1. The organization determines its eIDAS role(s) per data flow and service, since obligations differ by role.
 2. A wallet-relying party registers in its Member State of establishment, declares the data it will request, and enforces that it requests no more than the declared, necessary attributes.
 3. A trust-service provider aligns its security measures and incident reporting with the NIS2 regime it is also subject to, rather than treating eIDAS and NIS2 as independent.
-4. The organization plans for the calculated end dates of the wallet-provision period (24 months, 24 December 2026) and the private-relying-party acceptance period (36 months, 24 December 2027). A very large online platform has no such period (Article 5f(3)). Both periods run from the entry into force of the implementing acts under Articles 5a(23) and 5c(6), not from the Regulation's own. It also tracks later implementing acts, which can change the technical requirements.
+4. The organization plans for the calculated end date of the private-relying-party acceptance period (36 months, 24 December 2027). A very large online platform has no such period (Article 5f(3)). The wallet-provision period (24 months) ended, by the same calculation, on 24 December 2026. Both periods run from the entry into force of the implementing acts under Articles 5a(23) and 5c(6), not from the Regulation's own. It also tracks later implementing acts, which can change the technical requirements.
 
 ---
 

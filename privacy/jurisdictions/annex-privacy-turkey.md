@@ -2,8 +2,8 @@
 
 **Document Title:** Turkey Privacy Regulatory Requirements\
 **Document Type:** Annex\
-**Version:** 1.0.12\
-**Date:** 2026-10-21\
+**Version:** 1.0.13\
+**Date:** 2027-01-01\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/annex-privacy-jurisdiction-index.md`](../annex-privacy-jurisdiction-index.md), [`privacy/policy-privacy-and-data-governance.md`](../policy-privacy-and-data-governance.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](../procedure-privacy-impact-and-cross-border-transfer.md), [`compliance/register-global-regulatory-applicability.md`](../../compliance/register-global-regulatory-applicability.md)\
@@ -68,7 +68,7 @@ The procedures and principles for applying Article 9 are set by regulation (Arti
 
 ## Enforcement and fines
 
-Article 18 of Law No. 6698, as amended by Article 35 of Law No. 7499, provides the following administrative-fine categories, with the revalued ranges announced by the Personal Data Protection Authority and applicable for 2026 from 1 January 2026:
+Article 18 of Law No. 6698, as amended by Article 35 of Law No. 7499, provides the following administrative-fine categories, with the revalued ranges that the Personal Data Protection Authority announced for 2026. Higher ranges apply from 1 January 2027 (see the rule below the list); they are not held in the reference base, so confirm them with the Authority. <!-- ref-absence: Turkey KVKK administrative fine amounts for 2027 --> The ranges for 2026:
 
 - **Article 18(1)(a):** Failure to fulfil the obligation to inform under Article 10: TRY 85,437 to 1,709,200.
 - **Article 18(1)(b):** Failure to fulfil the data-security obligations under Article 12: TRY 256,357 to 17,092,242.
