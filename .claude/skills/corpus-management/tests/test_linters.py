@@ -49674,7 +49674,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         safe_fs.py PASSIVE F 13c29f1625ffc04ba289a42a2ba241e2d68a77c9420b114f2a96e58c4b5ad35a
         scan-publication-instruction-content.py OWN F f152776887b7a267a4d75fdae8fdb843ab7ab8a4157aa5dcabceea080d39c514
         skill-verdict-fields.json DATA F 3a9c5b89ed3acc1a7bdbda02b5630379c1ef016fc58b34e4338a485ad3fd4cb8
-        standards-currency-unpinned-baseline.json DATA F 54a24b20137d2f90965a69491a56cc9179c8013ad11977a49e3f9d9538d5d95c
+        standards-currency-unpinned-baseline.json DATA F 487dcb6b8dc404ca892ad562191a7292d16c90cba6e975e72642312f21889caf
         suggest-listing-surfaces.py SKIP F 96527c70ac8dedfbda5a8970c938cb72881f13be9748f0aa3385915d436e3608
         sweep-preflight-exemptions.json DATA F 2c11643eb1082a34c9d2cafed9cf04c6481c3e8322a44f426aa0f55729ad75df
         sweep-preflight-scanner.py NO_FS F 22a025bad915a751523243a6a0dad85e47e97e242368f8ed9b7d8a3a36b6f580

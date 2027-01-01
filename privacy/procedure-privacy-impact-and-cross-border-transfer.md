@@ -2,8 +2,8 @@
 
 **Document Title:** Privacy Impact and Cross-Border Transfer Procedure\
 **Document Type:** Procedure\
-**Version:** 3.3.0\
-**Date:** 2026-12-31\
+**Version:** 3.3.1\
+**Date:** 2027-01-01\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/template-dpia.md`](template-dpia.md), [`privacy/template-transfer-impact-assessment.md`](template-transfer-impact-assessment.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md), [`security/policy-information-security.md`](../security/policy-information-security.md), [`governance/standard-records-retention-and-destruction.md`](../governance/standard-records-retention-and-destruction.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), [`governance/register-role-authority.md`](../governance/register-role-authority.md), [`governance/policy-exception-and-risk-acceptance-management.md`](../governance/policy-exception-and-risk-acceptance-management.md), [`privacy/annex-privacy-jurisdiction-index.md`](annex-privacy-jurisdiction-index.md), [`privacy/register-cross-border-data-flow.md`](register-cross-border-data-flow.md), [`privacy/jurisdictions/annex-privacy-china.md`](jurisdictions/annex-privacy-china.md), [`privacy/jurisdictions/annex-privacy-european-union.md`](jurisdictions/annex-privacy-european-union.md)\
@@ -60,7 +60,7 @@ High-risk processing activities require DPO review. Where the residual risk rema
 - Introduction of AI or ML components.
 - Expansion of processing to new jurisdictions.
 
-The Project Owner must notify the DPO before data collection or processing begins. Where the processing is subject to GDPR (or an equivalent regime), the Project Owner must work through the Article 35(1) trigger checklist and the EDPB WP248 nine-criteria framework set out in Section 1 and Section 2 of [`privacy/template-dpia.md`](template-dpia.md) before concluding whether a DPIA is required.
+The Project Owner must notify the DPO before data collection or processing begins. Where the processing is subject to GDPR (or an equivalent regime), the Project Owner must work through the Article 35(1) trigger checklist and the EDPB WP248 nine-criteria framework set out in Section 1 and Section 2 of [`privacy/template-dpia.md`](template-dpia.md) before concluding whether a DPIA is required. Where a law listed under "Triggers in other laws" in Section 1 of that template applies to the processing, the Project Owner must also complete the rows for that law; most of these triggers apply even where no high risk is likely.
 
 ---
 
@@ -235,7 +235,7 @@ The Article 36 trigger is distinct from the internal Step 5.1 trigger. The inter
 
 The Article 36 pathway is regulatory and external; the internal escalation pathway is governance and organizational. Both must be cleared before processing with a high or critical residual risk begins.
 
-**Non-EU equivalents.** Other jurisdictions have analogous prior-consultation regimes; consult the per-jurisdiction triggers and timelines in [`privacy/annex-privacy-jurisdiction-index.md`](annex-privacy-jurisdiction-index.md). Notable example: UK GDPR Article 36 (the post-Brexit retained prior-consultation provision). Most non-EU regimes rely on impact-assessment duties rather than a mandatory prior-consultation step: under LGPD Article 38 the ANPD may require a data-protection impact report (RIPD) for high-risk processing, and PIPL Article 55 requires an internal personal-information protection impact assessment before sensitive-data or automated-decision processing (PIPL's cross-border transfer mechanisms, including the CAC security assessment, sit in Articles 38 to 40). The trigger thresholds, content requirements, and timelines vary by regime.
+**Non-EU equivalents.** Other jurisdictions have analogous prior-consultation regimes; consult the per-jurisdiction triggers and timelines in [`privacy/annex-privacy-jurisdiction-index.md`](annex-privacy-jurisdiction-index.md). Notable example: UK GDPR Article 36 (the post-Brexit retained prior-consultation provision). Most non-EU regimes rely on impact-assessment duties rather than a mandatory prior-consultation step: under LGPD Article 38 the ANPD may require a data-protection impact report (RIPD) on the controller's processing operations, and under Article 10, paragraph 3, it may ask for one where the processing is based on legitimate interest; PIPL Article 55 requires an internal personal-information protection impact assessment before sensitive personal information is handled, personal information is used for automated decision-making, its handling is entrusted to another party, it is provided to another handler or made public, it is provided abroad, or it is handled in any other way with a major influence on individuals' rights and interests (PIPL's cross-border transfer mechanisms, including the CAC security assessment, sit in Articles 38 to 40). The trigger thresholds, content requirements, and timelines vary by regime.
 
 #### Step 5.3: Documentation requirements
 

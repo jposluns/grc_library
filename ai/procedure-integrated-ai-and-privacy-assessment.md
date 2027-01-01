@@ -2,8 +2,8 @@
 
 **Document Title:** Integrated AI and Privacy Assessment Procedure\
 **Document Type:** Procedure\
-**Version:** 0.3.0\
-**Date:** 2026-12-31\
+**Version:** 0.3.1\
+**Date:** 2027-01-01\
 **Owner:** AI Risk Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`ai/procedure-ai-system-impact-assessment.md`](procedure-ai-system-impact-assessment.md), [`ai/checklist-ai-algorithmic-compliance.md`](checklist-ai-algorithmic-compliance.md), [`ai/framework-ai-governance-and-risk.md`](framework-ai-governance-and-risk.md), [`privacy/register-automated-decision-making.md`](../privacy/register-automated-decision-making.md), [`privacy/template-dpia.md`](../privacy/template-dpia.md), [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md)\
@@ -30,7 +30,7 @@ This router follows the alignment guidance of ISO/IEC 42005:2025 Annex D, which 
 
 Run this procedure when a system, product, or processing operation may be in scope of more than one of the following at the same time:
 
-- **A high-risk personal-data processing** likely to result in a high risk to the rights and freedoms of natural persons (the GDPR Article 35(1) DPIA trigger).
+- **A high-risk personal-data processing** likely to result in a high risk to the rights and freedoms of natural persons (the GDPR Article 35(1) DPIA trigger), or a personal-data processing that meets a trigger in another law, most of which apply even where no high risk is likely (Section 1 of the [DPIA template](../privacy/template-dpia.md)).
 - **A solely-automated decision** producing legal or similarly significant effects on an individual (GDPR Article 22).
 - **A high-risk AI system** within the EU AI Act (Article 6 and Annex III).
 - **An AI system whose deployer is in scope of the FRIA** (EU AI Act Article 27(1)): a deployer that is a body governed by public law, a private entity providing a public service, or a deployer of a high-risk AI system referred to in points 5(b) and (c) of Annex III. The obligation attaches to high-risk AI systems within Article 6(2) and excludes systems intended to be used in the Annex III point 2 (critical-infrastructure) area; this router screens broadly, and the FRIA instrument confirms the precise scope.
@@ -55,7 +55,7 @@ Identify which of the trigger events above are present. The determination is per
 
 | Regime trigger present | Assessment(s) required | Composition |
 | --- | --- | --- |
-| High-risk personal-data processing (GDPR Article 35(1)) | DPIA | The DPIA is the base data-protection assessment |
+| High-risk personal-data processing (GDPR Article 35(1)), or processing that meets a trigger in another law (Section 1 of the DPIA template) | DPIA, or the assessment that the other law names | The DPIA is the base data-protection assessment |
 | Solely-automated decision with legal or similarly significant effect (GDPR Article 22) | ADM register entry plus a DPIA | GDPR Article 35(3)(a) makes a DPIA required for systematic automated evaluation that produces such decisions; the DPIA covers the data-protection limb |
 | High-risk AI system (EU AI Act Article 6, Annex III) | AI System Impact Assessment plus the EU AI Act deployer obligations | The AI System Impact Assessment covers the AI-specific limb |
 | High-risk AI system whose deployer meets the EU AI Act Article 27(1) test (public-law body, private provider of a public service, or a deployer of an Annex III point 5(b) or (c) system) | FRIA | Under Article 27(4) (as amended) the deployer may cross-reference the DPIA in the FRIA; it may reuse a previously conducted FRIA or an existing impact assessment (Article 27(2)) |

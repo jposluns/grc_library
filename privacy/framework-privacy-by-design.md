@@ -2,8 +2,8 @@
 
 **Document Title:** Privacy by Design Framework\
 **Document Type:** Framework\
-**Version:** 1.0.4\
-**Date:** 2026-08-04\
+**Version:** 1.0.5\
+**Date:** 2027-01-01\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/template-dpia.md`](template-dpia.md), [`privacy/template-legitimate-interest-assessment.md`](template-legitimate-interest-assessment.md), [`privacy/standard-pseudonymization-and-anonymization.md`](standard-pseudonymization-and-anonymization.md), [`privacy/charter-privacy-management-programme.md`](charter-privacy-management-programme.md), [`architecture/procedure-architecture-review.md`](../architecture/procedure-architecture-review.md), [`dev-security/policy-secure-development-and-engineering.md`](../dev-security/policy-secure-development-and-engineering.md), [`security/standard-data-classification-and-handling.md`](../security/standard-data-classification-and-handling.md)\
@@ -70,7 +70,7 @@ The principles are embedded into the architecture lifecycle at defined control p
 
 | Principle | Architecture control point |
 | --- | --- |
-| Proactive, not reactive | A privacy-risk screen is part of solution intake; a [DPIA](template-dpia.md) is triggered before design where the processing is likely high-risk. |
+| Proactive, not reactive | A privacy-risk screen is part of solution intake; a [DPIA](template-dpia.md) is triggered before design where the processing is likely high-risk or meets a trigger in another law (Section 1 of the template). |
 | Privacy as the default | Default configurations are reviewed against Article 25(2) (amount, extent, storage, accessibility) at the architecture-review gate; the most protective configuration is the default. |
 | Privacy embedded into design | The [architecture review](../architecture/procedure-architecture-review.md) includes a privacy-by-design checkpoint; a design that processes personal data does not pass review without it. |
 | Full functionality | Data-minimizing and privacy-preserving design patterns (pseudonymization, aggregation, on-device processing, tokenization) are evaluated as first-class options, not as functionality trade-offs. |
@@ -124,7 +124,7 @@ This framework is operationalized through existing instruments rather than dupli
 ## Operating expectations
 
 1. A design that processes personal data does not pass architecture review without a completed privacy-by-design checkpoint; the reviewing role records the outcome.
-2. Where the processing is likely high-risk, a DPIA is completed before the design is approved, not after launch.
+2. Where the processing is likely high-risk or meets a trigger in another law (Section 1 of the DPIA template), a DPIA, or the assessment that the other law names, is completed before the design is approved, not after launch.
 3. Default configurations are evidenced against the four Article 25(2) dimensions before release, and the evidence is retained.
 4. Material changes to an existing system re-trigger the privacy-by-design checkpoint scoped to the change.
 5. The DPO reviews privacy-by-design outcomes for high-risk systems and is consulted on the design where the residual risk is material.
