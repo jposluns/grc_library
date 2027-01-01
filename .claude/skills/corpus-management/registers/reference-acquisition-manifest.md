@@ -1077,7 +1077,7 @@ without the reference base).
 | Zero Trust for Operational Technology: Activities and Outcomes | v2 (file name), cleared November 18, 2025 | US DoD |  | FREE |
 | Zero Trust PfMO Newsletter | November 2024 | US DoD |  | FREE |
 
-## Legislation (375: 375 free, 0 licensed)
+## Legislation (378: 378 free, 0 licensed)
 
 | Title | Version / edition | Issuer | Upstream URL | Acquisition |
 | --- | --- | --- | --- | --- |
@@ -1336,6 +1336,9 @@ without the reference base).
 | New York City Local Law 144 (2021), automated employment decision tools: DCWP final rule (6 RCNY 5-300 to 5-304) |  | US |  | FREE |
 | New York City Local Law 144 of 2021, Automated Employment Decision Tools (Administrative Code 20-870 to 20-874) | Local Law 144 of 2021, as certified by the City Clerk; in effect since 1 January 2023 | US | https://legistar.council.nyc.gov/View.ashx?M=F&ID=10399761&GUID=F99584B7-57C8-469E-9637-46A0E780690E | FREE |
 | New York Civil Rights Law section 52-c, Employers engaged in electronic monitoring; prior notice required (bill A.430, chapter 583 of 2021) | Chapter 583 of 2021, signed 8 November 2021 | US | https://nyassembly.gov/leg/?default_fld=&leg_video=&bn=A00430&term=2021&Summary=Y&Actions=Y&Text=Y | FREE |
+| New York General Business Law, Article 47, Artificial Intelligence Companion Models (sections 1700 to 1704), revision of 2025-11-07 as shown on 1 January 2027 | Sections 1700 to 1704, each shown as 'Viewing most recent revision (from 2025-11-07)' | US | https://www.nysenate.gov/legislation/laws/GBS/A47 | FREE |
+| New York General Business Law, Article 48*2 (the second Article 48), Prohibition on Chatbot Toys (its sections 1800 to 1802, effective February 22, 2027), revision of 2026-11-27 as shown on 1 January 2027 | Sections 1800 to 1802 of article 48*2, each shown as 'Viewing most recent revision (from 2026-11-27)' | US | https://www.nysenate.gov/legislation/laws/GBS/A48*2 | FREE |
+| New York General Business Law, Article 48, Prohibition on Unsafe AI Companion Features for Minors (sections 1800 to 1805, effective January 1, 2027), revisions of 2026-10-30 and 2026-12-04 as shown on 1 January 2027 | Sections 1800 to 1802, each shown as 'Viewing most recent revision (from 2026-12-04)'; sections 1803 to 1805, each shown as 'Viewing most recent revision (from 2026-10-30)' | US | https://www.nysenate.gov/legislation/laws/GBS/A48 | FREE |
 | New York Responsible AI Safety and Education (RAISE) Act, Senate Bill S. 6953-B (2025), chapter 699 of the laws of 2025, as first passed (article 44-B since replaced by S. 8828) | Senate Bill S. 6953--B, 2025-2026 Regular Sessions, March 27, 2025 (LBD00047-15-5) | US | https://www.nysenate.gov/legislation/bills/2025/S6953/amendment/B | FREE |
 | New York Senate Bill S. 8828 (2026), chapter amendment to the Responsible AI Safety and Education (RAISE) Act, General Business Law article 44-B (effective January 1, 2027) | Senate Bill S. 8828, January 8, 2026 (LBD00047-16-6) | US | https://legislation.nysenate.gov/pdf/bills/2025/S8828 | FREE |
 | New Zealand Privacy Act 2020 (2020 No 31, version 205, as at 2026-05-01) |  | New-Zealand |  | FREE |
@@ -1528,5 +1531,5 @@ without the reference base).
 | WCO Compendium of Authorized Economic Operator Programmes (2020 edition) |  | World Customs Organization |  | FREE |
 | WCO SAFE Framework of Standards (2025 edition) | 2025 edition (dated June 2025, published September 2025); current upstream, confirmed 2026-07-11; 2021 edition retired to .superseded/ | World Customs Organization | https://www.wcoomd.org/-/media/wco/public/global/pdf/topics/facilitation/instruments-and-tools/tools/safe-package/safe-framework-2025_en.pdf | FREE |
 
-**Total: 1463 sources (1061 free, 402 licensed).**
+**Total: 1466 sources (1064 free, 402 licensed).**
 

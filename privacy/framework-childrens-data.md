@@ -2,7 +2,7 @@
 
 **Document Title:** Children's Data Framework\
 **Document Type:** Framework\
-**Version:** 2.2.1\
+**Version:** 2.2.2\
 **Date:** 2027-01-01\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -105,6 +105,8 @@ An organization that has users or an establishment in Colorado, but does not mee
 - It counts against an operator if it ignores flags such as behavioural indicators, or fails to act on signals in what the user says, such as repeated mentions of a school grade, read in context. The Colorado Department of Law considers this when it examines whether the operator wilfully ignored clear and convincing information that a user is a minor (Rule 10.2(E)(3) and (5)).
 
 Neither the act nor the rules say in so many words that age may be inferred from behaviour. That Case A allows it is the library's own decision in view of Rule 10.2(D), not a statement of the Colorado Department of Law. An organization in Case A or B keeps to the act and the rules also before the rules take effect. Other law still applies, federal law such as COPPA included (see also Rule 1.4).
+
+**Chatbots and AI companions in other states.** New York, among other states, has acts on them that protect minors. Where its article 48 applies and no state rules on age assurance are in effect, the age that a user declares counts only if the user declares to be a minor (General Business Law, section 1804(1)(b)). See section 7.5 of the [AI Compliance Policy](../ai/policy-ai-compliance.md).
 
 This section is the one exception to the ban on profiling under "Children's data protection" in [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](procedure-privacy-impact-and-cross-border-transfer.md). It covers only finding the age, as items 1 to 4 allow. For every other use of behaviour the ban stays, unless applicable law expressly authorizes the use.
 

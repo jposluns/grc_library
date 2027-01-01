@@ -49586,7 +49586,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-document-control-codes.py OWN F eb400222d37c66dfc435cb9d56e62f725c706083d446d7db07ad88038d5f9103
         lint-document-date-staleness.py CWD F 9dd38c4d0f9f23ee3d2a97a06c77d74696357b069916b7e5c280f445b224308d
         lint-document-iso-annex-a.py OWN F 2013f08f6a062b91ac609daf092fee9c3021538155ed3442e82dcfa4298cfdd9
-        lint-external-link-domains.py CWD F d59f8012c12a987d819d370c2c230c7ae873fbabee55c4381e829c08bc396d0d
+        lint-external-link-domains.py CWD F 760be4416b913ee0805f59649e7d6dd424065b2046642a975798ff2fc63b2a5d
         lint-filename-title-alignment.py ROOT F 425af063d16a333f1ae02a1b2f7afbd6cf867e4aaae3bd8ee659603f1851b58d
         lint-fleet-byte-binding.py OWN F 0fff028bac5299d27c9dfbfb5632ad8896d6bb95fc553cb1550a995b9ec9f127
         lint-fleet-install-route.py OWN F 76001ebf2bb65d1a0962670a6bcccb3d45fa2771ecf4991427f2b8b2951ffdbe

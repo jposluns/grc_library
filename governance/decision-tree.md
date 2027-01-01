@@ -2,8 +2,8 @@
 
 **Document Title:** Adopter Decision Tree\
 **Document Type:** Guide\
-**Version:** 1.1.2\
-**Date:** 2026-12-30\
+**Version:** 1.1.3\
+**Date:** 2027-01-01\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`.claude/skills/corpus-management/docs/adopter-guide.md`](../.claude/skills/corpus-management/docs/adopter-guide.md), [`governance/register-document-index-and-classification.md`](../governance/register-document-index-and-classification.md), [`README.md`](../README.md), [`governance/worked-example.md`](worked-example.md)\
@@ -296,7 +296,7 @@ If you place AI systems or general-purpose AI models on the EU market, put AI sy
 
 If you develop, supply, or deploy AI or other automated decision-making technology that makes, or materially influences, consequential decisions affecting Colorado residents or other people's opportunities in Colorado, are a HIPAA covered entity that does business there or its business associate (on the conditions of section 6-1-1708(3), most of SB 26-189 does not apply to the covered entity, nor to its business associates for services rendered to it, but decisions on employment and, for the covered entity, some notices to patients stay covered), offer a conversational AI service to consumers there, or develop one and make it available to the public there, even if you only sell or license it to others (HB 26-1263), or run an AI system whose advertising, interface, or output could suggest that it offers psychotherapy (HB 26-1195):
 
-12. [`ai/jurisdictions/annex-ai-us-colorado.md`](../ai/jurisdictions/annex-ai-us-colorado.md): Colorado AI statute (SB 24-205, re-enacted by SB 26-189) two-regime per-regime view (developer and deployer duties, consumer rights, meaningful human review, enforcement, transition timeline).
+12. [`ai/jurisdictions/annex-ai-us-colorado.md`](../ai/jurisdictions/annex-ai-us-colorado.md): Colorado AI statute (SB 24-205, re-enacted by SB 26-189) two-regime per-regime view (developer and deployer duties, consumer rights, meaningful human review, enforcement, transition timeline). For chatbots and AI companions in other states, among them New York, see [`ai/policy-ai-compliance.md`](../ai/policy-ai-compliance.md), Section 7.5.
 
 If you are a US federal agency, or you sell AI systems or services (including large language models) to one, or develop or use AI on its behalf, or as its contractor use AI that handles federal information containing personally identifiable information:
 

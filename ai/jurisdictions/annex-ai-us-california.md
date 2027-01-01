@@ -2,7 +2,7 @@
 
 **Document Title:** California CCPA Automated Decision-Making Technology (ADMT) Regulatory Requirements\
 **Document Type:** Annex\
-**Version:** 0.1.2\
+**Version:** 0.1.3\
 **Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -28,7 +28,7 @@ The controlling instruments are the CCPA/CPRA statute (Cal. Civ. Code section 17
 
 ## Transition timeline
 
-The present text of the regulations took effect on 1 January 2026. Some duties apply already, and others start later:
+The present edition of the regulations is effective 29 October 2026. It added a conflict of interest code (section 7500); sections 7000 to 7304 did not change from the edition effective 1 January 2026. Some duties apply already, and others start later:
 
 | Duty | Applies | Section |
 | --- | --- | --- |
@@ -195,7 +195,7 @@ The library's own rules apply in addition to the regulations and replace no duty
 
 Each of these pages says which systems and decisions it covers. The regulations can reach others, and can ask for more.
 
-This page is not legal advice; the controlling texts are the regulations and the statute themselves. It follows the CCPA regulations in the consolidated text effective 1 January 2026 and the statute in the text effective 1 January 2027; the section on employment names its own text. It does not cover California laws on particular services, for example companion chatbots; confirm them with Legal Counsel.
+This page is not legal advice; the controlling texts are the regulations and the statute themselves. It follows the CCPA regulations in the consolidated text effective 29 October 2026 and the statute in the text effective 1 January 2027; the section on employment names its own text. It does not cover California laws on particular services, for example companion chatbots; confirm them with Legal Counsel.
 
 ## Framework alignment
 
