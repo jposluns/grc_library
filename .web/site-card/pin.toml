@@ -1,7 +1,7 @@
-version = "1.22.0"
+version = "1.23.0"
 
 [files]
-".web/site-card/build_card.js" = "76557d17b17c730d8f05e277de71e23d84316bf6d0e6daf1852d3a2acd657fb6"
+".web/site-card/build_card.js" = "2d0708de1be733cf5465bb13561182801f0aa6e6bc171b577b7377646906b395"
 ".web/site-card/card-fonts/Inter-Bold.otf" = "00fd6f4691ee8884a33b46bf45851b341927c37c30064f558e1befb242971c49"
 ".web/site-card/card-fonts/Inter-ExtraBold.otf" = "2012ceaf1470372c415f95c00495a1ad1ebdcd1cd6a6225808f011d459a9b12a"
 ".web/site-card/card-fonts/Inter-Regular.otf" = "be6d709dcb730ddaf050cbdae6fe89bd56d5d14dc66885639bbf6f06bd03521b"
@@ -10,7 +10,7 @@ version = "1.22.0"
 ".web/site-card/check_palette.py" = "b0b7eced4096a60649a6fe5ca368d61e64374ab68eea1afdca968eaaf2d512fa"
 ".web/baseline/LICENSE" = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
 ".web/baseline/NOTICE.md" = "c944a8469f2b05c300d9c5d5515c9ef6cebca1191e482ba537f9afefeebe3388"
-".web/baseline/baseline.css" = "9327eedbd347c78b56dfb7f491fb86692610d174e6a01da713adbeff645a1048"
+".web/baseline/baseline.css" = "f8aefeba066df0a93888eb80d91f10ff2bdd7f0d817dc1f3b8e3231f9db3d438"
 ".web/baseline/copy.js" = "859cec0e53aa18d38455c9109466b1adde230a16fb856b93734b72a4e18b8822"
 ".web/baseline/fonts.css" = "b9573d444f52dc81cae6e2620aedfe819976858bd7224bfa721ec00b8880dfad"
 ".web/baseline/fonts/dancing-script-LICENSE.txt" = "c02c0002d3bbd41a16933c162888c400469c7029f1362ca9d60d5ed20ea7d157"
