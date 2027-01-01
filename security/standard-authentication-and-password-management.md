@@ -2,8 +2,8 @@
 
 **Document Title:** Authentication and Password Management Standard\
 **Document Type:** Standard\
-**Version:** 2.5.0\
-**Date:** 2026-12-31\
+**Version:** 2.5.1\
+**Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-identity-and-access-management.md`](policy-identity-and-access-management.md), [`security/standard-privileged-access-management.md`](standard-privileged-access-management.md), [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md)\
@@ -55,7 +55,7 @@ To establish consistent, risk-proportionate authentication controls that reduce 
 | Password reuse | The last 12 passwords must not be reused. |
 | Wrong passwords | An account must be locked after at most 10 wrong passwords in a row. |
 | Maximum age | No mandatory periodic expiry per NIST SP 800-63B Rev. 4 §3.1.1.2 rule 6 (the recommendation is not conditioned on MFA presence; Rev. 4 finalized 2025-07 reaffirms this and prohibits arbitrary rotation absent evidence of compromise). Passwords must be changed immediately upon suspected compromise; for an administrator account, section 7 says what comes first. The no-periodic-expiry rule applies to human (interactive) account passwords; service account passwords follow section 7. |
-| Storage | Passwords must never be stored in plaintext. This prohibition is absolute and is not subject to the Section 8 exception process. All systems must use salted password hashing. The Password-based encryption row in section 6 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md) governs the methods, their conditions and minimum parameters, and the deadline for existing systems. New systems use Argon2id (preferred), scrypt or PBKDF2-HMAC, each only under the conditions of that row. bcrypt is permitted only in existing systems, and only until that deadline. Stored secrets are managed by the secrets management service. |
+| Storage | Passwords must never be stored in plaintext. This prohibition is absolute and is not subject to the Section 8 exception process. All systems must use salted password hashing. The Password-based encryption row in section 6 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md) governs the methods, their conditions and minimum parameters, and the deadline for existing systems. New systems use Argon2id (preferred), scrypt or PBKDF2-HMAC, each only under the conditions of that row. bcrypt is permitted only in existing systems, and only until that deadline. Section 6.6 of the [Cloud Security Configuration Baseline](../operations/standard-cloud-security-configuration-baseline.md) says where the secrets of applications and services are stored. |
 
 ---
 
@@ -88,7 +88,7 @@ Cloud and productivity sessions must be governed by Conditional Access sign-in-f
 
 Service accounts must use managed identities, workload identities, or certificate-based authentication wherever technically feasible.
 
-Password-based service account authentication is only permitted where no alternative exists, and must be documented as an exception with a compensating control and a remediation target date. Service account passwords must meet privileged account length requirements and be stored in the secrets management service. Such a password is not a password that people share: it belongs to one account of one entity, stays in the secrets management service, and each access to it is logged so that it can be traced to one person or system (item 4.2.4 of the [Identity and Access Management Policy](policy-identity-and-access-management.md); section 2.1 of the [Logging and Monitoring Standard](standard-logging-and-monitoring.md)). Because it lives long and is not a human memorized secret, it must be rotated at least annually, upon a change of any person who knows it (staff, contractor, or supplier personnel), and upon suspected compromise, consistent with the Service Account Controls in the [Privileged Access Management Standard](standard-privileged-access-management.md).
+Password-based service account authentication is only permitted where no alternative exists, and must be documented as an exception with a compensating control and a remediation target date. Service account passwords must meet privileged account length requirements and be stored in the secrets management service or, on-premises, in the PAM vault (section 5 of the [Developer Security Requirements](../dev-security/standard-developer-security-requirements.md)). Such a password is not a password that people share: it belongs to one account of one entity, stays in that store, and each access to it is logged so that it can be traced to one person or system (item 4.2.4 of the [Identity and Access Management Policy](policy-identity-and-access-management.md); section 2.1 of the [Logging and Monitoring Standard](standard-logging-and-monitoring.md)). Because it lives long and is not a human memorized secret, it must be rotated at least annually, upon a change of any person who knows it (staff, contractor, or supplier personnel), and upon suspected compromise, consistent with the Service Account Controls in the [Privileged Access Management Standard](standard-privileged-access-management.md).
 
 A stolen service or administrator account is disabled, and its password changed, as section 2.2 of the [Security Incident Response Procedure](procedure-security-incident-response.md) sets: a service account at once, an administrator account as soon as another administrator account is confirmed to work. Where safety or care depends on the account, or may depend on it, people come first, as Case B in that section sets.
 

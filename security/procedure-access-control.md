@@ -2,11 +2,11 @@
 
 **Document Title:** Access Control Procedure\
 **Document Type:** Procedure\
-**Version:** 1.7.0\
-**Date:** 2026-12-31\
+**Version:** 1.7.1\
+**Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
-**Related Documents:** [`security/procedure-identity-management.md`](procedure-identity-management.md), [`security/procedure-onboarding-and-offboarding.md`](procedure-onboarding-and-offboarding.md), [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`risk/procedure-risk-assessment-methodology.md`](../risk/procedure-risk-assessment-methodology.md), [`governance/standard-emergency-authority.md`](../governance/standard-emergency-authority.md)\
+**Related Documents:** [`security/procedure-identity-management.md`](procedure-identity-management.md), [`security/procedure-onboarding-and-offboarding.md`](procedure-onboarding-and-offboarding.md), [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`risk/procedure-risk-assessment-methodology.md`](../risk/procedure-risk-assessment-methodology.md), [`governance/standard-emergency-authority.md`](../governance/standard-emergency-authority.md), [`compliance/financial-services/annex-dora-implementation.md`](../compliance/financial-services/annex-dora-implementation.md)\
 **Classification:** Public\
 **Category:** Information Security\
 **Review Frequency:** Annual and upon material system or regulatory change\
@@ -102,6 +102,8 @@ Applies to all access to organizational systems including cloud platforms, on-pr
 | Third-party / contractor access | On contract renewal and at least annually |
 
 These risk-tiered frequencies are the default triggers the quarterly entitlement-review touchpoint in [`policy-identity-and-access-management.md`](policy-identity-and-access-management.md) §4.3.4 applies on a risk basis; a full review is mandated at least annually regardless where one has not already occurred in the preceding 12 months.
+
+A financial entity to which Title II of Delegated Regulation (EU) 2024/1774 applies must update access rights for ICT systems that support critical or important functions where changes are necessary and at least every six months, also where the table allows a longer time; a shorter time in the table stays (Article 21 of that regulation; see the [DORA Implementation Annex](../compliance/financial-services/annex-dora-implementation.md)).
 
 3.2 Access reviews confirm that each user's current access:
 

@@ -2,8 +2,8 @@
 
 **Document Title:** Workforce Network Monitoring Policy\
 **Document Type:** Policy\
-**Version:** 0.2.1\
-**Date:** 2026-12-31\
+**Version:** 0.2.2\
+**Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-acceptable-use.md`](policy-acceptable-use.md), [`security/framework-insider-risk-programme.md`](framework-insider-risk-programme.md), [`security/standard-logging-and-monitoring.md`](standard-logging-and-monitoring.md), [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md), [`governance/framework-human-capital-and-ethical-conduct.md`](../governance/framework-human-capital-and-ethical-conduct.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), [`security/policy-byod.md`](policy-byod.md)\
@@ -64,7 +64,7 @@ Monitoring is a necessary security capability and a significant intrusion on wor
 3. **Consultation and codetermination.** Where applicable law or agreement requires consultation with, or the agreement of, workforce representatives (for example works councils or trade unions), that consultation is completed before deployment and its outcome recorded. The organization operates to the strictest applicable employment, privacy, and consultation rules across its footprint.
 4. **Cross-jurisdiction posture.** Where the workforce spans jurisdictions with differing monitoring rules, monitoring is designed to the strictest applicable standard unless a jurisdiction-specific carve-out is documented and approved.
 5. **Stricter-is-safer.** Where two applicable rules conflict on what monitoring is permitted, the more protective of worker privacy governs unless a specific legal obligation requires otherwise.
-6. **Approval of exceptional content inspection.** Inspection of communication content beyond metadata and security signals is an exceptional measure. It is never conducted on legally privileged or protected communications. For other content, inspection requires a specific, documented, and lawful justification approved in advance by the Chief Information Security Officer and Legal Counsel, with the Data Protection Officer's independent advice; it is time-bound, narrowly scoped, and recorded.
+6. **Approval of exceptional content inspection.** Inspection of communication content beyond metadata and security signals is an exceptional measure. It is never conducted on legally privileged or protected communications. For other content, inspection requires a specific, documented, and lawful justification approved in advance by the Chief Information Security Officer and Legal Counsel, with the Data Protection Officer's independent advice; it is time-bound, narrowly scoped, and recorded. If an insider risk case is about one of these two approvers, or both, the row "Reading messages" in the [Insider Risk Programme Framework](framework-insider-risk-programme.md) says who decides instead.
 
 ---
 

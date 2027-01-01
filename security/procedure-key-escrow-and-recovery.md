@@ -2,8 +2,8 @@
 
 **Document Title:** Key Escrow and Recovery Procedure\
 **Document Type:** Procedure\
-**Version:** 2.4.0\
-**Date:** 2026-12-31\
+**Version:** 2.4.1\
+**Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-encryption-and-key-management.md`](policy-encryption-and-key-management.md), [`security/framework-cryptographic-key-lifecycle.md`](framework-cryptographic-key-lifecycle.md), [`security/procedure-cryptographic-key-operations.md`](procedure-cryptographic-key-operations.md), [`security/standard-privileged-access-management.md`](standard-privileged-access-management.md), [`security/standard-endpoint-hardening.md`](standard-endpoint-hardening.md), [`security/procedure-access-control.md`](procedure-access-control.md), [`security/procedure-security-incident-response.md`](procedure-security-incident-response.md), [`security/procedure-onboarding-and-offboarding.md`](procedure-onboarding-and-offboarding.md), [`resilience/procedure-backup-and-recovery.md`](../resilience/procedure-backup-and-recovery.md), [`security/roadmap-post-quantum-cryptography.md`](roadmap-post-quantum-cryptography.md)\
@@ -48,7 +48,7 @@ The category determines the escrow design (for the keys in the category that may
 
 | Control area | Requirement |
 | --- | --- |
-| Storage | Recovery keys escrowed automatically by the endpoint management platform; storage only in its protected store, in the cloud or on-premises identity directory with platform-native protection, never on the device that the key opens |
+| Storage | Recovery keys escrowed automatically by the endpoint management platform; storage only in its protected store, in the cloud or on-premises identity directory with platform-native protection, never on the device that the key opens. A person's mail keys (S/MIME) need no escrow and no recovery copy; "Mail keys of a person" in section 5 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md) says where they may stay |
 | Access | Restricted to a defined administrative role; access logged. The recovery key of a device may be read only by a few named people in that role; each reading is logged, and the log is out of their reach |
 | Change of the recovery key of a device | Within 24 hours after each use, and when one of the people who may read it leaves; a reading counts as a use. The old key of a laptop is destroyed only after the new one is confirmed in the management system, and needs no CISO approval first (section 7.4 of the [Cryptographic Key Operations Procedure](procedure-cryptographic-key-operations.md)). While a legal hold or an investigation is known to apply to the device, the hold and investigation safeguard in Section 8 comes first: the device stays unaltered, and the key that opens it is kept |
 | Backup | Escrow service has its own backup with documented restoration; loss of the escrow service does not lose the key material |
@@ -58,7 +58,7 @@ The category determines the escrow design (for the keys in the category that may
 
 | Control area | Requirement |
 | --- | --- |
-| Storage | A service-account secret or an API key: the secrets management service. An encryption key: only the stores that section 5.3 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md) allows |
+| Storage | A service-account secret or an API key: the secrets management service or, on-premises, the PAM vault (section 5 of the [Developer Security Requirements](../dev-security/standard-developer-security-requirements.md)). An encryption key: only the stores that section 5.3 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md) allows |
 | Versioning | Multiple versions retained where rotation is mid-roll-out. A superseded data-encryption key version is purged only after the data it protects has been re-encrypted under the new version or destroyed (NIST SP 800-57 Part 1 Rev. 5, section 5.3.6), not merely after the rotation window. It is also kept while a legal hold or investigation covers data still encrypted under it, such as a backup or export ([Cryptographic Key Operations Procedure](procedure-cryptographic-key-operations.md), section 7.1). A credential (service-account secret, API key) is purged once rotation completes and dependents no longer reference it |
 | Access | Secrets accessed by service identities at runtime; human access only in an emergency, under a grant of the [Emergency Authority Standard](../governance/standard-emergency-authority.md); each such access alerts the SOC at once, and each secret that a person has seen is changed at the latest when the emergency ends |
 | Backup | Per the platform's documented backup model; recovery tested |

@@ -2,8 +2,8 @@
 
 **Document Title:** Cloud Security Configuration Baseline\
 **Document Type:** Standard\
-**Version:** 1.5.0\
-**Date:** 2026-12-30\
+**Version:** 1.5.1\
+**Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](../security/policy-information-security.md), [`security/standard-privileged-access-management.md`](../security/standard-privileged-access-management.md), [`security/standard-authentication-and-password-management.md`](../security/standard-authentication-and-password-management.md), [`security/standard-data-classification-and-handling.md`](../security/standard-data-classification-and-handling.md), [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`operations/standard-network-security-and-segmentation.md`](standard-network-security-and-segmentation.md), [`compliance/public-sector/annex-canada-public-sector-requirements.md`](../compliance/public-sector/annex-canada-public-sector-requirements.md)\
@@ -166,7 +166,8 @@ A workload built on a cloud provider must conform to both: the enterprise-tenant
 
 ### 6.6 Secrets management service
 
-- All secrets, keys, and certificates must be stored in the secrets management service.
+- The secrets of applications and services, such as service account passwords, API keys, and tokens, must be stored in the secrets management service. For a cloud workload, the hardening baseline of its provider names that service (section 2.1). For on-premises applications, pipelines, and local testing, section 5 of the [Developer Security Requirements](../dev-security/standard-developer-security-requirements.md) names the store.
+- This section does not set the place of anything else. For encryption and signing keys, and for the private keys of certificates, section 5.3 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets it, together with the paragraphs before section 5.1 there. For the certificates of third-party integrations, section 10.4 of the [Production Security Requirements](standard-production-security-requirements.md) sets it. For the credentials of emergency accounts, section 4.2 of the [Privileged Access Management Standard](../security/standard-privileged-access-management.md) applies.
 - Soft-delete and purge protection enabled.
 - Access governed by enterprise identity provider RBAC; PIM activation required for high-privilege operations.
 

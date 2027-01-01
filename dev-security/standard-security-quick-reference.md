@@ -2,8 +2,8 @@
 
 **Document Title:** Security Quick Reference\
 **Document Type:** Standard\
-**Version:** 3.3.1\
-**Date:** 2026-12-31\
+**Version:** 3.3.2\
+**Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`dev-security/standard-security-baseline-and-standards-reference.md`](standard-security-baseline-and-standards-reference.md), [`dev-security/standard-developer-security-requirements.md`](standard-developer-security-requirements.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`security/standard-authentication-and-password-management.md`](../security/standard-authentication-and-password-management.md), [`ai/standard-ai-and-agentic-development-security.md`](../ai/standard-ai-and-agentic-development-security.md)\
@@ -111,7 +111,7 @@ If you are unsure what classification applies, classify one level higher until c
 | Application configuration | Secrets reference in configuration, not the secret value |
 | Automation workflows | Platform-native secrets management references. Never in config files tracked in version control. |
 | API gateway named values | Secrets-management-backed values only. Never hardcoded plain text in gateway policies. |
-| Developer local testing | Developer's own isolated secrets vault or local `.env` file that is `.gitignored`. Never in source code. |
+| Developer local testing | Secrets management service, in the developer's own isolated vault there. Never in a local file, such as a `.env` file, and never in source code. Section 5 of the [Developer Security Requirements](standard-developer-security-requirements.md) says how. |
 
 Secret rotation must work without a code deployment. If rotating requires a deployment, the secrets management design is wrong.
 

@@ -2,8 +2,8 @@
 
 **Document Title:** Insider Risk Programme Framework\
 **Document Type:** Framework\
-**Version:** 1.0.8\
-**Date:** 2026-10-24\
+**Version:** 1.0.9\
+**Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/policy-acceptable-use.md`](policy-acceptable-use.md), [`security/standard-personnel-security-screening.md`](standard-personnel-security-screening.md), [`security/standard-data-loss-prevention.md`](standard-data-loss-prevention.md), [`security/standard-logging-and-monitoring.md`](standard-logging-and-monitoring.md), [`security/standard-privileged-access-management.md`](standard-privileged-access-management.md), [`security/procedure-security-disciplinary-process.md`](procedure-security-disciplinary-process.md), [`security/procedure-onboarding-and-offboarding.md`](procedure-onboarding-and-offboarding.md), [`privacy/policy-privacy-and-data-governance.md`](../privacy/policy-privacy-and-data-governance.md), [`governance/framework-human-capital-and-ethical-conduct.md`](../governance/framework-human-capital-and-ethical-conduct.md), [`governance/procedure-whistleblower-and-incident-reporting.md`](../governance/procedure-whistleblower-and-incident-reporting.md)\
@@ -121,7 +121,7 @@ Detection content is risk-tuned and scoped: not every signal is investigated by 
 | Investigation | Per documented investigation procedure with evidence handling; privileged where Legal designates |
 | Containment | Targeted access restriction proportionate to the threat; full access revocation only when the case warrants it |
 | Disciplinary process | Per the security disciplinary process procedure; HR-led |
-| Law enforcement engagement | Per Legal Counsel where statutorily required or risk-justified |
+| Law enforcement engagement | A report that a law requires never waits for the disciplinary process. On any other referral, Legal Counsel decides, after hearing HR and the CISO. If there is no referral, Legal Counsel records the reason (section 5.1 of the security disciplinary process procedure) |
 | Closure | Documented closure including evidence retention, lessons learned, and any control updates |
 
 ### Pillar 4: learning
@@ -146,6 +146,7 @@ The framework requires the following safeguards on every detection capability an
 | Proportionality | Each detection capability collects the minimum data necessary; mass surveillance is prohibited |
 | Notice | Personnel are informed of the existence of the programme and of the broad categories of monitoring in the privacy notice and the acceptable use policy; specific detection content is not disclosed |
 | Purpose limitation | Data collected for insider risk is not used for performance management, marketing, or other purposes |
+| Reading messages | In an investigation, the content of messages is read only if the CISO and Legal Counsel have together approved it in advance. All other conditions of section 4, item 6, of the [Workforce Network Monitoring Policy](policy-workforce-network-monitoring.md) apply too, also the one on the record, and so does the limit on the purpose in section 7, item 4, of that policy. The content of legally privileged or protected messages is never read (section 7, item 3, there). If the case is about the CISO or Legal Counsel, however it began, the chair of the Board Audit Committee takes the place of the person concerned. If it is about both, the chair decides alone. If it also concerns the chair, the outside provider in section 1.1 of the [Whistleblower and Incident Reporting Procedure](../governance/procedure-whistleblower-and-incident-reporting.md) takes the place of the chair. If the case comes from a whistleblower's report, the other rules of that section apply too. During the investigation, the person concerned is not told of the approval or of the change of approver. Any right to be told later stays, under a law or another page, for example section 3.4 of the [Security Disciplinary Process Procedure](procedure-security-disciplinary-process.md) |
 | Retention | Insider-risk data retained only for the period necessary for the investigation plus the documented limitation period |
 | Access | Access to insider-risk data is restricted to the named programme team; privileged access logged and reviewed |
 | Anti-bias safeguards | Detection content reviewed for adverse impact on protected groups; statistical bias monitoring conducted |

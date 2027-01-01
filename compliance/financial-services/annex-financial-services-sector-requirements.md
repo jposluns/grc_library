@@ -2,7 +2,7 @@
 
 **Document Title:** Financial Services Sector GRC Requirements Annex\
 **Document Type:** Annex\
-**Version:** 1.2.3\
+**Version:** 1.2.4\
 **Date:** 2027-01-01\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -225,7 +225,7 @@ The following controls are required by financial services regulations but are no
 | DORA ICT incident reporting templates and EIOPA/EBA/ESMA regulatory reporting | DORA Arts 19 to 23 | Create DORA incident reporting procedure and templates |
 | Important Business Services register | UK FCA/PRA PS21/3 | Create Important Business Services register and impact tolerance documentation |
 | TLPT (Threat-Led Penetration Testing) protocol | DORA Art 26; CBEST (UK) | For DORA, use section 8.1 of [`security/standard-penetration-testing-and-red-team.md`](../../security/standard-penetration-testing-and-red-team.md); add what CBEST (UK) asks beyond it |
-| DORA third-party ICT provider contract register | DORA Art 28 | Supplement supplier register with DORA-specific fields |
+| DORA third-party ICT provider contract register | DORA Art 28(3); Implementing Regulation (EU) 2024/2956 | Keep a separate register in the templates of Annexes I to IV of that regulation, and fill it from the supplier register as far as that goes; see Pillar 4 of the [DORA implementation annex](annex-dora-implementation.md) |
 | AML / CFT policy, CDD, EDD, SAR procedures | FATF; BSA; AMLD6; MLRs 2017; PCMLTFA (Canada) and its regulations; NY DFS 3 NYCRR Part 504 (504.3 transaction-monitoring and OFAC-filtering program; 504.4 annual board resolution or senior-officer compliance finding by April 15) | Create AML programme documents |
 | GLBA Safeguards Rule annual report | GLBA | Create annual GLBA compliance attestation procedure |
 | PCI DSS targeted risk analysis procedure | PCI DSS v4.0.1 Req 12.3 | Create PCI DSS risk analysis procedure |
