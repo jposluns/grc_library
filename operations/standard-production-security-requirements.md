@@ -2,8 +2,8 @@
 
 **Document Title:** Production Security Requirements\
 **Document Type:** Standard\
-**Version:** 2.4.0\
-**Date:** 2026-12-31\
+**Version:** 2.4.1\
+**Date:** 2027-01-01\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`dev-security/standard-devops-security-requirements.md`](../dev-security/standard-devops-security-requirements.md), [`dev-security/standard-security-quick-reference.md`](../dev-security/standard-security-quick-reference.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md)\
@@ -181,7 +181,7 @@ All receive locations or inbound adapters serving external or non-internal sourc
 
 ### 10.4 Partner and certificate management
 
-Third-party integration certificates (AS2, SFTP, TLS mutual auth) must have a documented renewal process initiated at minimum 60 days before expiry. SIEM alerts must fire at 60 and 30 days before expiry. Certificates must be stored in the approved certificate or PAM vault, not hardcoded in application configuration.
+Third-party integration certificates (AS2, SFTP, TLS mutual auth) must have a documented renewal process initiated at minimum 60 days before expiry. SIEM alerts must fire at 60 and 30 days before expiry. Certificates must be stored in the approved certificate or PAM vault, not hardcoded in application configuration. The private key of such a certificate is stored as section 5.3 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets.
 
 ### 10.5 Administrative access
 

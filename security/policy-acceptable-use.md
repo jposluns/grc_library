@@ -2,8 +2,8 @@
 
 **Document Title:** Acceptable Use Policy\
 **Document Type:** Policy\
-**Version:** 1.4.0\
-**Date:** 2026-12-31\
+**Version:** 1.4.1\
+**Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/standard-security-awareness-and-training.md`](standard-security-awareness-and-training.md), [`security/standard-authentication-and-password-management.md`](standard-authentication-and-password-management.md), [`security/policy-byod.md`](policy-byod.md), [`security/policy-workforce-network-monitoring.md`](policy-workforce-network-monitoring.md), [`security/standard-data-classification-and-handling.md`](standard-data-classification-and-handling.md), [`security/procedure-security-disciplinary-process.md`](procedure-security-disciplinary-process.md)\
@@ -93,7 +93,7 @@ Monitoring results may be used in legal proceedings, and in disciplinary proceed
 
 ## 8. Violations
 
-Violations of this policy are subject to disciplinary action up to and including termination of employment or contract. Serious violations involving criminal conduct will be reported to law enforcement. Legal Counsel advises on the referral and on any duty to report ([Security Disciplinary Process Procedure](procedure-security-disciplinary-process.md)). All violations are handled in accordance with the Security Disciplinary Process Procedure and the applicable HR disciplinary framework.
+Violations of this policy are subject to disciplinary action up to and including termination of employment or contract. Serious violations involving criminal conduct can be referred to law enforcement. A report that a law requires never waits for the disciplinary process. On any other referral, Legal Counsel decides, after hearing HR and the CISO. If there is no referral, Legal Counsel records the reason (section 5.1 of the [Security Disciplinary Process Procedure](procedure-security-disciplinary-process.md)). All violations are handled in accordance with the Security Disciplinary Process Procedure and the applicable HR disciplinary framework.
 
 ---
 

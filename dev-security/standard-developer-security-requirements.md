@@ -2,8 +2,8 @@
 
 **Document Title:** Developer Security Requirements\
 **Document Type:** Standard\
-**Version:** 3.2.1\
-**Date:** 2026-12-31\
+**Version:** 3.2.2\
+**Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
 **Related Documents:** [`dev-security/standard-security-baseline-and-standards-reference.md`](standard-security-baseline-and-standards-reference.md), [`dev-security/standard-devops-security-requirements.md`](standard-devops-security-requirements.md), [`dev-security/standard-security-quick-reference.md`](standard-security-quick-reference.md), [`security/standard-privileged-access-management.md`](../security/standard-privileged-access-management.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md)\
@@ -118,8 +118,12 @@ Tokens: minimum 128 bits entropy; invalidated on logout; absolute timeouts (8 ho
 | Application runtime | Managed identity for secrets access, or PAM credential injection |
 | Workflow automation | Secrets management references or platform-native secure secret injection. Never plain-text in configuration files tracked in version control. |
 | API gateway named values | Secrets management-backed values only. Never hardcoded plain text in gateway policies. |
-| Developer local testing | Developer's own isolated secrets vault instance or local `.env` file that is `.gitignored`. Never in source code. |
+| Developer local testing | Secrets management service, in the developer's own isolated vault there. Never in a local file, such as a `.env` file, and never in source code. |
 | Python workloads | No secrets in settings files tracked in version control. Database connections use managed identity or secrets references. |
+
+Where another page of this library names only the secrets management service, an on-premises application still uses the PAM vault. A local test of such an application does not: it gets its secrets as the next paragraph says.
+
+**Secrets for local tests.** The developer signs in to the secrets management service with their own account. A tool of that service passes the secret to the test process when it starts. Nothing is written to a file. Without a network, the test uses made-up values that open nothing.
 
 Secret rotation must work without a code deployment. Hard-coded secrets that require a deployment to rotate are a design failure. Secret scanning must be configured in all repositories including historical commits.
 

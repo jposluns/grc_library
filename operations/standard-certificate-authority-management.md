@@ -2,8 +2,8 @@
 
 **Document Title:** Certificate Authority Management Standard\
 **Document Type:** Standard\
-**Version:** 2.2.0\
-**Date:** 2026-12-30\
+**Version:** 2.2.1\
+**Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md), [`security/standard-privileged-access-management.md`](../security/standard-privileged-access-management.md), [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`operations/standard-cloud-security-configuration-baseline.md`](standard-cloud-security-configuration-baseline.md), [`operations/procedure-change-management-and-configuration-control.md`](procedure-change-management-and-configuration-control.md), [`security/roadmap-post-quantum-cryptography.md`](../security/roadmap-post-quantum-cryptography.md)\
@@ -138,7 +138,7 @@ Trust distribution is a prerequisite for each use case going live.
 
 ## 10. S/MIME key history and encryption key retention
 
-S/MIME encryption requires that old private keys are retained to decrypt email encrypted under previous certificates. When an S/MIME encryption certificate is renewed, the prior certificate and private key must be retained on the user's device.
+S/MIME encryption requires that old private keys are retained to decrypt email encrypted under previous certificates. When an S/MIME encryption certificate is renewed, the prior certificate and private key must be retained on the user's managed device. The private key stays in the protected key store of that device, never in readable form ("Mail keys of a person" in section 5 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md)).
 
 ---
 
