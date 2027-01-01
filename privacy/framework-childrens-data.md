@@ -2,7 +2,7 @@
 
 **Document Title:** Children's Data Framework\
 **Document Type:** Framework\
-**Version:** 2.2.2\
+**Version:** 2.2.3\
 **Date:** 2027-01-01\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -44,7 +44,7 @@ In this framework, a child is anybody under 18, unless local law says otherwise.
 | United States: California (CCPA) | Specific opt-in for sale or sharing for under 16; under 13 requires parental opt-in | California-specific: Cal. Civ. Code s. 1798.120(c) and 11 CCR ss. 7070 to 7072; for the duties, see item 7 under "Parental or guardian consent". AB 1394 is a separate law on social media platforms (see "Framework alignment") |
 | Canada (federal): PIPEDA | No fixed numeric age but heightened obligations where the data subject is a child | Office of the Privacy Commissioner guidance applies |
 | Canada (Quebec): Law 25 | Under 14: parental or tutor consent (s. 14); information may not be collected from the minor without that consent unless clearly for the minor's benefit (s. 4.1) | Quebec-specific |
-| Brazil: LGPD | No numeric age in the LGPD; children's data needs specific, prominent consent from at least one parent or the legal guardian (Art 14 §1), except in the limited Art 14 §3 cases (collection necessary to contact a parent or the legal guardian, used once and not stored, or for the child's protection), and data so collected is never passed to a third party without §1 consent; §1 names children, not adolescents | Best-interest principle for children and adolescents (Art 14) |
+| Brazil: LGPD | No numeric age in the LGPD; children's data needs specific, prominent consent from at least one parent or the legal guardian (Art 14 §1), except in the limited Art 14 §3 cases (collection necessary to contact a parent or the legal guardian, used once and not stored, or for the child's protection), and data so collected is never passed to a third party without §1 consent; §1 names children, not adolescents | Best-interest principle for children and adolescents (Art 14). The ANPD reads the law more widely than the words of Art 14 §1: any legal basis of Art 7 or Art 11 is open where the best interest is observed and prevails in the specific case (Enunciado CD/ANPD No. 1/2023). This is the ANPD's reading of the law. It does not relax the library's own stricter rule, which asks for verifiable parental consent (see "Children's data protection" in the [Privacy Impact and Cross-Border Transfer Procedure](procedure-privacy-impact-and-cross-border-transfer.md)) |
 | China: PIPL | Under 14 | Parental or guardian consent required |
 | India: Digital Personal Data Protection Act 2023 | Under 18 (section 2(f)) | Verifiable consent of the parent or lawful guardian required (section 9(1)), subject to section 9(4) and (5). Section 9 takes effect eighteen months after 13 November 2025. See [`privacy/jurisdictions/annex-privacy-india.md`](jurisdictions/annex-privacy-india.md). |
 | Japan: APPI | No fixed statutory numeric age; guardian involvement for minors is common practice, but specific PPC guidance on it is not held in the reference base <!-- ref-absence: PPC guidance on children --> | Adopters confirm the current PPC position |
