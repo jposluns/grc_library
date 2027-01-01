@@ -2,8 +2,8 @@
 
 **Document Title:** Financial Services Sector Compliance README\
 **Document Type:** Register\
-**Version:** 1.0.3\
-**Date:** 2026-10-26\
+**Version:** 1.0.4\
+**Date:** 2027-01-01\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/README.md`](../README.md), [`compliance/financial-services/annex-financial-services-sector-requirements.md`](annex-financial-services-sector-requirements.md), [`governance/register-document-index-and-classification.md`](../../governance/register-document-index-and-classification.md)\
@@ -20,7 +20,7 @@
 
 This directory contains financial-services-sector compliance content of the library: sector-wide regulatory requirements and jurisdiction-specific regulation overlays that apply to organizations operating as regulated financial-services entities, financial-market infrastructures, or service providers to regulated financial-services entities.
 
-Content here is sector-conditional. Organizations outside the financial-services sector can omit this directory entirely without affecting the rest of the library's coherence.
+Content here is sector-conditional. Organizations outside the financial-services sector can omit this directory entirely without affecting the rest of the library's coherence, unless they handle payment card data, or could affect its security: PCI DSS applies in every sector.
 
 ---
 
@@ -34,6 +34,7 @@ This directory applies to organizations operating as any of the following:
 - Payment institutions, e-money issuers, and payment-system operators.
 - Stock exchanges, clearing houses, central securities depositories, and other financial-market infrastructures.
 - ICT third-party service providers to regulated financial-services entities (in scope for DORA and equivalent frameworks).
+- Organizations in any sector that handle payment card data, or could affect its security (for the PCI DSS section of the [sector requirements annex](annex-financial-services-sector-requirements.md)).
 
 ---
 

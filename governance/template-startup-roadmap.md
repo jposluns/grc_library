@@ -2,8 +2,8 @@
 
 **Document Title:** Adopter Startup Roadmap Template\
 **Document Type:** Template\
-**Version:** 2.3.1\
-**Date:** 2026-12-31\
+**Version:** 2.3.2\
+**Date:** 2027-01-01\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/template-quickstart.md`](template-quickstart.md), [`.claude/skills/corpus-management/docs/adopter-guide.md`](../.claude/skills/corpus-management/docs/adopter-guide.md), [`governance/decision-tree.md`](decision-tree.md), [`governance/maturity-scorecard.md`](maturity-scorecard.md), [`governance/template-maturity-self-assessment.md`](template-maturity-self-assessment.md), [`README.md`](../README.md), [`governance/worked-example.md`](worked-example.md)\
@@ -182,7 +182,7 @@ Adopt:
 
 #### B5: Payment card data (PCI scope)
 
-Triggered by storage, processing, or transmission of payment card data, or by being in the cardholder data environment of a payment processor.
+Triggered by storage, processing, or transmission of payment card data, or by being able to affect its security: for example, by being in the cardholder data environment of a payment processor, or by running an online shop whose web server redirects customers to the payment page of a provider.
 
 Adopt:
 - [`security/`](../security/) full set.

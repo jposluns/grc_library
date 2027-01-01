@@ -2,8 +2,8 @@
 
 **Document Title:** Citation Verification Specification\
 **Document Type:** Specification\
-**Version:** 1.3.3\
-**Date:** 2026-12-31\
+**Version:** 1.3.4\
+**Date:** 2027-01-01\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`governance/register-canonical-citations.md`](register-canonical-citations.md), [`governance/template-citation-verification-worklist.md`](template-citation-verification-worklist.md), [`governance/register-document-index-and-classification.md`](register-document-index-and-classification.md), [`.claude/skills/corpus-management/tools/lint-standards-currency.py`](../.claude/skills/corpus-management/tools/lint-standards-currency.py), [`governance/specification-ingestion.md`](specification-ingestion.md)\
@@ -194,7 +194,7 @@ The fenced `json citation-publishers` block at the end of this section is the so
 | US Federal | `federalregister.gov`, `ecfr.gov`, `congress.gov`, `whitehouse.gov`, `cisa.gov`, `tsa.gov`, `dhs.gov`, `hhs.gov`, `ftc.gov`, `sec.gov`, `govinfo.gov`, `cbp.gov`, `dodcio.defense.gov`, `federalreserve.gov` | US federal regulation, directives, and public laws (govinfo.gov is the US GPO public-law repository: HITECH, SOX; ecfr.gov is the Electronic Code of Federal Regulations, e.g. CMMC 32 CFR 170; cbp.gov is US Customs and Border Protection, for the CTPAT Minimum Security Criteria; dodcio.defense.gov is the DoD CIO, for CMMC program documentation; federalreserve.gov, added 2026-12-31, is the Board of Governors of the Federal Reserve System, for its supervision letters such as SR 26-2). |
 | EU | `eur-lex.europa.eu`, `digital-strategy.ec.europa.eu`, `enisa.europa.eu`, `europa.eu` | EU regulations, directives, ENISA; europa.eu covers the other EU institution hosts the corpus cites, such as the European Commission and the EDPB. |
 | UK | `legislation.gov.uk`, `ico.org.uk`, `ncsc.gov.uk`, `gov.uk` | UK regulation and ICO/NCSC; gov.uk is the UK government parent domain. |
-| Canada | `laws-lois.justice.gc.ca`, `gazette.gc.ca`, `priv.gc.ca`, `cyber.gc.ca`, `tbs-sct.canada.ca`, `osfi-bsif.gc.ca`, `ola.org`, `dgc-cgn.org`, `canada.ca`, `parl.ca` | Canadian federal regulation and OPC; Treasury Board (TBS Directive on Automated Decision-Making); OSFI (Guideline E-23); Legislative Assembly of Ontario (Bill 194 / Enhancing Digital Security and Trust Act); Digital Governance Council / DGSI (CAN/DGSI 101:2025); Government of Canada parent domain (canada.ca); Parliament of Canada (parl.ca). |
+| Canada | `laws-lois.justice.gc.ca`, `gazette.gc.ca`, `priv.gc.ca`, `cyber.gc.ca`, `tbs-sct.canada.ca`, `osfi-bsif.gc.ca`, `ola.org`, `dgc-cgn.org`, `ccn-scc.ca`, `canada.ca`, `parl.ca` | Canadian federal regulation and OPC; Treasury Board (TBS Directive on Automated Decision-Making); OSFI (Guideline E-23); Legislative Assembly of Ontario (Bill 194 / Enhancing Digital Security and Trust Act); Digital Governance Council / DGSI and the standards database of the Standards Council of Canada (CAN/DGSI 101:2025); Government of Canada parent domain (canada.ca); Parliament of Canada (parl.ca). |
 | Quebec | `legisquebec.gouv.qc.ca` | Quebec provincial statute (Law 25). |
 | British Columbia | `bclaws.gov.bc.ca` | British Columbia statute consolidations published by the King's Printer on BC Laws (Freedom of Information and Protection of Privacy Act). |
 | WCO | `wcoomd.org` | WCO SAFE Framework, AEO, customs. |
@@ -393,10 +393,11 @@ The allow-list itself is subject to the same verification discipline as register
       "osfi-bsif.gc.ca",
       "ola.org",
       "dgc-cgn.org",
+      "ccn-scc.ca",
       "canada.ca",
       "parl.ca"
     ],
-    "covers": "Canadian federal regulation and OPC; Treasury Board (TBS Directive on Automated Decision-Making); OSFI (Guideline E-23); Legislative Assembly of Ontario (Bill 194 / Enhancing Digital Security and Trust Act); Digital Governance Council / DGSI (CAN/DGSI 101:2025); Government of Canada parent domain (canada.ca); Parliament of Canada (parl.ca)."
+    "covers": "Canadian federal regulation and OPC; Treasury Board (TBS Directive on Automated Decision-Making); OSFI (Guideline E-23); Legislative Assembly of Ontario (Bill 194 / Enhancing Digital Security and Trust Act); Digital Governance Council / DGSI and the standards database of the Standards Council of Canada (CAN/DGSI 101:2025); Government of Canada parent domain (canada.ca); Parliament of Canada (parl.ca)."
   },
   {
     "publisher": "Quebec",
@@ -729,6 +730,7 @@ Coverage notes for the §7.1 entries, each with its date:
 - **International AI-governance authorities (2026-10-23).** Rows exist for UNESCO (`unesco.org`), for the UNESCO Recommendation on the Ethics of AI row; Council of Europe (`coe.int`, via the Treaty Office), for the Council of Europe Framework Convention on AI (CETS No. 225) row; and Japan (G7 Hiroshima AI Process) (`soumu.go.jp`, the Ministry of Internal Affairs and Communications Hiroshima AI Process site), for the G7 Hiroshima Process International Code of Conduct row; each has the matching external-link allow-list entry.
 - **Workforce monitoring (2026-10-24).** The ILO row (`ilo.org`, International Labour Organization) covers the ILO Code of Practice on the Protection of Workers' Personal Data (1997) register row, with the matching external-link allow-list entry. The Council of Europe row's coverage note extends to Recommendation CM/Rec(2015)5 on the processing of personal data in the context of employment (`rm.coe.int`, suffix-covered by `coe.int`). The WP249 and UK ICO Monitoring workers rows need no new domain (`europa.eu` and `ico.org.uk` are listed).
 - **TLS Baseline Requirements (2026-12-08).** The CA/Browser Forum row (`cabforum.org`) covers the TLS Baseline Requirements register row, with the matching external-link allow-list entry.
+- **Standards Council of Canada (2027-01-01).** The Canada entry includes `ccn-scc.ca` (the Standards Council of Canada), whose standards database is the check location of the CAN/DGSI 101:2025 register row, with the matching external-link allow-list entry.
 
 ---
 

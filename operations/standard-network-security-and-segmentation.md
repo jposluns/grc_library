@@ -2,8 +2,8 @@
 
 **Document Title:** Network Security and Segmentation Standard\
 **Document Type:** Standard\
-**Version:** 2.3.1\
-**Date:** 2026-12-31\
+**Version:** 2.4.0\
+**Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](../security/policy-information-security.md), [`operations/standard-production-security-requirements.md`](standard-production-security-requirements.md), [`operations/standard-cloud-security-configuration-baseline.md`](standard-cloud-security-configuration-baseline.md), [`security/policy-encryption-and-key-management.md`](../security/policy-encryption-and-key-management.md), [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`security/framework-zero-trust-architecture.md`](../security/framework-zero-trust-architecture.md), [`compliance/public-sector/annex-canada-public-sector-requirements.md`](../compliance/public-sector/annex-canada-public-sector-requirements.md), [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md), [`security/procedure-vulnerability-management.md`](../security/procedure-vulnerability-management.md), [`security/standard-penetration-testing-and-red-team.md`](../security/standard-penetration-testing-and-red-team.md), [`operations/procedure-change-management-and-configuration-control.md`](procedure-change-management-and-configuration-control.md), [`operations/ot/standard-ot-ics-security.md`](ot/standard-ot-ics-security.md)\
@@ -85,6 +85,7 @@ Sector-specific zone overlays (for example, dedicated zones for trade, customs, 
 
 - All firewall rules must have a documented business justification, named owner, and scheduled review date.
 - Rules are reviewed at least annually. Any rule without a current owner or justification must be disabled pending review.
+- A financial entity to which Title II of Delegated Regulation (EU) 2024/1774 applies must check more often: for ICT systems that support critical or important functions, it verifies at least every six months that the existing firewall rules and connection filters are adequate (Article 13 of that regulation; see the [DORA Implementation Annex](../compliance/financial-services/annex-dora-implementation.md)).
 - Emergency rule additions follow the emergency change process in [`procedure-change-management-and-configuration-control.md`](procedure-change-management-and-configuration-control.md) section 4; a firewall rule change is High-risk, so its permanent follow-up carries joint CISO and CIO approval. For cutting a system off the network in an attack, section 2.2 of [`security/procedure-security-incident-response.md`](../security/procedure-security-incident-response.md) says who decides. The same section says when a security tool may cut a device off by itself; such a cut needs no change request.
 
 ### 5.3 Sector-specific channel overlays
@@ -183,6 +184,7 @@ Sector-specific testing or inspection cadences (for example, sector-mandated tra
 | CSA CCM v4.1 | I&S-03, I&S-08, I&S-09: Network Security, Architecture, and Defense |
 | CIS Controls v8.1 | Control 12: Network Infrastructure Management |
 | EU NIS 2 Directive (Directive (EU) 2022/2555) | Network and Information Systems Security |
+| Commission Delegated Regulation (EU) 2024/1774 | Article 13: Network security management (only financial entities to which its Title II applies) |
 | CCCS ITSP.80.022, Baseline Security Requirements for Network Security Zones (version 2.0, effective 12 January 2021, per the held text) | §2.1, §2.2, §2.3, §3.2.1, §4.2.1, §4.3: Network security zone types, zone interface points, zone authority, and functional reference model |
 | CCCS Baseline Cyber Security Controls for Small and Medium Organizations V1.2 | BC.9.1 to BC.9.8: Establish basic perimeter defences |
 | TBS Directive on Security Management, Appendix B | B.2.3.6.1 to B.2.3.6.3: System and communications protection |

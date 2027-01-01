@@ -2,8 +2,8 @@
 
 **Document Title:** DORA Implementation Annex\
 **Document Type:** Annex\
-**Version:** 0.0.16\
-**Date:** 2026-10-29\
+**Version:** 0.0.18\
+**Date:** 2027-01-01\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/README.md`](../README.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../policy-legal-and-regulatory-compliance.md), [`compliance/register-global-regulatory-applicability.md`](../register-global-regulatory-applicability.md), [`compliance/financial-services/annex-financial-services-sector-requirements.md`](annex-financial-services-sector-requirements.md), [`risk/standard-enterprise-risk-management.md`](../../risk/standard-enterprise-risk-management.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../../risk/standard-third-party-and-supply-chain-risk.md), [`resilience/framework-business-continuity-and-resilience.md`](../../resilience/framework-business-continuity-and-resilience.md), [`security/procedure-security-incident-response.md`](../../security/procedure-security-incident-response.md), [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](../../supply-chain/standard-supplier-security-and-privacy-assurance.md)\
@@ -58,6 +58,8 @@ DORA requires a documented ICT risk management framework approved by the managem
 | Identification and classification of ICT-supported business functions | [`operations/register-asset-inventory.md`](../../operations/register-asset-inventory.md), [`risk/procedure-risk-register.md`](../../risk/procedure-risk-register.md) |
 | Continuous monitoring of ICT-related risks | [`security/standard-logging-and-monitoring.md`](../../security/standard-logging-and-monitoring.md), [`operations/procedure-security-monitoring-and-alert-management.md`](../../operations/procedure-security-monitoring-and-alert-management.md), [`operations/procedure-threat-intelligence-and-siem-operations.md`](../../operations/procedure-threat-intelligence-and-siem-operations.md) |
 | Learning and evolving | [`governance/procedure-continuous-improvement-register.md`](../../governance/procedure-continuous-improvement-register.md), [`compliance/procedure-capa.md`](../procedure-capa.md) |
+
+The details are in Delegated Regulation (EU) 2024/1774, Title II (Title III for the entities of Article 16(1)). Title II sets fixed periods, among them: a review of accepted residual ICT risks at least yearly (its Article 3); for ICT systems supporting critical or important functions, a check of firewall rules and connection filters at least every six months (its Article 13); and an update of access rights where changes are necessary and at least yearly, or at least every six months for ICT systems supporting critical or important functions (its Article 21). Section 5.2 of the [Network Security and Segmentation Standard](../../operations/standard-network-security-and-segmentation.md) contains the six months for firewall rules. The yearly access review for general systems in section 3.1 of the [Access Control Procedure](../../security/procedure-access-control.md) is not enough for a system that supports a critical or important function.
 
 Gap: DORA-specific RTS templates for the simplified ICT risk management framework (for in-scope smaller entities) require their own evidence outside the library.
 
@@ -119,7 +121,7 @@ Designated providers are designated by the ESAs, through the Joint Committee and
 
 ## Pillar 5: Information and intelligence sharing (Article 45)
 
-Voluntary; DORA encourages financial entities to share cyber threat information and intelligence including indicators of compromise, tactics, techniques, and procedures. The library supports this through:
+Voluntary; DORA encourages financial entities to share cyber threat information and intelligence including indicators of compromise, tactics, techniques, and procedures. Sharing takes place only in trusted communities of financial entities, under rules that protect confidentiality, personal data, and competition (Article 45(1)). An entity that joins or leaves an arrangement notifies the competent authority: of its participation once its membership is validated, and of the end of its membership once that takes effect (Article 45(3)). The library supports this through:
 
 | DORA element | Library artefact |
 | --- | --- |
@@ -144,7 +146,7 @@ Voluntary; DORA encourages financial entities to share cyber threat information 
 | Framework | Reference | Relevance |
 | --- | --- | --- |
 | DORA | Regulation (EU) 2022/2554 | Primary regulation |
-| DORA RTS and ITS | Multiple, adopted by the Commission on ESA drafts; the incident-reporting set is Delegated Reg (EU) 2024/1772 (classification and materiality thresholds), Delegated Reg (EU) 2025/301 (report content and time limits), and Implementing Reg (EU) 2025/302 (report forms and templates) | Implementing detail |
+| DORA RTS and ITS | Multiple, adopted by the Commission on ESA drafts; the ICT risk management framework is in Delegated Reg (EU) 2024/1774; the incident-reporting set is Delegated Reg (EU) 2024/1772 (classification and materiality thresholds), Delegated Reg (EU) 2025/301 (report content and time limits), and Implementing Reg (EU) 2025/302 (report forms and templates) | Implementing detail |
 | TIBER-EU | ECB framework | Threat-led penetration testing |
 | EBA Guidelines on outsourcing arrangements | EBA/GL/2019/02 | Predecessor framework, partially superseded by DORA but retained where in force |
 | EIOPA Guidelines on ICT security and governance (revoked 17 January 2025, superseded by DORA; historical) | EIOPA-BoS-20-600 | Insurance sector |
