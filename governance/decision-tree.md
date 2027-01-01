@@ -2,7 +2,7 @@
 
 **Document Title:** Adopter Decision Tree\
 **Document Type:** Guide\
-**Version:** 1.1.3\
+**Version:** 1.1.4\
 **Date:** 2027-01-01\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -296,7 +296,7 @@ If you place AI systems or general-purpose AI models on the EU market, put AI sy
 
 If you develop, supply, or deploy AI or other automated decision-making technology that makes, or materially influences, consequential decisions affecting Colorado residents or other people's opportunities in Colorado, are a HIPAA covered entity that does business there or its business associate (on the conditions of section 6-1-1708(3), most of SB 26-189 does not apply to the covered entity, nor to its business associates for services rendered to it, but decisions on employment and, for the covered entity, some notices to patients stay covered), offer a conversational AI service to consumers there, or develop one and make it available to the public there, even if you only sell or license it to others (HB 26-1263), or run an AI system whose advertising, interface, or output could suggest that it offers psychotherapy (HB 26-1195):
 
-12. [`ai/jurisdictions/annex-ai-us-colorado.md`](../ai/jurisdictions/annex-ai-us-colorado.md): Colorado AI statute (SB 24-205, re-enacted by SB 26-189) two-regime per-regime view (developer and deployer duties, consumer rights, meaningful human review, enforcement, transition timeline). For chatbots and AI companions in other states, among them New York, see [`ai/policy-ai-compliance.md`](../ai/policy-ai-compliance.md), Section 7.5.
+12. [`ai/jurisdictions/annex-ai-us-colorado.md`](../ai/jurisdictions/annex-ai-us-colorado.md): Colorado AI statute (SB 24-205, re-enacted by SB 26-189) two-regime per-regime view (developer and deployer duties, consumer rights, meaningful human review, enforcement, transition timeline). For chatbots and AI companions in other states, among them New York, see item 25 and [`ai/policy-ai-compliance.md`](../ai/policy-ai-compliance.md), Section 7.5.
 
 If you are a US federal agency, or you sell AI systems or services (including large language models) to one, or develop or use AI on its behalf, or as its contractor use AI that handles federal information containing personally identifiable information:
 
@@ -342,6 +342,25 @@ If you adopt generative or agentic AI and want Singapore's voluntary governance 
 If you develop, deploy, or use AI in Malaysia:
 
 24. [`ai/jurisdictions/annex-ai-malaysia.md`](../ai/jurisdictions/annex-ai-malaysia.md): Malaysia National Guidelines on AI Governance and Ethics (MOSTI, 2024), a voluntary framework of seven AI principles.
+
+If at least one of these points is true for you:
+
+- You offer people in California, New York, Washington, or Oregon a chatbot or an AI companion.
+- You serve customers in California, and your business has more than $500 million gross revenue a year in the nation.
+- You make or sell toys with an AI companion in California or New York.
+- You offer the public in California or New York generative AI that you built or substantially changed.
+- You train a very large AI model (more than 10^26 operations).
+- You made a public AI system that generates content: for people in California with any number of users, and for people in Utah with more than 1,000,000 a month.
+- You hold a licence of such a system for use in California.
+- You run a very large online platform for people in California or Utah.
+- You run a website from which people in California can download AI models.
+- You produce cameras, phones, or other capture devices for sale in California or Utah.
+- You advertise to people in California with a performer made by AI, or you publish such advertisements.
+- You offer or use AI in health care in California, with advice, a health chatbot, or support for clinical decisions.
+- You offer audits of AI systems under Californian law.
+- You develop, change, or use AI that could cause harm for which somebody can sue you in California.
+
+25. [`ai/jurisdictions/annex-ai-us-chatbots-and-large-models.md`](../ai/jurisdictions/annex-ai-us-chatbots-and-large-models.md): joint annex on the US state acts on chatbots, AI companions, and very large AI models (California SB 243, SB 1119, SB 867, AB 1609, SB 53, AB 2013, the California AI Transparency Act with AB 853, SB 1000, and AB 2713, AB 1405, SB 1050, AB 489, AB 1979, SB 503, and AB 316; New York General Business Law articles 44-C, 47, 48, and `48*2` and the RAISE Act; Washington HB 2225; Oregon SB 1546; Utah Code chapter 13-72c). It starts with a table of what you offer, which act applies, and from when.
 
 ### 5.2 If you operate cloud workloads, use cloud services, or run a network
 
@@ -437,7 +456,7 @@ Universal baseline (Section 2). Then `compliance/healthcare/` (3.3). Then the pr
 
 **"I'm building AI products. Where do I start?"**
 
-Universal baseline (Section 2), then capability-conditional AI section (5.1). Sector and jurisdiction overlays as applicable. Thirteen jurisdictions have a dedicated annex in `ai/jurisdictions/` (see 5.1): Australia, Canada, the European Union, Malaysia, Singapore, South Korea, the United Kingdom, US California (CCPA ADMT), US Colorado, US federal (OMB memoranda, for federal agencies, their AI vendors, and some contractors that use AI), US Illinois, US New York City, and US Texas.
+Universal baseline (Section 2), then capability-conditional AI section (5.1). Sector and jurisdiction overlays as applicable. Thirteen jurisdictions have a dedicated annex in `ai/jurisdictions/` (see 5.1): Australia, Canada, the European Union, Malaysia, Singapore, South Korea, the United Kingdom, US California (CCPA ADMT), US Colorado, US federal (OMB memoranda, for federal agencies, their AI vendors, and some contractors that use AI), US Illinois, US New York City, and US Texas. A joint annex covers the acts of several US states on chatbots, AI companions, and very large AI models (item 25).
 
 ---
 

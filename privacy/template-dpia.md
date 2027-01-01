@@ -2,7 +2,7 @@
 
 **Document Title:** DPIA (Data Protection Impact Assessment) Template\
 **Document Type:** Template\
-**Version:** 1.2.0\
+**Version:** 1.2.1\
 **Date:** 2027-01-01\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -22,7 +22,7 @@
 
 ## Purpose
 
-This template defines the structure of a Data Protection Impact Assessment (DPIA) sufficient to evidence the controller's obligations under Article 35 of the GDPR and of the UK GDPR. It also serves the assessments that other laws ask for on triggers of their own: PIPL Articles 55 and 56 (China), sections 3.3 and 17 of Quebec's private sector act (Canada, CQLR c. P-39.1, as amended by Law 25), and the report that the Brazilian authority can ask for under LGPD Article 38. For a high-risk AI system under the EU AI Act, it records how the deployer uses the provider's information for the DPIA (Article 26(9)). The template provides three working checklists that operationalize the Article 35 framework:
+This template defines the structure of a Data Protection Impact Assessment (DPIA) sufficient to evidence the controller's obligations under Article 35 of the GDPR and of the UK GDPR. It also serves the assessments that other laws ask for on triggers of their own: PIPL Articles 55 and 56 (China), sections 3.3 and 17 of Quebec's private sector act (Canada, CQLR c. P-39.1, as amended by Law 25), section 28 of Ontario's Municipal Freedom of Information and Protection of Privacy Act (MFIPPA) and section 38 of its Freedom of Information and Protection of Privacy Act (FIPPA), and the report that the Brazilian authority can ask for under LGPD Article 38. For a high-risk AI system under the EU AI Act, it records how the deployer uses the provider's information for the DPIA (Article 26(9)). The template provides three working checklists that operationalize the Article 35 framework:
 
 1. The Article 35(1) trigger checklist (when a DPIA is required), with the triggers in other laws.
 2. The EDPB WP248 nine-criteria framework (the indicators that, when two or more apply, signal high risk requiring a DPIA).
@@ -82,12 +82,15 @@ The UK GDPR has the same three triggers as the GDPR. The laws below have their o
 | P5 | China, PIPL Article 55(5) | Any other handling of personal information with a major influence on individuals' rights and interests. | | |
 | Q1 | Quebec, CQLR c. P-39.1, section 3.3 | A project to acquire, develop, or overhaul an information system or electronic service delivery system that involves the collection, use, communication, keeping, or destruction of personal information. | | |
 | Q2 | Quebec, CQLR c. P-39.1, section 17 | Personal information is communicated outside Quebec, or a person or body outside Quebec is entrusted with collecting, using, communicating, or keeping it. (Exception: a communication under section 18, first paragraph, subparagraph 7.) | | |
+| O1 | Ontario, MFIPPA subsection 28(3) (municipal institutions, since 1 January 2027); FIPPA subsection 38(3) (provincial institutions, since 1 July 2025) | The institution intends to collect personal information, unless the regulations provide otherwise. | | |
+| O2 | Ontario, MFIPPA subsection 28(5); FIPPA subsection 38(5) (same institutions and dates) | The institution intends a significant change to the purpose for which such information is used or disclosed, unless the regulations provide otherwise. | | |
 | B1 | Brazil, LGPD Article 38 and Article 10, paragraph 3 | The authority (ANPD) has ordered an impact report on the processing operations (Article 38, the general power), or has asked for one where the processing is based on the controller's legitimate interest (Article 10, paragraph 3). The law sets no standing duty to prepare one in these articles. | | |
 
 What these laws ask of the assessment:
 
 - **PIPL:** the assessment comes before the handling, and the handling is recorded (Article 55). The assessment covers whether the purpose and the method are lawful, legitimate, and necessary; the influence on individuals' rights and interests, and the security risks; and whether the protective measures are lawful, effective, and suited to the risk. The report and the record are kept for at least three years (Article 56).
 - **Quebec:** the person in charge of the protection of personal information is consulted from the outset of the project. Beside the assessment, the organization must also ensure that the project allows computerized personal information collected from a person to be communicated to that person in a structured, commonly used technological format. The assessment is proportionate to the sensitivity of the information, the purposes, the quantity and distribution, and the medium (section 3.3). Before a communication outside Quebec, the assessment takes into account in particular the sensitivity of the information, the purposes, the protection measures, including those in a contract, and the legal framework applicable in the State of destination, including its principles on the protection of personal information. The information may go only if the assessment shows that it would receive adequate protection, in particular in light of generally recognized principles on the protection of personal information, and under a written agreement that takes into account in particular the results of the assessment and, if applicable, the terms agreed to mitigate the risks it identified (section 17; see Step 4 of the [Privacy Impact and Cross-Border Transfer Procedure](procedure-privacy-impact-and-cross-border-transfer.md)).
+- **Ontario (MFIPPA section 28; FIPPA section 38):** the written assessment is prepared before the collection, and updated before the significant change. It has ten points, listed under [Ontario: municipal institutions](../compliance/public-sector/annex-canada-public-sector-requirements.md#ontario-municipal-institutions) in the Canadian public sector annex. Section 3 has no field of its own for two of them: the position titles of those who will have access, and any limitations or restrictions on the collection, use, or disclosure. Add both under "Scope of the processing". The steps against theft, loss, and unauthorized use or disclosure are in place before the collection or, where that is not possible, within a reasonable time after it. On request, the Information and Privacy Commissioner gets access to the assessment, or a copy.
 - **LGPD:** the report describes at least the types of data collected, the methodology used to collect the data and to keep them secure, and the controller's analysis of the measures, safeguards, and mechanisms that mitigate the risk (Article 38, sole paragraph).
 
 The EU AI Act sets no trigger of its own for a DPIA: its Article 26(9) builds on GDPR Article 35. Whether a FRIA is due is a separate question, also where no DPIA is required (Article 27(1); see Scope).
@@ -231,6 +234,7 @@ Measures must include, at minimum: technical measures (encryption at rest and in
 | ISO/IEC 27701:2025 | Privacy information management | DPIA as a privacy control |
 | NIST Privacy Framework 1.0 | ID.RA-P1 to ID.RA-P5, CM.AW-P2 | Privacy risk assessment; feedback from individuals on data processing and its privacy risks |
 | Quebec Law 25 (Canada, CQLR c. P-39.1) | Sections 3.3 and 17 (privacy impact assessment); section 12.1 (automated decision-making notice) | Privacy impact assessment for information-system projects involving personal information and before communication outside Quebec, and transparency for decisions based exclusively on automated processing (the proposed AIDA, Bill C-27 Part 3, lapsed January 2025 and is not in force) |
+| Ontario MFIPPA (R.S.O. 1990, c. M.56); Ontario FIPPA (R.S.O. 1990, c. F.31) | MFIPPA subsections 28(3) to (6); FIPPA subsections 38(3) to (6) | Written privacy impact assessment before a municipal or provincial institution collects personal information, and its update |
 
 ---
 

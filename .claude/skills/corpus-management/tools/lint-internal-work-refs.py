@@ -43,11 +43,16 @@ RESIDUAL, stated (the same text the gate prints on every run):
     residual: a reference spelled outside these patterns, or split across
     lines, is not seen; a private item numbered 39.1, the Quebec privacy
     statute chapter, is not seen, nor is any private item written right
-    after c. and a space (a statute chapter citation) or right after /acts/
-    or /lois/ (a Justice Laws statute URL); a parenthesised letter and
-    number right after delta gate, or a parenthesised D1 to D15 (the
-    registered delta gate numbers, retired ones included), is not counted as
-    a finding id, so a finding id written D1 to D15 is not seen; a bare
+    after c. and a space (a statute chapter citation), right after /acts/
+    or /lois/ (a Justice Laws statute URL) or right after the https address
+    laws.gnb.ca/en/document/cs/ (a New Brunswick statute URL); SOR, a year
+    of two to four digits and a number, joined by hyphens, right after the
+    https address laws-lois.justice.gc.ca/PDF/ and right before .pdf (a
+    Justice Laws regulation URL), is not counted as a ledger id; a
+    parenthesised letter and number right after delta gate, or a
+    parenthesised D1 to D15 (the registered delta gate numbers, retired
+    ones included), is not counted as a finding id, so a finding id written
+    D1 to D15 is not seen; a bare
     worker (the worker, a worker, its worker) is not counted, since threads
     and processes use the same word, and an agent-sense worker form other
     than the listed ones is not seen; an orch- tool name or path is seen
@@ -133,13 +138,14 @@ TOP_FILES = 5
 # leg labels; scripted fix labels; multi-agent references, agent-sense
 # worker references and orch- tool names; migration events; lane
 # references; finding ids in parentheses. Statute citations, Justice Laws
-# statute URLs, delta gate labels, container orchestration prose and two
-# generic multi-agent forms are left out (RESIDUAL states each). Adjacent
-# string literals split entries so this file's own source holds no match.
+# statute and regulation URLs, New Brunswick statute URLs, delta gate
+# labels, container orchestration prose and two generic multi-agent forms
+# are left out (RESIDUAL states each). Adjacent string literals split
+# entries so this file's own source holds no match.
 PATTERNS = [
     ('decision id', r'\bD-[0-9]{3,5}\b'),
     ('review label RBQ', r'\bRBQ[0-9]+'),
-    ('private item P-n.m', r'(?<!c\. )(?<!/acts/)(?<!/lois/)\bP-(?!39\.1(?![0-9]))[0-9]+\.[0-9]+'),
+    ('private item P-n.m', r'(?<!c\. )(?<!/acts/)(?<!/lois/)(?<!https://laws\.gnb\.ca/en/document/cs/)\bP-(?!39\.1(?![0-9]))[0-9]+\.[0-9]+'),
     ('work item 3bNNN', r'(?<!#)\b3b[0-9]{1,4}(?:[g-z][a-z0-9]*)?\b'),
     ('fix label FXn', r'\bFX[0-9]+[a-z]?'),
     ('DONE id', r'\bDONE:[0-9]+'),
@@ -151,7 +157,7 @@ PATTERNS = [
     ('worker reference', r'(?i)\b(?:expensive|second|another)\s+workers?\b|\bworker[- ](?:acquired|acquisition|provenance|prompt|exchange|attended|fan-out|tools?|detection)\b|\bmanage' r'-workers\b'),
     ('migration event', r'(?i)\b(?:before|after|until|since) the flip\b(?!\s+to\b)'),
     ('lane reference', r'(?i)\blane [0-9]\b'),
-    ('ledger id', r'\b[A-Z0-9]+(?:-[A-Z0-9]+)+-1[01][0-9]{2}\b'),
+    ('ledger id', r'\b(?!(?<=https://laws-lois\.justice\.gc\.ca/PDF/)SOR-[0-9]{2,4}-[0-9]+\.pdf)[A-Z0-9]+(?:-[A-Z0-9]+)+-1[01][0-9]{2}\b'),
     ('review leg label', r'(?i)\bvpr[0-9]+'),
     ('scripted fix label', r'(?i)\b(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|[0-9]+(?:st|nd|rd|th)) scripted fix\b'),
     ('QA round label', r'\bQA r[0-9]+\b'),
@@ -164,8 +170,14 @@ RESIDUAL = ('residual: a reference spelled outside these patterns, or split'
             ' across lines, is not seen; a private item numbered 39.1, the '
             'Quebec privacy statute chapter, is not seen, nor is any '
             'private item written right after c. and a space (a statute '
-            'chapter citation) or right after /acts/ or /lois/ (a Justice '
-            'Laws statute URL); a parenthesised letter and number right '
+            'chapter citation), right after /acts/ or /lois/ (a Justice '
+            'Laws statute URL) or right after the https address '
+            'laws.gnb.ca/en/document/cs/ (a New Brunswick statute URL); '
+            'SOR, a year of two to four digits and a number, joined by '
+            'hyphens, right after the https address '
+            'laws-lois.justice.gc.ca/PDF/ and right before .pdf (a Justice '
+            'Laws regulation URL), is not '
+            'counted as a ledger id; a parenthesised letter and number right '
             'after delta gate, or a parenthesised D1 to D15 (the registered'
             ' delta gate numbers, retired ones included), is not counted as'
             ' a finding id, so a finding id written D1 to D15 is not seen; '
