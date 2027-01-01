@@ -2,8 +2,8 @@
 
 **Document Title:** What the governing body should ask about the organization's privacy, data protection, cross-border transfers, and breach response\
 **Document Type:** Executive Narrative\
-**Version:** 0.1.0\
-**Date:** 2026-12-31\
+**Version:** 0.1.1\
+**Date:** 2027-01-01\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](../../privacy/policy-privacy-and-data-governance.md), [`privacy/charter-privacy-management-programme.md`](../../privacy/charter-privacy-management-programme.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](../../privacy/procedure-privacy-impact-and-cross-border-transfer.md), [`privacy/procedure-data-protection-and-privacy-breach-response.md`](../../privacy/procedure-data-protection-and-privacy-breach-response.md)\
@@ -37,10 +37,10 @@ The questions are entity-neutral. They presume nothing about whether the asking 
 
 **Theme: governance and independence. Who oversees privacy, and are they structurally protected?**
 
-- *Who is accountable for the privacy programme, who carries it out, and how is the independence of the role that advises on it and checks it protected from IT and operations?* A strong answer produces the role designation and reports the conflict-of-interest mitigations or formal exemption. The [privacy management programme charter](../../privacy/charter-privacy-management-programme.md) defines the independence requirements and conflict-of-interest constraints for the role it names (its DPO independence and conflict of interest section), which a strong answer is measured against.
+- *Who is accountable for the privacy programme, who carries it out, and how is the independence of the role that advises on it and checks it protected from IT and operations?* A strong answer produces the role designation. For a data protection officer, it shows that the other tasks of the role cause no conflict of interests, as GDPR Article 38(6) requires. The charter adds that neither mitigations nor an exemption end such a conflict. For another privacy lead, it reports the conflict-of-interest mitigations or formal exemption. The [privacy management programme charter](../../privacy/charter-privacy-management-programme.md) defines the independence requirements and conflict-of-interest constraints for the role it names (its DPO independence and conflict of interest section), which a strong answer is measured against.
 - *Where we process personal data from jurisdictions requiring local representation, who holds those mandates?* A strong answer produces the written mandate for each regional representative. The [privacy management programme charter](../../privacy/charter-privacy-management-programme.md) sets the trigger criteria and the designation process for these roles (its EU representative section).
 
-**A weak answer in this theme:** an IT operations executive holding the privacy leadership role without documented mitigation controls or formal exemption analysis, blending operations interest with privacy oversight.
+**A weak answer in this theme:** an IT operations executive is also the data protection officer, whatever mitigations or exemption are claimed; or an IT operations executive holds another privacy leadership role without documented mitigation controls or a formal exemption analysis, blending operations interest with privacy oversight.
 
 **Theme: privacy by design and cross-border transfers. How do we assess risk before processing begins?**
 
@@ -69,7 +69,7 @@ The questions are entity-neutral. They presume nothing about whether the asking 
 
 Each item below is an evidence class the governing body can call for from management, and each is evidence for a named control or outcome.
 
-- **The documented reporting line and any conflict-of-interest mitigation records**, as evidence for the structural independence of the privacy function, per the [privacy management programme charter](../../privacy/charter-privacy-management-programme.md).
+- **The documented reporting line, proof that a data protection officer holds no conflicting task, and, for another privacy lead, any conflict-of-interest mitigation records**, as evidence for the structural independence of the privacy function, per the [privacy management programme charter](../../privacy/charter-privacy-management-programme.md).
 - **Written mandates for regional privacy representatives**, as evidence for jurisdictional accountability, per the [privacy management programme charter](../../privacy/charter-privacy-management-programme.md).
 - **Completed Privacy Impact Assessments (PIAs) and Transfer Impact Assessments (TIAs)**, as evidence for the privacy-by-design control and cross-border safeguard selection, per the [privacy impact and cross-border transfer procedure](../../privacy/procedure-privacy-impact-and-cross-border-transfer.md).
 - **Internal residual-risk acceptance records and supervisory-authority consultation packets**, as evidence for the high-risk processing escalation control, per the [privacy impact and cross-border transfer procedure](../../privacy/procedure-privacy-impact-and-cross-border-transfer.md).
