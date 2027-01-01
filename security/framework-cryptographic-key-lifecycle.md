@@ -2,7 +2,7 @@
 
 **Document Title:** Cryptographic Key Lifecycle Management Framework\
 **Document Type:** Framework\
-**Version:** 2.5.2\
+**Version:** 2.5.3\
 **Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
@@ -48,7 +48,7 @@ Applies to all enterprise systems, databases, applications, network devices, and
 **Approved algorithms:**
 
 - Symmetric: for stored data, only the methods that section 4 of the Encryption and Key Management Policy names for it; for other uses, only the methods that the Symmetric encryption row in section 6 of that policy names, AES-128-GCM only as the TLS 1.3 interoperability carve-out in that row permits; for a system bound by the Australian ISM (June 2025), only the selection that The quantum threat section of the roadmap sets for an ISM-bound adopter (AES-256). Where CNSSP 15 or NSA CNSA 2.0 requirements apply, the CNSA 2.0 applicability paragraph of the roadmap governs.
-- Asymmetric: RSA-4096, ECC P-384, ML-KEM and ML-DSA (PQC), standalone or in hybrid combination with a classical algorithm (the hybrid position and the parameter tiers are those of the Target PQC algorithms and Parameter sets and NIST security categories sections of the roadmap; see section 6), and SLH-DSA (NIST FIPS 205 (2024)) where a conservative hash-only signature assumption is required; Ed25519 only for digital signatures, not for certificates, in a module whose validation covers it (Encryption and Key Management Policy, section 6); X25519 only as the classical component of hybrid key exchange, as an organizational approval (Encryption and Key Management Policy, section 6). The X25519 specification is not held in the reference base; confirm X25519 against its specification before treating this reference as verified. <!-- ref-absence: X25519 --> For a system bound by the Australian ISM (June 2025), the roadmap's ISM applicability limits govern (section 6). Where CNSSP 15 or NSA CNSA 2.0 requirements apply, the CNSA 2.0 applicability paragraph of the roadmap governs.
+- Asymmetric: RSA-4096, ECC P-384, ML-KEM and ML-DSA (PQC), standalone or in hybrid combination with a classical algorithm (the hybrid position and the parameter tiers are those of the Target PQC algorithms and Parameter sets and NIST security categories sections of the roadmap; see section 6), and SLH-DSA (NIST FIPS 205 (2024)) where a conservative hash-only signature assumption is required; Ed25519 only for digital signatures, not for certificates, in a module whose validation covers it (Encryption and Key Management Policy, section 6); X25519 only as the classical component of hybrid key exchange, as an organizational approval (Encryption and Key Management Policy, section 6). The X25519 specification is not held in the reference base; confirm X25519 against its specification before treating this reference as verified. <!-- ref-absence: X25519 --> On NIST's page Cryptographic Algorithm Transitions (30 December 2026; not held in the reference base <!-- ref-absence: NIST page Cryptographic Algorithm Transitions, Transition Timelines -->), Ed25519 is deprecated now and disallowed for new protection after 31 December 2027, and RSA-4096 and P-384 are deprecated after 31 December 2028; the CISO reviews this approval under the Review Frequency of this framework. For a system bound by the Australian ISM (June 2025), the roadmap's ISM applicability limits govern (section 6). Where CNSSP 15 or NSA CNSA 2.0 requirements apply, the CNSA 2.0 applicability paragraph of the roadmap governs.
 - Hashing: SHA-512 or BLAKE2b-512; for a system bound by the Australian ISM (June 2025), only the selection that The quantum threat section of the roadmap sets for an ISM-bound adopter (SHA-512). Where CNSSP 15 or NSA CNSA 2.0 requirements apply, the CNSA 2.0 applicability paragraph of the roadmap governs.
 
 **Control requirements:**
@@ -130,7 +130,7 @@ The organization's post-quantum migration follows the [Post-Quantum Cryptography
 5. Full production migration: as the roadmap's Phase 5: Full production migration section sets, which covers all Tier 2, Tier 3 and Tier 4 systems and the remaining public-key functions of Tier 1 systems, with that section's exceptions; symmetric encryption, hashing and message authentication follow section 2 and the Encryption and Key Management Policy.
 6. PQC transition decision and cutover: as the roadmap's Phase 6: PQC transition decision and cutover section sets, with that section's time-limited exception and the public-profile exception that the roadmap's Phase 3: Pilot and new systems section governs.
 
-External deadlines, the NIST IR 8547 (2026) dates included, bind the organization only as the roadmap's rule for binding and adopted external deadlines in its Phased migration roadmap and External timelines sections provides.
+External deadlines, the dates of NIST's page Cryptographic Algorithm Transitions (section 2) included, bind the organization only as the roadmap's rule for binding and adopted external deadlines in its Phased migration roadmap and External timelines sections provides.
 
 ML-KEM (key encapsulation; derived from CRYSTALS-Kyber, NIST FIPS 203 (2024)) and ML-DSA (digital signatures; derived from CRYSTALS-Dilithium, NIST FIPS 204 (2024)) are the primary PQC algorithms the organization designates; both standards were published in August 2024. The "ML-KEM" / "ML-DSA" names are the official NIST designations; the older "Kyber" / "Dilithium" names come from the CRYSTALS submissions from which the standards derive. Their parameter tiers, the hybrid position and the ISM applicability limits are those of the roadmap's Target PQC algorithms and Parameter sets and NIST security categories sections.
 
@@ -149,7 +149,7 @@ ML-KEM (key encapsulation; derived from CRYSTALS-Kyber, NIST FIPS 203 (2024)) an
 | NIST FIPS 197-upd1 | Advanced Encryption Standard (AES) (November 2001, updated May 2023) | AES-256 in the approved symmetric algorithms |
 | NIST FIPS 186-5 (2023) | Digital Signature Standard (DSS) (February 2023) | RSA, ECDSA, and EdDSA (Ed25519) digital signatures in the approved asymmetric algorithms |
 | NIST FIPS 180-4 | Secure Hash Standard (SHS) (August 2015) | SHA-512 in the approved hashing algorithms |
-| NIST SP 800-131A Rev. 2 | Transitioning the Use of Cryptographic Algorithms and Key Lengths (March 2019) | Acceptability of NIST-approved algorithms and key lengths |
+| NIST SP 800-131A Rev. 2 | Transitioning the Use of Cryptographic Algorithms and Key Lengths (March 2019) | Acceptability of NIST-approved algorithms and key lengths; its transition guidelines are superseded by the NIST page that section 2 names |
 | NIST SP 800-90B | Recommendation for the Entropy Sources Used for Random Bit Generation (January 2018) | Entropy sources for the random bit generation used in key generation |
 | NIST SP 800-130 | A Framework for Designing Cryptographic Key Management Systems (August 2013), 6.2.1 Metadata Elements | Key metadata recorded in the Key Lifecycle Register |
 | COBIT 2019 | DSS05: Managed Security Services | Security service controls |
