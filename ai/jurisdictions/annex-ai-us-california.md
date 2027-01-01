@@ -2,7 +2,7 @@
 
 **Document Title:** California CCPA Automated Decision-Making Technology (ADMT) Regulatory Requirements\
 **Document Type:** Annex\
-**Version:** 0.1.3\
+**Version:** 0.1.4\
 **Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -195,7 +195,7 @@ The library's own rules apply in addition to the regulations and replace no duty
 
 Each of these pages says which systems and decisions it covers. The regulations can reach others, and can ask for more.
 
-This page is not legal advice; the controlling texts are the regulations and the statute themselves. It follows the CCPA regulations in the consolidated text effective 29 October 2026 and the statute in the text effective 1 January 2027; the section on employment names its own text. It does not cover California laws on particular services, for example companion chatbots; confirm them with Legal Counsel.
+This page is not legal advice; the controlling texts are the regulations and the statute themselves. It follows the CCPA regulations in the consolidated text effective 29 October 2026 and the statute in the text effective 1 January 2027; the section on employment names its own text. It does not cover California laws on particular services. For chatbots, toys, very large AI models, training data, origin data, AI auditors, advertising, health care, and lawsuits for harm, see the Californian sections of the [joint annex on US state acts](annex-ai-us-chatbots-and-large-models.md).
 
 ## Framework alignment
 

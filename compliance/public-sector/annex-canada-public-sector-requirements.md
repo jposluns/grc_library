@@ -2,8 +2,8 @@
 
 **Document Title:** Canada Public Sector GRC Requirements Annex\
 **Document Type:** Annex\
-**Version:** 0.0.31\
-**Date:** 2026-12-31\
+**Version:** 0.0.32\
+**Date:** 2027-01-01\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`compliance/public-sector/README.md`](README.md), [`compliance/public-sector/annex-public-sector-requirements.md`](annex-public-sector-requirements.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../policy-legal-and-regulatory-compliance.md), [`compliance/register-global-regulatory-applicability.md`](../register-global-regulatory-applicability.md), [`governance/register-canonical-citations.md`](../../governance/register-canonical-citations.md), [`security/README.md`](../../security/README.md), [`operations/README.md`](../../operations/README.md), [`privacy/jurisdictions/annex-privacy-canada.md`](../../privacy/jurisdictions/annex-privacy-canada.md), [`ai/jurisdictions/annex-ai-canada.md`](../../ai/jurisdictions/annex-ai-canada.md)\
@@ -20,7 +20,7 @@
 
 This annex is the Canada-specific public-sector carrier for the GRC library. It supplements the jurisdiction-neutral [`compliance/public-sector/annex-public-sector-requirements.md`](annex-public-sector-requirements.md) by organizing Canadian federal, provincial, territorial, municipal or local, contractor, health-information, financial-sector, and private-sector applicability boundaries.
 
-The annex is scoped to the federal public-sector authority layer and the public-sector access, privacy, and health-information layers of all ten provinces and all three territories. Clause-level content is added cluster by cluster: the federal public-sector privacy and access-to-information baselines in domain cluster 4 and the British Columbia Freedom of Information and Protection of Privacy Act baseline in domain cluster 5 carry quoted clause text, domain cluster 3 carries a paraphrased federal security and cyber source baseline, and domain cluster 1 carries a paraphrased baseline of the Treasury Board Directive on Automated Decision-Making; the other clusters remain largely foundations, and until the forthcoming Canadian authority coverage register exists, no jurisdiction is recorded as covered. It distinguishes laws from binding policies and directives, regulatory guidance, strategies, voluntary frameworks, consultation drafts, and historical or superseded sources.
+The annex is scoped to the federal public-sector authority layer and the public-sector access, privacy, and health-information layers of all ten provinces and all three territories. Clause-level content is added cluster by cluster: the federal public-sector privacy and access-to-information baselines in domain cluster 4 and the British Columbia Freedom of Information and Protection of Privacy Act baseline in domain cluster 5 carry quoted clause text, domain cluster 5 also carries a paraphrased section on the duties of Ontario's municipal institutions since 1 January 2027, domain cluster 3 carries a paraphrased federal security and cyber source baseline, and domain cluster 1 carries a paraphrased baseline of the Treasury Board Directive on Automated Decision-Making; the other clusters remain largely foundations, and until the forthcoming Canadian authority coverage register exists, no jurisdiction is recorded as covered. It distinguishes laws from binding policies and directives, regulatory guidance, strategies, voluntary frameworks, consultation drafts, and historical or superseded sources.
 
 This foundation establishes the applicability model and durable section structure. Source-specific duties, dates, thresholds, control mappings, and jurisdictional conclusions are added only from current, held, publisher-canonical sources. Until the forthcoming Canadian authority coverage register (the companion evidence register to this annex) exists, each such source is recorded in the Canonical Citations Register, as the federal privacy baseline's sources are.
 
@@ -402,12 +402,12 @@ This section is scoped to all ten provinces and all three territories. Each offi
 | Delivery group | Jurisdictions | Foundation rule |
 | --- | --- | --- |
 | Western and Central | British Columbia, Alberta, Saskatchewan, Manitoba | Reflect Alberta's split access and privacy statutes, and Saskatchewan's provincial and local-authority instruments, only from held current sources; British Columbia's Freedom of Information and Protection of Privacy Act baseline is carried below |
-| Ontario and Quebec | Ontario, Quebec | Keep Ontario provincial and municipal instruments separate and Quebec public-body law distinct from private-sector privacy law |
+| Ontario and Quebec | Ontario, Quebec | Keep Ontario provincial and municipal instruments separate and Quebec public-body law distinct from private-sector privacy law; the privacy duties of Ontario's municipal institutions since 1 January 2027 are carried below |
 | Atlantic | New Brunswick, Nova Scotia, Prince Edward Island, Newfoundland and Labrador | Use each jurisdiction's current official consolidation |
 | Territories | Yukon, Northwest Territories, Nunavut | Include all three; do not infer one territory's scope, definitions, or procedures from another |
 
 No source-specific statutory duty is added while its official consolidation is source-gated, incomplete, stale, or unverified.
-British Columbia is the first jurisdiction in this cluster with quoted clause text; the other provinces and the territories remain foundations until their held current consolidations are verified.
+British Columbia is the first jurisdiction in this cluster with quoted clause text. Ontario has a paraphrased section on the privacy duties of its municipal institutions; its provincial institutions appear there only for comparison. The other provinces and the territories remain foundations until their held current consolidations are verified.
 
 ### British Columbia: Freedom of Information and Protection of Privacy Act baseline
 
@@ -576,6 +576,100 @@ Provisions not carried in this baseline include:
 - the regulations that prescribe fees, consent, notification and disclosure outside Canada;
 - the minister's directions on privacy management programs and privacy impact assessments.
 
+### Ontario: municipal institutions
+
+This section gives the duties of Ontario's municipal institutions that started on 1 January 2027 under the **Municipal Freedom of Information and Protection of Privacy Act** (MFIPPA; R.S.O. 1990, c. M.56). Schedule 11 to the Plan to Protect Ontario Act (Budget Measures), 2026 (S.O. 2026, c. 2) added them. The section does not set out the whole Act.
+
+**Source and reading date.** The library's reference copy of the Act was read on 1 January 2027. It holds the e-Laws consolidation for the period from 1 July 2026, and its text was extracted on 27 September 2026. It therefore still prints the new provisions as notes that begin "On January 1, 2027", and it gives the same date in the list of amendments under each section. The copy was not compared with e-Laws on the reading day. An adopter checks there that nothing has changed since, and reads each provision in full. The text below is a paraphrase. MFIPPA has no row in the [Canonical Citations Register](../../governance/register-canonical-citations.md) yet.
+
+**Who is bound.** MFIPPA binds each *institution* (subsection 2(1)):
+
+- a municipality;
+- a school board, municipal service board, city board, transit commission, public library board, board of health, police service board, conservation authority, district social services administration board, local services board, planning board, local roads board, police village, or joint committee of management or joint board of management established under the Municipal Act, 2001, the City of Toronto Act, 2006, or a predecessor of those Acts;
+- any other body that the regulations designate as an institution.
+
+Any other body counts as part of the municipality if all of its members or officers are appointed or chosen by or under the authority of the council (subsection 2(3)).
+
+Most of the duties rest on the *head* of the institution. The council of a municipality may name one of its members or a committee of the council as head, by by-law. Without this, the council itself is the head. In any other institution, the elected or appointed members may name one of them or a committee in writing. Without this, they are the head together (section 3). The head may pass on a duty, in writing, to an officer of the institution or of another institution (subsection 49(1)).
+
+**What is outside.** Part II, which holds all the duties below except the annual report and the ban in section 48, does not apply to personal information kept to create a record that is open to the general public (section 27). Section 52 takes some records out of the whole Act, for example many records on labour relations.
+
+**Duties since 1 January 2027.** "Sched. 11" in the third column means S.O. 2026, c. 2, Sched. 11. The fourth column is not part of the law: it shows where this library already has a control.
+
+| What the law asks | MFIPPA | In force since, and by which amendment | Control in this library |
+| --- | --- | --- | --- |
+| Before the institution collects personal information, the head ensures that a written privacy impact assessment is prepared, unless the regulations provide otherwise. Its content is listed below the table | Subsection 28(3) | 1 January 2027; Sched. 11, s. 9(2) | [DPIA Template](../../privacy/template-dpia.md), rows O1 and O2 of Section 1, and Section 3; [Privacy Impact and Cross-Border Transfer Procedure](../../privacy/procedure-privacy-impact-and-cross-border-transfer.md), Steps 1 to 3 |
+| The head ensures that the steps named in the assessment against theft, loss, and unauthorized use or disclosure are put in place before the collection or, where that is not possible, within a reasonable time after it | Subsection 28(4) | 1 January 2027; Sched. 11, s. 9(2) | The same procedure, Step 4; the same template, Section 3.4 |
+| Before a significant change to the purpose for which the information is used or disclosed, the head updates the assessment and puts any additional steps in place, unless the regulations provide otherwise | Subsection 28(5) | 1 January 2027; Sched. 11, s. 9(2) | The same procedure, Steps 1 and 7 |
+| On request, the head gives the Commissioner access to an assessment or its update, or a copy | Subsection 28(6) | 1 January 2027; Sched. 11, s. 9(2) | In part: Step 6 of the same procedure keeps the assessment. No page sets how it is handed over |
+| The head takes steps that are reasonable in the circumstances to protect personal information in the custody or under the control of the institution against theft, loss, and unauthorized use or disclosure, and the records that hold it against unauthorized copying, modification, or disposal. This also covers personal information that is not recorded | Subsections 30(5) and 28(1) | 1 January 2027; Sched. 11, ss. 10 and 9(1) | [Information Security Policy](../../security/policy-information-security.md), section 4.7; [Data Classification and Handling Standard](../../security/standard-data-classification-and-handling.md) |
+| The head reports to the Commissioner any theft, loss, or unauthorized use or disclosure of personal information in the custody or under the control of the institution if it is reasonable in the circumstances to believe that there is a real risk of significant harm to an individual, or if other prescribed circumstances exist. The report is due as soon as feasible after the head determines that the event has occurred, with the prescribed information and in the prescribed form and manner | Subsections 30.1(1) and (2) | 1 January 2027; Sched. 11, s. 11 | [Data Protection and Privacy Breach Response Procedure](../../privacy/procedure-data-protection-and-privacy-breach-response.md), sections 2.3, 6.2, and 7.1 |
+| On the same test and within the same time, the head notifies the individual, unless another law prohibits it. The notice says that the individual may complain to the Commissioner. It also holds any other prescribed information, in the prescribed form and manner | Subsections 30.1(3) and (4) | 1 January 2027; Sched. 11, s. 11 | The same procedure, sections 6.2 and 7.2 (item 7) |
+| The head keeps a record of every event reported to the Commissioner, in line with any prescribed requirements | Subsection 30.1(8) | 1 January 2027; Sched. 11, s. 11 | The same procedure, section 9.1, which asks for more: every suspected or confirmed breach, reported or not |
+| On request, the head gives the Commissioner access to this record, or a copy | Subsection 30.1(9) | 1 January 2027; Sched. 11, s. 11 | The same procedure, section 9.1: the register is available for regulatory inspection |
+| The head provides the Commissioner with an annual report on the previous calendar year | Subsection 26(1) | 1 January 2027 for this wording; Sched. 11, s. 8(1). The duty to make an annual report is older; the copy does not show when it began | None |
+| The annual report also gives the number of thefts, losses, or unauthorized uses or disclosures recorded under subsection 30.1(8) | Clause 26(2)(c.1) | 1 January 2027; Sched. 11, s. 8(2) | In part: the breach register in section 9.1 of the breach procedure holds the data. No page asks for the count |
+| The annual report is provided by the date that the Commissioner specifies, if any, and in the form and manner that the Commissioner may specify | Subsection 26(5) | 1 January 2027; Sched. 11, s. 8(4) | None |
+| When the Commissioner reviews the information practices of the institution, the head and all officers, employees, consultants, and agents cooperate and help, also by using any data system to produce a record that the Commissioner requires, in readable form | Subsection 38.1(5) | 1 January 2027; Sched. 11, s. 15 | In part: the [Privacy Management Programme Charter](../../privacy/charter-privacy-management-programme.md) makes the Data Protection Officer the contact point for authorities. No page puts the duty on all staff, consultants, and agents |
+| In such a review, the institution produces the relevant information and records that the Commissioner requires. The head carries out an order of the Commissioner, for example to stop or change a practice | Subsections 38.1(6) and (7) | 1 January 2027; Sched. 11, s. 15 | None |
+| Nobody wilfully collects or uses personal information in contravention of the Act. The ban on wilful disclosure is older. Breaking the ban is an offence, with a fine of up to $5,000 (subsection 48(2)) | Clause 48(1)(a) | 1 January 2027 for collection and use; Sched. 11, s. 20(1) | [Privacy and Data Governance Policy](../../privacy/policy-privacy-and-data-governance.md), section 4.1 |
+
+**Content of the assessment (subsection 28(3)).** The written assessment states, for the personal information that the institution intends to collect:
+
+1. the purpose of the collection, use, and disclosure, as applicable, and why the information is necessary for it;
+2. the legal authority for the collection, use, and disclosure;
+3. the types of personal information and, for each type, how it is to be used or disclosed;
+4. the sources of the information;
+5. the position titles of the officers, employees, consultants, or agents who will have access;
+6. any limitations or restrictions on the collection, use, or disclosure;
+7. how long the institution would keep the information, in line with subsection 30(1);
+8. the administrative, technical, and physical safeguards and practices under subsection 30(5), and a summary of the risks to individuals in the event of a theft, loss, or unauthorized use or disclosure;
+9. the steps to prevent such an event or make it less likely, and to mitigate the risks to individuals if it happens;
+10. any other information that the regulations prescribe.
+
+**Real risk of significant harm, and time limit for complaints (subsections 30.1(5) to (7) and (10)).** Significant harm includes bodily harm, humiliation, damage to reputation or relationships, loss of employment or of business or professional opportunities, financial loss, identity theft, negative effects on the credit record, and damage to or loss of property. The factors for a real risk include how sensitive the information is, how probable its misuse is, whether the individual could take steps to reduce the risk or mitigate the harm, and what the Commissioner has said on the subject. The regulations may add factors. An individual who complains does so in writing, within one year after the matter came, or should reasonably have come, to their attention, whichever is shorter. The Commissioner may accept a later complaint in the two cases of subsection 30.1(6).
+
+**Other changes of the same day.** These are not duties of the institution, but they bear on them:
+
+- The Act defines *information practices*: how an institution handles personal information and which safeguards it maintains (subsection 2(1); Sched. 11, s. 1(1)).
+- The Commissioner may review these practices after a complaint about a breach, or with other reason to believe that Part II is not being complied with. The Commissioner may first try to resolve the matter informally, or decide not to review (subsections 38.1(1) to (4); Sched. 11, s. 15).
+- Anyone with reasonable grounds to believe that an institution has contravened the Act or the regulations, or is about to, may tell the Commissioner and ask for confidentiality. The Commissioner keeps the person's identity confidential where the Commissioner has assured this (section 45.1; Sched. 11, s. 18). In this library, the [Whistleblower and Incident Reporting Procedure](../../governance/procedure-whistleblower-and-incident-reporting.md) leaves the way to an external regulator open at any time (section 1).
+- Regulations may govern the assessments, add to their content, and say when no assessment or update is required (clause 47(1)(b.1); Sched. 11, s. 19).
+
+Other parts of Schedule 11 started earlier, on 1 July 2026. Most of them concern requests for access, for example time limits in business days (section 19) and estimates of fees (section 45). They are not set out here.
+
+**Provincial institutions, for comparison.** Ontario's provincial institutions have matching duties under another Act, the Freedom of Information and Protection of Privacy Act (FIPPA; R.S.O. 1990, c. F.31), and had them earlier. Schedule 2 to the Strengthening Cyber Security and Building Trust in the Public Sector Act, 2024 (Bill 194; S.O. 2024, c. 24) added them to FIPPA. It did not change MFIPPA. The dates are those in the notes of the library's copy of FIPPA:
+
+| Subject | FIPPA | In force since | MFIPPA |
+| --- | --- | --- | --- |
+| Privacy impact assessment, steps, update, copy to the Commissioner | Subsections 38(3) to (6) | 1 July 2025 | Subsections 28(3) to (6) |
+| Reasonable protection | Subsection 40(5) | 1 July 2025 | Subsection 30(5) |
+| Breach report, notice, and record | Section 40.1 | 1 July 2025 | Section 30.1 |
+| Number of breaches in the annual report | Clause 34(2)(c.1) | 1 July 2025 | Clause 26(2)(c.1) |
+| Annual report: previous calendar year, date, and form | Subsections 34(1) and (5) | 29 January 2025 | Subsections 26(1) and (5) |
+| Review by the Commissioner | Section 49.0.1 | 1 July 2025 | Section 38.1 |
+| Confidential notice of a contravention | Section 57.1 | 29 January 2025 | Section 45.1 |
+| Ban on wilful collection and use | Clause 61(1)(a) | 1 July 2025 | Clause 48(1)(a) |
+
+Schedule 1 to the same Act of 2024, the Enhancing Digital Security and Trust Act, 2024, does reach municipal institutions: its definition of *public sector entity* includes an institution under MFIPPA (its subsection 1(1)). For its rules on artificial intelligence, see the [Canada AI annex](../../ai/jurisdictions/annex-ai-canada.md).
+
+**What the text leaves open.**
+
+- **Regulations.** The Act leaves much to regulations: the content, form, and manner of the report and the notice, other circumstances that require them, further factors for the risk, requirements for the record, further content of the assessment, and cases without one. No regulation under MFIPPA is held in the library's reference copies, so this section cannot say whether one on these points exists. <!-- ref-absence: regulation under the Municipal Freedom of Information and Protection of Privacy Act -->
+- **Collections that began earlier.** The Act has no transitional rule for a collection that began before 1 January 2027, or for a breach from before that day. It does have such rules for access requests (subsections 18(6), 19(3), and 21(12)).
+- **First count of breaches.** The annual report covers the previous calendar year, but the record that it counts exists by law only since 1 January 2027. The Act does not say what a report on 2026 gives on this point.
+- **Terms without a measure.** The Act does not define "significant change", "within a reasonable time", or "as soon as feasible", and sets no number of hours or days for them. It also does not say how long the assessment and the record are kept. The library's own periods are in the [Data Retention Schedule](../../governance/register-data-retention-schedule.md).
+- **A cross-reference.** Subsection 38.1(8) limits what the Commissioner may order "under subsection (5)", but the orders are in subsection (7). FIPPA has the same wording in subsection 49.0.1(8).
+
+**What the library advises.** The law does not ask for these points:
+
+- Look for regulations under MFIPPA on e-Laws, and ask the Commissioner for the current forms, before the first breach has to be reported.
+- Assess collections that already run, beginning with the most sensitive information, and not only new ones.
+- Note the day and hour at which the head determines that a breach has occurred. The report and the notice are due as soon as feasible after that.
+- Mark in the breach register which breaches were reported to the Commissioner. Their number goes into the annual report.
+- Write the duty to help in a review into contracts with consultants and agents.
+- Put in writing who acts for the head on assessments, breach reports, and the annual report.
+
 ---
 
 ## Domain cluster 6: health-information privacy
@@ -616,6 +710,7 @@ Health-information rows remain source-gated until the exact official title, iden
 8. **British Columbia FOIPPA subordinate instruments** (the regulations prescribing fees, the manner of consent and of privacy breach notification, and conditions for disclosure outside Canada, and the minister's directions on privacy management programs and privacy impact assessments), which the British Columbia baseline refers to but which are not held. <!-- ref-absence: Freedom of Information and Protection of Privacy Regulation | B.C. Reg. 155/2012 | FOIPPA subordinate instrument | Privacy Management Program Direction | Privacy Impact Assessment Direction -->
 9. **Federal security and cyber sources referred to but not carried**, listed at the end of the federal security and cyber baseline in domain cluster 3: the Standard on Security Event Reporting, the ITSG-33 control catalogue and profiles, ITSP.40.111, ITSP.40.062, ITSP.30.031, ITSB-96, ITSM.50.062, the GC Cloud Security Risk Management Approach and Procedures, and the Directive on Service and Digital; and the Standard on Identity and Credential Assurance, Appendix A of the held Directive on Identity Management, in accordance with which that Directive applies identity and credential assurance levels (4.1.6) and to which Directive on Security Management B.2.3.1 refers. Each of these is not held in the reference base. <!-- ref-absence: Standard on Security Event Reporting | ITSG-33 Annex 3A | ITSG-33 Annex 4A | ITSP.40.111 | ITSP.40.062 | ITSP.30.031 | ITSB-96 | ITSM.50.062 | Cloud Security Risk Management Approach | Directive on Service and Digital | Standard on Identity and Credential Assurance -->
 10. **Currency confirmation for the federal security and cyber baseline**, so that each source can receive a Canonical Citations Register row: the upstream status and date of each source, including ITSG-33 Annex 1 (held text dated November 2012), Appendix J (held text in effect 1 July 2019), ITSP.50.103 Annex B (held control table headed 31 May 2019) and ITSAP.40.003 (held text dated January 2026), and the commencement of Part 2 of S.C. 2026, c. 9.
+11. **Ontario: regulations under MFIPPA and Canonical Citations Register rows**: the regulations to which the section on Ontario's municipal institutions in domain cluster 5 refers, and, after a check on e-Laws, a register row for MFIPPA and one for FIPPA.
 
 ---
 

@@ -49586,7 +49586,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-document-control-codes.py OWN F eb400222d37c66dfc435cb9d56e62f725c706083d446d7db07ad88038d5f9103
         lint-document-date-staleness.py CWD F 9dd38c4d0f9f23ee3d2a97a06c77d74696357b069916b7e5c280f445b224308d
         lint-document-iso-annex-a.py OWN F 2013f08f6a062b91ac609daf092fee9c3021538155ed3442e82dcfa4298cfdd9
-        lint-external-link-domains.py CWD F 760be4416b913ee0805f59649e7d6dd424065b2046642a975798ff2fc63b2a5d
+        lint-external-link-domains.py CWD F 193ffee4f6c8ce7a00db061b78e23cc57d8b7da95f27dd9e63469ba184b18a79
         lint-filename-title-alignment.py ROOT F 425af063d16a333f1ae02a1b2f7afbd6cf867e4aaae3bd8ee659603f1851b58d
         lint-fleet-byte-binding.py OWN F 0fff028bac5299d27c9dfbfb5632ad8896d6bb95fc553cb1550a995b9ec9f127
         lint-fleet-install-route.py OWN F 76001ebf2bb65d1a0962670a6bcccb3d45fa2771ecf4991427f2b8b2951ffdbe
@@ -49601,7 +49601,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-hooks-syntax.py OWN F 188cc8b3d6d73a94d5ff32fa02a37eb24539cb975933f7be8d8ddc4420a5a185
         lint-index-header-parity.py OWN F 939dbbc98052f583961522b2bda795a4513f8caef9b32330644ebd5ac387f790
         lint-internal-references.py CWD F c4610b736d79a7233bd728557d008dff4b527d1b2144305a1a4b9829067d2105
-        lint-internal-work-refs.py OWN F bf97d16b7b8d98b61913b13da7759a573ba12437d0bde03e753c0d54d2733c27
+        lint-internal-work-refs.py OWN F a8e53b179ed58ae46089d9c86403398a9df3951748486037b565fb469872f1b9
         lint-intra-doc-refs.py CWD F 221b24c6f3a5e9b788349f773792cb595f7e42ef0659504d51a29335045f82e3
         lint-isolated-launch.py NO_FS F 2b66439ac337295081997569b59536c7eaea6b072e1aad129fa6b5f60b99980b
         lint-language.py ROOT F 1860b2f568b226210676a0cf5746b2d04b83f6d6627658cf0e05175c25fcf7bc
@@ -70990,9 +70990,9 @@ class IndexTitleParityTests(LinterTestCase):
         self.assertNotIn("WARNING:", r.stdout)
         # The row count follows the document index,
         # governance/register-document-index-and-classification.md, which grew
-        # to 374 rows when the EU Data Act requests procedure added one index row.
+        # to 375 rows when the joint annex on US state chatbot and AI model acts added one.
         # The drift baseline above did not change.
-        self.assertIn("374 rows checked (374 title cells ratcheted)", r.stdout)
+        self.assertIn("375 rows checked (375 title cells ratcheted)", r.stdout)
 
     def test_index_only_change_fails_closed(self):
         with tempfile.TemporaryDirectory() as d:
@@ -94898,6 +94898,42 @@ class InternalWorkRefsLinterTests(LinterTestCase):
         ("Ten ro", "unds of hashing apply."),
         *UNSEEN_WORK_ITEMS,
     )
+    # A statute or regulation number in the one exact place of an official
+    # address where it is spared, under the family that would take it.
+    ADDRESS_LINES = (
+        ("ledger id",
+         ("| Canada | https://laws-lois.justice.gc.ca/PDF/SOR-86-", "1011.pdf | FREE |")),
+        ("private item P-n.m",
+         ("| Canada | https://laws.gnb.ca/en/document/cs/P-", "7.05 | FREE |")),
+    )
+    # Neighbours of those places that must still count: the same id with no
+    # address, at another path or host, with another prefix or ending, and a
+    # real id before or after the address on the same line.
+    ADDRESS_NEIGHBOURS = (
+        ("ledger id", ("Logged as SOR-86-", "1011 today.")),
+        ("ledger id", ("https://laws-lois.justice.gc.ca/eng/SOR-86-", "1011.pdf")),
+        ("ledger id", ("https://example.com/PDF/SOR-86-", "1011.pdf")),
+        ("ledger id", ("https://laws-lois.justice.gc.ca/PDF/AB-86-", "1011.pdf")),
+        ("ledger id", ("https://laws-lois.justice.gc.ca/PDF/SOR-86-", "1011 only")),
+        ("ledger id", ("https://laws-lois.justice.gc.ca/PDF/SOR-86-",
+                       "1011.pdf logged as AB-CD-", "1114")),
+        ("ledger id", ("AB-CD-", "1114 https://laws-lois.justice.gc.ca/PDF/SOR-86-",
+                       "1011.pdf")),
+        ("private item P-n.m", ("Task P-", "7.05 moved.")),
+        ("private item P-n.m", ("https://laws.gnb.ca/en/document/P-", "7.05")),
+        ("private item P-n.m", ("https://example.com/en/document/cs/P-", "7.05")),
+        ("private item P-n.m", ("https://laws.gnb.ca/en/document/cs/A-P-", "7.05")),
+        ("private item P-n.m", ("https://laws.gnb.ca/en/document/cs/P-",
+                                "7.05 for task P-", "4.2")),
+        ("private item P-n.m", ("Task P-", "4.2 https://laws.gnb.ca/en/document/cs/P-",
+                                "7.05")),
+    )
+    # The two patterns before the address exceptions (the flip).
+    ADDRESS_BLIND_PATTERNS = {
+        "ledger id": r"\b[A-Z0-9]+(?:-[A-Z0-9]+)+-1[01][0-9]{2}\b",
+        "private item P-n.m": (r"(?<!c\. )(?<!/acts/)(?<!/lois/)"
+                               r"\bP-(?!39\.1(?![0-9]))[0-9]+\.[0-9]+"),
+    }
 
     def _line(self, family: str) -> str:
         return "".join(self.FAMILY_LINES[family])
@@ -95111,6 +95147,48 @@ class InternalWorkRefsLinterTests(LinterTestCase):
                 result = self._run(root, 0)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertIn("count 0, floor 0", result.stdout)
+
+    def test_statute_numbers_in_official_addresses_are_spared_and_flip(self) -> None:
+        import contextlib
+
+        self.assertEqual({family for family, _ in self.ADDRESS_LINES},
+                         set(self.ADDRESS_BLIND_PATTERNS))
+        for index, (family, parts) in enumerate(self.ADDRESS_LINES):
+            line = "".join(parts)
+            with self.subTest(line=line):
+                root = self._root({"tools/one.md": line + "\n"})
+                result = self._run(root, 0)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("count 0, floor 0", result.stdout)
+                # Flip: the pattern without the address exception counts it.
+                mod = load_linter_module(self.SCRIPT, f"lint_internal_work_refs_address_{index}")
+                mod.COMPILED = [
+                    (name, re.compile(self.ADDRESS_BLIND_PATTERNS[name])
+                     if name == family else rx)
+                    for name, rx in mod.COMPILED]
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    flipped = mod.main(["--root", str(root), "--floor", "0"])
+                self.assertEqual(flipped, 1)
+                self.assertIn(f"tools/one.md:1: {family}", out.getvalue())
+
+    def test_neighbours_of_the_address_exceptions_still_count(self) -> None:
+        for family, parts in self.ADDRESS_NEIGHBOURS:
+            line = "".join(parts)
+            with self.subTest(line=line):
+                root = self._root({"tools/one.md": "clean\n" + line + "\n"})
+                result = self._run(root, 1)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f"  {family}: 1\n", result.stdout)
+
+    def test_residual_names_the_address_exceptions(self) -> None:
+        mod = load_linter_module(self.SCRIPT, "lint_internal_work_refs_addresses")
+        residual = " ".join(mod.RESIDUAL.split())
+        self.assertIn("right after the https address laws.gnb.ca/en/document/cs/ "
+                      "(a New Brunswick statute URL)", residual)
+        self.assertIn("right after the https address laws-lois.justice.gc.ca/PDF/ "
+                      "and right before .pdf (a Justice Laws regulation URL), is "
+                      "not counted as a ledger id", residual)
 
     def test_residual_constant_matches_the_docstring(self) -> None:
         mod = load_linter_module(self.SCRIPT, "lint_internal_work_refs_residual")

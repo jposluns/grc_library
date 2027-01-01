@@ -2,8 +2,8 @@
 
 **Document Title:** Canada Privacy Regulatory Requirements\
 **Document Type:** Annex\
-**Version:** 1.1.34\
-**Date:** 2026-12-03\
+**Version:** 1.1.35\
+**Date:** 2027-01-01\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/annex-privacy-jurisdiction-index.md`](../annex-privacy-jurisdiction-index.md), [`privacy/policy-privacy-and-data-governance.md`](../policy-privacy-and-data-governance.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](../procedure-privacy-impact-and-cross-border-transfer.md), [`compliance/register-global-regulatory-applicability.md`](../../compliance/register-global-regulatory-applicability.md)\
@@ -31,6 +31,7 @@ This annex defines privacy and AI regulatory requirements applicable to processi
 - **Privacy Act**: R.S.C. 1985, c. P-21. Federal PUBLIC-sector privacy law governing personal information held by federal government institutions (distinct from PIPEDA, which governs the private sector). The President of the Treasury Board is the designated Minister under subsection 3.1(1) responsible for establishing policies and prescribing forms concerning the operation of the Act (TBS Policy on Privacy Protection, sections 2.1 and 2.2), and the same policy records the Minister of Justice as designated Minister for certain other provisions (section 5.5); the Privacy Commissioner of Canada, appointed under section 53, receives and investigates complaints (section 29).
 - **British Columbia Personal Information Protection Act (PIPA)**: S.B.C. 2003, c. 63. Provincial private-sector privacy law for organizations in British Columbia, recognized as substantially similar to PIPEDA (so PIPEDA generally does not apply where a provincially regulated private-sector organization collects, uses, or discloses personal information within BC; federal works, undertakings, and businesses remain under PIPEDA, per BC PIPA s. 3(2)(c)). Alberta's PIPA (S.A. 2003, c. P-6.5) is the parallel Alberta statute.
 - **Ontario Personal Health Information Protection Act, 2004 (PHIPA)**: S.O. 2004, c. 3, Sch. A. Ontario health-sector privacy law governing health-information custodians, recognized as substantially similar to PIPEDA for personal health information.
+- **Ontario Municipal Freedom of Information and Protection of Privacy Act (MFIPPA)**: R.S.O. 1990, c. M.56. Public-sector access and privacy law for municipalities, school boards, and other local institutions in Ontario. Since 1 January 2027, it asks for a written privacy impact assessment before personal information is collected, and for a report and a notice after certain breaches. The duties, their start dates, and the comparison with the Act for provincial institutions are under [Ontario: municipal institutions](../../compliance/public-sector/annex-canada-public-sector-requirements.md#ontario-municipal-institutions) in the Canada Public Sector GRC Requirements Annex.
 - **Regulatory authorities:** Office of the Privacy Commissioner of Canada (OPC) under PIPEDA and the Privacy Act; the order-making Privacy Commissioner that the lapsed CPPA proposed (not in force); Commission d'accès à l'information (CAI) for Quebec Law 25.
 
 ---

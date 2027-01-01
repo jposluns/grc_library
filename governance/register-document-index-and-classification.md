@@ -2,7 +2,7 @@
 
 **Document Title:** Document Index and Classification Register\
 **Document Type:** Register\
-**Version:** 1.33.5\
+**Version:** 1.33.6\
 **Date:** 2027-01-01\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -246,6 +246,7 @@ Documents are classified by their **primary** disposition. The small number that
 | AI | Annex | South Korea AI Regulatory Requirements | [`ai/jurisdictions/annex-ai-south-korea.md`](../ai/jurisdictions/annex-ai-south-korea.md) | Chief Information Security Officer | Annual | South Korea AI Basic Act (Framework Act on AI, Law No. 20676 of 2025, as amended by Law No. 21065 of 2025 and Law No. 21311 of 2026), NIST AI RMF 1.0, ISO/IEC 42001:2023 | template |
 | AI | Annex | United Kingdom Pro-Innovation AI Regulation Framework (CP 815 and CP 1019) | [`ai/jurisdictions/annex-ai-united-kingdom.md`](../ai/jurisdictions/annex-ai-united-kingdom.md) | Chief Information Security Officer | Annual | UK AI regulation white paper (CP 815) and government response (CP 1019), NIST AI RMF 1.0, ISO/IEC 42001:2023 | template |
 | AI | Annex | California CCPA Automated Decision-Making Technology (ADMT) Regulatory Requirements | [`ai/jurisdictions/annex-ai-us-california.md`](../ai/jurisdictions/annex-ai-us-california.md) | Chief Information Security Officer | Annual | CCPA/CPRA (Cal. Civ. Code 1798.100 et seq.), CPPA CCPA Regulations 11 CCR Div 6 Ch 1 Art 11 (ADMT), NIST AI RMF 1.0, ISO/IEC 42001:2023 | template |
+| AI | Annex | US State Acts on Chatbots, AI Companions, and Very Large AI Models Regulatory Requirements | [`ai/jurisdictions/annex-ai-us-chatbots-and-large-models.md`](../ai/jurisdictions/annex-ai-us-chatbots-and-large-models.md) | Chief Information Security Officer | Annual | California SB 243, SB 1119, SB 867, AB 1609, SB 53, AB 2013, AB 853, SB 1000, AB 2713, AB 1405, SB 1050, AB 489, AB 1979, SB 503, and AB 316, New York GBL articles 44-B (RAISE Act), 44-C, 47, and both articles 48, Washington HB 2225, Oregon SB 1546, Utah Code chapter 13-72c, NIST AI RMF 1.0, ISO/IEC 42001:2023 | template |
 | AI | Framework | AI System Audit and Certification Framework | [`ai/framework-ai-system-audit-certification.md`](../ai/framework-ai-system-audit-certification.md) | Chief Information Security Officer | 6 to 12 months | ISO/IEC 42001:2023, EU AI Act Chapter IX, NIST AI RMF 1.0, ISO/IEC 42006:2025, CSA AICM | template |
 | AI | Framework | AI Assurance Evidence and Attestation Framework | [`ai/framework-ai-assurance-evidence.md`](../ai/framework-ai-assurance-evidence.md) | Chief Information Security Officer | 6 to 12 months | NIST AI RMF 1.0, ETSI EN 304 223, ISO/IEC 42001:2023 | template |
 | AI | Procedure | AI Assurance Case Procedure | [`ai/procedure-ai-assurance-case.md`](../ai/procedure-ai-assurance-case.md) | Chief Information Security Officer | 6 to 12 months | ISO/IEC/IEEE 15026-1:2025, ISO/IEC/IEEE 15026-2:2022, ISO/IEC/IEEE 15026-4:2021, NIST AI RMF 1.0, EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744), International AI Safety Report 2026 | template |

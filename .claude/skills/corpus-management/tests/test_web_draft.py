@@ -25986,8 +25986,10 @@ class ProgrammeClaimsTests(unittest.TestCase):
         "| HMRC Customs Technical Handbook, Authorised Economic "
         "Operator: AEO Criteria, Security and Safety (AEOS only) "
         "(updated 17 July 2025) | gov.uk guidance page, "
-        "public_updated_at 2025-07-17 | HM Revenue and Customs |  | "
-        "FREE |")
+        "public_updated_at 2025-07-17 | HM Revenue and Customs | "
+        "https://www.gov.uk/guidance/customs-technical-handbook-authorised-"
+        "economic-operator-aeo/authorised-economic-operator-criteria-"
+        "security-and-safety-aeos-only | FREE |")
 
     @classmethod
     def _manifest_title_cell(cls, rel, line):
