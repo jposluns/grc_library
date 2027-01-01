@@ -2,7 +2,7 @@
 
 **Document Title:** Citation Verification Specification\
 **Document Type:** Specification\
-**Version:** 1.3.4\
+**Version:** 1.3.5\
 **Date:** 2027-01-01\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
@@ -211,7 +211,7 @@ The fenced `json citation-publishers` block at the end of this section is the so
 | Switzerland | `admin.ch`, `edoeb.admin.ch` | Swiss nFADP. |
 | China | `npc.gov.cn`, `cac.gov.cn` | Chinese regulation (PIPL; CAC cross-border data provisions). |
 | Saudi Arabia | `sdaia.gov.sa` | Saudi PDPL. |
-| US States and localities | `ilga.gov`, `leg.colorado.gov`, `nyc.gov`, `oag.ca.gov`, `cppa.ca.gov`, `capitol.texas.gov`, `app.leg.wa.gov`, `nyassembly.gov`, `cga.ct.gov`, `delcode.delaware.gov` | US state and municipal legislation (Illinois BIPA via the Illinois General Assembly; Colorado AI Act / SB 24-205 / SB 26-189 via the Colorado General Assembly; New York City Local Law 144 / DCWP Automated Employment Decision Tools via nyc.gov; the California CCPA statute via the Attorney General (oag.ca.gov) and the CCPA Regulations via the California Privacy Protection Agency (cppa.ca.gov); Texas TRAIGA / HB 149 via the Texas Legislature (capitol.texas.gov); added 2026-12-31: the Revised Code of Washington via the Washington State Legislature (app.leg.wa.gov), New York bills and acts via the New York State Assembly (nyassembly.gov), the Connecticut General Statutes via the Connecticut General Assembly (cga.ct.gov), and the Delaware Code (delcode.delaware.gov)). |
+| US States and localities | `ilga.gov`, `leg.colorado.gov`, `nyc.gov`, `oag.ca.gov`, `cppa.ca.gov`, `capitol.texas.gov`, `app.leg.wa.gov`, `nyassembly.gov`, `nysenate.gov`, `cga.ct.gov`, `delcode.delaware.gov` | US state and municipal legislation (Illinois BIPA via the Illinois General Assembly; Colorado AI Act / SB 24-205 / SB 26-189 via the Colorado General Assembly; New York City Local Law 144 / DCWP Automated Employment Decision Tools via nyc.gov; the California CCPA statute via the Attorney General (oag.ca.gov) and the CCPA Regulations via the California Privacy Protection Agency (cppa.ca.gov); Texas TRAIGA / HB 149 via the Texas Legislature (capitol.texas.gov); added 2026-12-31: the Revised Code of Washington via the Washington State Legislature (app.leg.wa.gov), New York bills and acts via the New York State Assembly (nyassembly.gov), the Connecticut General Statutes via the Connecticut General Assembly (cga.ct.gov), and the Delaware Code (delcode.delaware.gov); added 2027-01-01: the consolidated laws of New York via the New York State Senate (nysenate.gov)). |
 | Malaysia | `pdp.gov.my`, `mosti.gov.my` | Malaysia PDPA (Personal Data Protection Department); National Guidelines on AI Governance and Ethics (Ministry of Science, Technology and Innovation). |
 | OWASP | `owasp.org`, `genai.owasp.org`, `owaspsamm.org`, `cyclonedx.org` | OWASP Top 10, ASVS, SAMM, the GenAI Security Project (LLM Top 10), and the CycloneDX Bill of Materials specification (ECMA-424). |
 | LINDDUN | `linddun.org` | LINDDUN privacy threat taxonomy (KU Leuven imec-DistriNet). |
@@ -531,10 +531,11 @@ The allow-list itself is subject to the same verification discipline as register
       "capitol.texas.gov",
       "app.leg.wa.gov",
       "nyassembly.gov",
+      "nysenate.gov",
       "cga.ct.gov",
       "delcode.delaware.gov"
     ],
-    "covers": "US state and municipal legislation (Illinois BIPA via the Illinois General Assembly; Colorado AI Act / SB 24-205 / SB 26-189 via the Colorado General Assembly; New York City Local Law 144 / DCWP Automated Employment Decision Tools via nyc.gov; the California CCPA statute via the Attorney General (oag.ca.gov) and the CCPA Regulations via the California Privacy Protection Agency (cppa.ca.gov); Texas TRAIGA / HB 149 via the Texas Legislature (capitol.texas.gov); added 2026-12-31: the Revised Code of Washington via the Washington State Legislature (app.leg.wa.gov), New York bills and acts via the New York State Assembly (nyassembly.gov), the Connecticut General Statutes via the Connecticut General Assembly (cga.ct.gov), and the Delaware Code (delcode.delaware.gov))."
+    "covers": "US state and municipal legislation (Illinois BIPA via the Illinois General Assembly; Colorado AI Act / SB 24-205 / SB 26-189 via the Colorado General Assembly; New York City Local Law 144 / DCWP Automated Employment Decision Tools via nyc.gov; the California CCPA statute via the Attorney General (oag.ca.gov) and the CCPA Regulations via the California Privacy Protection Agency (cppa.ca.gov); Texas TRAIGA / HB 149 via the Texas Legislature (capitol.texas.gov); added 2026-12-31: the Revised Code of Washington via the Washington State Legislature (app.leg.wa.gov), New York bills and acts via the New York State Assembly (nyassembly.gov), the Connecticut General Statutes via the Connecticut General Assembly (cga.ct.gov), and the Delaware Code (delcode.delaware.gov); added 2027-01-01: the consolidated laws of New York via the New York State Senate (nysenate.gov))."
   },
   {
     "publisher": "Malaysia",
@@ -731,6 +732,7 @@ Coverage notes for the §7.1 entries, each with its date:
 - **Workforce monitoring (2026-10-24).** The ILO row (`ilo.org`, International Labour Organization) covers the ILO Code of Practice on the Protection of Workers' Personal Data (1997) register row, with the matching external-link allow-list entry. The Council of Europe row's coverage note extends to Recommendation CM/Rec(2015)5 on the processing of personal data in the context of employment (`rm.coe.int`, suffix-covered by `coe.int`). The WP249 and UK ICO Monitoring workers rows need no new domain (`europa.eu` and `ico.org.uk` are listed).
 - **TLS Baseline Requirements (2026-12-08).** The CA/Browser Forum row (`cabforum.org`) covers the TLS Baseline Requirements register row, with the matching external-link allow-list entry.
 - **Standards Council of Canada (2027-01-01).** The Canada entry includes `ccn-scc.ca` (the Standards Council of Canada), whose standards database is the check location of the CAN/DGSI 101:2025 register row, with the matching external-link allow-list entry.
+- **New York State Senate (2027-01-01).** The US States and localities entry includes `nysenate.gov` (the New York State Senate), whose pages of the consolidated laws are the check location of the three register rows on articles 47, 48, and `48*2` of the New York General Business Law, with the matching external-link allow-list entry.
 
 ---
 

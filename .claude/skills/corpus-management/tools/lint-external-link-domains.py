@@ -177,6 +177,7 @@ ALLOW_LIST = {
     "capitol.texas.gov",  # Texas Legislature (TRAIGA HB 149)
     "app.leg.wa.gov",  # Washington State Legislature (RCW 19.373, My Health My Data Act)
     "nyassembly.gov",  # New York State Assembly (Civil Rights Law s. 52-c, chapter 583 of 2021)
+    "nysenate.gov",  # New York State Senate (General Business Law articles 47, 48, and 48*2)
     "cga.ct.gov",  # Connecticut General Assembly (General Statutes s. 31-48d)
     "delcode.delaware.gov",  # Delaware Code Online (title 19 s. 705)
     "federalreserve.gov",  # US Federal Reserve Board (SR 26-2)
