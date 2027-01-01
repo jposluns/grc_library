@@ -1075,7 +1075,7 @@ without the reference base).
 | Zero Trust for Operational Technology: Activities and Outcomes | v2 (file name), cleared November 18, 2025 | US DoD |  | FREE |
 | Zero Trust PfMO Newsletter | November 2024 | US DoD |  | FREE |
 
-## Legislation (373: 373 free, 0 licensed)
+## Legislation (375: 375 free, 0 licensed)
 
 | Title | Version / edition | Issuer | Upstream URL | Acquisition |
 | --- | --- | --- | --- | --- |
@@ -1093,7 +1093,7 @@ without the reference base).
 | Argentina Decreto 1558/2001 (rules under Ley 25.326), updated text (texto actualizado) as shown on 25 December 2026 | texto actualizado of InfoLEG as shown on 25 December 2026 | Argentina | https://servicios.infoleg.gob.ar/infolegInternet/anexos/70000-74999/70368/texact.htm | FREE |
 | Argentina Ley 25.326 de Protección de los Datos Personales (Habeas Data) |  | Argentina |  | FREE |
 | Argentina Ley 25.326 de Protección de los Datos Personales, updated text (texto actualizado) as shown on 25 December 2026 | texto actualizado of InfoLEG as shown on 25 December 2026 | Argentina | https://servicios.infoleg.gob.ar/infolegInternet/anexos/60000-64999/64790/texact.htm | FREE |
-| Australia Privacy Act 1988 (current compilation C2026C00555) | Compilation No. 105, 10 December 2026; includes Act No. 128, 2024; C2026C00555 registered 17/12/2026 | Australia | https://www.legislation.gov.au/C2004A03712/latest | FREE |
+| Australia Privacy Act 1988 (current compilation C2026C00575) | Compilation No. 106, 1 January 2027; C2026C00575 registered 1 January 2027; includes Act No. 72, 2026 | Australia | https://www.legislation.gov.au/C2004A03712/latest | FREE |
 | Bahrain Personal Data Protection Law No. 30 of 2018, English translation | Law No. 30 of 2018 (in force 1 Aug 2019) | Bahrain |  | FREE |
 | Bank Act (S.C. 1991, c. 46), Part XII.2 (Financial Consumer Protection Framework) extract | S.C. 1991, c. 46 (consolidated to 2026-06-17; Part XII.2 extract) | Canada |  | FREE |
 | Bill C-27, the Digital Charter Implementation Act, 2022 (enacting the Consumer Privacy Protection Act, the Personal Information and Data Protection Tribunal Act, and the Artificial Intelligence and Data Act), 44-1 first reading (DIED on the Order Paper January 2025; never enacted; historical reference only) | Bill C-27, 44-1, first reading 2022-06-16 (never enacted; died January 2025) | Canada |  | FREE |
@@ -1334,6 +1334,8 @@ without the reference base).
 | New York City Local Law 144 (2021), automated employment decision tools: DCWP final rule (6 RCNY 5-300 to 5-304) |  | US |  | FREE |
 | New York City Local Law 144 of 2021, Automated Employment Decision Tools (Administrative Code 20-870 to 20-874) | Local Law 144 of 2021, as certified by the City Clerk; in effect since 1 January 2023 | US | https://legistar.council.nyc.gov/View.ashx?M=F&ID=10399761&GUID=F99584B7-57C8-469E-9637-46A0E780690E | FREE |
 | New York Civil Rights Law section 52-c, Employers engaged in electronic monitoring; prior notice required (bill A.430, chapter 583 of 2021) | Chapter 583 of 2021, signed 8 November 2021 | US | https://nyassembly.gov/leg/?default_fld=&leg_video=&bn=A00430&term=2021&Summary=Y&Actions=Y&Text=Y | FREE |
+| New York Responsible AI Safety and Education (RAISE) Act, Senate Bill S. 6953-B (2025), chapter 699 of the laws of 2025, as first passed (article 44-B since replaced by S. 8828) | Senate Bill S. 6953--B, 2025-2026 Regular Sessions, March 27, 2025 (LBD00047-15-5) | US | https://www.nysenate.gov/legislation/bills/2025/S6953/amendment/B | FREE |
+| New York Senate Bill S. 8828 (2026), chapter amendment to the Responsible AI Safety and Education (RAISE) Act, General Business Law article 44-B (effective January 1, 2027) | Senate Bill S. 8828, January 8, 2026 (LBD00047-16-6) | US | https://legislation.nysenate.gov/pdf/bills/2025/S8828 | FREE |
 | New Zealand Privacy Act 2020 (2020 No 31, version 205, as at 2026-05-01) |  | New-Zealand |  | FREE |
 | Newfoundland and Labrador Access to Information and Protection of Privacy Act, 2015 (SNL 2015, c. A-1.2) | SNL 2015 c. A-1.2, consolidated | Canada (Newfoundland and Labrador) |  | FREE |
 | Newfoundland and Labrador Personal Health Information Act (SNL 2008, c. P-7.01) | SNL 2008 c. P-7.01, consolidated | Canada (Newfoundland and Labrador) |  | FREE |
@@ -1524,5 +1526,5 @@ without the reference base).
 | WCO Compendium of Authorized Economic Operator Programmes (2020 edition) |  | World Customs Organization |  | FREE |
 | WCO SAFE Framework of Standards (2025 edition) | 2025 edition (dated June 2025, published September 2025); current upstream, confirmed 2026-07-11; 2021 edition retired to .superseded/ | World Customs Organization | https://www.wcoomd.org/-/media/wco/public/global/pdf/topics/facilitation/instruments-and-tools/tools/safe-package/safe-framework-2025_en.pdf | FREE |
 
-**Total: 1459 sources (1057 free, 402 licensed).**
+**Total: 1461 sources (1059 free, 402 licensed).**
 

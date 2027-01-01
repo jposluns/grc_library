@@ -10689,9 +10689,9 @@ _YEAR_RE = re.compile(r"(?:19|20)\d\d")
 # "clauses" forms, each form at most once. Anything else fails closed, and the failure
 # says to update this allowlist when the register text changed legitimately.
 # Sources, governance/register-canonical-citations.md:
-# * Australia Privacy Act (Current version, as of 2026-12-27): "1988, as amended, among
+# * Australia Privacy Act (Current version, as of 2027-01-01): "1988, as amended, among
 #   others, by the Privacy and Other Legislation Amendment Act 2024 (Cth) No. 128, 2024
-#   (Royal Assent 10 December 2024); Compilation No. 105 of 10 December 2026; the
+#   (Royal Assent 10 December 2024); Compilation No. 106 of 1 January 2027; the
 #   automated-decision transparency obligation (Australian Privacy Principles 1.7 to 1.9,
 #   Schedule 1 Part 15 of the 2024 act) is in force since 10 December 2026, for decisions
 #   made after its commencement".
