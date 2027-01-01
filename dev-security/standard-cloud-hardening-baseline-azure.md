@@ -2,7 +2,7 @@
 
 **Document Title:** Azure Cloud Hardening Baseline Standard\
 **Document Type:** Standard\
-**Version:** 0.2.4\
+**Version:** 0.2.5\
 **Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -108,7 +108,7 @@ The standard aligns to the CIS Microsoft Azure Foundations Benchmark and to the 
 | Control area | Requirement |
 | --- | --- |
 | Encryption at rest | Default encryption enabled; customer-managed keys for sensitive data |
-| Key management | Keys held in Key Vault with HSM-backing where required; rotation aligned with the cryptographic key lifecycle |
+| Key management | Keys held in Key Vault with HSM-backing where required, except where section 5.3 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) asks for a dedicated hardware security module; for a key that protects Restricted data, only under the three conditions of "Keys for Restricted data" there; rotation aligned with the cryptographic key lifecycle |
 | Cross-region key configuration | Multi-region key handling documented; recovery paths tested |
 | Encryption in transit | TLS enforced for all listener configurations; deprecated protocols disabled |
 | Data classification tags | Resources tagged with the data classification; controls applied per the data classification standard |

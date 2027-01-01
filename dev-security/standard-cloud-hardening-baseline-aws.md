@@ -2,7 +2,7 @@
 
 **Document Title:** AWS Cloud Hardening Baseline Standard\
 **Document Type:** Standard\
-**Version:** 0.1.4\
+**Version:** 0.1.5\
 **Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -106,7 +106,7 @@ The standard aligns to the CIS AWS Foundations Benchmark and to the AWS Well-Arc
 | Control area | Requirement |
 | --- | --- |
 | Encryption at rest | Default encryption enabled for all data services; customer-managed keys for sensitive data |
-| Key management | Keys managed in the key management service; rotation policies aligned with the cryptographic key lifecycle |
+| Key management | Keys managed in the key management service, except where section 5.3 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) asks for a dedicated hardware security module; for a key that protects Restricted data, only under the three conditions of "Keys for Restricted data" there; rotation policies aligned with the cryptographic key lifecycle |
 | Cross-region key replication | Where keys protect multi-region workloads, replication and recovery paths documented |
 | Encryption in transit | TLS enforced for all listener configurations; deprecated protocols disabled |
 | Data classification tags | Resources tagged with the data classification handled; controls applied per the data classification standard |

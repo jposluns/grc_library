@@ -2,8 +2,8 @@
 
 **Document Title:** Privacy and Data Governance Policy\
 **Document Type:** Policy\
-**Version:** 1.7.0\
-**Date:** 2026-12-31\
+**Version:** 1.7.1\
+**Date:** 2027-01-01\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](../security/policy-information-security.md), [`security/standard-data-classification-and-handling.md`](../security/standard-data-classification-and-handling.md), [`security/standard-logging-and-monitoring.md`](../security/standard-logging-and-monitoring.md), [`ai/standard-ai-security-and-risk.md`](../ai/standard-ai-security-and-risk.md), [`compliance/register-global-regulatory-applicability.md`](../compliance/register-global-regulatory-applicability.md)\
@@ -43,7 +43,7 @@ This policy defines principles, governance structure, and control framework for 
 
 1. The **Executive Committee** is accountable for compliance with privacy and data protection laws. The **Chief Information Officer (CIO)** carries it out, and serves as the accountable executive for global data governance.
 2. The **Chief Information Security Officer (CISO)** ensures that security controls protect data confidentiality, integrity, and availability.
-3. The **Data Protection Officer (DPO)** represents the organization before regulatory authorities, and advises on and checks the organization's compliance with applicable privacy laws, independent of the IT operations chain per the "DPO independence and conflict of interest" subsection in [`privacy/charter-privacy-management-programme.md`](charter-privacy-management-programme.md).
+3. The **Data Protection Officer (DPO)** represents the organization before regulatory authorities, and advises on and checks the organization's compliance with applicable privacy laws, independent of the IT operations chain per the "DPO independence and conflict of interest" subsection in [`privacy/charter-privacy-management-programme.md`](charter-privacy-management-programme.md). When the DPO leaves, executive management decides between a deputy and an outside officer, as the same charter sets.
 4. **Regional Data Stewards and Privacy Leads** ensure that compliance with local data protection laws (EU GDPR, PIPEDA, PIPL, LGPD, etc.) is maintained.
 
 ### 3.2 Governance committees

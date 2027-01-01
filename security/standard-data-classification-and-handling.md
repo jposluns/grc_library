@@ -2,7 +2,7 @@
 
 **Document Title:** Data Classification and Handling Standard\
 **Document Type:** Standard\
-**Version:** 2.1.2\
+**Version:** 2.1.3\
 **Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -116,7 +116,7 @@ Sector-conditional roles (for example, a sector-conditional compliance role that
 | Controlled | Required in transit, and at rest wherever it is stored (rule 4.7.2 of the [Information Security Policy](policy-information-security.md)). |
 | Internal | Required in transit, and at rest wherever it is stored (rule 4.7.2 of the [Information Security Policy](policy-information-security.md)). |
 | Confidential | Mandatory (AES-256 at rest, TLS 1.3 in transit). |
-| Restricted | Mandatory; hardware security modules (HSMs) and key rotation every 90 days. For the encryption built into a managed phone, tablet, or computer, section 5 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md) says what replaces both. For a person's mail keys, that section sets the storage place. |
+| Restricted | Mandatory; keys stored as "Keys for Restricted data" in section 5.3 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md) sets (in a dedicated hardware security module of the organization, or in a cloud key management service under three conditions), and key rotation every 90 days. For the encryption built into a managed phone, tablet, or computer, section 5 of that policy says what replaces both. For a person's mail keys, and for the keys of device certificates and user certificates and SSH keys on a managed device, that section sets the storage place. |
 
 Confidential and Restricted data with a long confidentiality lifetime must also be protected against harvest-now-decrypt-later risk, in which encrypted data is recorded today for later decryption: protect it in transit with post-quantum key establishment where available, under the hybrid position, the key combiner rule and the ISM applicability limits of the Target PQC algorithms section of the [Post-Quantum Cryptography Readiness Roadmap](roadmap-post-quantum-cryptography.md), and in any case as the roadmap's Phase 3: Pilot and new systems section requires for new systems; where post-quantum protection is applied to it, use the higher tier that the roadmap's Parameter sets and NIST security categories section sets for long-lived or high-sensitivity data, for key establishment and, where the system also signs that data, for that signature, without requiring a signature where the use case needs none; and migrate the systems that store or transmit it as the roadmap's Phased migration roadmap section sets.
 

@@ -2,7 +2,7 @@
 
 **Document Title:** Google Cloud Platform Hardening Baseline Standard\
 **Document Type:** Standard\
-**Version:** 0.2.4\
+**Version:** 0.2.5\
 **Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -108,7 +108,7 @@ The standard aligns to the CIS Google Cloud Platform Foundations Benchmark and t
 | Control area | Requirement |
 | --- | --- |
 | Encryption at rest | Default encryption enabled; customer-managed encryption keys (CMEK) for sensitive data |
-| Key management | Keys held in Cloud KMS with HSM backing where required; rotation aligned with the cryptographic key lifecycle |
+| Key management | Keys held in Cloud KMS with HSM backing where required, except where section 5.3 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) asks for a dedicated hardware security module; for a key that protects Restricted data, only under the three conditions of "Keys for Restricted data" there; rotation aligned with the cryptographic key lifecycle |
 | External keys | Cloud External Key Manager used where keys must remain under external custody |
 | Encryption in transit | TLS enforced for all listener configurations; deprecated protocols disabled; Google-fronted backbone preferred |
 | Data classification labels | Resources labelled with the data classification; controls applied per the data classification standard |

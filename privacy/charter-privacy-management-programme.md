@@ -2,7 +2,7 @@
 
 **Document Title:** Privacy Management Programme Charter\
 **Document Type:** Charter\
-**Version:** 1.8.1\
+**Version:** 1.8.2\
 **Date:** 2027-01-01\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -88,6 +88,21 @@ This list is not exhaustive; the test is whether the secondary role results in t
 | The DPO informs and advises, monitors compliance, advises on impact assessments where requested and monitors them, cooperates with the supervisory authority, and is its contact point | Article 39(1) |
 
 **Interim executive as DPO: not allowed (GDPR and UK GDPR).** Where an executive who determines the purposes and means of processing (commonly the CIO) also acts as the DPO, even for a short time, the same person decides on the processing and checks it. Article 38(6) does not allow this conflict of interests, and neither mitigation controls nor an exemption analysis ends it. The same rule applies to a DPO whom the organization designates although the law does not require one: that DPO must have no conflicting tasks either. The adopter must designate a DPO who has no conflicting tasks, or take the conflicting tasks away from the DPO.
+
+**When the DPO leaves.** Legal Counsel prepares this step while the DPO is still in office. Executive management decides between two ways:
+
+- **A deputy named in advance:** the stand-in from section 2.3 of the [Data Protection and Privacy Breach Response Procedure](procedure-data-protection-and-privacy-breach-response.md).
+- **An outside officer on contract** (Article 37(6)).
+
+The deputy or the outside officer must meet the same conditions as the DPO: expert knowledge of data protection law and practices (Article 37(5)), independence (Article 38(3)), and no conflict of interests (Article 38(6)). From the day the DPO leaves, this person acts as DPO. The organization publishes the new contact details and communicates them to the supervisory authority (Article 37(7)).
+
+**When the DPO leaves without notice.** This is for the case where the DPO leaves without notice and neither a deputy nor an outside officer is ready.
+
+- Legal Counsel keeps the mailbox and the deadlines of the DPO running, without acting as DPO.
+- Executive management must have an outside officer under contract within two weeks. The paragraph above then applies to this officer.
+- Nobody with a conflict of interests becomes DPO (Article 38(6)).
+
+So the gap has a fixed end. The two weeks are the organization's own limit. Where Article 37(1) requires a DPO, the GDPR has no grace period for such a gap, and the two weeks do not make it lawful. For the notice of a personal data breach during the gap, item 1 of section 2.3 of the [Data Protection and Privacy Breach Response Procedure](procedure-data-protection-and-privacy-breach-response.md) applies.
 
 **Interim executive as another privacy lead (adopter guidance).** Where the law requires no DPO and none is designated, an executive can lead the privacy work in the interim, but not under the title of DPO. Where the law requires a DPO, another title changes nothing: the adopter must designate one. The library's own model keeps the roles separate; an adopter with such an interim privacy lead must do one of the following:
 

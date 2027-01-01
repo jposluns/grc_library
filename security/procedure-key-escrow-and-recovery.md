@@ -2,7 +2,7 @@
 
 **Document Title:** Key Escrow and Recovery Procedure\
 **Document Type:** Procedure\
-**Version:** 2.4.1\
+**Version:** 2.4.2\
 **Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -48,7 +48,7 @@ The category determines the escrow design (for the keys in the category that may
 
 | Control area | Requirement |
 | --- | --- |
-| Storage | Recovery keys escrowed automatically by the endpoint management platform; storage only in its protected store, in the cloud or on-premises identity directory with platform-native protection, never on the device that the key opens. A person's mail keys (S/MIME) need no escrow and no recovery copy; "Mail keys of a person" in section 5 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md) says where they may stay |
+| Storage | Recovery keys escrowed automatically by the endpoint management platform; storage only in its protected store, in the cloud or on-premises identity directory with platform-native protection, never on the device that the key opens. A person's mail keys (S/MIME) need no escrow and no recovery copy; "Mail keys of a person" in section 5 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md) says where they may stay. For the keys of device certificates and user certificates, and for SSH keys, on a managed device, no escrow and no recovery copy is made; if the device is lost or stolen, they are revoked and replaced, never restored ("Device certificates, user certificates, and SSH keys" in section 5 of that policy) |
 | Access | Restricted to a defined administrative role; access logged. The recovery key of a device may be read only by a few named people in that role; each reading is logged, and the log is out of their reach |
 | Change of the recovery key of a device | Within 24 hours after each use, and when one of the people who may read it leaves; a reading counts as a use. The old key of a laptop is destroyed only after the new one is confirmed in the management system, and needs no CISO approval first (section 7.4 of the [Cryptographic Key Operations Procedure](procedure-cryptographic-key-operations.md)). While a legal hold or an investigation is known to apply to the device, the hold and investigation safeguard in Section 8 comes first: the device stays unaltered, and the key that opens it is kept |
 | Backup | Escrow service has its own backup with documented restoration; loss of the escrow service does not lose the key material |
@@ -68,7 +68,7 @@ The category determines the escrow design (for the keys in the category that may
 
 | Control area | Requirement |
 | --- | --- |
-| Storage | HSM-backed, only in the stores that section 5.3 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md) allows; for high-sensitivity keys, such a store that is offline or air-gapped |
+| Storage | HSM-backed, only in the stores that section 5.3 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md) allows; for high-sensitivity keys, such a store that is offline or air-gapped. For the root key of the organization's own certificate authority, the option that the organization picks in section 5.1 of the [Certificate Authority Management Standard](../operations/standard-certificate-authority-management.md) sets the store instead |
 | Key ceremony | Documented ceremony with multiple custodians and observers |
 | Custody | M-of-N split custody (e.g. Shamir secret sharing) where the key material is sensitive enough to warrant it; always for a payment-related key in cleartext that people handle by hand (split knowledge and dual control: PCI DSS v4.0.1, requirement 3.7.6) |
 | Backup | Independent backup ceremony; backups stored in separate physical location with equivalent control posture; a payment-related key in cleartext has the fewest custodians (PCI DSS v4.0.1, 3.6.1.3) and is kept in the fewest places possible (PCI DSS v4.0.1, 3.6.1.4); not applicable to a stateful hash-based signature private key, which must never be backed up (Section 9, item 5); a backup of any other signing private key must meet the conditions in Section 9, item 4 |
