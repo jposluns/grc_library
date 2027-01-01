@@ -8,7 +8,7 @@ Do not edit by hand. Regenerate with `python3 .claude/skills/corpus-management/t
 **Document Title:** Reference-Acquisition Manifest\
 **Document Type:** Guide\
 **Version:** 1.0.1\
-**Date:** 2026-12-31\
+**Date:** 2027-01-01\
 **Owner:** Governance Library Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](../../../../README.md), [`governance/portal.md`](../../../../governance/portal.md)\
@@ -1075,13 +1075,14 @@ without the reference base).
 | Zero Trust for Operational Technology: Activities and Outcomes | v2 (file name), cleared November 18, 2025 | US DoD |  | FREE |
 | Zero Trust PfMO Newsletter | November 2024 | US DoD |  | FREE |
 
-## Legislation (368: 368 free, 0 licensed)
+## Legislation (373: 373 free, 0 licensed)
 
 | Title | Version / edition | Issuer | Upstream URL | Acquisition |
 | --- | --- | --- | --- | --- |
 | Access to Information Act (RSC 1985, c. A-1) | RSC 1985 c. A-1, consolidated: current to 2026-09-03, last amended on 2026-06-14 (Justice Laws PDF) | Canada (Federal) |  | FREE |
 | Access to Information Regulations (SOR/83-507) | Justice Laws consolidation, current to 2026-09-03, last amended 2023-06-23 | Canada (Federal) |  | FREE |
 | ADGM Data Protection Regulations 2021 (Feb-2024 consolidation; SUPERSEDED by Amendment No.1 2025) | ADGM Data Protection Regulations 2021, Feb-2024 consolidation - SUPERSEDED by Amendment No.1 2025 (in force 9 Sep 2025) | United Arab Emirates (ADGM) |  | FREE |
+| Alabama Personal Data Protection Act, House Bill 351 (2026), as enrolled (effective May 1, 2027) | HB351 Enrolled (XDP66ZZ-3), passed by the House on 24 February 2026 and by the Senate on 7 April 2026, Senate amendment concurred in by the House on 7 April 2026 | US | https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB351-enr.pdf | FREE |
 | Alberta Access to Information Act (SA 2024, c. A-1.4; in force 2025-06-11) | SA 2024 c. A-1.4, in force 2025-06-11 | Canada (Alberta) |  | FREE |
 | Alberta Protection of Privacy Act (SA 2024, c. P-28.5; in force 2025-06-11) | SA 2024 c. P-28.5, in force 2025-06-11 | Canada (Alberta) |  | FREE |
 | American Recovery and Reinvestment Act of 2009 (Pub. L. 111-5), including the HITECH Act (Title XIII) |  | US |  | FREE |
@@ -1115,7 +1116,7 @@ without the reference base).
 | California Consumer Privacy Act of 2018, Cal. Civ. Code § 1798.100 et seq., text effective January 1, 2027 (SB 923 update) | effective 01/01/2027, SB 923 update; posted by the agency in December 2026 | US | https://cppa.ca.gov/regulations/pdf/20270101_ccpa_statute.pdf | FREE |
 | California Consumer Privacy Act Regulations (CCPA updates, cybersecurity audits, risk assessments, ADMT, and insurance), 11 CCR Division 6 Chapter 1 (CPPA, final text effective January 1, 2026) | CPPA CCPA Regulations, final consolidated text effective January 1, 2026 (Title 11, Division 6, Chapter 1, sections 7000 to 7304; approved by the Office of Administrative Law 2025-09-22); 103 pages | US | https://cppa.ca.gov/regulations/pdf/ccpa_statute_eff_20260101.pdf | FREE |
 | California Data Broker Registration and Accessible Deletion Mechanism (DROP) Regulations, 11 CCR Division 6 Chapter 3 (CPPA, effective January 1, 2026) | CPPA Text of Regulations, Data Broker Registration and Accessible Deletion Mechanism, effective January 1, 2026 (Title 11, Division 6, Chapter 3, sections 7600 to 7622; Articles 1 to 4); 16 pages | US | https://cppa.ca.gov/regulations/pdf/data_broker_drop_reg.pdf | FREE |
-| California Data Broker Registration and Accessible Deletion Mechanism (DROP) Regulations, 11 CCR Division 6 Chapter 3, text effective January 1, 2027 | effective 1/1/2027; posted by the agency in December 2026 | US | https://cppa.ca.gov/regulations/pdf/data_broker_drop_reg_eff_20270101.pdf | FREE |
+| California Data Broker Registration and Accessible Deletion Mechanism (DROP) Regulations, 11 CCR Division 6 Chapter 3, text effective January 1, 2027 | effective 1/1/2027; the agency's file of 30 December 2026 (PDF metadata) | US | https://cppa.ca.gov/regulations/pdf/data_broker_drop_reg_eff_20270101.pdf | FREE |
 | California Delete Act / Data Broker Registration law, Cal. Civ. Code § 1798.99.80 et seq. (effective January 1, 2026, SB 361 update) | CPPA-published consolidated statute, Data Broker Registry / Delete Act, effective January 1, 2026 (SB 361 update); Cal. Civ. Code sections 1798.99.80 to 1798.99.89; posted cppa.ca.gov December 2025 | US | https://cppa.ca.gov/regulations/pdf/data_broker_reg_delete_act_statute_eff_20260101.pdf | FREE |
 | California Delete Act / Data Broker Registration law, Cal. Civ. Code § 1798.99.80 et seq., text effective January 1, 2027 (AB 883 update) | effective 01/01/2027, AB 883 update; posted by the agency in December 2026 | US | https://cppa.ca.gov/regulations/pdf/data_broker_reg_delete_act_statute_eff_20270101.pdf | FREE |
 | California Employment Regulations Regarding Automated-Decision Systems, 2 CCR 11008 to 11079 (the 21 sections of the change; Civil Rights Council, approved June 27, 2025, effective October 1, 2025) | OAL Matter Number 2025-0515-01: approved and filed June 27, 2025, effective October 1, 2025; later amendments were not checked | US | https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2025/06/Final-Text-regulations-automated-employment-decision-systems.pdf | FREE |
@@ -1127,10 +1128,11 @@ without the reference base).
 | Canada Personal Information Protection and Electronic Documents Act (PIPEDA), S.C. 2000, c. 5 (consolidated) | Justice Laws consolidation, current to 2026-09-21 | Canada | https://laws-lois.justice.gc.ca/eng/acts/P-8.6/ | FREE |
 | Canada Treasury Board Directive on Automated Decision-Making (in force; current text reflects the fourth-review amendments, whose 24 June 2025 to 24 June 2026 compliance transition has ENDED, per the held text sections 1.2.1 and 1.2.2) |  | Canada |  | FREE |
 | Canada's Anti-Spam Legislation (An Act to promote the efficiency and adaptability of the Canadian economy by regulating certain activities that discourage reliance on electronic means of carrying out commercial activities) | S.C. 2010, c. 23 (consolidated, current to 2026-06-17) | Canada |  | FREE |
-| Chile Ley 19.628 sobre proteccion de la vida privada (consolidated 2023-05-09) |  | Chile |  | FREE |
+| Chile Ley 19.628 sobre proteccion de la vida privada (consolidated 2023-05-09, in force until 14 October 2027) |  | Chile |  | FREE |
 | Chile Ley 21.459, delitos informaticos (Budapest Convention), 2022 |  | Chile |  | FREE |
 | Chile Ley 21.663, Ley Marco de Ciberseguridad (consolidated, status 2025-03-01) |  | Chile |  | FREE |
-| Chile Ley 21.719, proteccion de datos personales y crea la Agencia (2024, deferred to 2026-12) |  | Chile |  | FREE |
+| Chile Ley 21.719, proteccion de datos personales y crea la Agencia (2024, in force from 15 October 2027) |  | Chile |  | FREE |
+| Chile Ley 21.855, modifica la Ley 21.719 sobre proteccion de datos personales (2026) | Diario Oficial No. 44.606, 23 November 2026, CVE 2907953 | Chile | https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/23/44606/01/2907953.pdf | FREE |
 | China CAC Provisions on Promoting and Regulating Cross-Border Data Flows (CAC Order No. 16, 22 March 2024), Chinese original | CAC Order No. 16, published and effective 22 March 2024 | China |  | FREE |
 | China Cybersecurity Law of the People's Republic of China (adopted 7 November 2016, amended 28 October 2025), CAC consolidated Chinese text | CAC consolidated Chinese text as amended by the NPC Standing Committee decision of 28 October 2025 (page published 29 December 2025) | China | https://www.cac.gov.cn/2025-12/29/c_1768735112911946.htm | FREE |
 | China Data Security Law (2021), English translation (UNOFFICIAL) |  | China |  | FREE |
@@ -1299,6 +1301,7 @@ without the reference base).
 | HIPAA, 45 CFR Part 164, Security and Privacy | 45 CFR Part 164 in effect; Security Rule strengthening NPRM (published 2025-01-06) not finalized as of 2026-07 | US | https://www.hhs.gov/hipaa/for-professionals/security/hipaa-security-rule-nprm/index.html | FREE |
 | Hong Kong Personal Data (Privacy) Ordinance, Cap. 486 (E.R. 1 of 2013 version) |  | Hong-Kong |  | FREE |
 | Illinois Biometric Information Privacy Act (BIPA), 740 ILCS 14 | As amended through P.A. 103-769 (eff. 2024-08-02) | US |  | FREE |
+| India Digital Personal Data Protection (Removal of Difficulties) Order, 2026 (S.O. 5458(E)) | S.O. 5458(E), dated 5 October 2026; Gazette of India, Extraordinary, Part II, Section 3(ii), No. 5248, 6 October 2026 | India |  | FREE |
 | India Digital Personal Data Protection Act, 2023 (Act 22 of 2023) |  | India |  | FREE |
 | India Digital Personal Data Protection Rules, 2025 (G.S.R. 846(E)) |  | India |  | FREE |
 | India RBI circular Cyber Security Framework in Banks (RBI/2015-16/418, DBS.CO/CSITE/BC.11/33.01.001/2015-16, June 2, 2016), circular body without Annexes 1 to 3 | RBI/2015-16/418, DBS.CO/CSITE/BC.11/33.01.001/2015-16, June 2, 2016 (circular page) | India |  | FREE |
@@ -1313,6 +1316,7 @@ without the reference base).
 | Jordan Personal Data Protection Law No. 24 of 2023 |  | Jordan |  | FREE |
 | Kenya Data Protection (General) Regulations, 2021 (Legal Notice No. 263 of 2021) | Kenya Gazette Supplement No. 236 of 31 December 2021 (Legislative Supplement No. 106); made on 7 December 2021 | Kenya | https://www.odpc.go.ke/wp-content/uploads/2024/03/THE-DATA-PROTECTION-GENERAL-REGULATIONS-2021-1.pdf | FREE |
 | Kenya Data Protection Act, No. 24 of 2019 (consolidated) |  | Kenya |  | FREE |
+| Louisiana Data Privacy Act, Act No. 502 of 2026 (Senate Bill 386), R.S. 51:1780.1 to 51:1780.5 (effective January 1, 2027) | Enrolled Senate Bill No. 386, 2026 Regular Session, ACT No. 502 | US | https://legis.la.gov/legis/ViewDocument.aspx?d=1480202 | FREE |
 | Maine Revised Statutes, Title 10, Chapter 241, Communications with Consumers via Artificial Intelligence (sections 1500-DD and 1500-EE) | Maine Revised Statutes, Title 10, chapter 241, generated 5 October 2026, current through 1 October 2026 (Second Regular Session of the 132nd Maine Legislature) | US | https://legislature.maine.gov/statutes/10/title10ch241.pdf | FREE |
 | Malaysia Personal Data Protection (Amendment) Act 2024, Act A1727 |  | Malaysia |  | FREE |
 | Malaysia Personal Data Protection Act 2010, Act 709 (principal Act, bilingual) |  | Malaysia |  | FREE |
@@ -1339,6 +1343,7 @@ without the reference base).
 | Nova Scotia Freedom of Information and Protection of Privacy Act (SNS 1993, c. 5) | SNS 1993 c. 5, consolidated | Canada (Nova Scotia) |  | FREE |
 | Nova Scotia Personal Health Information Act (SNS 2010, c. 41) | SNS 2010 c. 41, consolidated | Canada (Nova Scotia) |  | FREE |
 | Nunavut Access to Information and Protection of Privacy Act (C.S.Nu., c. A-20), official consolidation | Official consolidation date May 31, 2024 (listed as current consolidated law) | Canada |  | FREE |
+| Oklahoma Senate Bill 546 (2026), Act relating to data privacy, Oklahoma Statutes Title 75A, sections 300 to 320, as enrolled (effective January 1, 2027) | Enrolled Senate Bill No. 546, passed by the House of Representatives on 19 February 2026 and by the Senate on 16 March 2026 | US | https://www.oklegislature.gov/cf_pdf/2025-26%20ENR/SB/SB546%20ENR.PDF | FREE |
 | Oman Personal Data Protection Law, Royal Decree 6/2022 (EN) |  | Oman |  | FREE |
 | Ontario Employment Standards Act, 2000 (S.O. 2000, c. 41), consolidation | e-Laws consolidation period from December 10, 2026; last amendment 2026, c. 13, Sched. 1 | Canada | https://ontario.ca/laws/statute/00e41 | FREE |
 | Ontario Enhancing Digital Security and Trust Act, 2024 (Schedule 1 to Bill 194, the Strengthening Cyber Security and Building Trust in the Public Sector Act, 2024; Bill 194 is S.O. 2024, c. 24) |  | Canada |  | FREE |
@@ -1519,5 +1524,5 @@ without the reference base).
 | WCO Compendium of Authorized Economic Operator Programmes (2020 edition) |  | World Customs Organization |  | FREE |
 | WCO SAFE Framework of Standards (2025 edition) | 2025 edition (dated June 2025, published September 2025); current upstream, confirmed 2026-07-11; 2021 edition retired to .superseded/ | World Customs Organization | https://www.wcoomd.org/-/media/wco/public/global/pdf/topics/facilitation/instruments-and-tools/tools/safe-package/safe-framework-2025_en.pdf | FREE |
 
-**Total: 1454 sources (1052 free, 402 licensed).**
+**Total: 1459 sources (1057 free, 402 licensed).**
 

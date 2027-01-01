@@ -10521,8 +10521,9 @@ FOR_AI_LABEL_INSTRUMENTS = {
         "regulators).",
     }),
     "South Korea": frozenset({
-        ", Framework Act on AI (AI Basic Act, Law No. 20676 as amended by Law No. 21311, most "
-        "of it in force since 22 January 2026 and all of it since 21 July 2026).",
+        ", Framework Act on AI (AI Basic Act, Law No. 20676 as amended by Law No. 21065 and "
+        "Law No. 21311, most of it in force since 22 January 2026 and all of it since 21 July "
+        "2026).",
     }),
     "United States, Illinois": frozenset({
         ", AI in employment (HB 3773 / Public Act 103-0804), effective 1 January 2026.",

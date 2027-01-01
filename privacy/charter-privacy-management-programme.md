@@ -2,7 +2,7 @@
 
 **Document Title:** Privacy Management Programme Charter\
 **Document Type:** Charter\
-**Version:** 1.8.0\
+**Version:** 1.8.1\
 **Date:** 2027-01-01\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
@@ -201,7 +201,7 @@ This list takes in the trigger events of Step 1 of the [Privacy Impact and Cross
 | **European Union** | GDPR: Regulation (EU) 2016/679 | Lawful basis (Article 6); rights of data subjects (Chapter III); records (Article 30); breach notification to the supervisory authority without undue delay and, where feasible, within 72 hours of becoming aware, unless a risk is unlikely (Article 33), and to the people concerned where a high risk is likely (Article 34); impact assessments (Article 35); transfers (Chapter V). See [`privacy/jurisdictions/annex-privacy-european-union.md`](jurisdictions/annex-privacy-european-union.md). |
 | **Canada (Federal)** | PIPEDA: Personal Information Protection and Electronic Documents Act | Consent, purpose limitation, accountability. Breach of security safeguards (s. 10.1): report to the Privacy Commissioner of Canada where it is reasonable in the circumstances to believe the breach creates a real risk of significant harm to an individual. Unless otherwise prohibited by law, also notify each affected individual for whom that belief holds. See [`privacy/jurisdictions/annex-privacy-canada.md`](jurisdictions/annex-privacy-canada.md) for timing, content, and record-keeping. |
 | **Quebec (Provincial)** | Act respecting the protection of personal information in the private sector (CQLR c. P-39.1), as amended by Law 25 (S.Q. 2021, c. 25) | Person in charge of the protection of personal information mandatory (s. 3.1); privacy impact assessments; prompt breach notification to the Commission d'accès à l'information (CAI) where an incident presents a risk of serious injury, and notice to the persons concerned (s. 3.5; the exception is in section 6.1 of the [Security Incident Response Procedure](../security/procedure-security-incident-response.md)); a register of confidentiality incidents (s. 3.8); data subject rights. |
-| **United States** | Applicable state breach notification and sector-specific laws | Breach notification timelines vary by state. Refer to the breach notification law of each state concerned. |
+| **United States** | Applicable state breach notification and sector-specific laws | Breach notification timelines vary by state. Refer to the breach notification law of each state concerned. For Colorado (30 days), see "Breach notice" in [`privacy/jurisdictions/annex-privacy-united-states.md`](jurisdictions/annex-privacy-united-states.md#state-laws); for a state whose breach law that annex does not describe, ask Legal Counsel. |
 | **United Kingdom** | UK GDPR / Data Protection Act 2018 | Lawful basis for processing; data subject rights; breach notification to the Information Commission without undue delay and, where feasible, within 72 hours of becoming aware; international transfer mechanisms. |
 | **Latin America** | National privacy laws by jurisdiction (including Brazil LGPD and others) | Jurisdiction-specific requirements apply. Refer to the Global Regulatory Applicability Register and Regional Annexes. |
 
