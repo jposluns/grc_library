@@ -1,4 +1,4 @@
-/* baseline.css 1.22.0: the shared stylesheet of the sites that use this template (the Atrium direction).
+/* baseline.css 1.23.0: the shared stylesheet of the sites that use this template (the Atrium direction).
    Newsreader for text and headings, Public Sans for labels and navigation, JetBrains Mono for code,
    Dancing Script for the signature; the fonts are declared in fonts.css.
    Scale: perfect fourth (1.333) on a 1.1875rem base. From 1.17.0, H2 sections and adjacent bands gain separator
@@ -255,14 +255,16 @@ a:hover { color: var(--link-hover); text-decoration-color: currentColor; }
 .region p { margin: 0 0 1.1rem; }
 .region p:last-child { margin-bottom: 0; }
 
-/* Index lists: 2 columns, serif title, mono count or type at the right, no rules. From 1.22.0 a column is at least
-   16rem wide, and 19rem in a plain .plan, where the notes are texts; so a list beside a rail takes fewer. The title has at
-   least 10rem, and a long note wraps, its lines at the right edge. In the narrowest column a note has room for a word of 16 letters in a plain .plan,
-   and of 10 letters in the 2 others. */
+/* Index lists: 2 columns, serif title, mono count or type at the right, no rules. From 1.22.0 a column has a
+   least width: 19rem in a plain .plan, where the notes are texts, and 14.5rem in the 2 others (16rem in 1.22.0), so that 2 fit beside a rail
+   on a window of 1024 px. The title has at least 10rem, in the 2 others 8.5rem, and a long note wraps, its lines at the right edge. In the narrowest
+   column a note has room for a word of 16 letters in a plain .plan, and of 10 letters in the 2 others. */
 .plan { list-style: none; margin: 0; padding: 0; columns: 19rem 2; column-gap: 3rem; }
-.plan.described { columns: 16rem 2; }
-.plan.three { columns: 16rem 3; column-gap: 2.5rem; }
+.plan.described { columns: 14.5rem 2; }
+.plan.three { columns: 14.5rem 3; column-gap: 2.5rem; }
 .plan li { break-inside: avoid; padding: 0.3rem 0; display: grid; grid-template-columns: minmax(min(10rem, 100%), 1fr) fit-content(45%); gap: 1rem; align-items: baseline; }
+/* :where, so that the rule for a phone below still wins. */
+.plan:where(.three, .described) li { grid-template-columns: minmax(min(8.5rem, 100%), 1fr) fit-content(45%); }
 .plan li a { text-decoration: none; color: var(--text); }
 .plan li a:hover { color: var(--link-hover); }
 .plan li .n, .plan li .t { font: 400 0.82rem/1.8 "JetBrains Mono", ui-monospace, monospace; color: var(--text-muted); font-variant-numeric: lining-nums tabular-nums; white-space: normal; text-align: end; }
@@ -1267,7 +1269,7 @@ mark.marker { color: inherit; padding: 0 0.08em; background: linear-gradient(tra
   .hero { grid-template-columns: minmax(0, 1fr) clamp(9rem, 24vw, 13rem); column-gap: 2rem; padding: 1rem 0 2.2rem; }
   .hero { padding-right: 0; }
   .statement { font-size: clamp(2.4rem, 98cqw / var(--sw), 3.2rem); }
-  .plan.three { columns: 16rem 2; }
+  .plan.three { columns: 14.5rem 2; }
   .entries { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: 0.8rem 0; }
   :is(.doc, .doc > section, .doc > article) > .next { grid-column: 1; }
 }
