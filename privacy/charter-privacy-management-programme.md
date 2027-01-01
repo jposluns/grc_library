@@ -2,8 +2,8 @@
 
 **Document Title:** Privacy Management Programme Charter\
 **Document Type:** Charter\
-**Version:** 1.7.0\
-**Date:** 2026-12-31\
+**Version:** 1.8.0\
+**Date:** 2027-01-01\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](procedure-privacy-impact-and-cross-border-transfer.md), [`compliance/register-global-regulatory-applicability.md`](../compliance/register-global-regulatory-applicability.md)\
@@ -29,7 +29,7 @@ This charter establishes the Privacy Management Programme: the organizational st
 ## Scope
 
 1. Applies to all personal data processed by the organization, including employee data, customer data, supplier data, and partner data.
-2. Applies across all jurisdictions where the organization operates or where its data subjects reside; the applicable regimes are those identified in [`compliance/register-global-regulatory-applicability.md`](../compliance/register-global-regulatory-applicability.md). *[define your jurisdictions and their primary statutes here, for example Canada (PIPEDA and Quebec Law 25) or the United Kingdom (UK GDPR / Data Protection Act 2018)]*
+2. Applies across all jurisdictions where the organization operates or where its data subjects are or reside; the applicable regimes are those identified in [`compliance/register-global-regulatory-applicability.md`](../compliance/register-global-regulatory-applicability.md). *[define your jurisdictions and their primary statutes here, for example Canada (PIPEDA and Quebec Law 25) or the United Kingdom (UK GDPR / Data Protection Act 2018)]*
 3. Applies to all employees, contractors, and third parties who process personal data on behalf of the organization.
 
 ---
@@ -47,7 +47,7 @@ The following roles hold defined accountability within the Privacy Management Pr
 | **Legal Counsel** | Decides on breach notices, as "Data breach response" below says. Advises on other regulatory notification obligations and on dealings with authorities; reviews Data Processing Agreement (DPA) documentation. |
 | **Human Resources** | Manages employee personal data; ensures that HR data processing complies with applicable employment privacy law. |
 
-> **Adopter note:** This library's model keeps the CIO and DPO roles separate. Where an adopter has not yet designated a formal DPO and an executive (commonly the CIO) holds the responsibilities in the interim, see the DPO independence and conflict-of-interest section below for the constraints such an arrangement creates and the mitigations the adopter must apply.
+> **Adopter note:** This library's model keeps the CIO and DPO roles separate. Where an adopter has not yet designated a formal DPO and an executive (commonly the CIO) leads the privacy work in the interim, see the DPO independence and conflict-of-interest section below. It says when this is not allowed and, where it is, what the adopter must do.
 
 ### DPO independence and conflict of interest (GDPR Articles 38(3) and 38(6))
 
@@ -87,21 +87,23 @@ This list is not exhaustive; the test is whether the secondary role results in t
 | The DPO is bound by secrecy or confidentiality concerning the tasks, in accordance with Union or Member State law | Article 38(5) |
 | The DPO informs and advises, monitors compliance, advises on impact assessments where requested and monitors them, cooperates with the supervisory authority, and is its contact point | Article 39(1) |
 
-**Interim executive-as-DPO arrangements: known conflict (adopter guidance).** Where an adopter operates an interim arrangement in which an executive who determines the purposes and means of processing (commonly the CIO) also holds the DPO responsibilities, an Article 38(6) conflict arises: the same officer determines purposes and means of IT processing AND advises on its privacy compliance. The library's own model keeps the roles separate; an adopter operating such an interim arrangement must either:
+**Interim executive as DPO: not allowed (GDPR and UK GDPR).** Where an executive who determines the purposes and means of processing (commonly the CIO) also acts as the DPO, even for a short time, the same person decides on the processing and checks it. Article 38(6) does not allow this conflict of interests, and neither mitigation controls nor an exemption analysis ends it. The same rule applies to a DPO whom the organization designates although the law does not require one: that DPO must have no conflicting tasks either. The adopter must designate a DPO who has no conflicting tasks, or take the conflicting tasks away from the DPO.
 
-1. **Designate a formal DPO** (the preferred path; the formal designation triggers Article 37-39 protections and resolves the Article 38(6) conflict);
+**Interim executive as another privacy lead (adopter guidance).** Where the law requires no DPO and none is designated, an executive can lead the privacy work in the interim, but not under the title of DPO. Where the law requires a DPO, another title changes nothing: the adopter must designate one. The library's own model keeps the roles separate; an adopter with such an interim privacy lead must do one of the following:
+
+1. **Designate a formal DPO** who has no conflicting tasks (the preferred path; Articles 37 to 39 then apply);
 2. **Implement mitigation controls** while the interim arrangement persists, naming each control to the supervisory authority in any DPIA, ROPA, or Article 36 prior consultation; OR
 3. **Document the formal exemption analysis** if Article 37(1) thresholds are not met (most organizations operating at any non-trivial scale will not qualify for exemption).
 
-**Mitigation controls for the interim arrangement** (operational only, not a substitute for formal designation):
+**Mitigation controls for the interim arrangement** (only for a privacy lead who is not the DPO; operational only, not a substitute for formal designation):
 
 | Control | Purpose |
 |---|---|
-| Independent privacy-decision escalation path: the interim role-holder's privacy advice is reviewed by Legal Counsel and the audit committee before any decision that would be vetoed by IT-operations interests | Mitigates Article 38(3) instruction-on-tasks risk |
-| Documented separation of "acting in operations capacity" vs "acting in the DPO capacity" in meeting minutes, sign-offs, and supervisory-authority communications | Mitigates Article 38(6) role-blending risk |
-| External privacy counsel retained on standing brief for any matter where the executive's operations interest and DPO advice would diverge | Provides arms-length advice channel |
+| Independent privacy-decision escalation path: the interim role-holder's privacy advice is reviewed by Legal Counsel and the audit committee before any decision that would be vetoed by IT-operations interests | Mitigates the risk of instructions on privacy tasks |
+| Documented separation of "acting in operations capacity" vs "acting in the privacy lead capacity" in meeting minutes, sign-offs, and supervisory-authority communications | Mitigates role-blending risk |
+| External privacy counsel retained on standing brief for any matter where the executive's operations interest and privacy advice would diverge | Provides arms-length advice channel |
 | Annual independent review of the interim arrangement's effectiveness, with a documented decision to renew or replace the arrangement | Maintains discipline against indefinite reliance on the interim arrangement |
-| Public statement in the privacy notice that the interim arrangement is in place and time-bounded; the ROPA, which is not public, notes it beside the contact details of the DPO | Transparency to data subjects and supervisory authorities |
+| Public statement in the privacy notice that the interim arrangement is in place and time-bounded, and that the executive is not a DPO; the ROPA, which is not public, records the interim privacy lead, and that there is no DPO, in the field for the DPO | Transparency to data subjects and supervisory authorities |
 
 **Cross-regime independence equivalents.**
 
@@ -199,7 +201,7 @@ This list takes in the trigger events of Step 1 of the [Privacy Impact and Cross
 | **European Union** | GDPR: Regulation (EU) 2016/679 | Lawful basis (Article 6); rights of data subjects (Chapter III); records (Article 30); breach notification to the supervisory authority without undue delay and, where feasible, within 72 hours of becoming aware, unless a risk is unlikely (Article 33), and to the people concerned where a high risk is likely (Article 34); impact assessments (Article 35); transfers (Chapter V). See [`privacy/jurisdictions/annex-privacy-european-union.md`](jurisdictions/annex-privacy-european-union.md). |
 | **Canada (Federal)** | PIPEDA: Personal Information Protection and Electronic Documents Act | Consent, purpose limitation, accountability. Breach of security safeguards (s. 10.1): report to the Privacy Commissioner of Canada where it is reasonable in the circumstances to believe the breach creates a real risk of significant harm to an individual. Unless otherwise prohibited by law, also notify each affected individual for whom that belief holds. See [`privacy/jurisdictions/annex-privacy-canada.md`](jurisdictions/annex-privacy-canada.md) for timing, content, and record-keeping. |
 | **Quebec (Provincial)** | Act respecting the protection of personal information in the private sector (CQLR c. P-39.1), as amended by Law 25 (S.Q. 2021, c. 25) | Person in charge of the protection of personal information mandatory (s. 3.1); privacy impact assessments; prompt breach notification to the Commission d'accès à l'information (CAI) where an incident presents a risk of serious injury, and notice to the persons concerned (s. 3.5; the exception is in section 6.1 of the [Security Incident Response Procedure](../security/procedure-security-incident-response.md)); a register of confidentiality incidents (s. 3.8); data subject rights. |
-| **United States** | Applicable state breach notification and sector-specific laws | Breach notification timelines vary by state. Refer to the Global Regulatory Applicability Register for current state-level obligations. |
+| **United States** | Applicable state breach notification and sector-specific laws | Breach notification timelines vary by state. Refer to the breach notification law of each state concerned. |
 | **United Kingdom** | UK GDPR / Data Protection Act 2018 | Lawful basis for processing; data subject rights; breach notification to the Information Commission without undue delay and, where feasible, within 72 hours of becoming aware; international transfer mechanisms. |
 | **Latin America** | National privacy laws by jurisdiction (including Brazil LGPD and others) | Jurisdiction-specific requirements apply. Refer to the Global Regulatory Applicability Register and Regional Annexes. |
 

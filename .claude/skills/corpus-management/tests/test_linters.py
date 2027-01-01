@@ -49586,7 +49586,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         lint-document-control-codes.py OWN F eb400222d37c66dfc435cb9d56e62f725c706083d446d7db07ad88038d5f9103
         lint-document-date-staleness.py CWD F 9dd38c4d0f9f23ee3d2a97a06c77d74696357b069916b7e5c280f445b224308d
         lint-document-iso-annex-a.py OWN F 2013f08f6a062b91ac609daf092fee9c3021538155ed3442e82dcfa4298cfdd9
-        lint-external-link-domains.py CWD F 1aeb29c319b9d21067ae768e23a32047bed0d750e9e3af91ab80ec3222982d7f
+        lint-external-link-domains.py CWD F d59f8012c12a987d819d370c2c230c7ae873fbabee55c4381e829c08bc396d0d
         lint-filename-title-alignment.py ROOT F 425af063d16a333f1ae02a1b2f7afbd6cf867e4aaae3bd8ee659603f1851b58d
         lint-fleet-byte-binding.py OWN F 0fff028bac5299d27c9dfbfb5632ad8896d6bb95fc553cb1550a995b9ec9f127
         lint-fleet-install-route.py OWN F 76001ebf2bb65d1a0962670a6bcccb3d45fa2771ecf4991427f2b8b2951ffdbe
@@ -49674,7 +49674,7 @@ class ExplicitPathCliInventoryTests(unittest.TestCase):
         safe_fs.py PASSIVE F 13c29f1625ffc04ba289a42a2ba241e2d68a77c9420b114f2a96e58c4b5ad35a
         scan-publication-instruction-content.py OWN F f152776887b7a267a4d75fdae8fdb843ab7ab8a4157aa5dcabceea080d39c514
         skill-verdict-fields.json DATA F 3a9c5b89ed3acc1a7bdbda02b5630379c1ef016fc58b34e4338a485ad3fd4cb8
-        standards-currency-unpinned-baseline.json DATA F 90fcf05ace7f2d3bce48dd5d0bb0d57850304f07d82746870a0a599eae6d5e07
+        standards-currency-unpinned-baseline.json DATA F 54a24b20137d2f90965a69491a56cc9179c8013ad11977a49e3f9d9538d5d95c
         suggest-listing-surfaces.py SKIP F 96527c70ac8dedfbda5a8970c938cb72881f13be9748f0aa3385915d436e3608
         sweep-preflight-exemptions.json DATA F 2c11643eb1082a34c9d2cafed9cf04c6481c3e8322a44f426aa0f55729ad75df
         sweep-preflight-scanner.py NO_FS F 22a025bad915a751523243a6a0dad85e47e97e242368f8ed9b7d8a3a36b6f580

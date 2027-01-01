@@ -2,11 +2,11 @@
 
 **Document Title:** Security Disciplinary Process Procedure\
 **Document Type:** Procedure\
-**Version:** 1.0.6\
-**Date:** 2026-09-24\
+**Version:** 1.0.8\
+**Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
-**Related Documents:** [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`security/standard-personnel-security-screening.md`](standard-personnel-security-screening.md), [`security/procedure-onboarding-and-offboarding.md`](procedure-onboarding-and-offboarding.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../compliance/policy-legal-and-regulatory-compliance.md)\
+**Related Documents:** [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md), [`security/standard-personnel-security-screening.md`](standard-personnel-security-screening.md), [`security/procedure-onboarding-and-offboarding.md`](procedure-onboarding-and-offboarding.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../compliance/policy-legal-and-regulatory-compliance.md), [`governance/procedure-whistleblower-and-incident-reporting.md`](../governance/procedure-whistleblower-and-incident-reporting.md)\
 **Classification:** Public\
 **Category:** Information Security\
 **Review Frequency:** Annual and upon material HR, legal, or regulatory change\
@@ -63,6 +63,7 @@ Security violations are classified by severity:
 - Whether a violation occurred.
 - Preliminary severity classification.
 - Whether immediate access suspension is required to protect systems or evidence.
+- Before any measure, whether the act was a report or public disclosure that section 2 of the [Whistleblower and Incident Reporting Procedure](../governance/procedure-whistleblower-and-incident-reporting.md#2-whistleblower-protections) protects (Directive (EU) 2019/1937, Articles 15(1) and 21(2)). While that protection lasts, no measure is taken for the report or disclosure itself, and no access is suspended because of it (section 2.4). The same holds for the way the person got the information, unless that was a criminal offence in its own right (Article 21(3)). Anyone whom the report names takes no part in any step of this procedure, and the person who acts under section 1.1 of that procedure does their tasks or gives them to an impartial person. Section 2 there also says who can end the protection and how the identity of the reporter stays confidential.
 
 2.4 Immediate access suspension does not constitute a disciplinary action and must be communicated as a precautionary measure.
 

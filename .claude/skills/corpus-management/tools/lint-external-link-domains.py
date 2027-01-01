@@ -189,6 +189,7 @@ ALLOW_LIST = {
     "osfi-bsif.gc.ca",  # Office of the Superintendent of Financial Institutions Canada (Guideline E-23)
     "ola.org",  # Legislative Assembly of Ontario (Bill 194 / Enhancing Digital Security and Trust Act)
     "dgc-cgn.org",  # Digital Governance Council / DGSI (CAN/DGSI 101:2025)
+    "ccn-scc.ca",  # Standards Council of Canada, standards database (CAN/DGSI 101:2025)
     "industry.gov.au",  # Australia Department of Industry, Science and Resources (National AI Plan, AI Ethics Principles, Voluntary AI Safety Standard)
     "ai.gov.au",  # Australia National AI Centre (Guidance for AI Adoption)
     "pdp.gov.my",  # Malaysia Personal Data Protection Department (PDPA)

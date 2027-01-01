@@ -2,8 +2,8 @@
 
 **Document Title:** Compliance Domain README\
 **Document Type:** Register\
-**Version:** 1.7.0\
-**Date:** 2026-12-30\
+**Version:** 1.7.1\
+**Date:** 2027-01-01\
 **Owner:** Chief Compliance Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`README.md`](../README.md), [`governance/register-document-index-and-classification.md`](../governance/register-document-index-and-classification.md), [`compliance/policy-compliance-and-audit-management.md`](policy-compliance-and-audit-management.md), [`compliance/logistics/README.md`](logistics/README.md), [`compliance/financial-services/README.md`](financial-services/README.md), [`compliance/healthcare/README.md`](healthcare/README.md), [`compliance/energy-and-utilities/README.md`](energy-and-utilities/README.md), [`compliance/telecommunications/README.md`](telecommunications/README.md), [`compliance/public-sector/README.md`](public-sector/README.md)\
@@ -62,7 +62,7 @@ Cross-sector horizontal regulations that span multiple industries (for example, 
 | Sector | Path | Coverage |
 | --- | --- | --- |
 | Logistics | [`compliance/logistics/`](logistics/) | Transportation, warehousing, freight forwarding, customs brokerage; trusted-trader programmes (BASC, CTPAT, PIP, UK AEO). |
-| Financial Services | [`compliance/financial-services/`](financial-services/) | Banks, investment firms, insurers, payment institutions, financial-market infrastructures; DORA (EU), SOX (US). |
+| Financial Services | [`compliance/financial-services/`](financial-services/) | Banks, investment firms, insurers, payment institutions, financial-market infrastructures; DORA (EU), SOX (US). Also any organization that handles payment card data, or could affect its security (PCI DSS). |
 | Healthcare | [`compliance/healthcare/`](healthcare/) | Healthcare providers, payers, medical-device manufacturers, healthcare technology platforms. |
 | Energy and Utilities | [`compliance/energy-and-utilities/`](energy-and-utilities/) | Electricity, gas, water, district heating, renewable-energy operators; ICS/OT-centric regulations. |
 | Telecommunications | [`compliance/telecommunications/`](telecommunications/) | Telecom network operators, ISPs, internet exchange points, electronic communications service providers. |

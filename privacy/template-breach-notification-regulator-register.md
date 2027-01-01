@@ -2,8 +2,8 @@
 
 **Document Title:** Breach Notification Regulator Register Template\
 **Document Type:** Template\
-**Version:** 1.2.0\
-**Date:** 2026-12-31\
+**Version:** 1.2.1\
+**Date:** 2027-01-01\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/procedure-data-protection-and-privacy-breach-response.md`](procedure-data-protection-and-privacy-breach-response.md), [`compliance/register-global-regulatory-applicability.md`](../compliance/register-global-regulatory-applicability.md), [`privacy/template-record-of-processing-activities.md`](template-record-of-processing-activities.md), [`privacy/charter-privacy-management-programme.md`](charter-privacy-management-programme.md), [`governance/register-role-authority.md`](../governance/register-role-authority.md)\
@@ -30,7 +30,7 @@ A populated register reflects the organization's regulatory footprint; complete 
 
 ## Scope
 
-This register covers every breach-notification regime that applies to the organization's processing, determined by its establishments, the residence of the data subjects whose personal data it processes, and any sector-specific or contractual notification obligations. The applicable regimes are *[adopter-defined]* and are derived from the organization's [global regulatory applicability register](../compliance/register-global-regulatory-applicability.md).
+This register covers every breach-notification regime that applies to the organization's processing, determined by its establishments, the places where the data subjects whose personal data it processes are or reside, and any sector-specific or contractual notification obligations. The applicable regimes are *[adopter-defined]* and are derived from the organization's [global regulatory applicability register](../compliance/register-global-regulatory-applicability.md).
 
 This register is the per-regulator obligations record. It does not replace the [breach-response procedure](procedure-data-protection-and-privacy-breach-response.md), which governs detection, containment, the per-breach notifiability assessment, notification content, and recordkeeping; this register is the reference the procedure's notification-assessment step consults to determine deadlines and the controlling (strictest) requirement.
 
