@@ -2,7 +2,7 @@
 
 **Document Title:** Security Quick Reference\
 **Document Type:** Standard\
-**Version:** 3.3.2\
+**Version:** 3.3.3\
 **Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Officer\
@@ -186,7 +186,7 @@ These are mandatory SLAs, not targets. Critical findings trigger immediate alert
 | Encrypting data in transit | TLS 1.3 (or stronger), or SSH 2.0 (or stronger) or IPsec as the In Transit row in section 4 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets | TLS 1.2, TLS 1.1, TLS 1.0, SSL anything |
 | Hashing for integrity | SHA-512, BLAKE2b-512 (an externally mandated digest format keeps its own algorithm for interoperability only, per the Encryption and Key Management Policy) | MD5, SHA-1 |
 | Hashing passwords | Argon2id (preferred), scrypt or PBKDF2-HMAC (SHA-512 or SHA-256), each only under the conditions and minimum parameters in the Password-based encryption row of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md), section 6 | bcrypt in new systems, and in existing systems after the deadline in that row; PBKDF2 with SHA-1; MD5, SHA-1, SHA-256 or any other general-purpose hash used alone, salted or not; plain text |
-| Asymmetric encryption | New keys and certificates: RSA-4096, EC P-384 or stronger. RSA-2048 and EC P-256 already in use stay until they are retired, as section 6 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets | New keys and certificates below RSA-4096 or EC P-384 |
+| Asymmetric encryption | New keys and certificates: RSA-4096, EC P-384 or stronger. New P-256 or Ed25519 keys only where a device chip or a program offers nothing stronger, each exception written down by name with an end date. Under an exception, Ed25519 is used for signatures only, not for certificates, and only in a module whose validation covers it. Every P-256 and Ed25519 key is replaced by 31 December 2027, unless a written risk decision says otherwise. P-256 or Ed25519 may stay as the classical half of an approved hybrid: P-256 with ML-KEM or ML-DSA, Ed25519 only for signatures, with ML-DSA. X25519 stays allowed only as the classical half of an approved hybrid key exchange with ML-KEM. RSA-2048 already in use stays until it is retired. Section 6 of the [Encryption and Key Management Policy](../security/policy-encryption-and-key-management.md) sets all of this | New keys and certificates below RSA-4096 or EC P-384, Ed25519 included, apart from the exceptions and hybrids named here |
 | Key exchange | ECDHE (approved protocols: [Approved Key-Agreement Protocols Register](../security/register-approved-key-agreement-protocols.md)) | Static RSA key exchange; finite-field Diffie-Hellman (DH, DHE) |
 | Signing certificates | SHA-256 RSA or ECDSA | SHA-1 |
 

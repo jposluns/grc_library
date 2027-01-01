@@ -2,8 +2,8 @@
 
 **Document Title:** IT Onboarding and Offboarding Procedure\
 **Document Type:** Procedure\
-**Version:** 2.1.1\
-**Date:** 2026-12-31\
+**Version:** 2.1.2\
+**Date:** 2027-01-01\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/policy-byod.md`](policy-byod.md), [`security/policy-acceptable-use.md`](policy-acceptable-use.md), [`security/standard-privileged-access-management.md`](standard-privileged-access-management.md), [`security/standard-authentication-and-password-management.md`](standard-authentication-and-password-management.md), [`security/standard-personnel-security-screening.md`](standard-personnel-security-screening.md), [`operations/procedure-endpoint-management-and-device-compliance.md`](../operations/procedure-endpoint-management-and-device-compliance.md), [`compliance/procedure-capa.md`](../compliance/procedure-capa.md)\
@@ -33,6 +33,8 @@ This procedure supports the Information Security Policy and aligns to ISO/IEC 27
 2.3 It applies regardless of whether personnel are onboarded or offboarded locally or remotely, and regardless of whether access is to on-premises, cloud, or hybrid systems.
 
 2.4 Physical access (key cards, building access) is subject to separate facilities management processes but is included in the deprovisioning checklist in Section 11 to ensure that coordinated revocation takes place.
+
+2.5 When the Data Protection Officer (DPO) leaves, "When the DPO leaves" in the [Privacy Management Programme Charter](../privacy/charter-privacy-management-programme.md) applies too. If the DPO leaves without notice and nobody is ready to act as DPO, "When the DPO leaves without notice" there applies.
 
 ---
 

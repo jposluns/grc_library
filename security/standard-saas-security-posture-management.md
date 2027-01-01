@@ -2,8 +2,8 @@
 
 **Document Title:** SaaS Security Posture Management Standard\
 **Document Type:** Standard\
-**Version:** 1.2.0\
-**Date:** 2026-12-31\
+**Version:** 1.2.1\
+**Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/policy-identity-and-access-management.md`](policy-identity-and-access-management.md), [`security/standard-data-classification-and-handling.md`](standard-data-classification-and-handling.md), [`security/standard-data-loss-prevention.md`](standard-data-loss-prevention.md), [`operations/standard-cloud-security-configuration-baseline.md`](../operations/standard-cloud-security-configuration-baseline.md), [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](../supply-chain/standard-supplier-security-and-privacy-assurance.md), [`supply-chain/procedure-supplier-ongoing-monitoring.md`](../supply-chain/procedure-supplier-ongoing-monitoring.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md), [`security/policy-byod.md`](policy-byod.md)\
@@ -62,7 +62,7 @@ Each Tier 1 (mission critical) and Tier 2 (important) SaaS application has a doc
 | Anomaly detection | SaaS-native detection (impossible travel, suspicious access, mass-download) enabled and routed to the SOC |
 | Data residency | Data residency selected per organization policy where the SaaS supports the choice |
 | API and integration | Documented integrations; OAuth scope minimization; webhook validation |
-| Encryption | Encryption at rest enabled by default; encryption in transit enforced; customer-managed keys where the SaaS supports and the risk model requires |
+| Encryption | Encryption at rest enabled by default; encryption in transit enforced; customer-managed keys where the SaaS supports and the risk model requires; for Restricted data, the key is stored as "Keys for Restricted data" in section 5.3 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md) sets |
 | Backup and recovery | Native backup, retention, and restore tested; export capability validated |
 | Mobile and unmanaged-device access | Conditional access must enforce the BYOD Policy's route-specific application, identity and device-compliance requirements; MAM access must remain limited to cloud productivity |
 | Network restrictions | IP-allow-list applied where the SaaS supports it and the use case justifies it |

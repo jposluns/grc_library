@@ -2,8 +2,8 @@
 
 **Document Title:** Endpoint Hardening Standard\
 **Document Type:** Standard\
-**Version:** 1.3.2\
-**Date:** 2026-12-31\
+**Version:** 1.3.3\
+**Date:** 2027-01-01\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`security/policy-information-security.md`](policy-information-security.md), [`security/policy-byod.md`](policy-byod.md), [`security/standard-authentication-and-password-management.md`](standard-authentication-and-password-management.md), [`security/standard-data-loss-prevention.md`](standard-data-loss-prevention.md), [`security/standard-data-classification-and-handling.md`](standard-data-classification-and-handling.md), [`security/standard-remote-working-security.md`](standard-remote-working-security.md), [`security/procedure-vulnerability-management.md`](procedure-vulnerability-management.md), [`security/framework-zero-trust-architecture.md`](framework-zero-trust-architecture.md), [`operations/procedure-endpoint-management-and-device-compliance.md`](../operations/procedure-endpoint-management-and-device-compliance.md), [`operations/procedure-patch-management.md`](../operations/procedure-patch-management.md), [`operations/procedure-media-handling-and-transport.md`](../operations/procedure-media-handling-and-transport.md)\
@@ -56,7 +56,7 @@ It does not cover servers, network appliances, IoT or OT devices, or container h
 | --- | --- |
 | Secure boot | Enabled and enforced on every managed device |
 | Firmware integrity | Firmware updates managed centrally; firmware-level passwords set where the platform supports it |
-| Trusted Platform Module or Secure Enclave | Enabled and used for credential storage, disk encryption, and platform attestation |
+| Trusted Platform Module or Secure Enclave | Enabled and used for credential storage, disk encryption, and platform attestation. The keys of device certificates and user certificates, and SSH keys, may stay on the device only in this chip, as "Device certificates, user certificates, and SSH keys" in section 5 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md) sets |
 | Disk encryption | Full-disk encryption enabled; key escrow integrated with the endpoint management platform |
 | Endpoint attestation | Device posture attested at sign-in; non-compliant attestation blocks access per the zero trust framework |
 | Hypervisor-based protections | Enabled where the OS supports memory-integrity and credential-isolation protections (e.g. virtualization-based security) |
@@ -143,7 +143,7 @@ Devices used to administer production environments meet a stricter baseline.
 | Local administrator scope | Developer admin rights scoped to the local machine; not to network shares or central systems |
 | Container and virtualization | Permitted; configured per the platform's secure defaults |
 | AI coding assistant | Per the AI coding assistant security guideline; rules and allow-lists applied |
-| Code repository access | Federated identity; SSH keys hardware-backed where the platform supports it |
+| Code repository access | Federated identity; an SSH key may stay on the workstation only where it is made there, is kept in its security chip, and cannot be copied out. A workstation without such a chip does not qualify. If the workstation is lost or stolen, the key is revoked and replaced, never restored ("Device certificates, user certificates, and SSH keys" in section 5 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md)) |
 | Local secrets | Prohibited; secrets accessed from the secrets management service |
 | Source-of-truth IDE configuration | Provided where it materially improves baseline posture; bring-your-own IDE permitted within the secure-development standard |
 | Telemetry | Developer-tool telemetry routed per the privacy notice |
