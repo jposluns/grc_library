@@ -609,7 +609,7 @@ without the reference base).
 | TOGAF Standard, 10th Edition, Enterprise Architecture Capability and Governance | 10th Edition (C220) | The Open Group |  | LICENSED |
 | TOGAF Standard, 10th Edition, Introduction and Core Concepts | 10th Edition (C220) | The Open Group |  | LICENSED |
 
-## Frameworks (461: 422 free, 39 licensed)
+## Frameworks (463: 424 free, 39 licensed)
 
 | Title | Version / edition | Issuer | Upstream URL | Acquisition |
 | --- | --- | --- | --- | --- |
@@ -645,6 +645,7 @@ without the reference base).
 | Brazil ANPD Guia orientativo: Cookies e protecao de dados pessoais (Versao 1.0, October 2022) | Guia orientativo Cookies e protecao de dados pessoais, Versao 1.0, publicacao digital outubro/2022 (ANPD) | Autoridade Nacional de Protecao de Dados (ANPD), Brazil |  | FREE |
 | Broker Cybersecurity Incident Procedures | March 12, 2024, CBP Publication No. 3609-0324 | US Customs and Border Protection |  | FREE |
 | Business System Rationalization Playbook | Version 1.0, March 2026 | US DoD |  | FREE |
+| CalPrivacy Announces 2027 Increases for CCPA Fines and Penalties (notice of 8 December 2026, amounts for 2027-2028) | Notice of December 8, 2026 | California Privacy Protection Agency (CalPrivacy) | https://privacy.ca.gov/2026/12/california-privacy-protection-agency-announces-2027-increases-for-ccpa-fines-and-penalties/ | FREE |
 | Canada CCCS Baseline Cyber Security Controls for Small and Medium Organizations (V1.2) | V1.2, February 2020 (third release) | Canadian Centre for Cyber Security |  | FREE |
 | Canada CCCS Baseline Security Requirements for Network Security Zones (ITSP.80.022) | version 2.0, effective 2021-01-12 (confirmed current upstream 2026-07-15) | Canadian Centre for Cyber Security |  | FREE |
 | Canada CCCS Developing Your Incident Response Plan (ITSAP.40.003) | ITSAP.40.003, 2026-01 | Canadian Centre for Cyber Security |  | FREE |
@@ -982,6 +983,7 @@ without the reference base).
 | Process Assessment Model (PAM): Using COBIT 5 |  | ISACA |  | LICENSED |
 | Relating the COSO Internal Control-Integrated Framework and COBIT (white paper) |  | ISACA |  | LICENSED |
 | Requirements for the Acquisition of Digital Capabilities Guidebook | February 2022 | US DoD |  | FREE |
+| RFC 9106, Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications (IRTF, Informational, September 2021) | RFC 9106, September 2021 | Internet Research Task Force (IRTF) | https://www.rfc-editor.org/rfc/rfc9106.txt | FREE |
 | SANS Critical AI Security Guidelines, v1.4 | v1.4, March 2026 (CC BY 4.0) | SANS Institute |  | FREE |
 | Singapore IMDA Model AI Governance Framework for Agentic AI, Version 1.5 (2026) |  | Singapore IMDA |  | FREE |
 | Singapore MAS Technology Risk Management Guidelines (18 January 2021) |  | MAS |  | FREE |
@@ -1114,7 +1116,7 @@ without the reference base).
 | British Columbia Personal Information Protection Act (PIPA), S.B.C. 2003, c. 63 |  | Canada |  | FREE |
 | California Consumer Privacy Act / CPRA, Cal. Civ. Code § 1798.100 et seq. | CCPA/CPRA, Cal. Civ. Code Title 1.81.5, current consolidated text; 2025 CCPA amendments per held statute: AB 137 (eff. 2025-06-30), AB 1170 (ss1798.130/140/185, eff. 2026-01-01), AB 566 (Opt Me Out Act, eff. 2026-01-01, operative 2027-01-01) | US | https://leginfo.legislature.ca.gov/faces/codes_displayText.xhtml?lawCode=CIV&division=3.&title=1.81.5.&part=4.&chapter=&article= | FREE |
 | California Consumer Privacy Act of 2018, Cal. Civ. Code § 1798.100 et seq., text effective January 1, 2027 (SB 923 update) | effective 01/01/2027, SB 923 update; posted by the agency in December 2026 | US | https://cppa.ca.gov/regulations/pdf/20270101_ccpa_statute.pdf | FREE |
-| California Consumer Privacy Act Regulations (CCPA updates, cybersecurity audits, risk assessments, ADMT, and insurance), 11 CCR Division 6 Chapter 1 (CPPA, final text effective January 1, 2026) | CPPA CCPA Regulations, final consolidated text effective January 1, 2026 (Title 11, Division 6, Chapter 1, sections 7000 to 7304; approved by the Office of Administrative Law 2025-09-22); 103 pages | US | https://cppa.ca.gov/regulations/pdf/ccpa_statute_eff_20260101.pdf | FREE |
+| California Consumer Privacy Act Regulations and Conflict of Interest Code, 11 CCR Division 6 Chapters 1 and 2 (CPPA, text effective October 29, 2026) | Effective 10/29/2026 (Title 11, Division 6, Chapter 1, sections 7000 to 7304, and Chapter 2, section 7500); 107 pages | US | https://cppa.ca.gov/regulations/pdf/ccpa_regs_coic.pdf | FREE |
 | California Data Broker Registration and Accessible Deletion Mechanism (DROP) Regulations, 11 CCR Division 6 Chapter 3 (CPPA, effective January 1, 2026) | CPPA Text of Regulations, Data Broker Registration and Accessible Deletion Mechanism, effective January 1, 2026 (Title 11, Division 6, Chapter 3, sections 7600 to 7622; Articles 1 to 4); 16 pages | US | https://cppa.ca.gov/regulations/pdf/data_broker_drop_reg.pdf | FREE |
 | California Data Broker Registration and Accessible Deletion Mechanism (DROP) Regulations, 11 CCR Division 6 Chapter 3, text effective January 1, 2027 | effective 1/1/2027; the agency's file of 30 December 2026 (PDF metadata) | US | https://cppa.ca.gov/regulations/pdf/data_broker_drop_reg_eff_20270101.pdf | FREE |
 | California Delete Act / Data Broker Registration law, Cal. Civ. Code § 1798.99.80 et seq. (effective January 1, 2026, SB 361 update) | CPPA-published consolidated statute, Data Broker Registry / Delete Act, effective January 1, 2026 (SB 361 update); Cal. Civ. Code sections 1798.99.80 to 1798.99.89; posted cppa.ca.gov December 2025 | US | https://cppa.ca.gov/regulations/pdf/data_broker_reg_delete_act_statute_eff_20260101.pdf | FREE |
@@ -1526,5 +1528,5 @@ without the reference base).
 | WCO Compendium of Authorized Economic Operator Programmes (2020 edition) |  | World Customs Organization |  | FREE |
 | WCO SAFE Framework of Standards (2025 edition) | 2025 edition (dated June 2025, published September 2025); current upstream, confirmed 2026-07-11; 2021 edition retired to .superseded/ | World Customs Organization | https://www.wcoomd.org/-/media/wco/public/global/pdf/topics/facilitation/instruments-and-tools/tools/safe-package/safe-framework-2025_en.pdf | FREE |
 
-**Total: 1461 sources (1059 free, 402 licensed).**
+**Total: 1463 sources (1061 free, 402 licensed).**
 

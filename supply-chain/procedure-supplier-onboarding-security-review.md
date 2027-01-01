@@ -2,8 +2,8 @@
 
 **Document Title:** Supplier Onboarding Security Review Procedure\
 **Document Type:** Procedure\
-**Version:** 1.1.0\
-**Date:** 2026-12-31\
+**Version:** 1.2.0\
+**Date:** 2027-01-01\
 **Owner:** Supplier Risk Maintainer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`supply-chain/README.md`](README.md), [`supply-chain/framework-supplier-and-cloud-governance.md`](framework-supplier-and-cloud-governance.md), [`risk/standard-third-party-and-supply-chain-risk.md`](../risk/standard-third-party-and-supply-chain-risk.md), [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](standard-supplier-security-and-privacy-assurance.md), [`supply-chain/procedure-supplier-due-diligence.md`](procedure-supplier-due-diligence.md), [`supply-chain/template-supplier-security-questionnaire.md`](template-supplier-security-questionnaire.md), [`supply-chain/register-supplier-risk-template.md`](register-supplier-risk-template.md), [`supply-chain/register-subprocessor-template.md`](register-subprocessor-template.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](../privacy/procedure-privacy-impact-and-cross-border-transfer.md), [`compliance/policy-compliance-and-audit-management.md`](../compliance/policy-compliance-and-audit-management.md)\
@@ -84,7 +84,7 @@ This procedure is triggered when:
 | 3.2 Assign inherent and residual risk scores using [`risk/procedure-risk-assessment-methodology.md`](../risk/procedure-risk-assessment-methodology.md) | Supplier Risk Manager | During Step 3 |
 | 3.3 Determine risk rating and whether residual risk is within appetite ([`risk/template-risk-appetite-statement.md`](../risk/template-risk-appetite-statement.md)) | Supplier Risk Manager / CRO | During Step 3 |
 | 3.4 For High or Critical residual risk: document treatment options and required contractual protections | Supplier Risk Manager / CRO | During Step 3 |
-| 3.5 If DPIA required: complete full DPIA, record the DPO's advice, and obtain the approval of whoever is responsible for the data use; if the residual risk remains high or critical, or the DPO advises against the data use, the Executive Committee decides instead (see the escalation matrix) | CIO's team | Before contract execution |
+| 3.5 If DPIA required: complete full DPIA, record the DPO's advice, and obtain the approval of whoever is responsible for the data use; if the residual risk remains high or critical, or the DPO advises against the data use, the Executive Committee decides instead (see the escalation matrix). Where the GDPR or the UK GDPR applies and the residual risk remains high or critical, the supervisory authority must also be consulted before the processing starts (Article 36(1); Step 5.2 of the [Privacy Impact and Cross-Border Transfer Procedure](../privacy/procedure-privacy-impact-and-cross-border-transfer.md)). No internal approval replaces this consultation | CIO's team | Before contract execution |
 | 3.6 For suppliers where residual risk exceeds appetite: escalate to CRO for approval decision (proceed / do not proceed / proceed with conditions) | Supplier Risk Manager | Before contract execution |
 
 ### Step 4: Contract and agreement execution
@@ -92,7 +92,7 @@ This procedure is triggered when:
 | Action | Responsible | Timeframe |
 |---|---|---|
 | 4.1 Confirm minimum contract clauses required per [`supply-chain/standard-supplier-security-and-privacy-assurance.md`](standard-supplier-security-and-privacy-assurance.md) are included | Legal / Supplier Risk Manager | Before contract execution |
-| 4.2 Execute Data Processing Agreement where personal data will be processed. Before that, record the DPO's advice and obtain the approval of whoever is responsible for the data use; if the residual risk remains high or critical, or the DPO advises against the agreement, the Executive Committee decides instead (see the escalation matrix) | Legal; the DPO advises | Before any personal data is shared |
+| 4.2 Execute Data Processing Agreement where personal data will be processed. Before that, record the DPO's advice and obtain the approval of whoever is responsible for the data use; if the residual risk remains high or critical, or the DPO advises against the agreement, the Executive Committee decides instead (see the escalation matrix). An executed agreement does not replace the consultation in step 3.5: while a required one is open, no personal data is shared | Legal; the DPO advises | Before any personal data is shared |
 | 4.3 For logistics suppliers: confirm trade compliance programme obligations are included in contract (where applicable) | Trade Compliance / Legal | Before contract execution |
 | 4.4 Obtain signed confidentiality and data handling acknowledgement from supplier where applicable | Legal | Before any data is shared |
 | 4.5 File executed contract and DPA in the contract management system | Legal / Procurement | Upon execution |
@@ -125,7 +125,7 @@ This procedure is triggered when:
 |---|---|---|
 | **Gate 1: Pre-Assessment** | Is onboarding request complete and supplier classification confirmed? | Proceed to Step 2 if yes; return to requester if no |
 | **Gate 2: Security Review** | Does the supplier meet minimum assurance requirements for their tier? | Proceed if yes; document gaps; escalate if High/Critical gaps |
-| **Gate 3: Privacy Review** | Is the DPA executed (where required)? Is the transfer mechanism valid? | Proceed if yes; do not proceed if DPA absent and personal data involved |
+| **Gate 3: Privacy Review** | Is the DPA executed (where required)? Is the transfer mechanism valid? Where the GDPR or the UK GDPR applies and the DPIA leaves a High or Critical residual risk: is the prior consultation of the supervisory authority complete (Article 36; step 3.5)? | Proceed if yes; do not proceed if DPA absent and personal data involved, or while a required consultation is not complete |
 | **Gate 4: Contractual** | Are all required contract clauses in place? | Proceed if yes; resolve with legal if gaps exist |
 | **Gate 5: Access** | Have all gates 1 to 4 been passed? | Access may be provisioned only after all gates passed |
 
