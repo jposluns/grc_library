@@ -2,7 +2,7 @@
 
 **Document Title:** ESG and AI Ethics Disclosure Guideline\
 **Document Type:** Guideline\
-**Version:** 1.1.13\
+**Version:** 1.1.14\
 **Date:** 2027-01-01\
 **Owner:** Chief Information Officer\
 **Approving Authority:** Chief Information Officer\
@@ -70,10 +70,10 @@ GRI 102 and GRI 103 apply to reports and other materials published on or after 1
 | Disclosure Item | Framework | Frequency |
 | --- | --- | --- |
 | Workforce diversity metrics | GRI 405 | Annual |
-| Security awareness training completion rate | ISO/IEC 27001:2022 §7.3 | Annual |
+| Security awareness training completion rate | ISO/IEC 27001:2022 §7.3 and Annex A.6.3 (inform the organization's metric and annual disclosure) | Annual |
 | Responsible AI training completion rate | CAN/DGSI 101 | Annual |
 | Human rights due diligence coverage | UN GPs on Business and Human Rights | Annual |
-| Whistleblower report summary (anonymized) | GRI 205 | Annual |
+| Whistleblower report summary (anonymized) | GRI 2, Disclosure 2-26 (asks for a description of the mechanisms; its guidance names the number and types of concerns as an option) | Annual |
 
 ---
 
@@ -84,9 +84,9 @@ GRI 102 and GRI 103 apply to reports and other materials published on or after 1
 | Organization-defined AI governance maturity level | ISO/IEC 42001:2023 §9.1 (informs the organization's metric and annual disclosure); COBIT 2019 | Annual |
 | Number of AI systems by risk tier | EU AI Act (tiering); NIST AI RMF 1.0 (informs the organization's own risk-management approach, prescribes no tiers) | Annual |
 | Bias audit completion rate for production AI | ISO/IEC 42001:2023 §9.1 (informs the organization's metric and annual disclosure) | Annual |
-| Explainability compliance rate | EU AI Act Annex IV | Annual |
+| Explainability compliance rate (organization-defined) | EU AI Act Article 13(3)(b)(iv) and (d) (inform the organization's metric and annual disclosure; the act sets no such rate) | Annual |
 | AI incidents reported and resolved | ISO/IEC 42001:2023 A.8.4 and §10.2 (inform the organization's metric and annual disclosure) | Annual |
-| High-risk AI systems with current AI Impact Assessment | EU AI Act | Annual |
+| High-risk AI systems with current AI Impact Assessment | ISO/IEC 42001:2023 §8.4 (informs the organization's metric and annual disclosure); EU AI Act Article 27, where it applies to the organization as a deployer (fundamental rights impact assessment) | Annual |
 
 ---
 
@@ -115,7 +115,9 @@ The organization aligns its ESG and AI ethics disclosures with the following sta
 | GPAI Model Governance Playbook | AI model governance disclosures |
 | ISO/IEC 42001:2023 | Organization-defined AI management system disclosures informed by §7.4 and A.8 |
 
-The EU AI Act Chapter III, Sections 1 to 3 high-risk duties referenced here (except Article 6(5)) apply from 2 December 2027 for Article 6(2)/Annex III systems and 2 August 2028 for Article 6(1)/Annex I systems under Article 113, third paragraph, point (c), as replaced by Regulation (EU) 2026/1744. Earlier disclosure metrics are organizational practice.
+The EU AI Act Chapter III, Sections 1 to 3 high-risk duties referenced here (except Article 6(5)) apply from 2 December 2027 for Article 6(2)/Annex III systems and 2 August 2028 for Article 6(1)/Annex I systems under Article 113, third paragraph, point (c), as replaced by Regulation (EU) 2026/1744. Before those dates, disclosure metrics on these high-risk duties are organizational practice.
+
+The transparency duties of Article 50 are not part of Chapter III and have applied since 2 August 2026 (Article 113, second paragraph). For systems that generate synthetic audio, image, video, or text content and were placed on the market before 2 August 2026, providers had until 2 December 2026 to comply with Article 50(2) (Article 111(4), added by Regulation (EU) 2026/1744).
 
 ---
 
