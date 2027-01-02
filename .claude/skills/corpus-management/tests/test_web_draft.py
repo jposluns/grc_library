@@ -3810,12 +3810,14 @@ class DraftSiteRenderTests(unittest.TestCase):
             self.assertTrue(0 < fonts < palettes < baseline,
                             f"{rel}: stylesheet order must be fonts, "
                             "palettes, baseline")
+            for size in (16, 32, 48):
+                self.assertIn(
+                    '<link rel="icon" href="/images/icons/'
+                    f'grclibrary-medal-tab-{size}.png" type="image/png" '
+                    f'sizes="{size}x{size}">', html, rel)
             self.assertIn(
-                '<link rel="icon" href="/assets/baseline/logos/'
-                'grclibrary-favicon.svg" type="image/svg+xml">', html, rel)
-            self.assertIn(
-                '<link rel="apple-touch-icon" href="/assets/baseline/'
-                'logos/grclibrary-touch.png">', html, rel)
+                '<link rel="apple-touch-icon" href="/images/icons/'
+                'grclibrary-medal-touch.png">', html, rel)
             # Every script is opt-in per page (spec section 8), and copy.js
             # wires button[data-copy] targets, so it loads exactly on a
             # page that has one.
@@ -20424,7 +20426,11 @@ class DraftTemplateTypedCountTests(unittest.TestCase):
 
     # Exceptions scoped to one template, keyed on its path under
     # .web/templates-draft/; each is blanked from that template alone.
-    PATH_EXCEPTIONS = {}
+    PATH_EXCEPTIONS = {
+        # The pixel sizes of the 3 tab icons, exactly as the head names them.
+        "partials/head-style.html": (
+            r'sizes="16x16"', r'sizes="32x32"', r'sizes="48x48"'),
+    }
 
     def _typed_number(self, text, rel=None):
         """The first digit run left once every exception is blanked; ``rel``
@@ -32803,7 +32809,8 @@ class SiteBaseline1201Tests(unittest.TestCase):
         text (site standard 1.3): the first link draws the frame round the
         whole card, with the template's own border, and no rule reaches a
         card that is one whole link. One rule more places the five "By need"
-        cards of /browse/ (the next test)."""
+        cards of /browse/ (the next test), and the last one sets the height
+        of the icon beside the headline."""
         css = self.outputs["assets/home-cards.css"].decode("utf-8")
         # The rules inside an @media block count as the others do.
         rules = re.findall(r"([^{}]+)\{([^{}]*)\}",
@@ -32814,8 +32821,10 @@ class SiteBaseline1201Tests(unittest.TestCase):
         self.assertEqual(
             rules[0], (".region .about + .about", "margin-top: 0.6rem;"))
         self.assertEqual(rules[1][0], ".entries:has(> li:nth-child(5))")
-        self.assertGreater(len(rules), 2)
-        for selector, _ in rules[2:]:
+        self.assertEqual(
+            rules[-1], (".site-grclibrary .hero-art", "--logo-top: 0.021;"))
+        self.assertGreater(len(rules), 3)
+        for selector, _ in rules[2:-1]:
             with self.subTest(selector=selector):
                 self.assertTrue(
                     selector.startswith(".entries .card-with-link"))
@@ -32865,6 +32874,143 @@ class SiteBaseline1201Tests(unittest.TestCase):
             cards = re.search(r'<ol class="entries">(.*?)</ol>',
                               self.html[rel], re.S).group(1)
             self.assertEqual(len(re.findall(r"<li\b", cards)), count, rel)
+
+    # The SHA-256 sums of the 11 project icons, stated here and not read from
+    # build.py, so a changed file and a changed table cannot agree.
+    ICONS = {
+        "aiqt-medal-row.png":
+            "80a4aba0f0bab0f5a431d06bbdca3290244955f32951b257d298acaec7917d2b",
+        "auditthis-medal-row.png":
+            "ac213cfcc0ef812f35dd9c552cdb2456c620c80c4e862ef97fa1a1d95ffe1f38",
+        "cleanlanguage-medal-row.png":
+            "f723ef1ac55c69484195436a201a3244c042f889ad5bc7a1cb0a111501680745",
+        "grclibrary-medal-row.png":
+            "b0b070a7e53e1e4ff25e8be02df7ed3267b78374009421afe4a49d5e71ae202b",
+        "grclibrary-medal-tab-16.png":
+            "ffd7281c9a9483ae3d4bbf4a8f40a29cff597fd2ea1dffaa31dd3168bb2b2e82",
+        "grclibrary-medal-tab-32.png":
+            "972e26533ee0a3813e513874595de09ac9972eb8201a3b14ed9e4b4d5031cf42",
+        "grclibrary-medal-tab-48.png":
+            "7f8060bae421ea9ad2410a24ae9c7d6bad6889b1c65fd3704f5671325fcdf35b",
+        "grclibrary-medal-touch.png":
+            "d004d2014b5e7de572f2a525d72b1caa51a773ba20303024760359dc1ddd0bae",
+        "grclibrary-medal.webp":
+            "d49283bfbbe1ca7a1e84e8ba6a65bb9f6958ea92528d5083c3db96f78796c99a",
+        "opfiles-medal-row.png":
+            "2ea9c50b1625f617bfe3cabf3c18386fcb37fcce75be0d60658244f66b408de8",
+        "secureconfig-medal-row.png":
+            "8f9885e8b2cb805c49ad2701577997196bf9960538edefec24af8547d9807bb3",
+    }
+
+    def _page_kind(self, rel):
+        """The template a page comes from, read from its address."""
+        fixed = {out: template for template, out in self.mod.DRAFT_PAGES}
+        if rel in fixed:
+            return fixed[rel]
+        parts = rel.split("/")
+        if parts[0] == "decide":
+            slugs = {slug for slug, _, _
+                     in self.mod.DRAFT_NARRATIVE_SUBTYPES.values()}
+            return ("decide.html" if len(parts) == 2 else
+                    "subtype.html" if parts[1] in slugs else "concern.html")
+        if parts[0] == "crosswalk":
+            return ("crosswalk.html" if parts[1] == "view"
+                    else "crosswalk-instrument.html")
+        return {"documents": "document.html", "types": "type.html",
+                "decisions": "narrative.html"}.get(parts[0], "domain.html")
+
+    def test_every_page_kind_names_only_the_new_icons(self):
+        """The 3 tab icons, the touch icon, the full icon beside the headline
+        or the document, and the row icons of the 6 project cards are the
+        new files on every page; VendorReplies keeps its own. The install
+        page has no full icon, as before. No page names another logo of the
+        template, and each new file is served with the sum named in
+        ICONS."""
+        icons = "/images/icons/"
+        tabs = [("icon", f"{icons}grclibrary-medal-tab-{size}.png",
+                 "image/png", f"{size}x{size}") for size in (16, 32, 48)]
+        row = [(f"{icons}{name}-medal-row.png", "") for name in (
+            "grclibrary", "secureconfig", "opfiles", "auditthis",
+            "cleanlanguage", "aiqt")]
+        kinds = Counter()
+        named = set()
+        for rel, page in self.html.items():
+            kind = self._page_kind(rel)
+            kinds[kind] += 1
+            full = [] if kind == "install.html" else [
+                (f"{icons}grclibrary-medal.webp",
+                 "Six books on a shelf with a seal")]
+            links, images = [], []
+
+            class Reader(HTMLParser):
+                def handle_starttag(self, tag, attrs):
+                    a = dict(attrs)
+                    if tag == "link" and "icon" in (a.get("rel") or ""):
+                        links.append(a)
+                    elif tag in ("img", "source", "image"):
+                        images.append(a)
+
+            reader = Reader()
+            reader.feed(page)
+            reader.close()
+            self.assertEqual(
+                [(a["rel"], a["href"], a.get("type"), a.get("sizes"))
+                 for a in links],
+                [*tabs, ("apple-touch-icon",
+                         f"{icons}grclibrary-medal-touch.png", None, None)],
+                rel)
+            self.assertEqual(
+                [(a.get("src"), a.get("alt")) for a in images
+                 if not (a.get("src") or "").startswith(
+                     "/assets/baseline/marks/")],
+                [*full, *row,
+                 ("/assets/baseline/logos/vendorreplies.png", "")],
+                rel)
+            self.assertEqual(page.count("/assets/baseline/logos/"), 1, rel)
+            self.assertNotIn("favicon", page.split("</head>")[0], rel)
+            named.update(a["href"] for a in links)
+            named.update(a["src"] for a in images)
+        templates = {p.name for p in
+                     (REPO_ROOT / ".web/templates-draft").glob("*.html")}
+        self.assertEqual(set(kinds), templates,
+                         "a page of every template was read")
+        served = {rel: data for rel, data in self.outputs.items()
+                  if rel.startswith("images/icons/")}
+        self.assertEqual(
+            {rel: hashlib.sha256(data).hexdigest()
+             for rel, data in served.items()},
+            {f"images/icons/{name}": digest
+             for name, digest in self.ICONS.items()})
+        self.assertEqual({url for url in named if url.startswith(icons)},
+                         {"/" + rel for rel in served},
+                         "every served icon is used, and no other is named")
+        landing = self.html["index.html"]
+        self.assertLess(landing.index('href="/assets/baseline/baseline.css"'),
+                        landing.index('href="/assets/home-cards.css"'),
+                        "the height rule stands after the template's")
+
+    def test_changed_missing_or_unnamed_icon_fails_the_build(self):
+        root = Path(tempfile.mkdtemp(prefix="site-icons-"))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        source = REPO_ROOT / ".web/static/images/icons"
+        for name in self.ICONS:
+            (root / name).write_bytes((source / name).read_bytes())
+        self.assertEqual(
+            {name for name, _ in self.mod.load_icon_files(root)},
+            set(self.ICONS))
+        one = root / "aiqt-medal-row.png"
+        data = one.read_bytes()
+        one.write_bytes(data + b"x")
+        with self.assertRaisesRegex(self.mod.BuildError, "has SHA-256"):
+            self.mod.load_icon_files(root)
+        one.unlink()
+        with self.assertRaisesRegex(self.mod.BuildError, "unreadable"):
+            self.mod.load_icon_files(root)
+        one.write_bytes(data)
+        (root / "other.png").write_bytes(data)
+        with self.assertRaisesRegex(self.mod.BuildError,
+                                    "not named in ICON_SHA256: other.png"):
+            self.mod.load_icon_files(root)
 
     def test_install_page_stays_until_the_owner_decides(self):
         """Step 4 of the 1.20.0 notice waits: the page keeps its address,

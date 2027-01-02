@@ -32,3 +32,6 @@
   .entries .card-with-link:has(> a:is(:hover, :focus-visible)) { transform: translateY(-2px); }
   .entries .card-with-link > a:is(:hover, :focus-visible)::before { content: ""; position: absolute; inset: 100% 0 auto; height: 3px; }
 }
+
+/* The height of the top line of the new icon. */
+.site-grclibrary .hero-art { --logo-top: 0.021; }
