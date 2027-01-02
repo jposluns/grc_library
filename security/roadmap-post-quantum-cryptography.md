@@ -2,8 +2,8 @@
 
 **Document Title:** Post-Quantum Cryptography Readiness Roadmap\
 **Document Type:** Roadmap\
-**Version:** 3.3.3\
-**Date:** 2027-01-01\
+**Version:** 3.4.0\
+**Date:** 2027-01-02\
 **Owner:** Chief Information Security Officer\
 **Approving Authority:** Chief Information Security Officer\
 **Related Documents:** [`security/policy-encryption-and-key-management.md`](policy-encryption-and-key-management.md), [`security/framework-cryptographic-key-lifecycle.md`](framework-cryptographic-key-lifecycle.md), [`security/procedure-cryptographic-key-operations.md`](procedure-cryptographic-key-operations.md), [`risk/policy-enterprise-governance-and-risk-management.md`](../risk/policy-enterprise-governance-and-risk-management.md)\
@@ -198,7 +198,7 @@ NIST states on its project page Stateful Hash-Based Signatures (updated 2 Octobe
 
 The Example Current Algorithm column gives illustrative examples, not the adopter's inventory. The Phase 1 discovery must be treated as authoritative for the algorithms the adopter actually runs. By NIST's dates in the External timelines section, P-256 and Ed25519 are deprecated now and disallowed for new protection after 31 December 2027, and RSA-4096 and P-384 are deprecated after 31 December 2028; the CISO reviews the approval of these algorithms under the Review Frequency of this roadmap.
 
-For P-256 and Ed25519 the organization has its own rule, which the Asymmetric encryption row in section 6 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md) sets. No new P-256 or Ed25519 keys are made, except where a device chip or a program offers nothing stronger. Each exception is written down by name with an end date. Under an exception, Ed25519 is used for signatures only, not for certificates, and only in a module whose validation covers it. Every P-256 and Ed25519 key is replaced by 31 December 2027, unless a written risk decision says otherwise. P-256 or Ed25519 may stay as the classical half of an approved hybrid: P-256 with ML-KEM or ML-DSA, Ed25519 only for signatures, with ML-DSA. X25519 stays allowed only as the classical half of an approved hybrid key exchange with ML-KEM. This rule applies in addition to the retirement below, and its date does not wait for Phase 5.
+For P-256 and Ed25519 the organization has its own rule, which the Asymmetric encryption row in section 6 of the [Encryption and Key Management Policy](policy-encryption-and-key-management.md) sets. No new P-256 or Ed25519 keys are made, except where a device chip or a program offers nothing stronger. Each exception is written down by name with an end date. Under an exception, Ed25519 is used for signatures only, not for certificates, and only in a module whose validation covers it. Every P-256 and Ed25519 key is replaced by 31 December 2027, unless a written risk decision says otherwise. The ban on new keys does not yet cover the short-lived P-256 keys that TLS, SSH, or IPsec makes for one connection: that row allows them until 31 December 2027, without an exception by name. The rules of this roadmap on new systems (Phase 3) and on fallback to classical-only key establishment (Crypto-agility) still apply. P-256 or Ed25519 may stay as the classical half of an approved hybrid: P-256 with ML-KEM or ML-DSA, Ed25519 only for signatures, with ML-DSA. X25519 stays allowed only as the classical half of an approved hybrid key exchange with ML-KEM. This rule applies in addition to the retirement below, and its date does not wait for Phase 5.
 
 Every classical public-key algorithm, including RSA-4096 and ECDH and ECDSA on P-384, must be retired as follows:
 
