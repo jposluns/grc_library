@@ -2,8 +2,8 @@
 
 **Document Title:** Record of Processing Activities Template\
 **Document Type:** Template\
-**Version:** 1.3.1\
-**Date:** 2026-12-31\
+**Version:** 1.3.2\
+**Date:** 2027-01-01\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/charter-privacy-management-programme.md`](charter-privacy-management-programme.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](procedure-privacy-impact-and-cross-border-transfer.md), [`privacy/register-cross-border-data-flow.md`](register-cross-border-data-flow.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md), [`supply-chain/register-subprocessor-template.md`](../supply-chain/register-subprocessor-template.md)\
@@ -31,6 +31,8 @@ A populated ROPA is sensitive operational data and must not be published in this
 ## Scope
 
 This template applies to every processing activity carried out by the organization or on its behalf where personal data is involved. Each processing activity is described as a discrete row keyed by activity identifier. Each row identifies its applicable jurisdiction or jurisdictions and its authoritative system of record; the table that it stands in, controller view or processor view, shows the processing role.
+
+**Exemption in GDPR Article 30(5), new from 18 January 2027.** Regulation (EU) 2026/2835 (Article 1, point (2)) replaces Article 30(5) of the GDPR. Until 17 January 2027, the exemption is for an enterprise or organization with fewer than 250 employees, and it falls away where the processing is likely to result in a risk to data subjects, is not occasional, or includes special categories of data or data on criminal convictions and offences. From 18 January 2027, it is for an enterprise or organization with fewer than 1,000 employees. Such an organization then owes the record only for each processing activity that is likely to result in a high risk within the meaning of Article 35, in particular in the cases of Article 35(3), and in any event for one that is a core activity for which Article 37(1)(b) or (c) requires a data protection officer. Recital 10 of the amending Regulation says that public authorities and bodies should not benefit from the exemption. The UK GDPR has its own Article 30(5), which keeps the limit of 250 employees and the three conditions above (text as revised on 30 September 2026). This template does not use the exemption: it still covers every processing activity, as stated above.
 
 ---
 

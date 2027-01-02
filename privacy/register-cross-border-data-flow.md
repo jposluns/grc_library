@@ -2,8 +2,8 @@
 
 **Document Title:** Cross-Border Data Flow Register\
 **Document Type:** Register\
-**Version:** 2.0.1\
-**Date:** 2026-12-09\
+**Version:** 2.0.2\
+**Date:** 2027-01-01\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/README.md`](README.md), [`privacy/policy-privacy-and-data-governance.md`](policy-privacy-and-data-governance.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](procedure-privacy-impact-and-cross-border-transfer.md), [`privacy/annex-privacy-jurisdiction-index.md`](annex-privacy-jurisdiction-index.md), [`supply-chain/register-subprocessor-template.md`](../supply-chain/register-subprocessor-template.md), [`compliance/policy-legal-and-regulatory-compliance.md`](../compliance/policy-legal-and-regulatory-compliance.md), [`compliance/register-global-regulatory-applicability.md`](../compliance/register-global-regulatory-applicability.md), [`governance/register-data-retention-schedule.md`](../governance/register-data-retention-schedule.md)\
@@ -36,7 +36,7 @@ Cross-border data transfer restrictions apply when personal data is transmitted,
 | **UK GDPR** | Transfer outside UK | UK adequacy regulations; International Data Transfer Agreement (IDTA); UK Addendum to EU SCCs; BCRs; Derogations |
 | **PIPEDA (Canada)** | Transfer outside Canada | Contractual protection; consent where appropriate |
 | **Quebec Law 25** | Transfer outside Quebec | Privacy Impact Assessment (PIA) that must establish the information would receive adequate protection, then a written agreement reflecting the assessment (s. 17) |
-| **LGPD (Brazil)** | Transfer outside Brazil | Adequacy decision by ANPD; contractual clauses; BCRs; specific consent; international convention |
+| **LGPD (Brazil)** | Transfer outside Brazil | Adequacy decision by ANPD; standard contractual clauses, or specific clauses approved by the ANPD; BCRs; specific consent; commitment made in an international cooperation agreement (LGPD Art. 33, item VI); the other cases of Art. 33 (see the [Brazil annex](jurisdictions/annex-privacy-brazil.md#cross-border-transfer-mechanisms)) |
 | **PIPL (China)** | Transfer outside China | Cyberspace Administration of China (CAC) security assessment; standard contract filed with CAC; personal information protection certification; applicable treaty |
 | **India DPDPA** | Transfer outside India | Transfer permitted subject to requirements the Central Government may specify on making personal data available to a foreign State or its agencies (2025 Rules, rule 15); a Significant Data Fiduciary must keep Central-Government-specified personal data and its traffic data within India (2025 Rules, rule 13(4)); the Central Government may restrict transfer to a notified country or territory (s. 16) |
 
