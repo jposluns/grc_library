@@ -207,8 +207,8 @@ ICON_SHA256 = {
         "7f8060bae421ea9ad2410a24ae9c7d6bad6889b1c65fd3704f5671325fcdf35b",
     "grclibrary-medal-touch.png":
         "d004d2014b5e7de572f2a525d72b1caa51a773ba20303024760359dc1ddd0bae",
-    "grclibrary-medal.webp":
-        "d49283bfbbe1ca7a1e84e8ba6a65bb9f6958ea92528d5083c3db96f78796c99a",
+    "grclibrary-medal-pack.png":
+        "a0e1d6a339407a3ce17af56777c6ac590395a604a7e33aab7b02020e3daa8a77",
     "opfiles-medal-row.png":
         "2ea9c50b1625f617bfe3cabf3c18386fcb37fcce75be0d60658244f66b408de8",
     "secureconfig-medal-row.png":
@@ -7311,7 +7311,7 @@ def draft_document_values(doc, docs_by_path, body):
     purpose = draft_doc_purpose(doc)
     logo = (
         f'<img class="rail-logo" src="{{{{BASE}}}}/images/icons/'
-        f'grclibrary-medal.webp" alt="Six books on a shelf with a seal">'
+        f'grclibrary-medal-pack.png" alt="Six books on a shelf with a seal">'
     )
     # Spec 7.6 allows two rails only, so a document page takes the logo-only
     # rail; the source document's outline is body content, a plain list
