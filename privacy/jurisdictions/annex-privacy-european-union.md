@@ -2,8 +2,8 @@
 
 **Document Title:** European Union Privacy Regulatory Requirements\
 **Document Type:** Annex\
-**Version:** 1.1.32\
-**Date:** 2027-01-01\
+**Version:** 1.1.33\
+**Date:** 2027-01-02\
 **Owner:** Data Protection Officer\
 **Approving Authority:** Governance Library Maintainer\
 **Related Documents:** [`privacy/annex-privacy-jurisdiction-index.md`](../annex-privacy-jurisdiction-index.md), [`privacy/policy-privacy-and-data-governance.md`](../policy-privacy-and-data-governance.md), [`privacy/procedure-privacy-impact-and-cross-border-transfer.md`](../procedure-privacy-impact-and-cross-border-transfer.md), [`compliance/register-global-regulatory-applicability.md`](../../compliance/register-global-regulatory-applicability.md)\
@@ -78,42 +78,44 @@ Where the organization monitors the network and device activity of workers locat
 
 ## GDPR Article 8 child-consent age thresholds per Member State
 
-GDPR Article 8(1) sets the default age at 16 for child consent to information society services but permits each Member State to lower the age, "provided that such lower age is not below 13 years". Below the applicable age, the holder of parental responsibility gives or authorizes the consent (Article 8(1)), and the controller makes reasonable efforts to verify this, taking into consideration available technology (Article 8(2)). The table below lists the age for each EU/EEA Member State as earlier versions of this annex recorded it; the national laws were not checked again for the date in the document header. **Adopters must verify against the current national implementing law before relying on these values**, since Member States can amend their national thresholds.
+GDPR Article 8(1) sets the default age at 16 for child consent to information society services but permits each Member State to lower the age, "provided that such lower age is not below 13 years". Below the applicable age, the holder of parental responsibility gives or authorizes the consent (Article 8(1)), and the controller makes reasonable efforts to verify this, taking into consideration available technology (Article 8(2)). The table below lists the age for each EU/EEA Member State; the rows were checked against the text of the national acts on 2 January 2027, except the ten rows that the first sentence below the table names. **Adopters must verify against the current national implementing law before relying on these values**, since Member States can amend their national thresholds.
 
 | Member State | Age for child consent (years) | National implementing law |
 |---|---|---|
 | Austria | 14 | DSG (Datenschutzgesetz), §4(4) |
 | Belgium | 13 | Loi du 30 juillet 2018 relative à la protection des personnes physiques à l'égard des traitements de données à caractère personnel, Article 7 |
 | Bulgaria | 14 | Personal Data Protection Act, Article 25h |
-| Croatia | 16 | Act on the Implementation of the General Data Protection Regulation (default) |
+| Croatia | 16 | Act on the Implementation of the General Data Protection Regulation, Article 19 (the act itself sets 16) |
 | Cyprus | 14 | Law 125(I)/2018, Article 7 |
 | Czechia | 15 | Act No. 110/2019, §7 |
-| Denmark | 13 | Databeskyttelsesloven, §6 |
+| Denmark | 15 | Databeskyttelsesloven, §6(2) and (3) |
 | Estonia | 13 | Personal Data Protection Act, §8(2) |
 | Finland | 13 | Tietosuojalaki (1050/2018), §5 |
-| France | 15 | Loi Informatique et Libertés, Article 45 (post-2018 amendment) |
+| France | 15 | Loi Informatique et Libertés, Article 45 (below 15, the child and the holder of parental authority consent together) |
 | Germany | 16 | BDSG (default; no derogation below 16) |
 | Greece | 15 | Law 4624/2019, Article 21 |
 | Hungary | 16 | Act CXII of 2011 (default) |
 | Iceland (EEA) | 13 | Act on Data Protection 90/2018, §10 |
-| Ireland | 16 | Data Protection Act 2018, §31 |
+| Ireland | 16 | Data Protection Act 2018, §31 (the act itself sets 16; preventative or counselling services are excluded) |
 | Italy | 14 | Decreto Legislativo 196/2003 (as amended by D.Lgs. 101/2018), Article 2-quinquies |
-| Latvia | 13 | Personal Data Processing Law, §3(2) |
+| Latvia | 13 | Personal Data Processing Law, §33 |
 | Liechtenstein (EEA) | 16 | Datenschutzgesetz (default) |
-| Lithuania | 14 | Law on Legal Protection of Personal Data, Article 5(2) |
-| Luxembourg | 16 | Loi du 1er août 2018, Article 7 (default) |
-| Malta | 13 | Data Protection Act 2018, Article 9 |
-| Netherlands | 16 | UAVG (Uitvoeringswet AVG), Article 5 (default) |
+| Lithuania | 14 | Law on Legal Protection of Personal Data, Article 6 |
+| Luxembourg | 16 | Loi du 1er août 2018 on the Commission nationale pour la protection des données and the general rules on data protection (default) |
+| Malta | 13 | Subsidiary Legislation 586.11, regulation 4 (under the Data Protection Act, Chapter 586) |
+| Netherlands | 16 | UAVG (Uitvoeringswet AVG) (default; the age of 16 for consent in Article 5(1) applies only where GDPR Article 8 does not) |
 | Norway (EEA) | 13 | Personopplysningsloven §5 |
-| Poland | 16 | Act on Personal Data Protection of 10 May 2018, Article 5 (default) |
+| Poland | 16 | Act on Personal Data Protection of 10 May 2018 (default) |
 | Portugal | 13 | Lei n.º 58/2019, Article 16 |
 | Romania | 16 | Law no. 190/2018 (default) |
-| Slovakia | 16 | Act No. 18/2018 (default) |
+| Slovakia | 16 | Act No. 339/2026 (default), in force since 1 January 2027, except § 34, from 2 April 2027, and §§ 45 to 48, from 1 July 2027 |
 | Slovenia | 15 | Personal Data Protection Act ZVOP-2, Article 6 |
-| Spain | 14 | Ley Orgánica 3/2018, Article 7 |
-| Sweden | 13 | Dataskyddslagen (2018:218), §2(3) |
+| Spain | 14 | Ley Orgánica 3/2018, Article 7 (covers consent to data processing in general, not only online services, except where a law requires parents or guardians to assist in the act or contract concerned) |
+| Sweden | 13 | Dataskyddslagen (2018:218), Chapter 2, §4 |
 
-**Notes**: (1) the default GDPR Article 8 age of 16 applies in Member States that have not chosen a lower age. (2) The Article 8 age governs consent to information society services (online platforms, social media, gaming, etc.); other lawful bases under Article 6 may apply at different age thresholds and other provisions of national law (such as electronic-commerce, education, or child-protection law) may impose additional age-specific obligations. (3) Adopters operating across multiple Member States must apply the per-state age to subjects in that state. (4) The UK is no longer an EU Member State; the UK age is 13 under UK GDPR Article 8. The United Kingdom privacy annex covers the UK regime but does not state this age.
+The rows for Austria, Belgium, Bulgaria, Cyprus, Czechia, Estonia, Greece, Iceland, Portugal, and Slovenia were not checked again against the current text of the act on 2 January 2027. For some other rows, the text read may lack later changes: for Croatia, Luxembourg, and Romania it dates from 2018, for Latvia it is an English translation with changes up to 2021, and for Denmark it is the consolidated act of 8 March 2024. The French text shows no date of its version. For Ireland it is the revised act as of 16 July 2026, which itself says that later changes are not yet included. The text of the Maltese regulation shows no date after June 2018.
+
+**Notes**: (1) the default GDPR Article 8 age of 16 applies in Member States that have not chosen a lower age. (2) The Article 8 age governs consent to information society services (online platforms, social media, gaming, etc.); other lawful bases under Article 6 may apply at different age thresholds and other provisions of national law (such as electronic-commerce, education, or child-protection law) may impose additional age-specific obligations. (3) The national law decides whether its age follows the main establishment of the controller or the residence of the child, so adopters that offer a service in several Member States must check the law of each of them (EDPB Guidelines 05/2020, paragraph 131). (4) The UK is no longer an EU Member State; the UK age is 13 under UK GDPR Article 8. The United Kingdom privacy annex covers the UK regime but does not state this age.
 
 ---
 
