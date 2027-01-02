@@ -43,7 +43,9 @@ it with status 404 for any missing path), the link-preview card
 page's head gets the sister sites' og: and twitter: tag set through
 ``draft_head_tag_block``, og:url its own canonical URL, og:title its rendered
 title and og:description its rendered meta description, while the 404 page
-carries none and the card stays out of the sitemap), and the generated files
+carries none and the card stays out of the sitemap), the 11 project icons under
+``images/icons/`` (copied byte-for-byte from ``.web/static/images/icons/`` once
+each SHA-256 matches ``ICON_SHA256``), and the generated files
 ``robots.txt``, ``sitemap.xml``, ``llms.txt``, ``_headers`` (the Pages security
 headers, ``HEADERS_FILE``), ``_redirects`` (the Pages redirect rules,
 ``REDIRECTS_FILE``: the pre-promotion /draft/ splat, the retired /about/
@@ -180,6 +182,38 @@ CARD_IMAGE_ALT = (
     "GRCLibrary.ai: Governance, risk, and compliance. "
     "Engineered like software."
 )
+# The project icons the pages show: this site's tab icons, touch icon and full
+# icon, and the row icon of 6 of the 7 project cards (vendorreplies.ai keeps
+# the template's). The 11 files are read from .web/static/images/icons/, checked
+# against the sums named here and copied byte-for-byte to images/icons/. A file
+# that is missing, that differs from its SHA-256 here, or that this table does
+# not name fails every build and --check (load_icon_files).
+ICON_DIR = WEB_DIR / "static" / "images" / "icons"
+ICON_OUT_DIR = "images/icons"
+ICON_SHA256 = {
+    "aiqt-medal-row.png":
+        "80a4aba0f0bab0f5a431d06bbdca3290244955f32951b257d298acaec7917d2b",
+    "auditthis-medal-row.png":
+        "ac213cfcc0ef812f35dd9c552cdb2456c620c80c4e862ef97fa1a1d95ffe1f38",
+    "cleanlanguage-medal-row.png":
+        "f723ef1ac55c69484195436a201a3244c042f889ad5bc7a1cb0a111501680745",
+    "grclibrary-medal-row.png":
+        "b0b070a7e53e1e4ff25e8be02df7ed3267b78374009421afe4a49d5e71ae202b",
+    "grclibrary-medal-tab-16.png":
+        "ffd7281c9a9483ae3d4bbf4a8f40a29cff597fd2ea1dffaa31dd3168bb2b2e82",
+    "grclibrary-medal-tab-32.png":
+        "972e26533ee0a3813e513874595de09ac9972eb8201a3b14ed9e4b4d5031cf42",
+    "grclibrary-medal-tab-48.png":
+        "7f8060bae421ea9ad2410a24ae9c7d6bad6889b1c65fd3704f5671325fcdf35b",
+    "grclibrary-medal-touch.png":
+        "d004d2014b5e7de572f2a525d72b1caa51a773ba20303024760359dc1ddd0bae",
+    "grclibrary-medal.webp":
+        "d49283bfbbe1ca7a1e84e8ba6a65bb9f6958ea92528d5083c3db96f78796c99a",
+    "opfiles-medal-row.png":
+        "2ea9c50b1625f617bfe3cabf3c18386fcb37fcce75be0d60658244f66b408de8",
+    "secureconfig-medal-row.png":
+        "8f9885e8b2cb805c49ad2701577997196bf9960538edefec24af8547d9807bb3",
+}
 
 
 class Variant(NamedTuple):
@@ -1994,6 +2028,33 @@ def load_card_bytes(path=None, expected_sha256=None):
     return data
 
 
+def load_icon_files(icon_dir=None):
+    """The project icons as ``[(name, bytes), ...]``, each verified against
+    ICON_SHA256 (fail closed on a missing, changed or unnamed file). The
+    parameter exists for the test fixtures."""
+    icon_dir = ICON_DIR if icon_dir is None else Path(icon_dir)
+    icons = []
+    for name, expected in sorted(ICON_SHA256.items()):
+        try:
+            data = (icon_dir / name).read_bytes()
+        except OSError as e:
+            raise BuildError(f"project icon unreadable: {e}") from e
+        digest = hashlib.sha256(data).hexdigest()
+        if digest != expected:
+            raise BuildError(
+                f"project icon {icon_dir / name} has SHA-256 {digest}, "
+                f"expected {expected}"
+            )
+        icons.append((name, data))
+    unnamed = sorted({p.name for p in icon_dir.iterdir()} - set(ICON_SHA256))
+    if unnamed:
+        raise BuildError(
+            f"project icon(s) under {icon_dir} not named in ICON_SHA256: "
+            + ", ".join(unnamed)
+        )
+    return icons
+
+
 # The render step is the only source of the canonical link and the og: and
 # twitter: tags, so a rendered page already carrying one of these tag forms
 # fails the build instead of publishing a duplicate (carried from the
@@ -2711,7 +2772,7 @@ def _attach_repo_emissions(ledger, out_rel, entries=()):
 
 def _ledger_copied_output(ledger, out_rel, data):
     """Ledger a pin- or hash-verified byte-for-byte copied output (the
-    baseline assets and the link-preview card): its owner-token occurrences
+    baseline assets, the link-preview card and the project icons): its owner-token occurrences
     are the verified source's own, so the copy is ledgered from the bytes
     the pin check already verified. Nothing is generated into these files. The
     copies include Markdown files (assets/baseline/NOTICE.md and
@@ -7249,8 +7310,8 @@ def draft_document_values(doc, docs_by_path, body):
     title = doc.get("title", doc["path"])
     purpose = draft_doc_purpose(doc)
     logo = (
-        f'<img class="rail-logo" src="{{{{BASE}}}}/assets/baseline/logos/'
-        f'grclibrary.svg" alt="Books on a shelf with a seal">'
+        f'<img class="rail-logo" src="{{{{BASE}}}}/images/icons/'
+        f'grclibrary-medal.webp" alt="Six books on a shelf with a seal">'
     )
     # Spec 7.6 allows two rails only, so a document page takes the logo-only
     # rail; the source document's outline is body content, a plain list
@@ -10148,6 +10209,10 @@ def render_draft_variant(figures, variant, ledger=None):
     card = load_card_bytes()
     pages.append((CARD_OUT_REL, card))
     _ledger_copied_output(ledger, output_rel_for(variant, CARD_OUT_REL), card)
+    for name, data in load_icon_files():
+        asset_rel = f"{ICON_OUT_DIR}/{name}"
+        pages.append((asset_rel, data))
+        _ledger_copied_output(ledger, output_rel_for(variant, asset_rel), data)
     if _PENDING_REPO_EMISSIONS:
         raise BuildError(
             "recorded repository emission(s) attached to no output: "
